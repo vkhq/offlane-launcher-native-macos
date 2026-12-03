@@ -28,7 +28,7 @@ cp "$bin" "$app/Contents/MacOS/$name"
 cp "$root/reference/offlane-app/assets/brand/trayTemplate.png" \
    "$root/reference/offlane-app/assets/brand/trayTemplate@2x.png" \
    "$app/Contents/Resources/"
-cp -R "$root/Sources/LauncherApp/Resources/." "$app/Contents/Resources/"
+[ -d "$root/Sources/LauncherApp/Resources" ] && cp -R "$root/Sources/LauncherApp/Resources/." "$app/Contents/Resources/"
 chmod -R u+w "$app"
 
 cat >"$app/Contents/Info.plist" <<PLIST
