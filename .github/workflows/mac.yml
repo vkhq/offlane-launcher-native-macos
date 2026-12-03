@@ -57,6 +57,7 @@ jobs:
           npm run gen:art -- --no-golden
           npm run gen:fonts
           npm run gen:wire
+          npm run gen:keys
           npm run gen:contract
           git diff --exit-code -- Sources Tests
           test -z "$(git status --porcelain -- Sources Tests)"

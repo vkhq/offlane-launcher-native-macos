@@ -270,7 +270,9 @@ public actor FakeCore {
             return .success(.object([:]))
         case LauncherAnswers.searchMethod:
             let text = params["text"]?.stringValue ?? params["query"]?.stringValue ?? ""
-            var found = scenario.searches[text] ?? LauncherAnswers.Search()
+            // Nothing typed finds what showing answers, unless said otherwise.
+            var found = scenario.searches[text]
+                ?? (text.isEmpty ? scenario.shown?.search : nil) ?? LauncherAnswers.Search()
             found.seq = params["seq"]?.safeInteger ?? 0
             found.part = 0
             if let chunks = scenario.chunks[text], !chunks.isEmpty { found.done = false }

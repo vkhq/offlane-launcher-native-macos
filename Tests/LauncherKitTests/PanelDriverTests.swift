@@ -103,6 +103,8 @@ struct PanelDriverTests {
         rig.driver.key(.move(1))
         rig.driver.key(.move(1))
         #expect(rig.texts == ["saf", "rep", "saf", ""])
+        // Back to nothing typed: the core's empty state again.
+        await rig.until("the suggestions again") { rig.titles == ["Finder", "Mail"] && rig.last.query.isEmpty }
         await rig.close()
     }
 

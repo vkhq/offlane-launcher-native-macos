@@ -670,7 +670,10 @@ and on a socket; fixture mode and every snapshot state go through it.
 
 ### Phase N3: The search loop
 
-**N3.1 Search and results.**
+**N3.1 Search and results.** ✅ Batch 9 (3 Dec 2026): `SearchLoop` and
+`PanelDriver` in LauncherKit, the panel joined to them (`PanelCore`); the
+search's answer and its later parts as asked of the core under Batch 9 in
+Native findings, played by the fake core as given (no ranking here).
 
 - Build:
   - each edit calls `launcher.search { text, seq, tools: false }` and cancels
@@ -681,7 +684,12 @@ and on a socket; fixture mode and every snapshot state go through it.
 - Done when: fake-core scenarios for typing fast, a late Files chunk, and a
   stale answer give the right rows. `[mac]`
 
-**N3.2 Presentation state machine.**
+**N3.2 Presentation state machine.** ✅ Batch 9 (3 Dec 2026):
+`LauncherKit/State` (`Presentation`, `KeyRules`, `Recall`, `CommandHold`,
+`ConfirmWindow`, `Selection`), matching 95 key sequences (1,038 steps) from
+the reference's own rules (`npm run gen:keys`). Backspace's steps are all
+tools' (left out); the item's keyed actions wait for the core (Batch 9 in
+Native findings).
 
 - Build: `LauncherKit/state` handles:
   - selection by item id, with the late-row rule;
@@ -695,7 +703,10 @@ and on a socket; fixture mode and every snapshot state go through it.
   `pastSearches.ts`, `LauncherApp.tsx`.
 - Done when: the goldens over 60 key sequences match. `[kit]`
 
-**N3.3 Show and hide with context.**
+**N3.3 Show and hide with context.** ✅ Batch 9 (3 Dec 2026): the front
+app read on show and sent in `launcher.shown` and in each run's context;
+`launcher.hidden` on hide. Reading the selected text waits for the effect
+that asks for it (N4.2).
 
 - Build:
   - on show: capture the front app (name, bundle id, pid, its window's
@@ -890,7 +901,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 6 ✅ | N1.6, N1.7. **You check the look in fixture mode** | — |
 | 7 ✅ | N2.1, N2.2 (N2.1 against the core's wire; N2.2 provisional until L2) | Regenerate N2.2 when core L2 lands |
 | 8 ✅ | N2.3, N2.4 (the core's identity a stand-in until known) | — |
-| 9 | N3.1, N3.2, N3.3 | — |
+| 9 ✅ | N3.1, N3.2, N3.3 (the core's search, show and hide answers asked for under Batch 9 in Native findings) | — |
 | 10 | N4.1–N4.4 | — |
 | 11 | N5.1–N5.3 | — |
 | 12 | N6.1–N6.4, N7.1, N7.2. **You check the launcher in fixture mode end to end** | — |
@@ -1027,6 +1038,23 @@ about one in five needs a follow-up for a failing Mac run.
   - three requests for the core, under Batch 8 in Native findings (the
     params of `hello` and `subscribe`, the `event` envelope, the launcher
     as a principal its peer check knows).
+- **Batch 9** (`scripts/get-mac-build.sh claude/gifted-allen-t0zmnr`):
+  with no core there is nothing to search yet (the core has no
+  `launcher.shown` or ordered search); in fixture mode, which asks a fake
+  core through the same path, quit the Electron launcher and
+  `open "Offlane Launcher.app" --args --fixture 03-rep`:
+  - ↓/↑ and ⌃N/⌃P move and wrap; the pointer selects only when it moves;
+  - hold ⌘ alone: after about a third of a second the rows show ⌘1…⌘9;
+    ⌘K pressed quickly doesn't flash them; ⌘2 runs the second row (the
+    fake core answers "done, hide", so the panel hides);
+  - Esc clears "rep" (the list goes empty: the fake core knows no other
+    text), a second Esc hides;
+  - `--fixture 14-actions`: ⌘K closes and opens the list again; typing in
+    "Search for actions…" asks the fake core (other text: "No actions");
+  - typing with a Japanese or Chinese input method still searches as it
+    composes, and ↓/↵ stay the input method's;
+  - nothing to try for ↑ recall, ⌘Z or the front app until the core
+    answers `launcher.shown` (requests under Batch 9 in Native findings).
 - **N1 (fixture mode):** side by side with the M0 shots:
   - material, tint, corners, shadow;
   - text weight and size;
@@ -1628,6 +1656,113 @@ What the batches learned, newest last.
     own there (core plan L3);
   - the development handshake (core plan 6.3): what the secret is called
     in `hello`, and where a development launcher gets it.
+
+**Batch 9 (N3.1, N3.2, N3.3), 3 Dec 2026**
+
+- **Verified.** Linux (session): 170 LauncherKit tests, 25 of them new
+  (search loop, presentation goldens, driver, the reference's typed
+  states). Mac: MACRUN.
+- **The rule kept.** The launcher ranks, merges and matches nothing. Today's
+  preload has the page rank (`useSearch`, `useMainResults`: apps scored for
+  the page to merge with its own commands, files as chunks for the page to
+  filter by name, the ⌘↵ action looked up with `secondaryOf`, an item's
+  keyed actions from `ACTION_KEYS`). The native launcher asks the core for
+  the answers it draws instead (`LauncherAnswers`), and the fake core plays
+  the reference's recorded answers as given. Requests for the core are
+  below.
+- **Search loop** (`SearchLoop`, `LatestCall`): each edit asks
+  `launcher.search { text, seq, tools: false }` and cancels the ask before
+  (an ask cancelled before its task ran isn't sent at all; one sent is told
+  to the core with `cancel`). The answer is part 0; later parts come as
+  `launcher.results` events, each the whole answer again with the same
+  `seq` and a higher `part`, the last `done`. An answer for older text, or
+  an older part (an event can overtake a response), is dropped. Until the
+  new answer comes the last one stays drawn, as the reference keeps its
+  apps on each keystroke. After a reconnect or `lagged`, the latest text is
+  asked again. Tested on Linux against the fake core (typing fast with
+  slower answers for earlier text, a late Files part, a stale answer and its
+  stale part, parts out of order, stop on hide), and on the Mac through the
+  panel over a socket.
+- **Presentation** (`Presentation`): the page's key handling, ported. The
+  selection is kept by item: with none chosen it is the first row of
+  whatever is drawn; the show's **first** key pins the row shown then, and
+  ↑/↓ or the pointer choose one. Typing clears the choice (the first row of
+  what the new text finds), so the late-row rule means: once a row is
+  chosen, files arriving above it don't move the selection. ↑ recalls only
+  from the first row of an empty field; any key but ↑/↓ ends recalling.
+  ⌘ held alone 300 ms shows the numbers; any other key, ⌘ up, losing the
+  keys or hiding puts them away. ⌘Z is the launcher's only with nothing
+  typed and no edit for 10 s (the page's rule, by its last edit), else the
+  field's. "Press ↵ Again" lasts the confirm time from the core (2 or 5 s,
+  anything else ignored), and asked again for the same action it keeps its
+  first time (the reference's timer). Esc: ⌘K panel, view, text, hide.
+- **Goldens.** `scripts/gen-golden-keys.mjs` bundles the reference's own
+  `escape.ts`, `commandHold.ts`, `confirm.ts`, `undo.ts`,
+  `pastSearches.ts`, `finished.ts`, `commands.ts` and `keys.ts`, and plays
+  53 scripted and 42 seeded key sequences through `LauncherApp.tsx`'s
+  `onKeyDown`, `onChange`, ⌘-hold listeners, confirm timer and
+  `onWillHide`, transcribed in order with the tool cases out; plus each rule
+  over its inputs. Two differences on purpose, both the core's now: ⌘↵ asks
+  for the row's secondary action (the page's `secondaryOf` is recorded
+  beside it as `secondaryRef`), and ⇥ on a file stays (holding is a tool's).
+  The Mac's "generated files are current" step runs it too.
+- **Driver** (`PanelDriver`, LauncherKit): keys and edits go through the
+  presentation; searches, runs (`{ itemId, action | secondary, query,
+  context: { frontApp } }`), `launcher.searched`, ⌘K's list and its filter,
+  undo, `launcher.shown` and `launcher.hidden` go to the core; it hands the
+  panel what to draw (rows in the core's order, the selection, ⌘ numbers,
+  the selected row's footer labels, a run's note for 2 s), the ⌘K panel's
+  changes, the field's text (recall, Esc) and hiding. The panel
+  (`PanelCore`) only reads keys and draws: ↑/↓/⌃P/⌃N, ⇥, ↵, Esc from the
+  field's text system; ⌘↵, ⌘1–⌘9 and ⌘Z before the field (⌘A, ⌘C, ⌘V and
+  the field's own ⌘Z stay the field's); ⌘ alone from the modifier changes.
+  A run's `hide` hides the panel; the rest of a run's answer waits for the
+  effects (N4).
+- **The reference's typed states.** Every recorded state with text and no
+  ⌘K panel (10) is typed a character at a time through the driver, each
+  earlier text answered more slowly with a "stale" row, the Files section
+  arriving as a later part, then ↓ to the recorded selection: what the
+  driver draws equals the reference's `shown` (rows, selection, aliases,
+  notes, footer labels), so the snapshots of those states stand for the
+  typed path too. `01-empty` is what `launcher.shown` answers.
+- **Showing and hiding.** On show the front app is read (the panel doesn't
+  activate, so it is still the other app's): name, bundle id, pid, and the
+  display of its frontmost normal-layer window (window bounds need no
+  permission). `launcher.shown { frontApp }` answers the empty state, the
+  past searches and the confirm time. On hide: the search and ⌘K calls are
+  cancelled, the presentation reset (the past searches and confirm time
+  stay until the next show sends them), `launcher.hidden` sent. Selected
+  text isn't read here: only when an effect asks (N4.2).
+- **Fixture mode** goes through the same driver: the recorded state is
+  taken over as drawn (`adopt`), so typing, ↑/↓, ⌘ held, ⌘1–⌘9 and ⌘K ask
+  the fake core, which knows only the state's own text and list. Esc now
+  clears the text before hiding, as with the core.
+- **Requests for the core (L2):**
+  - **search answered whole and ordered:** `launcher.search { text, seq,
+    tools: false }` → `{ seq, part: 0, done, sections, notes, aliases,
+    footers }`, and later parts as `launcher.results` events with the same
+    `seq`, a higher `part`, each the whole answer again (the launcher
+    merges nothing); today's `ResultsChunk` (files for the page to merge,
+    by `requestId`) is left alone with a log line;
+  - **showing and hiding:** `launcher.shown { frontApp: { name, bundleId,
+    pid, display } }` → `{ search, past, confirmMs }` (the empty state, the
+    searches kept for ↑, the confirm time), in place of `launcher.state`
+    for the native launcher; `launcher.hidden` as a notice; and
+    `launcher.search { text: "" }` (the text cleared with Esc or ↓ out of
+    recall) answering the same empty state;
+  - **⌘↵:** `launcher.run { itemId, secondary: true }`: which action that
+    is (today's `secondaryOf`) is the core's; a row with none answers done
+    with nothing to do;
+  - **run's context:** `query` (what found it) and `context.frontApp`;
+  - **an item's keyed actions** (⌘⇧P pins, ⌃X deletes: today's
+    `ACTION_KEYS` matched in the page): the item to carry its keys, `{
+    key, action }`, so the launcher matches a press without knowing what
+    actions exist; until then those keys do nothing in the native launcher;
+  - **the ⌘K panel while a run is answered:** the page closed it at once
+    unless the action was one of `ASKS_TWICE`; the native launcher keeps
+    it open until the answer and closes it unless the core asks again
+    (`confirm`), so the core's answer decides;
+  - **undo's answer** is said as the note (today a string).
 
 ## 10. Risks
 

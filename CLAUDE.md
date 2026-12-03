@@ -38,7 +38,8 @@ can allow it in the cloud environment.
   it, `Sources/LauncherKit/Contract/ContractTypes.swift` (the contract types,
   from the preload and `shared/launcher` until the core publishes its own) and
   `Tests/LauncherKitTests/Fixtures/golden/wire.json` (from the core's
-  encoder and reader). The Mac build fails if they are out of date. Never
+  encoder and reader) and `golden/keys.json` (key sequences through the
+  reference's own key rules). The Mac build fails if they are out of date. Never
   edit them by hand.
 
 ## What you can check here, and what only the Mac can
