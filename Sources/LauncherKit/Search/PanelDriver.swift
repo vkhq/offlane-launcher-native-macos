@@ -35,6 +35,12 @@ public final class PanelDriver {
     public private(set) var frontApp: LauncherAnswers.FrontApp?
     private var timer: Task<Void, Never>?
     private var showTurn = 0
+    /// The panel hides by itself once a note has been seen.
+    private var laterHide = LaterHide()
+
+    /// What carries out the effects of a run's answer (the panel's host);
+    /// without one, they are left alone with a log line.
+    public weak var host: (any EffectHost)?
 
     /// Milliseconds on a steady clock.
     public var now: () -> Double = { ProcessInfo.processInfo.systemUptime * 1000 }
@@ -45,8 +51,9 @@ public final class PanelDriver {
     public var onSetText: (String) -> Void = { _ in }
     public var onHide: () -> Void = {}
     public var onBack: () -> Void = {}
-    /// A run's answer, for the panel to carry out (N4's effects): called
-    /// after the driver has taken what it shows (a note, the second ↵).
+    /// A run's answer, for the panel to carry out what is left (hiding,
+    /// views): called after the driver has taken what it shows (a note, the
+    /// second ↵) and carried out its effects.
     public var onRunResult: (Contract.RunResult) -> Void = { _ in }
     /// A call to the core failed.
     public var onError: (any Error) -> Void = { _ in }
@@ -111,6 +118,7 @@ public final class PanelDriver {
         actionsCall.stop()
         timer?.cancel()
         timer = nil
+        laterHide.cancel()
         presentation.hidden()
         answer = nil
         actionsFor = nil
@@ -173,6 +181,7 @@ public final class PanelDriver {
     /// The field's text changed.
     public func edited(_ text: String) {
         guard text != presentation.query else { return }
+        laterHide.key()
         perform(presentation.edited(text, at: now()), typed: true)
         changed()
     }
@@ -185,6 +194,7 @@ public final class PanelDriver {
 
     /// A key went down.
     public func key(_ key: Presentation.Key, isRepeat: Bool = false) {
+        laterHide.key()
         let before = presentation
         perform(presentation.key(key, isRepeat: isRepeat, at: now()))
         if presentation != before { changed() } else { schedule() }
@@ -200,6 +210,30 @@ public final class PanelDriver {
         guard presentation.numbers else { return }
         presentation.blurred()
         changed()
+    }
+
+    /// The pointer is at (x, y) on the screen: once it has really moved, a
+    /// note's hiding is called off.
+    public func pointer(x: Double, y: Double) {
+        guard laterHide.armed else { return }
+        laterHide.pointer(x: x, y: y)
+        if !laterHide.armed { schedule() }
+    }
+
+    /// The pointer is dragging a row out of the panel: the core says which
+    /// files go with it (a `dragOut` effect), if any.
+    public func drag(_ item: Item) {
+        let core = core
+        let turn = showTurn
+        let frontApp = frontApp
+        Task { @MainActor [weak self] in
+            do {
+                let result = try await core.drag(item.id)
+                await self?.carryOut(result.effects, frontApp: frontApp, turn: turn)
+            } catch {
+                self?.onError(error)
+            }
+        }
     }
 
     /// The pointer moved onto a row.
@@ -284,39 +318,124 @@ public final class PanelDriver {
             itemId: itemId, action: action, secondary: secondary ? true : nil,
             query: presentation.query.isEmpty ? nil : presentation.query,
             context: LauncherAnswers.RunContext(frontApp: frontApp))
+        ask(params, action: action ?? (secondary ? "secondary" : "primary"))
+    }
+
+    /// Asks the core to run, then shows and carries out its answer; what is
+    /// drawn only while the panel is still up for the show it was asked in.
+    private func ask(_ params: LauncherAnswers.RunParams, action: String) {
         let core = core
+        let turn = showTurn
         Task { @MainActor [weak self] in
             do {
                 let result = try await core.run(params)
-                self?.settle(result, action: action ?? (secondary ? "secondary" : "primary"))
+                await self?.settle(result, action: action, turn: turn, frontApp: params.context?.frontApp)
             } catch {
                 guard let self else { return }
-                self.presentation.runAnswered(action: "", confirm: false, at: self.now())
-                self.say(error is CoreCallError ? "\(error)" : error.localizedDescription)
+                if turn == self.showTurn {
+                    self.presentation.runAnswered(action: "", confirm: false, at: self.now())
+                    self.say(error is CoreCallError ? "\(error)" : error.localizedDescription)
+                }
                 self.onError(error)
             }
         }
     }
 
-    /// What a run's answer shows here: the second ↵ it waits for, a note;
-    /// the rest (hiding, views, effects) is for the panel.
-    private func settle(_ result: Contract.RunResult, action: String) {
-        switch result {
-        case .done(let done):
-            let asks = done.confirm ?? false
-            presentation.runAnswered(action: action, confirm: asks, at: now())
-            if presentation.panel {
-                if asks { onActions(.confirming(action)) } else if !done.hide { closeActions() }
+    /// What a run's answer shows here (the second ↵ it waits for, a note,
+    /// a note that then hides the panel), then its effects, carried out in
+    /// order; the rest (hiding, views) is for the panel.
+    private func settle(
+        _ result: Contract.RunResult, action: String, turn: Int, frontApp: LauncherAnswers.FrontApp?
+    ) async {
+        if turn == showTurn {
+            switch result {
+            case .done(let done):
+                let asks = done.confirm ?? false
+                presentation.runAnswered(action: action, confirm: asks, at: now())
+                if let delay = LaterHide.delay(done) {
+                    if presentation.panel { closeActions() }
+                    laterHide.arm(delay, at: now())
+                } else if presentation.panel {
+                    if asks { onActions(.confirming(action)) } else if !done.hide { closeActions() }
+                }
+                if let toast = done.toast, !done.hide { say(toast) } else { changed() }
+            case .push:
+                presentation.runAnswered(action: action, confirm: false, at: now())
+                if presentation.panel { closeActions() }
+                changed()
+            case .unknown:
+                break
             }
-            if let toast = done.toast, !done.hide { say(toast) } else { changed() }
-        case .push:
-            presentation.runAnswered(action: action, confirm: false, at: now())
-            if presentation.panel { closeActions() }
-            changed()
-        case .unknown:
-            break
         }
-        onRunResult(result)
+        await carryOut(result.effects, frontApp: frontApp, turn: turn)
+        // Hidden meanwhile (an effect hid it, or the person did): nothing of
+        // it is for a later show.
+        if turn == showTurn { onRunResult(result) }
+    }
+
+    /// Carries out effects in order, until one fails (said as the note) or
+    /// a choice isn't made. A choice (an app, a folder, what is selected)
+    /// ends the list: the core is asked what comes next, with it, and its
+    /// answer is carried out in turn.
+    private func carryOut(_ effects: [Effect], frontApp: LauncherAnswers.FrontApp?, turn: Int) async {
+        guard !effects.isEmpty else { return }
+        guard let host else {
+            ContractLog.note("no host to carry out \(effects.map(\.type).joined(separator: ", "))")
+            return
+        }
+        for effect in effects {
+            do {
+                switch effect {
+                case .hide:
+                    host.hidePanel()
+                case .toast(let toast):
+                    if turn == showTurn { say(toast.text) }
+                case .open(let open):
+                    try await host.open(open)
+                case .reveal(let reveal):
+                    try await host.reveal(reveal.paths)
+                case .copy(let copy):
+                    try host.copy(copy)
+                case .paste(let paste):
+                    if await !host.paste(paste) {
+                        await carryOut(paste.otherwise ?? [], frontApp: frontApp, turn: turn)
+                        return
+                    }
+                case .quickLook(let look):
+                    try host.quickLook(look.path)
+                case .chooseApp(let choose):
+                    guard let app = await host.chooseApp(choose) else { return }
+                    return then(choose.then, chosen: LauncherAnswers.Chosen(app: app), frontApp: frontApp)
+                case .chooseFolder(let choose):
+                    guard let folder = await host.chooseFolder(choose) else { return }
+                    return then(choose.then, chosen: LauncherAnswers.Chosen(folder: folder), frontApp: frontApp)
+                case .readSelection(let choose):
+                    host.hidePanel()
+                    let selection = await host.selectedText()
+                    return then(choose.then, selection: selection, frontApp: frontApp)
+                case .dragOut(let drag):
+                    _ = host.dragOut(drag.paths)
+                case .unknown:
+                    // Noted as it was read.
+                    continue
+                }
+            } catch {
+                if turn == showTurn { say(error is EffectError ? "\(error)" : error.localizedDescription) }
+                onError(error)
+                return
+            }
+        }
+    }
+
+    /// The run an effect said comes after a choice.
+    private func then(
+        _ then: Effect.Then, chosen: LauncherAnswers.Chosen? = nil, selection: String? = nil,
+        frontApp: LauncherAnswers.FrontApp?
+    ) {
+        let params = LauncherAnswers.RunParams(
+            itemId: then.itemId, action: then.action, token: then.token, chosen: chosen,
+            context: LauncherAnswers.RunContext(frontApp: frontApp, selection: selection))
+        ask(params, action: then.action ?? "primary")
     }
 
     private func closeActions() {
@@ -335,7 +454,8 @@ public final class PanelDriver {
     /// numbers showing, "Press ↵ Again" or a note going.
     private func schedule() {
         timer?.cancel()
-        let times = [presentation.commandHold.due, presentation.confirm.endsAt, note?.until].compactMap { $0 }
+        let times = [presentation.commandHold.due, presentation.confirm.endsAt, note?.until, laterHide.due]
+            .compactMap { $0 }
         guard let next = times.min() else { return }
         let wait = max(0, next - now())
         timer = Task { @MainActor [weak self] in
@@ -348,6 +468,7 @@ public final class PanelDriver {
                 self.onActions(.confirming(nil))
             }
             if let note = self.note, at >= note.until { self.note = nil }
+            if self.laterHide.fire(at: at) { return self.onHide() }
             self.changed()
         }
     }

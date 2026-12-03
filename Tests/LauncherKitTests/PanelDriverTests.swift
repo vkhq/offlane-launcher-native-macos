@@ -7,76 +7,6 @@ private func row(_ id: String, _ source: String = "app", actions: [String] = ["o
     Item(id: id, source: source, title: id, actions: actions)
 }
 
-/// A driver over a session to a fake core in memory, with what it hands
-/// the panel collected.
-@MainActor
-private final class Rig {
-    let core: FakeCore
-    let session: CoreSession
-    let driver: PanelDriver
-    var drawn: [ResultsShown] = []
-    var actions: [PanelDriver.ActionsChange] = []
-    var texts: [String] = []
-    var hides = 0
-    var results: [Contract.RunResult] = []
-    private var pumping: Task<Void, Never>?
-
-    init(_ scenario: FakeScenario) async {
-        core = FakeCore(scenario: scenario)
-        session = CoreSession(channel: await core.connectInMemory())
-        await session.start()
-        driver = PanelDriver(core: session)
-        driver.onChange = { [weak self] in self?.drawn.append($0) }
-        driver.onActions = { [weak self] in self?.actions.append($0) }
-        driver.onSetText = { [weak self] in self?.texts.append($0) }
-        driver.onHide = { [weak self] in self?.hides += 1 }
-        driver.onRunResult = { [weak self] in self?.results.append($0) }
-        let notifications = session.notifications
-        let driver = driver
-        pumping = Task { @MainActor in
-            for await notification in notifications {
-                if case .event(let name, let payload) = CoreNotice(notification) { driver.event(name, payload: payload) }
-            }
-        }
-    }
-
-    var last: ResultsShown { drawn.last ?? ResultsShown() }
-    var titles: [String] { last.rows.map(\.title) }
-    var selectedId: String? { last.rows.indices.contains(last.selected) ? last.rows[last.selected].id : nil }
-
-    func until(_ what: String, seconds: Double = 5, _ condition: () -> Bool) async {
-        let deadline = Date().addingTimeInterval(seconds)
-        while Date() < deadline {
-            if condition() { return }
-            try? await Task.sleep(for: .milliseconds(5))
-        }
-        Issue.record("timed out waiting for \(what)")
-    }
-
-    func requests(_ method: String) async -> [JSONValue] {
-        await core.received.compactMap { message in
-            if case .request(let r) = message, r.method == method { return r.params ?? .null }
-            if case .notification(let n) = message, n.method == method { return n.params ?? .null }
-            return nil
-        }
-    }
-
-    /// Types `text` a character at a time, as the field reports it.
-    func type(_ text: String) {
-        var typed = ""
-        for character in text {
-            typed.append(character)
-            driver.key(.other)
-            driver.edited(typed)
-        }
-    }
-
-    func close() async {
-        pumping?.cancel()
-        await session.close()
-    }
-}
-
 private let front = LauncherAnswers.FrontApp(name: "Mail", bundleId: "com.apple.mail", pid: 77, display: 2)
 
 @MainActor
@@ -85,7 +15,7 @@ struct PanelDriverTests {
     /// ↑ in the empty field steps through the searches it keeps, each
     /// searched and put in the field.
     @Test func showingAndRecall() async {
-        let rig = await Rig(FakeScenario(
+        let rig = await DriverRig(FakeScenario(
             name: "show",
             searches: ["saf": .init(sections: [ResultSection(heading: "Applications", items: [row("Safari")])])],
             shown: .init(
@@ -114,7 +44,7 @@ struct PanelDriverTests {
     @Test func typingWithALateChunk() async {
         let apps = ResultSection(heading: "Applications", items: [row("Preview"), row("Reporter")])
         let files = ResultSection(heading: "Files", items: [row("report.pdf", "file")])
-        let rig = await Rig(FakeScenario(
+        let rig = await DriverRig(FakeScenario(
             name: "late",
             searches: ["re": .init(sections: [apps]), "rep": .init(sections: [apps])],
             chunks: ["rep": [.init(afterMs: 150, search: .init(sections: [files, apps]))]],
@@ -138,7 +68,7 @@ struct PanelDriverTests {
     /// row's labels.
     @Test func runningARow() async {
         let safari = row("Safari")
-        let rig = await Rig(FakeScenario(
+        let rig = await DriverRig(FakeScenario(
             name: "run",
             searches: ["saf": .init(
                 sections: [ResultSection(heading: "Applications", items: [safari])],
@@ -168,7 +98,7 @@ struct PanelDriverTests {
     @Test func actionPanel() async {
         let trash = ActionsShown.Action(id: "trash", title: "Move to Trash", destructive: true)
         let open = ActionsShown.Action(id: "open", title: "Open")
-        let rig = await Rig(FakeScenario(
+        let rig = await DriverRig(FakeScenario(
             name: "actions",
             searches: ["rep": .init(sections: [ResultSection(heading: "Files", items: [row("report.pdf", "file")])])],
             actions: [
@@ -210,7 +140,7 @@ struct PanelDriverTests {
     /// tells the core, drops an answer still coming, and the next show
     /// starts clean.
     @Test func escapeAndHide() async {
-        let rig = await Rig(FakeScenario(
+        let rig = await DriverRig(FakeScenario(
             name: "hide",
             searches: ["a": .init(sections: [ResultSection(heading: "A", items: [row("A")])]),
                        "ab": .init(sections: [ResultSection(heading: "B", items: [row("B")])])],
@@ -240,7 +170,7 @@ struct PanelDriverTests {
 
     /// ⌘ held alone shows the numbers after its time; ⌘2 runs the second row.
     @Test func commandNumbers() async {
-        let rig = await Rig(FakeScenario(
+        let rig = await DriverRig(FakeScenario(
             name: "numbers",
             shown: .init(search: .init(sections: [ResultSection(heading: "S", items: [row("A"), row("B")])]))))
         rig.driver.showing(frontApp: nil)
@@ -288,7 +218,7 @@ struct DrivenStateTests {
                     scenario.searchDelays[typed] = 200 - 10 * min(index, 15)
                 }
             }
-            let rig = await Rig(scenario)
+            let rig = await DriverRig(scenario)
             rig.driver.showing(frontApp: nil)
             rig.type(recorded.query)
             let target = recorded.sections.map(\.heading)
@@ -308,7 +238,7 @@ struct DrivenStateTests {
         let (name, recorded) = try #require(try RecordedStateTests.recorded().first { $0.0 == "01-empty" })
         var scenario = FakeScenario(recorded: recorded, name: name)
         scenario.shown = .init(search: scenario.searches[""]!)
-        let rig = await Rig(scenario)
+        let rig = await DriverRig(scenario)
         rig.driver.showing(frontApp: front)
         await rig.until("the empty state") { !rig.last.rows.isEmpty }
         #expect(rig.last == recorded)
