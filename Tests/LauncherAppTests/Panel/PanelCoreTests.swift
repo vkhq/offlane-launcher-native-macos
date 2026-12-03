@@ -285,7 +285,7 @@ extension PanelCoreTests {
         try await eventually("asked for again") { self.controller.panel.attachedSheet != nil }
         try XCTUnwrap(controller.actions.confirmation).buttons[1].performClick(nil)
         try await eventually("the sheet gone") { self.controller.panel.attachedSheet == nil }
-        XCTAssertFalse(controller.actions.isOpen)
+        try await eventually("closed") { !self.controller.actions.isOpen }
         XCTAssertFalse(joined.driver.presentation.panel)
         XCTAssertTrue(controller.isShown)
         XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())

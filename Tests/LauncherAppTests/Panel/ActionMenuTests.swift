@@ -70,8 +70,10 @@ final class ActionMenuTests: XCTestCase {
         model.show(try Self.actions("14-actions"))
         try await eventually("the menu") { menus.items.count == 1 }
         let menu = menus.items[0]
+        // The menu sends its item's action a moment later, as it does once
+        // it closes.
         menu.performActionForItem(at: menu.indexOfItem(withTitle: "Copy Path"))
-        XCTAssertEqual(ran.items, ["copy-path"])
+        try await eventually("run") { ran.items == ["copy-path"] }
         XCTAssertTrue(model.isOpen, "open until the core answers")
         model.close()
         XCTAssertEqual(closed.items.count, 1)
