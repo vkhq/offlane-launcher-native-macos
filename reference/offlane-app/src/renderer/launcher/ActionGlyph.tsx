@@ -1,0 +1,122 @@
+import type { ActionId } from '../../shared/launcher/types';
+
+/**
+ * The ⌘K panel's own glyphs: 16 pixels on a 16-unit grid, so that every line
+ * is 1.5 pixels, with round ends and joins, in the colour of the text beside
+ * them.
+ */
+
+const circle = (cx: number, cy: number, r: number) =>
+  `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+
+const rect = (x: number, y: number, w: number, h: number, r: number) =>
+  `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}` +
+  `a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}` +
+  `v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+
+const frame = rect(1.75, 2.75, 12.5, 10.5, 2.25);
+
+const folder =
+  'M1.75 4.5A1.75 1.75 0 0 1 3.5 2.75h2.4a1.5 1.5 0 0 1 1.1.48l.9.97a1.5 1.5 0 0 0 1.1.48h3.5a1.75 1.75 0 0 1 1.75 1.75v5.07a1.75 1.75 0 0 1-1.75 1.75h-9a1.75 1.75 0 0 1-1.75-1.75Z';
+
+const open =
+  'M6.5 2.75H5A2.25 2.25 0 0 0 2.75 5v6A2.25 2.25 0 0 0 5 13.25h6A2.25 2.25 0 0 0 13.25 11V9.5M9.5 2h4.5v4.5M13.75 2.25 7.75 8.25';
+
+const background = `${frame}M1.75 6.25h12.5M7 3v3.25`;
+
+const play =
+  'M4.25 3.3v9.4a.75.75 0 0 0 1.14.64l7.7-4.7a.75.75 0 0 0 0-1.28l-7.7-4.7a.75.75 0 0 0-1.14.64Z';
+
+const go = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
+
+const copy = `${rect(1.75, 5.25, 9, 9, 2.25)}M5.25 2.4A2.25 2.25 0 0 1 7 1.75h5A2.25 2.25 0 0 1 14.25 4v5a2.25 2.25 0 0 1-.65 1.75`;
+
+const paste = `M5.25 3H4.5a1.75 1.75 0 0 0-1.75 1.75v7.75a1.75 1.75 0 0 0 1.75 1.75h7a1.75 1.75 0 0 0 1.75-1.75V4.75A1.75 1.75 0 0 0 11.5 3h-.75${rect(5.25, 1.75, 5.5, 2.5, 1)}`;
+
+const link =
+  'M6.5 9.5a2.75 2.75 0 0 0 3.9 0l2.55-2.55a2.76 2.76 0 0 0-3.9-3.9l-.8.8M9.5 6.5a2.75 2.75 0 0 0-3.9 0L3.05 9.05a2.76 2.76 0 0 0 3.9 3.9l.8-.8';
+
+const pencil =
+  'M2.25 13.75 3 10.6l7.9-7.9a1.6 1.6 0 0 1 2.26 0l.14.14a1.6 1.6 0 0 1 0 2.26L5.4 13ZM9.25 4.35l2.4 2.4';
+
+const trash =
+  'M2.25 4h11.5M5.75 4V3A1.25 1.25 0 0 1 7 1.75h2A1.25 1.25 0 0 1 10.25 3v1M3.75 4l.55 8.4a2 2 0 0 0 2 1.85h3.4a2 2 0 0 0 2-1.85l.55-8.4M6.5 7.25v3.5M9.5 7.25v3.5';
+
+const again = 'M13.25 2.5v3.25H10M13 5.5A5.75 5.75 0 1 0 13.6 9.5';
+
+const sliders = `M1.75 5h5.5M11.25 5h3M1.75 11h3M8.75 11h5.5${circle(9.25, 5, 2)}${circle(6.75, 11, 2)}`;
+
+const cross = 'm3.75 3.75 8.5 8.5m0-8.5-8.5 8.5';
+
+/** Each action's lines. */
+const glyphs: Record<ActionId, string> = {
+  open,
+  'open-background': background,
+  run: play,
+  reveal: folder,
+  'copy-file': copy,
+  'copy-path': link,
+  'copy-name': 'M3 4.75V3h10v1.75M8 3v10M6 13h4',
+  'quick-look': `M1.5 8S3.75 3.25 8 3.25 14.5 8 14.5 8 12.25 12.75 8 12.75 1.5 8 1.5 8Z${circle(8, 8, 2)}`,
+  'open-in-tool': open,
+  'quick-run': play,
+  trash,
+  'copy-result': copy,
+  'copy-expression': `${rect(2.75, 1.75, 10.5, 12.5, 2.25)}M5.75 5h4.5M5.75 8.25h.01M8 8.25h.01M10.25 8.25h.01M5.75 11h.01M8 11h.01M10.25 11h.01`,
+  fill: `${rect(1.75, 4.25, 12.5, 7.5, 2)}M4.75 6.75v2.5`,
+  edit: pencil,
+  delete: trash,
+  add: 'M8 2.75v10.5M2.75 8h10.5',
+  'start-timer': `${circle(8, 8, 6.25)}M8 4.75V8l2.25 1.5`,
+  'cancel-timer': `${circle(8, 8, 6.25)}M6 6l4 4m0-4-4 4`,
+  'set-alias':
+    'M8.1 1.75H3.25a1.5 1.5 0 0 0-1.5 1.5V8.1a1.5 1.5 0 0 0 .44 1.06l4.65 4.65a1.5 1.5 0 0 0 2.12 0l4.85-4.85a1.5 1.5 0 0 0 0-2.12L9.16 2.19A1.5 1.5 0 0 0 8.1 1.75ZM5.25 5.25h.01',
+  'set-hotkey':
+    'M6 4v8a2 2 0 1 1-2-2h8a2 2 0 1 1-2 2V4a2 2 0 1 1 2 2H4a2 2 0 1 1 2-2Z',
+  'reset-ranking': 'M2.75 2.5v3.25H6M3 5.5A5.75 5.75 0 1 1 2.4 9.5',
+  'paste-clip': paste,
+  'copy-clip': copy,
+  'open-link': `${circle(8, 8, 6.25)}M1.75 8h12.5M8 1.75c-3.4 3.6-3.4 8.9 0 12.5M8 1.75c3.4 3.6 3.4 8.9 0 12.5`,
+  'download-video':
+    'M8 2v8.25M4.75 7 8 10.25 11.25 7M2.25 11v.75a2 2 0 0 0 2 2h7.5a2 2 0 0 0 2-2V11',
+  pin: 'M5.25 1.75h5.5M6 1.75v4.4L3.75 9v1h8.5V9L10 6.15v-4.4M8 10v4.25',
+  unpin:
+    'M6.25 1.75h4.5M10 1.75v4.4L12.25 9M5.75 6.5 3.75 9v1H9.75M8 10v4.25M2 2l12 12',
+  'hide-item':
+    'M2.25 2.25l11.5 11.5M6.2 3.55A6 6 0 0 1 8 3.25c4.25 0 6.5 4.75 6.5 4.75a11 11 0 0 1-1.6 2.3M4.2 4.7A10.5 10.5 0 0 0 1.5 8S3.75 12.75 8 12.75c1.3 0 2.4-.4 3.35-1M6.6 6.6a2 2 0 0 0 2.8 2.8',
+  'save-elsewhere': `${folder}M8 7v3.75M6.25 9.25 8 11l1.75-1.75`,
+  'delete-clip': trash,
+  'delete-all-clips': trash,
+  'insert-snippet': paste,
+  'copy-snippet': copy,
+  'edit-snippet': pencil,
+  'delete-snippet': trash,
+  'run-script': `${frame}M4.75 6l2 2-2 2M8.5 10.25h2.75`,
+  do: go,
+  adjust: sliders,
+  hold: 'M1.75 9.25 3.6 3.9a1.75 1.75 0 0 1 1.65-1.15h5.5A1.75 1.75 0 0 1 12.4 3.9l1.85 5.35v2.25a1.75 1.75 0 0 1-1.75 1.75h-9a1.75 1.75 0 0 1-1.75-1.75ZM1.75 9.25h3.1l1 1.75h4.3l1-1.75h3.1',
+  dismiss: cross,
+  'try-again': again,
+  'change-settings': sliders,
+  undo: 'M5.25 2.5 2 5.75 5.25 9M2.25 5.75h7.5a4 4 0 0 1 0 8H6',
+  repeat: again,
+};
+
+export function ActionGlyph({ id }: { id: ActionId }) {
+  return (
+    <svg
+      aria-hidden
+      width={16}
+      height={16}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+    >
+      <path d={glyphs[id]} />
+    </svg>
+  );
+}

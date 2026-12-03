@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '../theme.css';
+
+/* The panel's own colours: white over the dark tint, in four strengths. */
+@theme {
+  --color-launcher-tint: rgb(12 12 12 / 0.6);
+  /* Subtitles, kinds, headings and keys. */
+  --color-launcher-soft: rgb(255 255 255 / 0.6);
+  /* Placeholders and the search icon. */
+  --color-launcher-faint: rgb(255 255 255 / 0.4);
+  /* The selected row. */
+  --color-launcher-active: rgb(255 255 255 / 0.1);
+  /* The footer's bar, and the lines round it and its keys. */
+  --color-launcher-bar: rgb(255 255 255 / 0.13);
+  --color-launcher-line: rgb(255 255 255 / 0.2);
+  /* The ⌘K panel, opaque as it lies over the rows. */
+  --color-launcher-menu: #2e2e2e;
+}
+
+/* Inter throughout, where the main window has Noto Sans. */
+:root {
+  --font-sans: var(--font-feed);
+}
+
+/* The panel's own material (macOS's dark HUD, see main/launcher/window.ts)
+   blurs what lies behind it, and the page tints it darker. The tint is on
+   the page itself, so it covers the whole panel, never fades and is there
+   from the first frame. */
+html {
+  height: 100%;
+  background-color: var(--color-launcher-tint);
+}
+
+body,
+#root {
+  height: 100%;
+  background-color: transparent;
+}
+
+body {
+  color: white;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  /* macOS thickens text otherwise, which closes up white letters on dark. */
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}

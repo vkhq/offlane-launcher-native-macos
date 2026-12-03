@@ -1,0 +1,15 @@
+{
+  "name": "offlane-launcher-native-macos-tools",
+  "private": true,
+  "description": "Generators for the native launcher: tokens and art from the reference copy of the Electron launcher.",
+  "type": "module",
+  "scripts": {
+    "gen:tokens": "node scripts/gen-tokens.mjs",
+    "gen:art": "node scripts/gen-art.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.3",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.3.3"
+  }
+}

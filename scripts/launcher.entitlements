@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- No App Sandbox: reading the front app's selected text and posting keys
+     need it off. The hardened runtime is on (make-app.sh signs with it), and
+     nothing here relaxes it. -->
+<plist version="1.0">
+<dict>
+</dict>
+</plist>

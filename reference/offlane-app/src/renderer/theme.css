@@ -1,0 +1,117 @@
+/* The app's design tokens: fonts, colours, radii and shadows, as Tailwind
+   theme variables. Shared by the main window (index.css) and the launcher
+   (launcher/launcher.css), so both draw from one set. */
+
+@theme {
+  /* Noto Sans, from @fontsource-variable/noto-sans (imported in
+     index.tsx); the system fonts only stand in until it has loaded. */
+  --font-sans:
+    'Noto Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif;
+
+  --font-serif: 'New York', ui-serif, 'Iowan Old Style', Georgia, serif;
+  /* History's feed, from @fontsource-variable/inter. */
+  --font-feed:
+    'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif;
+
+  --color-canvas: #ffffff;
+  --color-panel: #ececec;
+  --color-inspector: #fafafa;
+  --color-group: #f1f1f1;
+  /* Settings groups, and the hairlines between their rows. */
+  --color-card: #f9f9f9;
+  --color-hairline: #eeeeee;
+  /* The Settings modal's column edge and search underline. */
+  --color-rule: #e8e8e8;
+  --color-field: #e6e6e6;
+  --color-field-strong: #d9d9d9;
+  --color-line: #dcdcdc;
+  --color-ink: #1d1d1f;
+  /* Dark enough to read at 4.5:1 on every grey the app puts text on
+     (group, panel, well, brand-soft), not only on white. */
+  --color-ink-soft: #69696e;
+  --color-ink-faint: #a9a9ae;
+  /* History's feed: near-black titles, mid-grey details, blue headings,
+     and the hairline down the side and round each badge. */
+  --color-feed-ink: #111111;
+  --color-feed-meta: #9a9a9a;
+  --color-feed-heading: #3b62c9;
+  --color-feed-line: #e9e9e9;
+  --color-feed-ring: #e5e5e5;
+  --color-accent: #007aff;
+  --color-accent-ink: #ffffff;
+  --color-dash: #c5cee6;
+  --color-tabbar: #dfe2ea;
+  --color-popup: #eeedeb;
+  /* A pop-up menu's glass (see SelectMenu): a warm light grey, shown at
+     70% over a blur so what lies behind tints it, as macOS menus do. */
+  --color-menu: #ece9e4;
+  --color-brand: #e5432a;
+  --color-brand-soft: #fdebe7;
+  /* A tool page's workflow: the status pills on the links between its
+     steps, and the links themselves, the dark green of a success pill's
+     text. */
+  --color-flow: #6f5fe8;
+  --color-flow-soft: #efedfd;
+  --color-link: var(--color-green-900);
+  /* A tool page's field at rest and its options bar: an opaque grey, so
+     the canvas's dots don't show through. */
+  --color-well: #eeeef2;
+
+  /* Corners: the window frame (tab bar, sidebar) is flat and square. Content
+     uses three radii by size: rounded-lg (8px) for controls up to 32px tall,
+     rounded-xl (12px) for taller controls, fields and tiles, rounded-2xl
+     (16px) for large surfaces such as cards, the drop zone and popups.
+     Circles and pills stay rounded-full; a box nested in another takes the
+     outer radius less the gap between them. Every other rounded corner is
+     a squircle (see corner-shape below). The home page's tool cards are
+     squircles by mask instead (see the squircle utility). */
+
+  --shadow-float: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 2px 10px rgb(0 0 0 / 0.08);
+  --shadow-popup: 0 0 0 0.5px rgb(0 0 0 / 0.18), 0 18px 50px rgb(0 0 0 / 0.22);
+  /* A pop-up menu: a white rim inside, a dark hairline outside, then a
+     soft, wide lift. */
+  --shadow-menu:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.6), 0 0 0 0.5px rgb(0 0 0 / 0.16),
+    0 10px 30px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.08);
+  --shadow-card: 0 0 0 0.5px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.07);
+  /* A lift off the canvas with no outline: only the soft shadow below. */
+  --shadow-lift: 0 10px 28px rgb(0 0 0 / 0.1), 0 2px 5px rgb(0 0 0 / 0.06);
+  /* A status pill on a workflow link: a hairline and a low lift off the
+     dotted canvas. */
+  --shadow-node:
+    0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04),
+    0 6px 16px rgb(0 0 0 / 0.04);
+  /* A home page tool card lifted under the pointer. A drop shadow, so it
+     follows the card's squircle mask, not a rounded box. */
+  --drop-shadow-card-hover: 0 12px 14px rgb(0 0 0 / 0.18);
+
+  /* The sidebar's tool panel fading its list in when it switches group. */
+  --animate-fade-in: fade-in 200ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* A popover opening: fading in as it settles down from just above. */
+  --animate-pop-in: pop-in 180ms cubic-bezier(0.2, 0, 0, 1);
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+
+  /* A workflow link drawing itself down to its length as it appears. */
+  --animate-grow-down: grow-down 150ms ease-out;
+
+  @keyframes grow-down {
+    from {
+      height: 0;
+    }
+  }
+}

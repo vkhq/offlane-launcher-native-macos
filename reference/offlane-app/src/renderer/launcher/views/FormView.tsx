@@ -1,0 +1,362 @@
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+
+import { automaticIcon } from '../../../shared/launcher/quicklinks';
+import type {
+  FormField,
+  FormOption,
+  FormToolResult,
+  FormValues,
+  FormView as Form,
+} from '../../../shared/launcher/views';
+import { Kbd } from '../Footer';
+import { Dropdown } from './form/Dropdown';
+import { HotkeyField } from './form/HotkeyField';
+import { IconPicker } from './form/IconPicker';
+import { boxClass, inputClass } from './form/parts';
+import { TagsField } from './form/TagsField';
+import { TextField } from './form/TextField';
+import { ViewHeader } from './ViewHeader';
+
+type FormViewProps = {
+  viewId: string;
+  view: Form;
+  /** What was filled in before another screen was opened over it. */
+  kept: FormValues | undefined;
+  /** A note of what went wrong. */
+  toast: string | null;
+  onKeep: (values: FormValues) => void;
+  /** Sends what is filled in; answers with what is wrong, by field. */
+  onSubmit: (values: FormValues) => Promise<Record<string, string>>;
+  /** One of its buttons: the link at its top, or a file to choose. */
+  onTool: (tool: string) => Promise<FormToolResult>;
+  onBack: () => void;
+};
+
+/** How long after what is typed main is asked what follows from it. */
+const RESOLVE_MS = 200;
+
+/**
+ * Fields to fill in. Tab goes from one to the next, ↵ in a text field and
+ * ⌘↵ anywhere send it, and Esc goes back.
+ */
+export function FormView({
+  viewId,
+  view,
+  kept,
+  toast,
+  onKeep,
+  onSubmit,
+  onTool,
+  onBack,
+}: FormViewProps) {
+  const [values, setValues] = useState<FormValues>(
+    () =>
+      kept ??
+      Object.fromEntries(view.fields.map(({ id, value }) => [id, value])),
+  );
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  /** Choices main has put in place of those it gave, by field. */
+  const [resolved, setResolved] = useState<Record<string, FormOption>>({});
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const focusField = (id: string) =>
+    formRef.current
+      ?.querySelector<HTMLElement>(`[data-field="${CSS.escape(id)}"]`)
+      ?.focus();
+
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[data-field]')?.focus();
+  }, []);
+
+  const change = (id: string, value: string | boolean) => {
+    setValues((current) => ({ ...current, [id]: value }));
+    setErrors(({ [id]: _fixed, ...rest }) => rest);
+  };
+
+  // Kept for when a screen opened over it is closed.
+  useEffect(() => onKeep(values), [onKeep, values]);
+
+  // What follows from a field, such as the app its link opens in.
+  const from = view.resolvesFrom && String(values[view.resolvesFrom]);
+  useEffect(() => {
+    if (from === undefined) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      window.launcher
+        .resolveForm(viewId, from)
+        .then((options) => {
+          if (current) setResolved(options);
+        })
+        .catch((error) => console.error('[launcher] form failed:', error));
+    }, RESOLVE_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [viewId, from]);
+
+  const submit = async () => {
+    if (busy) return;
+    const empty = view.fields.filter(
+      (field) =>
+        field.kind === 'text' &&
+        field.required &&
+        !String(values[field.id]).trim(),
+    );
+    if (empty.length > 0) {
+      setErrors(Object.fromEntries(empty.map(({ id }) => [id, 'Required'])));
+      focusField(empty[0].id);
+      return;
+    }
+    setBusy(true);
+    const wrong = await onSubmit(values);
+    setBusy(false);
+    setErrors(wrong);
+    const first = view.fields.find(({ id }) => Object.hasOwn(wrong, id));
+    if (first) focusField(first.id);
+  };
+
+  const label = toast ?? (view.untitled ? null : view.title);
+  return (
+    <>
+      <ViewHeader onBack={onBack} plain>
+        <span className="flex-1" />
+        {view.aside && (
+          <button
+            type="button"
+            tabIndex={-1}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => void onTool('aside')}
+            className="text-[12px] font-medium text-launcher-soft underline underline-offset-3 hover:text-white"
+          >
+            {view.aside}
+          </button>
+        )}
+      </ViewHeader>
+      <form
+        ref={formRef}
+        aria-label={view.title}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          // A choice takes a plain ↵ for itself. By hand, as a browser sends
+          // a form on ↵ only when it has one field.
+          if (event.key !== 'Enter' || event.defaultPrevented) return;
+          event.preventDefault();
+          if (!event.repeat) void submit();
+        }}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-none pt-1.5 pb-12"
+      >
+        {view.fields.map((field, index) =>
+          // Drawn at the end of the box before it.
+          field.kind === 'icon' ? null : (
+            <Field
+              key={field.id}
+              field={
+                field.kind === 'dropdown' && Object.hasOwn(resolved, field.id)
+                  ? withOption(field, resolved[field.id])
+                  : field
+              }
+              value={values[field.id]}
+              error={Object.hasOwn(errors, field.id) ? errors[field.id] : ''}
+              trailing={iconAfter(view.fields[index + 1], values, change)}
+              onChooseFile={async () => {
+                const result = await onTool('file');
+                return result?.kind === 'text' ? result.text : null;
+              }}
+              onChange={(value) => change(field.id, value)}
+            />
+          ),
+        )}
+      </form>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 px-2 pb-2 *:pointer-events-auto">
+        <span role="status" className="flex min-w-0">
+          {label && (
+            <span className="flex h-9 min-w-0 items-center rounded-full border border-launcher-line bg-launcher-menu/90 px-3.5 text-[13px] font-medium text-launcher-soft backdrop-blur-xl">
+              <span className="truncate">{label}</span>
+            </span>
+          )}
+        </span>
+        <button
+          type="button"
+          tabIndex={-1}
+          disabled={busy}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => void submit()}
+          className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-launcher-line bg-launcher-menu/90 pr-2.5 pl-3.5 text-[13px] font-medium text-white backdrop-blur-xl"
+        >
+          <span className="mr-1">{view.submit}</span>
+          <Kbd>⌘</Kbd>
+          <Kbd>↵</Kbd>
+        </button>
+      </div>
+    </>
+  );
+}
+
+const withOption = (
+  field: Extract<FormField, { kind: 'dropdown' }>,
+  option: FormOption,
+) => ({
+  ...field,
+  options: field.options.map((one) =>
+    one.value === option.value ? { ...one, ...option } : one,
+  ),
+});
+
+/** The icon's picker, if an icon is the next field. */
+function iconAfter(
+  field: FormField | undefined,
+  values: FormValues,
+  change: (id: string, value: string) => void,
+): ReactNode {
+  if (field?.kind !== 'icon') return null;
+  return (
+    <IconPicker
+      id={`form-${field.id}`}
+      fieldId={field.id}
+      label={field.label}
+      value={String(values[field.id])}
+      automatic={automaticIcon(String(values[field.from]))}
+      onChange={(value) => change(field.id, value)}
+    />
+  );
+}
+
+type FieldProps = {
+  field: Exclude<FormField, { kind: 'icon' }>;
+  value: string | boolean;
+  error: string;
+  /** Drawn at the end of its box. */
+  trailing: ReactNode;
+  onChooseFile: () => Promise<string | null>;
+  onChange: (value: string | boolean) => void;
+};
+
+/** One field: its name at the left, and what is wrong or a hint under it. */
+function Field({
+  field,
+  value,
+  error,
+  trailing,
+  onChooseFile,
+  onChange,
+}: FieldProps) {
+  const id = useId();
+  const [placeholders, setPlaceholders] = useState(0);
+  const note = error || field.hint;
+  const described = note ? `${id}-note` : undefined;
+  const invalid = error !== '';
+  return (
+    <div className="mb-5 grid last:mb-0 grid-cols-[178px_364px] gap-x-6">
+      <label
+        id={`${id}-label`}
+        htmlFor={id}
+        className="pt-2 text-right text-[12px] font-medium text-launcher-soft"
+      >
+        {field.label}
+      </label>
+      <div className="min-w-0">
+        {field.kind === 'text' && trailing ? (
+          <div className={`${boxClass(invalid)} flex h-8.5`}>
+            <input
+              id={id}
+              data-field={field.id}
+              value={String(value)}
+              placeholder={field.placeholder}
+              spellCheck={false}
+              autoComplete="off"
+              aria-invalid={invalid}
+              aria-describedby={described}
+              onChange={(event) => onChange(event.target.value)}
+              className={`${inputClass} min-w-0 flex-1 px-3 select-text`}
+            />
+            {trailing}
+          </div>
+        ) : field.kind === 'text' ? (
+          <TextField
+            id={id}
+            field={field}
+            value={String(value)}
+            described={described}
+            invalid={invalid}
+            openPlaceholders={placeholders}
+            onChooseFile={onChooseFile}
+            onChange={onChange}
+          />
+        ) : field.kind === 'tags' ? (
+          <TagsField
+            id={id}
+            fieldId={field.id}
+            placeholder={field.placeholder}
+            value={String(value)}
+            described={described}
+            invalid={invalid}
+            onChange={onChange}
+          />
+        ) : field.kind === 'hotkey' ? (
+          <HotkeyField
+            id={id}
+            fieldId={field.id}
+            value={String(value)}
+            described={described}
+            invalid={invalid}
+            onChange={onChange}
+          />
+        ) : field.kind === 'checkbox' ? (
+          <input
+            id={id}
+            data-field={field.id}
+            type="checkbox"
+            checked={value === true}
+            aria-describedby={described}
+            onChange={(event) => onChange(event.target.checked)}
+            className="mt-2 size-4 accent-white"
+          />
+        ) : (
+          <Dropdown
+            id={id}
+            field={field}
+            value={String(value)}
+            described={described}
+            invalid={invalid}
+            onChange={onChange}
+          />
+        )}
+        {note && (
+          <p
+            id={described}
+            className={`px-0.5 pt-2 text-[12px] leading-[14px] font-medium ${error ? 'text-red-400' : 'text-launcher-soft'}`}
+          >
+            {error ||
+              hintParts(field.hint ?? '', () => setPlaceholders((n) => n + 1))}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A hint, with what is in braces standing out, and opening what it names. */
+const hintParts = (hint: string, onOpen: () => void): ReactNode =>
+  hint.split(/(\{[^}]*\})/).map((part) =>
+    part.startsWith('{') ? (
+      <button
+        key={part}
+        type="button"
+        tabIndex={-1}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={onOpen}
+        className="text-purple-400 hover:text-purple-300"
+      >
+        {part}
+      </button>
+    ) : (
+      part
+    ),
+  );
