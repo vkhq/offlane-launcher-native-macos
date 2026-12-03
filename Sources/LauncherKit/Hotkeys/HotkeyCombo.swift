@@ -39,6 +39,19 @@ public struct HotkeyCombo: Equatable, Hashable, Sendable {
         self.init(keyCode: code, modifiers: modifiers)
     }
 
+    /// An accelerator as macOS shows a shortcut, as the reference's
+    /// formatAccelerator does: "Control+Alt+L" → "⌃⌥L", modifiers in ⌃⌥⇧⌘
+    /// order.
+    public static func display(_ accelerator: String) -> String {
+        var parts = accelerator.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
+        let key = parts.popLast() ?? ""
+        let order: [(String, String)] = [("Control", "⌃"), ("Alt", "⌥"), ("Shift", "⇧"), ("Command", "⌘")]
+        let modifiers = order.filter { parts.contains($0.0) }.map(\.1).joined()
+        let keys = ["Return": "↩", "Backspace": "⌫", "Delete": "⌦", "Tab": "⇥",
+                    "Up": "↑", "Down": "↓", "Left": "←", "Right": "→"]
+        return modifiers + (keys[key] ?? key)
+    }
+
     private static let modifierBits: [String: UInt32] = [
         "Command": Modifier.command, "Cmd": Modifier.command,
         "CommandOrControl": Modifier.command, "CmdOrCtrl": Modifier.command,

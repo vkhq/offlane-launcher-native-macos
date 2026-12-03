@@ -41,4 +41,13 @@ import Testing
         #expect(HotkeyCombo(accelerator: "Hyper+A") == nil)
         #expect(HotkeyCombo(accelerator: "Alt+Plus") == nil)
     }
+
+    /// As the reference's formatAccelerator shows them.
+    @Test func display() {
+        #expect(HotkeyCombo.display("Alt+Space") == "⌥Space")
+        #expect(HotkeyCombo.display("Control+Alt+L") == "⌃⌥L")
+        #expect(HotkeyCombo.display("Command+Control+Alt+Shift+Return") == "⌃⌥⇧⌘↩")
+        #expect(HotkeyCombo.display("Command+Up") == "⌘↑")
+        #expect(HotkeyCombo.display("F5") == "F5")
+    }
 }

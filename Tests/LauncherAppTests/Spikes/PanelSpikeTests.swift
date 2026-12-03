@@ -54,6 +54,34 @@ final class PanelSpikeTests: XCTestCase {
     }
 }
 
+/// The controller the app's hotkey toggles: shown with the keys in its
+/// field, hidden and cleared by Esc.
+@MainActor
+final class PanelControllerTests: XCTestCase {
+    func testShowTypeEscape() throws {
+        NSApplication.shared.setActivationPolicy(.accessory)
+        let controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        controller.show()
+        defer { controller.hide() }
+        XCTAssertTrue(controller.isShown)
+        XCTAssertEqual(controller.panel.frame.width, 750)
+        XCTAssertLessThanOrEqual(controller.panel.frame.height, 475)
+        XCTAssertEqual(controller.field.font?.pointSize, 17)
+
+        let panel = controller.panel
+        panel.sendEvent(try XCTUnwrap(KeyEvents.key("s", keyCode: 1, window: panel)))
+        XCTAssertEqual((controller.field.currentEditor() as? NSTextView)?.string, "s")
+        panel.sendEvent(try XCTUnwrap(KeyEvents.key("\u{1B}", keyCode: 0x35, window: panel)))
+        XCTAssertFalse(controller.isShown)
+        XCTAssertEqual(controller.field.stringValue, "")
+
+        controller.toggle()
+        XCTAssertTrue(controller.isShown)
+        controller.toggle()
+        XCTAssertFalse(controller.isShown)
+    }
+}
+
 /// Key events made for a window, as the window server would deliver them.
 @MainActor
 enum KeyEvents {

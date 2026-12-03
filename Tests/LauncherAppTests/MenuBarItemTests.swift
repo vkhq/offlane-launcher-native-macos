@@ -20,5 +20,16 @@ final class MenuBarItemTests: XCTestCase {
         XCTAssertEqual(quit.title, "Quit Offlane Launcher")
         XCTAssertEqual(quit.keyEquivalent, "q")
     }
+
+    func testHotkeyStatusLine() throws {
+        let item = MenuBarItem()
+        defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
+        item.setHotkeyStatus("Hotkey: ⌥Space")
+        item.setHotkeyStatus("⌥Space is taken by another app")
+        let menu = try XCTUnwrap(item.statusItem.menu)
+        XCTAssertEqual(menu.items.map(\.title).filter { !$0.isEmpty }, ["⌥Space is taken by another app", "Quit Offlane Launcher"])
+        XCTAssertFalse(menu.items[0].isEnabled)
+        XCTAssertTrue(menu.items[1].isSeparatorItem)
+    }
 }
 #endif

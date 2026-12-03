@@ -19,6 +19,22 @@ final class MenuBarItem {
         statusItem.menu = Self.menu()
     }
 
+    /// A line at the top of the menu saying how the hotkey went.
+    func setHotkeyStatus(_ text: String) {
+        guard let menu = statusItem.menu else { return }
+        if let line = menu.items.first(where: { $0.tag == Self.hotkeyTag }) {
+            line.title = text
+            return
+        }
+        let line = NSMenuItem(title: text, action: nil, keyEquivalent: "")
+        line.isEnabled = false
+        line.tag = Self.hotkeyTag
+        menu.insertItem(line, at: 0)
+        menu.insertItem(.separator(), at: 1)
+    }
+
+    private static let hotkeyTag = 1
+
     /// Black on transparent and marked as a template, so macOS draws it to
     /// suit the menu bar. Loaded from the app's resources, where the @2x
     /// beside it is found by name.
