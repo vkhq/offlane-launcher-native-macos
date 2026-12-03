@@ -15,6 +15,12 @@ import XCTest
 final class ActionMenuTests: XCTestCase {
     static let states = ["14-actions", "15-actions-filtered", "16-actions-confirm", "17-actions-none"]
 
+    override func setUp() async throws {
+        // A menu sends its items' actions through the shared application,
+        // which a test process run on its own hasn't made yet.
+        NSApplication.shared.setActivationPolicy(.accessory)
+    }
+
     static func actions(_ name: String) throws -> ActionsShown {
         try XCTUnwrap(try SnapshotTests.shot(name).shown?.actions, "\(name): no ⌘K list recorded")
     }

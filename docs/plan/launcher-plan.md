@@ -830,7 +830,7 @@ unchanged; the fade goes (or stays only if it reads as native). The ⌘-number
 cell, aliases, clip samples and dimmed rows keep their meaning with system
 styles. `[mac]`
 
-**NR.4 VoiceOver and full keyboard access.** Now: almost nothing labelled
+**NR.4 VoiceOver and full keyboard access.** ✅ Batch 14 (3 Dec 2026). Now: almost nothing labelled
 (the field and the menu bar item). Becomes: the field as a search field; the
 list as a list with section headings and each row's title, subtitle, kind and
 position ("Safari, Application, 1 of 5"), the selected row announced as it
@@ -839,7 +839,7 @@ theirs; notes and toasts announced (`NSAccessibility` announcement);
 the pin a toggle button. Full keyboard access reaches every button (⇥
 cycles field, footer, ⌘K). `[mac][owner]`
 
-**NR.5 ⌘K as a menu.** Now: a custom 320 pt overlay drawn inside the panel,
+**NR.5 ⌘K as a menu.** ✅ Batch 14 (3 Dec 2026). Now: a custom 320 pt overlay drawn inside the panel,
 with its own filter field (the core filters) and a "Press ↵ Again"
 confirm-twice row. Becomes: an `NSMenu` popped up from the footer's Actions
 button (and ⌘K), built from the core's list when it opens: sections as
@@ -1043,7 +1043,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 11 ✅ | Batch 10's Quick Look test fixed; NR.0 (main menu, the empty panel's notice, parity retired); this plan revised; NR.1 begun (see Batch 11 in Native findings) | — |
 | 12 ✅ | NR.1 (system text), NR.2 (system colours, appearance, material) (see Batch 12 in Native findings) | — |
 | 13 ✅ | NR.3 (native list), NR.6 (footer and notes), NR.7 (motion), NR.8 (see Batch 13 in Native findings) | — |
-| 14 | NR.4 (VoiceOver, keyboard access), NR.5 (⌘K as a menu). **You check the reworked panel in fixture mode, light and dark** | — |
+| 14 ✅ | NR.4 (VoiceOver, keyboard access), NR.5 (⌘K as a menu) (see Batch 14 in Native findings). **You check the reworked panel in fixture mode, light and dark** | — |
 | 15 | N5.1–N5.3 with standard controls | — |
 | 16 | N6.1–N6.4, N7.1, N7.2. **You check the launcher in fixture mode end to end** | — |
 | 17 | N8.1, N8.3 | **Core release `1.3.0`** (core plan wave 14) |
@@ -1237,6 +1237,41 @@ for a failing Mac run.
     on, it appears and goes at once;
   - the `snapshots` artifact of the final run: every state's golden in
     `-dark` and `-light`, and the two picture sheets.
+- **Batch 14** (`scripts/get-mac-build.sh claude/peaceful-brown-rs8236`;
+  fixture mode, e.g. `open "Offlane Launcher.app" --args --fixture 02-saf`,
+  then ⌥Space over another app; light and dark):
+  - ⌘K, or a click on the bar's Actions: the actions drop down as a menu
+    under the bar's right end, right-aligned with it, the item's name as
+    its first header, groups separated (`--fixture 14-actions`: "File"
+    over Copy Path), each key at the right as the system draws key
+    equivalents (↩ for Open, ⌘↩ for Reveal, ⇧⌘P for Pin); the panel stays
+    up and keeps its selection while the menu is open; ↓↑ and ↩ choose,
+    typing the start of a name jumps to it, Esc closes it and the keys are
+    back in the field; ⌘↩ while the menu is open runs Reveal;
+  - with the core's tour (`--fixture effects`), ⌘K on the file row: Move to
+    Trash in red; choosing it puts a sheet on the panel ("Move to Trash?",
+    the file's name, Move to Trash in red, Cancel). ↩ confirms (the note
+    says it was done), Esc cancels; wait more than two seconds before
+    confirming: it is still done (asked of the core once more, no second
+    sheet). The panel doesn't hide while the sheet is up, and the keys are
+    back in the field after it. Check the sheet takes the keys at all with
+    another app in front (the panel never activates the app);
+  - `--fixture 16-actions-confirm` opens straight onto the sheet;
+  - VoiceOver (⌘F5) with the panel up: the field is read as a search text
+    field ("Search Offlane"); ↓/↑ say each row as it is selected
+    ("Safari, Application, 1 of 5"), a dimmed row its reason as a hint;
+    VO-→ through the rows reads the section headings as headings and the
+    rows as buttons (VO-Space runs one); the bar's buttons with their keys;
+    the pin (⌘⇧L) as a toggle that is on; "Offlane isn't running" is said
+    when the core goes; a note in the bar is said as it comes;
+  - full keyboard access (System Settings › Keyboard › Keyboard
+    navigation on): ⇥ from the field reaches the bar's buttons in turn
+    (and the pin while kept open), ⇧⇥ goes back, Space presses one; on a
+    quicklink row ⇥ still fills it in. With keyboard navigation off, ⇥
+    stays in the field (selecting its text, as a lone field does);
+  - the `snapshots` artifact of the final run: the goldens as before
+    (14, 15 and 17 are gone: the menu isn't drawn offscreen), and
+    `16-actions-confirm` now the sheet, `-dark` and `-light`.
 - **Batch 11** (`scripts/get-mac-build.sh claude/wizardly-cannon-4rn9ia`):
   - in the panel's field: type, ⌘A selects it all, ⌘C, ⌘X, ⌘V, ⌘Z and
     ⇧⌘Z do what they do in any text field; right-click shows Services;
