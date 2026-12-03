@@ -24,12 +24,16 @@ enum Selection {
 
     /// Text on the accent.
     static let onAccent = Color(nsColor: .alternateSelectedControlTextColor)
+
+    /// Secondary text: on the accent, the alternate colour too (secondary
+    /// grey would fade into the accent), as a selected table row has it.
+    static func soft(onAccent: Bool) -> AnyShapeStyle {
+        onAccent ? AnyShapeStyle(Self.onAccent) : AnyShapeStyle(HierarchicalShapeStyle.secondary)
+    }
 }
 
-/// A row's text on the accent: its primary and secondary text both in the
-/// alternate colour, as a selected row in a source list or table has it
-/// (secondary grey would fade into the accent); elsewhere the labels' own
-/// hierarchy.
+/// A row's text on the accent: in the alternate colour (its secondary
+/// text set with `Selection.soft`); elsewhere the labels' own hierarchy.
 struct SelectionInk: ViewModifier {
     let onAccent: Bool
 

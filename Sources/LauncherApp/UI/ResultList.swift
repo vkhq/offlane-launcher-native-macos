@@ -135,6 +135,8 @@ struct ResultRow: View {
         let label = RowLook.label(for: item)
         let shortcut = numbers ? RowLook.shortcut(index) : nil
         let alias = RowLook.alias(for: item, aliases: aliases)
+        let onAccent = active && isKey
+        let soft = Selection.soft(onAccent: onAccent)
         let picture = ArtStore.shared.map { RowLook.picture(for: item, art: $0) }
             ?? .lineIcon(name: "File", tile: "system")
         HStack(spacing: Tokens.Spacing.s3) {
@@ -143,13 +145,13 @@ struct ResultRow: View {
             if let subtitle = item.subtitle {
                 Text(subtitle)
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(soft)
                     .lineLimit(1)
                     .truncationMode(leads ? .middle : .tail)
                     .layoutPriority(leads ? 0 : 1)
             }
             if let alias {
-                AliasCapsule(text: alias)
+                AliasCapsule(text: alias, style: soft)
                     .fixedSize()
                     .layoutPriority(2)
             }
@@ -160,14 +162,14 @@ struct ResultRow: View {
                 if let shortcut { Text(shortcut) }
             }
             .font(.body)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(soft)
             .lineLimit(1)
             .fixedSize()
             .layoutPriority(2)
         }
         .padding(.horizontal, Tokens.Spacing.s2)
         .frame(width: Self.width, height: answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5, alignment: .leading)
-        .modifier(SelectionInk(onAccent: active && isKey))
+        .modifier(SelectionInk(onAccent: onAccent))
         .background {
             if active {
                 RoundedRectangle(cornerRadius: Tokens.Radius.px10, style: .continuous)
@@ -205,11 +207,12 @@ struct ResultRow: View {
 /// rounded outline.
 struct AliasCapsule: View {
     let text: String
+    var style = Selection.soft(onAccent: false)
 
     var body: some View {
         Text(text)
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(style)
             .lineLimit(1)
             .padding(.horizontal, Tokens.Spacing.s1_5)
             .padding(.vertical, Tokens.BorderWidth.px1)

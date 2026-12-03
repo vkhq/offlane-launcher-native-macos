@@ -307,7 +307,7 @@ struct ActionRow: View {
             if let key = action.shortcut {
                 Text(key)
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Selection.soft(onAccent: onAccent))
                     .lineLimit(1)
                     .fixedSize()
             }
