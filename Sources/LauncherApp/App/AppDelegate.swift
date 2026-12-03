@@ -16,6 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var panelCore: PanelCore?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Not shown (an accessory app has no menu bar), but its key
+        // equivalents are how text fields get ⌘A, ⌘C, ⌘X, ⌘V and ⌘Z.
+        MainMenu.install()
         let menuBar = MenuBarItem()
         let panel = PanelController()
         self.menuBar = menuBar

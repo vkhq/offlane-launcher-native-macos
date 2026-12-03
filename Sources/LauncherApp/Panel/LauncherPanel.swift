@@ -106,8 +106,7 @@ final class LauncherPanel: NSPanel {
     override func sendEvent(_ event: NSEvent) {
         switch event.type {
         case .keyDown:
-            if let key = Self.panelKey(event), onKeyEquivalent?(key) == true { return }
-            if onKeyDown?(event) == true { return }
+            if firstLook(event) { return }
         case .flagsChanged:
             onFlagsChanged?(event)
         case .leftMouseDown, .leftMouseDragged, .leftMouseUp:
@@ -116,6 +115,26 @@ final class LauncherPanel: NSPanel {
             break
         }
         super.sendEvent(event)
+    }
+
+    /// The key event the panel's own keys last looked at: a ⌘ key comes
+    /// here first (`performKeyEquivalent`, before the main menu) and, if
+    /// neither the panel nor the menu took it, again through `sendEvent`.
+    private weak var looked: NSEvent?
+
+    /// The panel's keys (⌘W, ⌘⇧L, ⌘K, then the launcher's: ⌘↵, ⌘1–⌘9, ⌘Z
+    /// when it undoes the core's last action) before the main menu's Edit
+    /// items and the field; once per event. True if taken.
+    private func firstLook(_ event: NSEvent) -> Bool {
+        if looked === event { return false }
+        looked = event
+        if let key = Self.panelKey(event), onKeyEquivalent?(key) == true { return true }
+        return onKeyDown?(event) == true
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.type == .keyDown, firstLook(event) { return true }
+        return super.performKeyEquivalent(with: event)
     }
 
     // Quick Look asks the key window's responders for a controller: the
