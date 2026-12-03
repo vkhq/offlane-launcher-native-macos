@@ -129,3 +129,23 @@ import Testing
         #expect(try String(contentsOf: dir.appendingPathComponent("parity.md"), encoding: .utf8) == md)
     }
 }
+
+@Suite struct GamutClipTests {
+    @Test func greysAndPrimariesInsideSRGBStay() {
+        for v: UInt8 in [0, 19, 30, 128, 255] {
+            let c = GamutClip.sRGB(v, v, v)
+            #expect(abs(Int(c.0) - Int(v)) <= 1 && abs(Int(c.1) - Int(v)) <= 1 && abs(Int(c.2) - Int(v)) <= 1)
+        }
+    }
+
+    /// Tailwind's pink-600 in P3 comes out as its clipped sRGB token, as
+    /// Chromium draws it: green clipped to nothing.
+    @Test func outsideSRGBIsClipped() {
+        let p3 = Tokens.Color.pink600.p3
+        let c = GamutClip.sRGB(UInt8((p3.red * 255).rounded()), UInt8((p3.green * 255).rounded()), UInt8((p3.blue * 255).rounded()))
+        let s = Tokens.Color.pink600.sRGB
+        #expect(abs(Int(c.0) - Int((s.red * 255).rounded())) <= 1)
+        #expect(c.1 == 0)
+        #expect(abs(Int(c.2) - Int((s.blue * 255).rounded())) <= 1)
+    }
+}

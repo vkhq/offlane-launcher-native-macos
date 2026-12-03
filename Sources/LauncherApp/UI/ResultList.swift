@@ -46,8 +46,8 @@ struct ResultList: View {
         }
         .frame(width: width, alignment: .topLeading)
         .padding(.top, -shown.scrollTop)
-        .frame(width: width, alignment: .top)
-        .frame(maxHeight: .infinity, alignment: .top)
+        // As tall as what shows, however long the content.
+        .frame(width: width, height: model.viewport, alignment: .top)
         .clipped()
         .mask {
             LinearGradient(

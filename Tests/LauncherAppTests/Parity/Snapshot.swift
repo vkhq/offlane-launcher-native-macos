@@ -62,7 +62,9 @@ enum Snapshot {
         let window = NSWindow(
             contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false
         )
-        window.colorSpace = .sRGB
+        // Drawn in Display P3, as on the Mac's screen, then brought to sRGB
+        // as Chromium's screenshots are (`GamutClip`).
+        window.colorSpace = .displayP3
         window.appearance = NSAppearance(named: .darkAqua)
         window.backgroundColor = NSColor(
             srgbRed: CGFloat(backdrop.0) / 255, green: CGFloat(backdrop.1) / 255,
@@ -81,14 +83,18 @@ enum Snapshot {
                 bitmapDataPlanes: nil, pixelsWide: pixelsWide, pixelsHigh: pixelsHigh,
                 bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
                 colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
-            )?.retagging(with: .sRGB)
+            )?.retagging(with: .displayP3)
         )
         rep.size = size
         host.cacheDisplay(in: host.bounds, to: rep)
         let drawn = try XCTUnwrap(rep.cgImage)
 
-        // The view over the backdrop, flattened.
-        let image = try flatten(drawn, width: pixelsWide, height: pixelsHigh, backdrop: backdrop)
+        // The view over the backdrop (a grey, the same numbers in P3),
+        // flattened in P3, then clipped into sRGB.
+        let p3 = try flatten(
+            drawn, width: pixelsWide, height: pixelsHigh, backdrop: backdrop, space: CGColorSpace.displayP3
+        )
+        let image = GamutClip.sRGB(p3: p3)
         let probes = box.frames.mapValues {
             ParityRect(x: $0.minX, y: $0.minY, w: $0.width, h: $0.height)
         }
@@ -97,10 +103,11 @@ enum Snapshot {
 
     /// An image as sRGB RGBA8 over an opaque backdrop.
     static func flatten(
-        _ image: CGImage, width: Int, height: Int, backdrop: (UInt8, UInt8, UInt8)
+        _ image: CGImage, width: Int, height: Int, backdrop: (UInt8, UInt8, UInt8),
+        space name: CFString = CGColorSpace.sRGB
     ) throws -> ParityImage {
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
-        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+        let space = try XCTUnwrap(CGColorSpace(name: name))
         try pixels.withUnsafeMutableBytes { buffer in
             let context = try XCTUnwrap(
                 CGContext(
@@ -110,10 +117,10 @@ enum Snapshot {
                 )
             )
             context.setFillColor(
-                CGColor(
-                    srgbRed: CGFloat(backdrop.0) / 255, green: CGFloat(backdrop.1) / 255,
-                    blue: CGFloat(backdrop.2) / 255, alpha: 1
-                )
+                try XCTUnwrap(CGColor(
+                    colorSpace: space,
+                    components: [CGFloat(backdrop.0) / 255, CGFloat(backdrop.1) / 255, CGFloat(backdrop.2) / 255, 1]
+                ))
             )
             context.fill(CGRect(x: 0, y: 0, width: width, height: height))
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))

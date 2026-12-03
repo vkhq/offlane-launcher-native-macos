@@ -15,6 +15,12 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     /// The text after each edit, and whether an input method is still
     /// composing it.
     var onText: ((_ text: String, _ composing: Bool) -> Void)?
+    /// Sets the field's text as the reference does, face by script and at
+    /// its weight: the field's own `font` loses the weight axis when AppKit
+    /// draws with it (typed text came out at 400).
+    var style: ((String) -> NSAttributedString)? {
+        didSet { restyle() }
+    }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -65,6 +71,7 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
 
     /// Reports the editor's own text: asking the field would end the editing.
     func report(_ editor: NSTextView?) {
+        if let editor { restyle(editor) }
         let now = (text: editor?.string ?? stringValue, composing: editor?.hasMarkedText() ?? false)
         if let reported, reported == now { return }
         reported = now
@@ -73,7 +80,37 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
 
     /// Cleared from outside (on hide): the next text is new.
     override var stringValue: String {
-        didSet { reported = nil }
+        didSet {
+            reported = nil
+            restyle()
+        }
+    }
+
+    private var restyling = false
+
+    /// The text in its faces: in the editor while editing, else in the cell.
+    private func restyle() {
+        guard style != nil, !restyling else { return }
+        if let editor = currentEditor() as? NSTextView { return restyle(editor) }
+        restyling = true
+        defer { restyling = false }
+        attributedStringValue = style?(stringValue) ?? NSAttributedString(string: stringValue)
+    }
+
+    /// Restyles the editor's text without changing it, nor the selection;
+    /// not while an input method is composing.
+    func restyle(_ editor: NSTextView) {
+        guard let style, !editor.hasMarkedText(), let storage = editor.textStorage else { return }
+        let styled = style(editor.string)
+        guard styled.length == storage.length else { return }
+        storage.beginEditing()
+        styled.enumerateAttributes(in: NSRange(location: 0, length: styled.length)) { attributes, range, _ in
+            storage.setAttributes(attributes, range: range)
+        }
+        storage.endEditing()
+        // What is typed next starts in the first face, at the weight.
+        let typing = style("a")
+        if typing.length > 0 { editor.typingAttributes = typing.attributes(at: 0, effectiveRange: nil) }
     }
 }
 

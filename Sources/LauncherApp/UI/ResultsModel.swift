@@ -60,7 +60,7 @@ final class ResultsModel {
     }
 
     func clicked(_ item: Item) {
-        let count = NSApp.currentEvent?.clickCount ?? 1
+        let count = NSApplication.shared.currentEvent?.clickCount ?? 1
         if ListRules.clickRuns(item, clickCount: count) { onRun(item) }
     }
 

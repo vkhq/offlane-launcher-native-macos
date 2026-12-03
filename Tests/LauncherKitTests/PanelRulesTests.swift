@@ -173,10 +173,13 @@ import Testing
         #expect(Tokens.LineHeight.base.points(forFontSize: Tokens.FontSize.px17.size) == 25.5)
     }
 
-    @Test func baselineAsChromiumOnTheMac() {
-        // Inter at 17: ascent 0.96875 em, descent 0.2421875 em.
-        let baseline = TextBox.baseline(lineHeight: 25.5, ascent: 0.96875 * 17, descent: 0.2421875 * 17)
-        #expect(baseline == 18.75)
+    /// Inter (ascent 0.96875 em, descent 0.2421875 em) in a 1.5 line box,
+    /// where Chromium puts the baseline (measured in the page: an empty
+    /// inline block on the baseline, for each size the launcher uses).
+    @Test(arguments: [(11.0, 12.0), (12, 13), (13, 14), (17, 18), (22, 24)])
+    func baselineAsChromium(size: Double, baseline: Double) {
+        let lineHeight = Tokens.LineHeight.base.points(forFontSize: size)
+        #expect(TextBox.baseline(lineHeight: lineHeight, ascent: 0.96875 * size, descent: 0.2421875 * size) == baseline)
     }
 }
 

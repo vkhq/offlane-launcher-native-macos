@@ -43,10 +43,10 @@ struct SearchField: NSViewRepresentable {
     static let fontSize = Tokens.FontSize.px17.size
     static let lineHeight = Tokens.LineHeight.base.points(forFontSize: fontSize)
     /// How far the field is moved so its text's ink lies where Chromium's
-    /// does: AppKit's cell draws 17 pt Inter 1.5 pt right of and 2.5 pt
+    /// does: AppKit's cell draws 17 pt Inter 1.5 pt right of and 3.25 pt
     /// higher than the baseline rule puts it (measured by the parity test's
     /// ink bounds on macOS 27, states 1 and 18).
-    static let cellCorrection = CGVector(dx: -1.5, dy: 2.5)
+    static let cellCorrection = CGVector(dx: -1.5, dy: 3.25)
 
     func makeNSView(context: Context) -> FieldBox { FieldBox(field: field) }
     func updateNSView(_ view: FieldBox, context: Context) {}
@@ -137,6 +137,18 @@ extension KeyField {
         field.font = fonts?.font(face: 0, size: size, weight: weight).map { $0 as NSFont }
             ?? NSFont.systemFont(ofSize: size, weight: InterFonts.systemWeight(weight))
         field.textColor = Tokens.Color.white.nsColor
+        if let fonts {
+            field.style = { text in
+                let styled = NSMutableAttributedString(
+                    attributedString: fonts.attributed(text, size: size, weight: weight)
+                )
+                styled.addAttribute(
+                    .foregroundColor, value: Tokens.Color.white.nsColor,
+                    range: NSRange(location: 0, length: styled.length)
+                )
+                return styled
+            }
+        }
         let placeholder = "Search…"
         let text = NSMutableAttributedString(
             attributedString: fonts?.attributed(placeholder, size: size, weight: weight)
