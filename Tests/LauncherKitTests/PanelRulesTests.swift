@@ -154,3 +154,12 @@ import Testing
         #expect(PanelKey(key: "l", command: true, shift: true, option: false, control: false, isRepeat: true) == nil)
     }
 }
+
+@Suite struct PanelFrameTests {
+    @Test func asTheReferenceWindowUntilMeasured() {
+        #expect(PanelFrame.corners == .system)
+        #expect(PanelFrame.materialMask(for: .system) == 9)
+        #expect(PanelFrame.materialMask(for: .radius(12)) == 12)
+        #expect(PanelFrame.hasShadow)
+    }
+}

@@ -56,15 +56,11 @@ final class PanelController {
         let size = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height)
         panel = LauncherPanel(contentRect: CGRect(origin: .zero, size: size))
 
-        let material = NSVisualEffectView(frame: CGRect(origin: .zero, size: size))
-        material.material = .hudWindow
-        material.blendingMode = .behindWindow
-        material.state = .active
-        material.autoresizingMask = [.width, .height]
+        let content = NSView(frame: CGRect(origin: .zero, size: size))
         let tint = NSHostingView(rootView: PanelTint())
-        tint.frame = material.bounds
+        tint.frame = content.bounds
         tint.autoresizingMask = [.width, .height]
-        material.addSubview(tint)
+        content.addSubview(tint)
 
         field = KeyField(frame: .zero)
         let fieldSize = Tokens.FontSize.px17.size
@@ -79,8 +75,8 @@ final class PanelController {
             width: size.width - 2 * Tokens.Spacing.s4, height: fieldHeight
         )
         field.autoresizingMask = [.width, .minYMargin]
-        material.addSubview(field)
-        panel.contentView = material
+        content.addSubview(field)
+        panel.setContent(content)
 
         wire()
     }

@@ -12,8 +12,10 @@ final class PanelSpikeTests: XCTestCase {
     func testSetUpAsTheReferenceWindow() {
         let panel = LauncherPanel(contentRect: CGRect(x: 0, y: 0, width: 750, height: 475))
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
-        XCTAssertTrue(panel.styleMask.contains(.borderless))
-        XCTAssertFalse(panel.styleMask.contains(.titled))
+        // Titled, its title bar hidden, as the reference's frameless window.
+        XCTAssertTrue(panel.styleMask.contains(.titled))
+        XCTAssertTrue(panel.styleMask.contains(.fullSizeContentView))
+        XCTAssertFalse(panel.styleMask.contains(.resizable))
         XCTAssertEqual(panel.level, .popUpMenu)
         XCTAssertTrue(panel.collectionBehavior.contains(.canJoinAllSpaces))
         XCTAssertTrue(panel.collectionBehavior.contains(.fullScreenAuxiliary))

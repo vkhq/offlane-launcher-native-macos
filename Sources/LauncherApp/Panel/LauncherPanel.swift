@@ -13,10 +13,24 @@ final class LauncherPanel: NSPanel {
         .canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle,
     ]
 
-    init(contentRect: NSRect) {
+    /// Who rounds its corners (PanelFrame).
+    let corners: PanelFrame.Corners
+
+    /// The window's style for its corners: with the system's, a titled
+    /// window whose title bar is hidden and whose content fills it, as the
+    /// reference's frameless window is, so macOS rounds and shadows it.
+    static func styleMask(for corners: PanelFrame.Corners) -> NSWindow.StyleMask {
+        switch corners {
+        case .system: [.titled, .fullSizeContentView, .nonactivatingPanel]
+        case .radius: [.borderless, .nonactivatingPanel]
+        }
+    }
+
+    init(contentRect: NSRect, corners: PanelFrame.Corners = PanelFrame.corners) {
+        self.corners = corners
         super.init(
             contentRect: contentRect,
-            styleMask: [.borderless, .nonactivatingPanel],
+            styleMask: Self.styleMask(for: corners),
             backing: .buffered,
             defer: false
         )
@@ -31,12 +45,43 @@ final class LauncherPanel: NSPanel {
         isReleasedWhenClosed = false
         // No motion: the panel appears and goes at once.
         animationBehavior = .none
-        hasShadow = true
+        hasShadow = PanelFrame.hasShadow
         isOpaque = false
         backgroundColor = .clear
+        tabbingMode = .disallowed
+        if corners == .system {
+            // No title and no buttons: only the rounding and the shadow.
+            titleVisibility = .hidden
+            titlebarAppearsTransparent = true
+            for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                standardWindowButton(button)?.isHidden = true
+            }
+        }
         // Dark even while the rest of macOS is light.
         appearance = NSAppearance(named: .darkAqua)
     }
+
+    /// Sets what the panel shows: macOS's HUD material, masked as the
+    /// reference's is, with `content` over it.
+    func setContent(_ content: NSView) {
+        let root = NSView(frame: CGRect(origin: .zero, size: frame.size))
+        root.wantsLayer = true
+        let material = PanelMaterial.make(frame: root.bounds, corners: corners)
+        root.addSubview(material)
+        content.frame = root.bounds
+        content.autoresizingMask = [.width, .height]
+        root.addSubview(content)
+        if case .radius(let radius) = corners {
+            root.layer?.cornerRadius = radius
+            root.layer?.cornerCurve = .continuous
+            root.layer?.masksToBounds = true
+        }
+        contentView = root
+        self.material = material
+    }
+
+    /// The material under the content, once set.
+    private(set) var material: NSVisualEffectView?
 
     /// Borderless windows can't be key unless they say so; the panel takes
     /// the keys for its field.
