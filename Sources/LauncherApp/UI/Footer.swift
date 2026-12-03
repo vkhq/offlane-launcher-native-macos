@@ -54,10 +54,10 @@ struct FooterView: View {
 /// it, opaque over the rows under it.
 struct FooterPill: View {
     var body: some View {
-        Capsule(style: .continuous)
+        Capsule()
             .fill(Color(nsColor: .controlBackgroundColor))
             .overlay(
-                Capsule(style: .continuous)
+                Capsule()
                     .strokeBorder(Color(nsColor: .separatorColor), lineWidth: Tokens.BorderWidth.px1)
             )
     }

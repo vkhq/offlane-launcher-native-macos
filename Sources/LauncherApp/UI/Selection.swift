@@ -24,12 +24,22 @@ enum Selection {
 
     /// Text on the accent.
     static let onAccent = Color(nsColor: .alternateSelectedControlTextColor)
+}
 
-    /// The text style of a row: on the accent, the alternate colour (its
-    /// secondary text that colour's second level); elsewhere the labels'
-    /// own hierarchy.
-    static func ink(selected: Bool, emphasized: Bool) -> AnyShapeStyle {
-        selected && emphasized ? AnyShapeStyle(onAccent) : AnyShapeStyle(HierarchicalShapeStyle.primary)
+/// A row's text on the accent: its primary and secondary text both in the
+/// alternate colour, as a selected row in a source list or table has it
+/// (secondary grey would fade into the accent); elsewhere the labels' own
+/// hierarchy.
+struct SelectionInk: ViewModifier {
+    let onAccent: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if onAccent {
+            content.foregroundStyle(Selection.onAccent, Selection.onAccent)
+        } else {
+            content
+        }
     }
 }
 #endif

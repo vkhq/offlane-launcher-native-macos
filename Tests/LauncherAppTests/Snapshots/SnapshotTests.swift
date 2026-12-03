@@ -6,7 +6,7 @@ import XCTest
 @testable import LauncherApp
 
 /// The app's own look, state by state, against its goldens (`Snapshot`),
-/// each in dark and light (and a few with Increase Contrast too), with the
+/// each in dark and light, with the
 /// panel holding the keys (the selection emphasized). The rows are the
 /// ones each state's fixture recorded (`shown` in reference/shots), served
 /// by a fake core over the core's protocol and asked of it as the core
@@ -20,9 +20,7 @@ final class SnapshotTests: XCTestCase {
     }
 
     /// The looks every state is drawn in.
-    static let looks: [Snapshot.Look] = [.dark, .light]
-    /// Both, and both with Increase Contrast.
-    static let allLooks = Snapshot.Look.allCases
+    static let looks = Snapshot.Look.allCases
 
     static func shot(_ name: String) throws -> ReferenceShot {
         try ReferenceShot.load(Snapshot.states.appendingPathComponent("\(name).json"))
@@ -104,7 +102,7 @@ final class SnapshotTests: XCTestCase {
     /// Nothing typed: pinned items, suggestions, the commands and a hint.
     func testEmpty() async throws { try await launcher("01-empty") }
     /// "saf": an app, commands and the fallbacks.
-    func testApps() async throws { try await launcher("02-saf", looks: Self.allLooks) }
+    func testApps() async throws { try await launcher("02-saf") }
     /// The same while the panel doesn't have the keys: the selection grey.
     func testAppsInactive() async throws { try await launcher("02-saf", isKey: false) }
     /// "rep": apps, then Files.
@@ -114,7 +112,7 @@ final class SnapshotTests: XCTestCase {
     /// ⌘ held: ⌘1…⌘9 in the kind's place.
     func testCommandHeld() async throws { try await launcher("05-command-held") }
     /// Alias capsules.
-    func testAliases() async throws { try await launcher("06-aliases", looks: Self.allLooks) }
+    func testAliases() async throws { try await launcher("06-aliases") }
     /// A dimmed row.
     func testDimmed() async throws { try await launcher("07-dimmed") }
     /// Clipboard rows: text, link, a picture and a colour showing themselves.
@@ -126,15 +124,15 @@ final class SnapshotTests: XCTestCase {
     /// A note from the file search.
     func testFilesNote() async throws { try await launcher("11-files-note") }
     /// After an action: the rows stay (the note in the footer is a later step).
-    func testToast() async throws { try await launcher("12-toast", looks: Self.allLooks) }
+    func testToast() async throws { try await launcher("12-toast") }
     /// A file's row selected.
     func testFileSelected() async throws { try await launcher("13-footer-secondary") }
     /// ⌘K: the action panel for an app.
-    func testActions() async throws { try await launcher("14-actions", looks: Self.allLooks) }
+    func testActions() async throws { try await launcher("14-actions") }
     /// ⌘K filtered by what is typed in its field.
     func testActionsFiltered() async throws { try await launcher("15-actions-filtered") }
     /// ⌘K: a destructive action waiting for its second ↵.
-    func testActionsConfirm() async throws { try await launcher("16-actions-confirm", looks: Self.allLooks) }
+    func testActionsConfirm() async throws { try await launcher("16-actions-confirm") }
     /// ⌘K: nothing matches.
     func testActionsNone() async throws { try await launcher("17-actions-none") }
     /// Kept open: the pin at the right of the field.

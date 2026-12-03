@@ -307,13 +307,14 @@ struct ActionRow: View {
             if let key = action.shortcut {
                 Text(key)
                     .font(.callout)
-                    .foregroundStyle(onAccent ? AnyShapeStyle(tint) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .fixedSize()
             }
         }
         .padding(.horizontal, CGFloat(ActionPanelLayout.rowInset))
         .frame(width: width, height: CGFloat(ActionPanelLayout.row))
+        .modifier(SelectionInk(onAccent: onAccent))
         .background {
             if selected {
                 RoundedRectangle(cornerRadius: Tokens.Radius.lg, style: .continuous)

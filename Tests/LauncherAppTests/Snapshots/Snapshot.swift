@@ -21,19 +21,16 @@ import XCTest
 /// golden, written to the out folder's `goldens/` for committing.
 @MainActor
 enum Snapshot {
-    /// An appearance a state is drawn in.
+    /// An appearance a state is drawn in. (The high-contrast appearances
+    /// can't be had offscreen: asked for by name, macOS draws the plain
+    /// ones, so Increase Contrast is checked by eye on the Mac.)
     enum Look: String, CaseIterable {
         case dark, light
-        /// Increase Contrast on.
-        case darkContrast = "dark-contrast"
-        case lightContrast = "light-contrast"
 
         var name: NSAppearance.Name {
             switch self {
             case .dark: .darkAqua
             case .light: .aqua
-            case .darkContrast: .accessibilityHighContrastDarkAqua
-            case .lightContrast: .accessibilityHighContrastAqua
             }
         }
 

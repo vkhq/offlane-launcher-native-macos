@@ -167,7 +167,7 @@ struct ResultRow: View {
         }
         .padding(.horizontal, Tokens.Spacing.s2)
         .frame(width: Self.width, height: answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5, alignment: .leading)
-        .foregroundStyle(Selection.ink(selected: active, emphasized: isKey))
+        .modifier(SelectionInk(onAccent: active && isKey))
         .background {
             if active {
                 RoundedRectangle(cornerRadius: Tokens.Radius.px10, style: .continuous)
