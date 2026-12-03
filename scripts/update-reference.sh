@@ -20,6 +20,29 @@ paths=(
   src/renderer/components/LauncherSettings.tsx
   src/renderer/components/settingsParts.tsx
   src/renderer/theme.css
+  src/renderer/index.css
+  src/renderer/declarations.d.ts
+  src/preload/launcher.ts
+  # What the launcher page and Settings › Launcher import from elsewhere in
+  # the app: the parity harness bundles the real page, so it needs them all.
+  src/renderer/components/LauncherChoices.tsx
+  src/renderer/components/LauncherPins.tsx
+  src/renderer/toolkit/types.ts
+  src/renderer/toolkit/styles.ts
+  src/shared/fileKinds.ts
+  src/shared/helper/reasons.ts
+  src/shared/llama.ts
+  src/shared/whisper.ts
+  src/shared/engines.ts
+  src/shared/languages.ts
+  src/shared/tools.ts
+  src/shared/undecodable.ts
+  src/shared/textResult.ts
+  src/shared/externalTools.ts
+  src/shared/media/engines.ts
+  src/tools/manifest.ts
+  src/tools/groups.ts
+  package.json
   assets/brand/trayTemplate.png
   assets/brand/trayTemplate@2x.png
   LICENSE

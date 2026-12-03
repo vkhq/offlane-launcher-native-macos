@@ -17,6 +17,8 @@ fi
 if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   echo 'export PATH="$HOME/.swift/usr/bin:$PATH"' >>"$CLAUDE_ENV_FILE"
 fi
+# A "none" marker was written before bootstrap.sh existed: it no longer counts.
+[ "$(cat "$state/done" 2>/dev/null)" = none ] && rm -f "$state/done"
 if [ -f "$state/done" ]; then
   echo "Bootstrap: ready (.bootstrap/done)."
   exit 0

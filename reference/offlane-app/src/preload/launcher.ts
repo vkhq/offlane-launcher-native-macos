@@ -1,0 +1,328 @@
+// The launcher panel's preload, kept apart from the main window's so the
+// panel's page gets only the few functions it needs. As there, it never gets
+// ipcRenderer itself, which could call any channel.
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
+
+import type { IpcResult } from '../shared/ipc';
+import type {
+  FormOption,
+  FormResult,
+  FormToolResult,
+  FormValues,
+  LauncherView,
+  ViewPatch,
+  ViewSection,
+} from '../shared/launcher/views';
+import type { HeldState } from '../shared/launcher/held';
+import type { TypedAnswer, TypedRequest } from '../shared/launcher/params';
+import type { QuickJob, QuickJobAction } from '../shared/launcher/quickJobs';
+import {
+  type ActionDescriptor,
+  LAUNCHER_IPC,
+  type LauncherContext,
+  type LauncherItem,
+  type LauncherState,
+  type PasteAnswer,
+  type ResultsChunk,
+  type RunRequest,
+  type RunResult,
+  type SearchRequest,
+  type SearchResponse,
+} from '../shared/launcher/types';
+import type { PillView } from '../shared/launcher/pill';
+
+/** Listens for a message from main; returns a function that stops it. */
+function on(channel: string, cb: () => void): () => void {
+  const listener = () => cb();
+  ipcRenderer.on(channel, listener);
+  return () => ipcRenderer.removeListener(channel, listener);
+}
+
+/** Where files are, of those that are anywhere: only the preload can ask. */
+const pathsOf = (files: File[]) =>
+  [...files].map((file) => webUtils.getPathForFile(file)).filter(Boolean);
+
+const launcher = {
+  /** Asks main to hide the panel (it first sends will-hide). */
+  hide: async (): Promise<void> => {
+    await ipcRenderer.invoke(LAUNCHER_IPC.hide);
+  },
+  /** After will-hide: the page has cleared itself, and that is drawn. */
+  ready: (): void => ipcRenderer.send(LAUNCHER_IPC.ready),
+  /** After shown: the page's first fresh frame is drawn. */
+  painted: (): void => ipcRenderer.send(LAUNCHER_IPC.painted),
+  /** Does something to an item (opens a tool, runs a command), named by
+   *  its id; main checks it and does the rest. */
+  run: async (request: RunRequest): Promise<RunResult> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.run,
+      request,
+    )) as IpcResult<RunResult>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Every action for an item, for the ⌘K panel. */
+  actions: async (itemId: string): Promise<ActionDescriptor[]> => {
+    const answer = (await ipcRenderer.invoke(LAUNCHER_IPC.actions, {
+      itemId,
+    })) as IpcResult<ActionDescriptor[]>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** The apps main finds for a query (an empty one: those used most),
+   *  scored to merge with the page's own results. */
+  search: async (request: SearchRequest): Promise<SearchResponse> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.search,
+      request,
+    )) as IpcResult<SearchResponse>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Files for a search, as main finds them; returns a function that stops
+   *  listening. */
+  onResults: (cb: (chunk: ResultsChunk) => void): (() => void) => {
+    const listener = (_event: unknown, chunk: ResultsChunk) => cb(chunk);
+    ipcRenderer.on(LAUNCHER_IPC.results, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.results, listener);
+  },
+  /** Changes to an open view; returns a function that stops listening. */
+  onViewPatch: (cb: (patch: ViewPatch) => void): (() => void) => {
+    const listener = (_event: unknown, patch: ViewPatch) => cb(patch);
+    ipcRenderer.on(LAUNCHER_IPC.viewPatch, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.viewPatch, listener);
+  },
+  /** A view to show at once, for an item whose hotkey was pressed. */
+  onPushView: (
+    cb: (pushed: { viewId: string; view: LauncherView }) => void,
+  ): (() => void) => {
+    const listener = (
+      _event: unknown,
+      pushed: { viewId: string; view: LauncherView },
+    ) => cb(pushed);
+    ipcRenderer.on(LAUNCHER_IPC.pushView, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.pushView, listener);
+  },
+  /** How tall the menu's window is to be. */
+  menuHeight: (height: number): void =>
+    ipcRenderer.send(LAUNCHER_IPC.menuHeight, height),
+  /** A menu's window has been opened and drawn in: show it. */
+  menuReady: (): void => ipcRenderer.send(LAUNCHER_IPC.menuReady),
+  /** While a new hotkey is pressed, none fires. */
+  recordHotkey: (recording: boolean): void =>
+    ipcRenderer.send(LAUNCHER_IPC.recordHotkey, recording),
+  /** The quick conversions to show; returns a function that stops
+   *  listening. */
+  onJobs: (cb: (jobs: QuickJob[]) => void): (() => void) => {
+    const listener = (_event: unknown, jobs: QuickJob[]) => cb(jobs);
+    ipcRenderer.on(LAUNCHER_IPC.jobs, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.jobs, listener);
+  },
+  /** What is typed, read as settings for what is held: rows for them. */
+  typed: async (request: TypedRequest): Promise<TypedAnswer> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.typed,
+      request,
+    )) as IpcResult<TypedAnswer>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Undoes the newest run, if it has just ended: what it made goes to the
+   *  Trash. What was done, to say. */
+  undo: async (): Promise<string> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.undo,
+    )) as IpcResult<string>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** The rows of runs that ended lately; returns a function that stops
+   *  listening. */
+  onFinished: (cb: (rows: LauncherItem[]) => void): (() => void) => {
+    const listener = (_event: unknown, rows: LauncherItem[]) => cb(rows);
+    ipcRenderer.on(LAUNCHER_IPC.finished, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.finished, listener);
+  },
+  /** A button of one's card, or ⌘. on it; what to ask, if it is asked
+   *  again to be sure. */
+  jobAction: async (
+    id: string,
+    action: QuickJobAction,
+  ): Promise<{ ask?: string; job?: string }> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.jobAction,
+      id,
+      action,
+    )) as IpcResult<{ ask?: string; job?: string }>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Rows for a view that main searches, by what is typed and its filter. */
+  viewSearch: async (
+    viewId: string,
+    query: string,
+    filter?: string,
+  ): Promise<ViewSection[]> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.viewSearch,
+      viewId,
+      query,
+      filter,
+    )) as IpcResult<ViewSection[]>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** The choices that follow from some text, for an open form, by field. */
+  resolveForm: async (
+    viewId: string,
+    text: string,
+  ): Promise<Record<string, FormOption>> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.formResolve,
+      viewId,
+      text,
+    )) as IpcResult<Record<string, FormOption>>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** One of an open form's buttons. */
+  formTool: async (viewId: string, tool: string): Promise<FormToolResult> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.formTool,
+      viewId,
+      tool,
+    )) as IpcResult<FormToolResult>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Sends a form that was filled in. */
+  submitForm: async (
+    viewId: string,
+    values: FormValues,
+  ): Promise<FormResult> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.formSubmit,
+      viewId,
+      values,
+    )) as IpcResult<FormResult>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Holds the files of these rows (files and outputs main listed), or
+   *  adds them to what is held; what is held then. */
+  holdItems: async (ids: string[], add = false): Promise<HeldState | null> => {
+    const answer = (await ipcRenderer.invoke(LAUNCHER_IPC.holdItems, {
+      ids,
+      ...(add && { add: true }),
+    })) as IpcResult<HeldState | null>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** How many of these dropped files are on this Mac. */
+  filesHere: (files: File[]): number => pathsOf(files).length,
+  /** Holds dropped files, or adds them; what is held then. Where they are is
+   *  only for main. */
+  holdFiles: async (files: File[], add = false): Promise<HeldState | null> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.holdFiles,
+      pathsOf(files),
+      add,
+    )) as IpcResult<HeldState | null>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Holds a dropped link. */
+  holdLink: async (url: string): Promise<void> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.holdLink,
+      url,
+    )) as IpcResult<void>;
+    if (!answer.ok) throw new Error(answer.error.message);
+  },
+  /** Holds the files, picture or link on the clipboard, if it has any. */
+  paste: async (): Promise<PasteAnswer> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.paste,
+    )) as IpcResult<PasteAnswer>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Has the person choose files to hold, or to add. */
+  choose: async (): Promise<void> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.choose,
+    )) as IpcResult<void>;
+    if (!answer.ok) throw new Error(answer.error.message);
+  },
+  /** Drags a row's files out of the panel, or (by the hold's id) what is
+   *  held: which they are is only for main. */
+  dragOut: (id: string): void => ipcRenderer.send(LAUNCHER_IPC.dragOut, id),
+  /** Keeps the panel open whatever else is clicked, or no longer. */
+  keepOpen: (on: boolean): void => ipcRenderer.send(LAUNCHER_IPC.keepOpen, on),
+  /** Whether it is kept open now; returns a function that stops
+   *  listening. */
+  onKeptOpen: (cb: (on: boolean) => void): (() => void) => {
+    const listener = (_event: unknown, kept: boolean) => cb(kept);
+    ipcRenderer.on(LAUNCHER_IPC.keptOpen, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.keptOpen, listener);
+  },
+  /** Lets go of what is held, or (`last`) of the file added last. */
+  release: async (last = false): Promise<void> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.release,
+      last ? { last: true } : {},
+    )) as IpcResult<void>;
+    if (!answer.ok) throw new Error(answer.error.message);
+  },
+  /** Stops the file search under way. */
+  cancel: (): void => ipcRenderer.send(LAUNCHER_IPC.cancel),
+  /** Icons by key (at most 30), as data: URLs; a key with no icon is
+   *  left out. */
+  icons: async (keys: string[]): Promise<Record<string, string>> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.icons,
+      keys,
+    )) as IpcResult<Record<string, string>>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** What to list now: which hidden-until-enabled tools are on. */
+  state: async (): Promise<LauncherState> => {
+    const answer = (await ipcRenderer.invoke(
+      LAUNCHER_IPC.state,
+    )) as IpcResult<LauncherState>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** The panel is about to show. */
+  onShown: (cb: () => void) => on(LAUNCHER_IPC.shown, cb),
+  /** Just after it: what main noticed, if anything (a copied link). */
+  onContext: (cb: (context: LauncherContext) => void): (() => void) => {
+    const listener = (_event: unknown, context: LauncherContext) => cb(context);
+    ipcRenderer.on(LAUNCHER_IPC.context, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.context, listener);
+  },
+  /** What is held now, or null once it is let go; returns a function that
+   *  stops listening. */
+  onHeld: (cb: (state: HeldState | null) => void): (() => void) => {
+    const listener = (_event: unknown, state: HeldState | null) => cb(state);
+    ipcRenderer.on(LAUNCHER_IPC.held, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.held, listener);
+  },
+  /** The panel is about to hide: clear the page, then call ready(). */
+  onWillHide: (cb: () => void) => on(LAUNCHER_IPC.willHide, cb),
+  /** Something typed was searched and used, for ↑ later. */
+  searched: (text: string): void =>
+    ipcRenderer.send(LAUNCHER_IPC.searched, text),
+  /** For the pill a hotkey's run shows: how it goes, or null. */
+  onPill: (cb: (view: PillView | null) => void): (() => void) => {
+    const listener = (_event: unknown, view: PillView | null) => cb(view);
+    ipcRenderer.on(LAUNCHER_IPC.pill, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.pill, listener);
+  },
+};
+
+/** What the launcher page finds on `window.launcher`. */
+export type LauncherApi = typeof launcher;
+
+contextBridge.exposeInMainWorld('launcher', launcher);

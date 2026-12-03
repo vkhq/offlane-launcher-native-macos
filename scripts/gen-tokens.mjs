@@ -197,8 +197,10 @@ const themeColors = {};
 for (const [k, v] of theme) {
   if (!k.startsWith('--color-')) continue;
   const name = k.slice('--color-'.length);
-  themeColors[name] = { ...encode(parseColor(v)), css: v };
-  addColor(camel(name), v, k);
+  // A theme colour may name another (`--color-link: var(--color-green-900)`).
+  const text = resolveVars(v, new Map());
+  themeColors[name] = { ...encode(parseColor(text)), css: text };
+  addColor(camel(name), text, k);
 }
 
 const COLOR_PROPS = new Set([

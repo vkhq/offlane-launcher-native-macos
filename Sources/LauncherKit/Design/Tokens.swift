@@ -69,6 +69,8 @@ public enum Tokens {
         public static let launcherTint = TokenColor(p3: RGBA(0.047059, 0.047059, 0.047059, 0.6), sRGB: RGBA(0.047059, 0.047059, 0.047059, 0.6), isInSRGB: true)
         /// `--color-line: #dcdcdc`
         public static let line = TokenColor(p3: RGBA(0.862745, 0.862745, 0.862745, 1), sRGB: RGBA(0.862745, 0.862745, 0.862745, 1), isInSRGB: true)
+        /// `--color-link: oklch(39.3% 0.095 152.535)`
+        public static let link = TokenColor(p3: RGBA(0.147288, 0.323577, 0.185694, 1), sRGB: RGBA(0.051125, 0.328689, 0.170172, 1), isInSRGB: true)
         /// `--color-neutral-600: oklch(43.9% 0 none)`
         public static let neutral600 = TokenColor(p3: RGBA(0.321993, 0.321993, 0.321993, 1), sRGB: RGBA(0.321993, 0.321993, 0.321993, 1), isInSRGB: true)
         /// `--color-neutral-900: oklch(20.5% 0 none)`
@@ -164,6 +166,7 @@ public enum Tokens {
             "launcherSoft": launcherSoft,
             "launcherTint": launcherTint,
             "line": line,
+            "link": link,
             "neutral600": neutral600,
             "neutral900": neutral900,
             "neutral950": neutral950,

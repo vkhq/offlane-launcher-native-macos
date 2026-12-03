@@ -36,7 +36,13 @@ if [ "$(uname)" = Linux ]; then
     name="swift-$SWIFT_VERSION-RELEASE-$tag"
     url="https://download.swift.org/swift-$SWIFT_VERSION-release/$plat/swift-$SWIFT_VERSION-RELEASE/$name.tar.gz"
     tmp="$(mktemp -d)"
-    curl -fsSL -o "$tmp/swift.tar.gz" "$url" || fail "download of $url (host download.swift.org)"
+    # A large download through the session's proxy can be cut off: resume it.
+    got=
+    for try in 1 2 3 4 5 6; do
+      if curl -fsSL --retry 3 -C - -o "$tmp/swift.tar.gz" "$url"; then got=1; break; fi
+      echo "download interrupted (try $try), resuming"; sleep $((try * 2))
+    done
+    [ -n "$got" ] || fail "download of $url (host download.swift.org)"
     tar -xzf "$tmp/swift.tar.gz" -C "$tmp" || fail "unpacking $name"
     rm -rf "$SWIFT_DIR" && mv "$tmp/$name" "$SWIFT_DIR" || fail "moving Swift into $SWIFT_DIR"
     rm -rf "$tmp"
