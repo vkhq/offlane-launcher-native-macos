@@ -1073,7 +1073,9 @@ What the batches learned, newest last.
   state 00 still matches (0 pixels off). The spikes' measurements are in
   `spikes.txt` in the `parity` artifact (tests run in parallel show only
   failures' output, so the tests write there). The last commit changes that
-  assertion and hasn't been run on the Mac: three rounds were used.
+  assertion; run
+  [47084683167](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47084683167)
+  (with the tests, on the batch's last commit) passes on the Mac.
 - **(a) Panel.** `LauncherPanel` is a borderless `.nonactivatingPanel` at
   `.popUpMenu` level with `[.canJoinAllSpaces, .fullScreenAuxiliary,
   .transient, .ignoresCycle]`, never main, no animation, dark. Setting
