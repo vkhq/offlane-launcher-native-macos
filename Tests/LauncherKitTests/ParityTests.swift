@@ -83,6 +83,7 @@ import Testing
         #expect(shot.name == "02-saf")
         #expect(shot.viewport == .init(width: 750, height: 475))
         #expect(shot.scale == 2)
+        #expect(shot.backdropRGB! == (30, 30, 30))
         // Appendix A: the search row is 64 tall; rows 38 tall, 8 in.
         #expect(shot.probes.named["search-row"]?.rect.h == 64)
         let row = try #require(shot.probes.named["row-0"])

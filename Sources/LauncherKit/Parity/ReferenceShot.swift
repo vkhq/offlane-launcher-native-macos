@@ -34,9 +34,18 @@ public struct ReferenceShot: Codable, Sendable {
     public let page: String
     public let viewport: Size
     public let scale: Double
+    /// The flat colour under the panel's tint, as `#rrggbb`.
+    public let backdrop: String?
     public let probes: Probes
     public let menu: Menu?
     public let problems: [String]?
+
+    /// The backdrop as 8-bit red, green and blue.
+    public var backdropRGB: (UInt8, UInt8, UInt8)? {
+        guard let hex = backdrop, hex.hasPrefix("#"), hex.count == 7,
+              let value = UInt32(hex.dropFirst(), radix: 16) else { return nil }
+        return (UInt8(value >> 16 & 0xff), UInt8(value >> 8 & 0xff), UInt8(value & 0xff))
+    }
 
     public static func load(_ url: URL) throws -> ReferenceShot {
         try JSONDecoder().decode(ReferenceShot.self, from: Data(contentsOf: url))
