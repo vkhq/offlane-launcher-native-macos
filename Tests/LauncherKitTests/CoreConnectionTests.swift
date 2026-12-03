@@ -1,0 +1,420 @@
+import Foundation
+import Testing
+
+@testable import LauncherKit
+
+/// Where a test's fake core is, if one is running: what the connection's
+/// connect step finds, as a socket's path would.
+private actor CoreSlot {
+    var core: FakeCore?
+    var connects = 0
+    var starts = 0
+    /// What a connect finds when no core is running.
+    var squatter = false
+
+    func put(_ core: FakeCore?) { self.core = core }
+    func setSquatter(_ on: Bool) { squatter = on }
+    func started() { starts += 1 }
+
+    func connect() async throws -> any ByteChannel {
+        connects += 1
+        if squatter { throw CoreConnection.ConnectFailure.refused("not Offlane's code") }
+        guard let core else { throw CoreConnection.ConnectFailure.nothingListening }
+        return await core.connectInMemory()
+    }
+}
+
+/// Waits until `condition` holds, or fails after `seconds`.
+private func eventually(
+    _ what: String, seconds: Double = 5, _ condition: @Sendable () async -> Bool
+) async throws {
+    let deadline = Date().addingTimeInterval(seconds)
+    while Date() < deadline {
+        if await condition() { return }
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    Issue.record("timed out waiting for \(what)")
+}
+
+/// The updates a connection sent, collected as they come.
+private actor Collected {
+    var updates: [CoreConnection.Update] = []
+    func add(_ update: CoreConnection.Update) { updates.append(update) }
+    var statuses: [CoreConnection.Status] {
+        updates.compactMap { if case .status(let s) = $0 { return s } else { return nil } }
+    }
+    var refetches: [CoreConnection.Refetch] {
+        updates.compactMap { if case .refetch(let r) = $0 { return r } else { return nil } }
+    }
+    var events: [String] {
+        updates.compactMap { if case .event(let name, _) = $0 { return name } else { return nil } }
+    }
+}
+
+private func watch(_ connection: CoreConnection) -> Collected {
+    let collected = Collected()
+    Task {
+        for await update in connection.updates { await collected.add(update) }
+    }
+    return collected
+}
+
+private let quick = CoreConnection.Options(
+    helloTimeout: .milliseconds(300), backoff: Backoff(first: .milliseconds(10), limit: .milliseconds(40)))
+
+private let saf = LauncherAnswers.Search(
+    sections: [ResultSection(heading: "Applications", items: [Item(id: "app:/Applications/Safari.app", source: "app", title: "Safari")])])
+
+struct CoreSessionTests {
+    @Test func callsAreAnsweredByTheirIds() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf]))
+        let session = CoreSession(channel: await core.connectInMemory())
+        await session.start()
+        async let a = session.search("saf", seq: 7)
+        async let b = session.search("nothing", seq: 8)
+        let (found, none) = try await (a, b)
+        #expect(found.seq == 7 && found.sections == saf.sections)
+        #expect(none.seq == 8 && none.sections.isEmpty)
+    }
+
+    @Test func coreErrorsComeBackAsTheyCame() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t"))
+        let session = CoreSession(channel: await core.connectInMemory())
+        await session.start()
+        await #expect(throws: CoreCallError.self) { try await session.call("launcher.nothing", nil) }
+        do {
+            _ = try await session.call("launcher.nothing", nil)
+        } catch CoreCallError.core(let error) {
+            #expect(error.code == ErrorCode.noMethod)
+        }
+    }
+
+    @Test func aCancelledCallFailsAtOnceAndTheCoreIsTold() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], delays: [LauncherAnswers.searchMethod: 400]))
+        let session = CoreSession(channel: await core.connectInMemory())
+        await session.start()
+        let call = Task { try await session.search("saf", seq: 1) }
+        try await eventually("the search to reach the core") { await core.methods.contains(LauncherAnswers.searchMethod) }
+        let started = Date()
+        call.cancel()
+        await #expect(throws: CancellationError.self) { try await call.value }
+        #expect(Date().timeIntervalSince(started) < 0.3)
+        try await eventually("cancel to reach the core") { await core.methods.contains("cancel") }
+        let cancel = await core.received.last
+        #expect(cancel == .notification(WireNotification(method: "cancel", params: ["id": 1])))
+        // The core sends no answer for it, and the session still works.
+        let next = try await session.search("saf", seq: 2)
+        #expect(next.seq == 2)
+    }
+
+    @Test func callsInFlightFailWhenTheConnectionEnds() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t", delays: [LauncherAnswers.searchMethod: 5_000]))
+        let session = CoreSession(channel: await core.connectInMemory())
+        await session.start()
+        let call = Task { try await session.search("saf", seq: 1) }
+        try await eventually("the search to reach the core") { await core.methods.contains(LauncherAnswers.searchMethod) }
+        await core.dropAll()
+        await #expect(throws: CoreCallError.lost) { try await call.value }
+        #expect(await session.untilEnded() == .lost)
+        await #expect(throws: CoreCallError.lost) { try await session.call("hello", nil) }
+    }
+
+    @Test func aBrokenFrameEndsTheConnection() async throws {
+        let (client, server) = MemoryChannel.pair()
+        let session = CoreSession(channel: client)
+        await session.start()
+        let call = Task { try await session.call("hello", nil) }
+        try server.send([0x00, 0x00, 0x00, 0x02, 0x07, 0x7B, 0x7D])
+        await #expect(throws: CoreCallError.self) { try await call.value }
+        if case .wire(let error) = await session.untilEnded() {
+            #expect(error.fault == .badKind)
+        } else {
+            Issue.record("expected a wire fault")
+        }
+        #expect(server.isClosed)
+    }
+
+    @Test func binaryAnswersCarryTheirBytes() async throws {
+        let (client, server) = MemoryChannel.pair()
+        let session = CoreSession(channel: client)
+        await session.start()
+        let call = Task { try await session.call("page.picture", nil) }
+        var reader = MessageReader(side: .core)
+        var id = 0
+        for try await chunk in server.incoming {
+            if case .request(let r) = try reader.push(chunk).first { id = r.id; break }
+        }
+        try server.send(WireCodec.encode(.response(WireResponse(id: id, result: ["binary": true, "w": 2]))))
+        try server.send(WireCodec.encodeBinary([1, 2, 3]))
+        let answer = try await call.value
+        #expect(answer.result == ["binary": true, "w": 2])
+        #expect(answer.binary == [1, 2, 3])
+    }
+
+    @Test func notificationsAreReadAsTheCoresNotices() {
+        #expect(CoreNotice(WireNotification(method: "event", params: ["name": "launcher.results", "payload": [1]]))
+            == .event(name: "launcher.results", payload: [1]))
+        #expect(CoreNotice(WireNotification(method: "event", params: ["name": "lagged"])) == .lagged)
+        #expect(CoreNotice(WireNotification(method: "lagged")) == .lagged)
+        let odd = WireNotification(method: "launcher.somethingNew", params: nil)
+        #expect(CoreNotice(odd) == .unknown(odd))
+        #expect(CoreNotice(WireNotification(method: "event", params: ["payload": 1])) == .unknown(WireNotification(method: "event", params: ["payload": 1])))
+    }
+}
+
+struct CoreConnectionTests {
+    @Test func backoffDoublesToItsLimitAndStartsAgain() {
+        var backoff = Backoff()
+        let waits = (0..<7).map { _ in backoff.wait() }
+        #expect(waits == [.milliseconds(100), .milliseconds(200), .milliseconds(400), .milliseconds(800), .milliseconds(1600), .seconds(2), .seconds(2)])
+        backoff.reset()
+        #expect(backoff.wait() == .milliseconds(100))
+    }
+
+    @Test func helloIsTheLaunchersOwn() {
+        #expect(CoreHello(version: "1.2.3").params == ["client": "launcher", "version": "1.2.3"])
+        #expect(CoreHello(version: "1", developmentSecret: "s3").params == ["client": "launcher", "version": "1", "dev": "s3"])
+        let written = String(decoding: try! JSONText.write(CoreHello(version: "1").params), as: UTF8.self)
+        #expect(written == #"{"client":"launcher","version":"1"}"#)
+    }
+
+    @Test func helloThenSubscribeThenCalls() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf]))
+        let slot = CoreSlot()
+        await slot.put(core)
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(version: "9"), options: quick)
+        let seen = watch(connection)
+        await connection.start()
+        let found = try await connection.search("saf", seq: 3)
+        #expect(found.sections == saf.sections)
+        #expect(await connection.status == .connected)
+        let received = await core.received
+        #expect(received.first == .request(WireRequest(id: 1, method: "hello", params: ["client": "launcher", "version": "9"])))
+        #expect(received.dropFirst().first == .request(WireRequest(
+            id: 2, method: "subscribe", params: ["events": .array(Contract.Event.names.map { .string($0) })])))
+        #expect(await connection.welcome?.objectValue?["core"] == "fake")
+        try await eventually("connected") { await seen.statuses == [.connected] }
+        await connection.stop()
+    }
+
+    @Test func withNoConnectionCallsFailAtOnce() async throws {
+        let slot = CoreSlot()
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(), options: quick)
+        await connection.start()
+        try await eventually("a try") { await slot.connects > 0 }
+        await #expect(throws: CoreCallError.notConnected) { try await connection.search("saf", seq: 1) }
+        await connection.stop()
+    }
+
+    /// The core goes away mid-call and comes back: the call fails, the rows
+    /// are to be dimmed, then fetched again once it is back.
+    @Test func killAndRestart() async throws {
+        let first = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], delays: [LauncherAnswers.searchMethod: 5_000]))
+        let slot = CoreSlot()
+        await slot.put(first)
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(), options: quick)
+        let seen = watch(connection)
+        await connection.start()
+        try await eventually("connected") { await connection.status == .connected }
+        let call = Task { try await connection.search("saf", seq: 1) }
+        try await eventually("the search to reach the core") { await first.methods.contains(LauncherAnswers.searchMethod) }
+
+        await slot.put(nil)
+        await first.dropAll()
+        await #expect(throws: CoreCallError.lost) { try await call.value }
+        try await eventually("reconnecting") { await connection.status == .reconnecting }
+        await #expect(throws: CoreCallError.notConnected) { try await connection.search("saf", seq: 2) }
+        let tries = await slot.connects
+        try await eventually("more tries") { await slot.connects >= tries + 2 }
+
+        let second = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf]))
+        await slot.put(second)
+        try await eventually("connected again") { await connection.status == .connected }
+        let found = try await connection.search("saf", seq: 3)
+        #expect(found.seq == 3)
+        #expect(await second.methods.prefix(2) == ["hello", "subscribe"])
+        try await eventually("a refetch") { await seen.refetches == [.reconnected] }
+        #expect(await seen.statuses == [.connected, .reconnecting, .connected])
+        await connection.stop()
+    }
+
+    /// A call made while `hello` is under way waits for it; a `hello` never
+    /// answered is given up on, and tried again.
+    @Test func lateHello() async throws {
+        let late = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], delays: ["hello": 150]))
+        let slot = CoreSlot()
+        await slot.put(late)
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(), options: quick)
+        await connection.start()
+        try await eventually("hello sent") { await late.methods.contains("hello") }
+        #expect(await connection.status == .connecting)
+        let found = try await connection.search("saf", seq: 1)
+        #expect(found.sections == saf.sections)
+        #expect(await late.methods == ["hello", "subscribe", LauncherAnswers.searchMethod])
+        await connection.stop()
+
+        let silent = FakeCore(scenario: FakeScenario(name: "t", delays: ["hello": 60_000]))
+        let slot2 = CoreSlot()
+        await slot2.put(silent)
+        let waiting = CoreConnection(connect: { try await slot2.connect() }, hello: CoreHello(), options: quick)
+        await waiting.start()
+        try await eventually("hello sent") { await silent.methods.contains("hello") }
+        await #expect(throws: CoreCallError.notConnected) { try await waiting.search("saf", seq: 1) }
+        try await eventually("a second try") { await slot2.connects >= 2 }
+        #expect(await waiting.status == .reconnecting)
+        // The hello given up on was cancelled, so the core can let it go.
+        #expect(await silent.methods.contains("cancel"))
+        await waiting.stop()
+    }
+
+    @Test func aCoreThatRefusesTheLauncher() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t", refuseHello: true))
+        let slot = CoreSlot()
+        await slot.put(core)
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(), options: quick)
+        await connection.start()
+        try await eventually("refused") {
+            if case .refused = await connection.status { return true } else { return false }
+        }
+        #expect(await core.methods.allSatisfy { $0 == "hello" })
+        await connection.stop()
+    }
+
+    /// Something that isn't the core at the socket: refused, nothing sent,
+    /// and tried again; once the core is there, connected.
+    @Test func aSquatterIsRefused() async throws {
+        let slot = CoreSlot()
+        await slot.setSquatter(true)
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(), options: quick)
+        await connection.start()
+        try await eventually("refused") { await connection.status == .refused("not Offlane's code") }
+        try await eventually("tried again") { await slot.connects >= 3 }
+        #expect(await slot.starts == 0)
+        let core = FakeCore(scenario: FakeScenario(name: "t"))
+        await slot.put(core)
+        await slot.setSquatter(false)
+        try await eventually("connected") { await connection.status == .connected }
+        await connection.stop()
+    }
+
+    /// Nothing answers: the core is started, once, and connected to.
+    @Test func theCoreIsStartedWhenNothingAnswers() async throws {
+        let slot = CoreSlot()
+        let connection = CoreConnection(
+            connect: { try await slot.connect() }, hello: CoreHello(),
+            startCore: {
+                await slot.started()
+                Task {
+                    try? await Task.sleep(for: .milliseconds(60))
+                    await slot.put(FakeCore(scenario: FakeScenario(name: "t")))
+                }
+            }, options: quick)
+        await connection.start()
+        try await eventually("connected") { await connection.status == .connected }
+        #expect(await slot.starts == 1)
+        #expect(await slot.connects >= 2)
+        await connection.stop()
+    }
+
+    @Test func eventsAndLagged() async throws {
+        let core = FakeCore(scenario: FakeScenario(
+            name: "t", events: [.init(name: "launcher.context", payload: ["note": "hi"]), .init(name: "lagged", afterMs: 20)]))
+        let slot = CoreSlot()
+        await slot.put(core)
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(), options: quick)
+        let seen = watch(connection)
+        await connection.start()
+        try await eventually("the event") { await seen.events == ["launcher.context"] }
+        try await eventually("lagged") { await seen.refetches == [.lagged] }
+        await core.send(event: "launcher.results", payload: ["requestId": 1, "items": []])
+        try await eventually("a later event") { await seen.events == ["launcher.context", "launcher.results"] }
+        await connection.stop()
+        #expect(await connection.status == .stopped)
+    }
+}
+
+struct FakeCoreTests {
+    @Test func runAnswersAreUsedInTurn() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t", runs: [
+            "a open": [["kind": "done", "hide": false, "toast": "one"], ["kind": "done", "hide": false, "toast": "two"]],
+        ]))
+        let session = CoreSession(channel: await core.connectInMemory())
+        await session.start()
+        var toasts: [String?] = []
+        for _ in 0..<3 {
+            if case .done(let done) = try await session.run("a", action: "open") { toasts.append(done.toast) }
+        }
+        #expect(toasts == ["one", "two", "two"])
+        if case .done(let done) = try await session.run("b") { #expect(done.hide) } else { Issue.record("not done") }
+    }
+
+    @Test func scenariosAreReadFromJSON() throws {
+        let text = #"{"name":"x","refuseHello":false,"searches":{"a":{"seq":0,"sections":[],"notes":[],"aliases":{},"footers":{}}},"actions":{},"runs":{},"delays":{"hello":5},"events":[]}"#
+        let scenario = try JSONDecoder().decode(FakeScenario.self, from: Data(text.utf8))
+        #expect(scenario.delays["hello"] == 5)
+        #expect(scenario.searches["a"] == LauncherAnswers.Search())
+    }
+
+    @Test func coreIdentityIsInTheCoresForm() {
+        #expect(CoreIdentity.requirement
+            == #"anchor apple generic and certificate leaf[subject.OU] = "ABCDE12345" and identifier "app.offlane.app""#)
+        #expect(CoreIdentity.fits(team: CoreIdentity.team, identifier: CoreIdentity.identifier))
+        #expect(!CoreIdentity.fits(team: "abcde12345", identifier: "app.offlane.app"))
+        #expect(!CoreIdentity.fits(team: "ABCDE12345", identifier: #"app" or anchor apple"#))
+        #expect(!CoreIdentity.fits(team: "ABCDE12345", identifier: "app..offlane"))
+        #expect(CoreIdentity.fits(team: "ABCDE12345", identifier: "offlane"))
+    }
+
+    @Test func theContainingApp() {
+        #expect(ContainingApp.offlaneApp(launcherBundle: "/Applications/Offlane.app/Contents/Library/LoginItems/Offlane Launcher.app")
+            == "/Applications/Offlane.app")
+        #expect(ContainingApp.offlaneApp(launcherBundle: "/Applications/Offlane.app/Contents/Library/LoginItems/Offlane Launcher.app/")
+            == "/Applications/Offlane.app")
+        #expect(ContainingApp.offlaneApp(launcherBundle: "/Users/a/Downloads/Offlane Launcher.app") == nil)
+        #expect(ContainingApp.offlaneApp(launcherBundle: "/x/Contents/Library/LoginItems/Offlane Launcher.app") == nil)
+        #expect(ContainingApp.coreExecutable(offlaneApp: "/Applications/Offlane.app") == "/Applications/Offlane.app/Contents/MacOS/Offlane")
+    }
+}
+
+/// Every recorded reference state plays back through the fake core into
+/// exactly what the reference showed.
+struct RecordedStateTests {
+    static func recorded() throws -> [(String, ResultsShown)] {
+        let folder = Repo.root.appendingPathComponent("reference/shots")
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+            .filter { $0.hasSuffix(".json") && $0.first?.isNumber == true }.sorted()
+        return try names.compactMap { file in
+            let shot = try ReferenceShot.load(folder.appendingPathComponent(file))
+            return shot.shown.map { (shot.name, $0) }
+        }
+    }
+
+    @Test func everyStatePlaysBackThroughTheFakeCore() async throws {
+        let states = try Self.recorded()
+        #expect(states.count >= 25)
+        for (name, shown) in states {
+            let away = shown.footer?.said == CoreAway.note
+            let core = FakeCore(scenario: FakeScenario(recorded: shown, name: name, away: away))
+            let session = CoreSession(channel: await core.connectInMemory())
+            await session.start()
+            var played = try await RecordedState.replay(shown, through: session, away: away)
+            if away { played = played.whileAway() }
+            #expect(played == shown, "\(name)")
+
+            await session.close()
+        }
+    }
+
+    @Test func awayDimsEveryRowAndSaysSo() {
+        let shown = ResultsShown(
+            query: "saf",
+            sections: [ResultSection(heading: "A", items: [
+                Item(id: "a", source: "app", title: "A"), Item(id: "b", source: "app", title: "B", dimmed: "No"),
+            ])],
+            footer: FooterShown(said: "Done", entries: [.init(label: "Open", keys: ["↵"])]))
+        let away = shown.whileAway()
+        #expect(away.rows.map(\.dimmed) == [CoreAway.dimmed, "No"])
+        #expect(away.footer == FooterShown(said: CoreAway.note, entries: [.init(label: "Open", keys: ["↵"])]))
+        #expect(ResultsShown().whileAway().footer?.said == CoreAway.note)
+    }
+}
