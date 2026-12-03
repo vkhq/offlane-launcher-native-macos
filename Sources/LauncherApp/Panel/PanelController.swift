@@ -52,6 +52,9 @@ final class PanelController {
 
     /// A file or folder is being chosen in a window of its own.
     private(set) var held = false
+    /// Files are being dragged out of it: it stays until the drag ends.
+    private(set) var draggingOut = false
+    private var dropping: Task<Void, Never>?
     /// The panel's own windows that may take the keys from it (a menu,
     /// Quick Look). They go when it hides.
     private(set) var companions: [NSWindow] = []
@@ -191,6 +194,9 @@ final class PanelController {
         for window in companions { window.orderOut(nil) }
         companions.removeAll()
         held = false
+        draggingOut = false
+        dropping?.cancel()
+        dropping = nil
         state.keptOpen = false
         field.stringValue = ""
         actions.close()
@@ -220,6 +226,34 @@ final class PanelController {
         if !on && isShown { focus() }
     }
 
+    /// Files are being dragged out of it.
+    func beginDragOut() {
+        dropping?.cancel()
+        draggingOut = true
+    }
+
+    /// The drag couldn't begin.
+    func endDragOut() { draggingOut = false }
+
+    /// The files dragged out were let go of at `point` (screen points):
+    /// back on the panel it takes the keys; anywhere else it hides, unless
+    /// kept open, once the drop has had time to reach the app it was let go
+    /// of in.
+    func dragOutEnded(at point: CGPoint) {
+        draggingOut = false
+        guard isShown else { return }
+        switch DragOutRules.ended(at: point, panel: panel.frame, keptOpen: state.keptOpen) {
+        case .focus: focus()
+        case .stay: break
+        case .hide:
+            dropping = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(Int(DragWatch.dropGraceMs)))
+                guard !Task.isCancelled, let self, self.isShown, !self.draggingOut, !self.state.keptOpen else { return }
+                self.hide()
+            }
+        }
+    }
+
     /// A window of the panel's own that may take the keys (a menu, Quick
     /// Look): while it has them, the panel stays.
     func addCompanion(_ window: NSWindow) {
@@ -240,7 +274,7 @@ final class PanelController {
     private func panelResignedKey() {
         for call in onResignKey { call() }
         let holds = PanelRules.Holds(
-            keptOpen: state.keptOpen, held: held, companion: !companions.isEmpty
+            keptOpen: state.keptOpen, held: held, companion: !companions.isEmpty, draggingOut: draggingOut
         )
         switch PanelRules.resignKey(visible: isShown, holds: holds) {
         case .stay: break

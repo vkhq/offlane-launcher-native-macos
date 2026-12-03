@@ -156,6 +156,52 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertFalse(controller.actions.isOpen)
         XCTAssertFalse(joined.driver.presentation.panel)
     }
+
+    /// The fake core's tour of the effects, through the panel: ↵ on the app
+    /// hides the panel and opens it (macOS is faked); the launcher's own
+    /// Accessibility is told to the core on show, once.
+    func testTheTourOpensThroughThePanel() async throws {
+        let core = try await start(.effectsTour)
+        let opened = Asked<AppEffects.Opening>()
+        joined.effects.opener = { opened.items.append($0) }
+        joined.accessibility = { false }
+        controller.show()
+        try await eventually("the tour's rows") { self.titles.count == 5 }
+        try command(#selector(NSResponder.insertNewline(_:)))
+        try await eventually("opened") { opened.items.count == 1 }
+        XCTAssertEqual(opened.items, [.app(URL(fileURLWithPath: AppEffectsTests.textEdit))])
+        XCTAssertFalse(controller.isShown)
+        controller.show()
+        try await eventually("the tour's rows again") { self.titles.count == 5 }
+        let told = await requests(core, LauncherAnswers.permissionMethod)
+        XCTAssertEqual(told, [["accessibility": false]])
+        let runs = await requests(core, LauncherAnswers.runMethod)
+        XCTAssertEqual(runs.first?.objectValue?["itemId"], .string("app:\(AppEffectsTests.textEdit)"))
+    }
+
+    /// Quick Look from the tour's file row: up over the panel, which keeps
+    /// the keys; Esc closes the preview first, then clears and hides as
+    /// before.
+    func testQuickLookFromTheCoreAndEscClosesIt() async throws {
+        _ = try await start(.effectsTour)
+        controller.show()
+        try await eventually("the tour's rows") { self.titles.count == 5 }
+        try command(#selector(NSResponder.moveDown(_:)))
+        XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
+        try await eventually("the file's actions") { self.controller.actions.isOpen }
+        let look = try XCTUnwrap(controller.actions.shown?.rows.first { $0.id == "quick-look" })
+        controller.actions.onRun(look)
+        try await eventually("the preview is up") { self.joined.effects.previews.isOpen }
+        XCTAssertTrue(controller.isShown)
+        XCTAssertEqual(joined.effects.previews.url?.lastPathComponent, "SystemVersion.plist")
+        // Back in the search field once ⌘K's panel closed for the answer.
+        try await eventually("⌘K closed") { !self.controller.actions.isOpen }
+        try command(#selector(NSResponder.cancelOperation(_:)))
+        XCTAssertFalse(joined.effects.previews.isOpen)
+        XCTAssertTrue(controller.isShown)
+        try command(#selector(NSResponder.cancelOperation(_:)))
+        XCTAssertFalse(controller.isShown)
+    }
 }
 
 extension Presentation {
