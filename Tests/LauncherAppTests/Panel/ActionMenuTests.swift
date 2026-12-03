@@ -142,6 +142,11 @@ final class ActionMenuTests: XCTestCase {
             list.confirming = nil
             let row = try XCTUnwrap(list.rows.first)
             let alert = ActionMenuModel.alert(for: ActionConfirmation(action: row, item: list.title))
+            // The icon is the app's; a test process's own is drawn
+            // differently as its state changes, so the picture has Offlane's
+            // mark in its place.
+            alert.icon = NSImage(contentsOf: Snapshot.repo.appendingPathComponent(
+                "reference/offlane-app/assets/brand/trayTemplate@2x.png"))
             alert.window.appearance = look.appearance
             alert.layout()
             let content = try XCTUnwrap(alert.window.contentView)
