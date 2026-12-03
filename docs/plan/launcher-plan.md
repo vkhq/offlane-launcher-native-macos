@@ -1003,6 +1003,30 @@ about one in five needs a follow-up for a failing Mac run.
   - `CORE_PIN` follows offlane-core `main`; re-pin with
     `scripts/update-core-reference.sh <commit>` and `npm run gen:wire` when
     the wire changes.
+- **Batch 8** (`scripts/get-mac-build.sh claude/nifty-wright-2esupp`):
+  - **Offlane's real signing identity.** The launcher checks the core's
+    socket against `CoreIdentity` in
+    `Sources/LauncherKit/Core/CoreHello.swift`, and nowhere else: its team
+    (`ABCDE12345`) and the identifier of Offlane's own binary
+    (`app.offlane.app`) are stand-ins. Put in Offlane's real Team ID and
+    the identifier its packaging signs `Offlane.app` with (`codesign -dv
+    /Applications/Offlane.app` shows both), or say them in a batch prompt.
+    Until then a release launcher refuses every core, and the starter
+    won't start one.
+  - with no core running, the menu says "Reconnecting to Offlane…" under
+    the hotkey line, and the panel's footer says it too (the words are the
+    placeholder of batch 2);
+  - fixture mode works as before, now through the fake core:
+    `open "Offlane Launcher.app" --args --fixture 33-reconnecting` shows
+    every row dimmed with the note; `14-actions` still opens ⌘K;
+  - the development secret: a development (ad-hoc) launcher started with
+    `OFFLANE_DEV_SECRET` set talks to a development core on the same user
+    without a signature check and sends `dev` in `hello`. A core that
+    serves that needs the core's development handshake; nothing to try
+    until then;
+  - three requests for the core, under Batch 8 in Native findings (the
+    params of `hello` and `subscribe`, the `event` envelope, the launcher
+    as a principal its peer check knows).
 - **N1 (fixture mode):** side by side with the M0 shots:
   - material, tint, corners, shadow;
   - text weight and size;
@@ -1508,6 +1532,102 @@ What the batches learned, newest last.
   - **two settings dialogs** (`addExcludedApp`, `chooseScriptsFolder`) are
     shown by the launcher: the core is to take the chosen app (bundle id,
     name) and folder (path) as params.
+
+
+**Batch 8 (N2.3, N2.4), 3 Dec 2026**
+
+- **Verified.** Linux (session): 145 LauncherKit tests, 28 of them new
+  (socket path, session, connection, fake core, replay). Mac: run
+  [47126480032](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47126480032)
+  (tests on, the last code commit `0524c33`): generated files current, the
+  same 145 tests, 77 app tests (8 new over a real socket), the app built
+  and started; parity 24 of 24, state 33 new (0.32% off, under the gate: the
+  edges of the tiles under the rows' 40%). Before it: one run no Mac runner
+  took (GitHub's side), then three failures, one each: an `NSLock` in an
+  async test closure (Swift 6.4 refuses it), and two older tests that only
+  broke because the new tests change what runs alongside them under
+  `--parallel`: the hotkey spike's three tests shared ⌃⌥⇧⌘F19 (one holds
+  it from a child process), now F17–F19 one each; and two drag tests gave
+  the drag timer a fixed 0.12 s, now waiting up to 2 s.
+- **The socket's path is the core's rule** (offlane-core `main` at
+  `69e7e06`, `src/transport/folder.ts`, copied by
+  `update-core-reference.sh`): `<userData>/run/core.sock` when it fits in
+  103 bytes (user names up to 46 bytes), else
+  `<tmpdir>/offlane-<uid>/core.sock`. `userData` is
+  `~/Library/Application Support/Offlane` (the core's own test names it);
+  `tmpdir` is read as Node's `os.tmpdir()` reads it (`TMPDIR`, `TMP`,
+  `TEMP`, `/tmp`, one trailing slash dropped), and paths are joined as
+  `path.join` does. `npm run gen:wire` also runs
+  `scripts/gen-golden-socket.mjs`, which bundles the copy and writes
+  `golden/socket.json` (37 paths: bytes not characters, the 103/104 edge,
+  both too long, odd separators, user ids; 8 environments). The core's
+  socket folder checks (owner, 0700, no link) are the core's; the launcher
+  trusts the peer check instead. `OFFLANE_CORE_SOCKET` names another
+  socket (tests, development), checked the same way.
+- **Who serves the socket.** Before anything is sent: `getpeereid` must be
+  this user, then (for a packaged core) the audit token's code must meet
+  `CoreIdentity.requirement`, made in the core's own form (`anchor apple
+  generic and certificate leaf[subject.OU] = "<team>" and identifier
+  "<id>"`, as its `requirementsFor`). A squatter (ad hoc) is refused with
+  errSecCSReqFailed and receives no byte (the test's squatter prints what
+  it reads: nothing). The core's own caveat applies here too: the kernel
+  gives the token of the process as it is now. A development trust (only
+  for a launcher not signed by a team, with `OFFLANE_DEV_SECRET` set)
+  checks the user only and adds `dev` to `hello`.
+- **`hello` and the rest, from the plan** (the core's wire names `hello`,
+  `cancel` and `event` but no params yet): `hello { client: 'launcher',
+  version }` (+ `dev`), then `subscribe { events }` (a core without it is
+  fine), a cancelled call sends `cancel { id }`, events come as `event {
+  name, payload }`, `lagged` as an event or its own notification. `hello`
+  must answer within 2 s or the connection is dropped and tried again.
+- **The connection** (`CoreConnection`, an actor in LauncherKit, over a
+  `ByteChannel`: a socket in the app, a pair in memory in tests): calls
+  made while a try is under way wait for it; with none they fail at once
+  (`notConnected`); a connection that ends fails what is in flight
+  (`lost`); backoff 100 ms doubling to 2 s, reset once connected;
+  `nothingListening` (ENOENT, ECONNREFUSED) starts the core once per
+  outage; a refusal keeps the status `refused` but keeps trying; after a
+  reconnect, and on `lagged`, a refetch is announced. Status goes to the
+  panel (`ResultsModel.setAway`: every row dimmed "Reconnecting to Offlane",
+  the footer's note; undimmed as sent once back, selection kept) and to a
+  menu line under the hotkey's.
+- **Starting the core** (`CoreStarter`): only when the launcher is at
+  `Offlane.app/Contents/Library/LoginItems/<launcher>.app`, only when that
+  Offlane.app's signature meets the same requirement, then
+  `Contents/MacOS/Offlane --core` with no input or output. It isn't put in
+  a session of its own; if the core must outlive a launcher killed with
+  its process group, that is for N10 with the real packaging.
+- **The fake core** (`FakeCore`, LauncherKit) answers `hello`,
+  `subscribe`, `launcher.search`, `launcher.actions` and `launcher.run`
+  from a `FakeScenario` (searches by text, ⌘K lists by row and filter, run
+  answers in turn, delays per method, events after `subscribe`), honours
+  `cancel`, can drop every connection and send events. In memory for
+  LauncherKit tests and fixture mode; `FakeCoreServer` puts it on a Unix
+  socket for the app's tests. `FakeScenario(recorded:)` makes one from a
+  shot's `shown`; `RecordedState.replay` asks it for the core's half and
+  puts back the launcher's half. Every recorded state (27) replays exactly,
+  on Linux; on the Mac every snapshot state is drawn from what the fake
+  core served (asserted equal to the reference's `shown` first), and
+  fixture mode asks it too.
+- **Answers the native launcher asks of the core** (`LauncherAnswers`,
+  served by the fake core until the core's contract has them):
+  `launcher.search { text, seq, tools: false }` → `{ seq, sections, notes,
+  aliases, footers }` (footers: per row, the footer's labels and keys);
+  `launcher.actions { itemId, filter }` → `{ title, sections, more }`;
+  `launcher.run` answered as today's `RunResult`.
+- **State 33** now dims every row (fixture `dimAll`, applied to the list
+  the harness records), as the native launcher does while the core is
+  away; the reference shot is the Mac's capture from the run above.
+- **Requests for the core:**
+  - the params of `hello` and its answer, `subscribe`, and the `event`
+    envelope (above is what the launcher sends and reads now);
+  - the launcher as a principal its peer check knows: the core's
+    `src/native/peer.ts` recognises only its own binary and the bridge
+    (`<id>.mcp`); the launcher, signed with the same team as
+    `app.offlane.launcher` inside Offlane.app, needs a requirement of its
+    own there (core plan L3);
+  - the development handshake (core plan 6.3): what the secret is called
+    in `hello`, and where a development launcher gets it.
 
 ## 10. Risks
 
