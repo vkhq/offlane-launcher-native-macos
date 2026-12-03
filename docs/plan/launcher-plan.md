@@ -1661,7 +1661,18 @@ What the batches learned, newest last.
 
 - **Verified.** Linux (session): 170 LauncherKit tests, 25 of them new
   (search loop, presentation goldens, driver, the reference's typed
-  states). Mac: MACRUN.
+  states). Mac: run
+  [47134825989](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47134825989)
+  (tests on, the last code commit `35e6349`): generated files current
+  (with `gen:keys`), the same 170 tests, 80 app tests (3 new: typing fast
+  with a late Files part and a stale answer, the front app on show and
+  nothing left after hide, ⌘K through the core, all through the panel over
+  a socket), the app built and started; parity 24 of 24, unchanged, as
+  nothing new is drawn. Before it, run
+  [47132567887](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47132567887)
+  built everything and failed one test: Esc's cleared text asked the fake
+  core for `""`, which only answered `launcher.shown`; the fake core now
+  answers an empty search with the same empty state, as asked of the core.
 - **The rule kept.** The launcher ranks, merges and matches nothing. Today's
   preload has the page rank (`useSearch`, `useMainResults`: apps scored for
   the page to merge with its own commands, files as chunks for the page to
