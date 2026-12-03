@@ -96,10 +96,11 @@ final class AppEffects: EffectHost {
     }
 
     func quickLook(_ path: String) throws {
+        let url = try Self.existing(path)
         if previews.isOpen { return previews.close() }
         // Unwatched, it could stand over nothing.
         guard panel.isShown else { return }
-        previews.toggle(try Self.existing(path))
+        previews.toggle(url)
     }
 
     func chooseApp(_ choose: Effect.Choose) async -> LauncherAnswers.Chosen.App? {

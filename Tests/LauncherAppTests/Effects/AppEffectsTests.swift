@@ -273,7 +273,8 @@ final class AppEffectsTests: XCTestCase {
 
         try effects.quickLook(path)
         XCTAssertFalse(effects.previews.isOpen)
-        XCTAssertFalse(QLPreviewPanel.shared().isVisible)
+        // Quick Look animates itself away.
+        try await eventually("the preview closed") { !QLPreviewPanel.shared().isVisible }
         XCTAssertTrue(controller.isShown)
         XCTAssertTrue(controller.companions.isEmpty)
 
@@ -282,7 +283,7 @@ final class AppEffectsTests: XCTestCase {
         try await eventually("the preview is up again") { QLPreviewPanel.shared().isVisible }
         controller.hide()
         effects.previews.close()
-        XCTAssertFalse(QLPreviewPanel.shared().isVisible)
+        try await eventually("the preview closed again") { !QLPreviewPanel.shared().isVisible }
 
         XCTAssertThrowsError(try effects.quickLook(folder.appendingPathComponent("gone.txt").path))
     }
