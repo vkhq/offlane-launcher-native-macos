@@ -40,10 +40,10 @@ final class AppEffectsTests: XCTestCase {
         if let folder { try? FileManager.default.removeItem(at: folder) }
     }
 
-    func eventually(_ what: String, seconds: Double = 10, _ condition: () -> Bool) async throws {
+    func eventually(_ what: String, seconds: Double = 10, _ condition: () async -> Bool) async throws {
         let deadline = Date().addingTimeInterval(seconds)
         while Date() < deadline {
-            if condition() { return }
+            if await condition() { return }
             try await Task.sleep(for: .milliseconds(20))
         }
         XCTFail("timed out waiting for \(what)")
