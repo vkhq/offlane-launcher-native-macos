@@ -73,10 +73,14 @@ enum Snapshot {
     /// Renders `view` at `size` points, at `scale`, in `look`, over its
     /// backdrop.
     static func render<V: View>(_ view: V, size: CGSize, look: Look) throws -> ParityImage {
-        let appearance = try XCTUnwrap(look.appearance, "no appearance \(look.name.rawValue)")
         let root = ZStack(alignment: .topLeading) { view }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
-        let host = NSHostingView(rootView: root)
+        return try render(NSHostingView(rootView: root), size: size, look: look)
+    }
+
+    /// Renders an AppKit view the same way (a sheet's content).
+    static func render(_ host: NSView, size: CGSize, look: Look) throws -> ParityImage {
+        let appearance = try XCTUnwrap(look.appearance, "no appearance \(look.name.rawValue)")
         host.frame = CGRect(origin: .zero, size: size)
         let window = SnapshotWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.colorSpace = .sRGB
@@ -147,8 +151,21 @@ enum Snapshot {
         size: CGSize = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height),
         file: StaticString = #filePath, line: UInt = #line
     ) throws {
+        try compare(state, try render(view, size: size, look: look), look: look, file: file, line: line)
+    }
+
+    /// The same for an AppKit view, at its own size.
+    static func check(
+        _ state: String, _ view: NSView, look: Look = .dark, size: CGSize,
+        file: StaticString = #filePath, line: UInt = #line
+    ) throws {
+        try compare(state, try render(view, size: size, look: look), look: look, file: file, line: line)
+    }
+
+    static func compare(
+        _ state: String, _ actual: ParityImage, look: Look, file: StaticString, line: UInt
+    ) throws {
         let name = "\(state)-\(look.rawValue)"
-        let actual = try render(view, size: size, look: look)
         let out = outFolder
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         try write(actual, to: out.appendingPathComponent("\(name).png"))

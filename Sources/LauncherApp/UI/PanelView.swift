@@ -3,13 +3,12 @@ import LauncherKit
 import SwiftUI
 
 /// Everything drawn over the panel's material: the search row at the top,
-/// the results under it in their scroll view, the bar at the bottom, and
-/// the ⌘K panel over all of it. Light or dark as the person's appearance is.
+/// the results under it in their scroll view, the bar at the bottom (⌘K's
+/// menu pops up under it). Light or dark as the person's appearance is.
 struct PanelView: View {
     let field: KeyField
     let state: PanelState
     let results: ResultsModel
-    let actions: ActionPanelModel
     var onUnpin: () -> Void = {}
     /// One of the bar's actions was clicked.
     var onFooterEntry: (FooterShown.Entry) -> Void = { _ in }
@@ -30,7 +29,6 @@ struct PanelView: View {
                     FooterView(footer: results.shown.footer ?? FooterShown(), onEntry: onFooterEntry)
                 }
             }
-            ActionPanelView(model: actions)
         }
         // The window's title bar is hidden: the content fills it all.
         .ignoresSafeArea()

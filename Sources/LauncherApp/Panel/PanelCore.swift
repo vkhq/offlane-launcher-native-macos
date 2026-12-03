@@ -4,7 +4,7 @@ import LauncherKit
 
 /// Joins the panel to the core through a `PanelDriver`: the field's edits
 /// and the panel's keys go to the driver, and what it hands back is drawn
-/// (rows, selection, footer, numbers, the ⌘K panel) or done (the field's
+/// (rows, selection, footer, numbers, the ⌘K menu) or done (the field's
 /// text set, hiding), and the effects of a run's answer are carried out
 /// (`AppEffects`). On show the front app is read and told to the core, and
 /// the launcher's own Accessibility when it changed; on hide everything
@@ -48,7 +48,11 @@ final class PanelCore {
         // No core to ask: the panel says so in place of its rows.
         panel.state.notice = AwayNotice.forStatus(link.status)
         link.onStatus.append { [weak self] status in
-            self?.panel.state.notice = AwayNotice.forStatus(status)
+            guard let self else { return }
+            let notice = AwayNotice.forStatus(status)
+            // Said to VoiceOver as it changes, as the bar's notes are.
+            if let notice, notice != panel.state.notice, panel.isShown { panel.results.announce(notice.title) }
+            panel.state.notice = notice
         }
         panel.state.onOpenOfflane = { [weak self] in self?.openOfflaneAsked() }
         driver.onChange = { [weak self] shown in self?.panel.results.update(shown) }
@@ -77,7 +81,6 @@ final class PanelCore {
         }
         panel.results.onRun = { item in driver.clicked(item) }
         panel.results.onPointed = { index in driver.pointed(at: index) }
-        panel.actions.onFilter = { filter in driver.actionsFilter(filter) }
         panel.actions.onRun = { action in driver.runAction(action) }
         let closed = panel.actions.onClose
         panel.actions.onClose = {
@@ -233,8 +236,6 @@ final class PanelCore {
         switch change {
         case .open(let list):
             panel.actions.show(list)
-            panel.panel.contentView?.layoutSubtreeIfNeeded()
-            panel.panel.makeFirstResponder(panel.actions.field)
         case .list(let list):
             panel.actions.list(list)
         case .confirming(let action):

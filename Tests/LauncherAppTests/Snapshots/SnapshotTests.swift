@@ -55,8 +55,8 @@ final class SnapshotTests: XCTestCase {
     }
 
     /// The launcher in a state: the search row with what was typed, the
-    /// list as the fake core gave it, scrolled as it was, the footer, and
-    /// the ⌘K panel if it was open.
+    /// list as the fake core gave it, scrolled as it was, and the footer.
+    /// (⌘K's list is played too, but it is a menu, drawn by the system.)
     func launcher(
         _ name: String, keptOpen: Bool = false, away: Bool = false, looks: [Snapshot.Look] = SnapshotTests.looks,
         isKey: Bool = true
@@ -80,9 +80,7 @@ final class SnapshotTests: XCTestCase {
         var drawn = results.shown
         drawn.actions = played.actions
         XCTAssertEqual(drawn, recorded, "\(name): what the fake core served isn't what the state recorded")
-        let actions = ActionPanelModel()
-        if let list = drawn.actions { actions.show(list) }
-        let view = PanelView(field: field, state: state, results: results, actions: actions)
+        let view = PanelView(field: field, state: state, results: results)
         for look in looks {
             try Snapshot.check(isKey ? name : "\(name)-inactive", view, look: look)
         }
@@ -93,9 +91,7 @@ final class SnapshotTests: XCTestCase {
         for kind in [AwayNotice.Kind.connecting, .notRunning, .refused, .notFound] {
             let state = PanelState()
             state.notice = AwayNotice(kind: kind)
-            let view = PanelView(
-                field: KeyField.search(), state: state, results: ResultsModel(),
-                actions: ActionPanelModel())
+            let view = PanelView(field: KeyField.search(), state: state, results: ResultsModel())
             for look in Self.looks {
                 try Snapshot.check("away-\(kind)", view, look: look)
             }
@@ -130,14 +126,8 @@ final class SnapshotTests: XCTestCase {
     func testToast() async throws { try await launcher("12-toast") }
     /// A file's row selected.
     func testFileSelected() async throws { try await launcher("13-footer-secondary") }
-    /// ⌘K: the action panel for an app.
-    func testActions() async throws { try await launcher("14-actions") }
-    /// ⌘K filtered by what is typed in its field.
-    func testActionsFiltered() async throws { try await launcher("15-actions-filtered") }
-    /// ⌘K: a destructive action waiting for its second ↵.
-    func testActionsConfirm() async throws { try await launcher("16-actions-confirm") }
-    /// ⌘K: nothing matches.
-    func testActionsNone() async throws { try await launcher("17-actions-none") }
+    // ⌘K (14–17) is a menu, which isn't drawn offscreen: its items are
+    // checked in ActionMenuTests, and its confirmation sheet drawn there.
     /// Kept open: the pin at the right of the field.
     func testKeptOpen() async throws { try await launcher("18-kept-open", keptOpen: true) }
     /// A long list scrolled part way by the person (the selected first row

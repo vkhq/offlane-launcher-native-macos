@@ -30,9 +30,9 @@ final class PanelController {
     let field: KeyField
     let state = PanelState()
     let results = ResultsModel()
-    let actions: ActionPanelModel
-    /// The ⌘K panel's list for the selected row, as the core gives it; nil,
-    /// none (until the core is connected, N3.1, only fixture mode has one).
+    let actions: ActionMenuModel
+    /// The ⌘K menu's list for the selected row, as the core gives it; nil,
+    /// none (fixture mode's, when no core answers ⌘K).
     var actionsFor: () -> ActionsShown? = { nil }
 
     /// A point on the display to show on, when the core's Show On setting
@@ -67,6 +67,8 @@ final class PanelController {
     private(set) var held = false
     /// Files are being dragged out of it: it stays until the drag ends.
     private(set) var draggingOut = false
+    /// ⌘K's menu is up: it stays while the menu tracks.
+    private(set) var menuUp = false
     private var dropping: Task<Void, Never>?
     /// The panel's own windows that may take the keys from it (a menu,
     /// Quick Look). They go when it hides.
@@ -84,9 +86,9 @@ final class PanelController {
         panel = LauncherPanel(contentRect: CGRect(origin: .zero, size: size))
 
         field = KeyField.search()
-        actions = ActionPanelModel()
+        actions = ActionMenuModel()
         let host = NSHostingView(rootView: PanelView(
-            field: field, state: state, results: results, actions: actions,
+            field: field, state: state, results: results,
             onUnpin: { [weak self] in self?.unpin() },
             onFooterEntry: { [weak self] entry in self?.footerEntry(entry) }
         ))
@@ -124,6 +126,12 @@ final class PanelController {
             guard let self, panel.isVisible else { return }
             panel.makeFirstResponder(field)
         }
+        actions.present = { [weak self] menu in self?.popUp(menu) ?? false }
+        actions.presentSheet = { [weak self] alert, done in
+            guard let self else { return done(.cancel) }
+            self.sheet(alert, done: done)
+        }
+        actions.dismissSheet = { [weak self] alert in self?.endSheet(alert) }
         let center = NotificationCenter.default
         observers.append(center.addObserver(
             forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
@@ -186,20 +194,51 @@ final class PanelController {
         for call in onShow { call() }
     }
 
-    /// Gives the panel the keys, in its field (the ⌘K panel's, while open).
+    /// Gives the panel the keys, in its field.
     private func focus() {
         if field.window !== panel { panel.contentView?.layoutSubtreeIfNeeded() }
         panel.makeKeyAndOrderFront(nil)
-        panel.makeFirstResponder(actions.isOpen ? actions.field : field)
+        if panel.attachedSheet == nil { panel.makeFirstResponder(field) }
     }
 
-    /// ⌘K: the action panel for the selected row, or closed again.
+    /// ⌘K: the actions menu for the selected row, or closed again.
     func toggleActions() {
         if actions.isOpen { return actions.close() }
         guard let list = actionsFor() else { return }
         actions.show(list)
-        panel.contentView?.layoutSubtreeIfNeeded()
-        panel.makeFirstResponder(actions.field)
+    }
+
+    /// Pops ⌘K's menu up under the bar's right end, where its Actions
+    /// button is, right-aligned with the bar's buttons; returns once it is
+    /// gone, with whether an item was chosen. The panel stays meanwhile.
+    private func popUp(_ menu: NSMenu) -> Bool {
+        guard panel.isVisible, let view = panel.contentView else { return false }
+        menuUp = true
+        defer { menuUp = false }
+        let right = panel.frame.width - Tokens.Spacing.s4
+        let inWindow = CGPoint(x: max(0, right - menu.size.width), y: 0)
+        return menu.popUp(positioning: nil, at: view.convert(inWindow, from: nil), in: view)
+    }
+
+    /// Puts a confirmation up as a sheet on the panel, which stays while
+    /// the sheet has the keys.
+    private func sheet(_ alert: NSAlert, done: @escaping (NSApplication.ModalResponse) -> Void) {
+        guard panel.isVisible else { return done(.cancel) }
+        addCompanion(alert.window) { [weak self] in self?.endSheet(alert) }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let response = await alert.beginSheetModal(for: self.panel)
+            self.removeCompanion(alert.window)
+            // Answered by the person (not taken down as the panel hides):
+            // the keys back in the field.
+            if response != .cancel, self.panel.isVisible { self.focus() }
+            done(response)
+        }
+    }
+
+    private func endSheet(_ alert: NSAlert) {
+        guard panel.attachedSheet === alert.window else { return }
+        panel.endSheet(alert.window, returnCode: .cancel)
     }
 
     /// Hides and resets, so the next show is clean: what was typed, kept
@@ -300,7 +339,7 @@ final class PanelController {
     private func panelResignedKey() {
         for call in onResignKey { call() }
         let holds = PanelRules.Holds(
-            keptOpen: state.keptOpen, held: held, companion: !companions.isEmpty, draggingOut: draggingOut
+            keptOpen: state.keptOpen, held: held, companion: !companions.isEmpty || menuUp, draggingOut: draggingOut
         )
         switch PanelRules.resignKey(visible: isShown, holds: holds) {
         case .stay: break

@@ -7,8 +7,6 @@ import AppKit
 enum PanelText {
     /// The search field: Title 2 (17 pt on the Mac).
     static var field: NSFont { .preferredFont(forTextStyle: .title2) }
-    /// ⌘K's field: Body (13 pt).
-    static var body: NSFont { .preferredFont(forTextStyle: .body) }
 
     /// How tall one line of a text style is: its ascent, descent and
     /// leading, as AppKit lays it out.

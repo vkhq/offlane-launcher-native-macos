@@ -3,7 +3,7 @@ import Testing
 
 @testable import LauncherKit
 
-/// The bar's and the ⌘K panel's recorded contents (reference/shots:
+/// The bar's and the ⌘K menu's recorded contents (reference/shots:
 /// `shown.footer`, `shown.actions`).
 @Suite struct FooterAndActionsTests {
     static let footerStates = ["02-saf", "12-toast", "13-footer-secondary", "14-actions", "16-actions-confirm"]
@@ -23,35 +23,83 @@ import Testing
         #expect((footer.said != nil) == (name == "12-toast"))
     }
 
-    /// ⌘K's panel stands over the bar's right end, inside the launcher, its
-    /// rows one after another down its list.
-    @Test(arguments: actionStates) func actionPanelFitsThePanel(name: String) throws {
+    /// ⌘K's menu for each recorded list: the item's name as its first
+    /// header, every action once and in order, a separator between groups.
+    @Test(arguments: actionStates) func actionMenuHoldsTheList(name: String) throws {
         let actions = try #require(try Self.shot(name).shown?.actions)
-        let layout = ActionPanelLayout(
-            panel: (750, 475), groups: actions.sections.map { ($0.heading != nil, $0.actions.count) },
-            titleLine: 16.5, headingLine: 16.5, emptyLine: 18
-        )
-        #expect(layout.frame.x + layout.frame.width == 750 - ActionPanelLayout.right)
-        #expect(layout.frame.y + layout.frame.height == 475 - ActionPanelLayout.bottom)
-        #expect(layout.frame.y > PanelLayout.searchRow)
-        let rows = layout.groups.flatMap(\.rows)
-        #expect(rows == rows.sorted())
-        #expect(rows.count == actions.rows.count)
+        let entries = ActionMenuEntry.entries(for: actions)
+        #expect(entries.first == .header(actions.title))
+        let titles = entries.compactMap { entry -> String? in
+            if case .action(_, let title, _, _) = entry { return title }
+            return nil
+        }
+        #expect(titles == actions.rows.map(\.title))
+        let separators = entries.filter { $0 == .separator }.count
+        #expect(separators == max(0, actions.sections.count - 1))
+        #expect(entries.contains(.empty(ActionMenuEntry.noActions)) == actions.rows.isEmpty)
     }
 
-    @Test func confirmingSaysPressAgain() throws {
+    /// The app's menu, entry by entry, as it is built.
+    @Test func actionMenuForAnApp() throws {
+        let actions = try #require(try Self.shot("14-actions").shown?.actions)
+        let entries = ActionMenuEntry.entries(for: actions)
+        let ret = MenuKey(key: "\r", modifiers: [])
+        let cmdRet = MenuKey(key: "\r", modifiers: .command)
+        let pin = MenuKey(key: "p", modifiers: [.command, .shift])
+        #expect(entries == [
+            .header("Safari"),
+            .action(index: 0, title: "Open Application", key: ret, destructive: false),
+            .action(index: 1, title: "Reveal in Finder", key: cmdRet, destructive: false),
+            .action(index: 2, title: "Set Alias…", key: nil, destructive: false),
+            .action(index: 3, title: "Set Hotkey…", key: nil, destructive: false),
+            .action(index: 4, title: "Pin", key: pin, destructive: false),
+            .action(index: 5, title: "Unpin", key: pin, destructive: false),
+            .action(index: 6, title: "Hide from Launcher", key: nil, destructive: false),
+            .action(index: 7, title: "Reset Ranking", key: nil, destructive: false),
+            .separator,
+            .header("File"),
+            .action(index: 8, title: "Copy Path", key: nil, destructive: false),
+        ])
+    }
+
+    /// What can't be undone is marked so, and its confirmation asks in the
+    /// action's own words.
+    @Test func destructiveActionAndItsConfirmation() throws {
         let actions = try #require(try Self.shot("16-actions-confirm").shown?.actions)
         let row = try #require(actions.rows.first)
         #expect(row.isDestructive)
-        #expect(actions.text(of: row) == "Press ↵ Again to Move to Trash")
-        let other = ActionsShown(title: "x", sections: [.init(actions: [row])])
-        #expect(other.text(of: row) == "Move to Trash")
+        #expect(actions.confirming == "trash")
+        #expect(ActionMenuEntry.entries(for: actions).contains(
+            .action(index: 0, title: "Move to Trash", key: nil, destructive: true)))
+        let confirmation = ActionConfirmation(action: row, item: actions.title)
+        #expect(confirmation.message == "Move to Trash?")
+        #expect(confirmation.detail == "Report Q3.pdf")
+        #expect(confirmation.confirm == "Move to Trash")
     }
 
     @Test func noActionsMatch() throws {
         let actions = try #require(try Self.shot("17-actions-none").shown?.actions)
         #expect(actions.rows.isEmpty)
-        #expect(actions.filter == "zzqx")
+        #expect(ActionMenuEntry.entries(for: actions) == [.header("Safari"), .empty("No Actions")])
+    }
+
+    /// The core's shortcuts as key equivalents: modifiers in any order,
+    /// named keys as AppKit's characters, letters lowercase.
+    @Test func shortcutsAsKeyEquivalents() {
+        #expect(MenuKey(shortcut: "↵") == MenuKey(key: "\r", modifiers: []))
+        #expect(MenuKey(shortcut: "⌘↵") == MenuKey(key: "\r", modifiers: .command))
+        #expect(MenuKey(shortcut: "⌘⇧P") == MenuKey(key: "p", modifiers: [.command, .shift]))
+        #expect(MenuKey(shortcut: "⇧⌘P") == MenuKey(key: "p", modifiers: [.command, .shift]))
+        #expect(MenuKey(shortcut: "⌃X") == MenuKey(key: "x", modifiers: .control))
+        #expect(MenuKey(shortcut: "⌘Y") == MenuKey(key: "y", modifiers: .command))
+        #expect(MenuKey(shortcut: "⌘C") == MenuKey(key: "c", modifiers: .command))
+        #expect(MenuKey(shortcut: "⇥") == MenuKey(key: "\t", modifiers: []))
+        #expect(MenuKey(shortcut: "⌘⌫") == MenuKey(key: "\u{8}", modifiers: .command))
+        #expect(MenuKey(shortcut: "⌥↑") == MenuKey(key: "\u{F700}", modifiers: .option))
+        #expect(MenuKey(shortcut: "⌘1") == MenuKey(key: "1", modifiers: .command))
+        #expect(MenuKey(shortcut: "") == nil)
+        #expect(MenuKey(shortcut: "⌘") == nil)
+        #expect(MenuKey(shortcut: "⌘AB") == nil)
     }
 }
 

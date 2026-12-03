@@ -15,6 +15,9 @@ final class PanelCoreTests: XCTestCase {
     var link: CoreLink!
     var controller: PanelController!
     var joined: PanelCore!
+    /// ⌘K's menus as they were popped up (kept here: a real one would track
+    /// until someone closed it).
+    var menus: [NSMenu] = []
 
     func start(_ scenario: FakeScenario) async throws -> FakeCore {
         NSApplication.shared.setActivationPolicy(.accessory)
@@ -25,6 +28,11 @@ final class PanelCoreTests: XCTestCase {
             trust: try CoreSocketTests.ownTrust(), hello: CoreHello(), path: { path }, options: CoreSocketTests.quick))
         controller = PanelController()
         controller.dragLook = { DragLook(buttons: 0, dragCount: 1) }
+        menus = []
+        controller.actions.present = { [weak self] menu in
+            self?.menus.append(menu)
+            return true
+        }
         joined = PanelCore(panel: controller, link: link)
         link.start()
         try await eventually("connected") { self.link.status == .connected }
@@ -137,8 +145,16 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertEqual(shows.count, 2)
     }
 
-    /// ⌘K through the core: the row's list opens and its field has the
-    /// keys; Esc closes it and the keys go back.
+    /// Chooses the menu's item titled `title`, as a click on it would.
+    func choose(_ title: String, file: StaticString = #filePath, line: UInt = #line) throws {
+        let menu = try XCTUnwrap(menus.last, "no menu up", file: file, line: line)
+        let index = menu.indexOfItem(withTitle: title)
+        XCTAssertGreaterThanOrEqual(index, 0, "no \(title) in the menu", file: file, line: line)
+        menu.performActionForItem(at: index)
+    }
+
+    /// ⌘K through the core: the row's list pops up as a menu, the keys
+    /// staying in the search field; ⌘K again closes it.
     func testActionsFromTheCore() async throws {
         let open = ActionsShown.Action(id: "open", title: "Open")
         _ = try await start(FakeScenario(
@@ -149,9 +165,12 @@ final class PanelCoreTests: XCTestCase {
         try type("saf")
         try await eventually("saf's rows") { self.titles == ["Safari"] }
         XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
-        try await eventually("the list") { self.controller.actions.isOpen }
+        try await eventually("the menu") { self.menus.count == 1 }
+        XCTAssertTrue(controller.actions.isOpen)
         XCTAssertEqual(controller.actions.shown?.rows.map(\.id), ["open"])
-        XCTAssertTrue(controller.panel.firstResponder === controller.actions.field.currentEditor())
+        XCTAssertEqual(menus[0].items.map(\.title), ["Safari", "Open"])
+        XCTAssertTrue(menus[0].items[0].isSectionHeader)
+        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
         XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
         XCTAssertFalse(controller.actions.isOpen)
         XCTAssertFalse(joined.driver.presentation.panel)
@@ -189,8 +208,8 @@ final class PanelCoreTests: XCTestCase {
         try command(#selector(NSResponder.moveDown(_:)))
         XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
         try await eventually("the file's actions") { self.controller.actions.isOpen }
-        let look = try XCTUnwrap(controller.actions.shown?.rows.first { $0.id == "quick-look" })
-        controller.actions.onRun(look)
+        try await eventually("the menu") { self.menus.count == 1 }
+        try choose("Quick Look")
         try await eventually("the preview is up") { self.joined.effects.previews.isOpen }
         XCTAssertTrue(controller.isShown)
         XCTAssertEqual(joined.effects.previews.url?.lastPathComponent, "SystemVersion.plist")
@@ -223,11 +242,19 @@ extension PanelCoreTests {
         try command(#selector(NSResponder.moveDown(_:)))
         XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
         try await eventually("the file's actions") { self.controller.actions.isOpen }
-        let trash = try XCTUnwrap(controller.actions.shown?.rows.first { $0.id == "trash" })
-        controller.actions.onRun(trash)
-        try await eventually("asked for again") { self.controller.actions.shown?.confirming == "trash" }
+        try await eventually("the menu") { self.menus.count == 1 }
+        let item = try XCTUnwrap(menus[0].items.first { $0.title == "Move to Trash" })
+        XCTAssertEqual(item.attributedTitle?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor, .systemRed)
+        try choose("Move to Trash")
+        // The core asks for it again: a sheet on the panel asks the person.
+        try await eventually("asked for again") { self.controller.panel.attachedSheet != nil }
+        let alert = try XCTUnwrap(controller.actions.confirmation)
+        XCTAssertEqual(alert.messageText, "Move to Trash?")
+        XCTAssertEqual(alert.buttons.map(\.title), ["Move to Trash", "Cancel"])
+        XCTAssertTrue(alert.buttons[0].hasDestructiveAction)
         XCTAssertTrue(controller.actions.isOpen)
-        controller.actions.onRun(trash)
+        XCTAssertTrue(controller.isShown)
+        alert.buttons[0].performClick(nil)
         try await eventually("done") {
             self.controller.results.shown.footer?.said == "Moved to Trash (not really: a fixture)"
         }
@@ -243,6 +270,44 @@ extension PanelCoreTests {
         }
         let undone = await requests(core, Contract.Methods.Undo.name)
         XCTAssertEqual(undone.count, 1)
+    }
+
+    /// Cancel in the confirmation: nothing more is asked of the core, the
+    /// sheet goes and the keys are back in the search field.
+    func testCancellingTheConfirmation() async throws {
+        let core = try await start(.effectsTour)
+        controller.show()
+        try await eventually("the tour's rows") { self.titles.count == 5 }
+        try command(#selector(NSResponder.moveDown(_:)))
+        XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
+        try await eventually("the menu") { self.menus.count == 1 }
+        try choose("Move to Trash")
+        try await eventually("asked for again") { self.controller.panel.attachedSheet != nil }
+        try XCTUnwrap(controller.actions.confirmation).buttons[1].performClick(nil)
+        try await eventually("the sheet gone") { self.controller.panel.attachedSheet == nil }
+        XCTAssertFalse(controller.actions.isOpen)
+        XCTAssertFalse(joined.driver.presentation.panel)
+        XCTAssertTrue(controller.isShown)
+        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
+        let runs = await requests(core, LauncherAnswers.runMethod)
+        XCTAssertEqual(runs.compactMap { $0.objectValue?["action"]?.stringValue }, ["trash"])
+    }
+
+    /// The menu closed with nothing chosen (Esc, a click elsewhere): ⌘K is
+    /// closed for the core too.
+    func testTheMenuClosedWithNothingChosen() async throws {
+        _ = try await start(.effectsTour)
+        controller.actions.present = { [weak self] menu in
+            self?.menus.append(menu)
+            return false
+        }
+        controller.show()
+        try await eventually("the tour's rows") { self.titles.count == 5 }
+        XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
+        try await eventually("the menu") { self.menus.count == 1 }
+        try await eventually("closed") { !self.controller.actions.isOpen }
+        XCTAssertFalse(joined.driver.presentation.panel)
+        XCTAssertTrue(controller.isShown)
     }
 }
 

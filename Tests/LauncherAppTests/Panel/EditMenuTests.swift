@@ -94,13 +94,10 @@ extension PanelCoreTests {
         XCTAssertEqual(editor?.string ?? "", "")
         try command(#selector(NSResponder.moveDown(_:)))
         try send("k", keyCode: 40)
-        try await eventually("⌘K's list") { self.controller.actions.isOpen }
-        // In ⌘K's own field the Edit items work too.
-        try XCTUnwrap(controller.actions.field.currentEditor() as? NSTextView)
-            .insertText("co", replacementRange: NSRange(location: NSNotFound, length: 0))
-        try send("a", keyCode: 0)
-        let actionsEditor = try XCTUnwrap(controller.actions.field.currentEditor() as? NSTextView)
-        XCTAssertEqual(actionsEditor.selectedRange(), NSRange(location: 0, length: 2))
+        try await eventually("⌘K's menu") { self.menus.count == 1 }
+        XCTAssertTrue(controller.actions.isOpen)
+        // The keys stayed in the search field: ⌘K again closes it.
+        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
         try send("k", keyCode: 40)
         try await eventually("⌘K closed") { !self.controller.actions.isOpen }
     }
