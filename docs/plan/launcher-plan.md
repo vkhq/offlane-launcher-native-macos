@@ -720,14 +720,18 @@ that asks for it (N4.2).
 
 ### Phase N4: Doing things (effects)
 
-**N4.1 Effects executor.**
+**N4.1 Effects executor.** ✅ Batch 10 (3 Dec 2026): the effects the
+launcher accepts are defined here (`Effect`, in a run's answer as
+`effects`) and asked of the core under Batch 10 in Native findings; the
+fake core sends them (`--fixture effects`).
 
 - Build: `hide`, `toast` (with the reference timing), `pushView`, `confirm`,
   `open` (`NSWorkspace` with activation; with an app), `reveal`, `copy`, and
   `chooseApp` (the Open With list, then `launcher.run` again with the choice).
 - Done when: each effect is tested against temporary files and fake apps. `[mac]`
 
-**N4.2 Paste and selected text.**
+**N4.2 Paste and selected text.** ✅ Batch 10 (3 Dec 2026); paste into
+real apps is yours (section 9).
 
 - Build:
   - hide, reactivate the front app, wait for it, post ⌘V with the layout's
@@ -741,7 +745,8 @@ that asks for it (N4.2).
   reference cases (`selection`, `launcherPaste`). You check paste into Notes,
   a browser, VS Code and Mail, and a password field. `[kit][owner]`
 
-**N4.3 Quick Look, drag out, Copy File.**
+**N4.3 Quick Look, drag out, Copy File.** ✅ Batch 10 (3 Dec 2026);
+dragging to Finder, Mail and a browser is yours.
 
 - Build:
   - `QLPreviewPanel` (⌘Y and space toggle it; the panel keeps the keys and
@@ -752,7 +757,7 @@ that asks for it (N4.2).
 - Done when: unit tests of the drop decision pass. You check Quick Look and
   dragging. `[mac][owner]`
 
-**N4.4 Undo and destructive actions.** ⌘Z sends `launcher.undo`; Move to Trash
+**N4.4 Undo and destructive actions.** ✅ Batch 10 (3 Dec 2026). ⌘Z sends `launcher.undo`; Move to Trash
 goes through confirm-twice and then the core's effect. Done when: fake-core
 tests pass. `[mac]`
 
@@ -902,7 +907,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 7 ✅ | N2.1, N2.2 (N2.1 against the core's wire; N2.2 provisional until L2) | Regenerate N2.2 when core L2 lands |
 | 8 ✅ | N2.3, N2.4 (the core's identity a stand-in until known) | — |
 | 9 ✅ | N3.1, N3.2, N3.3 (the core's search, show and hide answers asked for under Batch 9 in Native findings) | — |
-| 10 | N4.1–N4.4 | — |
+| 10 ✅ | N4.1–N4.4 (the effects asked for under Batch 10 in Native findings) | Core L2 to send them |
 | 11 | N5.1–N5.3 | — |
 | 12 | N6.1–N6.4, N7.1, N7.2. **You check the launcher in fixture mode end to end** | — |
 | 13 | N8.1, N8.3 | **Core release `1.3.0`** (core plan wave 14) |
