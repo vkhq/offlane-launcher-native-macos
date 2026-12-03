@@ -482,7 +482,7 @@ plan first.
   - the SVG path parser with goldens.
 - Done when: the tokens and art are generated and the goldens pass. `[kit]`
 
-**N0.3 Reference capture harness.**
+**N0.3 Reference capture harness.** ✅ Batch 2 (3 Dec 2026).
 
 - Build: `reference/harness`. Esbuild bundles the real `LauncherApp.tsx`; a
   fixture-driven `window.launcher` stub; a probe selector list;
@@ -525,7 +525,7 @@ plan first.
 - Done when: every state has a PNG and a geometry JSON that the session has
   looked at. `[kit][mac]`
 
-**N0.4 Snapshot kit.**
+**N0.4 Snapshot kit.** ✅ Batch 2 (3 Dec 2026).
 
 - Build: offscreen render at @2x, flat backdrop, pixel diff, `.probe`
   geometry, diff images, `parity.md`.
@@ -863,7 +863,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | Batch | Steps | Waits for |
 |---|---|---|
 | 1 ✅ | N0.1, N0.2 | Repo and cloud environment (section 11) |
-| 2 | N0.3, N0.4 | — |
+| 2 ✅ | N0.3, N0.4 | — |
 | 3 | N0.5, then M0 on the Mac | — |
 | 4 | N1.1, N1.2, N1.3 | — |
 | 5 | N1.4, N1.5 | — |
@@ -896,7 +896,13 @@ about one in five needs a follow-up for a failing Mac run.
     Launcher", which quits it;
   - the panel takes keys over another app without activating it;
   - it floats over a full-screen app and on another Space;
-  - ⌥Space works, and the conflict shows when another app holds it.
+  - ⌥Space works, and the conflict shows when another app holds it;
+  - batch 2: open the `parity` and `reference-shots` artifacts of run
+    [47075191446](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47075191446)
+    and confirm the 34 reference states look like the Electron launcher on
+    your Mac (fonts, the ⌘K panel, the menu window in 23, Settings in light);
+  - batch 2: the word in state 33 ("Reconnecting to Offlane…") is a
+    placeholder until the core plan's C5.6 fixes it.
 - **N1 (fixture mode):** side by side with the M0 shots:
   - material, tint, corners, shadow;
   - text weight and size;
@@ -983,6 +989,55 @@ What the batches learned, newest last.
   150 ms). The panel itself has none.
 - **Art for tools** (`toolArt`, `heldFileArt`) is in `art.json` too: it costs
   nothing and the core already names it.
+
+**Batch 2 (N0.3, N0.4), 3 Dec 2026**
+
+- **Verified.** Linux (session): the harness builds and captures all 34
+  states (00–33) with no page errors, each looked at; 31 LauncherKit tests,
+  including the pixel diff, probe geometry, reading a capture and
+  `parity.md`. Mac (CI run
+  [47075191446](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47075191446)):
+  Chromium from Playwright captures the same 34 states on the runner, with
+  probe geometry equal to the Linux capture (row-0 at 8, 96, 734×38; the
+  search row 64 tall); the snapshot test renders the native panel tint
+  offscreen at @2x and matches state 00 exactly (0 pixels off, largest
+  difference 0/255, both (19, 19, 19)); the `parity` artifact holds actual,
+  reference, diff and `parity.md`. The committed `reference/shots` are the
+  Mac's.
+- **How the reference is drawn.** `reference/harness/build.mjs` bundles the
+  real `LauncherApp.tsx` and `LauncherSettings.tsx` with esbuild and the
+  reference's own Tailwind v4 build; `src/stub.ts` plays a fixture as main,
+  using the reference's own `rankScored`, `parseScope`, `describeActions`
+  and `filterSections` so what is typed is answered as main would. Webpack's
+  `require.context` for tools finds none (a build plugin), so no tool rows.
+  The clock is fixed at 3 Dec 2026 10:00 UTC; the screen is 1512×982 so the
+  menu window has its room. The backdrop is #1e1e1e, set through Chromium's
+  default background, so the tint over it is #131313.
+- **D4 in the capture.** The placeholder reads "Search…", "Hold ⇥" is gone
+  from the footer, and Settings loses Notify When Done, Return on a File,
+  Save Results, Just Now and the Finder section, as DOM edits before the
+  shot so the layout reflows. Every hint the page has ("drop", "paste",
+  "finder") is a tool feature. Settings keeps a "Files and Results" section
+  with only Time to Confirm, and the Enable Launcher note still mentions
+  "Offlane's tools": both for N7 to word.
+- **Settings is light.** The reference's Settings has no dark styles (only
+  `RowIcon` has `dark:` variants); the launcher page is dark always.
+- **State 0.** A blank state (only the tint) was added as the first plain
+  state for the snapshot kit; state 33 (reconnecting) is native-only, drawn
+  as dimmed rows with a note.
+- **Quicklink aliases.** In state 6 only the app alias shows a capsule; the
+  reference draws none for a quicklink's alias in the results.
+- **Snapshot kit.** `.probe(name)` reports frames through a preference in
+  the panel's coordinate space. The test renders an `NSHostingView` in a
+  borderless sRGB, dark window with `cacheDisplay` into a 2× bitmap, then
+  flattens over the backdrop into sRGB RGBA8 with CoreGraphics; the
+  reference PNG is decoded the same way. The rule: at most 0.5% of pixels
+  off by more than 24/255, every probe within ±0.5 pt; probes a view does
+  not report yet can be left out with `required`.
+- **Capture on the Mac.** `mac.yml` (with `tests=true`) installs Playwright's
+  Chromium and recaptures before the tests, so the tests compare with
+  shots drawn on the same machine; `reference-shots` and `parity` are
+  uploaded. A full capture takes about 30 s there.
 
 ## 10. Risks
 
