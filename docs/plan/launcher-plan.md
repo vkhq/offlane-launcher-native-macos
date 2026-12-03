@@ -1060,8 +1060,10 @@ about one in five needs a follow-up for a failing Mac run.
     composes, and ↓/↵ stay the input method's;
   - nothing to try for ↑ recall, ⌘Z or the front app until the core
     answers `launcher.shown` (requests under Batch 9 in Native findings).
-- **Batch 10** (`scripts/get-mac-build.sh claude/focused-fermi-aa27g1`):
-  the core sends no effects yet, so every one is tried through the fake
+- **Batch 10** (`scripts/get-mac-build.sh claude/focused-fermi-aa27g1`,
+  once a build on the branch is green: its last run left one Quick Look
+  test red, see Batch 10 in Native findings; a run with tests off makes
+  the app meanwhile): the core sends no effects yet, so every one is tried through the fake
   core's tour: quit the Electron launcher and
   `open "Offlane Launcher.app" --args --fixture effects`, then show the
   panel over another app:
@@ -1807,6 +1809,144 @@ What the batches learned, newest last.
     it open until the answer and closes it unless the core asks again
     (`confirm`), so the core's answer decides;
   - **undo's answer** is said as the note (today a string).
+
+**Batch 10 (N4.1, N4.2, N4.3, N4.4), 3 Dec 2026**
+
+- **Verified.** Linux (session): 209 LauncherKit tests, 39 of them new
+  (the effects' JSON, the executor over the fake core's tour, the
+  note-then-hide rule, pasting and the selection with the reference's
+  cases, the drop decision). Mac: run
+  [47150137075](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47150137075)
+  (tests on, the last code commit `287fdbb`): generated files current, the
+  same 209 tests, 98 of 99 app tests (19 new, 18 of them passing: opening, the fake app
+  launched, Show in Finder, copying text, files, pictures and passing
+  through, paste refused without Accessibility, the layout's ⌘V and ⌘C
+  keys, the clipboard saved and put back, both choose dialogs, a drag out
+  needing the button, where a drag ends, the row under the pointer, the
+  tour, Quick Look from the core with Esc closing it and Trash twice then
+  ⌘Z through the panel over a socket); parity 24 of 24, unchanged, as
+  nothing new is drawn. **Red, left after three failed rounds:**
+  `testQuickLookOverThePanelAndAgainClosesIt` opens and closes the preview
+  as it should, but once opened again and the panel hidden,
+  `QLPreviewPanel` stays visible after `orderOut` ("timed out waiting for
+  the preview closed again"). Likely `orderOut` while Quick Look is still
+  animating in, or after its controller (the panel) went: the next step is
+  closing it with `close()` rather than `orderOut`, and closing it whether
+  or not `url` is still set. The same through `PanelCore` (Esc closing it)
+  passes. As the build stopped at the tests, the run made no app to
+  download, and no run on this branch has made one yet: until the test is
+  fixed, `gh workflow run mac.yml --ref claude/focused-fermi-aa27g1`
+  (tests off) builds the app for the owner checks below.
+  The failed rounds before: run
+  [47144919570](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47144919570)
+  (a test helper that didn't compile on the Mac) and
+  [47148777478](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47148777478)
+  (the same Quick Look test asking too early, before its closing
+  animation, and a missing file not refused while the panel is hidden,
+  both fixed); two other runs never got a runner (GitHub's side).
+- **Today's contract has no face-side effects**, so the launcher defines
+  what it accepts (`LauncherKit/Effects/Effect.swift`) and the fake core
+  sends it. A run's answer (today's `RunDone`) carries `effects`, a list
+  carried out in order, then `hide` if the answer says so. The generated
+  `RunDone` keeps `effects` as a field it doesn't know (`unknownFields`),
+  read and written back as it came, so nothing generated was edited; once
+  the core's contract names it, `npm run gen:contract` picks it up. Each
+  effect is an object with a `type`:
+  - `hide`; `toast { text }` (a note for an effect's outcome; a run's own
+    note stays `toast` on the answer);
+  - `open { url | path | app, with? }` (`app` and `with` are `{ bundleId?,
+    path? }`: the path if it is there, else the bundle id), the app opened
+    coming forward;
+  - `reveal { paths }`, Finder in front, the files selected;
+  - `copy { text?, files?, png? (base64), transient? }` (`transient` marks
+    it as passing through, so clipboard history leaves it);
+  - `paste { text | png, cursorBack?, otherwise? }`: `otherwise` is the
+    effects carried out if it can't be pasted (no Accessibility, secure
+    input, the app gone), as the core says (copy and a note, say);
+  - `quickLook { path }` (again while up: closes it);
+  - `chooseApp`, `chooseFolder` and `readSelection`, each `{ then: {
+    itemId, action?, token? }, prompt?, from? }`: the person chooses (or
+    the selection is read, the panel hidden first), then the launcher asks
+    `launcher.run { itemId, action, token, chosen: { app: { path,
+    bundleId, name } } | { folder }, context: { frontApp, selection } }`
+    and carries out that answer in turn. A choice ends its list; nothing
+    chosen, nothing more is asked;
+  - `dragOut { paths }`, the answer to `launcher.drag { itemId }`, asked
+    when the pointer drags a row 4 pt: the launcher doesn't know which rows
+    drag (the reference's `dragsOut` by source is the core's now); the
+    drag begins only if the button is still down and every file is there
+    (all or none, as the reference's `filesToDrag`).
+  - An effect of a type the launcher doesn't know, or misshapen, is kept
+    and left alone with a log line; one that fails says why as the note
+    and stops the rest.
+- **The launcher decides nothing of what an action does.** It never maps
+  an action id to an effect: every row the tour shows (open, show in
+  Finder, Copy Path, Open With…, Quick Look, Copy File, Move to Trash,
+  paste, a quicklink with the selection, a folder chosen) is answered by
+  the fake core with the effects the core is asked to send. What the
+  launcher holds is only how: Launch Services, Finder, the clipboard, posted
+  keys, Quick Look, the drag.
+- **Toasts with the reference's timing.** A run's note lasts 2 s, as
+  before; `thenHide` (`laterHide.ts`) now hides the panel 900 ms after the
+  note (1.5 s with `slow`), called off by a key or the pointer moving 3 pt
+  (`LaterHide`, the reference's cases). `pushView` is today's `push`
+  answer, handed to the panel for N5's views.
+- **Paste and the selection** (`Paster`, LauncherKit; `MacPasteSystem`,
+  the app), as `selection.ts`: the clipboard saved (64 MB at most, promised
+  files refused), what is pasted written with the passing-through marks,
+  the panel hidden, the app that was in front back within 600 ms (asked at
+  200), 60 ms to settle, ⌘V posted in the layout's own key (UCKeyTranslate
+  with ⌘, from a private event source), 300 ms, ← up to 500 times only
+  while the same app is in front and no secure input, then the clipboard
+  put back unless something was copied meanwhile. One at a time. The
+  selection is asked of the focused element (0.25 s AX timeout); "" is
+  nothing; where the app doesn't say, ⌘C with the clipboard put back,
+  `launcher.clipboardHold { on }` told to the core around it (the core's
+  watcher is what would keep it). The reference's `selection.test.ts`
+  passes case for case. `launcherPaste.test.ts` is ⌘V into the launcher's
+  own field (files and pictures for tools): left out with tools.
+- **Accessibility is the launcher's own** and told to the core on show
+  when it changed (and again after a reconnect):
+  `launcher.permission { accessibility }`.
+- **Quick Look** (`Previews`): macOS's own panel, one level above the
+  launcher's, ordered front without the keys, the launcher panel its
+  controller; Esc, space and ⌘Y close it (Esc before the text or the
+  panel), clicked it is a companion so the launcher doesn't hide, and
+  hiding the launcher closes it. Unlike Electron's preview it never takes
+  the keys, so the reference's `PreviewWatch` (taking them back as it
+  opens) isn't needed.
+- **Dragging out** (`DragOutSource`): `NSDraggingSource`, copy only
+  outside the app (never a move from where the files are), never onto the
+  launcher. While it lasts the panel stays (`Holds.draggingOut`); ended on
+  the panel it takes the keys, elsewhere it hides 300 ms later unless kept
+  open (`DragOutRules`). macOS says where it ended, so the reference's
+  button-polling watch isn't needed for this direction.
+- **Opening** goes through `NSWorkspace` with activation (Electron:
+  `shell.openPath`); Show in Finder through `activateFileViewerSelecting`
+  (Electron: `open -R`, for the same reason: Finder in front). The choose
+  dialogs are sheets on the panel (Electron: `showOpenDialog(window)`),
+  the panel held meanwhile; with no panel up, on their own with the app
+  in front. Words the launcher says itself when an effect can't be done
+  ("Couldn’t find a.txt", "That isn’t an address") are placeholders until
+  the core's words are known.
+- **`--fixture effects`** is a tour of every effect on things every Mac
+  has (TextEdit, `/System/Library/CoreServices/SystemVersion.plist`), served
+  by the fake core through the panel's usual path.
+- **Requests for the core (L2):**
+  - **effects in a run's answer:** `RunDone.effects`, as above, for every
+    action that needs the screen, the clipboard, the front app or this
+    app's permissions (open, reveal, copy, paste, Quick Look, Open With,
+    the choose dialogs, `{selection}` quicklinks); the core keeps doing
+    what needs none (Trash, scripts, timers) and answers with a note;
+  - **what follows a choice:** `launcher.run` with `token`, `chosen` and
+    `context.selection`, as above (today `chooseApp` and `{selection}` are
+    main's own);
+  - **`launcher.drag { itemId }`** answered with a `dragOut` effect (today
+    `dragOut` is a preload call that main answers by starting the drag);
+  - **two notices:** `launcher.permission { accessibility }` and
+    `launcher.clipboardHold { on }`;
+  - **pictures** go as base64 in JSON (`png`); a binary frame paired with
+    the answer (the wire has them) would save the encoding for large ones.
 
 ## 10. Risks
 
