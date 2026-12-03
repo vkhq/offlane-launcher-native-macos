@@ -3,10 +3,11 @@ import LauncherKit
 import SwiftUI
 
 /// Everything drawn over the panel's material: the tint, then the search
-/// row at the top.
+/// row at the top and the results under it.
 struct PanelView: View {
     let field: KeyField
     let state: PanelState
+    let results: ResultsModel
     var onUnpin: () -> Void = {}
 
     var body: some View {
@@ -14,7 +15,7 @@ struct PanelView: View {
             PanelTint()
             VStack(spacing: 0) {
                 SearchRow(field: field, state: state, onUnpin: onUnpin)
-                Spacer(minLength: 0)
+                ResultList(model: results)
             }
         }
         // The window's title bar is hidden: the content fills it all.

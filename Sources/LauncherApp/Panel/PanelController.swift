@@ -22,6 +22,7 @@ final class PanelController {
     let panel: LauncherPanel
     let field: KeyField
     let state = PanelState()
+    let results = ResultsModel()
 
     /// A point on the display to show on, when the core's Show On setting
     /// says the front window's; nil for the pointer's.
@@ -51,13 +52,16 @@ final class PanelController {
     private var dragTimer: Timer?
     private var dragWatch: DragWatch?
     private var observers: [NSObjectProtocol] = []
+    private var wheel: Any?
+    /// How far a mouse wheel's line scrolls: Chromium's step on the Mac.
+    static let pointsPerWheelLine: CGFloat = 40
 
     init(fonts: InterFonts? = .shared) {
         let size = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height)
         panel = LauncherPanel(contentRect: CGRect(origin: .zero, size: size))
 
         field = KeyField.search(fonts: fonts)
-        let host = NSHostingView(rootView: PanelView(field: field, state: state, onUnpin: { [weak self] in
+        let host = NSHostingView(rootView: PanelView(field: field, state: state, results: results, onUnpin: { [weak self] in
             self?.unpin()
         }))
         // The panel's size is its own, whatever the view would like.
@@ -84,6 +88,10 @@ final class PanelController {
             }
             return true
         }
+        wheel = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+            let took = MainActor.assumeIsolated { self?.scrolled(event) ?? false }
+            return took ? nil : event
+        }
         let center = NotificationCenter.default
         observers.append(center.addObserver(
             forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
@@ -98,6 +106,19 @@ final class PanelController {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.hide() }
         })
+    }
+
+    /// The scroll wheel over the results scrolls them (the list is drawn by
+    /// SwiftUI without a scroll view of its own); whether it took the event.
+    private func scrolled(_ event: NSEvent) -> Bool {
+        guard event.window === panel, let height = panel.contentView?.bounds.height else { return false }
+        // Below the search row: the window's y runs up from the bottom.
+        guard height - event.locationInWindow.y > Tokens.Spacing.s16 else { return false }
+        // Precise deltas are points; a mouse wheel's are lines.
+        let points = event.hasPreciseScrollingDeltas
+            ? event.scrollingDeltaY : event.scrollingDeltaY * Self.pointsPerWheelLine
+        results.scroll(by: -points)
+        return true
     }
 
     var isShown: Bool { panel.isVisible }
@@ -120,6 +141,7 @@ final class PanelController {
         if let index = PanelPlacement.display(nearest: point, among: screens.map(\.frame)) {
             panel.setFrame(PanelPlacement.frame(in: screens[index].visibleFrame), display: false)
         }
+        results.viewport = panel.frame.height - Tokens.Spacing.s16
         focus()
         for call in onShow { call() }
     }
@@ -141,6 +163,7 @@ final class PanelController {
         held = false
         state.keptOpen = false
         field.stringValue = ""
+        results.reset()
         for call in onHide { call() }
         // Drawn reset before it goes, so the next show has nothing old.
         panel.contentView?.layoutSubtreeIfNeeded()
