@@ -2149,7 +2149,17 @@ What the batches learned, newest last.
   Chromium are removed, so text is drawn as macOS draws it. Inter and the
   tokens' colours stay until batch 12.
 - **Verified.** Linux (session): 205 LauncherKit tests (the 5 of
-  `GeometryCheck` and `ParityReport` gone, 1 new). Mac: FINAL_RUN.
+  `GeometryCheck` and `ParityReport` gone, 1 new). Mac: run
+  [47157406397](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47157406397)
+  (tests on, the last code commit `07cb48a`) green: generated files
+  current, the same 205 tests, all 106 app tests (the Quick Look test
+  included, and 5 new: the main menu's items, the Edit keys through the app,
+  the panel's own keys before the menu, the away notice with Open Offlane and
+  ↵, the first connection), 28 snapshots against their goldens. The run
+  before it ([47156362885](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47156362885),
+  recording) failed on two tests, both fixed: the same key event sent twice
+  was looked at once (the panel's once-per-event check now only skips the
+  menu's second pass), and ⇧⌘Z was sent as "z" rather than "Z".
 
 ## 10. Risks
 
