@@ -53,7 +53,8 @@ enum MainMenu {
     static func editMenu() -> NSMenu {
         let menu = NSMenu(title: "Edit")
         menu.addItem(item("Undo", Selector(("undo:")), "z"))
-        menu.addItem(item("Redo", Selector(("redo:")), "z", [.command, .shift]))
+        // As Xcode's template has it: an uppercase Z implies ⇧.
+        menu.addItem(item("Redo", Selector(("redo:")), "Z"))
         menu.addItem(.separator())
         menu.addItem(item("Cut", #selector(NSText.cut(_:)), "x"))
         menu.addItem(item("Copy", #selector(NSText.copy(_:)), "c"))

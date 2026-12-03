@@ -26,7 +26,7 @@ extension PanelCoreTests {
         XCTAssertEqual(key(app, "hide:"), "⌘h")
         XCTAssertEqual(key(app, "orderFrontStandardAboutPanel:"), "⌘")
         XCTAssertEqual(key(edit, "undo:"), "⌘z")
-        XCTAssertEqual(key(edit, "redo:"), "⇧⌘z")
+        XCTAssertEqual(key(edit, "redo:"), "⌘Z")
         XCTAssertEqual(key(edit, "cut:"), "⌘x")
         XCTAssertEqual(key(edit, "copy:"), "⌘c")
         XCTAssertEqual(key(edit, "paste:"), "⌘v")
@@ -72,7 +72,8 @@ extension PanelCoreTests {
         // The text was edited just now: ⌘Z is the field's own undo.
         try send("z", keyCode: 6)
         XCTAssertEqual(editor.string, "")
-        try send("z", keyCode: 6, flags: [.command, .shift])
+        // ⇧⌘Z: with ⇧ down, the key's character is "Z".
+        try send("Z", keyCode: 6, flags: [.command, .shift])
         XCTAssertEqual(editor.string, "safari")
         // What the field now holds went to the core as typed.
         try await eventually("searched") { self.controller.results.shown.query == "safari" }

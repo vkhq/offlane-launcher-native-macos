@@ -1197,10 +1197,19 @@ for a failing Mac run.
     composes, and ↓/↵ stay the input method's;
   - nothing to try for ↑ recall, ⌘Z or the front app until the core
     answers `launcher.shown` (requests under Batch 9 in Native findings).
-- **Batch 10** (`scripts/get-mac-build.sh claude/focused-fermi-aa27g1`,
-  once a build on the branch is green: its last run left one Quick Look
-  test red, see Batch 10 in Native findings; a run with tests off makes
-  the app meanwhile): the core sends no effects yet, so every one is tried through the fake
+- **Batch 11** (`scripts/get-mac-build.sh claude/wizardly-cannon-4rn9ia`):
+  - in the panel's field: type, ⌘A selects it all, ⌘C, ⌘X, ⌘V, ⌘Z and
+    ⇧⌘Z do what they do in any text field; right-click shows Services;
+    ⌘K's field too; ⌘K, ⌘W, ⌘↵ and ⌘1–⌘9 still do the launcher's thing;
+  - with Offlane quit (or the launcher run on its own): show the panel. It
+    says "Offlane isn’t running" with an Open Offlane button; the button (or
+    ↵) opens Offlane, and the rows come once it is up. On a Mac without
+    Offlane the button says it isn't installed;
+  - look at the `snapshots` artifact of the final run (the goldens of
+    every state, text now rendered by macOS's own settings): nothing has
+    changed in look otherwise yet; the native rework (Phase NR) is next.
+- **Batch 10** (`scripts/get-mac-build.sh claude/wizardly-cannon-4rn9ia`,
+  which has it with batch 11): the core sends no effects yet, so every one is tried through the fake
   core's tour: quit the Electron launcher and
   `open "Offlane Launcher.app" --args --fixture effects`, then show the
   panel over another app:
@@ -1962,7 +1971,7 @@ What the batches learned, newest last.
   needing the button, where a drag ends, the row under the pointer, the
   tour, Quick Look from the core with Esc closing it and Trash twice then
   ⌘Z through the panel over a socket); parity 24 of 24, unchanged, as
-  nothing new is drawn. **Red, left after three failed rounds:**
+  nothing new is drawn. **Red, left after three failed rounds (fixed in batch 11; the real cause is under Batch 11):**
   `testQuickLookOverThePanelAndAgainClosesIt` opens and closes the preview
   as it should, but once opened again and the panel hidden,
   `QLPreviewPanel` stays visible after `orderOut` ("timed out waiting for
@@ -2084,6 +2093,63 @@ What the batches learned, newest last.
     `launcher.clipboardHold { on }`;
   - **pictures** go as base64 in JSON (`png`); a binary frame paired with
     the answer (the wire has them) would save the encoding for large ones.
+
+**Batch 11 (batch 10 finished; NR.0; the plan revised), 3 Dec 2026**
+
+- **Batch 10's Quick Look test, the real cause.** A probe on the runner
+  (run [47154186433](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47154186433))
+  timed each way of closing Quick Look. Every one closed within ~0.3 s
+  (`orderOut` twice: ~0.9 s) except one, the app's own path on hide: the
+  panel hid (ordering Quick Look out as a companion), then `Previews.close()`
+  ordered it out again **and emptied its data source** (`url = nil`) while
+  Quick Look was still animating out with its controller (the panel) gone.
+  Quick Look then never finished: still on screen with the panel as its
+  controller 2.5 s later, and forever in the test. Not a headless-runner
+  limit: the same would leave a preview stuck over the desktop for a
+  person. Fixed in `Previews`: the file is kept until Quick Look ends the
+  panel's control (`endPreviewPanelControl`, which comes as the animation
+  ends), the window closes, or it is seen gone (3 s at most); closing is
+  asked once; and hiding the panel asks `Previews` to close it rather than
+  ordering it out (`addCompanion(_:close:)`). The test checks more than before:
+  closed again after a hide right after opening, not open at once,
+  companions gone, the file let go.
+- **The main menu.** `MainMenu` installs App (About, Services, Hide, Hide
+  Others, Show All, Quit) and Edit (Undo, Redo, Cut, Copy, Paste, Paste and
+  Match Style, Delete, Select All; macOS adds Dictation and Emoji). AppKit
+  offers a ⌘ key to the key window's `performKeyEquivalent` before the
+  menu, so the panel's own keys (⌘W, ⌘⇧L, ⌘K, ⌘↵, ⌘1–⌘9 and ⌘Z while it
+  is the core's undo) are looked at there first, once per event, and
+  everything else falls to the menu and the field. Tested by sending keys
+  through `NSApplication.sendEvent` as macOS does.
+- **The empty panel.** With no core (connecting, not running, refused) the
+  panel now shows `AwayNoticeView` in place of the rows: a title, a line
+  of explanation, and Open Offlane (a standard prominent button; ↵ too),
+  which opens the Offlane.app the launcher ships in, else the one Launch
+  Services knows as `app.offlane.app` (the stand-in identity), else says
+  Offlane isn't installed. The words are the launcher's own until the core's
+  plan fixes them. While rows are shown and the core goes, the rows dim as
+  before (state 33) until NR.3 decides; the notice shows when there is
+  nothing else.
+- **The parity gate retired.** CI no longer installs Chromium or captures
+  reference shots; `GeometryCheck` and `ParityReport` are gone; the
+  snapshot tests (`Tests/LauncherAppTests/Snapshots`) render each state as
+  before and compare it with the app's own golden. The goldens were
+  recorded on the runner with `record=true` (run
+  [47156362885](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47156362885)),
+  looked at in the `snapshots` artifact, and committed (28: the 24 states
+  as before, the four away notices new). Two things seen there: text drawn by
+  SwiftUI's `Text` and buttons (the notices) comes out at the runner's 1x
+  and is scaled up in the @2x capture, while the field and rows (AppKit and
+  Core Text) are drawn at 2x; and apps the runner doesn't have (Notes, Mail,
+  Calendar, Terminal at the fixtures' paths) show the generic document
+  icon. Both are the harness's, not the app's; NR.1 moves the rows to `Text`,
+  so the harness should draw into a 2x backing (a layer-backed render at
+  `contentsScale` 2) by then.
+- **NR.1 begun:** the font-smoothing and subpixel settings that matched
+  Chromium are removed, so text is drawn as macOS draws it. Inter and the
+  tokens' colours stay until batch 12.
+- **Verified.** Linux (session): 205 LauncherKit tests (the 5 of
+  `GeometryCheck` and `ParityReport` gone, 1 new). Mac: FINAL_RUN.
 
 ## 10. Risks
 
