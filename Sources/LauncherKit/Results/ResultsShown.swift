@@ -1,0 +1,46 @@
+import Foundation
+
+/// What the result list shows at a moment: the sections the core sent, the
+/// selected row, whether ⌘ held shows the numbers, the person's aliases for
+/// the rows, the notes under the rows, and how far the list is scrolled.
+/// The reference capture records the same for each state (`shown`).
+public struct ResultsShown: Codable, Sendable, Equatable {
+    /// Words under the rows: a note from a search, or the centred words
+    /// for when there is nothing to show.
+    public struct Note: Codable, Sendable, Equatable {
+        public enum Kind: String, Codable, Sendable { case note, empty }
+        public let text: String
+        public let kind: Kind
+
+        public init(text: String, kind: Kind) {
+            self.text = text
+            self.kind = kind
+        }
+    }
+
+    /// What is typed in the search field.
+    public var query: String
+    public var sections: [ResultSection]
+    /// The selected row, counted across sections.
+    public var selected: Int
+    public var numbers: Bool
+    public var aliases: [String: String]
+    public var notes: [Note]
+    public var scrollTop: Double
+
+    public init(
+        query: String = "", sections: [ResultSection] = [], selected: Int = 0, numbers: Bool = false,
+        aliases: [String: String] = [:], notes: [Note] = [], scrollTop: Double = 0
+    ) {
+        self.query = query
+        self.sections = sections.filter { !$0.items.isEmpty }
+        self.selected = selected
+        self.numbers = numbers
+        self.aliases = aliases
+        self.notes = notes
+        self.scrollTop = scrollTop
+    }
+
+    /// Every row, in order across sections.
+    public var rows: [Item] { sections.flatMap(\.items) }
+}

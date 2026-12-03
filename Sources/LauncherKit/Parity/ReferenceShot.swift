@@ -38,6 +38,8 @@ public struct ReferenceShot: Codable, Sendable {
     public let backdrop: String?
     public let probes: Probes
     public let menu: Menu?
+    /// For the launcher page: what its list was given.
+    public let shown: ResultsShown?
     public let problems: [String]?
 
     /// The backdrop as 8-bit red, green and blue.
