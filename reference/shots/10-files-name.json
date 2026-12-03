@@ -1,0 +1,333 @@
+{
+ "name": "10-files-name",
+ "title": "\"f a\": type part of a file's name",
+ "page": "launcher",
+ "viewport": {
+  "width": 750,
+  "height": 475
+ },
+ "scale": 2,
+ "backdrop": "#1e1e1e",
+ "probes": {
+  "named": {
+   "search-row": {
+    "tag": "label",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 64
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   "glyph": {
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 21,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "opacity": "0.4"
+    }
+   },
+   "field": {
+    "tag": "input",
+    "rect": {
+     "x": 50,
+     "y": 19.25,
+     "w": 684,
+     "h": 25.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "17px",
+     "font-weight": "500",
+     "line-height": "25.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "f a",
+    "placeholder": "Search…",
+    "role": "combobox",
+    "aria-label": "Search Offlane"
+   },
+   "scroller": {
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   "note-0": {
+    "tag": "p",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 55.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "text-align": "center"
+    },
+    "text": "Type part of a file’s name"
+   }
+  },
+  "elements": [
+   {
+    "path": "body",
+    "tag": "body",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]",
+    "tag": "label",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 64
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 21,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "opacity": "0.4"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 19.21,
+     "y": 24.21,
+     "w": 12.83,
+     "h": 12.83
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 23.1,
+     "y": 28.1,
+     "w": 2.52,
+     "h": 2.52
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/svg[1]/path[3]",
+    "tag": "path",
+    "rect": {
+     "x": 30.44,
+     "y": 35.44,
+     "w": 4.35,
+     "h": 4.35
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/input[1]",
+    "tag": "input",
+    "rect": {
+     "x": 50,
+     "y": 19.25,
+     "w": 684,
+     "h": 25.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "17px",
+     "font-weight": "500",
+     "line-height": "25.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "f a",
+    "placeholder": "Search…",
+    "role": "combobox",
+    "aria-label": "Search Offlane"
+   },
+   {
+    "path": "body/div[1]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": -1,
+     "y": -1,
+     "w": 1,
+     "h": 1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 55.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "text-align": "center"
+    },
+    "text": "Type part of a file’s name"
+   },
+   {
+    "path": "body/div[1]/div[1]/p[2]",
+    "tag": "p",
+    "rect": {
+     "x": -1,
+     "y": -1,
+     "w": 1,
+     "h": 1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   }
+  ]
+ },
+ "problems": []
+}
