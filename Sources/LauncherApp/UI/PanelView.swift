@@ -17,9 +17,13 @@ struct PanelView: View {
             PanelTint()
             VStack(spacing: 0) {
                 SearchRow(field: field, state: state, onUnpin: onUnpin)
-                ResultList(model: results)
+                if let notice = state.notice {
+                    AwayNoticeView(notice: notice, onOpen: state.onOpenOfflane)
+                } else {
+                    ResultList(model: results)
+                }
             }
-            if let footer = results.shown.footer {
+            if state.notice == nil, let footer = results.shown.footer {
                 FooterView(footer: footer)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }

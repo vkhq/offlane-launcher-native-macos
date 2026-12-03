@@ -29,6 +29,8 @@ final class PanelCore {
     private var toldAccessibility: Bool?
     /// Whether macOS lets the launcher paste (tests set their own).
     var accessibility: @MainActor () -> Bool = { MacPasteSystem.accessibility }
+    /// Opens Offlane; false if it isn't found (tests set their own).
+    var openOfflane: @MainActor () -> Bool = { OfflaneApp.open() }
 
     /// With `fixture`, the panel shows a recorded state: showing doesn't ask
     /// the core, and the state is taken over with `adopt` once drawn.
@@ -43,6 +45,12 @@ final class PanelCore {
 
     private func wire(link: CoreLink, fixture: Bool) {
         let driver = driver
+        // No core to ask: the panel says so in place of its rows.
+        panel.state.notice = AwayNotice.forStatus(link.status)
+        link.onStatus.append { [weak self] status in
+            self?.panel.state.notice = AwayNotice.forStatus(status)
+        }
+        panel.state.onOpenOfflane = { [weak self] in self?.openOfflaneAsked() }
         driver.onChange = { [weak self] shown in self?.panel.results.update(shown) }
         driver.onActions = { [weak self] change in self?.actions(change) }
         driver.onSetText = { [weak self] text in self?.panel.field.setText(text) }
@@ -143,8 +151,19 @@ final class PanelCore {
         }
     }
 
+    /// Open Offlane, from the notice: the notice stays until the connection
+    /// is made (by itself, as Offlane starts), or says it wasn't found.
+    private func openOfflaneAsked() {
+        if !openOfflane() { panel.state.notice = AwayNotice(kind: .notFound) }
+    }
+
     /// ↑/↓ (⌃P/⌃N), ↵, ⇥, Esc from the field's text system.
     private func fieldCommand(_ command: FieldCommand) -> Bool {
+        // ↵ with the notice up is its Open Offlane.
+        if command == .enter, panel.state.notice?.offersOpen == true {
+            openOfflaneAsked()
+            return true
+        }
         // Esc closes a preview first, as it does anywhere else.
         if command == .escape, effects.previews.isOpen {
             effects.previews.close()

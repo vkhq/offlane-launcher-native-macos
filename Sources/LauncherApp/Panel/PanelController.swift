@@ -10,6 +10,10 @@ import SwiftUI
 final class PanelState {
     /// It stays when it loses the keys, until it hides (⌘⇧L, the pin).
     var keptOpen = false
+    /// Said in place of the rows while there is no core to ask.
+    var notice: AwayNotice?
+    /// Open Offlane was chosen (its button, or ↵ while it is offered).
+    @ObservationIgnored var onOpenOfflane: () -> Void = {}
 }
 
 /// Shows, places and hides the panel, as the reference's `window.ts` does:
