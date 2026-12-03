@@ -10,13 +10,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private(set) var menuBar: MenuBarItem?
     private(set) var panel: PanelController?
+    /// The connection to the core (a fake one in fixture mode).
+    private(set) var core: CoreLink?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menuBar = MenuBarItem()
         let panel = PanelController()
         self.menuBar = menuBar
         self.panel = panel
-        if let name = FixtureMode.name(in: CommandLine.arguments) { FixtureMode.start(name, on: panel) }
+        if let name = FixtureMode.name(in: CommandLine.arguments) {
+            core = FixtureMode.start(name, on: panel)
+        } else {
+            let core = CoreLink.toCore()
+            core.onStatus.append { [weak panel, weak core, weak menuBar] _ in
+                guard let core else { return }
+                panel?.results.setAway(core.isAway)
+                menuBar?.setCoreStatus(core.statusLine)
+            }
+            menuBar.setCoreStatus(core.statusLine)
+            core.start()
+            self.core = core
+        }
 
         let shown = HotkeyCombo.display(Self.defaultHotkey)
         guard let combo = HotkeyCombo(accelerator: Self.defaultHotkey) else { return }

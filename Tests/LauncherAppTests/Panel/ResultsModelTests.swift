@@ -28,6 +28,29 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertEqual(model.shown.selected, 0, "no such row")
     }
 
+    /// While the core is away every row is dimmed and the footer says so;
+    /// rows sent meanwhile are dimmed too; once it is back they show as sent,
+    /// the selection kept.
+    func testAwayDimsTheRows() {
+        let model = ResultsModel()
+        model.show(Self.rows(3))
+        model.select(2)
+        model.setAway(true)
+        XCTAssertEqual(model.shown.rows.map(\.dimmed), Array(repeating: CoreAway.dimmed, count: 3))
+        XCTAssertEqual(model.shown.footer?.said, CoreAway.note)
+        XCTAssertEqual(model.shown.selected, 2)
+        model.show(Self.rows(4))
+        XCTAssertEqual(model.shown.rows.map(\.dimmed), Array(repeating: CoreAway.dimmed, count: 4))
+        model.select(1)
+        model.setAway(false)
+        XCTAssertEqual(model.shown.rows.map(\.dimmed), Array(repeating: nil, count: 4))
+        XCTAssertNil(model.shown.footer)
+        XCTAssertEqual(model.shown.selected, 1)
+        model.setAway(true)
+        model.reset()
+        XCTAssertEqual(model.shown.footer?.said, CoreAway.note, "an empty panel says so too")
+    }
+
     func testScrollingStopsAtItsEnds() {
         let model = ResultsModel()
         model.show(Self.rows(30))

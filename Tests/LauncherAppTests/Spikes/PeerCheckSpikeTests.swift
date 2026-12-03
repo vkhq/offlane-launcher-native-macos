@@ -1,6 +1,7 @@
 #if canImport(AppKit)
 import Darwin
 import Security
+import LauncherKit
 import XCTest
 
 @testable import LauncherApp
@@ -13,9 +14,9 @@ import XCTest
 final class PeerCheckSpikeTests: XCTestCase {
     /// errSecCSReqFailed: signed and valid, but not what was asked for.
     static let requirementFailed: OSStatus = -67050
-    /// What the launcher will ask of the core: Offlane's own signature. The
-    /// team here is a stand-in until the core's identity is known.
-    static let offlane = #"anchor apple generic and identifier "app.offlane.app" and certificate leaf[subject.OU] = "ABCDE12345""#
+    /// What the launcher asks of the core: Offlane's own signature (its team
+    /// and identifier are stand-ins until known, in `CoreIdentity`).
+    static let offlane = CoreIdentity.requirement
 
     static func socketPath() -> String {
         "/tmp/ofl-\(UUID().uuidString.prefix(8)).sock"

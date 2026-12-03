@@ -5,9 +5,10 @@ import LauncherKit
 /// Fixture mode (`--fixture <state>`, e.g. `--fixture 14-actions`): the
 /// panel shows a reference state as the reference page drew it (the rows,
 /// the footer and the ⌘K panel it was given, from the app's
-/// Resources/Fixtures), kept open, for looking at the launcher without a
-/// core. ↑/↓ move the selection, ⌘K opens and closes the state's action
-/// panel, Esc hides; ⌥Space shows it again.
+/// Resources/Fixtures), served by a fake core in this process, kept open,
+/// for looking at the launcher without a core. ↑/↓ move the selection, ⌘K
+/// opens and closes the state's action panel, Esc hides; ⌥Space shows it
+/// again.
 @MainActor
 enum FixtureMode {
     static func name(in arguments: [String]) -> String? {
@@ -21,21 +22,47 @@ enum FixtureMode {
         return (try? ReferenceShot.load(file))?.shown
     }
 
-    static func start(_ name: String, on panel: PanelController) {
-        guard let shown = shown(name) else {
+    /// Shows the state through a fake core in this process: the fake core
+    /// serves what the reference showed, and the panel asks it, as it will
+    /// ask the core. Returns the link, for the caller to keep.
+    @discardableResult
+    static func start(_ name: String, on panel: PanelController) -> CoreLink? {
+        guard let recorded = shown(name) else {
             NSLog("Offlane Launcher: no fixture named \(name) in Resources/Fixtures")
-            return
+            return nil
         }
-        var rows = shown
-        rows.actions = nil
+        let away = recorded.footer?.said == CoreAway.note
+        let core = FakeCore(scenario: FakeScenario(recorded: recorded, name: name, away: away))
+        let link = CoreLink.toFake(core)
+        link.start()
+        let played = Played()
+        panel.actionsFor = { played.shown?.actions }
         panel.onShow.append { [weak panel] in
-            panel?.field.stringValue = shown.query
-            panel?.results.restore(rows)
+            guard let panel else { return }
+            panel.field.stringValue = recorded.query
+            Task { @MainActor in
+                do {
+                    let shown = try await RecordedState.replay(recorded, through: link.connection, away: away)
+                    played.shown = shown
+                    var rows = shown
+                    rows.actions = nil
+                    panel.results.restore(rows)
+                    panel.results.setAway(away)
+                    if shown.actions != nil, !panel.actions.isOpen { panel.toggleActions() }
+                } catch {
+                    NSLog("Offlane Launcher: the fake core didn't play \(name): \(error)")
+                }
+            }
         }
-        panel.actionsFor = { shown.actions }
         panel.show()
         panel.keepOpen(true)
-        if shown.actions != nil { panel.toggleActions() }
+        return link
+    }
+
+    /// What the fake core played, for ⌘K.
+    @MainActor
+    final class Played {
+        var shown: ResultsShown?
     }
 }
 #endif

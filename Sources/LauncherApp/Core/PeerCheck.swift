@@ -42,6 +42,47 @@ enum PeerCheck {
         return "\(identifier), \(team)"
     }
 
+    /// Whether an app on disk (its bundle, as sealed by its signature)
+    /// meets `requirement`: checked before starting a program from it.
+    static func checkBundle(_ url: URL, requirement text: String) -> Verdict {
+        var requirement: SecRequirement?
+        var status = SecRequirementCreateWithString(text as CFString, [], &requirement)
+        guard status == errSecSuccess, let requirement else { return .refused(status) }
+        var code: SecStaticCode?
+        status = SecStaticCodeCreateWithPath(url as CFURL, [], &code)
+        guard status == errSecSuccess, let code else { return .refused(status) }
+        status = SecStaticCodeCheckValidity(code, [], requirement)
+        return status == errSecSuccess ? .trusted : .refused(status)
+    }
+
+    /// Whether this launcher is signed by a team (as Offlane's packaging
+    /// signs it), not ad hoc as a development build is.
+    static func selfIsTeamSigned() -> Bool {
+        var code: SecCode?
+        var staticCode: SecStaticCode?
+        guard SecCodeCopySelf([], &code) == errSecSuccess, let code,
+              SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode
+        else { return false }
+        var info: CFDictionary?
+        SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info)
+        return ((info as? [CFString: Any])?[kSecCodeInfoTeamIdentifier] as? String)?.isEmpty == false
+    }
+
+    /// This process's own designated requirement: what it alone meets
+    /// (for tests that serve a socket from the test process itself).
+    static func ownRequirement() -> String? {
+        var code: SecCode?
+        var staticCode: SecStaticCode?
+        var requirement: SecRequirement?
+        var text: CFString?
+        guard SecCodeCopySelf([], &code) == errSecSuccess, let code,
+              SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode,
+              SecCodeCopyDesignatedRequirement(staticCode, [], &requirement) == errSecSuccess, let requirement,
+              SecRequirementCopyString(requirement, [], &text) == errSecSuccess
+        else { return nil }
+        return text as String?
+    }
+
     private static func guest(_ token: audit_token_t, status: inout OSStatus) -> SecCode? {
         var token = token
         let data = Data(bytes: &token, count: MemoryLayout<audit_token_t>.size)

@@ -1,9 +1,10 @@
 #if canImport(AppKit)
 import Darwin
 
-/// A Unix stream socket connected to a server, and what the kernel says
-/// about the process at the other end.
-final class UnixSocket {
+/// A Unix stream socket connected to the other end, and what the kernel
+/// says about the process there. Its descriptor never changes, and is
+/// closed when the last holder lets it go.
+final class UnixSocket: @unchecked Sendable {
     let descriptor: Int32
 
     struct Failure: Error, CustomStringConvertible, Equatable {
@@ -14,6 +15,13 @@ final class UnixSocket {
 
     private init(descriptor: Int32) {
         self.descriptor = descriptor
+    }
+
+    /// A socket a listener accepted; it is closed with this.
+    static func adopting(_ descriptor: Int32) -> UnixSocket {
+        var on: Int32 = 1
+        setsockopt(descriptor, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
+        return UnixSocket(descriptor: descriptor)
     }
 
     deinit { close(descriptor) }
@@ -53,6 +61,14 @@ final class UnixSocket {
             throw Failure(call: "LOCAL_PEERTOKEN", code: errno)
         }
         return token
+    }
+
+    /// The user the process at the other end runs as.
+    func peerUser() throws -> uid_t {
+        var user: uid_t = 0
+        var group: gid_t = 0
+        guard getpeereid(descriptor, &user, &group) == 0 else { throw Failure(call: "getpeereid", code: errno) }
+        return user
     }
 
     /// The server's process id.

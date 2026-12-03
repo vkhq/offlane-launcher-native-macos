@@ -10,6 +10,11 @@ import Observation
 @Observable
 final class ResultsModel {
     private(set) var shown = ResultsShown()
+    /// The core is away: every row is dimmed and the footer says so, until
+    /// it is back.
+    private(set) var away = false
+    /// What the core last sent, without the dimming.
+    @ObservationIgnored private var sent = ResultsShown()
     /// The list's visible height: the panel's below the search row.
     var viewport: CGFloat = Tokens.Panel.height - Tokens.Spacing.s16
     /// A row was clicked to run (the core decides what that does).
@@ -18,19 +23,35 @@ final class ResultsModel {
 
     /// New rows, notes or selection: the selected row is brought into sight.
     func show(_ new: ResultsShown) {
-        shown = new
+        sent = new
+        shown = away ? new.whileAway() : new
         keepSelectedInView()
     }
 
     /// Exactly as given, scroll included: for drawing a recorded state.
     func restore(_ new: ResultsShown) {
-        shown = new
+        sent = new
+        shown = away ? new.whileAway() : new
     }
 
     /// Back to nothing, as every hide leaves it.
     func reset() {
-        shown = ResultsShown()
+        sent = ResultsShown()
+        shown = away ? sent.whileAway() : sent
         pointer.reset()
+    }
+
+    /// The core went away, or came back: the rows shown are dimmed, or
+    /// shown again as it sent them (the selection and scroll kept) until
+    /// they are fetched again.
+    func setAway(_ on: Bool) {
+        guard on != away else { return }
+        away = on
+        var next = on ? sent.whileAway() : sent
+        next.selected = shown.selected
+        next.scrollTop = shown.scrollTop
+        next.numbers = shown.numbers
+        shown = next
     }
 
     var geometry: ListGeometry {

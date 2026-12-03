@@ -31,5 +31,18 @@ final class MenuBarItemTests: XCTestCase {
         XCTAssertFalse(menu.items[0].isEnabled)
         XCTAssertTrue(menu.items[1].isSeparatorItem)
     }
+
+    /// The core's line goes under the hotkey's, whichever comes first, with
+    /// one separator under both.
+    func testCoreStatusLine() throws {
+        let item = MenuBarItem()
+        defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
+        item.setCoreStatus("Connecting to Offlane…")
+        item.setHotkeyStatus("Hotkey: ⌥Space")
+        item.setCoreStatus("Connected to Offlane")
+        let menu = try XCTUnwrap(item.statusItem.menu)
+        XCTAssertEqual(menu.items.map { $0.isSeparatorItem ? "—" : $0.title },
+                       ["Hotkey: ⌥Space", "Connected to Offlane", "—", "Quit Offlane Launcher"])
+    }
 }
 #endif
