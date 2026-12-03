@@ -18,7 +18,7 @@ final class PanelControllerBehaviourTests: XCTestCase {
     override func setUp() async throws {
         NSApplication.shared.setActivationPolicy(.accessory)
         controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
-        controller.now = { [unowned self] in clock }
+        controller.now = { [unowned self] in self.clock }
         // No button down: losing the keys is never a drag, unless a test says.
         controller.dragLook = { DragLook(buttons: 0, dragCount: 1) }
         other = Self.window()
@@ -182,6 +182,38 @@ final class PanelControllerBehaviourTests: XCTestCase {
         controller.hide()
         controller.hide()
         XCTAssertEqual(said, ["show", "hide"])
+    }
+
+    /// The title bar is hidden but still there: a click on the pin must
+    /// reach the pin, not it.
+    func testThePinTakesItsClickAndLetsGo() throws {
+        controller.show()
+        controller.keepOpen(true)
+        let host = try XCTUnwrap(controller.panel.contentView)
+        spin(0.1)
+        host.layoutSubtreeIfNeeded()
+        // The pin's middle (734 − 13, 19 + 13 from the top), in the window's
+        // coordinates, y up; the frame view is the root, in those too.
+        let point = CGPoint(x: 721, y: controller.panel.frame.height - 32)
+        let frameView = try XCTUnwrap(host.superview)
+        let hit = try XCTUnwrap(frameView.hitTest(point))
+        SpikeLog.note("pin click lands on \(type(of: hit)); field at \(controller.field.convert(controller.field.bounds, to: nil))")
+        XCTAssertTrue(hit.isDescendant(of: host), "\(type(of: hit)) took the click")
+        // And the field's place, at the top, takes clicks too.
+        let fieldHit = try XCTUnwrap(frameView.hitTest(CGPoint(x: 200, y: controller.panel.frame.height - 32)))
+        XCTAssertTrue(fieldHit.isDescendant(of: host), "\(type(of: fieldHit)) took the field's click")
+    }
+
+    func testTheFieldIsInTheRowWithTheKeys() throws {
+        controller.show()
+        spin(0.1)
+        let field = controller.field
+        XCTAssertTrue(field.window === controller.panel)
+        let inWindow = field.convert(field.bounds, to: nil)
+        // Its text starts at x 50: the field reaches out by its own inset.
+        XCTAssertEqual(inWindow.minX + field.textInset, 50, accuracy: 0.01)
+        XCTAssertEqual(inWindow.width - 2 * field.textInset, 684, accuracy: 0.01)
+        XCTAssertTrue(controller.panel.firstResponder === field.currentEditor())
     }
 }
 #endif

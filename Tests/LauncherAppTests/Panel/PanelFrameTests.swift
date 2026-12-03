@@ -24,7 +24,7 @@ final class PanelFrameTests: XCTestCase {
         }
         XCTAssertTrue(panel.hasShadow)
         XCTAssertFalse(panel.isOpaque)
-        XCTAssertEqual(panel.backgroundColor, .clear)
+        XCTAssertEqual(panel.backgroundColor.alphaComponent, 0)
         // The content fills the window, title bar and all.
         let content = try XCTUnwrap(panel.contentView)
         XCTAssertEqual(content.frame.size, panel.frame.size)

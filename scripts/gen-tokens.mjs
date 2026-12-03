@@ -348,6 +348,26 @@ for (const node of css.children) {
     }
   }
 }
+// The line height everything inherits that sets none (the search field's
+// 17 px text in a 25.5 px line box): Tailwind's preflight, on html.
+{
+  const find = (node) => {
+    for (const child of node.children) {
+      if (child.type === 'rule' && child.prelude.split(',').map((s) => s.trim()).includes('html')) {
+        const lh = child.decls.find(([p]) => p === 'line-height');
+        if (lh) return resolveVars(lh[1], new Map());
+      }
+      if (child.type === 'at') {
+        const found = find(child);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  const lh = find(css);
+  if (lh === null || !Number.isFinite(parseFloat(lh))) throw new Error('No line height on html in the compiled CSS');
+  tokens.lineHeight.base = { value: parseFloat(lh), relative: true, source: 'html (preflight)' };
+}
 // The launcher's own sans (Inter) replaces the app's (Noto Sans).
 {
   const sans = resolveVars('var(--font-sans)', new Map());

@@ -41,3 +41,33 @@ public struct ParityImage: Sendable, Equatable {
         pixels[i + 3] = rgba.3
     }
 }
+
+extension ParityImage {
+    /// The bounds, in points, of what is drawn in `region` (points): the
+    /// pixels more than `threshold` off `background` in any channel. Nil
+    /// where nothing is. For lining up text and glyphs with the reference.
+    public func inkBounds(
+        in region: ParityRect, scale: Double, background: (UInt8, UInt8, UInt8), threshold: Int = 24
+    ) -> ParityRect? {
+        let x0 = max(0, Int((region.x * scale).rounded(.down)))
+        let y0 = max(0, Int((region.y * scale).rounded(.down)))
+        let x1 = min(width, Int(((region.x + region.w) * scale).rounded(.up)))
+        let y1 = min(height, Int(((region.y + region.h) * scale).rounded(.up)))
+        var minX = Int.max, minY = Int.max, maxX = -1, maxY = -1
+        let bg = [Int(background.0), Int(background.1), Int(background.2)]
+        for y in y0..<max(y0, y1) {
+            for x in x0..<max(x0, x1) {
+                let i = (y * width + x) * 4
+                let off = (0..<3).contains { abs(Int(pixels[i + $0]) - bg[$0]) > threshold }
+                guard off else { continue }
+                minX = min(minX, x); maxX = max(maxX, x)
+                minY = min(minY, y); maxY = max(maxY, y)
+            }
+        }
+        guard maxX >= 0 else { return nil }
+        return ParityRect(
+            x: Double(minX) / scale, y: Double(minY) / scale,
+            w: Double(maxX - minX + 1) / scale, h: Double(maxY - minY + 1) / scale
+        )
+    }
+}

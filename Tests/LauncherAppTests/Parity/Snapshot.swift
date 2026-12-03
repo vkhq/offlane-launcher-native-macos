@@ -149,6 +149,7 @@ enum Snapshot {
     /// and fails the test where it is off. `required` says which of the
     /// reference's probes the view must report so far; `masks` (points) are
     /// left out of the pixel diff, as app icons are.
+    @discardableResult
     static func check<V: View>(
         _ name: String,
         _ view: V,
@@ -156,14 +157,14 @@ enum Snapshot {
         masks: [ParityRect] = [],
         file: StaticString = #filePath,
         line: UInt = #line
-    ) throws {
+    ) throws -> (actual: ParityImage, reference: ParityImage, scale: Double, backdrop: (UInt8, UInt8, UInt8))? {
         let shotURL = referenceFolder.appendingPathComponent("\(name).json")
         guard FileManager.default.fileExists(atPath: shotURL.path) else {
             XCTFail(
                 "No reference for \(name) in \(referenceFolder.path): run reference/harness/capture-reference.mjs",
                 file: file, line: line
             )
-            return
+            return nil
         }
         let shot = try ReferenceShot.load(shotURL)
         let backdrop = shot.backdropRGB ?? (30, 30, 30)
@@ -202,6 +203,7 @@ enum Snapshot {
             file: file, line: line
         )
         XCTAssertEqual(geometry.map(\.description), [], "\(name): probes off", file: file, line: line)
+        return (rendered.image, reference, shot.scale, backdrop)
     }
 }
 #endif

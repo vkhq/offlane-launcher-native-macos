@@ -33,6 +33,11 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
+    /// How far in from its left edge the field draws its text.
+    var textInset: CGFloat {
+        cell?.drawingRect(forBounds: CGRect(origin: .zero, size: CGSize(width: 1000, height: 100))).minX ?? 0
+    }
+
     /// Whether an input method is composing in the field now.
     var isComposing: Bool {
         (currentEditor() as? NSTextView)?.hasMarkedText() ?? false

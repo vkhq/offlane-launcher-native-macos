@@ -319,6 +319,8 @@ public enum Tokens {
 
     /// Line heights: relative ones multiply the font size; px ones are points.
     public enum LineHeight {
+        /// `html (preflight)`
+        public static let base = TokenLineHeight(value: 1.5, isRelative: true)
         /// `leading-[14px]`
         public static let px14 = TokenLineHeight(value: 14, isRelative: false)
         /// `leading-relaxed`

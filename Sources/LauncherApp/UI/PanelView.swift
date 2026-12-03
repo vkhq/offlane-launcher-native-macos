@@ -1,0 +1,25 @@
+#if canImport(AppKit)
+import LauncherKit
+import SwiftUI
+
+/// Everything drawn over the panel's material: the tint, then the search
+/// row at the top.
+struct PanelView: View {
+    let field: KeyField
+    let state: PanelState
+    var onUnpin: () -> Void = {}
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            PanelTint()
+            VStack(spacing: 0) {
+                SearchRow(field: field, state: state, onUnpin: onUnpin)
+                Spacer(minLength: 0)
+            }
+        }
+        // The window's title bar is hidden: the content fills it all.
+        .ignoresSafeArea()
+        .environment(\.colorScheme, .dark)
+    }
+}
+#endif

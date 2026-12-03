@@ -2,7 +2,7 @@
 import AppKit
 import LauncherKit
 
-/// The launcher's window: a borderless panel that takes keys while another
+/// The launcher's window: a panel without a frame that takes keys while another
 /// app stays the active one, above other apps' windows (full-screen ones
 /// included) on every Space, out of Mission Control and the window cycle.
 /// Set up as the reference sets up its window: a panel, pop-up-menu level,
@@ -114,6 +114,8 @@ final class LauncherPanel: NSPanel {
     private lazy var keyFieldEditor: KeyFieldEditor = {
         let editor = KeyFieldEditor()
         editor.isFieldEditor = true
+        // The reference's caret-white.
+        editor.insertionPointColor = Tokens.Color.white.nsColor
         return editor
     }()
 

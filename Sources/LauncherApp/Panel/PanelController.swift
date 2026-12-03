@@ -56,27 +56,16 @@ final class PanelController {
         let size = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height)
         panel = LauncherPanel(contentRect: CGRect(origin: .zero, size: size))
 
-        let content = NSView(frame: CGRect(origin: .zero, size: size))
-        let tint = NSHostingView(rootView: PanelTint())
-        tint.frame = content.bounds
-        tint.autoresizingMask = [.width, .height]
-        content.addSubview(tint)
-
-        field = KeyField(frame: .zero)
-        let fieldSize = Tokens.FontSize.px17.size
-        field.font = fonts?.font(face: 0, size: fieldSize, weight: Tokens.Weight.medium).map { $0 as NSFont }
-            ?? NSFont.systemFont(ofSize: fieldSize, weight: .medium)
-        field.textColor = .white
-        field.placeholderString = "Search…"
-        let row = Tokens.Spacing.s16
-        let fieldHeight = ceil(field.intrinsicContentSize.height)
-        field.frame = CGRect(
-            x: Tokens.Spacing.s4, y: size.height - row + (row - fieldHeight) / 2,
-            width: size.width - 2 * Tokens.Spacing.s4, height: fieldHeight
-        )
-        field.autoresizingMask = [.width, .minYMargin]
-        content.addSubview(field)
-        panel.setContent(content)
+        field = KeyField.search(fonts: fonts)
+        let host = NSHostingView(rootView: PanelView(field: field, state: state, onUnpin: { [weak self] in
+            self?.unpin()
+        }))
+        // The panel's size is its own, whatever the view would like.
+        host.sizingOptions = []
+        host.frame = CGRect(origin: .zero, size: size)
+        panel.setContent(host)
+        // SwiftUI puts the field in the window as it lays out.
+        host.layoutSubtreeIfNeeded()
 
         wire()
     }
@@ -137,6 +126,7 @@ final class PanelController {
 
     /// Gives the panel the keys, in its field.
     private func focus() {
+        if field.window !== panel { panel.contentView?.layoutSubtreeIfNeeded() }
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(field)
     }
@@ -162,6 +152,12 @@ final class PanelController {
     func keepOpen(_ on: Bool) {
         guard isShown else { return }
         state.keptOpen = on
+    }
+
+    /// The pin was clicked: let go, the keys staying in the field.
+    private func unpin() {
+        keepOpen(false)
+        focus()
     }
 
     /// While a file is being chosen, losing the keys doesn't hide it.

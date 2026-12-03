@@ -163,3 +163,30 @@ import Testing
         #expect(PanelFrame.hasShadow)
     }
 }
+
+@Suite struct SearchRowMetricsTests {
+    @Test func theFieldsLineBox() {
+        // 17 px text in the page's 1.5 line height.
+        #expect(Tokens.LineHeight.base.points(forFontSize: Tokens.FontSize.px17.size) == 25.5)
+    }
+
+    @Test func baselineAsChromiumOnTheMac() {
+        // Inter at 17: ascent 0.96875 em, descent 0.2421875 em.
+        let baseline = TextBox.baseline(lineHeight: 25.5, ascent: 0.96875 * 17, descent: 0.2421875 * 17)
+        #expect(baseline == 18.75)
+    }
+}
+
+@Suite struct InkBoundsTests {
+    @Test func findsWhatIsDrawn() {
+        // 4 × 4 pixels at 2x (2 × 2 points), one pixel drawn at (3, 1).
+        var pixels = [UInt8](repeating: 0, count: 4 * 4 * 4)
+        for i in stride(from: 0, to: pixels.count, by: 4) { pixels[i] = 19; pixels[i + 1] = 19; pixels[i + 2] = 19; pixels[i + 3] = 255 }
+        let at = (1 * 4 + 3) * 4
+        pixels[at] = 200; pixels[at + 1] = 200; pixels[at + 2] = 200
+        let image = ParityImage(width: 4, height: 4, pixels: pixels)
+        let all = ParityRect(x: 0, y: 0, w: 2, h: 2)
+        #expect(image.inkBounds(in: all, scale: 2, background: (19, 19, 19)) == ParityRect(x: 1.5, y: 0.5, w: 0.5, h: 0.5))
+        #expect(image.inkBounds(in: ParityRect(x: 0, y: 0, w: 1, h: 2), scale: 2, background: (19, 19, 19)) == nil)
+    }
+}
