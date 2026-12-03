@@ -89,9 +89,9 @@ public enum WireSide: Sendable {
 
 /// A message or binary result, as a reader hands it on.
 public enum Incoming: Sendable, Hashable {
-    case request(Request)
-    case notification(Notification)
-    case response(Response)
+    case request(WireRequest)
+    case notification(WireNotification)
+    case response(WireResponse)
     /// The bytes of the answer with this id, which said they would follow.
     case binary(id: Int, bytes: [UInt8])
 }
@@ -134,7 +134,7 @@ public struct MessageReader: Sendable {
         if awaiting != nil {
             throw WireError(.missingBinary, "Binary data an answer promised did not follow it.")
         }
-        let message = try Message.parse(try WireCodec.parseJSONBody(frame.body))
+        let message = try WireMessage.parse(try WireCodec.parseJSONBody(frame.body))
         switch (side, message) {
         case (.core, .request(let request)): return .request(request)
         case (_, .notification(let notification)): return .notification(notification)
@@ -178,15 +178,15 @@ public enum WireCodec {
 
     /// One message as a JSON frame, checked by the rules a reader applies,
     /// so this end never sends what the other would refuse.
-    public static func encode(_ message: Message) throws(WireError) -> [UInt8] {
+    public static func encode(_ message: WireMessage) throws(WireError) -> [UInt8] {
         let json = message.json
-        _ = try Message.parse(json)
+        _ = try WireMessage.parse(json)
         return try encodeFrame(.json, JSONText.write(json))
     }
 
     /// A message given as JSON (in the order to write it), checked first.
     public static func encode(json: JSONValue) throws(WireError) -> [UInt8] {
-        _ = try Message.parse(json)
+        _ = try WireMessage.parse(json)
         return try encodeFrame(.json, JSONText.write(json))
     }
 

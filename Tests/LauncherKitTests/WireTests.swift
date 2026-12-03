@@ -34,9 +34,9 @@ private func hex(_ bytes: [UInt8]) -> String {
 /// What a reader handed on, in the goldens' shape.
 private func shown(_ incoming: Incoming) -> JSONValue {
     switch incoming {
-    case .request(let r): ["type": "request", "message": Message.request(r).json]
-    case .notification(let n): ["type": "notification", "message": Message.notification(n).json]
-    case .response(let r): ["type": "response", "message": Message.response(r).json]
+    case .request(let r): ["type": "request", "message": WireMessage.request(r).json]
+    case .notification(let n): ["type": "notification", "message": WireMessage.notification(n).json]
+    case .response(let r): ["type": "response", "message": WireMessage.response(r).json]
     case .binary(let id, let bytes): ["type": "binary", "id": .number(Double(id)), "hex": .string(hex(bytes))]
     }
 }
@@ -89,7 +89,7 @@ private func side(_ name: String) -> WireSide { name == "core" ? .core : .client
         for golden in cases {
             let name = golden["name"]!.stringValue!
             let json = golden["message"]!
-            let message = try Message.parse(json)
+            let message = try WireMessage.parse(json)
             #expect(hex(try WireCodec.encode(message)) == golden["hex"]!.stringValue!, "\(name)")
             #expect(hex(try WireCodec.encode(json: json)) == golden["hex"]!.stringValue!, "\(name)")
         }
@@ -108,7 +108,7 @@ private func side(_ name: String) -> WireSide { name == "core" ? .core : .client
             let fault = WireFault(rawValue: golden["fault"]!.stringValue!)
             #expect(throws: WireError.self, "\(golden["name"]!)") { try WireCodec.encode(json: golden["message"]!) }
             do {
-                _ = try Message.parse(golden["message"]!)
+                _ = try WireMessage.parse(golden["message"]!)
             } catch {
                 #expect(error.fault == fault, "\(golden["name"]!)")
             }
@@ -193,7 +193,7 @@ private func side(_ name: String) -> WireSide { name == "core" ? .core : .client
 }
 
 @Suite struct WireRuleTests {
-    private let ok = try! WireCodec.encode(.response(Response(id: 1, result: 1)))
+    private let ok = try! WireCodec.encode(.response(WireResponse(id: 1, result: 1)))
 
     @Test func anOversizedHeaderIsRefusedBeforeAnyBody() throws {
         var reader = MessageReader(side: .client)
@@ -221,11 +221,11 @@ private func side(_ name: String) -> WireSide { name == "core" ? .core : .client
 
     @Test func tenThousandFramesInOneChunkAreAllRead() throws {
         var stream: [UInt8] = []
-        for id in 0..<10_000 { stream += try WireCodec.encode(.request(Request(id: id, method: "jobs.list"))) }
+        for id in 0..<10_000 { stream += try WireCodec.encode(.request(WireRequest(id: id, method: "jobs.list"))) }
         var reader = MessageReader(side: .core)
         let got = try reader.push(stream)
         #expect(got.count == 10_000)
-        #expect(got.last == .request(Request(id: 9_999, method: "jobs.list")))
+        #expect(got.last == .request(WireRequest(id: 9_999, method: "jobs.list")))
     }
 
     @Test func aReaderStaysRefusedAfterItsFirstError() throws {
@@ -248,7 +248,7 @@ private func side(_ name: String) -> WireSide { name == "core" ? .core : .client
             "jsonrpc": "2.0", "id": 3,
             "error": ["code": -32000, "message": "Not done.", "data": ["category": "toolkit", "action": "install", "since": 2]],
         ]
-        guard case .response(let response) = try Message.parse(json), case .error(let error) = response.outcome else {
+        guard case .response(let response) = try WireMessage.parse(json), case .error(let error) = response.outcome else {
             Issue.record("not an error answer")
             return
         }
@@ -257,7 +257,7 @@ private func side(_ name: String) -> WireSide { name == "core" ? .core : .client
         #expect(error.action == "install")
         #expect(error.toolkit == nil)
         #expect(error.data?["since"] == 2)
-        #expect(Message.response(response).json == json)
+        #expect(WireMessage.response(response).json == json)
     }
 }
 

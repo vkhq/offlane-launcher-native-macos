@@ -153,7 +153,7 @@ public struct CoreError: Error, Sendable, Hashable {
 }
 
 /// A call that expects an answer with the same id.
-public struct Request: Sendable, Hashable {
+public struct WireRequest: Sendable, Hashable {
     public let id: Int
     public let method: String
     /// An object or a list, when present.
@@ -167,7 +167,7 @@ public struct Request: Sendable, Hashable {
 }
 
 /// A message that expects no answer: `cancel`, `event`.
-public struct Notification: Sendable, Hashable {
+public struct WireNotification: Sendable, Hashable {
     public let method: String
     public let params: JSONValue?
 
@@ -178,7 +178,7 @@ public struct Notification: Sendable, Hashable {
 }
 
 /// The answer to one request.
-public struct Response: Sendable, Hashable {
+public struct WireResponse: Sendable, Hashable {
     public enum Outcome: Sendable, Hashable {
         case result(JSONValue)
         case error(CoreError)
@@ -206,10 +206,10 @@ public struct Response: Sendable, Hashable {
 }
 
 /// One message, of the kind its shape says.
-public enum Message: Sendable, Hashable {
-    case request(Request)
-    case notification(Notification)
-    case response(Response)
+public enum WireMessage: Sendable, Hashable {
+    case request(WireRequest)
+    case notification(WireNotification)
+    case response(WireResponse)
 
     /// The message as JSON, in the order the core writes its fields.
     public var json: JSONValue {
@@ -237,7 +237,7 @@ public enum Message: Sendable, Hashable {
     /// batches, a null id, unknown keys, a bad method name, an answer with
     /// both or neither of result and error. Params and results are not
     /// looked inside.
-    public static func parse(_ value: JSONValue) throws(WireError) -> Message {
+    public static func parse(_ value: JSONValue) throws(WireError) -> WireMessage {
         func refuse(_ message: String) -> WireError { WireError(.badMessage, message) }
 
         guard case .object(let object) = value else { throw refuse("A message must be a JSON object.") }
@@ -259,12 +259,12 @@ public enum Message: Sendable, Hashable {
                     throw refuse("A request has an unknown field.")
                 }
                 guard let id = id.safeInteger else { throw refuse("A request id must be a whole number.") }
-                return .request(Request(id: id, method: name, params: params))
+                return .request(WireRequest(id: id, method: name, params: params))
             }
             guard object.onlyKeys(["jsonrpc", "method", "params"]) else {
                 throw refuse("A notification has an unknown field.")
             }
-            return .notification(Notification(method: name, params: params))
+            return .notification(WireNotification(method: name, params: params))
         }
 
         guard let idValue = object["id"] else { throw refuse("A message needs a method or an id.") }
@@ -275,7 +275,7 @@ public enum Message: Sendable, Hashable {
         guard object.onlyKeys(["jsonrpc", "id", result != nil ? "result" : "error"]) else {
             throw refuse("An answer has an unknown field.")
         }
-        if let result { return .response(Response(id: id, result: result)) }
+        if let result { return .response(WireResponse(id: id, result: result)) }
 
         guard case .object(let fields) = error!, fields.onlyKeys(["code", "message", "data"]) else {
             throw refuse("An error must have only a code, a message and data.")
@@ -291,6 +291,6 @@ public enum Message: Sendable, Hashable {
             }
             data = object
         }
-        return .response(Response(id: id, error: CoreError(code: code, message: words, data: data)))
+        return .response(WireResponse(id: id, error: CoreError(code: code, message: words, data: data)))
     }
 }

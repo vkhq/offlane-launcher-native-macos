@@ -1,9 +1,8 @@
 import Foundation
 
-/// An item as the core sends it for a row: what the reference calls a
-/// `LauncherItem` (shared/launcher/types.ts), with the fields the launcher
-/// draws or acts on by itself. Written by hand until the contract types are
-/// generated from the core's own; fields it doesn't name are ignored.
+/// An item as a row draws it: the fields of the core's `LauncherItem`
+/// (`Contract.LauncherItem`, generated) that the launcher draws or acts on by
+/// itself, made from it with `init(_:)`.
 public struct Item: Codable, Sendable, Equatable, Identifiable {
     /// An icon the core names by key: for an app or a file, its path, which
     /// the launcher draws from.
@@ -84,6 +83,25 @@ public struct Item: Codable, Sendable, Equatable, Identifiable {
         self.dimmed = dimmed
         self.icon = icon
         self.actions = actions
+    }
+}
+
+extension Item {
+    /// The row's part of an item the core sent. Words this launcher doesn't
+    /// know (a newer kind or action) are kept as they came.
+    public init(_ item: Contract.LauncherItem) {
+        self.init(
+            id: item.id, source: item.source.rawValue, title: item.title, subtitle: item.subtitle,
+            symbol: item.symbol, kind: item.kind?.rawValue, confirm: item.confirm, clip: item.clip?.rawValue,
+            alias: item.alias,
+            detail: item.detail.map { detail in
+                Detail(
+                    text: detail.text, image: detail.image, colour: detail.colour,
+                    metadata: detail.metadata.map { Detail.Entry(label: $0.label, value: $0.value) })
+            },
+            folder: item.folder, does: item.does?.rawValue, dimmed: item.dimmed,
+            icon: item.icon.map { Icon(type: $0.type, key: $0.key) },
+            actions: item.actions.map(\.rawValue))
     }
 }
 

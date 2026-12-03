@@ -1,14 +1,15 @@
 {
   "name": "offlane-launcher-native-macos-tools",
   "private": true,
-  "description": "Generators for the native launcher: tokens and art from the reference copy of the Electron launcher, wire goldens from the core's.",
+  "description": "Generators for the native launcher: tokens, art and the contract types from the reference copy of the Electron launcher, wire goldens from the core's.",
   "type": "module",
   "scripts": {
     "gen:tokens": "node scripts/gen-tokens.mjs",
     "gen:art": "node scripts/gen-art.mjs",
     "gen:fonts": "node scripts/gen-fonts.mjs",
-    "gen": "node scripts/gen-tokens.mjs && node scripts/gen-art.mjs && node scripts/gen-fonts.mjs && node scripts/gen-golden-wire.mjs",
-    "gen:wire": "node scripts/gen-golden-wire.mjs"
+    "gen": "node scripts/gen-tokens.mjs && node scripts/gen-art.mjs && node scripts/gen-fonts.mjs && node scripts/gen-golden-wire.mjs && node scripts/gen-contract.mjs",
+    "gen:wire": "node scripts/gen-golden-wire.mjs",
+    "gen:contract": "node scripts/gen-contract.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "5.3.0",
@@ -21,6 +22,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-markdown": "10.1.0",
-    "tailwindcss": "4.3.3"
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3"
   }
 }

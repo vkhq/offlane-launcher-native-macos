@@ -26,6 +26,8 @@ can allow it in the cloud environment.
 
 - `reference/offlane-app` is the Electron launcher at `APP_PIN`
   (`scripts/update-reference.sh [commit]`).
+- `reference/offlane-core` is the core's wire at `CORE_PIN`
+  (`scripts/update-core-reference.sh [commit]`).
 - `reference/shots` is drawn by `node reference/harness/capture-reference.mjs`
   from `fixtures/`. The Mac build captures its own before the tests; parity
   results (actual, reference, diff, `parity.md`) are its `parity` artifact.
@@ -33,7 +35,11 @@ can allow it in the cloud environment.
   `Tests/LauncherKitTests/Fixtures/tokens.json`,
   `Sources/LauncherApp/Resources/art.json`, the SVG goldens and
   `Sources/LauncherApp/Resources/Fonts` (the reference's own Inter files) from
-  it. The Mac build fails if they are out of date. Never edit them by hand.
+  it, `Sources/LauncherKit/Contract/ContractTypes.swift` (the contract types,
+  from the preload and `shared/launcher` until the core publishes its own) and
+  `Tests/LauncherKitTests/Fixtures/golden/wire.json` (from the core's
+  encoder and reader). The Mac build fails if they are out of date. Never
+  edit them by hand.
 
 ## What you can check here, and what only the Mac can
 
@@ -58,8 +64,9 @@ can allow it in the cloud environment.
   message saying what now works. Never push to `main` unless told to.
 - Keep code, comments, identifiers, commit messages and branch names free of
   competing products' names and of plan step numbers. Plan files may use them.
-- `reference/offlane-app` is read-only; change it only with
-  `scripts/update-reference.sh`. `reference/harness` (the capture harness) and
+- `reference/offlane-app` and `reference/offlane-core` are read-only; change
+  them only with `scripts/update-reference.sh` and
+  `scripts/update-core-reference.sh`. `reference/harness` (the capture harness) and
   `reference/shots` (its output) are ours.
 - No third-party Swift packages.
 - macOS only (14 or later). Nothing for Linux, Windows or iOS beyond what
