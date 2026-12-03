@@ -569,8 +569,9 @@ the steps are in section 9, N0.
 until M0 (corners and shadow in `PanelFrame`). Done when: the "empty background"
 snapshot passes, and you check it against the M0 shots. `[mac][owner]`
 
-**N1.3 Search row.** ✅ Batch 4 (3 Dec 2026): the search row of states 1 and 18;
-the rest of those states comes with N1.4. The glyph, the field (17 pt medium, per D4), the pin
+**N1.3 Search row.** Batch 4 (3 Dec 2026): built; geometry and ink placement of
+states 1 and 18 pass, their pixel check doesn't yet (font smoothing, see
+Native findings). The rest of those states comes with N1.4. The glyph, the field (17 pt medium, per D4), the pin
 button. Done when: states 1 and 18 pass. `[mac]`
 
 **N1.4 Result list.**
@@ -1169,7 +1170,27 @@ What the batches learned, newest last.
 - **Verified.** Linux (session): 68 LauncherKit tests, with the new panel
   placement, toggle and blur rules, the drag watch (the reference's own
   `dragPhase.test.ts` cases), the panel keys, the base line height and ink
-  bounds. Mac (CI): run [47089696132](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47089696132), third round, result to follow.
+  bounds. Mac (CI), three rounds: run
+  [47087894507](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47087894507)
+  failed to compile (`CGRect`, below); run
+  [47088508873](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47088508873)
+  and run
+  [47089696132](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47089696132)
+  pass every test (controller, frame, pin click, spikes, state 00 at 0
+  pixels off) except the pixel half of states 1 and 18. In the last run the
+  geometry matches and the ink of the placeholder, the glyph and the pin is
+  where the reference's is (to 0.5 pt), but 0.73% of the search row's pixels
+  are off (limit 0.5%): **the native placeholder is heavier and brighter.**
+  The reference turns macOS's font smoothing off
+  (`-webkit-font-smoothing: antialiased`, launcher.css); AppKit leaves it
+  on, which thickens text. The batch's last change draws `KeyField` and its
+  editor without font smoothing; **it hasn't run on the Mac** (three rounds
+  were used). Next session: run the Mac build first; if 1 and 18 still fail,
+  look at the diff images of the `parity` artifact. Note that the share is
+  of the pixels compared (the search row; the rest is masked until N1.4).
+- **Left for the next batch.** States 1 and 18's pixel check, as above.
+  SwiftUI `Text` will need the same (no font smoothing) when rows are drawn
+  in N1.4.
 - **Reference copy.** `update-reference.sh` now also copies
   `src/main/launcher/window.ts`, `appearance.ts`, `window_appearance.mm`,
   `launcher_native.mm` and `dragPhase.test.ts`. `size.ts`, `dragPhase.ts`

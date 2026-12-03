@@ -33,6 +33,13 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
+    /// Text without macOS's font smoothing, which thickens it: the
+    /// reference's page sets `-webkit-font-smoothing: antialiased`.
+    override func draw(_ dirtyRect: NSRect) {
+        NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
+        super.draw(dirtyRect)
+    }
+
     /// How far in from its left edge the field draws its text.
     var textInset: CGFloat {
         cell?.drawingRect(forBounds: CGRect(origin: .zero, size: CGSize(width: 1000, height: 100))).minX ?? 0
@@ -74,6 +81,12 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
 /// field editor, which also says when an input method changes the text it
 /// is composing (the text system posts no text change for that).
 final class KeyFieldEditor: NSTextView {
+    /// Typed text as the field draws its placeholder: not smoothed.
+    override func draw(_ dirtyRect: NSRect) {
+        NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
+        super.draw(dirtyRect)
+    }
+
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
         super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
         (delegate as? KeyField)?.report(self)
