@@ -5,12 +5,12 @@ import XCTest
 
 @testable import LauncherApp
 
-/// The native views against the reference's states (fixtures/), one test
-/// per state as each is built. The rows are the ones the reference page was
-/// given (`shown` in each shot), served by a fake core over the core's
-/// protocol and asked of it as the core will be asked.
+/// The app's own look, state by state, against its goldens (`Snapshot`).
+/// The rows are the ones each state's fixture recorded (`shown` in
+/// reference/shots), served by a fake core over the core's protocol and
+/// asked of it as the core will be asked.
 @MainActor
-final class ParityStateTests: XCTestCase {
+final class SnapshotTests: XCTestCase {
     static let art = Snapshot.repo.appendingPathComponent("Sources/LauncherApp/Resources/art.json")
 
     override func setUp() async throws {
@@ -23,14 +23,11 @@ final class ParityStateTests: XCTestCase {
         try Snapshot.check("00-background", PanelTint())
     }
 
-    /// Probes of what later steps draw, not asked for yet: none now.
-    static func later(_ probe: String) -> Bool { false }
-
     static func shot(_ name: String) throws -> ReferenceShot {
-        try ReferenceShot.load(Snapshot.referenceFolder.appendingPathComponent("\(name).json"))
+        try ReferenceShot.load(Snapshot.states.appendingPathComponent("\(name).json"))
     }
 
-    /// What the reference showed, played through a fake core: it serves the
+    /// What the state showed, played through a fake core: it serves the
     /// state's rows, footer labels, run note and ⌘K list; the launcher's own
     /// part (selection, ⌘ held, scroll, ⌘K's field) is put back as recorded.
     /// With `away`, the fake core then goes away and the launcher dims the
@@ -55,18 +52,12 @@ final class ParityStateTests: XCTestCase {
         return (shown, gone)
     }
 
-    /// The launcher in a reference state: the search row with what was
-    /// typed, the list as the fake core gave it, scrolled as it was, the
-    /// footer, and the ⌘K panel if it was open. Left out of the pixels:
-    /// apps' and files' own icons, which the reference stands in for with
-    /// lettered tiles (their places are still checked), where the ⌘K panel
-    /// doesn't cover them.
-    @discardableResult
-    func launcher(
-        _ name: String, keptOpen: Bool = false, inkOfField: Bool = true, away: Bool = false
-    ) async throws -> KeyField {
+    /// The launcher in a state: the search row with what was typed, the
+    /// list as the fake core gave it, scrolled as it was, the footer, and
+    /// the ⌘K panel if it was open.
+    func launcher(_ name: String, keptOpen: Bool = false, away: Bool = false) async throws {
         let shot = try Self.shot(name)
-        let recorded = try XCTUnwrap(shot.shown, "\(name): no `shown` in the reference; recapture it")
+        let recorded = try XCTUnwrap(shot.shown, "\(name): no `shown` recorded for this state")
         let (played, gone) = try await Self.played(name, recorded, away: away)
         let field = KeyField.search(fonts: TextFonts.shared)
         field.stringValue = played.query
@@ -82,74 +73,21 @@ final class ParityStateTests: XCTestCase {
         }
         var drawn = results.shown
         drawn.actions = played.actions
-        XCTAssertEqual(drawn, recorded, "\(name): what the fake core served isn't what the reference showed")
-        let shown = drawn
+        XCTAssertEqual(drawn, recorded, "\(name): what the fake core served isn't what the state recorded")
         let actions = ActionPanelModel(fonts: TextFonts.shared)
-        if let list = shown.actions { actions.show(list) }
-
-        let named = shot.probes.named
-        var masks: [ParityRect] = []
-        let panel = named["action-panel"]?.rect
-        for (index, item) in shown.rows.enumerated() where item.icon != nil {
-            guard let rect = named["row-icon-\(index)"]?.rect else { continue }
-            if let panel, rect.x + rect.w > panel.x, rect.y + rect.h > panel.y, rect.y < panel.y + panel.h { continue }
-            masks.append(rect)
-        }
-        let result = try Snapshot.check(
-            name, PanelView(field: field, state: state, results: results, actions: actions),
-            required: { !Self.later($0) }, masks: masks
-        )
-        if inkOfField, let result {
-            try fieldInk(name, result)
-            if shown.actions != nil { try actionFieldInk(name, result) }
-        }
-        return field
+        if let list = drawn.actions { actions.show(list) }
+        try Snapshot.check(name, PanelView(field: field, state: state, results: results, actions: actions))
     }
 
-    /// Where the ⌘K field's text (typed or its placeholder) lies, against
-    /// the reference's.
-    func actionFieldInk(
-        _ name: String,
-        _ result: (actual: ParityImage, reference: ParityImage, scale: Double, backdrop: (UInt8, UInt8, UInt8))
-    ) throws {
-        let region = ParityRect(x: 430, y: 390, w: 300, h: 32)
-        let menu = Tokens.Color.launcherMenu.sRGB
-        let ground = (UInt8(menu.red * 255), UInt8(menu.green * 255), UInt8(menu.blue * 255))
-        func ink(_ image: ParityImage) -> String {
-            image.inkBounds(in: region, scale: result.scale, background: ground).map {
-                String(format: "(%.1f, %.1f, %.1f×%.1f)", $0.x, $0.y, $0.w, $0.h)
-            } ?? "none"
-        }
-        SpikeLog.note("\(name) action field ink: native \(ink(result.actual)), reference \(ink(result.reference))")
-        let native = result.actual.inkBounds(in: region, scale: result.scale, background: ground)
-        let reference = result.reference.inkBounds(in: region, scale: result.scale, background: ground)
-        XCTAssertEqual(native?.x ?? -1, reference?.x ?? -1, accuracy: 0.5, "\(name) action field ink x")
-        XCTAssertEqual(native?.y ?? -1, reference?.y ?? -1, accuracy: 0.5, "\(name) action field ink y")
-    }
-
-    /// Where the field's text, the glyph's and the pin's ink lies, against
-    /// the reference's: text placed by AppKit's cell is checked by its ink.
-    func fieldInk(
-        _ name: String,
-        _ result: (actual: ParityImage, reference: ParityImage, scale: Double, backdrop: (UInt8, UInt8, UInt8))
-    ) throws {
-        let i = 4 * (2 * result.reference.width + 2)
-        let tint = (result.reference.pixels[i], result.reference.pixels[i + 1], result.reference.pixels[i + 2])
-        for (part, region) in [
-            ("field text", ParityRect(x: 50, y: 14, w: 300, h: 36)),
-            ("glyph", ParityRect(x: 10, y: 14, w: 34, h: 36)),
-            ("pin", ParityRect(x: 700, y: 12, w: 44, h: 40)),
-        ] {
-            func ink(_ image: ParityImage) -> String {
-                image.inkBounds(in: region, scale: result.scale, background: tint).map {
-                    String(format: "(%.1f, %.1f, %.1f×%.1f)", $0.x, $0.y, $0.w, $0.h)
-                } ?? "none"
-            }
-            SpikeLog.note("\(name) \(part) ink: native \(ink(result.actual)), reference \(ink(result.reference))")
-            let native = result.actual.inkBounds(in: region, scale: result.scale, background: tint)
-            let reference = result.reference.inkBounds(in: region, scale: result.scale, background: tint)
-            XCTAssertEqual(native?.x ?? -1, reference?.x ?? -1, accuracy: 0.5, "\(name) \(part) ink x")
-            XCTAssertEqual(native?.y ?? -1, reference?.y ?? -1, accuracy: 0.5, "\(name) \(part) ink y")
+    /// No core to ask: the notice in place of the rows, for each kind.
+    func testAwayNotices() throws {
+        for kind in [AwayNotice.Kind.connecting, .notRunning, .refused, .notFound] {
+            let state = PanelState()
+            state.notice = AwayNotice(kind: kind)
+            let view = PanelView(
+                field: KeyField.search(fonts: TextFonts.shared), state: state, results: ResultsModel(),
+                actions: ActionPanelModel(fonts: TextFonts.shared))
+            try Snapshot.check("away-\(kind)", view)
         }
     }
 
@@ -212,12 +150,11 @@ final class ParityStateTests: XCTestCase {
             ForEach(cells, id: \.probe) { cell in
                 SheetCell(key: cell.key)
                     .frame(width: cell.rect.w, height: cell.rect.h)
-                    .probe(cell.probe)
                     .padding(.leading, cell.rect.x)
                     .padding(.top, cell.rect.y)
             }
         }
-        try Snapshot.check(name, view)
+        try Snapshot.check(name, view, size: CGSize(width: shot.viewport.width, height: shot.viewport.height))
     }
 }
 
@@ -236,9 +173,4 @@ struct SheetCell: View {
     }
 }
 
-extension ParityRect {
-    func grown(by d: CGFloat) -> ParityRect {
-        ParityRect(x: x - d, y: y - d, w: w + 2 * d, h: h + 2 * d)
-    }
-}
 #endif

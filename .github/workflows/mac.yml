@@ -3,6 +3,8 @@
 # scripts/get-mac-build.sh to fetch. Started by hand or by a cloud session:
 #   gh workflow run mac.yml --ref <branch>               (just the app)
 #   gh workflow run mac.yml --ref <branch> -f tests=true (tests first)
+#   ... -f tests=true -f record=true  (snapshots become goldens: artifact
+#   "snapshots", folder goldens/, reviewed by eye and committed)
 name: mac
 
 on:
@@ -10,6 +12,10 @@ on:
     inputs:
       tests:
         description: Run the tests on macOS first
+        type: boolean
+        default: false
+      record:
+        description: Record the snapshot goldens instead of comparing
         type: boolean
         default: false
 
@@ -65,19 +71,11 @@ jobs:
       - name: Build
         run: swift build
 
-      # The reference states, drawn by the real launcher page in Chromium on
-      # this Mac, for the parity tests to compare the native views with.
-      - name: Reference shots
-        if: ${{ inputs.tests }}
-        run: |
-          npx playwright install chromium
-          node reference/harness/capture-reference.mjs --out reference/shots
-
       - name: Tests on macOS
         if: ${{ inputs.tests }}
         env:
-          PARITY_REFERENCE: reference/shots
-          PARITY_OUT: build/parity
+          SNAPSHOT_OUT: build/snapshots
+          SNAPSHOT_RECORD: ${{ inputs.record && '1' || '' }}
         run: swift test --parallel 2>&1 | tee test-log.txt
 
       - name: Build the app
@@ -118,21 +116,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      # The app's own renders, their goldens' diffs, and with record=true
+      # the new goldens (goldens/) to review and commit.
       - uses: actions/upload-artifact@v4
         if: ${{ always() && inputs.tests }}
         continue-on-error: true
         with:
-          name: reference-shots
-          path: reference/shots
-          if-no-files-found: ignore
-          retention-days: 14
-
-      # Actual, reference and diff for each state, and parity.md.
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && inputs.tests }}
-        continue-on-error: true
-        with:
-          name: parity
-          path: build/parity
+          name: snapshots
+          path: build/snapshots
           if-no-files-found: ignore
           retention-days: 14

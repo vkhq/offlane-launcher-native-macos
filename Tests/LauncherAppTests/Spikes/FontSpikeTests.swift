@@ -46,7 +46,7 @@ final class FontSpikeTests: XCTestCase {
             let browser: String?
             let strings: [Item]
         }
-        let url = Snapshot.referenceFolder.appendingPathComponent("text-widths.json")
+        let url = Snapshot.states.appendingPathComponent("text-widths.json")
         let measured = try JSONDecoder().decode(Measured.self, from: Data(contentsOf: url))
         XCTAssertEqual(measured.strings.count, 20)
         let fonts = try InterFonts(folder: Self.folder)

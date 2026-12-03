@@ -27,7 +27,8 @@ let package = Package(
         ),
         .testTarget(
             name: "LauncherAppTests",
-            dependencies: ["LauncherApp", "LauncherKit"]
+            dependencies: ["LauncherApp", "LauncherKit"],
+            exclude: ["Goldens"]
         ),
     ],
     swiftLanguageModes: [.v6]
