@@ -211,7 +211,7 @@ final class PanelControllerBehaviourTests: XCTestCase {
         XCTAssertTrue(field.window === controller.panel)
         let inWindow = field.convert(field.bounds, to: nil)
         // Its text starts at x 50: the field reaches out by its own inset.
-        XCTAssertEqual(inWindow.minX + field.textInset, 50, accuracy: 0.01)
+        XCTAssertEqual(inWindow.minX + field.textInset - SearchField.cellCorrection.dx, 50, accuracy: 0.01)
         XCTAssertEqual(inWindow.width - 2 * field.textInset, 684, accuracy: 0.01)
         XCTAssertTrue(controller.panel.firstResponder === field.currentEditor())
     }

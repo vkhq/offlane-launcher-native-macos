@@ -54,6 +54,10 @@ final class ParityStateTests: XCTestCase {
             SpikeLog.note(
                 "\(name) \(part) ink: native \(ink(result.actual)), reference \(ink(result.reference))"
             )
+            let native = result.actual.inkBounds(in: region, scale: result.scale, background: tint)
+            let reference = result.reference.inkBounds(in: region, scale: result.scale, background: tint)
+            XCTAssertEqual(native?.x ?? -1, reference?.x ?? -1, accuracy: 0.5, "\(name) \(part) ink x")
+            XCTAssertEqual(native?.y ?? -1, reference?.y ?? -1, accuracy: 0.5, "\(name) \(part) ink y")
         }
         SpikeLog.note(
             "\(name) field: text inset \(field.textInset), baseline from top \(field.firstBaselineOffsetFromTop), "

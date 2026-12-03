@@ -42,6 +42,11 @@ struct SearchField: NSViewRepresentable {
 
     static let fontSize = Tokens.FontSize.px17.size
     static let lineHeight = Tokens.LineHeight.base.points(forFontSize: fontSize)
+    /// How far the field is moved so its text's ink lies where Chromium's
+    /// does: AppKit's cell draws 17 pt Inter 1.5 pt right of and 2.5 pt
+    /// higher than the baseline rule puts it (measured by the parity test's
+    /// ink bounds on macOS 27, states 1 and 18).
+    static let cellCorrection = CGVector(dx: -1.5, dy: 2.5)
 
     func makeNSView(context: Context) -> FieldBox { FieldBox(field: field) }
     func updateNSView(_ view: FieldBox, context: Context) {}
@@ -89,7 +94,8 @@ final class FieldBox: NSView {
             field.frame = CGRect(x: 0, y: 0, width: bounds.width, height: height)
             top = baseline - field.firstBaselineOffsetFromTop
         }
-        return CGRect(x: -inset, y: top, width: bounds.width + 2 * inset, height: height)
+        let fix = SearchField.cellCorrection
+        return CGRect(x: -inset + fix.dx, y: top + fix.dy, width: bounds.width + 2 * inset, height: height)
     }
 }
 
