@@ -114,8 +114,8 @@ struct NoteView: View {
 }
 
 /// One row: its picture, title, subtitle, alias and kind, 38 pt tall (56
-/// for the calculator's answer), the selected one on a rounded band, a
-/// dimmed one faded. A file's name keeps up to 70% of the row and its
+/// for the calculator's answer), the selected one on the system's selection
+/// colour, a dimmed one faded. A file's name keeps up to 70% of the row and its
 /// folder gives way; elsewhere the title gives way first.
 struct ResultRow: View {
     let item: Item
@@ -123,6 +123,7 @@ struct ResultRow: View {
     let active: Bool
     let numbers: Bool
     let aliases: [String: String]
+    @Environment(\.panelIsKey) private var isKey
 
     static let width = Tokens.Panel.width - 2 * Tokens.Spacing.s2
     /// The most of the row a file's name takes.
@@ -166,10 +167,11 @@ struct ResultRow: View {
         }
         .padding(.horizontal, Tokens.Spacing.s2)
         .frame(width: Self.width, height: answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5, alignment: .leading)
+        .foregroundStyle(Selection.ink(selected: active, emphasized: isKey))
         .background {
             if active {
                 RoundedRectangle(cornerRadius: Tokens.Radius.px10, style: .continuous)
-                    .fill(Tokens.Color.launcherActive.color)
+                    .fill(Selection.band(emphasized: isKey))
             }
         }
         .opacity(item.dimmed == nil ? 1 : Tokens.Opacity.o40)

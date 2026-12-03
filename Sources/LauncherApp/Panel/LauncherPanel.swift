@@ -58,12 +58,10 @@ final class LauncherPanel: NSPanel {
                 standardWindowButton(button)?.isHidden = true
             }
         }
-        // Dark even while the rest of macOS is light.
-        appearance = NSAppearance(named: .darkAqua)
     }
 
-    /// Sets what the panel shows: macOS's HUD material, masked as the
-    /// reference's is, with `content` over it.
+    /// Sets what the panel shows: the system's popover material, masked to
+    /// the panel's corners, with `content` over it.
     func setContent(_ content: NSView) {
         let root = NSView(frame: CGRect(origin: .zero, size: frame.size))
         root.wantsLayer = true

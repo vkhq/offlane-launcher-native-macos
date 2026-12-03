@@ -24,7 +24,8 @@ final class PanelSpikeTests: XCTestCase {
         XCTAssertTrue(panel.canBecomeKey)
         XCTAssertFalse(panel.canBecomeMain)
         XCTAssertEqual(panel.animationBehavior, .none)
-        XCTAssertEqual(panel.appearance?.name, .darkAqua)
+        // Light or dark as the person chose: no appearance of its own.
+        XCTAssertNil(panel.appearance)
     }
 
     /// With another app in front, the panel is made key: it gets the keys,

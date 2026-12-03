@@ -50,11 +50,12 @@ struct FooterView: View {
     }
 }
 
-/// A footer pill's capsule: a bar fill with a hairline round it.
+/// A footer pill's capsule: the control background with a hairline round
+/// it, opaque over the rows under it.
 struct FooterPill: View {
     var body: some View {
         Capsule(style: .continuous)
-            .fill(Tokens.Color.launcherMenu.color)
+            .fill(Color(nsColor: .controlBackgroundColor))
             .overlay(
                 Capsule(style: .continuous)
                     .strokeBorder(Color(nsColor: .separatorColor), lineWidth: Tokens.BorderWidth.px1)

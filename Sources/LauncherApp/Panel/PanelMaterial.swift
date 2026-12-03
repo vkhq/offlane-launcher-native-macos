@@ -2,14 +2,15 @@
 import AppKit
 import LauncherKit
 
-/// macOS's HUD material as the reference's window has it: behind the
-/// window, always active (the panel shows while another app is the active
-/// one), masked to a rounded rect. With Reduce Transparency on, macOS draws
-/// it opaque by itself.
+/// The system's popover material, the one macOS gives transient panels:
+/// light or dark as the person's appearance is, behind the window, always
+/// active (the panel shows while another app is the active one), masked to
+/// a rounded rect. With Reduce Transparency on, macOS draws it opaque by
+/// itself; with Increase Contrast, more opaque.
 enum PanelMaterial {
     static func make(frame: CGRect, corners: PanelFrame.Corners) -> NSVisualEffectView {
         let view = NSVisualEffectView(frame: frame)
-        view.material = .hudWindow
+        view.material = .popover
         view.blendingMode = .behindWindow
         view.state = .active
         view.autoresizingMask = [.width, .height]

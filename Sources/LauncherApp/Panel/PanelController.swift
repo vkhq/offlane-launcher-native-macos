@@ -12,6 +12,9 @@ final class PanelState {
     var keptOpen = false
     /// Said in place of the rows while there is no core to ask.
     var notice: AwayNotice?
+    /// The panel has the keys: its selection shows in the accent colour,
+    /// else in the system's unemphasized grey.
+    var isKey = false
     /// Open Offlane was chosen (its button, or ↵ while it is offered).
     @ObservationIgnored var onOpenOfflane: () -> Void = {}
 }
@@ -125,7 +128,15 @@ final class PanelController {
         observers.append(center.addObserver(
             forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.panelResignedKey() }
+            MainActor.assumeIsolated {
+                self?.state.isKey = false
+                self?.panelResignedKey()
+            }
+        })
+        observers.append(center.addObserver(
+            forName: NSWindow.didBecomeKeyNotification, object: panel, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.state.isKey = true }
         })
         // A display added, removed or rearranged may leave the panel off
         // screen or on the wrong one: it hides, and shows on the right one

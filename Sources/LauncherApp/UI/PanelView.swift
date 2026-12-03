@@ -2,9 +2,9 @@
 import LauncherKit
 import SwiftUI
 
-/// Everything drawn over the panel's material: the tint, then the search
-/// row at the top and the results under it, the footer over the list's end,
-/// and the ⌘K panel over all of it.
+/// Everything drawn over the panel's material: the search row at the top
+/// and the results under it, the footer over the list's end, and the ⌘K
+/// panel over all of it. Light or dark as the person's appearance is.
 struct PanelView: View {
     let field: KeyField
     let state: PanelState
@@ -14,7 +14,6 @@ struct PanelView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            PanelTint()
             VStack(spacing: 0) {
                 SearchRow(field: field, state: state, onUnpin: onUnpin)
                 if let notice = state.notice {
@@ -31,7 +30,8 @@ struct PanelView: View {
         }
         // The window's title bar is hidden: the content fills it all.
         .ignoresSafeArea()
-        .environment(\.colorScheme, .dark)
+        // The selection is emphasized while the panel has the keys.
+        .environment(\.panelIsKey, state.isKey)
     }
 }
 #endif

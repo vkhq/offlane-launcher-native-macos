@@ -8,9 +8,11 @@ import XCTest
 
 @testable import LauncherApp
 
-/// Snapshot tests of the app's own look: a view drawn offscreen (@2x, dark,
-/// over a flat backdrop) and compared with its golden, an earlier render of
-/// its own reviewed by eye (`Tests/LauncherAppTests/Goldens/<name>.png`).
+/// Snapshot tests of the app's own look: a view drawn offscreen (@2x, in an
+/// appearance, over the window background colour that appearance has, which
+/// stands for the panel's material) and compared with its golden, an
+/// earlier render of its own reviewed by eye
+/// (`Tests/LauncherAppTests/Goldens/<name>-<look>.png`).
 /// Not a comparison with the Electron page: that gate is retired.
 ///
 /// Each render, the golden and their diff go to `SNAPSHOT_OUT` (default
@@ -19,6 +21,37 @@ import XCTest
 /// golden, written to the out folder's `goldens/` for committing.
 @MainActor
 enum Snapshot {
+    /// An appearance a state is drawn in.
+    enum Look: String, CaseIterable {
+        case dark, light
+        /// Increase Contrast on.
+        case darkContrast = "dark-contrast"
+        case lightContrast = "light-contrast"
+
+        var name: NSAppearance.Name {
+            switch self {
+            case .dark: .darkAqua
+            case .light: .aqua
+            case .darkContrast: .accessibilityHighContrastDarkAqua
+            case .lightContrast: .accessibilityHighContrastAqua
+            }
+        }
+
+        var appearance: NSAppearance? { NSAppearance(named: name) }
+
+        /// The window background colour in this appearance, as 8-bit sRGB.
+        var backdrop: (UInt8, UInt8, UInt8) {
+            var rgb: (UInt8, UInt8, UInt8) = (0, 0, 0)
+            (appearance ?? NSAppearance.currentDrawing()).performAsCurrentDrawingAppearance {
+                if let c = NSColor.windowBackgroundColor.usingColorSpace(.sRGB) {
+                    func byte(_ v: CGFloat) -> UInt8 { UInt8(max(0, min(255, (v * 255).rounded()))) }
+                    rgb = (byte(c.redComponent), byte(c.greenComponent), byte(c.blueComponent))
+                }
+            }
+            return rgb
+        }
+    }
+
     static let repo = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent()
@@ -35,23 +68,23 @@ enum Snapshot {
 
     static var recording: Bool { ProcessInfo.processInfo.environment["SNAPSHOT_RECORD"] == "1" }
 
-    /// The flat grey behind the panel's material.
-    static let backdrop: (UInt8, UInt8, UInt8) = (30, 30, 30)
     static let scale = 2
     /// A channel off by more than this counts; at most this share may.
     static let threshold = 16
     static let allowedFraction = 0.002
 
-    /// Renders `view` at `size` points, at `scale`, over `backdrop`.
-    static func render<V: View>(_ view: V, size: CGSize) throws -> ParityImage {
+    /// Renders `view` at `size` points, at `scale`, in `look`, over its
+    /// backdrop.
+    static func render<V: View>(_ view: V, size: CGSize, look: Look) throws -> ParityImage {
+        let appearance = try XCTUnwrap(look.appearance, "no appearance \(look.name.rawValue)")
         let root = ZStack(alignment: .topLeading) { view }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
-            .environment(\.colorScheme, .dark)
         let host = NSHostingView(rootView: root)
         host.frame = CGRect(origin: .zero, size: size)
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let window = SnapshotWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.colorSpace = .sRGB
-        window.appearance = NSAppearance(named: .darkAqua)
+        window.appearance = appearance
+        let backdrop = look.backdrop
         window.backgroundColor = NSColor(
             srgbRed: CGFloat(backdrop.0) / 255, green: CGFloat(backdrop.1) / 255, blue: CGFloat(backdrop.2) / 255, alpha: 1)
         window.contentView = host
@@ -69,11 +102,13 @@ enum Snapshot {
             )?.retagging(with: .sRGB))
         rep.size = size
         host.cacheDisplay(in: host.bounds, to: rep)
-        return try flatten(try XCTUnwrap(rep.cgImage), width: wide, height: high)
+        return try flatten(try XCTUnwrap(rep.cgImage), width: wide, height: high, backdrop: backdrop)
     }
 
     /// An image as sRGB RGBA8 over the opaque backdrop.
-    static func flatten(_ image: CGImage, width: Int, height: Int) throws -> ParityImage {
+    static func flatten(
+        _ image: CGImage, width: Int, height: Int, backdrop: (UInt8, UInt8, UInt8) = (0, 0, 0)
+    ) throws -> ParityImage {
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
         let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
         try pixels.withUnsafeMutableBytes { buffer in
@@ -87,6 +122,8 @@ enum Snapshot {
         return ParityImage(width: width, height: height, pixels: pixels)
     }
 
+    /// A golden as recorded: its own pixels, flattened over black (goldens
+    /// are opaque, so nothing shows through).
     static func load(png url: URL) throws -> ParityImage {
         let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil), "no image at \(url.path)")
         let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
@@ -109,10 +146,12 @@ enum Snapshot {
     /// Draws `view` and compares it with its golden `name`; fails where it is
     /// off, or when there is no golden yet (unless recording).
     static func check<V: View>(
-        _ name: String, _ view: V, size: CGSize = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height),
+        _ state: String, _ view: V, look: Look = .dark,
+        size: CGSize = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height),
         file: StaticString = #filePath, line: UInt = #line
     ) throws {
-        let actual = try render(view, size: size)
+        let name = "\(state)-\(look.rawValue)"
+        let actual = try render(view, size: size, look: look)
         let out = outFolder
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         try write(actual, to: out.appendingPathComponent("\(name).png"))
@@ -137,5 +176,11 @@ enum Snapshot {
                    name, diff.offFraction * 100, diff.largestDifference, name),
             file: file, line: line)
     }
+}
+/// The window a snapshot is drawn in: backed at 2x whatever the screen,
+/// so SwiftUI's layers (its text, shapes and images) are drawn at the
+/// render's scale and not drawn at 1x and scaled up.
+final class SnapshotWindow: NSWindow {
+    override var backingScaleFactor: CGFloat { 2 }
 }
 #endif

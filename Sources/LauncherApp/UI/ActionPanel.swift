@@ -185,7 +185,7 @@ struct ActionPanelView: View {
         .padding(border)
         .frame(width: frame.width, height: frame.height, alignment: .topLeading)
         .background(
-            shape.fill(Tokens.Color.launcherMenu.color)
+            shape.fill(Color(nsColor: .windowBackgroundColor))
                 .shadow(
                     color: popup?.color.color ?? .clear, radius: (popup?.blur ?? 0) / 2,
                     x: popup?.x ?? 0, y: popup?.y ?? 0
@@ -286,15 +286,17 @@ struct ActionList: View {
 }
 
 /// One action: its glyph, its words (red for what can't be undone) and its
-/// key, on a rounded band when selected.
+/// key, on the system's selection colour when selected.
 struct ActionRow: View {
     let action: ActionsShown.Action
     let text: String
     let selected: Bool
     let width: CGFloat
+    @Environment(\.panelIsKey) private var isKey
 
     var body: some View {
-        let tint = action.isDestructive ? Color(nsColor: .systemRed) : Color.primary
+        let onAccent = selected && isKey
+        let tint = onAccent ? Selection.onAccent : (action.isDestructive ? Color(nsColor: .systemRed) : Color.primary)
         HStack(spacing: Tokens.Spacing.s2) {
             ActionGlyph(id: action.id, color: tint)
             Text(text)
@@ -305,7 +307,7 @@ struct ActionRow: View {
             if let key = action.shortcut {
                 Text(key)
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(onAccent ? AnyShapeStyle(tint) : AnyShapeStyle(.secondary))
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -315,7 +317,7 @@ struct ActionRow: View {
         .background {
             if selected {
                 RoundedRectangle(cornerRadius: Tokens.Radius.lg, style: .continuous)
-                    .fill(Tokens.Color.launcherActive.color)
+                    .fill(Selection.band(emphasized: isKey))
             }
         }
         .accessibilityElement(children: .ignore)

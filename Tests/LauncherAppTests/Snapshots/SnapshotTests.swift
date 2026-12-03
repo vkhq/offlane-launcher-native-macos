@@ -5,10 +5,12 @@ import XCTest
 
 @testable import LauncherApp
 
-/// The app's own look, state by state, against its goldens (`Snapshot`).
-/// The rows are the ones each state's fixture recorded (`shown` in
-/// reference/shots), served by a fake core over the core's protocol and
-/// asked of it as the core will be asked.
+/// The app's own look, state by state, against its goldens (`Snapshot`),
+/// each in dark and light (and a few with Increase Contrast too), with the
+/// panel holding the keys (the selection emphasized). The rows are the
+/// ones each state's fixture recorded (`shown` in reference/shots), served
+/// by a fake core over the core's protocol and asked of it as the core
+/// will be asked.
 @MainActor
 final class SnapshotTests: XCTestCase {
     static let art = Snapshot.repo.appendingPathComponent("Sources/LauncherApp/Resources/art.json")
@@ -17,10 +19,10 @@ final class SnapshotTests: XCTestCase {
         if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: Self.art) }
     }
 
-    /// Nothing drawn: only the panel's tint over the backdrop.
-    func testBackground() throws {
-        try Snapshot.check("00-background", PanelTint())
-    }
+    /// The looks every state is drawn in.
+    static let looks: [Snapshot.Look] = [.dark, .light]
+    /// Both, and both with Increase Contrast.
+    static let allLooks = Snapshot.Look.allCases
 
     static func shot(_ name: String) throws -> ReferenceShot {
         try ReferenceShot.load(Snapshot.states.appendingPathComponent("\(name).json"))
@@ -54,7 +56,10 @@ final class SnapshotTests: XCTestCase {
     /// The launcher in a state: the search row with what was typed, the
     /// list as the fake core gave it, scrolled as it was, the footer, and
     /// the ⌘K panel if it was open.
-    func launcher(_ name: String, keptOpen: Bool = false, away: Bool = false) async throws {
+    func launcher(
+        _ name: String, keptOpen: Bool = false, away: Bool = false, looks: [Snapshot.Look] = SnapshotTests.looks,
+        isKey: Bool = true
+    ) async throws {
         let shot = try Self.shot(name)
         let recorded = try XCTUnwrap(shot.shown, "\(name): no `shown` recorded for this state")
         let (played, gone) = try await Self.played(name, recorded, away: away)
@@ -62,6 +67,7 @@ final class SnapshotTests: XCTestCase {
         field.stringValue = played.query
         let state = PanelState()
         state.keptOpen = keptOpen
+        state.isKey = isKey
         let results = ResultsModel()
         var rows = played
         rows.actions = nil
@@ -75,7 +81,10 @@ final class SnapshotTests: XCTestCase {
         XCTAssertEqual(drawn, recorded, "\(name): what the fake core served isn't what the state recorded")
         let actions = ActionPanelModel()
         if let list = drawn.actions { actions.show(list) }
-        try Snapshot.check(name, PanelView(field: field, state: state, results: results, actions: actions))
+        let view = PanelView(field: field, state: state, results: results, actions: actions)
+        for look in looks {
+            try Snapshot.check(isKey ? name : "\(name)-inactive", view, look: look)
+        }
     }
 
     /// No core to ask: the notice in place of the rows, for each kind.
@@ -86,14 +95,18 @@ final class SnapshotTests: XCTestCase {
             let view = PanelView(
                 field: KeyField.search(), state: state, results: ResultsModel(),
                 actions: ActionPanelModel())
-            try Snapshot.check("away-\(kind)", view)
+            for look in Self.looks {
+                try Snapshot.check("away-\(kind)", view, look: look)
+            }
         }
     }
 
     /// Nothing typed: pinned items, suggestions, the commands and a hint.
     func testEmpty() async throws { try await launcher("01-empty") }
     /// "saf": an app, commands and the fallbacks.
-    func testApps() async throws { try await launcher("02-saf") }
+    func testApps() async throws { try await launcher("02-saf", looks: Self.allLooks) }
+    /// The same while the panel doesn't have the keys: the selection grey.
+    func testAppsInactive() async throws { try await launcher("02-saf", isKey: false) }
     /// "rep": apps, then Files.
     func testAppsThenFiles() async throws { try await launcher("03-rep") }
     /// The calculator's answer, large.
@@ -101,7 +114,7 @@ final class SnapshotTests: XCTestCase {
     /// ⌘ held: ⌘1…⌘9 in the kind's place.
     func testCommandHeld() async throws { try await launcher("05-command-held") }
     /// Alias capsules.
-    func testAliases() async throws { try await launcher("06-aliases") }
+    func testAliases() async throws { try await launcher("06-aliases", looks: Self.allLooks) }
     /// A dimmed row.
     func testDimmed() async throws { try await launcher("07-dimmed") }
     /// Clipboard rows: text, link, a picture and a colour showing themselves.
@@ -113,15 +126,15 @@ final class SnapshotTests: XCTestCase {
     /// A note from the file search.
     func testFilesNote() async throws { try await launcher("11-files-note") }
     /// After an action: the rows stay (the note in the footer is a later step).
-    func testToast() async throws { try await launcher("12-toast") }
+    func testToast() async throws { try await launcher("12-toast", looks: Self.allLooks) }
     /// A file's row selected.
     func testFileSelected() async throws { try await launcher("13-footer-secondary") }
     /// ⌘K: the action panel for an app.
-    func testActions() async throws { try await launcher("14-actions") }
+    func testActions() async throws { try await launcher("14-actions", looks: Self.allLooks) }
     /// ⌘K filtered by what is typed in its field.
     func testActionsFiltered() async throws { try await launcher("15-actions-filtered") }
     /// ⌘K: a destructive action waiting for its second ↵.
-    func testActionsConfirm() async throws { try await launcher("16-actions-confirm") }
+    func testActionsConfirm() async throws { try await launcher("16-actions-confirm", looks: Self.allLooks) }
     /// ⌘K: nothing matches.
     func testActionsNone() async throws { try await launcher("17-actions-none") }
     /// Kept open: the pin at the right of the field.
@@ -145,7 +158,6 @@ final class SnapshotTests: XCTestCase {
             .map { (probe: $0.key, key: $0.value.cell ?? "", rect: $0.value.rect) }
         XCTAssertGreaterThan(cells.count, 50)
         let view = ZStack(alignment: .topLeading) {
-            PanelTint()
             ForEach(cells, id: \.probe) { cell in
                 SheetCell(key: cell.key)
                     .frame(width: cell.rect.w, height: cell.rect.h)
@@ -153,7 +165,9 @@ final class SnapshotTests: XCTestCase {
                     .padding(.top, cell.rect.y)
             }
         }
-        try Snapshot.check(name, view, size: CGSize(width: shot.viewport.width, height: shot.viewport.height))
+        // Offlane's own pictures, the same in either appearance (their line
+        // icons are white on their tiles): drawn once, on dark.
+        try Snapshot.check(name, view, look: .dark, size: CGSize(width: shot.viewport.width, height: shot.viewport.height))
     }
 }
 

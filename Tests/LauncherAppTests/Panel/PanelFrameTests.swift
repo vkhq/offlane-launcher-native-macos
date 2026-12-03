@@ -31,7 +31,7 @@ final class PanelFrameTests: XCTestCase {
         XCTAssertEqual(panel.contentLayoutRect.size.width, panel.frame.width)
 
         let material = try XCTUnwrap(panel.material)
-        XCTAssertEqual(material.material, .hudWindow)
+        XCTAssertEqual(material.material, .popover)
         XCTAssertEqual(material.blendingMode, .behindWindow)
         XCTAssertEqual(material.state, .active)
         XCTAssertEqual(material.frame, content.bounds)
