@@ -45,7 +45,7 @@ final class ResultsModel {
     @ObservationIgnored var onPointed: (Int) -> Void = { _ in }
     /// Says something to VoiceOver (the bar's note as it comes).
     @ObservationIgnored var announce: @MainActor (String) -> Void = { text in
-        guard let window = NSApp.keyWindow ?? NSApp.windows.first(where: { $0 is LauncherPanel }) else { return }
+        guard let window = NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first(where: { $0 is LauncherPanel }) else { return }
         NSAccessibility.post(
             element: window, notification: .announcementRequested,
             userInfo: [NSAccessibility.NotificationUserInfoKey.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
