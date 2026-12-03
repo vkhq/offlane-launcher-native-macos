@@ -24,8 +24,10 @@ public struct ConfirmWindow: Sendable, Equatable {
     }
 
     /// The core asked for `action` again: shown as waiting from `now`, in
-    /// place of anything before.
+    /// place of anything before. Asked again for the action already
+    /// waiting, it keeps its time, as the reference's timer does.
     public mutating func ask(_ action: String, at now: Double) {
+        if let waiting, waiting.action == action, waitingAction(at: now) != nil { return }
         waiting = (action, now)
     }
 
