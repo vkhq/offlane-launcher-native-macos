@@ -1217,6 +1217,26 @@ for a failing Mac run.
     appearances (it becomes a menu in batch 14);
   - the `snapshots` artifact of the final run: the goldens, each state in
     `-dark` and `-light`.
+- **Batch 13** (`scripts/get-mac-build.sh claude/practical-babbage-iu34tm`;
+  fixture mode, e.g. `open "Offlane Launcher.app" --args --fixture 27-scrolled`,
+  then ⌥Space over another app):
+  - the list scrolls as any Mac list: trackpad with momentum and the
+    rubber band at its ends, a mouse wheel by the system's lines, the
+    overlay scroller appearing while it scrolls (with System Settings ›
+    Appearance › Show scroll bars set to Always, a legacy scroller beside
+    the rows, which narrow for it); ↓/↑ keep the selected row in sight,
+    the list moving only as far as needed; the pointer still selects only
+    when it moves, not when the list scrolls under it;
+  - the bar at the bottom under a hairline: `--fixture 12-toast` says
+    "Safari is already open" at its left; with VoiceOver on, a new note is
+    spoken as it comes; clicking Open Application, Reveal in Finder or
+    Actions does what ↵, ⌘↵ and ⌘K do (Actions opens ⌘K);
+  - the fade: the panel fades in as ⌥Space shows it and out as Esc or a
+    click elsewhere hides it, typing reaching the other app at once (the
+    fade is only a picture); with Accessibility › Display › Reduce Motion
+    on, it appears and goes at once;
+  - the `snapshots` artifact of the final run: every state's golden in
+    `-dark` and `-light`, and the two picture sheets.
 - **Batch 11** (`scripts/get-mac-build.sh claude/wizardly-cannon-4rn9ia`):
   - in the panel's field: type, ⌘A selects it all, ⌘C, ⌘X, ⌘V, ⌘Z and
     ⇧⌘Z do what they do in any text field; right-click shows Services;
@@ -2248,6 +2268,74 @@ What the batches learned, newest last.
   ([47165348894](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47165348894))
   never got a Mac runner and was cancelled after 15 minutes queued; it ran
   nothing.
+
+**Batch 13 (NR.3, NR.6, NR.7, NR.8), 3 Dec 2026**
+
+- **The list is a scroll view.** `ResultScroller` puts the rows (SwiftUI,
+  `ResultRows`) as the document of an `NSScrollView`: no background (the
+  material shows), the system's vertical scroller (overlay or legacy as the
+  person set it; the rows take the width it leaves), elasticity, momentum
+  and wheel lines all AppKit's. `NSScrollView` with a hosting view was
+  chosen over SwiftUI's `ScrollView` because macOS 14 can't read a SwiftUI
+  scroll offset back (`onScrollGeometryChange` is 15), which dragging a row
+  out needs, and over `NSTableView` because the rows stay the same SwiftUI
+  views as before. The person's scrolling is told to the model
+  (`scrolled(to:)`, not observed, so scrolling never redraws the rows); the
+  model scrolls the view only to keep the selected row in sight or to put a
+  recorded state back (`scrollAsk`). Gone: the scroll-wheel monitor and
+  Chromium's 40 pt wheel line, the 85% fade mask, and the 56 pt room left
+  under the rows for a floating footer.
+- **The panel's parts** (`PanelLayout`, LauncherKit): the search row (64),
+  the list, the bar (40), hairlines (`Divider`) at the list's ends drawn
+  over it. Keeping a row in sight needs no padding for the bar now: the
+  list ends where it begins (`ListRules.scrollNearest` as a table view's
+  `scrollRowToVisible`).
+- **The bar.** A plain bar on the material: the note at the left in
+  secondary Callout (said to VoiceOver as an announcement when it comes,
+  once), and the core's labels at the right as borderless buttons, each
+  with its keys after it in secondary text as a menu shows a key
+  equivalent ("⌘↵"), with hairline dividers between. A click does what the
+  keys do (`FooterShown.Entry.key`: ↵ and ⌘↵ go to the driver, ⌘K opens
+  the actions). The pills, keycaps and the 1 pt line seen at the pills'
+  ends in batch 12 are gone with them. Not yet: the buttons aren't in the
+  ⇥ order (full keyboard access is NR.4).
+- **Motion.** The panel fades in over 0.1 s as it shows (taking the keys
+  at once) and out over 0.15 s as it hides; with Reduce Motion, neither.
+  AppKit's own window animations stay off: hiding orders the panel out at
+  once (the keys go back to the app in front, its contents are reset for
+  the next show), and a picture of it (`PanelFade`: its content drawn into
+  a bitmap over a fresh popover material, in a panel of the same shape and
+  shadow that never takes keys or clicks) fades where it was. Fading the
+  panel itself would have kept it key, swallowing the first keys typed
+  into the other app. Results are never animated.
+- **Recorded states without the page's measurements.** `ReferenceShot`
+  (probes, styles, the page's viewport and backdrop) is replaced by
+  `RecordedShot` (name, title, `shown`); the tests that compared row and
+  ⌘K geometry or words with the page's probes, the parity sample and its
+  test are gone; fixture mode's copies in the app keep only the rows. The
+  picture sheets (24, 25) are laid out by the app (`ContactSheet`, every
+  key of art.json in order, 22 to a row) rather than in the page's cells.
+  `PixelDiff` and `ParityImage` (the snapshot comparison) and `GamutClip`
+  (the tiles) moved to `Pixels/`. The harness still records probes; nothing
+  reads them.
+- **Snapshots and the scroller.** The runner's scroller style changes
+  under the tests (legacy, then overlay, as macOS re-reads the pointer
+  setting), which drew some renders 17 pt narrower. The snapshots pin
+  overlay scrollers (`ResultScroller.scrollerStyle`, kept by the view
+  against AppKit's later resets); the app follows the person's setting.
+- **Verified.** Linux (session): 196 LauncherKit tests (the probe tests
+  gone; new: the panel's parts, scrolling with no room for a bar, the bar's
+  keys, the motion rule, the sheets). Mac: run
+  [RUN_URL](RUN_URL) (tests on, at the goldens' commit, the last code
+  commit before it) green: generated files current, APP_TESTS app tests
+  (new: the list as a scroll view following and followed by the model, the
+  bar's buttons, the announcement, the fade and Reduce Motion), the 54
+  snapshots against their goldens. The goldens were recorded in run
+  [47178201459](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47178201459)
+  and each looked at. Runs before it: two failed (a test helper that didn't
+  compile on the Mac; `NSApp` unset in the snapshot tests, for the
+  announcement) and two recorded renders with a selected row cut at the
+  right or narrowed (the scroller style above), all fixed.
 
 ## 10. Risks
 
