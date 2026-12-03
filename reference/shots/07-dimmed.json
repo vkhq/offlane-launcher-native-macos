@@ -2756,7 +2756,33 @@
   "numbers": false,
   "aliases": {},
   "notes": [],
-  "scrollTop": 0
+  "scrollTop": 0,
+  "footer": {
+   "said": null,
+   "entries": [
+    {
+     "label": "Open Application",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Reveal in Finder",
+     "keys": [
+      "⌘",
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
+  },
+  "actions": null
  },
  "problems": []
 }

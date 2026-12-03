@@ -2503,7 +2503,12 @@
   "numbers": false,
   "aliases": {},
   "notes": [],
-  "scrollTop": 0
+  "scrollTop": 0,
+  "footer": {
+   "said": "Create Quicklink",
+   "entries": []
+  },
+  "actions": null
  },
  "problems": []
 }

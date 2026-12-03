@@ -2084,7 +2084,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:open-offlane"
    },
    {
     "path": "body/div[1]/div[1]/div[1]/span[1]",
@@ -2172,7 +2173,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:history"
    },
    {
     "path": "body/div[1]/div[1]/div[2]/span[1]",
@@ -2260,7 +2262,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:settings"
    },
    {
     "path": "body/div[1]/div[1]/div[3]/span[1]",
@@ -2365,7 +2368,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:show-save-folder"
    },
    {
     "path": "body/div[1]/div[1]/div[4]/span[1]",
@@ -2470,7 +2474,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:pause-downloads"
    },
    {
     "path": "body/div[1]/div[1]/div[5]/span[1]",
@@ -2592,7 +2597,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:resume-downloads"
    },
    {
     "path": "body/div[1]/div[1]/div[6]/span[1]",
@@ -2714,7 +2720,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:calc-history"
    },
    {
     "path": "body/div[1]/div[1]/div[7]/span[1]",
@@ -2870,7 +2877,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:create-quicklink"
    },
    {
     "path": "body/div[1]/div[1]/div[8]/span[1]",
@@ -2992,7 +3000,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:edit-quicklinks"
    },
    {
     "path": "body/div[1]/div[1]/div[9]/span[1]",
@@ -3114,7 +3123,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:quicklink-library"
    },
    {
     "path": "body/div[1]/div[1]/div[10]/span[1]",
@@ -3236,7 +3246,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:start-timer"
    },
    {
     "path": "body/div[1]/div[1]/div[11]/span[1]",
@@ -3392,7 +3403,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:pomodoro"
    },
    {
     "path": "body/div[1]/div[1]/div[12]/span[1]",
@@ -3497,7 +3509,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:timers"
    },
    {
     "path": "body/div[1]/div[1]/div[13]/span[1]",
@@ -3653,7 +3666,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:clipboard-history"
    },
    {
     "path": "body/div[1]/div[1]/div[14]/span[1]",
@@ -3758,7 +3772,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:search-snippets"
    },
    {
     "path": "body/div[1]/div[1]/div[15]/span[1]",
@@ -3897,7 +3912,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:create-snippet"
    },
    {
     "path": "body/div[1]/div[1]/div[16]/span[1]",
@@ -4036,7 +4052,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:import-snippets"
    },
    {
     "path": "body/div[1]/div[1]/div[17]/span[1]",
@@ -4175,7 +4192,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:choose-file"
    },
    {
     "path": "body/div[1]/div[1]/div[18]/span[1]",
@@ -4314,7 +4332,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:keep-open"
    },
    {
     "path": "body/div[1]/div[1]/div[19]/span[1]",
@@ -4385,7 +4404,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:about-launcher"
    },
    {
     "path": "body/div[1]/div[1]/div[20]/span[1]",
@@ -4456,7 +4476,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:launcher-settings"
    },
    {
     "path": "body/div[1]/div[1]/div[21]/span[1]",
@@ -4561,7 +4582,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-sleep"
    },
    {
     "path": "body/div[1]/div[1]/div[22]/span[1]",
@@ -4649,7 +4671,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-lock"
    },
    {
     "path": "body/div[1]/div[1]/div[23]/span[1]",
@@ -4737,7 +4760,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-empty-trash"
    },
    {
     "path": "body/div[1]/div[1]/div[24]/span[1]",
@@ -4842,7 +4866,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-eject"
    },
    {
     "path": "body/div[1]/div[1]/div[25]/span[1]",
@@ -4913,7 +4938,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-volume-up"
    },
    {
     "path": "body/div[1]/div[1]/div[26]/span[1]",
@@ -5052,7 +5078,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-volume-down"
    },
    {
     "path": "body/div[1]/div[1]/div[27]/span[1]",
@@ -5174,7 +5201,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-mute"
    },
    {
     "path": "body/div[1]/div[1]/div[28]/span[1]",
@@ -5279,7 +5307,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-dark-mode"
    },
    {
     "path": "body/div[1]/div[1]/div[29]/span[1]",
@@ -5367,7 +5396,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-hidden-files"
    },
    {
     "path": "body/div[1]/div[1]/div[30]/span[1]",
@@ -5489,7 +5519,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-restart"
    },
    {
     "path": "body/div[1]/div[1]/div[31]/span[1]",
@@ -5577,7 +5608,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-shut-down"
    },
    {
     "path": "body/div[1]/div[1]/div[32]/span[1]",
@@ -5665,7 +5697,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-log-out"
    },
    {
     "path": "body/div[1]/div[1]/div[33]/span[1]",
@@ -5736,7 +5769,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:files"
    },
    {
     "path": "body/div[1]/div[1]/div[34]/span[1]",
@@ -5875,7 +5909,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:google"
    },
    {
     "path": "body/div[1]/div[1]/div[35]/span[1]",
@@ -5963,7 +5998,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:define"
    },
    {
     "path": "body/div[1]/div[1]/div[36]/span[1]",
@@ -6034,7 +6070,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:duckduckgo"
    },
    {
     "path": "body/div[1]/div[1]/div[37]/span[1]",
@@ -6122,7 +6159,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:youtube"
    },
    {
     "path": "body/div[1]/div[1]/div[38]/span[1]",
@@ -6210,7 +6248,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:wikipedia"
    },
    {
     "path": "body/div[1]/div[1]/div[39]/span[1]",
@@ -6298,7 +6337,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:maps"
    },
    {
     "path": "body/div[1]/div[1]/div[40]/span[1]",
@@ -6386,7 +6426,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/video"
    },
    {
     "path": "body/div[1]/div[1]/div[41]/span[1]",
@@ -6489,7 +6530,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/audio"
    },
    {
     "path": "body/div[1]/div[1]/div[42]/span[1]",
@@ -6592,7 +6634,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/image"
    },
    {
     "path": "body/div[1]/div[1]/div[43]/span[1]",
@@ -6695,7 +6738,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/pdf"
    },
    {
     "path": "body/div[1]/div[1]/div[44]/span[1]",
@@ -6798,7 +6842,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/file"
    },
    {
     "path": "body/div[1]/div[1]/div[45]/span[1]",
@@ -6901,7 +6946,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "folder/folder"
    },
    {
     "path": "body/div[1]/div[1]/div[46]/span[1]",
@@ -6987,7 +7033,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/open"
    },
    {
     "path": "body/div[1]/div[1]/div[47]/span[1]",
@@ -7058,7 +7105,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/reveal"
    },
    {
     "path": "body/div[1]/div[1]/div[48]/span[1]",
@@ -7146,7 +7194,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/quick-look"
    },
    {
     "path": "body/div[1]/div[1]/div[49]/span[1]",
@@ -7251,7 +7300,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/copy-file"
    },
    {
     "path": "body/div[1]/div[1]/div[50]/span[1]",
@@ -7339,7 +7389,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/copy-path"
    },
    {
     "path": "body/div[1]/div[1]/div[51]/span[1]",
@@ -7410,7 +7461,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/privacy"
    },
    {
     "path": "body/div[1]/div[1]/div[52]/span[1]",
@@ -7498,7 +7550,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/open-link"
    },
    {
     "path": "body/div[1]/div[1]/div[53]/span[1]",
@@ -7586,7 +7639,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/copy-link"
    },
    {
     "path": "body/div[1]/div[1]/div[54]/span[1]",
@@ -7657,7 +7711,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/calc"
    },
    {
     "path": "body/div[1]/div[1]/div[55]/span[1]",
@@ -7762,7 +7817,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/timer"
    },
    {
     "path": "body/div[1]/div[1]/div[56]/span[1]",
@@ -7867,7 +7923,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/newTimer"
    },
    {
     "path": "body/div[1]/div[1]/div[57]/span[1]",
@@ -8023,7 +8080,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/quicklink"
    },
    {
     "path": "body/div[1]/div[1]/div[58]/span[1]",
@@ -8094,7 +8152,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/library"
    },
    {
     "path": "body/div[1]/div[1]/div[59]/span[1]",
@@ -8216,7 +8275,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/snippet"
    },
    {
     "path": "body/div[1]/div[1]/div[60]/span[1]",
@@ -8304,7 +8364,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/script"
    },
    {
     "path": "body/div[1]/div[1]/div[61]/span[1]",
@@ -8392,7 +8453,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/text"
    },
    {
     "path": "body/div[1]/div[1]/div[62]/span[1]",
@@ -8463,7 +8525,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/link"
    },
    {
     "path": "body/div[1]/div[1]/div[63]/span[1]",
@@ -8534,7 +8597,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/image"
    },
    {
     "path": "body/div[1]/div[1]/div[64]/span[1]",
@@ -8639,7 +8703,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/paste"
    },
    {
     "path": "body/div[1]/div[1]/div[65]/span[1]",
@@ -8795,7 +8860,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/setting"
    },
    {
     "path": "body/div[1]/div[1]/div[66]/span[1]",
@@ -8900,7 +8966,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/folder"
    },
    {
     "path": "body/div[1]/div[1]/div[67]/span[1]",
@@ -8988,7 +9055,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/web"
    },
    {
     "path": "body/div[1]/div[1]/div[68]/span[1]",
@@ -9076,7 +9144,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/again"
    },
    {
     "path": "body/div[1]/div[1]/div[69]/span[1]",
@@ -9147,7 +9216,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/hint"
    },
    {
     "path": "body/div[1]/div[1]/div[70]/span[1]",
@@ -9218,7 +9288,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/done"
    },
    {
     "path": "body/div[1]/div[1]/div[71]/span[1]",
@@ -9289,7 +9360,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/failed"
    },
    {
     "path": "body/div[1]/div[1]/div[72]/span[1]",
@@ -9343,7 +9415,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/download-video"
    },
    {
     "path": "body/div[1]/div[1]/div[73]/span[1]",
@@ -9414,7 +9487,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/trim-video"
    },
    {
     "path": "body/div[1]/div[1]/div[74]/span[1]",
@@ -9502,7 +9576,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/convert-video"
    },
    {
     "path": "body/div[1]/div[1]/div[75]/span[1]",
@@ -9573,7 +9648,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/merge-videos"
    },
    {
     "path": "body/div[1]/div[1]/div[76]/span[1]",
@@ -9678,7 +9754,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/compress-video"
    },
    {
     "path": "body/div[1]/div[1]/div[77]/span[1]",
@@ -9766,7 +9843,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/burn-in-subtitles"
    },
    {
     "path": "body/div[1]/div[1]/div[78]/span[1]",
@@ -9854,7 +9932,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/change-aspect-ratio"
    },
    {
     "path": "body/div[1]/div[1]/div[79]/span[1]",
@@ -9942,7 +10021,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/video-to-gif"
    },
    {
     "path": "body/div[1]/div[1]/div[80]/span[1]",
@@ -10030,7 +10110,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/crop-video"
    },
    {
     "path": "body/div[1]/div[1]/div[81]/span[1]",
@@ -10101,7 +10182,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/change-speed"
    },
    {
     "path": "body/div[1]/div[1]/div[82]/span[1]",
@@ -10206,7 +10288,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/mute-video"
    },
    {
     "path": "body/div[1]/div[1]/div[83]/span[1]",
@@ -10294,7 +10377,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/rotate-video"
    },
    {
     "path": "body/div[1]/div[1]/div[84]/span[1]",
@@ -10382,7 +10466,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/resize-video"
    },
    {
     "path": "body/div[1]/div[1]/div[85]/span[1]",
@@ -10470,7 +10555,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/replace-audio"
    },
    {
     "path": "body/div[1]/div[1]/div[86]/span[1]",
@@ -10626,7 +10712,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/extract-audio"
    },
    {
     "path": "body/div[1]/div[1]/div[87]/span[1]",
@@ -10748,7 +10835,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/clean-up-audio"
    },
    {
     "path": "body/div[1]/div[1]/div[88]/span[1]",
@@ -10819,7 +10907,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/trim-audio"
    },
    {
     "path": "body/div[1]/div[1]/div[89]/span[1]",
@@ -10907,7 +10996,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/convert-audio"
    },
    {
     "path": "body/div[1]/div[1]/div[90]/span[1]",
@@ -11012,7 +11102,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/record-audio"
    },
    {
     "path": "body/div[1]/div[1]/div[91]/span[1]",
@@ -11100,7 +11191,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/convert-images"
    },
    {
     "path": "body/div[1]/div[1]/div[92]/span[1]",
@@ -11256,7 +11348,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/compress-images"
    },
    {
     "path": "body/div[1]/div[1]/div[93]/span[1]",
@@ -11344,7 +11437,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/resize-images"
    },
    {
     "path": "body/div[1]/div[1]/div[94]/span[1]",
@@ -11432,7 +11526,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/rotate-images"
    },
    {
     "path": "body/div[1]/div[1]/div[95]/span[1]",
@@ -11520,7 +11615,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/remove-background"
    },
    {
     "path": "body/div[1]/div[1]/div[96]/span[1]",
@@ -11625,7 +11721,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/remove-metadata"
    },
    {
     "path": "body/div[1]/div[1]/div[97]/span[1]",
@@ -11764,7 +11861,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/split-pdf"
    },
    {
     "path": "body/div[1]/div[1]/div[98]/span[1]",
@@ -11835,7 +11933,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/organize-pdf"
    },
    {
     "path": "body/div[1]/div[1]/div[99]/span[1]",
@@ -11923,7 +12022,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/extract-pages"
    },
    {
     "path": "body/div[1]/div[1]/div[100]/span[1]",
@@ -12062,7 +12162,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/sign-pdf"
    },
    {
     "path": "body/div[1]/div[1]/div[101]/span[1]",
@@ -12150,7 +12251,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/pdf-to-images"
    },
    {
     "path": "body/div[1]/div[1]/div[102]/span[1]",
@@ -12272,7 +12374,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/images-to-pdf"
    },
    {
     "path": "body/div[1]/div[1]/div[103]/span[1]",
@@ -12377,7 +12480,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/remove-password"
    },
    {
     "path": "body/div[1]/div[1]/div[104]/span[1]",
@@ -12465,7 +12569,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/add-password"
    },
    {
     "path": "body/div[1]/div[1]/div[105]/span[1]",
@@ -12553,7 +12658,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/compress-pdf"
    },
    {
     "path": "body/div[1]/div[1]/div[106]/span[1]",
@@ -12641,7 +12747,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/delete-pages"
    },
    {
     "path": "body/div[1]/div[1]/div[107]/span[1]",
@@ -12763,7 +12870,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/remove-pdf-metadata"
    },
    {
     "path": "body/div[1]/div[1]/div[108]/span[1]",
@@ -12902,7 +13010,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/add-page-numbers"
    },
    {
     "path": "body/div[1]/div[1]/div[109]/span[1]",
@@ -12990,7 +13099,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/add-watermark"
    },
    {
     "path": "body/div[1]/div[1]/div[110]/span[1]",
@@ -13078,7 +13188,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/redact-pdf"
    },
    {
     "path": "body/div[1]/div[1]/div[111]/span[1]",
@@ -13183,7 +13294,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/crop-pdf"
    },
    {
     "path": "body/div[1]/div[1]/div[112]/span[1]",
@@ -13271,7 +13383,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/merge-pdfs"
    },
    {
     "path": "body/div[1]/div[1]/div[113]/span[1]",
@@ -13359,7 +13472,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/translate"
    },
    {
     "path": "body/div[1]/div[1]/div[114]/span[1]",
@@ -13481,7 +13595,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/summarize"
    },
    {
     "path": "body/div[1]/div[1]/div[115]/span[1]",
@@ -13569,7 +13684,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/extract-text"
    },
    {
     "path": "body/div[1]/div[1]/div[116]/span[1]",
@@ -13657,7 +13773,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/transcribe"
    },
    {
     "path": "body/div[1]/div[1]/div[117]/span[1]",
@@ -13745,7 +13862,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/batch-rename"
    },
    {
     "path": "body/div[1]/div[1]/div[118]/span[1]",

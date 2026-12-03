@@ -2380,7 +2380,33 @@
   "numbers": false,
   "aliases": {},
   "notes": [],
-  "scrollTop": 0
+  "scrollTop": 0,
+  "footer": {
+   "said": null,
+   "entries": [
+    {
+     "label": "Paste Snippet",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Copy to Clipboard",
+     "keys": [
+      "⌘",
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
+  },
+  "actions": null
  },
  "problems": []
 }

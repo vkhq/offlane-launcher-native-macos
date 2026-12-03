@@ -1438,7 +1438,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/ArrowDownToLine"
    },
    {
     "path": "body/div[1]/div[1]/div[1]/svg[1]",
@@ -1489,7 +1490,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Calendar"
    },
    {
     "path": "body/div[1]/div[1]/div[2]/svg[1]",
@@ -1574,7 +1576,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Camera"
    },
    {
     "path": "body/div[1]/div[1]/div[3]/svg[1]",
@@ -1642,7 +1645,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Check"
    },
    {
     "path": "body/div[1]/div[1]/div[4]/svg[1]",
@@ -1693,7 +1697,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/ChevronDown"
    },
    {
     "path": "body/div[1]/div[1]/div[5]/svg[1]",
@@ -1744,7 +1749,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/ChevronLeft"
    },
    {
     "path": "body/div[1]/div[1]/div[6]/svg[1]",
@@ -1795,7 +1801,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/ChevronRight"
    },
    {
     "path": "body/div[1]/div[1]/div[7]/svg[1]",
@@ -1846,7 +1853,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/CircleAlert"
    },
    {
     "path": "body/div[1]/div[1]/div[8]/svg[1]",
@@ -1897,7 +1905,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Clock"
    },
    {
     "path": "body/div[1]/div[1]/div[9]/svg[1]",
@@ -1982,7 +1991,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/File"
    },
    {
     "path": "body/div[1]/div[1]/div[10]/svg[1]",
@@ -2050,7 +2060,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/FileImage"
    },
    {
     "path": "body/div[1]/div[1]/div[11]/svg[1]",
@@ -2118,7 +2129,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/FilePdf"
    },
    {
     "path": "body/div[1]/div[1]/div[12]/svg[1]",
@@ -2186,7 +2198,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Film"
    },
    {
     "path": "body/div[1]/div[1]/div[13]/svg[1]",
@@ -2254,7 +2267,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Folder"
    },
    {
     "path": "body/div[1]/div[1]/div[14]/svg[1]",
@@ -2305,7 +2319,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Gauge"
    },
    {
     "path": "body/div[1]/div[1]/div[15]/svg[1]",
@@ -2356,7 +2371,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Globe"
    },
    {
     "path": "body/div[1]/div[1]/div[16]/svg[1]",
@@ -2424,7 +2440,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Hash"
    },
    {
     "path": "body/div[1]/div[1]/div[17]/svg[1]",
@@ -2475,7 +2492,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/House"
    },
    {
     "path": "body/div[1]/div[1]/div[18]/svg[1]",
@@ -2560,7 +2578,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Image"
    },
    {
     "path": "body/div[1]/div[1]/div[19]/svg[1]",
@@ -2628,7 +2647,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/InsertText"
    },
    {
     "path": "body/div[1]/div[1]/div[20]/svg[1]",
@@ -2679,7 +2699,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Languages"
    },
    {
     "path": "body/div[1]/div[1]/div[21]/svg[1]",
@@ -2730,7 +2751,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/LayoutGrid"
    },
    {
     "path": "body/div[1]/div[1]/div[22]/svg[1]",
@@ -2781,7 +2803,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Link2"
    },
    {
     "path": "body/div[1]/div[1]/div[23]/svg[1]",
@@ -2832,7 +2855,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/LoaderCircle"
    },
    {
     "path": "body/div[1]/div[1]/div[24]/svg[1]",
@@ -2883,7 +2907,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Lock"
    },
    {
     "path": "body/div[1]/div[1]/div[25]/svg[1]",
@@ -2951,7 +2976,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/MapPin"
    },
    {
     "path": "body/div[1]/div[1]/div[26]/svg[1]",
@@ -3019,7 +3045,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/MessageSquareText"
    },
    {
     "path": "body/div[1]/div[1]/div[27]/svg[1]",
@@ -3087,7 +3114,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Mic"
    },
    {
     "path": "body/div[1]/div[1]/div[28]/svg[1]",
@@ -3155,7 +3183,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Music"
    },
    {
     "path": "body/div[1]/div[1]/div[29]/svg[1]",
@@ -3223,7 +3252,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Play"
    },
    {
     "path": "body/div[1]/div[1]/div[30]/svg[1]",
@@ -3274,7 +3304,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Plus"
    },
    {
     "path": "body/div[1]/div[1]/div[31]/svg[1]",
@@ -3325,7 +3356,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Search"
    },
    {
     "path": "body/div[1]/div[1]/div[32]/svg[1]",
@@ -3410,7 +3442,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Sparkles"
    },
    {
     "path": "body/div[1]/div[1]/div[33]/svg[1]",
@@ -3478,7 +3511,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Tag"
    },
    {
     "path": "body/div[1]/div[1]/div[34]/svg[1]",
@@ -3529,7 +3563,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/X"
    },
    {
     "path": "body/div[1]/div[1]/div[35]/svg[1]",
@@ -3580,7 +3615,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/open"
    },
    {
     "path": "body/div[1]/div[1]/div[36]/svg[1]",
@@ -3631,7 +3667,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/open-background"
    },
    {
     "path": "body/div[1]/div[1]/div[37]/svg[1]",
@@ -3682,7 +3719,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/run"
    },
    {
     "path": "body/div[1]/div[1]/div[38]/svg[1]",
@@ -3733,7 +3771,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/reveal"
    },
    {
     "path": "body/div[1]/div[1]/div[39]/svg[1]",
@@ -3784,7 +3823,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-file"
    },
    {
     "path": "body/div[1]/div[1]/div[40]/svg[1]",
@@ -3835,7 +3875,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-path"
    },
    {
     "path": "body/div[1]/div[1]/div[41]/svg[1]",
@@ -3886,7 +3927,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-name"
    },
    {
     "path": "body/div[1]/div[1]/div[42]/svg[1]",
@@ -3937,7 +3979,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/quick-look"
    },
    {
     "path": "body/div[1]/div[1]/div[43]/svg[1]",
@@ -3988,7 +4031,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/open-in-tool"
    },
    {
     "path": "body/div[1]/div[1]/div[44]/svg[1]",
@@ -4039,7 +4083,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/quick-run"
    },
    {
     "path": "body/div[1]/div[1]/div[45]/svg[1]",
@@ -4090,7 +4135,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/trash"
    },
    {
     "path": "body/div[1]/div[1]/div[46]/svg[1]",
@@ -4141,7 +4187,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-result"
    },
    {
     "path": "body/div[1]/div[1]/div[47]/svg[1]",
@@ -4192,7 +4239,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-expression"
    },
    {
     "path": "body/div[1]/div[1]/div[48]/svg[1]",
@@ -4243,7 +4291,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/fill"
    },
    {
     "path": "body/div[1]/div[1]/div[49]/svg[1]",
@@ -4294,7 +4343,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/edit"
    },
    {
     "path": "body/div[1]/div[1]/div[50]/svg[1]",
@@ -4345,7 +4395,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/delete"
    },
    {
     "path": "body/div[1]/div[1]/div[51]/svg[1]",
@@ -4396,7 +4447,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/add"
    },
    {
     "path": "body/div[1]/div[1]/div[52]/svg[1]",
@@ -4447,7 +4499,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/start-timer"
    },
    {
     "path": "body/div[1]/div[1]/div[53]/svg[1]",
@@ -4498,7 +4551,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/cancel-timer"
    },
    {
     "path": "body/div[1]/div[1]/div[54]/svg[1]",
@@ -4549,7 +4603,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/set-alias"
    },
    {
     "path": "body/div[1]/div[1]/div[55]/svg[1]",
@@ -4600,7 +4655,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/set-hotkey"
    },
    {
     "path": "body/div[1]/div[1]/div[56]/svg[1]",
@@ -4651,7 +4707,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/reset-ranking"
    },
    {
     "path": "body/div[1]/div[1]/div[57]/svg[1]",
@@ -4702,7 +4759,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/paste-clip"
    },
    {
     "path": "body/div[1]/div[1]/div[58]/svg[1]",
@@ -4753,7 +4811,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-clip"
    },
    {
     "path": "body/div[1]/div[1]/div[59]/svg[1]",
@@ -4804,7 +4863,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/open-link"
    },
    {
     "path": "body/div[1]/div[1]/div[60]/svg[1]",
@@ -4855,7 +4915,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/download-video"
    },
    {
     "path": "body/div[1]/div[1]/div[61]/svg[1]",
@@ -4906,7 +4967,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/pin"
    },
    {
     "path": "body/div[1]/div[1]/div[62]/svg[1]",
@@ -4957,7 +5019,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/unpin"
    },
    {
     "path": "body/div[1]/div[1]/div[63]/svg[1]",
@@ -5008,7 +5071,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/hide-item"
    },
    {
     "path": "body/div[1]/div[1]/div[64]/svg[1]",
@@ -5059,7 +5123,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/save-elsewhere"
    },
    {
     "path": "body/div[1]/div[1]/div[65]/svg[1]",
@@ -5110,7 +5175,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/delete-clip"
    },
    {
     "path": "body/div[1]/div[1]/div[66]/svg[1]",
@@ -5161,7 +5227,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/delete-all-clips"
    },
    {
     "path": "body/div[1]/div[1]/div[67]/svg[1]",
@@ -5212,7 +5279,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/insert-snippet"
    },
    {
     "path": "body/div[1]/div[1]/div[68]/svg[1]",
@@ -5263,7 +5331,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-snippet"
    },
    {
     "path": "body/div[1]/div[1]/div[69]/svg[1]",
@@ -5314,7 +5383,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/edit-snippet"
    },
    {
     "path": "body/div[1]/div[1]/div[70]/svg[1]",
@@ -5365,7 +5435,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/delete-snippet"
    },
    {
     "path": "body/div[1]/div[1]/div[71]/svg[1]",
@@ -5416,7 +5487,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/run-script"
    },
    {
     "path": "body/div[1]/div[1]/div[72]/svg[1]",
@@ -5467,7 +5539,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/do"
    },
    {
     "path": "body/div[1]/div[1]/div[73]/svg[1]",
@@ -5518,7 +5591,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/adjust"
    },
    {
     "path": "body/div[1]/div[1]/div[74]/svg[1]",
@@ -5569,7 +5643,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/hold"
    },
    {
     "path": "body/div[1]/div[1]/div[75]/svg[1]",
@@ -5620,7 +5695,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/dismiss"
    },
    {
     "path": "body/div[1]/div[1]/div[76]/svg[1]",
@@ -5671,7 +5747,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/try-again"
    },
    {
     "path": "body/div[1]/div[1]/div[77]/svg[1]",
@@ -5722,7 +5799,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/change-settings"
    },
    {
     "path": "body/div[1]/div[1]/div[78]/svg[1]",
@@ -5773,7 +5851,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/undo"
    },
    {
     "path": "body/div[1]/div[1]/div[79]/svg[1]",
@@ -5824,7 +5903,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/repeat"
    },
    {
     "path": "body/div[1]/div[1]/div[80]/svg[1]",

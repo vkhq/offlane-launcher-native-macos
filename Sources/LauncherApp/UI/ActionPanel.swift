@@ -145,7 +145,7 @@ struct ActionPanelView: View {
     )
     /// How far the field is moved so its text lies where Chromium's does
     /// (as `SearchField.cellCorrection`, for 13 pt).
-    static let fieldCorrection = CGVector(dx: -2, dy: 2)
+    static let fieldCorrection = CGVector(dx: -2, dy: 1)
     static let glyph = Tokens.Spacing.s4
     static let glyphGap = Tokens.Spacing.s2
 
@@ -226,6 +226,18 @@ struct ActionPanelView: View {
                     .padding(.leading, listX)
                     .padding(.top, y)
             }
+            if shown.rows.isEmpty {
+                // "No actions": the reference's empty line, a note.
+                Color.clear
+                    .frame(
+                        width: frame.width - 2 * border,
+                        height: Self.emptyStyle.lineHeight + 2 * CGFloat(ActionPanelLayout.emptyPadding)
+                    )
+                    .probe("note-0")
+                    .padding(.leading, frame.minX + border)
+                    .padding(.top, listTop)
+                    .allowsHitTesting(false)
+            }
             Color.clear
                 .frame(width: frame.width - 2 * border, height: CGFloat(layout.titleHeight))
                 .probe("action-title")
@@ -254,6 +266,14 @@ struct ActionPanelView: View {
     }
 
     @MainActor
+    /// A line box's top moved so its baseline lands on a whole point, as
+    /// the reference's panel text sits (measured on the Mac: its title and
+    /// rows, at fractional tops, have their baselines on whole points).
+    static func whole(_ top: CGFloat, _ style: TextStyle) -> CGFloat {
+        let baseline = TextFonts.baseline(style)
+        return (top + baseline).rounded() - baseline
+    }
+
     static func drawing(_ shown: ActionsShown, _ layout: ActionPanelLayout, frame: CGRect) -> Drawing {
         let drawing = Drawing()
         let border = Tokens.BorderWidth.px1
@@ -267,7 +287,7 @@ struct ActionPanelView: View {
         // The item's name.
         drawing.text(
             shown.title, titleStyle, width: frame.width - 2 * (border + inset),
-            at: CGPoint(x: frame.minX + border + inset, y: frame.minY + border + CGFloat(ActionPanelLayout.titleTop))
+            at: CGPoint(x: frame.minX + border + inset, y: whole(frame.minY + border + CGFloat(ActionPanelLayout.titleTop), titleStyle))
         )
         // The list, clipped to its height and scrolled.
         let listInset = CGFloat(ActionPanelLayout.listInset)
@@ -291,7 +311,7 @@ struct ActionPanelView: View {
             if let heading = group.heading, let words = section.heading {
                 drawing.text(
                     words, headingStyle, width: listWidth - 2 * rowInset,
-                    at: CGPoint(x: listX + rowInset, y: top + CGFloat(heading + ActionPanelLayout.headingTop))
+                    at: CGPoint(x: listX + rowInset, y: whole(top + CGFloat(heading + ActionPanelLayout.headingTop), headingStyle))
                 )
             }
             for (action, rowTop) in zip(section.actions, group.rows) {
@@ -311,13 +331,13 @@ struct ActionPanelView: View {
                     let keyWidth = TextFonts.width(key, keyStyle)
                     drawing.text(
                         key, keyStyle, width: keyWidth,
-                        at: CGPoint(x: rightEdge - keyWidth, y: y + (height - keyStyle.lineHeight) / 2)
+                        at: CGPoint(x: rightEdge - keyWidth, y: whole(y + (height - keyStyle.lineHeight) / 2, keyStyle))
                     )
                     textWidth -= keyWidth + glyphGap
                 }
                 drawing.text(
                     shown.text(of: action), style, width: textWidth,
-                    at: CGPoint(x: textX, y: y + (height - style.lineHeight) / 2)
+                    at: CGPoint(x: textX, y: whole(y + (height - style.lineHeight) / 2, style))
                 )
                 index += 1
             }
@@ -325,7 +345,7 @@ struct ActionPanelView: View {
         if shown.rows.isEmpty {
             drawing.text(
                 "No actions", emptyStyle, width: listWidth - 2 * rowInset,
-                at: CGPoint(x: listX + rowInset, y: listTop + CGFloat(ActionPanelLayout.emptyPadding))
+                at: CGPoint(x: listX + rowInset, y: whole(listTop + CGFloat(ActionPanelLayout.emptyPadding), emptyStyle))
             )
         }
         drawing.add(.unclip)

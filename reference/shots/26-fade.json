@@ -16224,7 +16224,26 @@
   "numbers": false,
   "aliases": {},
   "notes": [],
-  "scrollTop": 120
+  "scrollTop": 120,
+  "footer": {
+   "said": null,
+   "entries": [
+    {
+     "label": "Run Command",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
+  },
+  "actions": null
  },
  "problems": []
 }

@@ -339,7 +339,9 @@
     "kind": "note"
    }
   ],
-  "scrollTop": 0
+  "scrollTop": 0,
+  "footer": null,
+  "actions": null
  },
  "problems": []
 }
