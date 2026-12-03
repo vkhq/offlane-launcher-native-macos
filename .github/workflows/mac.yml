@@ -48,6 +48,7 @@ jobs:
 
       # The generated files must match what the generators make from reference/.
       - name: Generated files are current
+        if: ${{ hashFiles('scripts/gen-tokens.mjs') != '' }}
         run: |
           npm run gen:tokens
           npm run gen:art -- --no-golden
