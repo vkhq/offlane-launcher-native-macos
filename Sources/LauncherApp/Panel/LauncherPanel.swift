@@ -89,11 +89,24 @@ final class LauncherPanel: NSPanel {
     /// Never main: the front app keeps its main window.
     override var canBecomeMain: Bool { false }
 
-    /// The keys the panel itself answers (⌘W, ⌘⇧L); true if taken.
+    /// The keys the panel itself answers (⌘W, ⌘⇧L, ⌘K); true if taken.
     var onKeyEquivalent: ((PanelKey) -> Bool)?
+    /// Every other key going down, before whatever has the keys sees it;
+    /// true if taken there.
+    var onKeyDown: ((NSEvent) -> Bool)?
+    /// ⌘ (or another modifier) went down or up.
+    var onFlagsChanged: ((NSEvent) -> Void)?
 
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, let key = Self.panelKey(event), onKeyEquivalent?(key) == true { return }
+        switch event.type {
+        case .keyDown:
+            if let key = Self.panelKey(event), onKeyEquivalent?(key) == true { return }
+            if onKeyDown?(event) == true { return }
+        case .flagsChanged:
+            onFlagsChanged?(event)
+        default:
+            break
+        }
         super.sendEvent(event)
     }
 

@@ -44,6 +44,23 @@ final class ActionPanelModel {
         keepSelectedInView()
     }
 
+    /// The action waiting for its second ↵ ("Press ↵ Again to …"), or none.
+    func setConfirming(_ action: String?) {
+        guard var now = shown, now.confirming != action else { return }
+        now.confirming = action
+        shown = now
+    }
+
+    /// A new list for what is typed in its field: the selection back at the
+    /// first row, what waits for a second ↵ kept.
+    func list(_ new: ActionsShown) {
+        guard let old = shown else { return show(new) }
+        var next = new
+        next.confirming = old.confirming
+        shown = next
+        keepSelectedInView()
+    }
+
     func close() {
         guard shown != nil else { return }
         shown = nil

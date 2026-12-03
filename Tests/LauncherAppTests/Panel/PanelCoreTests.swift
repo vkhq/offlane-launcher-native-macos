@@ -1,0 +1,170 @@
+#if canImport(AppKit)
+import AppKit
+import LauncherKit
+import XCTest
+
+@testable import LauncherApp
+
+/// The panel joined to a fake core over a real Unix socket: typing in its
+/// field reaches the core and the rows it answers are drawn (typed fast, a
+/// late Files part, a stale answer), the front app is told on show, and
+/// nothing is left over between shows.
+@MainActor
+final class PanelCoreTests: XCTestCase {
+    var server: FakeCoreServer?
+    var link: CoreLink!
+    var controller: PanelController!
+    var joined: PanelCore!
+
+    func start(_ scenario: FakeScenario) async throws -> FakeCore {
+        NSApplication.shared.setActivationPolicy(.accessory)
+        let path = FakeCoreServer.temporaryPath()
+        let core = FakeCore(scenario: scenario)
+        server = try FakeCoreServer(path: path, core: core)
+        link = CoreLink(CoreConnector.connection(
+            trust: try CoreSocketTests.ownTrust(), hello: CoreHello(), path: { path }, options: CoreSocketTests.quick))
+        controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        controller.dragLook = { DragLook(buttons: 0, dragCount: 1) }
+        joined = PanelCore(panel: controller, link: link)
+        link.start()
+        try await eventually("connected") { self.link.status == .connected }
+        return core
+    }
+
+    override func tearDown() async throws {
+        controller?.hide()
+        await link?.stop()
+        server?.stop()
+    }
+
+    func eventually(_ what: String, seconds: Double = 10, _ condition: () async -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            if await condition() { return }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTFail("timed out waiting for \(what)")
+    }
+
+    var editor: NSTextView? { controller.field.currentEditor() as? NSTextView }
+
+    /// Typed into the field's editor a character at a time, as keys type.
+    func type(_ text: String) throws {
+        let editor = try XCTUnwrap(editor, "the field isn't being edited")
+        for character in text {
+            editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
+        }
+    }
+
+    func command(_ selector: Selector) throws {
+        try XCTUnwrap(editor).doCommand(by: selector)
+    }
+
+    var titles: [String] { controller.results.shown.rows.map(\.title) }
+
+    static func row(_ title: String, _ source: String = "app") -> Item {
+        Item(id: "\(source):\(title)", source: source, title: title, actions: ["open", "reveal"])
+    }
+
+    func requests(_ core: FakeCore, _ method: String) async -> [JSONValue] {
+        await core.received.compactMap { message in
+            if case .request(let r) = message, r.method == method { return r.params ?? .null }
+            if case .notification(let n) = message, n.method == method { return n.params ?? .null }
+            return nil
+        }
+    }
+
+    func testTypingFastALateFilesPartAndAStaleAnswer() async throws {
+        let apps = ResultSection(heading: "Applications", items: [Self.row("Preview"), Self.row("Reporter")])
+        let files = ResultSection(heading: "Files", items: [Self.row("report.pdf", "file")])
+        let core = try await start(FakeScenario(
+            name: "typing",
+            searches: [
+                "r": .init(sections: [ResultSection(heading: "Stale", items: [Self.row("stale")])]),
+                "re": .init(sections: [ResultSection(heading: "Stale", items: [Self.row("stale")])]),
+                "rep": .init(sections: [apps]),
+            ],
+            chunks: ["rep": [.init(afterMs: 300, search: .init(sections: [files, apps]))]],
+            searchDelays: ["r": 400, "re": 400]))
+        controller.show()
+        try type("rep")
+        try await eventually("rep's apps") { self.titles == ["Preview", "Reporter"] }
+        try command(#selector(NSResponder.moveDown(_:)))
+        XCTAssertEqual(controller.results.shown.selected, 1)
+        try await eventually("the files") { self.titles == ["report.pdf", "Preview", "Reporter"] }
+        // The row chosen stays chosen as the files come in above it.
+        XCTAssertEqual(controller.results.shown.selected, 2)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertFalse(titles.contains("stale"))
+        let searched = await requests(core, LauncherAnswers.searchMethod).compactMap { $0.objectValue?["text"]?.stringValue }
+        XCTAssertEqual(searched.last, "rep")
+        XCTAssertEqual(controller.results.shown.query, "rep")
+    }
+
+    func testShowTellsTheFrontAppAndHideLeavesNothing() async throws {
+        let core = try await start(FakeScenario(
+            name: "show",
+            searches: ["saf": .init(sections: [ResultSection(heading: "Applications", items: [Self.row("Safari")])])],
+            shown: .init(
+                search: .init(sections: [ResultSection(heading: "Suggestions", items: [Self.row("Finder")])]),
+                past: ["saf"])))
+        let front = FrontApp.current()
+        SpikeLog.note("front app as the panel shows: \(String(describing: front))")
+        controller.show()
+        try await eventually("the suggestions") { self.titles == ["Finder"] }
+        let shown = await requests(core, LauncherAnswers.shownMethod)
+        XCTAssertEqual(shown, [try JSONValue(encoding: LauncherAnswers.ShownParams(frontApp: front))])
+
+        try type("saf")
+        try await eventually("saf's rows") { self.titles == ["Safari"] }
+        try command(#selector(NSResponder.cancelOperation(_:)))
+        XCTAssertEqual(editor?.string, "")
+        try await eventually("the suggestions again") { self.titles == ["Finder"] }
+        // ↑ in the empty field: the search the core keeps.
+        try command(#selector(NSResponder.moveUp(_:)))
+        XCTAssertEqual(editor?.string, "saf")
+        try await eventually("saf's rows again") { self.titles == ["Safari"] }
+
+        controller.hide()
+        XCTAssertEqual(controller.results.shown, ResultsShown())
+        XCTAssertEqual(joined.driver.presentation, Presentation().shownKeeping(joined.driver.presentation))
+        try await eventually("hidden told") { await self.requests(core, LauncherAnswers.hiddenMethod).count == 1 }
+        controller.show()
+        XCTAssertEqual(controller.field.stringValue, "")
+        try await eventually("the suggestions once more") { self.titles == ["Finder"] }
+        XCTAssertEqual(controller.results.shown.query, "")
+        let shows = await requests(core, LauncherAnswers.shownMethod)
+        XCTAssertEqual(shows.count, 2)
+    }
+
+    /// ⌘K through the core: the row's list opens and its field has the
+    /// keys; Esc closes it and the keys go back.
+    func testActionsFromTheCore() async throws {
+        let open = ActionsShown.Action(id: "open", title: "Open")
+        _ = try await start(FakeScenario(
+            name: "actions",
+            searches: ["saf": .init(sections: [ResultSection(heading: "Applications", items: [Self.row("Safari")])])],
+            actions: [FakeScenario.actionsKey("app:Safari", ""): .init(title: "Safari", sections: [.init(actions: [open])])]))
+        controller.show()
+        try type("saf")
+        try await eventually("saf's rows") { self.titles == ["Safari"] }
+        XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
+        try await eventually("the list") { self.controller.actions.isOpen }
+        XCTAssertEqual(controller.actions.shown?.rows.map(\.id), ["open"])
+        XCTAssertTrue(controller.panel.firstResponder === controller.actions.field.currentEditor())
+        XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
+        XCTAssertFalse(controller.actions.isOpen)
+        XCTAssertFalse(joined.driver.presentation.panel)
+    }
+}
+
+extension Presentation {
+    /// A fresh state with what a hide keeps (the searches for ↑ and the
+    /// confirm time) taken from `other`.
+    func shownKeeping(_ other: Presentation) -> Presentation {
+        var fresh = self
+        fresh.shown(past: other.past, confirmMs: other.confirm.ms)
+        return fresh
+    }
+}
+#endif

@@ -6,9 +6,11 @@ import LauncherKit
 /// panel shows a reference state as the reference page drew it (the rows,
 /// the footer and the ⌘K panel it was given, from the app's
 /// Resources/Fixtures), served by a fake core in this process, kept open,
-/// for looking at the launcher without a core. ↑/↓ move the selection, ⌘K
-/// opens and closes the state's action panel, Esc hides; ⌥Space shows it
-/// again.
+/// for looking at the launcher without a core. The keys work as they do
+/// with the core, asking the fake core (which knows only the state's own
+/// text and ⌘K list): ↑/↓ move the selection, ⌘K opens and closes the
+/// state's action panel, Esc clears the text and then hides; ⌥Space shows
+/// it again.
 @MainActor
 enum FixtureMode {
     static func name(in arguments: [String]) -> String? {
@@ -24,9 +26,10 @@ enum FixtureMode {
 
     /// Shows the state through a fake core in this process: the fake core
     /// serves what the reference showed, and the panel asks it, as it will
-    /// ask the core. Returns the link, for the caller to keep.
+    /// ask the core. Returns the link and the panel's driver, for the caller
+    /// to keep.
     @discardableResult
-    static func start(_ name: String, on panel: PanelController) -> CoreLink? {
+    static func start(_ name: String, on panel: PanelController) -> (CoreLink, PanelCore)? {
         guard let recorded = shown(name) else {
             NSLog("Offlane Launcher: no fixture named \(name) in Resources/Fixtures")
             return nil
@@ -34,6 +37,7 @@ enum FixtureMode {
         let away = recorded.footer?.said == CoreAway.note
         let core = FakeCore(scenario: FakeScenario(recorded: recorded, name: name, away: away))
         let link = CoreLink.toFake(core)
+        let panelCore = PanelCore(panel: panel, link: link, fixture: true)
         link.start()
         let played = Played()
         panel.actionsFor = { played.shown?.actions }
@@ -48,7 +52,14 @@ enum FixtureMode {
                     rows.actions = nil
                     panel.results.restore(rows)
                     panel.results.setAway(away)
-                    if shown.actions != nil, !panel.actions.isOpen { panel.toggleActions() }
+                    let selected = rows.rows.indices.contains(rows.selected) ? rows.rows[rows.selected] : nil
+                    var footers: [String: [FooterShown.Entry]] = [:]
+                    if let selected, let entries = rows.footer?.entries { footers[selected.id] = entries }
+                    panelCore.driver.adopt(rows, footers: footers)
+                    if let list = shown.actions, let selected, !panel.actions.isOpen {
+                        panel.toggleActions()
+                        panelCore.driver.actionsOpened(for: selected.id, filter: list.filter)
+                    }
                 } catch {
                     NSLog("Offlane Launcher: the fake core didn't play \(name): \(error)")
                 }
@@ -56,7 +67,7 @@ enum FixtureMode {
         }
         panel.show()
         panel.keepOpen(true)
-        return link
+        return (link, panelCore)
     }
 
     /// What the fake core played, for ⌘K.

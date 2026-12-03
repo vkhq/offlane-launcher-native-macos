@@ -91,6 +91,21 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
         onText?(now.text, now.composing)
     }
 
+    /// Sets the text from the launcher (↑ recall, Esc clearing it): in the
+    /// editor while editing, the caret at its end, without reporting it as
+    /// an edit.
+    func setText(_ text: String) {
+        if let editor = currentEditor() as? NSTextView, !editor.hasMarkedText() {
+            editor.string = text
+            editor.setSelectedRange(NSRange(location: (text as NSString).length, length: 0))
+            restyle(editor)
+            reported = (text, false)
+        } else {
+            stringValue = text
+            reported = (text, false)
+        }
+    }
+
     /// Cleared from outside (on hide): the next text is new.
     override var stringValue: String {
         didSet {

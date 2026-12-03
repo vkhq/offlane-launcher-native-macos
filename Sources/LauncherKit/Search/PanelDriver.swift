@@ -128,6 +128,13 @@ public final class PanelDriver {
         presentation.adopt(query: recorded.query, rows: recorded.rows, selected: recorded.selected)
     }
 
+    /// Fixture mode: the ⌘K panel was opened as recorded, for this row
+    /// and filter.
+    public func actionsOpened(for itemId: String, filter: String) {
+        actionsFor = (itemId, filter)
+        presentation.actionsShown(true)
+    }
+
     // MARK: From the core
 
     /// An event from the core.

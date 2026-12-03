@@ -1,0 +1,40 @@
+#if canImport(AppKit)
+import AppKit
+import CoreGraphics
+import LauncherKit
+
+/// The app in front as the panel shows (the panel doesn't activate, so it
+/// is still the other app's turn): its name, bundle id, process, and the
+/// display its front window is on.
+enum FrontApp {
+    static func current() -> LauncherAnswers.FrontApp? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier
+        else { return nil }
+        return LauncherAnswers.FrontApp(
+            name: app.localizedName ?? app.bundleIdentifier ?? "", bundleId: app.bundleIdentifier,
+            pid: Int(app.processIdentifier), display: display(of: app.processIdentifier))
+    }
+
+    /// The display of the process's frontmost window on screen, as macOS
+    /// numbers displays; window bounds need no permission (their titles
+    /// would).
+    static func display(of pid: pid_t) -> Int? {
+        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        guard let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return nil }
+        // Front to back: the first of its windows in the normal layer.
+        for window in windows {
+            guard (window[kCGWindowOwnerPID as String] as? Int) == Int(pid),
+                  (window[kCGWindowLayer as String] as? Int) == 0,
+                  let dictionary = window[kCGWindowBounds as String] as? NSDictionary,
+                  let bounds = CGRect(dictionaryRepresentation: dictionary as CFDictionary)
+            else { continue }
+            var display: CGDirectDisplayID = 0
+            var count: UInt32 = 0
+            let centre = CGPoint(x: bounds.midX, y: bounds.midY)
+            if CGGetDisplaysWithPoint(centre, 1, &display, &count) == .success, count > 0 { return Int(display) }
+        }
+        return nil
+    }
+}
+#endif

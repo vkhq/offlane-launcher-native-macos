@@ -44,6 +44,11 @@ final class PanelController {
     /// Called as it shows, and after every hide (to reset what was shown).
     var onShow: [() -> Void] = []
     var onHide: [() -> Void] = []
+    /// ⌘K, when something other than the panel answers it (the core's
+    /// list); nil: the panel opens `actionsFor`'s.
+    var onActionsKey: (() -> Void)?
+    /// It lost the keys.
+    var onResignKey: [() -> Void] = []
 
     /// A file or folder is being chosen in a window of its own.
     private(set) var held = false
@@ -95,7 +100,8 @@ final class PanelController {
             switch key {
             case .close: hide()
             case .keepOpen: keepOpen(!state.keptOpen)
-            case .actions: toggleActions()
+            case .actions:
+                if let onActionsKey { onActionsKey() } else { toggleActions() }
             }
             return true
         }
@@ -232,6 +238,7 @@ final class PanelController {
     }
 
     private func panelResignedKey() {
+        for call in onResignKey { call() }
         let holds = PanelRules.Holds(
             keptOpen: state.keptOpen, held: held, companion: !companions.isEmpty
         )

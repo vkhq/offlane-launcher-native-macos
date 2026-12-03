@@ -19,12 +19,26 @@ final class ResultsModel {
     var viewport: CGFloat = Tokens.Panel.height - Tokens.Spacing.s16
     /// A row was clicked to run (the core decides what that does).
     @ObservationIgnored var onRun: (Item) -> Void = { _ in }
+    /// The pointer moved onto a row and selected it.
+    @ObservationIgnored var onPointed: (Int) -> Void = { _ in }
     @ObservationIgnored private var pointer = PointerWatch()
 
     /// New rows, notes or selection: the selected row is brought into sight.
     func show(_ new: ResultsShown) {
         sent = new
         shown = away ? new.whileAway() : new
+        keepSelectedInView()
+    }
+
+    /// What the core and the keys made of it now: the scroll kept where it
+    /// was (at the top when the first row is selected, as the reference
+    /// scrolls up to show its heading), the selected row brought into
+    /// sight.
+    func update(_ new: ResultsShown) {
+        var next = new
+        next.scrollTop = new.selected == 0 ? 0 : shown.scrollTop
+        sent = next
+        shown = away ? next.whileAway() : next
         keepSelectedInView()
     }
 
@@ -85,6 +99,7 @@ final class ResultsModel {
         let at = NSEvent.mouseLocation
         guard pointer.moved(x: at.x, y: at.y), index != shown.selected else { return }
         select(index)
+        onPointed(index)
     }
 
     func clicked(_ item: Item) {

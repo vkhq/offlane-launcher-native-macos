@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var panel: PanelController?
     /// The connection to the core (a fake one in fixture mode).
     private(set) var core: CoreLink?
+    /// The panel's side of it.
+    private(set) var panelCore: PanelCore?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menuBar = MenuBarItem()
@@ -19,7 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.menuBar = menuBar
         self.panel = panel
         if let name = FixtureMode.name(in: CommandLine.arguments) {
-            core = FixtureMode.start(name, on: panel)
+            if let started = FixtureMode.start(name, on: panel) {
+                core = started.0
+                panelCore = started.1
+            }
         } else {
             let core = CoreLink.toCore()
             core.onStatus.append { [weak panel, weak core, weak menuBar] _ in
@@ -28,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 menuBar?.setCoreStatus(core.statusLine)
             }
             menuBar.setCoreStatus(core.statusLine)
+            panelCore = PanelCore(panel: panel, link: core)
             core.start()
             self.core = core
         }
