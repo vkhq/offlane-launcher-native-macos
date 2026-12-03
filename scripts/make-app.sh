@@ -39,8 +39,8 @@ if command -v node >/dev/null && ls "$root"/reference/shots/*.json >/dev/null 2>
     for (const file of fs.readdirSync(from).filter((f) => /^\d\d-.*\.json$/.test(f))) {
       const shot = JSON.parse(fs.readFileSync(path.join(from, file), "utf8"));
       if (!shot.shown) continue;
-      const { name, title, page, viewport, scale } = shot;
-      const kept = { name, title, page, viewport, scale, probes: { named: {}, elements: [] }, shown: shot.shown };
+      const { name, title } = shot;
+      const kept = { name, title, shown: shot.shown };
       fs.writeFileSync(path.join(to, file), JSON.stringify(kept));
     }' "$root/reference/shots" "$app/Contents/Resources/Fixtures"
 fi

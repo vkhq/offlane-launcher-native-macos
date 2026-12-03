@@ -3,103 +3,71 @@ import AppKit
 import LauncherKit
 import SwiftUI
 
-/// The bar over the end of the list: what an action did, said at the
-/// left, and at the right what ↵ and ⌘↵ do with the selected item and the
-/// ⌘K panel, each with its keys. System text; the pills become a plain bar
-/// later in the rework.
+/// The bar at the bottom of the panel, on its material under a hairline:
+/// what an action did at the left, in secondary text, and at the right
+/// what ↵, ⌘↵ and ⌘K do with the selected row, each a borderless button
+/// with its keys after it as a menu shows a key equivalent. Clicking one
+/// does what its keys do.
 struct FooterView: View {
     let footer: FooterShown
-
-    /// From the bar's top to the panel's bottom.
-    static let height = Tokens.Spacing.s9 + Tokens.Spacing.s2
+    var onEntry: (FooterShown.Entry) -> Void = { _ in }
 
     var body: some View {
-        HStack(spacing: Tokens.Spacing.s3) {
+        HStack(spacing: Tokens.Spacing.s4) {
             if let said = footer.said {
                 Text(said)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .padding(.horizontal, Tokens.Spacing.s3_5)
-                    .frame(height: Tokens.Spacing.s9)
-                    .background(FooterPill())
+                    .truncationMode(.tail)
+                    .accessibilityAddTraits(.updatesFrequently)
             }
             Spacer(minLength: 0)
-            if !footer.entries.isEmpty {
-                HStack(spacing: Tokens.Spacing.s1) {
-                    ForEach(Array(footer.entries.enumerated()), id: \.offset) { index, entry in
-                        FooterEntry(entry: entry, first: index == 0, last: index == footer.entries.count - 1)
-                    }
+            ForEach(Array(footer.entries.enumerated()), id: \.offset) { index, entry in
+                if index > 0 {
+                    Divider().frame(height: Tokens.Spacing.s4)
                 }
-                .padding(.leading, Tokens.Spacing.s3_5)
-                .padding(.trailing, Tokens.Spacing.s2_5)
-                .frame(height: Tokens.Spacing.s9)
-                .background(FooterPill())
-                .fixedSize()
-                .layoutPriority(1)
+                FooterEntry(entry: entry, first: index == 0, last: index == footer.entries.count - 1) {
+                    onEntry(entry)
+                }
             }
         }
-        .padding(.horizontal, Tokens.Spacing.s2)
-        .padding(.bottom, Tokens.Spacing.s2)
-        .frame(width: Tokens.Panel.width, height: Self.height, alignment: .top)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            ([footer.said] + footer.entries.map { "\($0.label) \($0.keys.joined())" }).compactMap { $0 }
-                .joined(separator: ", ")
-        )
+        .padding(.horizontal, Tokens.Spacing.s4)
+        .frame(width: Tokens.Panel.width, height: PanelLayout.bar)
     }
 }
 
-/// A footer pill's capsule: the control background with a hairline round
-/// it, opaque over the rows under it.
-struct FooterPill: View {
-    var body: some View {
-        Capsule()
-            .fill(Color(nsColor: .controlBackgroundColor))
-            .overlay(
-                Capsule()
-                    .strokeBorder(Color(nsColor: .separatorColor), lineWidth: Tokens.BorderWidth.px1)
-            )
-    }
-}
-
-/// One of the footer's labels and its keys: the first label primary (at
-/// most 240 pt), later ones secondary (at most 176 pt, but the last whole).
+/// One of the bar's actions: its label (the first, what ↵ does, at most
+/// 240 pt; later ones at most 176 pt, but the last whole) and its keys in
+/// secondary text, as a borderless button.
 struct FooterEntry: View {
     let entry: FooterShown.Entry
     let first: Bool
     let last: Bool
+    let action: () -> Void
 
     var body: some View {
         let limit: CGFloat = first ? Tokens.Spacing.s60 : (last ? .infinity : Tokens.Spacing.s44)
-        Text(entry.label)
-            .font(.callout.weight(.medium))
-            .foregroundStyle(first ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
-            .lineLimit(1)
-            .frame(maxWidth: limit, alignment: .leading)
-            .fixedSize(horizontal: true, vertical: false)
-            .padding(.leading, first ? 0 : Tokens.Spacing.s3 - Tokens.Spacing.s1)
-            .padding(.trailing, Tokens.Spacing.s1)
-        ForEach(Array(entry.keys.enumerated()), id: \.offset) { _, key in
-            Keycap(key: key)
+        Button(action: action) {
+            HStack(spacing: Tokens.Spacing.s1_5) {
+                Text(entry.label)
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .frame(maxWidth: limit, alignment: .leading)
+                    .fixedSize(horizontal: true, vertical: false)
+                Text(entry.shortcut)
+                    .foregroundStyle(.secondary)
+                    .fixedSize()
+            }
+            .font(.callout)
+            .contentShape(Rectangle())
         }
-    }
-}
-
-/// A key's cap: the key in Subheadline (11 pt), secondary, in a rounded
-/// outline.
-struct Keycap: View {
-    let key: String
-
-    var body: some View {
-        Text(key)
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(.secondary)
-            .frame(minWidth: Tokens.Spacing.s4_5, minHeight: Tokens.Spacing.s4_5)
-            .overlay(
-                RoundedRectangle(cornerRadius: Tokens.Radius.px5, style: .continuous)
-                    .strokeBorder(Color(nsColor: .separatorColor), lineWidth: Tokens.BorderWidth.px1)
-            )
+        .buttonStyle(.borderless)
+        .focusable(false)
+        .help("\(entry.label) (\(entry.shortcut))")
+        .accessibilityLabel(entry.label)
+        .accessibilityValue(entry.shortcut)
+        .layoutPriority(first ? 1 : 0)
     }
 }
 #endif

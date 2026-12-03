@@ -17,13 +17,16 @@ final class SnapshotTests: XCTestCase {
 
     override func setUp() async throws {
         if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: Self.art) }
+        // Overlay scrollers, whatever the runner's setting (a Mac with only
+        // a mouse shows legacy ones).
+        ResultScroller.scrollerStyle = .overlay
     }
 
     /// The looks every state is drawn in.
     static let looks = Snapshot.Look.allCases
 
-    static func shot(_ name: String) throws -> ReferenceShot {
-        try ReferenceShot.load(Snapshot.states.appendingPathComponent("\(name).json"))
+    static func shot(_ name: String) throws -> RecordedShot {
+        try RecordedShot.load(Snapshot.states.appendingPathComponent("\(name).json"))
     }
 
     /// What the state showed, played through a fake core: it serves the
@@ -123,7 +126,7 @@ final class SnapshotTests: XCTestCase {
     func testFilesName() async throws { try await launcher("10-files-name") }
     /// A note from the file search.
     func testFilesNote() async throws { try await launcher("11-files-note") }
-    /// After an action: the rows stay (the note in the footer is a later step).
+    /// After an action: the rows stay, the note in the bar.
     func testToast() async throws { try await launcher("12-toast") }
     /// A file's row selected.
     func testFileSelected() async throws { try await launcher("13-footer-secondary") }
@@ -137,11 +140,12 @@ final class SnapshotTests: XCTestCase {
     func testActionsNone() async throws { try await launcher("17-actions-none") }
     /// Kept open: the pin at the right of the field.
     func testKeptOpen() async throws { try await launcher("18-kept-open", keptOpen: true) }
-    /// Scrolled part way: the fade over the last 15%.
-    func testFade() async throws { try await launcher("26-fade") }
+    /// A long list scrolled part way by the person (the selected first row
+    /// out of sight above), the scroller's ends showing nothing of a fade.
+    func testScrolledPartWay() async throws { try await launcher("26-fade") }
     /// 30 rows, the 22nd selected and scrolled to.
     func testScrolled() async throws { try await launcher("27-scrolled") }
-    /// The core away: every row dimmed, the footer saying so.
+    /// The core away: every row dimmed, the bar saying so.
     func testReconnecting() async throws { try await launcher("33-reconnecting", away: true) }
 
     /// Every row picture in art.json, in the reference's cells.
@@ -149,23 +153,23 @@ final class SnapshotTests: XCTestCase {
     /// Every line icon and ⌘K glyph.
     func testIconSheet() throws { try sheet("25-line-icons") }
 
+    /// A sheet of pictures: every key, in rows of cells. Offlane's own
+    /// pictures, the same in either appearance (their line icons are white
+    /// on their tiles): drawn once, on dark.
     func sheet(_ name: String) throws {
-        let shot = try Self.shot(name)
-        let cells = shot.probes.named.filter { $0.key.hasPrefix("cell-") }
-            .sorted { Int($0.key.dropFirst(5))! < Int($1.key.dropFirst(5))! }
-            .map { (probe: $0.key, key: $0.value.cell ?? "", rect: $0.value.rect) }
-        XCTAssertGreaterThan(cells.count, 50)
+        let art = try XCTUnwrap(ArtStore.shared)
+        let keys = name == "24-tiles" ? art.tileKeys : art.iconKeys
+        XCTAssertGreaterThan(keys.count, 50)
+        let places = ContactSheet.places(count: keys.count, columns: 22)
         let view = ZStack(alignment: .topLeading) {
-            ForEach(cells, id: \.probe) { cell in
-                SheetCell(key: cell.key)
-                    .frame(width: cell.rect.w, height: cell.rect.h)
-                    .padding(.leading, cell.rect.x)
-                    .padding(.top, cell.rect.y)
+            ForEach(Array(keys.enumerated()), id: \.offset) { index, key in
+                SheetCell(key: key)
+                    .frame(width: ContactSheet.cell, height: ContactSheet.cell)
+                    .padding(.leading, places[index].x)
+                    .padding(.top, places[index].y)
             }
         }
-        // Offlane's own pictures, the same in either appearance (their line
-        // icons are white on their tiles): drawn once, on dark.
-        try Snapshot.check(name, view, look: .dark, size: CGSize(width: shot.viewport.width, height: shot.viewport.height))
+        try Snapshot.check(name, view, look: .dark)
     }
 }
 

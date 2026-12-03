@@ -67,6 +67,10 @@ final class PanelCore {
         panel.panel.onKeyDown = { [weak self] event in self?.keyDown(event) ?? false }
         panel.panel.onFlagsChanged = { [weak self] event in self?.flagsChanged(event) }
         panel.onActionsKey = { driver.key(.command("k", shift: false)) }
+        panel.onFooterKey = { key in
+            guard driver.takes(key) else { return }
+            driver.key(key)
+        }
         panel.onResignKey.append { [weak self] in
             self?.command = false
             driver.blurred()
@@ -138,9 +142,9 @@ final class PanelCore {
             lastDrag = nil
             dragAsked = false
             let height = panel.panel.contentView?.bounds.height ?? panel.panel.frame.height
-            let listY = height - event.locationInWindow.y - Tokens.Spacing.s16
+            let listY = PanelLayout.listY(fromPanelTop: height - event.locationInWindow.y, panelHeight: height)
             press = panel.actions.isOpen ? nil
-                : panel.results.row(atListY: listY).map { (item: $0, at: event.locationInWindow) }
+                : listY.flatMap { panel.results.row(atListY: CGFloat($0)) }.map { (item: $0, at: event.locationInWindow) }
         case .leftMouseDragged:
             lastDrag = event
             guard let press, !dragAsked, DragOutRules.started(from: press.at, to: event.locationInWindow) else { return }

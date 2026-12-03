@@ -4,110 +4,145 @@ import LauncherKit
 import Observation
 
 /// What the result list shows and how far it is scrolled, with what the
-/// pointer, clicks and the scroll wheel do to it. The rows come from the
-/// core; the selection and the scroll are the launcher's own.
+/// pointer and clicks do to it. The rows come from the core; the selection
+/// and the scroll are the launcher's own.
+///
+/// The list is a scroll view (`ResultScroller`): the person scrolls it as
+/// any other, and it tells the model where it is (`scrolled(to:)`, not
+/// observed, so scrolling doesn't redraw the rows). The model scrolls it
+/// itself only to keep the selected row in sight, or to put a recorded
+/// state back (`scrollAsk`, observed).
 @MainActor
 @Observable
 final class ResultsModel {
-    private(set) var shown = ResultsShown()
-    /// The core is away: every row is dimmed and the footer says so, until
+    /// What is shown: the core's rows, the selection, and the scroll as the
+    /// scroll view last had it.
+    var shown: ResultsShown {
+        var now = drawn
+        now.scrollTop = offset
+        return now
+    }
+
+    /// The core is away: every row is dimmed and the bar says so, until
     /// it is back.
     private(set) var away = false
+    /// What is drawn, without the scroll (which isn't drawn by the rows).
+    private var drawn = ResultsShown()
+    /// How far the list is scrolled, as the scroll view says.
+    @ObservationIgnored private var offset = 0.0
+    /// Where the model asks the scroll view to go; its count changes with
+    /// each ask, so the same place can be asked again after the person
+    /// scrolled away from it.
+    private(set) var scrollAsk = ScrollAsk(top: 0, count: 0)
     /// What the core last sent, without the dimming.
     @ObservationIgnored private var sent = ResultsShown()
-    /// The list's visible height: the panel's below the search row.
-    var viewport: CGFloat = Tokens.Panel.height - Tokens.Spacing.s16
+    /// The list's visible height: the panel's between the search row and
+    /// the bar.
+    var viewport: CGFloat = PanelLayout.viewport(panelHeight: Tokens.Panel.height)
     /// A row was clicked to run (the core decides what that does).
     @ObservationIgnored var onRun: (Item) -> Void = { _ in }
     /// The pointer moved onto a row and selected it.
     @ObservationIgnored var onPointed: (Int) -> Void = { _ in }
+    /// Says something to VoiceOver (the bar's note as it comes).
+    @ObservationIgnored var announce: @MainActor (String) -> Void = { text in
+        guard let window = NSApp.keyWindow ?? NSApp.windows.first(where: { $0 is LauncherPanel }) else { return }
+        NSAccessibility.post(
+            element: window, notification: .announcementRequested,
+            userInfo: [NSAccessibility.NotificationUserInfoKey.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+    }
     @ObservationIgnored private var pointer = PointerWatch()
+
+    struct ScrollAsk: Equatable {
+        var top: Double
+        var count: Int
+    }
 
     /// New rows, notes or selection: the selected row is brought into sight.
     func show(_ new: ResultsShown) {
-        sent = new
-        shown = away ? new.whileAway() : new
-        keepSelectedInView()
+        set(new)
+        offset = new.scrollTop
+        keepSelectedInView(force: true)
     }
 
     /// What the core and the keys made of it now: the scroll kept where it
-    /// was (at the top when the first row is selected, as the reference
-    /// scrolls up to show its heading), the selected row brought into
-    /// sight.
+    /// was (at the top when the first row is selected, so its heading
+    /// shows), the selected row brought into sight.
     func update(_ new: ResultsShown) {
-        var next = new
-        next.scrollTop = new.selected == 0 ? 0 : shown.scrollTop
-        sent = next
-        shown = away ? next.whileAway() : next
-        keepSelectedInView()
+        set(new)
+        if new.selected == 0 { offset = 0 }
+        keepSelectedInView(force: new.selected == 0)
     }
 
     /// Exactly as given, scroll included: for drawing a recorded state.
     func restore(_ new: ResultsShown) {
-        sent = new
-        shown = away ? new.whileAway() : new
+        set(new)
+        ask(new.scrollTop)
     }
 
     /// Back to nothing, as every hide leaves it.
     func reset() {
-        sent = ResultsShown()
-        shown = away ? sent.whileAway() : sent
+        set(ResultsShown())
+        ask(0)
         pointer.reset()
     }
 
+    private func set(_ new: ResultsShown) {
+        let said = drawn.footer?.said
+        sent = new
+        var next = away ? new.whileAway() : new
+        next.scrollTop = 0
+        drawn = next
+        if let now = next.footer?.said, now != said { announce(now) }
+    }
+
     /// The core went away, or came back: the rows shown are dimmed, or
-    /// shown again as it sent them (the selection and scroll kept) until
-    /// they are fetched again.
+    /// shown again as it sent them (the selection kept) until they are
+    /// fetched again.
     func setAway(_ on: Bool) {
         guard on != away else { return }
         away = on
         var next = on ? sent.whileAway() : sent
-        next.selected = shown.selected
-        next.scrollTop = shown.scrollTop
-        next.numbers = shown.numbers
-        shown = next
+        next.selected = drawn.selected
+        next.numbers = drawn.numbers
+        next.scrollTop = 0
+        drawn = next
     }
 
-    var geometry: ListGeometry {
-        ListGeometry(
-            sections: shown.sections, heading: Tokens.Spacing.s8, row: Tokens.Spacing.s9_5,
-            answerRow: Tokens.Spacing.s14, bottomPadding: Tokens.Spacing.s1
-        )
-    }
+    var geometry: ListGeometry { PanelLayout.geometry(drawn.sections) }
 
-    /// Everything that scrolls: the rows, the notes and the room left
-    /// under them for the footer.
+    /// Everything in the scroll view: the rows and the notes under them.
     var contentHeight: CGFloat {
-        geometry.height + shown.notes.reduce(0) { $0 + NoteView.height($1.kind) } + Tokens.Spacing.s14
+        geometry.height + drawn.notes.reduce(0) { $0 + NoteView.height($1.kind) }
     }
 
     /// The row at `y` points below the top of the list (the search row's
     /// bottom), as scrolled now; nil over a heading, a note or nothing.
     func row(atListY y: CGFloat) -> Item? {
         guard y >= 0, y < viewport else { return nil }
-        let at = Double(y + shown.scrollTop)
+        let at = Double(y) + offset
         guard let index = geometry.rows.firstIndex(where: { $0.contains(at) }) else { return nil }
-        return shown.rows[index]
+        return drawn.rows[index]
     }
 
     func select(_ index: Int) {
-        guard shown.rows.indices.contains(index) else { return }
-        shown.selected = index
+        guard drawn.rows.indices.contains(index) else { return }
+        drawn.selected = index
         keepSelectedInView()
     }
 
     /// ↑/↓: the selection moves by `step`, wrapping.
     func move(_ step: Int) {
-        let count = shown.rows.count
+        let count = drawn.rows.count
         guard count > 0 else { return }
-        select(((shown.selected + step) % count + count) % count)
+        select(((drawn.selected + step) % count + count) % count)
     }
 
     /// The pointer is over a row: it selects it only if it really moved.
     func hovered(_ index: Int) {
         let at = NSEvent.mouseLocation
-        guard pointer.moved(x: at.x, y: at.y), index != shown.selected else { return }
-        select(index)
+        guard pointer.moved(x: at.x, y: at.y), index != drawn.selected else { return }
+        // Pointed at, it is in sight already: no scrolling.
+        drawn.selected = index
         onPointed(index)
     }
 
@@ -116,25 +151,36 @@ final class ResultsModel {
         if ListRules.clickRuns(item, clickCount: count) { onRun(item) }
     }
 
-    /// The scroll wheel or trackpad moved the list by `dy` points (down
-    /// positive), within its ends.
-    func scroll(by dy: CGFloat) {
-        shown.scrollTop = ListRules.clampScroll(
-            shown.scrollTop + dy, viewport: viewport, content: contentHeight
-        )
+    /// The scroll view is scrolled this far (by the person, or as asked).
+    func scrolled(to top: Double) {
+        offset = top
     }
 
-    private func keepSelectedInView() {
+    /// Scrolls by `dy` points (down positive), within the list's ends, as a
+    /// scroll view's own scrolling would.
+    func scroll(by dy: CGFloat) {
+        ask(ListRules.clampScroll(offset + Double(dy), viewport: Double(viewport), content: Double(contentHeight)))
+    }
+
+    private func ask(_ top: Double) {
+        offset = top
+        scrollAsk = ScrollAsk(top: top, count: scrollAsk.count + 1)
+    }
+
+    /// Brings the selected row into sight the least distance; with `force`
+    /// the scroll view is told even if it is already there.
+    private func keepSelectedInView(force: Bool = false) {
         let rows = geometry.rows
-        guard rows.indices.contains(shown.selected) else {
-            shown.scrollTop = ListRules.clampScroll(shown.scrollTop, viewport: viewport, content: contentHeight)
-            return
+        let next: Double
+        if rows.indices.contains(drawn.selected) {
+            let row = rows[drawn.selected]
+            next = ListRules.scrollNearest(
+                offset: offset, top: row.lowerBound, bottom: row.upperBound, viewport: Double(viewport),
+                content: Double(contentHeight))
+        } else {
+            next = ListRules.clampScroll(offset, viewport: Double(viewport), content: Double(contentHeight))
         }
-        let row = rows[shown.selected]
-        shown.scrollTop = ListRules.scrollNearest(
-            offset: shown.scrollTop, top: row.lowerBound, bottom: row.upperBound, viewport: viewport,
-            content: contentHeight, paddingBottom: Tokens.Spacing.s14
-        )
+        if force || next != offset { ask(next) }
     }
 }
 #endif

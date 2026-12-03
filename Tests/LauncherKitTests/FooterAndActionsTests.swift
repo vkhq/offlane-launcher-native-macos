@@ -3,14 +3,14 @@ import Testing
 
 @testable import LauncherKit
 
-/// The footer's and the ⌘K panel's layout against what the reference page
-/// drew (reference/shots: `shown.footer`, `shown.actions` and the probes).
+/// The bar's and the ⌘K panel's recorded contents (reference/shots:
+/// `shown.footer`, `shown.actions`).
 @Suite struct FooterAndActionsTests {
     static let footerStates = ["02-saf", "12-toast", "13-footer-secondary", "14-actions", "16-actions-confirm"]
     static let actionStates = ["14-actions", "15-actions-filtered", "16-actions-confirm", "17-actions-none"]
 
-    static func shot(_ name: String) throws -> ReferenceShot {
-        try ReferenceShot.load(Repo.root.appendingPathComponent("reference/shots/\(name).json"))
+    static func shot(_ name: String) throws -> RecordedShot {
+        try RecordedShot.load(Repo.root.appendingPathComponent("reference/shots/\(name).json"))
     }
 
     static func close(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.02 }
@@ -23,37 +23,21 @@ import Testing
         #expect((footer.said != nil) == (name == "12-toast"))
     }
 
-    @Test(arguments: actionStates) func panelLaysOutAsThePage(name: String) throws {
-        let shot = try Self.shot(name)
-        let actions = try #require(shot.shown?.actions)
-        let named = shot.probes.named
+    /// ⌘K's panel stands over the bar's right end, inside the launcher, its
+    /// rows one after another down its list.
+    @Test(arguments: actionStates) func actionPanelFitsThePanel(name: String) throws {
+        let actions = try #require(try Self.shot(name).shown?.actions)
         let layout = ActionPanelLayout(
-            panel: (shot.viewport.width, shot.viewport.height),
-            groups: actions.sections.map { ($0.heading != nil, $0.actions.count) },
+            panel: (750, 475), groups: actions.sections.map { ($0.heading != nil, $0.actions.count) },
             titleLine: 16.5, headingLine: 16.5, emptyLine: 18
         )
-        let panel = try #require(named["action-panel"]).rect
-        #expect(Self.close(layout.frame.x, panel.x))
-        #expect(Self.close(layout.frame.y, panel.y), "\(name) panel y \(layout.frame.y) against \(panel.y)")
-        #expect(Self.close(layout.frame.height, panel.h))
-        let field = try #require(named["action-filter"]).rect
-        #expect(Self.close(panel.y + layout.fieldTop, field.y))
-        let top = panel.y + layout.listTop - actions.scrollTop
+        #expect(layout.frame.x + layout.frame.width == 750 - ActionPanelLayout.right)
+        #expect(layout.frame.y + layout.frame.height == 475 - ActionPanelLayout.bottom)
+        #expect(layout.frame.y > PanelLayout.searchRow)
         let rows = layout.groups.flatMap(\.rows)
-        let headings = layout.groups.compactMap(\.heading)
-        for (index, row) in rows.enumerated() {
-            guard let probe = named["action-row-\(index)"] else { continue }
-            #expect(Self.close(top + row, probe.rect.y), "\(name) row \(index)")
-            #expect(Self.close(panel.x + Self.listInsetX, probe.rect.x))
-        }
-        for (index, heading) in headings.enumerated() {
-            guard let probe = named["action-heading-\(index)"] else { continue }
-            #expect(Self.close(top + heading, probe.rect.y), "\(name) heading \(index)")
-        }
-        #expect(actions.rows.count == rows.count)
+        #expect(rows == rows.sorted())
+        #expect(rows.count == actions.rows.count)
     }
-
-    static let listInsetX = ActionPanelLayout.border + ActionPanelLayout.listInset
 
     @Test func confirmingSaysPressAgain() throws {
         let actions = try #require(try Self.shot("16-actions-confirm").shown?.actions)
@@ -68,5 +52,16 @@ import Testing
         let actions = try #require(try Self.shot("17-actions-none").shown?.actions)
         #expect(actions.rows.isEmpty)
         #expect(actions.filter == "zzqx")
+    }
+}
+
+@Suite struct FooterEntryKeyTests {
+    /// A click on one of the bar's actions does what its key does.
+    @Test func entriesNameTheirKeys() {
+        #expect(FooterShown.Entry(label: "Open", keys: ["↵"]).key == .enter(command: false))
+        #expect(FooterShown.Entry(label: "Reveal", keys: ["⌘", "↵"]).key == .enter(command: true))
+        #expect(FooterShown.Entry(label: "Actions", keys: ["⌘", "K"]).key == .command("k", shift: false))
+        #expect(FooterShown.Entry(label: "Odd", keys: ["⌥", "X"]).key == nil)
+        #expect(FooterShown.Entry(label: "Actions", keys: ["⌘", "K"]).shortcut == "⌘K")
     }
 }

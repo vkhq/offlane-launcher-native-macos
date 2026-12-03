@@ -3,10 +3,9 @@ import AppKit
 import LauncherKit
 
 /// Fixture mode (`--fixture <state>`, e.g. `--fixture 14-actions`): the
-/// panel shows a reference state as the reference page drew it (the rows,
-/// the footer and the ⌘K panel it was given, from the app's
-/// Resources/Fixtures), served by a fake core in this process, kept open,
-/// for looking at the launcher without a core. The keys work as they do
+/// panel shows a recorded state (realistic rows, a bar and a ⌘K list, from
+/// the app's Resources/Fixtures), served by a fake core in this process,
+/// kept open, for looking at the launcher without a core. The keys work as they do
 /// with the core, asking the fake core (which knows only the state's own
 /// text and ⌘K list): ↑/↓ move the selection, ⌘K opens and closes the
 /// state's action panel, Esc clears the text and then hides; ⌥Space shows
@@ -22,11 +21,11 @@ enum FixtureMode {
     static func shown(_ name: String) -> ResultsShown? {
         guard let folder = Bundle.main.resourceURL?.appendingPathComponent("Fixtures") else { return nil }
         let file = folder.appendingPathComponent("\(name).json")
-        return (try? ReferenceShot.load(file))?.shown
+        return (try? RecordedShot.load(file))?.shown
     }
 
     /// Shows the state through a fake core in this process: the fake core
-    /// serves what the reference showed, and the panel asks it, as it will
+    /// serves what was recorded, and the panel asks it, as it will
     /// ask the core. Returns the link and the panel's driver, for the caller
     /// to keep.
     @discardableResult

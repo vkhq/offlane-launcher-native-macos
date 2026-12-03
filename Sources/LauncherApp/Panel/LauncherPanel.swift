@@ -44,7 +44,8 @@ final class LauncherPanel: NSPanel {
         isMovable = false
         isMovableByWindowBackground = false
         isReleasedWhenClosed = false
-        // No motion: the panel appears and goes at once.
+        // AppKit's own window animations are off: the panel's fade is its
+        // own (PanelFade), so it can go at once and only its picture fade.
         animationBehavior = .none
         hasShadow = PanelFrame.hasShadow
         isOpaque = false
@@ -77,14 +78,21 @@ final class LauncherPanel: NSPanel {
         }
         contentView = root
         self.material = material
+        self.content = content
     }
+
+    /// What is drawn over the material, once set.
+    private(set) var content: NSView?
 
     /// The material under the content, once set.
     private(set) var material: NSVisualEffectView?
 
     /// Borderless windows can't be key unless they say so; the panel takes
     /// the keys for its field.
-    override var canBecomeKey: Bool { true }
+    override var canBecomeKey: Bool { takesKeys }
+    /// False for the picture that fades as the panel goes: it never takes
+    /// the keys.
+    var takesKeys = true
     /// Never main: the front app keeps its main window.
     override var canBecomeMain: Bool { false }
 

@@ -1,17 +1,30 @@
 #if canImport(AppKit)
+import AppKit
 import LauncherKit
 import SwiftUI
 
-/// The rows under the search field: sections under headings, the notes
-/// under them, room at the bottom for the footer, scrolled as the model
-/// says and fading out over the last 15% (the list becomes a native
-/// scroll view later in the rework).
+/// The rows under the search field, in a scroll view of the system's own
+/// (`ResultScroller`): its scrolling, elasticity and scroller as the person
+/// set them. The model scrolls it only to keep the selected row in sight.
 struct ResultList: View {
     let model: ResultsModel
+    let isKey: Bool
+
+    var body: some View {
+        ResultScroller(
+            model: model, isKey: isKey, contentHeight: model.contentHeight, ask: model.scrollAsk)
+            .frame(width: Tokens.Panel.width)
+            .accessibilityLabel("Results")
+    }
+}
+
+/// What scrolls: sections under headings, then the notes under them.
+struct ResultRows: View {
+    let model: ResultsModel
+    let isKey: Bool
 
     var body: some View {
         let shown = model.shown
-        let width = Tokens.Panel.width
         let starts = shown.sections.reduce(into: [0]) { $0.append($0.last! + $1.items.count) }
         VStack(alignment: .leading, spacing: 0) {
             if !shown.rows.isEmpty {
@@ -33,31 +46,123 @@ struct ResultList: View {
                     }
                 }
                 .padding(.horizontal, Tokens.Spacing.s2)
-                .padding(.bottom, Tokens.Spacing.s1)
+                .padding(.bottom, Tokens.Spacing.s2)
             }
             ForEach(Array(shown.notes.enumerated()), id: \.offset) { _, note in
                 NoteView(note: note)
             }
-            // Room under the rows: the footer floats over it.
-            Color.clear.frame(height: Tokens.Spacing.s14)
         }
-        .frame(width: width, alignment: .topLeading)
-        .padding(.top, -shown.scrollTop)
-        // As tall as what shows, however long the content.
-        .frame(width: width, height: model.viewport, alignment: .top)
-        .clipped()
-        .mask {
-            LinearGradient(
-                stops: [
-                    Gradient.Stop(color: .black, location: Tokens.Opacity.fadeFrom),
-                    Gradient.Stop(color: .clear, location: 1),
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Results")
+        .frame(width: Tokens.Panel.width, alignment: .topLeading)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .environment(\.panelIsKey, isKey)
     }
+}
+
+/// The list's scroll view: an `NSScrollView` holding the rows (SwiftUI, in
+/// a hosting view as its document), told how tall they are and, when the
+/// model asks, where to scroll; it tells the model where the person
+/// scrolled it.
+struct ResultScroller: NSViewRepresentable {
+    let model: ResultsModel
+    let isKey: Bool
+    let contentHeight: CGFloat
+    let ask: ResultsModel.ScrollAsk
+
+    /// The scroller style, if not the person's (the snapshots' own, so a
+    /// runner's setting doesn't change them).
+    @MainActor static var scrollerStyle: NSScroller.Style?
+
+    func makeNSView(context: Context) -> ResultScrollView {
+        let view = ResultScrollView(rows: ResultRows(model: model, isKey: isKey))
+        if let style = Self.scrollerStyle { view.scrollerStyle = style }
+        view.onScroll = { [weak model] top in model?.scrolled(to: top) }
+        view.isKey = isKey
+        view.set(contentHeight: contentHeight, ask: ask)
+        return view
+    }
+
+    func updateNSView(_ view: ResultScrollView, context: Context) {
+        if view.isKey != isKey {
+            view.isKey = isKey
+            view.host.rootView = ResultRows(model: model, isKey: isKey)
+        }
+        view.set(contentHeight: contentHeight, ask: ask)
+    }
+}
+
+/// The scroll view itself: no background of its own (the material shows),
+/// a vertical scroller that comes and goes as the system's do, no sideways
+/// scrolling.
+final class ResultScrollView: NSScrollView {
+    let host: NSHostingView<ResultRows>
+    var isKey = false
+    /// The person scrolled (or the view was scrolled as asked): the top of
+    /// what shows, in the rows' own coordinates.
+    var onScroll: (Double) -> Void = { _ in }
+    private var contentHeight: CGFloat = 0
+    private var applied = -1
+    private var pending: Double?
+
+    init(rows: ResultRows) {
+        host = NSHostingView(rootView: rows)
+        host.sizingOptions = []
+        super.init(frame: .zero)
+        drawsBackground = false
+        borderType = .noBorder
+        hasVerticalScroller = true
+        hasHorizontalScroller = false
+        autohidesScrollers = true
+        horizontalScrollElasticity = .none
+        let document = FlippedView()
+        document.addSubview(host)
+        documentView = document
+        contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(clipScrolled), name: NSView.boundsDidChangeNotification, object: contentView)
+    }
+
+    @objc private func clipScrolled(_ note: Notification) {
+        onScroll(Double(contentView.bounds.origin.y))
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("not from a nib") }
+
+    /// The rows' height, and the scroll the model last asked for (taken
+    /// once per ask).
+    func set(contentHeight: CGFloat, ask: ResultsModel.ScrollAsk) {
+        self.contentHeight = contentHeight
+        if ask.count != applied {
+            applied = ask.count
+            pending = ask.top
+        }
+        place()
+    }
+
+    override func layout() {
+        super.layout()
+        place()
+    }
+
+    /// Sizes the rows to the view's width and their height, then scrolls as
+    /// asked once there is room to.
+    private func place() {
+        let width = contentSize.width > 0 ? contentSize.width : Tokens.Panel.width
+        let size = CGSize(width: width, height: max(contentHeight, contentSize.height))
+        if documentView?.frame.size != size {
+            documentView?.frame = CGRect(origin: .zero, size: size)
+            host.frame = CGRect(origin: .zero, size: size)
+        }
+        guard let top = pending, contentSize.height > 0 else { return }
+        pending = nil
+        contentView.scroll(to: CGPoint(x: 0, y: top))
+        reflectScrolledClipView(contentView)
+    }
+}
+
+/// A view whose y runs down, as the rows do.
+final class FlippedView: NSView {
+    override var isFlipped: Bool { true }
 }
 
 /// A section's heading: Subheadline (11 pt) semibold, secondary, on the

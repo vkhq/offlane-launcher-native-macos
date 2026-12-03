@@ -2,7 +2,7 @@ import Foundation
 
 /// The rules of the result list that are the launcher's own: what the
 /// pointer and clicks do, and how far the list scrolls to keep the
-/// selected row in sight (ResultList.tsx and LauncherApp.tsx).
+/// selected row in sight.
 public enum ListRules {
     /// A click runs the row, but a double click isn't a second, deliberate
     /// one for an item asked for twice or for a run.
@@ -12,12 +12,12 @@ public enum ListRules {
     }
 
     /// The scroll offset that brings `top..<bottom` (in the list's own
-    /// coordinates) into view the least distance, as
-    /// `scrollIntoView({ block: 'nearest' })` does with the scroller's
-    /// `scroll-padding-bottom`; kept within what the content allows.
+    /// coordinates) into view the least distance (a table view's
+    /// `scrollRowToVisible`), leaving `paddingTop` and `paddingBottom` clear
+    /// at its ends; kept within what the content allows.
     public static func scrollNearest(
         offset: Double, top: Double, bottom: Double, viewport: Double,
-        content: Double, paddingTop: Double = 0, paddingBottom: Double
+        content: Double, paddingTop: Double = 0, paddingBottom: Double = 0
     ) -> Double {
         var next = offset
         let shown = viewport - paddingTop - paddingBottom

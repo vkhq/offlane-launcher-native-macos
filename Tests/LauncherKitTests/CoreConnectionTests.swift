@@ -384,7 +384,7 @@ struct RecordedStateTests {
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
             .filter { $0.hasSuffix(".json") && $0.first?.isNumber == true }.sorted()
         return try names.compactMap { file in
-            let shot = try ReferenceShot.load(folder.appendingPathComponent(file))
+            let shot = try RecordedShot.load(folder.appendingPathComponent(file))
             return shot.shown.map { (shot.name, $0) }
         }
     }

@@ -44,23 +44,16 @@ import Testing
     }
 }
 
-@Suite struct ReferenceShotTests {
-    /// A capture of state 2 by reference/harness, kept as a sample.
-    @Test func readsTheHarnessGeometry() throws {
-        let shot = try ReferenceShot.load(Fixtures.directory.appendingPathComponent("parity/02-saf.json"))
+@Suite struct RecordedShotTests {
+    /// A recorded state reads its rows and nothing else of the page.
+    @Test func readsWhatWasShown() throws {
+        let shot = try RecordedShot.load(Repo.root.appendingPathComponent("reference/shots/02-saf.json"))
         #expect(shot.name == "02-saf")
-        #expect(shot.viewport == .init(width: 750, height: 475))
-        #expect(shot.scale == 2)
-        #expect(shot.backdropRGB! == (30, 30, 30))
-        // Appendix A: the search row is 64 tall; rows 38 tall, 8 in.
-        #expect(shot.probes.named["search-row"]?.rect.h == 64)
-        let row = try #require(shot.probes.named["row-0"])
-        #expect(row.rect == ParityRect(x: 8, y: 96, w: 734, h: 38))
-        #expect(shot.probes.named["heading-0"]?.text == "Results")
-        #expect(shot.probes.named["heading-0"]?.style["font-size"] == "11px")
-        #expect(shot.probes.named["field"]?.style["font-weight"] == "500")
-        #expect(shot.probes.elements.count > 50)
-        #expect(shot.problems == [])
+        let shown = try #require(shot.shown)
+        #expect(shown.query == "saf")
+        #expect(shown.sections.first?.heading == "Results")
+        let sheet = try RecordedShot.load(Repo.root.appendingPathComponent("reference/shots/24-tiles.json"))
+        #expect(sheet.shown == nil)
     }
 }
 

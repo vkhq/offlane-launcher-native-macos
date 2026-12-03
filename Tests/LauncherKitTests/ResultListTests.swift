@@ -3,8 +3,8 @@ import Testing
 
 @testable import LauncherKit
 
-/// The result list's presentation rules against what the reference page drew
-/// for the same rows (reference/shots, `shown` beside the probes).
+/// The result list's presentation rules, over the recorded states' rows
+/// (reference/shots, `shown`).
 @Suite struct ResultListTests {
     static let states = [
         "01-empty", "02-saf", "03-rep", "04-calc", "05-command-held", "06-aliases", "07-dimmed",
@@ -12,22 +12,8 @@ import Testing
         "13-footer-secondary", "26-fade", "27-scrolled",
     ]
 
-    static func shot(_ name: String) throws -> ReferenceShot {
-        try ReferenceShot.load(Repo.root.appendingPathComponent("reference/shots/\(name).json"))
-    }
-
-    /// The elements of each row in the page, in order: their paths start
-    /// with the row's own.
-    static func rows(_ shot: ReferenceShot) -> [[ReferenceElement]] {
-        let rows = shot.probes.named.filter { $0.key.hasPrefix("row-") && Int($0.key.dropFirst(4)) != nil }
-            .sorted { Int($0.key.dropFirst(4))! < Int($1.key.dropFirst(4))! }.map(\.value)
-        return rows.map { row in
-            shot.probes.elements.filter {
-                $0.rect.y >= row.rect.y - 0.01 && $0.rect.y + $0.rect.h <= row.rect.y + row.rect.h + 0.01
-                    && $0.rect.x >= row.rect.x && $0.rect.x + $0.rect.w <= row.rect.x + row.rect.w + 0.01
-                    && $0.text != nil
-            }
-        }
+    static func shot(_ name: String) throws -> RecordedShot {
+        try RecordedShot.load(Repo.root.appendingPathComponent("reference/shots/\(name).json"))
     }
 
     @Test(arguments: states) func everyStateRecordsItsRows(name: String) throws {
@@ -37,26 +23,6 @@ import Testing
             #expect(shown.notes.count == 1)
         } else {
             #expect(!shown.rows.isEmpty)
-        }
-    }
-
-    @Test(arguments: states) func labelsAndAliasesAreThePage(name: String) throws {
-        let shot = try Self.shot(name)
-        let shown = try #require(shot.shown)
-        let rows = Self.rows(shot)
-        let items = shown.rows
-        #expect(rows.count == min(items.count, rows.count))
-        for (index, (item, texts)) in zip(items, rows).enumerated() {
-            let words = texts.compactMap(\.text)
-            #expect(words.first == item.title, "\(name) \(item.id)")
-            let label = RowLook.label(for: item)
-            if shown.numbers, let shortcut = RowLook.shortcut(index) {
-                // ⌘ held: the key in the kind's place, the word hidden.
-                #expect(words.contains(shortcut), "\(name) \(item.id): \(shortcut) in \(words)")
-            } else if !label.isEmpty { #expect(words.contains(label), "\(name) \(item.id): \(label) in \(words)") }
-            if let alias = RowLook.alias(for: item, aliases: shown.aliases) {
-                #expect(words.contains(alias), "\(name) \(item.id): alias \(alias)")
-            }
         }
     }
 
@@ -93,40 +59,39 @@ import Testing
         #expect(RowLook.shortcut(9) == nil)
     }
 
-    /// Rows and headings fall where the page put them, scrolled as it was.
-    @Test(arguments: states) func geometryIsThePage(name: String) throws {
-        let shot = try Self.shot(name)
-        let shown = try #require(shot.shown)
-        let geometry = ListGeometry(sections: shown.sections, heading: 32, row: 38, answerRow: 56, bottomPadding: 4)
-        let listTop = 64 - shown.scrollTop
-        for (index, range) in geometry.rows.enumerated() {
-            guard let row = shot.probes.named["row-\(index)"] else { continue }
-            #expect(abs(row.rect.y - (listTop + range.lowerBound)) < 0.01, "\(name) row \(index)")
-            #expect(abs(row.rect.h - (range.upperBound - range.lowerBound)) < 0.01, "\(name) row \(index)")
-        }
-        if let list = shot.probes.named["list"] {
-            #expect(abs(list.rect.h - geometry.height) < 0.01, "\(name) list height")
-        }
+    /// The panel's parts: the list between the search row and the bar.
+    @Test func theListFillsBetweenTheSearchRowAndTheBar() {
+        #expect(PanelLayout.viewport(panelHeight: 475) == 475 - 64 - 40)
+        #expect(PanelLayout.listY(fromPanelTop: 63, panelHeight: 475) == nil)
+        #expect(PanelLayout.listY(fromPanelTop: 64, panelHeight: 475) == 0)
+        #expect(PanelLayout.listY(fromPanelTop: 475 - 40, panelHeight: 475) == nil, "the bar")
+        let geometry = PanelLayout.geometry([
+            ResultSection(heading: "Results", items: [Item(id: "a", source: "app", title: "A")]),
+        ])
+        #expect(geometry.rows == [32...70])
+        #expect(geometry.height == 78)
     }
 
-    /// 21 presses of ↓ from the top of 30 rows: the page scrolled to 513.
-    @Test func scrollsTheSelectedRowIntoViewAsThePage() throws {
+    /// ↓ through 30 rows keeps the selected one in sight the least
+    /// distance, nothing left under the bar; back at the first, its top.
+    @Test func scrollsTheSelectedRowIntoView() throws {
         let shown = try #require(try Self.shot("27-scrolled").shown)
-        let geometry = ListGeometry(sections: shown.sections, heading: 32, row: 38, answerRow: 56, bottomPadding: 4)
+        let geometry = PanelLayout.geometry(shown.sections)
+        let viewport = PanelLayout.viewport(panelHeight: 475)
         var offset = 0.0
-        for selected in 0...shown.selected {
+        for selected in 0...21 {
             let row = geometry.rows[selected]
             offset = ListRules.scrollNearest(
-                offset: offset, top: row.lowerBound, bottom: row.upperBound, viewport: 411,
-                content: geometry.height + 56, paddingBottom: 56
+                offset: offset, top: row.lowerBound, bottom: row.upperBound, viewport: viewport,
+                content: geometry.height
             )
         }
-        #expect(offset == shown.scrollTop)
-        // Back to the top: the first row's top.
+        // The 22nd row's bottom at the list's bottom.
+        #expect(offset == 32 + 22 * 38 - viewport)
         let first = geometry.rows[0]
         #expect(ListRules.scrollNearest(
-            offset: offset, top: first.lowerBound, bottom: first.upperBound, viewport: 411,
-            content: geometry.height + 56, paddingBottom: 56
+            offset: offset, top: first.lowerBound, bottom: first.upperBound, viewport: viewport,
+            content: geometry.height
         ) == 32)
         #expect(ListRules.clampScroll(5000, viewport: 411, content: 600) == 189)
         #expect(ListRules.clampScroll(-3, viewport: 411, content: 300) == 0)
@@ -151,23 +116,18 @@ import Testing
 }
 
 @Suite struct ContactSheetTests {
-    /// The sheets name each cell, in art.json's order, for the native sheet
-    /// to draw the same pictures in the same places.
-    @Test func cellsNameTheirPictures() throws {
+    /// The sheets hold every picture in art.json, each once, in rows of
+    /// cells.
+    @Test func sheetsHoldEveryPicture() throws {
         let art = try ArtTests.load()
-        for name in ["24-tiles", "25-line-icons"] {
-            let shot = try ResultListTests.shot(name)
-            let cells = shot.probes.named.filter { $0.key.hasPrefix("cell-") }
-            #expect(cells.count > 50)
-            for (_, cell) in cells {
-                let key = try #require(cell.cell, "\(name)")
-                let parts = key.split(separator: "/", maxSplits: 1).map(String.init)
-                switch parts[0] {
-                case "icon": #expect(art.icons.set[parts[1]] != nil, "\(key)")
-                case "glyph": #expect(art.glyphs.paths[parts[1]] != nil, "\(key)")
-                default: #expect(art.row(parts[0], parts[1]) != nil, "\(key)")
-                }
-            }
-        }
+        let tiles = art.tileKeys
+        #expect(tiles.count == art.rows.values.reduce(0) { $0 + $1.count })
+        #expect(Set(tiles).count == tiles.count)
+        #expect(tiles.contains("command/command:settings"))
+        let icons = art.iconKeys
+        #expect(icons.count == art.icons.set.count + art.glyphs.paths.count)
+        #expect(icons.contains("icon/Calendar") && icons.contains("glyph/undo"))
+        let places = ContactSheet.places(count: 25, columns: 22)
+        #expect(places[0] == (16, 16) && places[21] == (16 + 21 * 30, 16) && places[22] == (16, 46))
     }
 }

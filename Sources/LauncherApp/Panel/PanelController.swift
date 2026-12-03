@@ -46,6 +46,10 @@ final class PanelController {
             dragCount: NSPasteboard(name: .drag).changeCount
         )
     }
+    /// Whether the person asked for less motion (no fades then).
+    var reduceMotion: () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+    /// The fade in and out.
+    let fade = PanelFade()
     /// Milliseconds on a steady clock.
     var now: () -> Double = { ProcessInfo.processInfo.systemUptime * 1000 }
     /// Called as it shows, and after every hide (to reset what was shown).
@@ -56,6 +60,8 @@ final class PanelController {
     var onActionsKey: (() -> Void)?
     /// It lost the keys.
     var onResignKey: [() -> Void] = []
+    /// A key the bar's button stands for (↵, ⌘↵), clicked.
+    var onFooterKey: (Presentation.Key) -> Void = { _ in }
 
     /// A file or folder is being chosen in a window of its own.
     private(set) var held = false
@@ -72,9 +78,6 @@ final class PanelController {
     private var dragTimer: Timer?
     private var dragWatch: DragWatch?
     private var observers: [NSObjectProtocol] = []
-    private var wheel: Any?
-    /// How far a mouse wheel's line scrolls: Chromium's step on the Mac.
-    static let pointsPerWheelLine: CGFloat = 40
 
     init() {
         let size = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height)
@@ -84,7 +87,8 @@ final class PanelController {
         actions = ActionPanelModel()
         let host = NSHostingView(rootView: PanelView(
             field: field, state: state, results: results, actions: actions,
-            onUnpin: { [weak self] in self?.unpin() }
+            onUnpin: { [weak self] in self?.unpin() },
+            onFooterEntry: { [weak self] entry in self?.footerEntry(entry) }
         ))
         // The panel's size is its own, whatever the view would like.
         host.sizingOptions = []
@@ -120,10 +124,6 @@ final class PanelController {
             guard let self, panel.isVisible else { return }
             panel.makeFirstResponder(field)
         }
-        wheel = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
-            let took = MainActor.assumeIsolated { self?.scrolled(event) ?? false }
-            return took ? nil : event
-        }
         let center = NotificationCenter.default
         observers.append(center.addObserver(
             forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
@@ -148,17 +148,16 @@ final class PanelController {
         })
     }
 
-    /// The scroll wheel over the results scrolls them (the list is drawn by
-    /// SwiftUI without a scroll view of its own); whether it took the event.
-    private func scrolled(_ event: NSEvent) -> Bool {
-        guard event.window === panel, let height = panel.contentView?.bounds.height else { return false }
-        // Below the search row: the window's y runs up from the bottom.
-        guard height - event.locationInWindow.y > Tokens.Spacing.s16 else { return false }
-        // Precise deltas are points; a mouse wheel's are lines.
-        let points = event.hasPreciseScrollingDeltas
-            ? event.scrollingDeltaY : event.scrollingDeltaY * Self.pointsPerWheelLine
-        results.scroll(by: -points)
-        return true
+    /// One of the bar's actions was clicked: it does what its keys do.
+    /// ⌘K opens the actions as the key does; the others go to whoever
+    /// answers the launcher's keys (the core's driver).
+    func footerEntry(_ entry: FooterShown.Entry) {
+        guard let key = entry.key else { return }
+        if key == .command("k", shift: false) {
+            if let onActionsKey { onActionsKey() } else { toggleActions() }
+        } else {
+            onFooterKey(key)
+        }
     }
 
     var isShown: Bool { panel.isVisible }
@@ -181,7 +180,8 @@ final class PanelController {
         if let index = PanelPlacement.display(nearest: point, among: screens.map(\.frame)) {
             panel.setFrame(PanelPlacement.frame(in: screens[index].visibleFrame), display: false)
         }
-        results.viewport = panel.frame.height - Tokens.Spacing.s16
+        results.viewport = PanelLayout.viewport(panelHeight: panel.frame.height)
+        if !panel.isVisible { fade.fadeIn(panel, animated: PanelMotion.fades(reduceMotion: reduceMotion())) }
         focus()
         for call in onShow { call() }
     }
@@ -206,6 +206,7 @@ final class PanelController {
     /// open, held, its own windows, any watch under way.
     func hide() {
         guard panel.isVisible else { return }
+        fade.fadeOut(panel, animated: PanelMotion.fades(reduceMotion: reduceMotion()))
         endWatches()
         let going = companions
         companions.removeAll()

@@ -2,15 +2,17 @@
 import LauncherKit
 import SwiftUI
 
-/// Everything drawn over the panel's material: the search row at the top
-/// and the results under it, the footer over the list's end, and the ⌘K
-/// panel over all of it. Light or dark as the person's appearance is.
+/// Everything drawn over the panel's material: the search row at the top,
+/// the results under it in their scroll view, the bar at the bottom, and
+/// the ⌘K panel over all of it. Light or dark as the person's appearance is.
 struct PanelView: View {
     let field: KeyField
     let state: PanelState
     let results: ResultsModel
     let actions: ActionPanelModel
     var onUnpin: () -> Void = {}
+    /// One of the bar's actions was clicked.
+    var onFooterEntry: (FooterShown.Entry) -> Void = { _ in }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -19,12 +21,14 @@ struct PanelView: View {
                 if let notice = state.notice {
                     AwayNoticeView(notice: notice, onOpen: state.onOpenOfflane)
                 } else {
-                    ResultList(model: results)
+                    // Hairlines at the list's ends, over it (they take no
+                    // room from it).
+                    ResultList(model: results, isKey: state.isKey)
+                        .frame(maxHeight: .infinity)
+                        .overlay(alignment: .top) { Divider() }
+                        .overlay(alignment: .bottom) { Divider() }
+                    FooterView(footer: results.shown.footer ?? FooterShown(), onEntry: onFooterEntry)
                 }
-            }
-            if state.notice == nil, let footer = results.shown.footer {
-                FooterView(footer: footer)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
             ActionPanelView(model: actions)
         }

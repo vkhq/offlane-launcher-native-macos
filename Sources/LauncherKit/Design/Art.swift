@@ -163,6 +163,18 @@ public struct Art: Sendable, Decodable {
         rows[group]?[id]
     }
 
+    /// Every row picture, as `group/id`, by group then id: the tile sheet's
+    /// cells.
+    public var tileKeys: [String] {
+        rows.keys.sorted().flatMap { group in rows[group, default: [:]].keys.sorted().map { id in "\(group)/\(id)" } }
+    }
+
+    /// Every line icon (`icon/Name`) then every ⌘K glyph (`glyph/id`), each
+    /// by name: the icon sheet's cells.
+    public var iconKeys: [String] {
+        icons.set.keys.sorted().map { "icon/\($0)" } + glyphs.paths.keys.sorted().map { "glyph/\($0)" }
+    }
+
     /// Every path in the art, for checking and for caching parsed paths.
     public var allPaths: Set<String> {
         var paths = Set<String>()
@@ -187,5 +199,19 @@ extension TokenColor: Decodable {
             return RGBA(v[0], v[1], v[2], v[3])
         }
         self.init(p3: try rgba(.p3), sRGB: try rgba(.srgb), isInSRGB: try c.decode(Bool.self, forKey: .inSRGB))
+    }
+}
+
+/// A sheet of pictures for the snapshots: cells of one size in rows, from
+/// an inset, in the order given.
+public enum ContactSheet {
+    public static let cell = 30.0
+    public static let inset = 16.0
+
+    /// The top-left of each of `count` cells, `columns` to a row.
+    public static func places(count: Int, columns: Int) -> [(x: Double, y: Double)] {
+        (0..<count).map { index in
+            (inset + Double(index % columns) * cell, inset + Double(index / columns) * cell)
+        }
     }
 }

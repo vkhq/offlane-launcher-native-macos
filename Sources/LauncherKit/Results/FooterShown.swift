@@ -1,7 +1,7 @@
 import Foundation
 
-/// What the footer shows: a note at the left (what an action did), and in
-/// the pill at the right each label with its keys ("Open Application" ↵,
+/// What the bar at the bottom shows: a note at the left (what an action
+/// did), and at the right each label with its keys ("Open Application" ↵,
 /// "Reveal in Finder" ⌘↵, "Actions" ⌘K). The labels are the core's (they
 /// name the selected item's actions); the reference capture records the
 /// same (`shown.footer`).
@@ -14,11 +14,27 @@ public struct FooterShown: Codable, Sendable, Equatable {
             self.label = label
             self.keys = keys
         }
+
+        /// The key this entry names, for clicking it to do what pressing it
+        /// does: ↵, ⌘↵, or ⌘ with a character (⌘K). Nil for keys the
+        /// launcher doesn't know.
+        public var key: Presentation.Key? {
+            switch keys {
+            case ["↵"]: return .enter(command: false)
+            case ["⌘", "↵"]: return .enter(command: true)
+            case let pair where pair.count == 2 && pair[0] == "⌘" && pair[1].count == 1:
+                return .command(pair[1].lowercased(), shift: false)
+            default: return nil
+            }
+        }
+
+        /// The keys as a menu shows a key equivalent: "⌘K", "↵".
+        public var shortcut: String { keys.joined() }
     }
 
     /// The note at the left, if any.
     public var said: String?
-    /// The pill's labels in order; none, no pill.
+    /// The labels in order, each a button in the bar.
     public var entries: [Entry]
 
     public init(said: String? = nil, entries: [Entry] = []) {
