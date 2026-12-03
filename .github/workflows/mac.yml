@@ -77,7 +77,9 @@ jobs:
       # The app starts, stays up and puts its icon in the menu bar.
       - name: Starts
         run: |
-          open "${{ steps.app.outputs.app }}"
+          app="${{ steps.app.outputs.app }}"
+          for f in art.json trayTemplate.png trayTemplate@2x.png; do test -f "$app/Contents/Resources/$f"; done
+          open "$app"
           sleep 5
           pgrep -x "Offlane Launcher"
           osascript -e 'tell application id "app.offlane.launcher" to quit' || pkill -x "Offlane Launcher"

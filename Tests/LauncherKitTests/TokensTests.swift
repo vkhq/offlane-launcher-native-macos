@@ -50,7 +50,3 @@ import Testing
     }
 }
 
-/// Equal to the 6 decimals the generator writes.
-private func close(_ a: RGBA, _ b: RGBA) -> Bool {
-    [a.red - b.red, a.green - b.green, a.blue - b.blue, a.alpha - b.alpha].allSatisfy { abs($0) < 1e-6 }
-}

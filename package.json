@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "gen:tokens": "node scripts/gen-tokens.mjs",
-    "gen:art": "node scripts/gen-art.mjs"
+    "gen:art": "node scripts/gen-art.mjs",
+    "gen": "node scripts/gen-tokens.mjs && node scripts/gen-art.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.3",
