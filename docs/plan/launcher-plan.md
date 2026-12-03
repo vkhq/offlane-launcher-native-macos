@@ -23,10 +23,17 @@ accessibility replace anything built only to match Chromium. The first session
 after this note revises sections 1, 4, 7, 8 and Appendix A to match, and lists
 what already built must change (for instance the bundled font, the font
 smoothing setting, the ⌘K panel drawn as a child panel instead of a menu).
+**Done in batch 11 (3 Dec 2026):** sections 1, 4, 7 (new Phase NR, and N5,
+N7, N9 rewritten), 8 and Appendix A are revised; what already built must
+change is Phase NR's list.
 
-**Goal:** a native macOS app in Swift, **Offlane Launcher**. It looks and behaves
-exactly like today's Electron launcher, gets everything it shows from the core,
-and does on screen what the core tells it to do. Every step can be built by a
+**Goal:** a native macOS app in Swift, **Offlane Launcher**: a proper Mac app
+(standard AppKit and SwiftUI controls, system fonts, materials, colours,
+menus and accessibility) with the same product as today's Electron launcher
+(the field, sections of rows, the footer, ⌘K's actions, Offlane's own
+keys). It gets everything it shows from the core and does on screen what the
+core tells it to do. (Until batch 10 the goal was a pixel copy of the
+Electron page; the owner changed that on 3 Dec 2026.) Every step can be built by a
 Claude Code cloud session. A GitHub-hosted Mac builds and tests it, and you test
 the built app by hand.
 
@@ -82,11 +89,16 @@ the built app by hand.
   watcher, no script runner, no calculator, no Spotlight queries. It holds no
   data at all: it uses the same data the Electron launcher uses today, in
   place, through the core. **Nothing needs importing.**
-- **Parity is measured, not judged by eye.**
-  - The real Electron launcher page renders reference screenshots from
-    fixtures, with a dump of every element's size and position.
-  - The native views render from the same fixtures and are diffed against
-    those references on CI.
+- **Native first, not a copy of the page** (owner, 3 Dec 2026; `CLAUDE.md`).
+  - The Electron page is a guide to content and layout, not a target: no
+    imitating Chromium's rendering or the page's web-only behaviour.
+  - Standard controls with their own behaviour (the field's editing keys
+    through a real main menu, `NSMenu` where a menu fits), system fonts and
+    text rendering, system materials and colours that follow light and dark,
+    Increase Contrast, Reduce Transparency and Reduce Motion; VoiceOver and
+    full keyboard access.
+  - Checked by behaviour tests and by snapshot tests of the app's own look
+    (goldens it rendered itself, reviewed by eye), not by pixel parity.
   - The core sends the same items to both launchers, so their content matches
     by construction.
 - **Size: 11 phases, 39 steps, about 15 cloud sessions**, plus two short
@@ -341,61 +353,63 @@ This is a later plan.
 
 ---
 
-## 4. How "looks exactly like" is made checkable
+## 4. How the look is kept checkable (native goldens)
 
-### 4.1 Tokens, generated
+**Revised in batch 11.** The pixel and probe parity gate (the native views
+diffed against Chromium's renders of the Electron page, ±0.5 pt per probe,
+0.5% of pixels) is **retired**. What stays, and what each part is now:
 
-`scripts/gen-tokens.mjs` compiles the reference `launcher.css` and `theme.css`
-with the Tailwind v4 CLI. It resolves every colour the launcher's classes use,
-from oklch to **Display P3 and sRGB**, and writes `Tokens.swift`: colours,
-radii, spacing, font sizes and weights, shadows. No literal colour or size
-outside it.
+### 4.1 Tokens, generated (now: layout only)
 
-### 4.2 Art, generated
+`scripts/gen-tokens.mjs` still writes `Tokens.swift` from the reference CSS.
+From the native rework (Phase NR) on, only its **spacing and sizes** are used,
+as a guide to the layout's proportions. Colours come from the system
+(`labelColor`, `secondaryLabelColor`, `tertiaryLabelColor`,
+`separatorColor`, `selectedContentBackgroundColor` and the accent colour),
+fonts from the system's text styles, so light and dark, Increase Contrast and
+the accent colour follow the person's settings. Token colours and font sizes
+go as each view is reworked; when none is left, the generator shrinks to
+spacing (or goes).
 
-`scripts/gen-art.mjs` evaluates `rowArt.ts` (tiles, marks, tones, badges) and
-the icons the launcher uses from `components/icons.tsx` into `art.json`.
-`LauncherKit/svg` parses the path data, with goldens over every path. Tiles are
-drawn as `RowIcon.tsx` draws them:
+### 4.2 Art, generated (now: the product's own pictures)
 
-- a P3 vertical gradient;
-- white as a #fff→#dedee3 gradient;
-- the tones;
-- a badge disc;
-- an inset highlight of 0.5 at 35% plus a 0.5 ring at 10%.
+`art.json` (the tiles from `rowArt.ts`) stays: the tiles are Offlane's own
+pictures of its kinds of row, not web chrome. The line icons drawn on them and
+the ⌘K glyphs move to **SF Symbols** where one fits (a mapping from the
+core's icon names; the core still names them), so they follow weight, size and
+contrast like the rest of the system. App and file icons stay `NSWorkspace`'s.
 
-The core names a row's art by id (`commandArt`, `fileArt`…). The art itself is
-presentation and lives here.
+### 4.3 The reference page (now: a guide)
 
-### 4.3 Reference screenshots from the real page
+`reference/harness` and `reference/shots` stay in the repo as a picture of
+what the Electron launcher shows in each state, and the shots' recorded rows
+(`shown`) are still the data the snapshot tests and fixture mode play through
+the fake core. CI no longer captures them; `capture-reference.mjs` is run by
+hand when the reference is re-pinned and someone wants to look.
 
-`reference/harness` builds **the real `LauncherApp.tsx`** with esbuild and
-Tailwind, plus a stub `window.launcher` that plays back a fixture.
-`capture-reference.mjs` (Playwright) renders each fixture at 750×475 @2x over a
-flat `#1e1e1e` backdrop, which stands in for the material. It writes
-`shots/<state>.png`, plus `shots/<state>.json` with the rect, font, colour,
-border, radius and opacity of every probed element. References are captured on
-the Mac runner. The fixture states are listed in N0.3.
+### 4.4 Native snapshots (goldens of its own)
 
-### 4.4 Native snapshots and diffs
+Each state renders through the **fake core** into an offscreen
+`NSHostingView` at @2x over a flat grey, and is compared with its golden,
+`Tests/LauncherAppTests/Goldens/<state>.png`, an earlier render of the app's
+own (at most 0.2% of pixels off by more than 16/255: a regression check, not a
+target).
 
-The tests render each state through the **fake core**, so the same fixture
-feeds both sides, into an offscreen `NSHostingView` at @2x over the same flat
-backdrop.
+- A new or changed look: run the Mac build with `-f tests=true -f record=true`,
+  download its `snapshots` artifact (`gh run download <id> -n snapshots`),
+  **look at every new render yourself**, and commit its `goldens/` folder
+  into `Tests/LauncherAppTests/Goldens/`. A golden is committed only after it
+  has been looked at; the owner reviews them in the artifact.
+- A state with no golden fails, so nothing is drawn unchecked.
+- Light and dark, Increase Contrast and Reduce Transparency each get goldens
+  as the rework makes them differ (Phase NR).
 
-- **Pass:** at most 0.5% of pixels off by more than 24/255, **and** every probed
-  element within ±0.5 pt of the reference geometry (`.probe("row-3")` reports
-  frames through a preference key).
-- CI uploads the actual, reference and diff images plus `parity.md`. The cloud
-  session downloads them (`gh run download`) and **looks at them itself**
-  before calling a UI step done.
+### 4.5 The real material (Mac)
 
-### 4.5 The real material (Mac, twice)
-
-- **M0:** the Electron panel in 6 states, captured with `screencapture -l` over
-  a fixed desktop. This also measures the corner radius and shadow on your
-  macOS 27.
-- **M2:** the native panel captured the same way, side by side in `parity.md`.
+- **M0** (the Electron panel captured with `screencapture -l`) is no longer
+  needed: the material and corners are the system's.
+- **M2** becomes the owner's review of the native panel over real desktops,
+  light and dark, with the accessibility display settings (section 9).
 
 ### 4.6 Golden outputs for presentation rules
 
@@ -771,31 +785,128 @@ dragging to Finder, Mail and a browser is yours.
 goes through confirm-twice and then the core's effect. Done when: fake-core
 tests pass. `[mac]`
 
-### Phase N5: Views inside the panel
+### Phase NR: Native rework (what already built must change)
+
+Added in batch 11 after the owner's "Native first". Each item says what is
+there now and what it becomes. Behaviour that is Offlane's own stays (the
+core's rows and actions, ⌥Space, ↑↓, ↵, ⌘↵, ⌘K, ⌘1–⌘9, Esc's steps, kept
+open, the hide rules, effects); what exists only because the old launcher is
+a web page goes. Every item ends with new goldens looked at and committed.
+
+**NR.0 Edit keys, the empty panel, the parity gate.** ✅ Batch 11 (3 Dec 2026).
+A main menu with the standard App and Edit items (accessory app: no menu bar,
+but its key equivalents reach the field: ⌘A, ⌘C, ⌘X, ⌘V, ⌘Z, ⇧⌘Z,
+Services), the panel's own ⌘ keys still first; with no core, the panel says
+so in place of its rows and offers Open Offlane; the parity gate retired,
+snapshots are the app's own goldens.
+
+**NR.1 System text.** Now: Inter Variable bundled (`gen-fonts`,
+`InterFonts`, `TextFonts`, per-script faces in `KeyField.style`), and font
+smoothing turned off with subpixel positioning forced (`unsnappedText()` in
+`KeyField`, `KeyFieldEditor`, `InkText`) to match Chromium. Becomes: the
+system font through text styles (`.body`, `.headline`, `.title3`…, Dynamic
+Type sizes where macOS has them), AppKit's own text rendering, the field a
+plain `NSTextField` (or `NSSearchField`) with its own font; `InkText` (text
+drawn as Chromium places glyphs) replaced by `Text`. `Resources/Fonts`,
+`gen-fonts.mjs` and the font spike tests go. `[mac]`
+
+**NR.2 System colours and appearance.** Now: the panel forced to dark
+(`darkAqua`), every colour a token (white at 60/40/20/13/10%, #2e2e2e, the
+tint rgb(12,12,12,.6) over the HUD material, `GamutClip` for P3).
+Becomes: the appearance the person chose, colours from the system's semantic
+colours (labels, separators, selection = `selectedContentBackgroundColor`
+emphasized while the panel is key, destructive = `systemRed`), the
+material alone (`.popover` or `.hudWindow`, picked by eye) without the tint;
+Increase Contrast and Reduce Transparency honoured (the material becomes
+opaque by itself; borders get stronger). Goldens in light and dark. `[mac]`
+
+**NR.3 The list as a native list.** Now: a custom scroll model (`scrollTop`,
+Chromium's 40 pt wheel line, "nearest" scrolling and the 85% fade mask,
+`ListRules.clampScroll`), rows in a `VStack` offset by padding. Becomes: a
+real scroll view (`ScrollView` + `ScrollViewReader`, or `NSTableView` if
+SwiftUI's can't keep the selection in view cheaply) with the system's
+scrolling, elasticity and scroller; selection, ↑↓ and the pointer rules
+unchanged; the fade goes (or stays only if it reads as native). The ⌘-number
+cell, aliases, clip samples and dimmed rows keep their meaning with system
+styles. `[mac]`
+
+**NR.4 VoiceOver and full keyboard access.** Now: almost nothing labelled
+(the field and the menu bar item). Becomes: the field as a search field; the
+list as a list with section headings and each row's title, subtitle, kind and
+position ("Safari, Application, 1 of 5"), the selected row announced as it
+moves; the footer's actions as buttons with their shortcuts; ⌘K's items with
+theirs; notes and toasts announced (`NSAccessibility` announcement);
+the pin a toggle button. Full keyboard access reaches every button (⇥
+cycles field, footer, ⌘K). `[mac][owner]`
+
+**NR.5 ⌘K as a menu.** Now: a custom 320 pt overlay drawn inside the panel,
+with its own filter field (the core filters) and a "Press ↵ Again"
+confirm-twice row. Becomes: an `NSMenu` popped up from the footer's Actions
+button (and ⌘K), built from the core's list when it opens: sections as
+separators with headers, each item's shortcut as the menu's own key
+equivalent, destructive items in red (`NSMenuItem` attributed title) and,
+where the core asks for confirm-twice, a standard confirmation (a sheet on
+the panel with the core's words) instead of a second ↵. The menu's own type
+select replaces the filter field, so `launcher.actionsFilter` is no longer
+needed by this face (noted for the core). The panel stays while the menu is
+up (a companion, as now). `[mac][owner]`
+
+**NR.6 Footer and notes.** Now: custom pills with drawn keycaps, a toast pill.
+Becomes: a plain bottom bar on the material: the selected row's primary
+action and ⌘K's as borderless buttons with their key equivalents in the
+system's keycap style (`NSMenuItem`-like "⌘K" text in secondary colour);
+notes in secondary text; the toast as a short announcement in the bar (and to
+VoiceOver). `[mac]`
+
+**NR.7 Motion.** Now: no motion anywhere (`animationBehavior = .none`).
+Becomes: the system's: a short fade in and out for the panel
+(`.utilityWindow` behaviour) unless Reduce Motion is on, list changes not
+animated (search results must not move under the pointer). `[mac]`
+
+**NR.8 Fixture mode and the snapshot states.** Fixture mode keeps playing the
+recorded states through the fake core (they are realistic data); its notes
+stop saying "as the reference drew it". The reference-only probes
+(`.probe`, `Probe.swift`) and `ReferenceShot` geometry go once no test reads
+them. `[kit][mac]`
+
+### Phase N5: Views inside the panel (standard controls)
+
+Revised in batch 11: the views use system components; the reference's
+`views/*` say what each shows, not how it looks.
 
 **N5.1 View stack and list view.**
 
 - Build:
   - push and pop from `pushView` effects and `viewPatch` events;
-  - the header with Back; Esc steps out;
-  - the list view's own field (`launcher.viewSearch`), filter dropdown,
-    detail pane and empty text.
-- Done when: states 19 and 20 pass. `[mac]`
+  - the header: a Back button (`chevron.backward`, a standard borderless
+    button, ⌘[ and Esc step out) and the view's own search field;
+  - the list view as NR.3's list, its field asking `launcher.viewSearch`;
+    the filter as a standard pop-up button (`Picker(.menu)` / `NSPopUpButton`);
+    the detail pane as a split (`HSplitView`-like, fixed width) with the
+    item's text and metadata in a standard label/value layout; empty text
+    from the core.
+- Done when: behaviour tests (push, pop, Esc, search, filter) pass and states
+  19 and 20 have reviewed goldens. `[mac]`
 
-**N5.2 Detail view.** Build: markdown blocks for the subset the reference
-styles, plus the metadata column. Done when: state 21 passes. `[mac]`
+**N5.2 Detail view.** Build: the core's markdown through
+`AttributedString(markdown:)` with the system's text styles (headings,
+lists, quotes, inline and block code in the monospaced system font),
+selectable text, and the metadata column as label/value pairs. Done when:
+state 21 has a reviewed golden and its text is selectable and readable by
+VoiceOver. `[mac]`
 
-**N5.3 Form view and menus.**
+**N5.3 Form view.**
 
-- Build:
-  - the grid;
-  - text, textarea, checkbox, dropdown (the menu panel, 40–600 tall, own
-    search), tags, icon picker;
-  - the hotkey recorder: it records keys and the core validates them
-    (`launcher.checkHotkey`);
-  - errors from the core (`launcher.resolveForm`, `launcher.submitForm`);
-  - the Submit ⌘↵ pill.
-- Done when: states 22 and 23 pass. `[mac]`
+- Build: a SwiftUI `Form` (`.formStyle(.grouped)` or columns, by eye) with
+  standard controls: `TextField`, `TextEditor` for multiline, `Toggle` for
+  checkboxes, `Picker` (pop-up menu) for dropdowns (the custom 40–600 pt menu
+  window of state 23 goes), `NSTokenField` for tags, the icon picker as a
+  pop-up of the core's choices; the hotkey recorder (a small custom control,
+  as there is no system one) with the core validating
+  (`launcher.checkHotkey`); errors from the core under their fields in
+  `systemRed`; Submit as the default button (⌘↵ and ↵ outside a text area).
+- Done when: states 22 and 23 have reviewed goldens and the form's keys and
+  errors are tested. `[mac]`
 
 ### Phase N6: Hotkeys, menu bar, login
 
@@ -825,6 +936,11 @@ quicklink, snippet). `[mac][owner]`
 Login Items. Done when: you check it across a logout. `[owner]`
 
 ### Phase N7: Settings window
+
+Revised in batch 11: a standard SwiftUI `Settings` scene (a toolbar of
+panes, `Form`s with standard controls), not a copy of
+`LauncherSettings.tsx`; that file says which settings there are.
+
 
 **N7.1 The window and its panes.**
 
@@ -882,15 +998,21 @@ L6), go through every section of section 9 that doesn't need a signed build.
 
 `[mac]`
 
-### Phase N9: Accessibility and the parity sweep
+### Phase N9: Accessibility and the HIG review
 
-**N9.1 Accessibility.** Build: VoiceOver roles and labels as in the
-reference's aria (combobox, listbox and options, groups with headings,
-keyshortcuts, a live region for toasts); Increase Contrast. Done when: the
-audit test passes. You do 10 minutes with VoiceOver. `[mac][owner]`
+Revised in batch 11 (the parity sweep is retired).
 
-**N9.2 Parity sweep.** Re-pin `APP_PIN` and `CORE_PIN`, re-capture, fix every
-state, write `parity.md`, then **M2** side by side. `[mac][local][owner]`
+**N9.1 Accessibility audit.** Build: an audit test over every state
+(every element labelled, roles right, nothing unreachable by the keyboard),
+VoiceOver announcements for the selection, notes and toasts; Increase
+Contrast, Reduce Transparency, Reduce Motion and larger text checked by
+goldens. Done when: the audit test passes. You do 10 minutes with VoiceOver.
+`[mac][owner]`
+
+**N9.2 HIG review.** Re-pin `APP_PIN` and `CORE_PIN` for content, go through
+every state against the Human Interface Guidelines (menus, keyboard, focus,
+wording), fix, re-record goldens, then **M2**: you use it for a day over real
+desktops, light and dark. `[mac][owner]`
 
 ### Phase N10: Shipping inside Offlane
 
@@ -918,16 +1040,21 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 8 ✅ | N2.3, N2.4 (the core's identity a stand-in until known) | — |
 | 9 ✅ | N3.1, N3.2, N3.3 (the core's search, show and hide answers asked for under Batch 9 in Native findings) | — |
 | 10 ✅ | N4.1–N4.4 (the effects asked for under Batch 10 in Native findings) | Core L2 to send them |
-| 11 | N5.1–N5.3 | — |
-| 12 | N6.1–N6.4, N7.1, N7.2. **You check the launcher in fixture mode end to end** | — |
-| 13 | N8.1, N8.3 | **Core release `1.3.0`** (core plan wave 14) |
+| 11 ✅ | Batch 10's Quick Look test fixed; NR.0 (main menu, the empty panel's notice, parity retired); this plan revised; NR.1 begun (see Batch 11 in Native findings) | — |
+| 12 | NR.1 (system text), NR.2 (system colours, appearance, material) | — |
+| 13 | NR.3 (native list), NR.6 (footer and notes), NR.7 (motion), NR.8 | — |
+| 14 | NR.4 (VoiceOver, keyboard access), NR.5 (⌘K as a menu). **You check the reworked panel in fixture mode, light and dark** | — |
+| 15 | N5.1–N5.3 with standard controls | — |
+| 16 | N6.1–N6.4, N7.1, N7.2. **You check the launcher in fixture mode end to end** | — |
+| 17 | N8.1, N8.3 | **Core release `1.3.0`** (core plan wave 14) |
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
-| 14 | N9.1, N9.2, then M2 | — |
-| 15 | N10.1. Then N10.2 with you | Core plan L6 and C8.4 |
+| 18 | N9.1, N9.2, then M2 | — |
+| 19 | N10.1. Then N10.2 with you | Core plan L6 and C8.4 |
 
-Batches 1–12 need nothing from the core plan beyond its section 5.4, so they
-can run now and alongside the core's waves. In all, 15 sessions, assuming
-about one in five needs a follow-up for a failing Mac run.
+Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
+can run now and alongside the core's waves. In all, 19 sessions (four more
+than before the native rework), assuming about one in five needs a follow-up
+for a failing Mac run.
 
 ---
 
@@ -1988,6 +2115,14 @@ What the batches learned, newest last.
 ---
 
 ## 12. Appendix A: visual spec (px = pt)
+
+**Revised in batch 11: a guide, not a spec.** These are the Electron page's
+numbers. The panel's size and placement, the row and section rhythm and the
+layout's structure stay as a guide to proportions; the fonts (Inter), the
+colours (white at fixed alphas, #2e2e2e, the tint), the font smoothing, the
+pills, keycaps, ⌘K overlay and the form's menu window are replaced by the
+system's own as Phase NR and N5 describe. Where the system has a metric (a
+control's height, a menu's row), the system's wins.
 
 | Element | Spec |
 |---|---|

@@ -62,8 +62,11 @@ can allow it in the cloud environment.
 - `reference/offlane-core` is the core's wire at `CORE_PIN`
   (`scripts/update-core-reference.sh [commit]`).
 - `reference/shots` is drawn by `node reference/harness/capture-reference.mjs`
-  from `fixtures/`. The Mac build captures its own before the tests; parity
-  results (actual, reference, diff, `parity.md`) are its `parity` artifact.
+  from `fixtures/`, by hand when wanted: a guide, and the rows the snapshot
+  tests play (`shown`). The Mac build no longer captures it. Its snapshot
+  renders and diffs are its `snapshots` artifact; with `-f record=true` the
+  renders also go to `goldens/` there, to look at and commit into
+  `Tests/LauncherAppTests/Goldens/` (plan section 4.4).
 - `npm run gen` regenerates `Sources/LauncherKit/Design/Tokens.swift`,
   `Tests/LauncherKitTests/Fixtures/tokens.json`,
   `Sources/LauncherApp/Resources/art.json`, the SVG goldens and
@@ -106,4 +109,4 @@ can allow it in the cloud environment.
 - macOS only (14 or later). Nothing for Linux, Windows or iOS beyond what
   `LauncherKit` needs to be testable here.
 - No literal colours or sizes in views: use the generated tokens.
-- Every UI step ends with a snapshot fixture.
+- Every UI step ends with a snapshot fixture and a golden you have looked at.

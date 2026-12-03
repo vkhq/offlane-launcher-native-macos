@@ -17,7 +17,8 @@ Start a session on this repo with:
    every 3–5 minutes, not in a tight loop. If it fails, read
    `gh run view <id> --log-failed`, fix, push and run it again. Stop after three
    failed rounds and write down what is left.
-4. Look at the snapshot diffs and `parity.md` in the run's artifact.
+4. Look at the renders and diffs in the run's `snapshots` artifact; for a new
+   or changed look, record goldens (`-f record=true`), look at each, commit them.
 5. Update `docs/plan/launcher-plan.md`: tick the steps, and add to "Native
    findings" and "Owner checks". Commit, with the last commit
    "Launcher: batch done", and push.
