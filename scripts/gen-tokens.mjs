@@ -275,6 +275,10 @@ for (const [cls, decls] of resolved) {
       const n = Math.abs(parseFloat(m[1]));
       tokens.spacing[`s${step(n)}`] = { value: n * 4, source: cls };
     }
+    // One step is written without the multiplication: `pt-1` is var(--spacing).
+    if (/(?<!calc\()var\(--spacing\)(?!\s*\*)/.test(v)) {
+      tokens.spacing.s1 ??= { value: 4, source: cls };
+    }
   }
   // Arbitrary px lengths in the class name, e.g. grid-cols-[178px_364px].
   for (const m of cls.matchAll(/\[([^\]]+)\]/g)) {

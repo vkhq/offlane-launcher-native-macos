@@ -205,6 +205,8 @@ public enum Tokens {
     public enum Spacing {
         /// `pb-0.5`
         public static let s0_5: CGFloat = 2
+        /// `mx-1`
+        public static let s1: CGFloat = 4
         /// `pb-1.5`
         public static let s1_5: CGFloat = 6
         /// `pl-2`
