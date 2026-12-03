@@ -573,7 +573,11 @@ snapshot passes, and you check it against the M0 shots. `[mac][owner]`
 geometry, ink and pixels (after turning font smoothing off, see Native findings). The rest of those states comes with N1.4. The glyph, the field (17 pt medium, per D4), the pin
 button. Done when: states 1 and 18 pass. `[mac]`
 
-**N1.4 Result list.**
+**N1.4 Result list.** 🟡 Batch 5 (3 Dec 2026): built; every probe of
+states 1–13, 26 and 27 matches on the Mac, and states 1, 5, 8, 10, 11 and 18
+pass whole. States 2–4, 6, 7, 9, 12, 13, 26 and 27 are 0.53–0.83% of pixels
+off (limit 0.5%): text antialiasing, mostly the right-aligned kind labels.
+See "Left for the next batch" under Batch 5 in Native findings.
 
 - Build:
   - sections and every row variant;
@@ -584,7 +588,10 @@ button. Done when: states 1 and 18 pass. `[mac]`
   - the ⌘-number cell.
 - Done when: states 1–13, 26 and 27 pass. `[mac]`
 
-**N1.5 Tiles, line icons, app and file icons.** Build: art from `art.json`;
+**N1.5 Tiles, line icons, app and file icons.** 🟡 Batch 5 (3 Dec 2026):
+built; sheet 25 passes, the icons in state 2 are geometry-checked and masked;
+sheet 24 is 0.79% off (the bottom of the tiles whose colour lies outside
+sRGB). Build: art from `art.json`;
 app and file icons from paths through `NSWorkspace`, cached by path and mtime,
 with the empty square until drawn. Done when: contact sheets 24 and 25 pass,
 and the real icons in state 2 are geometry-checked (they are masked out of the
@@ -870,7 +877,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 2 ✅ | N0.3, N0.4 | — |
 | 3 ✅ | N0.5 (M0 is yours: section 9) | — |
 | 4 ✅ | N1.1, N1.2, N1.3 | — |
-| 5 | N1.4, N1.5 | — |
+| 5 🟡 | N1.4, N1.5 (built; the last pixel diffs left, see Native findings) | — |
 | 6 | N1.6, N1.7. **You check the look in fixture mode** | — |
 | 7 | N2.1, N2.2 | Better after core C3.1 and L2 (both early in the core plan, waves 2 and 4); works provisionally before them |
 | 8 | N2.3, N2.4 | — |
@@ -950,6 +957,16 @@ about one in five needs a follow-up for a failing Mac run.
   - dragging a file from Finder over to it keeps it up until the drop, then
     it hides (dropping does nothing yet: tools are left out);
   - the caret is white, the placeholder "Search…" at 40%.
+- **Batch 5** (`scripts/get-mac-build.sh claude/inspiring-hopper-mvir3i`):
+  results come from the core from N2 on, so in the app the list is empty;
+  these checks wait for fixture mode (batch 6) or the core:
+  - scrolling with a trackpad and with a mouse wheel (40 pt a line), the
+    list ending at its last row plus the 56 pt pad, no scroll bar shown;
+  - the pointer selects a row only when it moves (not when the list scrolls
+    under a still pointer); a click runs, a double click runs once;
+  - the fade at the bottom of a long list;
+  - real app icons (Safari, Finder) drawn crisp, and an icon updating after
+    an app is updated (cache by path and modification time).
 - **N1 (fixture mode):** side by side with the M0 shots:
   - material, tint, corners, shadow;
   - text weight and size;
@@ -1236,6 +1253,76 @@ What the batches learned, newest last.
   paths parsed once).
 - **`CGRect` in LauncherKit** needs `import CoreGraphics` on macOS (Linux's
   Foundation has it built in): the first Mac round failed on that alone.
+
+**Batch 5 (N1.4, N1.5), 3 Dec 2026**
+
+- **Verified.** Linux (session): 81 LauncherKit tests, with the row look
+  (the reference's `lookOf` and `labelOf`, tools left out), aliases and
+  ⌘-number labels against what each state's page shows, row geometry
+  against the DOM probes, the flex rules of a row (which text gives way),
+  scroll "nearest" (state 27 scrolls to 513), pointer and click rules, and
+  the P3 to sRGB clip. Mac (CI), three rounds, all failing on pixels only:
+  run [47101761642](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47101761642) (probes too tall, text 0.5–1 pt low, typed text drawn at weight
+  400), run [47103231257](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47103231257) (list states 0.56–1.48%), run [47104948352](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47104948352) (on the batch's last
+  code commit): every probe of every state matches; states 0, 1, 5, 8, 10,
+  11, 18 and sheet 25 pass; 2–4, 6, 7, 9, 12, 13, 26, 27 are 0.53–0.83% off
+  and sheet 24 0.79% off (limit 0.5%); and the typed text "saf" (states 2,
+  6) is 1 pt right of the reference (51.5 against 50.5, tolerance 0.5).
+- **Left for the next batch** (three rounds used, as the session prompt
+  says):
+  - *Kind labels.* In run [47104948352](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47104948352) most of the off pixels in a list state are
+    in the right-aligned kind cell ("Application", "Command"): its x comes
+    from CoreText's typographic width, which may differ from Chromium's by a
+    fraction of a pixel. Measure the label ink against the reference (the
+    titles now match far better) and set the label from its left edge as
+    the DOM probe `row-kind-N` gives it.
+  - *Typed text x.* `SearchField.cellCorrection` (−1.5, 1.75) puts the
+    placeholder right, but the editor's typed text is 1 pt right of the
+    reference: the editor needs its own x correction (`KeyFieldEditor`'s
+    text container inset).
+  - *Tiles outside sRGB.* Chromium clips red-600's green to 0 at the
+    bottom of the pdf tile; the native render keeps it at 34/255. Drawing
+    tokens in extended-range sRGB didn't change it, so SwiftUI's
+    `LinearGradient` maps the colour before the snapshot's clip. Try a
+    Canvas-drawn `CGGradient` in extended sRGB (or the snapshot window in
+    sRGB with the gradient drawn by CoreGraphics).
+- **The harness records what the page shows.** `reference/harness/src/recordList.tsx`
+  wraps the real `ResultList` (an esbuild plugin swaps the import) and each
+  launcher shot's JSON now has `shown`: the query, the non-empty sections,
+  the selected row, the ⌘-numbers, the aliases, the notes and `scrollTop`.
+  The native tests render exactly that (`ResultsShown`), so the list's
+  contents and order are the core's (here the fixture's), never worked out
+  natively.
+- **`Item` is provisional** (`Contract/Item.swift`): the fields the rows
+  read, until the core's contract (N2.1) says otherwise.
+- **Chromium's text baseline.** Ascent and descent rounded, half-leading
+  floored: baseline = ⌊(line height − (A + D)) / 2⌋ + A (`TextBox`). The
+  earlier rule put 13 px text 1 pt low.
+- **Text without smoothing, unsnapped.** Rows draw with CoreText in a
+  `Canvas` (`InkText`), font smoothing off; and glyph positions are not
+  quantized (CoreGraphics otherwise floors them to half device pixels,
+  which put glyphs up to 0.5 px left of Chromium's; fitted from the run
+  [47103231257](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47103231257) images against HarfBuzz pen positions). The field uses the same
+  (`CGContext.unsnappedText`).
+- **Typed text lost its weight.** `NSTextField` drew typed text at 400
+  while the placeholder was 500; `KeyField.style` now gives the text and
+  the editor's typing attributes the attributed style.
+- **Snapshots in P3, clipped.** The window renders in Display P3 and the
+  image is brought to sRGB per channel (`GamutClip`), as Chromium does;
+  CoreGraphics' own conversion maps out-of-gamut colours more gently.
+  Token colours are drawn in extended-range sRGB (the P3 colour, unclipped).
+- **Scrolling without a scroll view.** The list is a plain `VStack` moved
+  by `scrollTop` in a clipped, fixed-height frame with the fade as a mask,
+  so the offset is exactly the reference's and no scroll bar shows. The
+  wheel comes in through a local event monitor in `PanelController`
+  (precise deltas as points, a wheel line as 40 pt). The rows are not lazy:
+  fine for fixture lists; check the cost with real long lists in N8.3.
+- **App and file icons** come from `NSWorkspace` by path, cached by path and
+  modification time, an empty square until drawn; their rects are masked
+  from the pixel diff and checked as geometry. The runner has no Replay.app
+  etc., so it draws generic icons there.
+- **Generator fix.** `gen-tokens.mjs` now emits `Spacing.s1` (4 pt) for a
+  plain `var(--spacing)`, which the rows needed.
 
 ## 10. Risks
 
