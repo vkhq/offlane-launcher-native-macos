@@ -2372,6 +2372,92 @@ What the batches learned, newest last.
   announcement) and two recorded renders with a selected row cut at the
   right or narrowed (the scroller style above), all fixed.
 
+**Batch 14 (NR.4, NR.5), 3 Dec 2026**
+
+- **⌘K is an `NSMenu`** (`ActionMenuModel`, LauncherApp; its shape is
+  `ActionMenuEntry`, LauncherKit, tested on Linux). The core's list comes
+  as before (⌘K or the bar's Actions → `launcher.actions`); when it does,
+  a menu is built and popped up under the bar's right end, right-aligned
+  with the bar's buttons, hanging below the panel as a pull-down does. The
+  item's name is its first section header (`NSMenuItem.sectionHeader`,
+  macOS 14), groups are separated with their headings as headers, each
+  action's shortcut is the menu's own key equivalent (`MenuKey` reads
+  the core's "⌘⇧P", "⌃X", "↵", "⇥", arrows, in any modifier order), what
+  can't be undone has a red attributed title. "No Actions" (disabled) for
+  an empty list. The menu tracks in its own loop; the panel stays (a
+  companion while it is up) and the keys stay in the search field.
+  Choosing runs the action through the driver as before; closing with
+  nothing chosen closes ⌘K for the driver too. Gone: the drawn overlay
+  (`ActionPanelView`, its rows, its field and the "Press ↵ Again" row),
+  `ActionPanelLayout`, `ActionsShown.text(of:)`.
+- **Asked twice → a sheet.** When the core answers a run with `confirm`,
+  an `NSAlert` (warning style) goes on the panel as a sheet: "<action>?",
+  the item's name, the action as the default button marked destructive
+  (red), Cancel (Esc). Confirming runs the action again. The core waits 2
+  or 5 s for the second run and a person reading a sheet often takes
+  longer: if the core then asks again for the same action, the launcher
+  asks it once more without a second sheet (it carries out the person's
+  answer, it doesn't decide). The sheet is a companion of the panel, so
+  the panel stays while it has the keys, and it is taken down when the
+  panel hides. A recorded state that waits for confirmation
+  (`--fixture 16-actions-confirm`) opens as the sheet.
+- **Requests for the core:**
+  - `launcher.actionsFilter` (and `filter` in the actions call) is no
+    longer used by this face: the menu's type select finds an action. The
+    core can keep it for the classic face.
+  - A run that says it was confirmed (e.g. `confirmed: true` in
+    `launcher.run`), so a confirmation the person took longer than the
+    core's wait over isn't asked of the core twice. Until then the
+    launcher repeats the run once, as above.
+  - The confirmation's words: today the sheet uses the action's title and
+    the item's name. If the core wants its own question ("Move
+    “Report Q3.pdf” to the Trash?") and detail ("You can't undo this
+    action."), it could send them with `confirm`.
+- **VoiceOver.** The search field has the search-field subrole ("search
+  text field", labelled "Search Offlane"). Each row is one element: its
+  title as the label, then subtitle, alias, kind and place as its value
+  ("Application, 1 of 5", `RowSpeech`, LauncherKit), the dimmed reason as
+  its hint, button and selected traits; VoiceOver's press runs it. The rows
+  are a group labelled "Results" under their headings (header trait). The
+  selected row is announced (medium priority) whenever it changes under
+  the field, by keys, the pointer or new rows, once per change, so the keys
+  never leave the field. The bar's buttons have their keys as values; the
+  pin is a toggle that is on; the away notice is announced as it changes,
+  as the bar's notes already were (batch 13).
+- **Full keyboard access.** ⇥ was always the launcher's; now it is only
+  where it fills a row in (a quicklink taking an argument,
+  `Presentation.takes`). Elsewhere the field passes it on, so with
+  keyboard navigation on it goes to the bar's buttons and the pin (no
+  longer `.focusable(false)`); the panel recalculates its key view loop
+  as they come and go. Whether SwiftUI's buttons join the loop from an
+  AppKit field inside the hosting view can only be checked by hand (owner
+  checks).
+- **Snapshots.** A menu can't be drawn offscreen, so 14, 15 and 17 are no
+  longer snapshots: their menus are checked item by item against
+  `ActionMenuEntry` (titles, headers, separators, key equivalents and
+  masks, red). `16-actions-confirm` is now the sheet, drawn from the
+  alert's own content view in light and dark. In the test runner the
+  alert's icon is the runner's (a folder); in the app it is the launcher's.
+  The other goldens didn't change.
+- **Verified.** Linux (session): 203 LauncherKit tests (new: the menu's
+  shape for every recorded list, shortcuts as key equivalents, the
+  confirmation's words, what a row says, ⇥ taken only where it fills).
+  Mac: run [47187396005](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47187396005)
+  (tests on, at the last code commit) green: generated files current, the
+  112 app tests (new: the menu for every recorded list, choosing and
+  closing, the sheet through the fake core with confirm and cancel, the
+  confirmation outlasting the core's wait, the search field's subrole,
+  rows said as the selection moves), the 48 snapshots against their
+  goldens. The sheet's goldens were recorded in run
+  [47186562008](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47186562008)
+  and looked at (in the test the alert shows Offlane's menu bar mark in
+  place of the test process's icon, which macOS drew differently from
+  run to run; the app has no app icon of its own yet, so for now its
+  sheets show the system's generic one, noted for N10). Runs before: a
+  test helper the Mac's compiler refused, two tests asserting before the
+  system's next turn, one test process without the shared application (a
+  menu sends its actions through it), and the icon above, all fixed.
+
 ## 10. Risks
 
 | Risk | Effect | Mitigation |
