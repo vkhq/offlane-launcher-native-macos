@@ -42,6 +42,13 @@ final class PanelControllerBehaviourTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
     }
 
+    /// Spins until `done` holds or `limit` passes: for what a timer does, as
+    /// a loaded runner can fire it late.
+    func spin(until done: () -> Bool, limit: TimeInterval = 2) {
+        let deadline = Date().addingTimeInterval(limit)
+        while !done(), Date() < deadline { spin(0.02) }
+    }
+
     /// Something else takes the keys.
     func elsewhere() {
         other.makeKeyAndOrderFront(nil)
@@ -134,7 +141,7 @@ final class PanelControllerBehaviourTests: XCTestCase {
         spin(0.12)
         XCTAssertTrue(controller.isShown, "the drop may still be on its way")
         clock += DragWatch.dropGraceMs
-        spin(0.12)
+        spin(until: { !controller.isShown })
         XCTAssertFalse(controller.isShown)
     }
 
@@ -145,7 +152,7 @@ final class PanelControllerBehaviourTests: XCTestCase {
         elsewhere()
         XCTAssertTrue(controller.isShown)
         look = DragLook(buttons: 0, dragCount: 4)
-        spin(0.12)
+        spin(until: { !controller.isShown })
         XCTAssertFalse(controller.isShown)
     }
 
