@@ -26,6 +26,9 @@ can allow it in the cloud environment.
 
 - `reference/offlane-app` is the Electron launcher at `APP_PIN`
   (`scripts/update-reference.sh [commit]`).
+- `reference/shots` is drawn by `node reference/harness/capture-reference.mjs`
+  from `fixtures/`. The Mac build captures its own before the tests; parity
+  results (actual, reference, diff, `parity.md`) are its `parity` artifact.
 - `npm run gen` regenerates `Sources/LauncherKit/Design/Tokens.swift`,
   `Tests/LauncherKitTests/Fixtures/tokens.json`,
   `Sources/LauncherApp/Resources/art.json` and the SVG goldens from it. The
@@ -54,7 +57,9 @@ can allow it in the cloud environment.
   message saying what now works. Never push to `main` unless told to.
 - Keep code, comments, identifiers, commit messages and branch names free of
   competing products' names and of plan step numbers. Plan files may use them.
-- `reference/` is read-only; change it only with `scripts/update-reference.sh`.
+- `reference/offlane-app` is read-only; change it only with
+  `scripts/update-reference.sh`. `reference/harness` (the capture harness) and
+  `reference/shots` (its output) are ours.
 - No third-party Swift packages.
 - macOS only (14 or later). Nothing for Linux, Windows or iOS beyond what
   `LauncherKit` needs to be testable here.
