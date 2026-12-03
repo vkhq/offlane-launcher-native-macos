@@ -595,10 +595,12 @@ with the empty square until drawn. Done when: contact sheets 24 and 25 pass,
 and the real icons in state 2 are geometry-checked (they are masked out of the
 pixel diff). `[mac]`
 
-**N1.6 Footer.** The Said pill, the action pill and keycaps; the toast; "Paste
+**N1.6 Footer.** ✅ Batch 6 (3 Dec 2026): states 12 and 13 pass on the Mac,
+probes and pixels, and the footer is no longer masked in any state. The Said pill, the action pill and keycaps; the toast; "Paste
 into {app}". Done when: states 12 and 13 pass. `[mac]`
 
-**N1.7 ⌘K panel.** Build: placement, groups, lines, destructive red,
+**N1.7 ⌘K panel.** ✅ Batch 6 (3 Dec 2026): states 14–17 pass on the Mac,
+probes, the filter field's ink and pixels (see Batch 6 in Native findings). Build: placement, groups, lines, destructive red,
 confirm-twice text, filter at the bottom (the core filters, N3.1), keys. Done
 when: states 14–17 pass. `[mac]`
 
@@ -876,7 +878,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 3 ✅ | N0.5 (M0 is yours: section 9) | — |
 | 4 ✅ | N1.1, N1.2, N1.3 | — |
 | 5 ✅ | N1.4, N1.5 (its last pixel diffs fixed in batch 6) | — |
-| 6 | N1.6, N1.7. **You check the look in fixture mode** | — |
+| 6 ✅ | N1.6, N1.7. **You check the look in fixture mode** | — |
 | 7 | N2.1, N2.2 | Better after core C3.1 and L2 (both early in the core plan, waves 2 and 4); works provisionally before them |
 | 8 | N2.3, N2.4 | — |
 | 9 | N3.1, N3.2, N3.3 | — |
@@ -965,6 +967,24 @@ about one in five needs a follow-up for a failing Mac run.
   - the fade at the bottom of a long list;
   - real app icons (Safari, Finder) drawn crisp, and an icon updating after
     an app is updated (cache by path and modification time).
+- **Batch 6** (`scripts/get-mac-build.sh claude/clever-bohr-m7ngr9`).
+  Fixture mode shows a recorded reference state with no core: quit the
+  Electron launcher, then
+  `open "Offlane Launcher.app" --args --fixture 14-actions` (any launcher
+  state from `reference/shots`, e.g. `02-saf`, `12-toast`,
+  `13-footer-secondary`, `15-actions-filtered`, `16-actions-confirm`,
+  `27-scrolled`). The panel opens kept open; ⌥Space brings it back.
+  - side by side with the Electron launcher in the same state: the footer
+    (the note pill at the left, the actions pill and keycaps at the right),
+    the ⌘K panel (placement over the footer's right end, groups and lines,
+    Move to Trash-style rows in red, the shadow and its hairline ring);
+  - ⌘K opens and closes the panel; in it ↑/↓ move (wrapping), the pointer
+    selects only when it moves, a click runs, Esc closes it and the keys go
+    back to the search field; typing goes into "Search for actions…" (the
+    filtering itself is the core's, so the list doesn't change yet);
+  - the batch 5 checks above can now be done in `02-saf` and `27-scrolled`:
+    scrolling with trackpad and wheel, selection on pointer movement only,
+    the fade.
 - **N1 (fixture mode):** side by side with the M0 shots:
   - material, tint, corners, shadow;
   - text weight and size;
@@ -1345,6 +1365,42 @@ What the batches learned, newest last.
     where Chromium clips to 0); stops with negative blue (amber, orange)
     were fine. Tiles now draw a `CGGradient` in Display P3 from the P3
     stops, all inside P3, so nothing is mapped before the snapshot's clip.
+
+- **The footer and the ⌘K panel are drawn, not laid out.** Each is one
+  `Canvas` replaying a `Drawing` (`UI/Chrome.swift`): a list of boxes,
+  rings, rules, text lines, glyph strokes and clips worked out on the main
+  actor and drawn by the canvas. Box edges are snapped to device pixels as
+  Chromium paints them (SwiftUI would put a view on whole points), lines
+  fill inside the edge, text sits at its exact fractional x. Invisible
+  views on top carry the probes and take the pointer. Their geometry is in
+  `LauncherKit` (`FooterLayout`, `ActionPanelLayout`), tested here against
+  the reference's probes.
+- **⌘K text on whole-point baselines.** In run [47109829894](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47109829894) the panel's
+  title was 0.5 pt high and its rows 0.25 pt low, while the reference's
+  baselines were on whole points (137.5 → 138, 167.25 → 167). The panel's
+  text is now moved so its baseline lands on a whole point. The filter
+  field's text was 1 pt low: its correction is (−2, 1), not the search
+  field's (−2, 2), at 13 pt. The footer's text needed neither.
+- **The reference names "No actions" `note-0`** (a `p` like the list's
+  notes), so the panel reports that probe when nothing matches.
+- **What the capture records.** The harness now swaps `ActionPanel` too,
+  for a wrapper that records what it was given; each shot's `shown` has
+  `footer` (the note, each label and its keys, read from the page) and
+  `actions` (title, filter, sections, selected, confirming, scroll). The
+  reference shots in the repository are now the Mac's capture (run 47109829894).
+- **Footer entries are provisional.** `FooterShown` (a note, labels with
+  keys) is what the reference shows, not yet what the core sends: N2 maps
+  the core's contract onto it.
+- **⌘K behaviour kept to the face:** selection, wrapping ↑/↓, hover on real
+  movement, click to run (a destructive action's click doesn't run twice),
+  scroll-into-view nearest, Esc back to the search field. Which actions,
+  their order, the filter and what running one does are the core's.
+- **The panel's shadow** is the popup token's last layer as a SwiftUI
+  shadow, with its first layer (the hairline) drawn as a ring; the pixels
+  pass, but it is an approximation of Chromium's blur.
+- **Fixture mode** (`--fixture <name>`) loads a launcher state copied into
+  the app by `scripts/make-app.sh` and shows it, kept open, ⌘K open if the
+  state has it: the way to check the look on a real Mac until N2.
 
 ## 10. Risks
 
