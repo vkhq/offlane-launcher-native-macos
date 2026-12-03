@@ -7,6 +7,39 @@ action does). This app shows what the core sends and carries out the effects it
 returns. All coding happens in Claude Code cloud sessions; the owner tests the
 .app built by CI.
 
+## Native first (owner, 3 Dec 2026): this overrides any parity rule below
+
+Build it the way a good Mac app is built, following Apple's Human Interface
+Guidelines and AppKit/SwiftUI conventions. **Don't imitate the Electron page's
+behaviour or Chromium's rendering.**
+
+- **Standard controls and their own behaviour.** The search field is a real
+  `NSTextField`/`NSSearchField` with everything it brings: ⌘A, ⌘C, ⌘X, ⌘V, ⌘Z
+  and ⇧⌘Z, word and line movement, Services, input methods, dictation. The app
+  installs a main menu with the standard App and Edit items even though it is
+  an accessory app (no menu bar is shown, but key equivalents route through it).
+  Use `NSMenu` and other system components where they fit; build custom views
+  only where no system one does the job.
+- **System rendering.** System fonts and text rendering (no font-smoothing
+  changes, no bundled web font unless the owner asks), system materials
+  (`NSVisualEffectView`), system colours that follow light and dark
+  appearance, Increase Contrast, Reduce Transparency and Reduce Motion.
+- **Accessible.** VoiceOver labels and roles for every row, button and state;
+  full keyboard access.
+- **Every state shows something.** When the core can't be reached, the panel
+  says so plainly and offers to open Offlane, rather than showing nothing.
+- **Keep the product, not the page.** What is shown comes from the core, as
+  before, and the layout keeps the same structure (field, sections of rows,
+  footer, ⌘K actions). Keys that are Offlane's own stay (⌥Space, ↑↓, ↵, ⌘↵,
+  ⌘K, ⌘1–⌘9, Esc's steps); anything that only exists because the old launcher
+  is a web page goes.
+- **The reference page is a guide, not a target.** The pixel and probe parity
+  gate against reference shots is retired. Snapshot tests stay, as regression
+  tests of the native app's own look (its goldens are its own renders, reviewed
+  by eye in the Mac build's artifact), alongside behaviour tests.
+- The rule that the launcher decides nothing (no ranking, matching or stores)
+  is unchanged.
+
 ## Read first
 
 - `docs/plan/launcher-plan.md`: the plan (phases N0–N10, batches in section 8,

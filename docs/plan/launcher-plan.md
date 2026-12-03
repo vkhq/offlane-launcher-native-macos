@@ -14,6 +14,16 @@ is later work (the core plan's Phase 11). So batches 1–12 (fixtures and the fa
 core) can run now; batch 13 onwards waits for the core's launcher test server,
 whatever release brings it.
 
+**Direction change (owner, 3 Dec 2026, after batch 10):** the launcher is built
+as a native Mac app, not as a copy of the Electron page. See "Native first" in
+`CLAUDE.md`, which overrides this plan wherever they differ: the pixel and probe
+parity gate (section 4) is retired, the reference page is a guide to content and
+layout, and standard AppKit/SwiftUI controls, system fonts, materials, menus and
+accessibility replace anything built only to match Chromium. The first session
+after this note revises sections 1, 4, 7, 8 and Appendix A to match, and lists
+what already built must change (for instance the bundled font, the font
+smoothing setting, the ⌘K panel drawn as a child panel instead of a menu).
+
 **Goal:** a native macOS app in Swift, **Offlane Launcher**. It looks and behaves
 exactly like today's Electron launcher, gets everything it shows from the core,
 and does on screen what the core tells it to do. Every step can be built by a
