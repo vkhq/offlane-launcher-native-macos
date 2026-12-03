@@ -1,19 +1,56 @@
 #if canImport(AppKit)
 import AppKit
 import LauncherKit
+import Observation
 import SwiftUI
 
-/// Shows and hides the panel: the material, the tint and the search field,
-/// so far. Placed as the reference places it: centred on the display the
-/// pointer is on, 22% down its work area, 750 wide and at most 70% of the
-/// work area tall. Hides when it loses the keys or on Esc.
+/// What the panel's views show of the panel itself.
+@MainActor
+@Observable
+final class PanelState {
+    /// It stays when it loses the keys, until it hides (⌘⇧L, the pin).
+    var keptOpen = false
+}
+
+/// Shows, places and hides the panel, as the reference's `window.ts` does:
+/// on the display the pointer is on (or the one `showAt` names), hidden when
+/// another app takes the keys unless it is kept open, held, one of its own
+/// windows has them, or a drag from another app may be on its way. Every
+/// hide resets it, so each show is clean.
 @MainActor
 final class PanelController {
-    /// How far down the work area the panel's top sits (window.ts).
-    static let topShare: CGFloat = 0.22
-
     let panel: LauncherPanel
     let field: KeyField
+    let state = PanelState()
+
+    /// A point on the display to show on, when the core's Show On setting
+    /// says the front window's; nil for the pointer's.
+    var showAt: () -> CGPoint? = { nil }
+    /// The mouse buttons down and the drag pasteboard's count, as macOS has
+    /// them now.
+    var dragLook: () -> DragLook = {
+        DragLook(
+            buttons: NSEvent.pressedMouseButtons,
+            dragCount: NSPasteboard(name: .drag).changeCount
+        )
+    }
+    /// Milliseconds on a steady clock.
+    var now: () -> Double = { ProcessInfo.processInfo.systemUptime * 1000 }
+    /// Called as it shows, and after every hide (to reset what was shown).
+    var onShow: [() -> Void] = []
+    var onHide: [() -> Void] = []
+
+    /// A file or folder is being chosen in a window of its own.
+    private(set) var held = false
+    /// The panel's own windows that may take the keys from it (a menu,
+    /// Quick Look). They go when it hides.
+    private(set) var companions: [NSWindow] = []
+    /// When the panel last hid on losing the keys.
+    private var blurHiddenAt: Double?
+    private var settling: Task<Void, Never>?
+    private var dragTimer: Timer?
+    private var dragWatch: DragWatch?
+    private var observers: [NSObjectProtocol] = []
 
     init(fonts: InterFonts? = .shared) {
         let size = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height)
@@ -37,7 +74,6 @@ final class PanelController {
         field.placeholderString = "Search…"
         let row = Tokens.Spacing.s16
         let fieldHeight = ceil(field.intrinsicContentSize.height)
-        // Centred in the search row, at the row's side padding.
         field.frame = CGRect(
             x: Tokens.Spacing.s4, y: size.height - row + (row - fieldHeight) / 2,
             width: size.width - 2 * Tokens.Spacing.s4, height: fieldHeight
@@ -46,45 +82,181 @@ final class PanelController {
         material.addSubview(field)
         panel.contentView = material
 
+        wire()
+    }
+
+    private func wire() {
         field.onCommand = { [weak self] command in
             guard command == .escape else { return false }
             self?.hide()
             return true
         }
-        NotificationCenter.default.addObserver(
+        panel.onKeyEquivalent = { [weak self] key in
+            guard let self else { return false }
+            switch key {
+            case .close: hide()
+            case .keepOpen: keepOpen(!state.keptOpen)
+            }
+            return true
+        }
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(
             forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
         ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.panelResignedKey() }
+        })
+        // A display added, removed or rearranged may leave the panel off
+        // screen or on the wrong one: it hides, and shows on the right one
+        // next time.
+        observers.append(center.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
             MainActor.assumeIsolated { self?.hide() }
-        }
+        })
     }
 
     var isShown: Bool { panel.isVisible }
 
     func toggle() {
-        isShown ? hide() : show()
+        let since = blurHiddenAt.map { now() - $0 }
+        switch PanelRules.toggle(
+            visible: isShown, keptOpen: state.keptOpen, isKey: panel.isKeyWindow, msSinceBlurHide: since
+        ) {
+        case .ignore: break
+        case .focus: focus()
+        case .hide: hide()
+        case .show: show()
+        }
     }
 
     func show() {
-        let pointer = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { $0.frame.contains(pointer) } ?? NSScreen.main
-        if let area = screen?.visibleFrame {
-            let height = min(Tokens.Panel.height, floor(Tokens.Panel.maxShare * area.height))
-            let top = area.maxY - (Self.topShare * area.height).rounded()
-            panel.setFrame(
-                CGRect(x: (area.minX + (area.width - Tokens.Panel.width) / 2).rounded(),
-                       y: top - height, width: Tokens.Panel.width, height: height),
-                display: false
-            )
+        let point = showAt() ?? NSEvent.mouseLocation
+        let screens = NSScreen.screens
+        if let index = PanelPlacement.display(nearest: point, among: screens.map(\.frame)) {
+            panel.setFrame(PanelPlacement.frame(in: screens[index].visibleFrame), display: false)
         }
+        focus()
+        for call in onShow { call() }
+    }
+
+    /// Gives the panel the keys, in its field.
+    private func focus() {
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(field)
     }
 
-    /// Hides and resets, so the next show is clean.
+    /// Hides and resets, so the next show is clean: what was typed, kept
+    /// open, held, its own windows, any watch under way.
     func hide() {
         guard panel.isVisible else { return }
-        panel.orderOut(nil)
+        endWatches()
+        for window in companions { window.orderOut(nil) }
+        companions.removeAll()
+        held = false
+        state.keptOpen = false
         field.stringValue = ""
+        for call in onHide { call() }
+        // Drawn reset before it goes, so the next show has nothing old.
+        panel.contentView?.layoutSubtreeIfNeeded()
+        panel.displayIfNeeded()
+        panel.orderOut(nil)
+    }
+
+    /// Keeps it open when it loses the keys, or no longer; until it hides.
+    func keepOpen(_ on: Bool) {
+        guard isShown else { return }
+        state.keptOpen = on
+    }
+
+    /// While a file is being chosen, losing the keys doesn't hide it.
+    func hold(_ on: Bool) {
+        held = on
+        if !on && isShown { focus() }
+    }
+
+    /// A window of the panel's own that may take the keys (a menu, Quick
+    /// Look): while it has them, the panel stays.
+    func addCompanion(_ window: NSWindow) {
+        guard !companions.contains(where: { $0 === window }) else { return }
+        companions.append(window)
+        observers.append(NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification, object: window, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.settle() }
+        })
+    }
+
+    func removeCompanion(_ window: NSWindow) {
+        companions.removeAll { $0 === window }
+        if isShown && !panel.isKeyWindow && NSApp.keyWindow == nil { settle() }
+    }
+
+    private func panelResignedKey() {
+        let holds = PanelRules.Holds(
+            keptOpen: state.keptOpen, held: held, companion: !companions.isEmpty
+        )
+        switch PanelRules.resignKey(visible: isShown, holds: holds) {
+        case .stay: break
+        case .settle: settle()
+        case .watchDrag: if !watchDrag() { hideOnBlur() }
+        }
+    }
+
+    /// Looks, a moment later, at which window has the keys.
+    private func settle() {
+        settling?.cancel()
+        settling = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(Int(PanelRules.focusSettleMs)))
+            guard !Task.isCancelled, let self, self.isShown else { return }
+            if PanelRules.settled(self.keyHolder, keptOpen: self.state.keptOpen) { self.hideOnBlur() }
+        }
+    }
+
+    private var keyHolder: PanelRules.KeyHolder {
+        let key = NSApp.keyWindow
+        if key === panel { return .panel }
+        if let key, companions.contains(where: { $0 === key }) { return .companion }
+        return .elsewhere
+    }
+
+    /// Stays while something is dragged from another app; whether it does.
+    private func watchDrag() -> Bool {
+        let atBlur = dragLook()
+        var watch = DragWatch(atBlur: atBlur)
+        if watch.tick(atBlur, ms: 0) == .hide { return false }
+        endWatches()
+        dragWatch = watch
+        let began = now()
+        let timer = Timer(timeInterval: DragWatch.tickMs / 1000, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                // Back in the panel (a drop gives it the keys), or gone.
+                if !self.isShown || self.panel.isKeyWindow { return self.endWatches() }
+                let ms = self.now() - began
+                guard ms <= DragWatch.limitMs, var watch = self.dragWatch else { return self.hideOnBlur() }
+                let decision = watch.tick(self.dragLook(), ms: ms)
+                self.dragWatch = watch
+                if decision == .hide { self.hideOnBlur() }
+            }
+        }
+        // Common modes: it keeps ticking while the pointer is tracked.
+        RunLoop.main.add(timer, forMode: .common)
+        dragTimer = timer
+        return true
+    }
+
+    private func hideOnBlur() {
+        endWatches()
+        blurHiddenAt = now()
+        hide()
+    }
+
+    private func endWatches() {
+        dragTimer?.invalidate()
+        dragTimer = nil
+        dragWatch = nil
+        settling?.cancel()
+        settling = nil
     }
 }
 #endif

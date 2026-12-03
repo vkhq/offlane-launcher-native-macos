@@ -1,5 +1,6 @@
 #if canImport(AppKit)
 import AppKit
+import LauncherKit
 
 /// The launcher's window: a borderless panel that takes keys while another
 /// app stays the active one, above other apps' windows (full-screen ones
@@ -42,6 +43,28 @@ final class LauncherPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     /// Never main: the front app keeps its main window.
     override var canBecomeMain: Bool { false }
+
+    /// The keys the panel itself answers (⌘W, ⌘⇧L); true if taken.
+    var onKeyEquivalent: ((PanelKey) -> Bool)?
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, let key = Self.panelKey(event), onKeyEquivalent?(key) == true { return }
+        super.sendEvent(event)
+    }
+
+    /// A Close from a menu hides it as ⌘W does.
+    override func performClose(_ sender: Any?) {
+        if onKeyEquivalent?(.close) != true { super.performClose(sender) }
+    }
+
+    static func panelKey(_ event: NSEvent) -> PanelKey? {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        return PanelKey(
+            key: event.charactersIgnoringModifiers ?? "", command: flags.contains(.command),
+            shift: flags.contains(.shift), option: flags.contains(.option),
+            control: flags.contains(.control), isRepeat: event.isARepeat
+        )
+    }
 
     private lazy var keyFieldEditor: KeyFieldEditor = {
         let editor = KeyFieldEditor()

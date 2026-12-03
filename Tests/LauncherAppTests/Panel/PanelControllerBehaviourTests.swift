@@ -1,0 +1,187 @@
+#if canImport(AppKit)
+import AppKit
+import LauncherKit
+import XCTest
+
+@testable import LauncherApp
+
+/// Where the panel shows, and when it stays or hides as the keys move.
+/// "Another app" is stood in for by a second key-taking panel: what the
+/// controller looks at is only whether one of its own windows has the keys.
+@MainActor
+final class PanelControllerBehaviourTests: XCTestCase {
+    var controller: PanelController!
+    var other: NSPanel!
+    /// The controller's clock, in ms.
+    var clock = 1_000_000.0
+
+    override func setUp() async throws {
+        NSApplication.shared.setActivationPolicy(.accessory)
+        controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        controller.now = { [unowned self] in clock }
+        // No button down: losing the keys is never a drag, unless a test says.
+        controller.dragLook = { DragLook(buttons: 0, dragCount: 1) }
+        other = Self.window()
+    }
+
+    override func tearDown() async throws {
+        controller.hide()
+        other.orderOut(nil)
+    }
+
+    static func window() -> NSPanel {
+        let window = NSPanel(
+            contentRect: CGRect(x: 40, y: 40, width: 200, height: 120),
+            styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        return window
+    }
+
+    func spin(_ seconds: TimeInterval = 0.15) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    /// Something else takes the keys.
+    func elsewhere() {
+        other.makeKeyAndOrderFront(nil)
+        spin()
+    }
+
+    func testPlacedOnTheDisplayAsked() throws {
+        let screen = try XCTUnwrap(NSScreen.screens.first)
+        controller.showAt = { CGPoint(x: screen.frame.midX, y: screen.frame.midY) }
+        controller.show()
+        XCTAssertEqual(controller.panel.frame, PanelPlacement.frame(in: screen.visibleFrame))
+        XCTAssertTrue(controller.panel.isKeyWindow)
+        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
+        SpikeLog.note("panel placed at \(controller.panel.frame) on \(screen.visibleFrame)")
+    }
+
+    func testHidesWhenAnotherTakesTheKeysAndIgnoresThatPress() {
+        controller.show()
+        controller.field.stringValue = "saf"
+        elsewhere()
+        XCTAssertFalse(controller.isShown)
+        XCTAssertEqual(controller.field.stringValue, "")
+        // The hotkey press that took the keys: ignored.
+        clock += 100
+        controller.toggle()
+        XCTAssertFalse(controller.isShown)
+        clock += 60
+        controller.toggle()
+        XCTAssertTrue(controller.isShown)
+        controller.toggle()
+        XCTAssertFalse(controller.isShown)
+    }
+
+    func testKeptOpenStaysAndTheHotkeyBringsItBack() {
+        controller.show()
+        controller.keepOpen(true)
+        XCTAssertTrue(controller.state.keptOpen)
+        elsewhere()
+        XCTAssertTrue(controller.isShown)
+        XCTAssertFalse(controller.panel.isKeyWindow)
+        controller.toggle()
+        XCTAssertTrue(controller.isShown)
+        XCTAssertTrue(controller.panel.isKeyWindow)
+        controller.toggle()
+        XCTAssertFalse(controller.isShown)
+        // Every hide resets it.
+        XCTAssertFalse(controller.state.keptOpen)
+        // Only while shown.
+        controller.keepOpen(true)
+        XCTAssertFalse(controller.state.keptOpen)
+    }
+
+    func testStaysWhileItsOwnWindowHasTheKeys() {
+        controller.show()
+        let menu = Self.window()
+        controller.addCompanion(menu)
+        menu.makeKeyAndOrderFront(nil)
+        spin()
+        XCTAssertTrue(controller.isShown)
+        controller.panel.makeKeyAndOrderFront(nil)
+        spin()
+        XCTAssertTrue(controller.isShown)
+        menu.makeKeyAndOrderFront(nil)
+        spin()
+        elsewhere()
+        XCTAssertFalse(controller.isShown)
+        XCTAssertFalse(menu.isVisible, "its own windows go with it")
+        XCTAssertTrue(controller.companions.isEmpty)
+    }
+
+    func testHeldWhileChoosing() {
+        controller.show()
+        controller.hold(true)
+        elsewhere()
+        XCTAssertTrue(controller.isShown)
+        controller.hold(false)
+        XCTAssertTrue(controller.panel.isKeyWindow)
+    }
+
+    func testStaysForADragFromAnotherAppUntilItsDropHasLanded() {
+        var look = DragLook(buttons: 1, dragCount: 4)
+        controller.dragLook = { look }
+        controller.show()
+        elsewhere()
+        XCTAssertTrue(controller.isShown, "the button is down: it may be a drag")
+        look = DragLook(buttons: 1, dragCount: 5)
+        spin(0.12)
+        XCTAssertTrue(controller.isShown)
+        look = DragLook(buttons: 0, dragCount: 5)
+        spin(0.12)
+        XCTAssertTrue(controller.isShown, "the drop may still be on its way")
+        clock += DragWatch.dropGraceMs
+        spin(0.12)
+        XCTAssertFalse(controller.isShown)
+    }
+
+    func testAClickElsewhereHidesOnceLetGo() {
+        var look = DragLook(buttons: 1, dragCount: 4)
+        controller.dragLook = { look }
+        controller.show()
+        elsewhere()
+        XCTAssertTrue(controller.isShown)
+        look = DragLook(buttons: 0, dragCount: 4)
+        spin(0.12)
+        XCTAssertFalse(controller.isShown)
+    }
+
+    func testCommandWHidesAndCommandShiftLKeepsOpen() throws {
+        controller.show()
+        let panel = controller.panel
+        let keepOpen = try XCTUnwrap(
+            KeyEvents.key("L", ignoringModifiers: "L", keyCode: 0x25, modifiers: [.command, .shift], window: panel)
+        )
+        panel.sendEvent(keepOpen)
+        XCTAssertTrue(controller.state.keptOpen)
+        panel.sendEvent(keepOpen)
+        XCTAssertFalse(controller.state.keptOpen)
+        let close = try XCTUnwrap(KeyEvents.key("w", keyCode: 0x0D, modifiers: .command, window: panel))
+        panel.sendEvent(close)
+        XCTAssertFalse(controller.isShown)
+        controller.show()
+        panel.performClose(nil)
+        XCTAssertFalse(controller.isShown)
+    }
+
+    func testADisplayChangeHides() {
+        controller.show()
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: NSApp)
+        spin(0.05)
+        XCTAssertFalse(controller.isShown)
+    }
+
+    func testShowAndHideAreReported() {
+        var said: [String] = []
+        controller.onShow.append { said.append("show") }
+        controller.onHide.append { said.append("hide") }
+        controller.show()
+        controller.hide()
+        controller.hide()
+        XCTAssertEqual(said, ["show", "hide"])
+    }
+}
+#endif

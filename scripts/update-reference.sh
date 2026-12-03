@@ -23,6 +23,13 @@ paths=(
   src/renderer/index.css
   src/renderer/declarations.d.ts
   src/preload/launcher.ts
+  # The screen side of main: how the panel window is made, placed, shown
+  # and hidden, and what it asks of macOS natively.
+  src/main/launcher/window.ts
+  src/main/launcher/appearance.ts
+  src/main/launcher/native_modules/window_appearance.mm
+  src/main/launcher/native_modules/launcher_native.mm
+  src/tests/unit/dragPhase.test.ts
   # What the launcher page and Settings › Launcher import from elsewhere in
   # the app: the parity harness bundles the real page, so it needs them all.
   src/renderer/components/LauncherChoices.tsx
