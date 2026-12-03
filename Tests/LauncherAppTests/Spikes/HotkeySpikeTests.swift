@@ -39,7 +39,7 @@ final class HotkeySpikeTests: XCTestCase {
         var hotKeyID = EventHotKeyID(signature: signature, id: id)
         SetEventParameter(
             event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
-            ByteCount(MemoryLayout<EventHotKeyID>.size), &hotKeyID)
+            MemoryLayout<EventHotKeyID>.size, &hotKeyID)
         return SendEventToEventTarget(event, GetApplicationEventTarget())
     }
 

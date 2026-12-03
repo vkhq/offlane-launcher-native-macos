@@ -89,7 +89,7 @@ private func hotkeyPressed(
     var id = EventHotKeyID()
     let status = GetEventParameter(
         event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
-        nil, ByteCount(MemoryLayout<EventHotKeyID>.size), nil, &id
+        nil, MemoryLayout<EventHotKeyID>.size, nil, &id
     )
     guard status == noErr else { return status }
     MainActor.assumeIsolated { Hotkeys.shared.pressed(id) }
