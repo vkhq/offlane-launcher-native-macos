@@ -198,3 +198,33 @@ import Testing
         #expect(image.inkBounds(in: ParityRect(x: 0, y: 0, w: 1, h: 2), scale: 2, background: (19, 19, 19)) == nil)
     }
 }
+
+/// Files dragged out of the panel: when a row's press becomes a drag, and
+/// what the panel does once it ends.
+@Suite struct DragOutRulesTests {
+    private let frame = CGRect(x: 100, y: 200, width: 750, height: 475)
+
+    @Test func aPressBecomesADragOnceThePointerHasGoneFarEnough() {
+        let at = CGPoint(x: 10, y: 10)
+        #expect(!DragOutRules.started(from: at, to: at))
+        #expect(!DragOutRules.started(from: at, to: CGPoint(x: 12, y: 12)))
+        #expect(DragOutRules.started(from: at, to: CGPoint(x: 14, y: 10)))
+        #expect(DragOutRules.started(from: at, to: CGPoint(x: 10, y: 5)))
+    }
+
+    @Test func droppedElsewhereItHidesUnlessKeptOpen() {
+        let finder = CGPoint(x: 40, y: 40)
+        #expect(DragOutRules.ended(at: finder, panel: frame, keptOpen: false) == .hide)
+        #expect(DragOutRules.ended(at: finder, panel: frame, keptOpen: true) == .stay)
+    }
+
+    @Test func droppedBackOnThePanelItTakesTheKeys() {
+        for point in [CGPoint(x: 100, y: 200), CGPoint(x: 500, y: 400), CGPoint(x: 849.5, y: 674.5)] {
+            #expect(DragOutRules.ended(at: point, panel: frame, keptOpen: false) == .focus)
+            #expect(DragOutRules.ended(at: point, panel: frame, keptOpen: true) == .focus)
+        }
+        // The far edges are outside, as the reference's bounds check.
+        #expect(DragOutRules.ended(at: CGPoint(x: 850, y: 400), panel: frame, keptOpen: false) == .hide)
+        #expect(DragOutRules.ended(at: CGPoint(x: 500, y: 675), panel: frame, keptOpen: false) == .hide)
+    }
+}

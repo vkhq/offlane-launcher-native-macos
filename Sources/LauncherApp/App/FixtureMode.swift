@@ -10,7 +10,8 @@ import LauncherKit
 /// with the core, asking the fake core (which knows only the state's own
 /// text and ⌘K list): ↑/↓ move the selection, ⌘K opens and closes the
 /// state's action panel, Esc clears the text and then hides; ⌥Space shows
-/// it again.
+/// it again. `--fixture effects` is a tour of the effects instead
+/// (`FakeScenario.effectsTour`).
 @MainActor
 enum FixtureMode {
     static func name(in arguments: [String]) -> String? {
@@ -30,6 +31,7 @@ enum FixtureMode {
     /// to keep.
     @discardableResult
     static func start(_ name: String, on panel: PanelController) -> (CoreLink, PanelCore)? {
+        if name == FakeScenario.effectsTourName { return tour(on: panel) }
         guard let recorded = shown(name) else {
             NSLog("Offlane Launcher: no fixture named \(name) in Resources/Fixtures")
             return nil
@@ -67,6 +69,18 @@ enum FixtureMode {
         }
         panel.show()
         panel.keepOpen(true)
+        return (link, panelCore)
+    }
+
+    /// `--fixture effects`: a fake core that answers with every effect, on
+    /// things every Mac has, through the panel's usual path (shown, searched,
+    /// run); the panel hides as it does with the core, and ⌥Space brings it
+    /// back.
+    static func tour(on panel: PanelController) -> (CoreLink, PanelCore) {
+        let link = CoreLink.toFake(FakeCore(scenario: .effectsTour))
+        let panelCore = PanelCore(panel: panel, link: link)
+        link.start()
+        panel.show()
         return (link, panelCore)
     }
 

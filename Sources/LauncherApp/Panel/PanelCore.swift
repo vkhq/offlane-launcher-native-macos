@@ -5,21 +5,39 @@ import LauncherKit
 /// Joins the panel to the core through a `PanelDriver`: the field's edits
 /// and the panel's keys go to the driver, and what it hands back is drawn
 /// (rows, selection, footer, numbers, the ⌘K panel) or done (the field's
-/// text set, hiding). On show the front app is read and told to the core;
-/// on hide everything stops and the core is told.
+/// text set, hiding), and the effects of a run's answer are carried out
+/// (`AppEffects`). On show the front app is read and told to the core, and
+/// the launcher's own Accessibility when it changed; on hide everything
+/// stops and the core is told.
 @MainActor
 final class PanelCore {
     let driver: PanelDriver
+    let effects: AppEffects
     private unowned let panel: PanelController
+    private let link: CoreLink
     /// ⌘ is down, as the last modifier change said.
     private var command = false
     private var observers: [NSObjectProtocol] = []
+    private var pointerMonitor: Any?
+    /// The row the left button went down on, and where; whether the core has
+    /// been asked to drag it this press; the last move with it down.
+    private var press: (item: Item, at: CGPoint)?
+    private var dragAsked = false
+    private var lastDrag: NSEvent?
+    /// The Accessibility last told to the core; nil, not yet on this
+    /// connection.
+    private var toldAccessibility: Bool?
+    /// Whether macOS lets the launcher paste (tests set their own).
+    var accessibility: @MainActor () -> Bool = { MacPasteSystem.accessibility }
 
     /// With `fixture`, the panel shows a recorded state: showing doesn't ask
     /// the core, and the state is taken over with `adopt` once drawn.
     init(panel: PanelController, link: CoreLink, fixture: Bool = false) {
         self.panel = panel
+        self.link = link
         driver = PanelDriver(core: link.connection)
+        effects = AppEffects(panel: panel)
+        driver.host = effects
         wire(link: link, fixture: fixture)
     }
 
@@ -55,18 +73,83 @@ final class PanelCore {
             driver.actionsClosed()
         }
         if !fixture {
-            panel.onShow.append { driver.showing(frontApp: FrontApp.current()) }
+            panel.onShow.append { [weak self] in
+                driver.showing(frontApp: FrontApp.current())
+                self?.tellAccessibility()
+            }
         }
         panel.onHide.append { [weak self] in
-            self?.command = false
+            guard let self else { return }
+            command = false
+            press = nil
+            lastDrag = nil
+            effects.previews.close()
             driver.hidden()
         }
         link.onEvent.append { name, payload in driver.event(name, payload: payload) }
-        link.onRefetch.append { _ in driver.refetch() }
+        link.onRefetch.append { [weak self] _ in
+            // A new connection: the core is told again on the next show.
+            self?.toldAccessibility = nil
+            driver.refetch()
+        }
+
+        let connection = link.connection
+        effects.onClipboardHold = { on in
+            Task { try? await connection.notify(LauncherAnswers.clipboardHoldMethod, try JSONValue(encoding: LauncherAnswers.ClipboardHoldParams(on: on))) }
+        }
+        effects.dragEvent = { [weak self] in self?.lastDrag }
+        panel.panel.onMouse = { [weak self] event in self?.mouse(event) }
+        // The pointer moving keeps a note that would hide the panel.
+        panel.panel.acceptsMouseMovedEvents = true
+        pointerMonitor = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved) { [weak driver] event in
+            let at = NSEvent.mouseLocation
+            MainActor.assumeIsolated { driver?.pointer(x: Double(at.x), y: Double(at.y)) }
+            return event
+        }
+    }
+
+    /// Tells the core whether macOS lets this launcher paste, when that
+    /// changed (Settings' Permissions rows).
+    private func tellAccessibility() {
+        let now = accessibility()
+        guard now != toldAccessibility else { return }
+        toldAccessibility = now
+        let connection = link.connection
+        Task {
+            try? await connection.notify(
+                LauncherAnswers.permissionMethod, try JSONValue(encoding: LauncherAnswers.PermissionParams(accessibility: now)))
+        }
+    }
+
+    /// A press on a row that moves far enough becomes a drag: the core is
+    /// asked which files go with it, and the drag begins with them if the
+    /// button is still down by then.
+    private func mouse(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown:
+            lastDrag = nil
+            dragAsked = false
+            let height = panel.panel.contentView?.bounds.height ?? panel.panel.frame.height
+            let listY = height - event.locationInWindow.y - Tokens.Spacing.s16
+            press = panel.actions.isOpen ? nil
+                : panel.results.row(atListY: listY).map { (item: $0, at: event.locationInWindow) }
+        case .leftMouseDragged:
+            lastDrag = event
+            guard let press, !dragAsked, DragOutRules.started(from: press.at, to: event.locationInWindow) else { return }
+            dragAsked = true
+            driver.drag(press.item)
+        default:
+            press = nil
+        }
     }
 
     /// ↑/↓ (⌃P/⌃N), ↵, ⇥, Esc from the field's text system.
     private func fieldCommand(_ command: FieldCommand) -> Bool {
+        // Esc closes a preview first, as it does anywhere else.
+        if command == .escape, effects.previews.isOpen {
+            effects.previews.close()
+            return true
+        }
         // Only a key event can say whether it repeats.
         let event = NSApp.currentEvent
         let isRepeat = event?.type == .keyDown ? event?.isARepeat ?? false : false
@@ -91,6 +174,10 @@ final class PanelCore {
     /// handling it. ↑/↓ and ⌃P/⌃N are left to the field's commands.
     private func keyDown(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if effects.previews.isOpen, Self.closesPreview(event, flags: flags) {
+            if !event.isARepeat { effects.previews.close() }
+            return true
+        }
         let commandOnly = flags.contains(.command) && !flags.contains(.control) && !flags.contains(.option)
         if commandOnly, !panel.actions.isOpen {
             let character = event.charactersIgnoringModifiers ?? ""
@@ -132,6 +219,15 @@ final class PanelCore {
         case .close:
             panel.actions.close()
         }
+    }
+
+    /// Space and ⌘Y close a preview, as they do anywhere else (Esc comes as
+    /// the field's command).
+    static func closesPreview(_ event: NSEvent, flags: NSEvent.ModifierFlags) -> Bool {
+        let others = flags.subtracting([.numericPad, .function, .capsLock])
+        let character = event.charactersIgnoringModifiers?.lowercased()
+        if others.isEmpty { return event.keyCode == 49 || event.keyCode == 53 }
+        return others == .command && character == "y"
     }
 
     /// ↵ or the keypad's enter.

@@ -1,6 +1,7 @@
 #if canImport(AppKit)
 import AppKit
 import LauncherKit
+import Quartz
 
 /// The launcher's window: a panel without a frame that takes keys while another
 /// app stays the active one, above other apps' windows (full-screen ones
@@ -96,6 +97,11 @@ final class LauncherPanel: NSPanel {
     var onKeyDown: ((NSEvent) -> Bool)?
     /// ⌘ (or another modifier) went down or up.
     var onFlagsChanged: ((NSEvent) -> Void)?
+    /// The left button went down, moved down or up, in the panel.
+    var onMouse: ((NSEvent) -> Void)?
+    /// Quick Look over the panel, which the panel controls while it has a
+    /// file to show.
+    weak var previews: Previews?
 
     override func sendEvent(_ event: NSEvent) {
         switch event.type {
@@ -104,10 +110,26 @@ final class LauncherPanel: NSPanel {
             if onKeyDown?(event) == true { return }
         case .flagsChanged:
             onFlagsChanged?(event)
+        case .leftMouseDown, .leftMouseDragged, .leftMouseUp:
+            onMouse?(event)
         default:
             break
         }
         super.sendEvent(event)
+    }
+
+    // Quick Look asks the key window's responders for a controller: the
+    // panel is, while it has a file to show.
+    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool {
+        previews?.accepts ?? false
+    }
+
+    override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        previews?.begin(panel)
+    }
+
+    override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        previews?.end(panel)
     }
 
     /// A Close from a menu hides it as ⌘W does.

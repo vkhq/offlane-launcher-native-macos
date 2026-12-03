@@ -48,8 +48,18 @@ public struct FakeScenario: Codable, Sendable, Equatable {
     public var actions: [String: LauncherAnswers.Actions]
     /// Run answers by `"<item id> <action>"`, `"<item id> secondary"` (⌘↵)
     /// or `"<item id>"`, used in turn, the last then repeated; otherwise done
-    /// and hide.
+    /// and hide. A run an effect said comes next (with what was chosen or
+    /// selected) is first looked for as `"<item id> <action> then"`, and
+    /// `{chosen.app.path}`, `{chosen.app.name}`, `{chosen.folder}` and
+    /// `{selection}` (`{selection:url}` encoded for a URL's query) in its
+    /// strings are what came with it.
     public var runs: [String: [JSONValue]]
+    /// What `launcher.drag` answers, by item id (a run's answer, its
+    /// `dragOut` effect naming the files); otherwise nothing is dragged.
+    public var drags: [String: JSONValue]
+    /// What `launcher.undo` answers (the note it says), in turn, the last
+    /// then repeated; none: null, nothing to undo.
+    public var undo: [JSONValue]
     /// Before answering a method, wait this long (ms).
     public var delays: [String: Int]
     /// Sent once events are subscribed to.
@@ -60,7 +70,8 @@ public struct FakeScenario: Codable, Sendable, Equatable {
         searches: [String: LauncherAnswers.Search] = [:], chunks: [String: [Chunk]] = [:],
         searchDelays: [String: Int] = [:], shown: LauncherAnswers.Shown? = nil,
         actions: [String: LauncherAnswers.Actions] = [:],
-        runs: [String: [JSONValue]] = [:], delays: [String: Int] = [:], events: [Event] = []
+        runs: [String: [JSONValue]] = [:], drags: [String: JSONValue] = [:], undo: [JSONValue] = [], delays: [String: Int] = [:],
+        events: [Event] = []
     ) {
         self.name = name
         self.hello = hello
@@ -71,6 +82,8 @@ public struct FakeScenario: Codable, Sendable, Equatable {
         self.shown = shown
         self.actions = actions
         self.runs = runs
+        self.drags = drags
+        self.undo = undo
         self.delays = delays
         self.events = events
     }
@@ -78,7 +91,7 @@ public struct FakeScenario: Codable, Sendable, Equatable {
     public static func actionsKey(_ itemId: String, _ filter: String) -> String { "\(itemId)\t\(filter)" }
 
     private enum CodingKeys: String, CodingKey {
-        case name, hello, refuseHello, searches, chunks, searchDelays, shown, actions, runs, delays, events
+        case name, hello, refuseHello, searches, chunks, searchDelays, shown, actions, runs, drags, undo, delays, events
     }
 
     public init(from decoder: Decoder) throws {
@@ -93,6 +106,8 @@ public struct FakeScenario: Codable, Sendable, Equatable {
             shown: try c.decodeIfPresent(LauncherAnswers.Shown.self, forKey: .shown),
             actions: try c.decodeIfPresent([String: LauncherAnswers.Actions].self, forKey: .actions) ?? [:],
             runs: try c.decodeIfPresent([String: [JSONValue]].self, forKey: .runs) ?? [:],
+            drags: try c.decodeIfPresent([String: JSONValue].self, forKey: .drags) ?? [:],
+            undo: try c.decodeIfPresent([JSONValue].self, forKey: .undo) ?? [],
             delays: try c.decodeIfPresent([String: Int].self, forKey: .delays) ?? [:],
             events: try c.decodeIfPresent([Event].self, forKey: .events) ?? [])
     }
@@ -291,15 +306,53 @@ public actor FakeCore {
             let action = params["action"]?.stringValue
                 ?? (params["secondary"]?.boolValue == true ? "secondary" : nil)
             let key = action.map { "\(id) \($0)" }
-            guard let use = key.flatMap({ scenario.runs[$0] != nil ? $0 : nil }) ?? (scenario.runs[id] != nil ? id : nil),
+            let context = params["context"]?.objectValue ?? [:]
+            let continued = params["chosen"] != nil || context["selection"] != nil || params["token"] != nil
+            let then = continued ? "\(key ?? id) then" : nil
+            guard let use = [then, key, id].compactMap({ $0 }).first(where: { scenario.runs[$0] != nil }),
                   let answers = scenario.runs[use], !answers.isEmpty
             else { return .success(["kind": "done", "hide": true]) }
             let turn = runsUsed[use, default: 0]
             runsUsed[use] = turn + 1
-            return .success(answers[min(turn, answers.count - 1)])
+            return .success(Self.filled(answers[min(turn, answers.count - 1)], from: params))
+        case Contract.Methods.Undo.name:
+            guard !scenario.undo.isEmpty else { return .success(.null) }
+            let turn = runsUsed["\tundo", default: 0]
+            runsUsed["\tundo"] = turn + 1
+            return .success(scenario.undo[min(turn, scenario.undo.count - 1)])
+        case LauncherAnswers.dragMethod:
+            let id = params["itemId"]?.stringValue ?? ""
+            return .success(scenario.drags[id] ?? ["kind": "done", "hide": false])
         default:
             return .failure(CoreError(code: ErrorCode.noMethod, message: "The fake core has no \(request.method)."))
         }
+    }
+
+    /// What came with a run put into its answer's strings.
+    static func filled(_ answer: JSONValue, from params: JSONObject) -> JSONValue {
+        let chosen = params["chosen"]?.objectValue
+        let app = chosen?["app"]?.objectValue
+        let selection = params["context"]?.objectValue?["selection"]?.stringValue ?? ""
+        var query = CharacterSet.urlQueryAllowed
+        query.remove(charactersIn: "&=+?#")
+        let values = [
+            "{chosen.app.path}": app?["path"]?.stringValue ?? "",
+            "{chosen.app.name}": app?["name"]?.stringValue ?? "",
+            "{chosen.folder}": chosen?["folder"]?.stringValue ?? "",
+            "{selection:url}": selection.addingPercentEncoding(withAllowedCharacters: query) ?? "",
+            "{selection}": selection,
+        ]
+        func fill(_ value: JSONValue) -> JSONValue {
+            switch value {
+            case .string(var text):
+                for (name, said) in values { text = text.replacingOccurrences(of: name, with: said) }
+                return .string(text)
+            case .array(let items): return .array(items.map(fill))
+            case .object(let object): return .object(JSONObject(object.map { ($0.key, fill($0.value)) }))
+            default: return value
+            }
+        }
+        return fill(answer)
     }
 
     private func encoded(_ value: some Encodable) -> Result<JSONValue, CoreError> {

@@ -81,6 +81,15 @@ final class ResultsModel {
         geometry.height + shown.notes.reduce(0) { $0 + NoteView.height($1.kind) } + Tokens.Spacing.s14
     }
 
+    /// The row at `y` points below the top of the list (the search row's
+    /// bottom), as scrolled now; nil over a heading, a note or nothing.
+    func row(atListY y: CGFloat) -> Item? {
+        guard y >= 0, y < viewport else { return nil }
+        let at = Double(y + shown.scrollTop)
+        guard let index = geometry.rows.firstIndex(where: { $0.contains(at) }) else { return nil }
+        return shown.rows[index]
+    }
+
     func select(_ index: Int) {
         guard shown.rows.indices.contains(index) else { return }
         shown.selected = index
