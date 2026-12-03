@@ -888,14 +888,9 @@ about one in five needs a follow-up for a failing Mac run.
 ## 9. Owner checks (at phase ends)
 
 - **N0:**
-  - **Before batch 2:** merge `.github/workflows/mac.yml` into `main` (or the
-    whole batch 1 branch). `gh workflow run mac.yml` only finds a workflow
-    that is on the default branch; until then a push to a `claude/...`
-    branch runs it instead (with the tests), which the push trigger at the
-    top of `mac.yml` says. Once it is on `main`, that trigger can go;
-  - this repo has no licence file yet, and `reference/offlane-app` is a copy
-    of GPL-3.0 files (its `LICENSE` is copied with them): choose this repo's
-    licence;
+  - ✅ batch 1 merged into `main` (3 Dec 2026); `mac.yml` now runs only
+    through `gh workflow run`, and the push trigger is gone;
+  - ✅ licence: GPL-3.0, the same as Offlane (`LICENSE`, 3 Dec 2026);
   - the app opens with its icon (`scripts/get-mac-build.sh <branch>`): the
     menu bar shows Offlane's tray icon, and its menu has "Quit Offlane
     Launcher", which quits it;

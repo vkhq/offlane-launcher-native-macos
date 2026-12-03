@@ -14,3 +14,7 @@ plan is in `docs/plan/launcher-plan.md`.
 
 macOS 14 or later. Built by Claude Code cloud sessions and tested on a
 GitHub-hosted Mac.
+
+## Licence
+
+GPL-3.0, the same as Offlane. See `LICENSE`.

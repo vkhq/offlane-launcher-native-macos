@@ -3,13 +3,9 @@
 # scripts/get-mac-build.sh to fetch. Started by hand or by a cloud session:
 #   gh workflow run mac.yml --ref <branch>               (just the app)
 #   gh workflow run mac.yml --ref <branch> -f tests=true (tests first)
-# `gh workflow run` needs this file on the default branch. Until it is there,
-# a push to a session branch (claude/...) runs it, with the tests.
 name: mac
 
 on:
-  push:
-    branches: ['claude/**']
   workflow_dispatch:
     inputs:
       tests:
@@ -65,7 +61,7 @@ jobs:
         run: swift build
 
       - name: Tests on macOS
-        if: ${{ inputs.tests || github.event_name == 'push' }}
+        if: ${{ inputs.tests }}
         run: swift test --parallel 2>&1 | tee test-log.txt
 
       - name: Build the app
@@ -98,7 +94,7 @@ jobs:
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && (inputs.tests || github.event_name == 'push') }}
+        if: ${{ always() && inputs.tests }}
         continue-on-error: true
         with:
           name: test-log
