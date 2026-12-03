@@ -3,8 +3,8 @@ import AppKit
 import LauncherKit
 import SwiftUI
 
-/// What sits at a row's left (`RowLook.Picture`), as the reference's
-/// ResultList.tsx and RowIcon.tsx draw it. Its frame is the tile's: an
+/// What sits at a row's left (`RowLook.Picture`), Offlane's own pictures
+/// of its kinds of row (the reference's RowIcon.tsx). Its frame is the tile's: an
 /// app's icon reaches 2 pt beyond it all round, as the reference's `-m-0.5`.
 struct RowPicture: View {
     let picture: RowLook.Picture
@@ -197,7 +197,7 @@ struct ClipSample: View {
         }
         .frame(width: size, height: size)
         .clipShape(shape)
-        .overlay(shape.strokeBorder(Tokens.Color.launcherLine.color, lineWidth: Tokens.BorderWidth.px1))
+        .overlay(shape.strokeBorder(Color(nsColor: .separatorColor), lineWidth: Tokens.BorderWidth.px1))
     }
 }
 
@@ -265,14 +265,14 @@ enum CSSColour {
 /// 16-unit grid.
 struct ActionGlyph: View {
     let id: String
-    var color: TokenColor = Tokens.Color.white
+    var color: Color = .primary
 
     var body: some View {
         let glyphs = ArtStore.shared?.glyphs
         let path = glyphs?.paths[id].map { ArtStore.path($0) }
         let grid = glyphs?.viewBox[2] ?? 16
         let width = glyphs?.lineWidth ?? 1.5
-        let paint = color.color
+        let paint = color
         Canvas { context, size in
             guard let path else { return }
             context.scaleBy(x: size.width / grid, y: size.height / grid)

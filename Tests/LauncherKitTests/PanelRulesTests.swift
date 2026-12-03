@@ -169,22 +169,6 @@ import Testing
     }
 }
 
-@Suite struct SearchRowMetricsTests {
-    @Test func theFieldsLineBox() {
-        // 17 px text in the page's 1.5 line height.
-        #expect(Tokens.LineHeight.base.points(forFontSize: Tokens.FontSize.px17.size) == 25.5)
-    }
-
-    /// Inter (ascent 0.96875 em, descent 0.2421875 em) in a 1.5 line box,
-    /// where Chromium puts the baseline (measured in the page: an empty
-    /// inline block on the baseline, for each size the launcher uses).
-    @Test(arguments: [(11.0, 12.0), (12, 13), (13, 14), (17, 18), (22, 24)])
-    func baselineAsChromium(size: Double, baseline: Double) {
-        let lineHeight = Tokens.LineHeight.base.points(forFontSize: size)
-        #expect(TextBox.baseline(lineHeight: lineHeight, ascent: 0.96875 * size, descent: 0.2421875 * size) == baseline)
-    }
-}
-
 @Suite struct InkBoundsTests {
     @Test func findsWhatIsDrawn() {
         // 4 × 4 pixels at 2x (2 × 2 points), one pixel drawn at (3, 1).

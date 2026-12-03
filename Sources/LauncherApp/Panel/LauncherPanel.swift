@@ -177,8 +177,6 @@ final class LauncherPanel: NSPanel {
     private lazy var keyFieldEditor: KeyFieldEditor = {
         let editor = KeyFieldEditor()
         editor.isFieldEditor = true
-        // The reference's caret-white.
-        editor.insertionPointColor = Tokens.Color.white.nsColor
         return editor
     }()
 

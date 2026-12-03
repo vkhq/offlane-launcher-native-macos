@@ -17,7 +17,7 @@ final class PanelControllerBehaviourTests: XCTestCase {
 
     override func setUp() async throws {
         NSApplication.shared.setActivationPolicy(.accessory)
-        controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        controller = PanelController()
         controller.now = { [unowned self] in self.clock }
         // No button down: losing the keys is never a drag, unless a test says.
         controller.dragLook = { DragLook(buttons: 0, dragCount: 1) }
@@ -217,9 +217,12 @@ final class PanelControllerBehaviourTests: XCTestCase {
         let field = controller.field
         XCTAssertTrue(field.window === controller.panel)
         let inWindow = field.convert(field.bounds, to: nil)
-        // Its text starts at x 50: the field reaches out by its own inset.
-        XCTAssertEqual(inWindow.minX + field.textInset - SearchField.cellCorrection.dx, 50, accuracy: 0.01)
-        XCTAssertEqual(inWindow.width - 2 * field.textInset, 684, accuracy: 0.01)
+        // After the 16 pt edge, the 22 pt glyph and the 12 pt gap, to the
+        // other edge; centred down the 64 pt row, in the system's Title 2.
+        XCTAssertEqual(inWindow.minX, 50, accuracy: 0.01)
+        XCTAssertEqual(inWindow.width, 684, accuracy: 0.01)
+        XCTAssertEqual(controller.panel.frame.height - inWindow.midY, 32, accuracy: 1)
+        XCTAssertEqual(field.font, PanelText.field)
         XCTAssertTrue(controller.panel.firstResponder === field.currentEditor())
     }
 }

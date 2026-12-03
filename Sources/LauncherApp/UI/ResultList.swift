@@ -2,10 +2,10 @@
 import LauncherKit
 import SwiftUI
 
-/// The rows under the search field (the reference's ResultList.tsx and the
-/// scroller round it in LauncherApp.tsx): sections under headings, the notes
+/// The rows under the search field: sections under headings, the notes
 /// under them, room at the bottom for the footer, scrolled as the model
-/// says and fading out over the last 15%.
+/// says and fading out over the last 15% (the list becomes a native
+/// scroll view later in the rework).
 struct ResultList: View {
     let model: ResultsModel
 
@@ -18,14 +18,12 @@ struct ResultList: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(shown.sections.enumerated()), id: \.offset) { place, section in
                         SectionHeading(text: section.heading)
-                            .probe("heading-\(place)")
                         ForEach(Array(section.items.enumerated()), id: \.offset) { offset, item in
                             let index = starts[place] + offset
                             ResultRow(
                                 item: item, index: index, active: index == shown.selected,
                                 numbers: shown.numbers, aliases: shown.aliases
                             )
-                            .probe("row-\(index)")
                             .contentShape(Rectangle())
                             .onContinuousHover { phase in
                                 if case .active = phase { model.hovered(index) }
@@ -36,10 +34,9 @@ struct ResultList: View {
                 }
                 .padding(.horizontal, Tokens.Spacing.s2)
                 .padding(.bottom, Tokens.Spacing.s1)
-                .probe("list")
             }
-            ForEach(Array(shown.notes.enumerated()), id: \.offset) { place, note in
-                NoteView(note: note).probe("note-\(place)")
+            ForEach(Array(shown.notes.enumerated()), id: \.offset) { _, note in
+                NoteView(note: note)
             }
             // Room under the rows: the footer floats over it.
             Color.clear.frame(height: Tokens.Spacing.s14)
@@ -58,69 +55,68 @@ struct ResultList: View {
                 startPoint: .top, endPoint: .bottom
             )
         }
-        .probe("scroller")
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Results")
     }
 }
 
-/// A section's heading: 11 pt at 60%, on the bottom of a 32 pt band.
+/// A section's heading: Subheadline (11 pt) semibold, secondary, on the
+/// bottom of a 32 pt band.
 struct SectionHeading: View {
     let text: String
 
-    static let style = TextStyle(
-        size: Tokens.FontSize.px11.size, weight: Tokens.Weight.medium, color: Tokens.Color.launcherSoft
-    )
-
     var body: some View {
-        let width = Tokens.Panel.width - 2 * Tokens.Spacing.s2
-        let style = Self.style
-        InkText(text: text, style: style, width: width - 2 * Tokens.Spacing.s2)
-            .padding(.leading, Tokens.Spacing.s2)
-            .padding(.top, Tokens.Spacing.s8 - Tokens.Spacing.s1_5 - style.lineHeight)
-            .frame(width: width, height: Tokens.Spacing.s8, alignment: .topLeading)
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .padding(.horizontal, Tokens.Spacing.s2)
+            .padding(.bottom, Tokens.Spacing.s1_5)
+            .frame(width: ResultRow.width, height: Tokens.Spacing.s8, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Words under the rows: a search's note (12 pt at 60%), or the centred
-/// words for when nothing shows (13 pt medium at 60%).
+/// Words under the rows: a search's note (Callout, secondary), or the
+/// centred words for when nothing shows (Body, secondary).
 struct NoteView: View {
     let note: ResultsShown.Note
 
-    static let noteStyle = TextStyle(
-        size: Tokens.FontSize.px12.size, weight: TextStyle.normalWeight, color: Tokens.Color.launcherSoft
-    )
-    static let emptyStyle = TextStyle.rowSoft
-
+    /// How tall a note is, for the list's scrolling.
+    @MainActor
     static func height(_ kind: ResultsShown.Note.Kind) -> CGFloat {
         switch kind {
-        case .note: Tokens.Spacing.s1 + noteStyle.lineHeight + Tokens.Spacing.s3
-        case .empty: Tokens.Spacing.s3 + emptyStyle.lineHeight + Tokens.Spacing.s6
+        case .note: Tokens.Spacing.s1 + PanelText.lineHeight(.callout) + Tokens.Spacing.s3
+        case .empty: Tokens.Spacing.s3 + PanelText.lineHeight(.body) + Tokens.Spacing.s6
         }
     }
 
     var body: some View {
-        let width = Tokens.Panel.width
         switch note.kind {
         case .note:
-            InkText(text: note.text, style: Self.noteStyle, width: width - 2 * Tokens.Spacing.s4)
-                .padding(.leading, Tokens.Spacing.s4)
+            Text(note.text)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .padding(.horizontal, Tokens.Spacing.s4)
                 .padding(.top, Tokens.Spacing.s1)
-                .frame(width: width, height: Self.height(.note), alignment: .topLeading)
+                .frame(width: Tokens.Panel.width, height: Self.height(.note), alignment: .topLeading)
         case .empty:
-            let text = min(TextFonts.width(note.text, Self.emptyStyle), width)
-            InkText(text: note.text, style: Self.emptyStyle, width: text)
+            Text(note.text)
+                .font(.body.weight(.medium))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .padding(.horizontal, Tokens.Spacing.s4)
                 .padding(.top, Tokens.Spacing.s3)
-                .frame(width: width, height: Self.height(.empty), alignment: .top)
+                .frame(width: Tokens.Panel.width, height: Self.height(.empty), alignment: .top)
         }
     }
 }
 
-/// One row: its picture, title, subtitle, alias and kind, laid out as the
-/// reference's flex row (`RowLayout`), 38 pt tall (56 for the calculator's
-/// answer), the selected one on a 10% white rounded band, a dimmed one at
-/// 40%.
+/// One row: its picture, title, subtitle, alias and kind, 38 pt tall (56
+/// for the calculator's answer), the selected one on a rounded band, a
+/// dimmed one faded. A file's name keeps up to 70% of the row and its
+/// folder gives way; elsewhere the title gives way first.
 struct ResultRow: View {
     let item: Item
     let index: Int
@@ -129,75 +125,53 @@ struct ResultRow: View {
     let aliases: [String: String]
 
     static let width = Tokens.Panel.width - 2 * Tokens.Spacing.s2
-    static let aliasStyle = TextStyle(
-        size: Tokens.FontSize.px11.size, weight: Tokens.Weight.medium, color: Tokens.Color.launcherSoft
-    )
-    static let answerStyle = TextStyle(
-        size: Tokens.FontSize.px22.size, weight: Tokens.Weight.medium, color: Tokens.Color.white
-    )
+    /// The most of the row a file's name takes.
+    static let titleShare: CGFloat = 0.7
 
     var body: some View {
         let answer = RowLook.isAnswer(item)
-        let height = answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5
-        let titleStyle = answer ? Self.answerStyle : TextStyle.row
-        let soft = TextStyle.rowSoft
+        let leads = RowLook.titleLeads(item)
         let label = RowLook.label(for: item)
         let shortcut = numbers ? RowLook.shortcut(index) : nil
         let alias = RowLook.alias(for: item, aliases: aliases)
-        let border = Tokens.BorderWidth.px1
-        let aliasPad = Tokens.Spacing.s1_5 + border
-        let labelWidth = TextFonts.width(label, soft)
-        let keyWidth = shortcut.map { TextFonts.width($0, soft) } ?? 0
-        let tile = Tokens.Spacing.s5_5
-        let layout = RowLayout(
-            width: Self.width, padding: Tokens.Spacing.s2, gap: Tokens.Spacing.s3, picture: tile,
-            title: TextFonts.width(item.title, titleStyle),
-            subtitle: item.subtitle.map { TextFonts.width($0, soft) },
-            alias: alias.map { TextFonts.width($0, Self.aliasStyle) + 2 * aliasPad },
-            kind: Tokens.Spacing.s3 + max(labelWidth, keyWidth),
-            titleLeads: RowLook.titleLeads(item)
-        )
         let picture = ArtStore.shared.map { RowLook.picture(for: item, art: $0) }
             ?? .lineIcon(name: "File", tile: "system")
-        ZStack(alignment: .topLeading) {
+        HStack(spacing: Tokens.Spacing.s3) {
+            RowPicture(picture: picture)
+            title(answer: answer, leads: leads)
+            if let subtitle = item.subtitle {
+                Text(subtitle)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(leads ? .middle : .tail)
+                    .layoutPriority(leads ? 0 : 1)
+            }
+            if let alias {
+                AliasCapsule(text: alias)
+                    .fixedSize()
+                    .layoutPriority(2)
+            }
+            Spacer(minLength: 0)
+            // The kind, or with ⌘ held its key, in the same place.
+            ZStack(alignment: .trailing) {
+                Text(label).opacity(shortcut == nil ? 1 : 0)
+                if let shortcut { Text(shortcut) }
+            }
+            .font(.body)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .fixedSize()
+            .layoutPriority(2)
+        }
+        .padding(.horizontal, Tokens.Spacing.s2)
+        .frame(width: Self.width, height: answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5, alignment: .leading)
+        .background {
             if active {
-                RoundedRectangle(cornerRadius: Tokens.Radius.px10, style: .circular)
+                RoundedRectangle(cornerRadius: Tokens.Radius.px10, style: .continuous)
                     .fill(Tokens.Color.launcherActive.color)
             }
-            pictureView(picture)
-                .padding(.leading, layout.picture.x - pictureMargin(picture))
-                .padding(.top, (height - tile) / 2 - pictureMargin(picture))
-            InkText(text: item.title, style: titleStyle, width: layout.title.width, x: layout.title.x)
-                .padding(.top, (height - titleStyle.lineHeight) / 2)
-            if let subtitle = item.subtitle, let span = layout.subtitle {
-                InkText(text: subtitle, style: soft, width: span.width, x: span.x)
-                    .padding(.top, (height - soft.lineHeight) / 2)
-            }
-            if let alias, let span = layout.alias {
-                AliasCapsule(text: alias, width: span.width, x: span.x)
-                    .padding(.top, (height - Self.aliasStyle.lineHeight - 2 * border) / 2)
-            }
-            // The kind, or with ⌘ held its key, each placed on its own (a
-            // fraction of a point in, as Chromium sets them).
-            let kindText = layout.kind.x + Tokens.Spacing.s3
-            Group {
-                InkText(text: label, style: soft, width: labelWidth, x: kindText)
-                    .opacity(shortcut == nil ? 1 : 0)
-                if let shortcut {
-                    InkText(
-                        text: shortcut, style: soft, width: layout.kind.width - Tokens.Spacing.s3,
-                        trailing: true, x: kindText
-                    )
-                }
-            }
-            .padding(.top, (height - soft.lineHeight) / 2)
-            Color.clear
-                .frame(width: layout.kind.width, height: soft.lineHeight)
-                .probe("row-kind-\(index)")
-                .padding(.leading, layout.kind.x)
-                .padding(.top, (height - soft.lineHeight) / 2)
         }
-        .frame(width: Self.width, height: height, alignment: .topLeading)
         .opacity(item.dimmed == nil ? 1 : Tokens.Opacity.o40)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(item.title)
@@ -206,48 +180,41 @@ struct ResultRow: View {
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 
-    /// The picture with its probe: an app's icon reports its own 26 pt box.
+    /// The title: Body medium (Title for the calculator's answer). A file's
+    /// name is held to its share of the row at most; others give way.
     @ViewBuilder
-    private func pictureView(_ picture: RowLook.Picture) -> some View {
-        if case .appIcon(let path) = picture {
-            AppIcon(path: path)
-                .frame(width: Tokens.Spacing.s6_5, height: Tokens.Spacing.s6_5)
-                .probe("row-icon-\(index)")
+    private func title(answer: Bool, leads: Bool) -> some View {
+        let text = Text(item.title)
+            .font(answer ? .title.weight(.medium) : .body.weight(.medium))
+            .lineLimit(1)
+            .truncationMode(leads ? .middle : .tail)
+        if leads {
+            text
+                .frame(maxWidth: Self.width * Self.titleShare, alignment: .leading)
+                .fixedSize(horizontal: true, vertical: false)
+                .layoutPriority(1)
         } else {
-            RowPicture(picture: picture).probe("row-icon-\(index)")
+            text.layoutPriority(0)
         }
-    }
-
-    private func pictureMargin(_ picture: RowLook.Picture) -> CGFloat {
-        if case .appIcon = picture { return Tokens.Spacing.s0_5 }
-        return 0
     }
 }
 
-/// An alias beside a row's title: 11 pt at 60% in a rounded outline.
-///
-/// The outline goes at the nearest whole point to `x` (where SwiftUI would
-/// put it, and where its lines match the reference's); the text inside at
-/// its exact place, as Chromium sets it.
+/// An alias beside a row's title: Subheadline (11 pt), secondary, in a
+/// rounded outline.
 struct AliasCapsule: View {
     let text: String
-    let width: CGFloat
-    /// Where the capsule starts, from the row's left edge.
-    var x: CGFloat = 0
 
     var body: some View {
-        let style = ResultRow.aliasStyle
-        let border = Tokens.BorderWidth.px1
-        let pad = Tokens.Spacing.s1_5 + border
-        let outline = x.rounded()
-        InkText(text: text, style: style, width: width - 2 * pad, x: x - outline + pad)
-            .padding(.top, border)
-            .frame(width: width, height: style.lineHeight + 2 * border, alignment: .topLeading)
+        Text(text)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .padding(.horizontal, Tokens.Spacing.s1_5)
+            .padding(.vertical, Tokens.BorderWidth.px1)
             .overlay(
-                RoundedRectangle(cornerRadius: Tokens.Radius.px5, style: .circular)
-                    .strokeBorder(Tokens.Color.launcherLine.color, lineWidth: border)
+                RoundedRectangle(cornerRadius: Tokens.Radius.px5, style: .continuous)
+                    .strokeBorder(Color(nsColor: .separatorColor), lineWidth: Tokens.BorderWidth.px1)
             )
-            .padding(.leading, outline)
     }
 }
 #endif

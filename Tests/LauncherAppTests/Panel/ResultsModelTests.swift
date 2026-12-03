@@ -90,7 +90,7 @@ final class ResultsModelTests: XCTestCase {
     }
 
     func testHidingEmptiesTheList() throws {
-        let controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        let controller = PanelController()
         controller.show()
         controller.results.show(Self.rows(30))
         controller.results.select(21)

@@ -40,7 +40,7 @@ extension PanelCoreTests {
         let path = FakeCoreServer.temporaryPath()
         link = CoreLink(CoreConnector.connection(
             trust: try CoreSocketTests.ownTrust(), hello: CoreHello(), path: { path }, options: CoreSocketTests.quick))
-        controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        controller = PanelController()
         joined = PanelCore(panel: controller, link: link)
         XCTAssertEqual(controller.state.notice?.kind, .connecting)
         XCTAssertEqual(controller.state.notice?.offersOpen, false)

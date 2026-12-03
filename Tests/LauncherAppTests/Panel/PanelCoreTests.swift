@@ -23,7 +23,7 @@ final class PanelCoreTests: XCTestCase {
         server = try FakeCoreServer(path: path, core: core)
         link = CoreLink(CoreConnector.connection(
             trust: try CoreSocketTests.ownTrust(), hello: CoreHello(), path: { path }, options: CoreSocketTests.quick))
-        controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        controller = PanelController()
         controller.dragLook = { DragLook(buttons: 0, dragCount: 1) }
         joined = PanelCore(panel: controller, link: link)
         link.start()

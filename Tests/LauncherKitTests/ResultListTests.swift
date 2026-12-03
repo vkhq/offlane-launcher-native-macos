@@ -132,52 +132,6 @@ import Testing
         #expect(ListRules.clampScroll(-3, viewport: 411, content: 300) == 0)
     }
 
-    /// Parts along a row, from the widths the page gave them.
-    @Test(arguments: states) func rowLayoutIsThePage(name: String) throws {
-        let shot = try Self.shot(name)
-        let shown = try #require(shot.shown)
-        for (index, (item, texts)) in zip(shown.rows, Self.rows(shot)).enumerated() {
-            guard let row = shot.probes.named["row-\(index)"], let kind = shot.probes.named["row-kind-\(index)"],
-                  texts.count >= 2 else { continue }
-            let title = texts[0]
-            let subtitle = item.subtitle.flatMap { s in texts.first { $0.text == s && $0 != title } }
-            let alias = RowLook.alias(for: item, aliases: shown.aliases).flatMap { a in
-                shot.probes.elements.first { $0.text == a && abs($0.rect.y - title.rect.y) < 3 }
-            }
-            let layout = RowLayout(
-                width: row.rect.w, padding: 8, gap: 12, picture: 22, title: title.rect.w,
-                subtitle: subtitle?.rect.w, alias: alias?.rect.w, kind: kind.rect.w,
-                titleLeads: RowLook.titleLeads(item)
-            )
-            let x = row.rect.x
-            #expect(abs(layout.title.x + x - title.rect.x) < 0.02, "\(name) \(index) title")
-            if let subtitle, let span = layout.subtitle {
-                #expect(abs(span.x + x - subtitle.rect.x) < 0.02, "\(name) \(index) subtitle")
-            }
-            if let alias, let span = layout.alias {
-                #expect(abs(span.x + x - alias.rect.x) < 0.02, "\(name) \(index) alias")
-            }
-            #expect(abs(layout.kind.x + x - kind.rect.x) < 0.02, "\(name) \(index) kind")
-        }
-    }
-
-    @Test func titlesGiveWay() {
-        // A long title shrinks so the rest fits.
-        let row = RowLayout(
-            width: 734, padding: 8, gap: 12, picture: 22, title: 900, subtitle: 50, alias: nil,
-            kind: 80, titleLeads: false
-        )
-        #expect(row.title.width == 718 - 22 - 50 - 80 - 36)
-        #expect(row.kind.x + row.kind.width == 726)
-        // A file's name keeps 70% and its folder gives way.
-        let file = RowLayout(
-            width: 734, padding: 8, gap: 12, picture: 22, title: 900, subtitle: 300, alias: nil,
-            kind: 40, titleLeads: true
-        )
-        #expect(abs(file.title.width - 718 * 0.7) < 1e-9)
-        #expect(abs(file.subtitle!.width - (718 - 22 - 718 * 0.7 - 40 - 36)) < 1e-9)
-    }
-
     @Test func pointerAndClicks() {
         var pointer = PointerWatch()
         let moves = [

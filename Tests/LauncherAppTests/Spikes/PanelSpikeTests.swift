@@ -82,7 +82,7 @@ final class PanelSpikeTests: XCTestCase {
 final class PanelControllerTests: XCTestCase {
     func testShowTypeEscape() throws {
         NSApplication.shared.setActivationPolicy(.accessory)
-        let controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        let controller = PanelController()
         controller.show()
         defer { controller.hide() }
         XCTAssertTrue(controller.isShown)

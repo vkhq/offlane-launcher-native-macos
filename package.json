@@ -6,8 +6,7 @@
   "scripts": {
     "gen:tokens": "node scripts/gen-tokens.mjs",
     "gen:art": "node scripts/gen-art.mjs",
-    "gen:fonts": "node scripts/gen-fonts.mjs",
-    "gen": "node scripts/gen-tokens.mjs && node scripts/gen-art.mjs && node scripts/gen-fonts.mjs && node scripts/gen-golden-wire.mjs && node scripts/gen-golden-socket.mjs && node scripts/gen-golden-keys.mjs && node scripts/gen-contract.mjs",
+    "gen": "node scripts/gen-tokens.mjs && node scripts/gen-art.mjs && node scripts/gen-golden-wire.mjs && node scripts/gen-golden-socket.mjs && node scripts/gen-golden-keys.mjs && node scripts/gen-contract.mjs",
     "gen:wire": "node scripts/gen-golden-wire.mjs && node scripts/gen-golden-socket.mjs",
     "gen:contract": "node scripts/gen-contract.mjs",
     "gen:keys": "node scripts/gen-golden-keys.mjs"

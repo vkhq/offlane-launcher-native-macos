@@ -69,9 +69,8 @@ can allow it in the cloud environment.
   `Tests/LauncherAppTests/Goldens/` (plan section 4.4).
 - `npm run gen` regenerates `Sources/LauncherKit/Design/Tokens.swift`,
   `Tests/LauncherKitTests/Fixtures/tokens.json`,
-  `Sources/LauncherApp/Resources/art.json`, the SVG goldens and
-  `Sources/LauncherApp/Resources/Fonts` (the reference's own Inter files) from
-  it, `Sources/LauncherKit/Contract/ContractTypes.swift` (the contract types,
+  `Sources/LauncherApp/Resources/art.json` and the SVG goldens from it,
+  `Sources/LauncherKit/Contract/ContractTypes.swift` (the contract types,
   from the preload and `shared/launcher` until the core publishes its own) and
   `Tests/LauncherKitTests/Fixtures/golden/wire.json` (from the core's
   encoder and reader) and `golden/keys.json` (key sequences through the

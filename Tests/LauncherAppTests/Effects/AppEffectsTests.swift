@@ -24,7 +24,7 @@ final class AppEffectsTests: XCTestCase {
 
     override func setUp() async throws {
         NSApplication.shared.setActivationPolicy(.accessory)
-        controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        controller = PanelController()
         controller.dragLook = { DragLook(buttons: 0, dragCount: 1) }
         board = NSPasteboard(name: NSPasteboard.Name("app.offlane.launcher.test-\(UUID().uuidString)"))
         effects = AppEffects(panel: controller, pasteboard: board)

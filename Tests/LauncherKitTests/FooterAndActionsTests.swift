@@ -15,53 +15,12 @@ import Testing
 
     static func close(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.02 }
 
-    /// The pill's labels and keys as the page laid them out, in order.
-    static func pillParts(_ shot: ReferenceShot) throws -> [ReferenceElement] {
-        let probe = try #require(shot.probes.named["footer-actions"])
-        let pill = try #require(shot.probes.elements.first { $0.tag == "div" && $0.rect == probe.rect })
-        let path = try #require(pill.path) + "/"
-        return shot.probes.elements.filter {
-            ($0.tag == "span" || $0.tag == "kbd") && ($0.path?.hasPrefix(path) ?? false)
-        }.sorted { $0.rect.x < $1.rect.x }
-    }
-
     @Test(arguments: footerStates) func footerIsRecorded(name: String) throws {
         let footer = try #require(try Self.shot(name).shown?.footer)
         #expect(footer.entries.map(\.label).last == "Actions")
         #expect(footer.entries.last?.keys == ["⌘", "K"])
         #expect(footer.entries.first?.keys == ["↵"])
         #expect((footer.said != nil) == (name == "12-toast"))
-    }
-
-    @Test(arguments: footerStates) func footerLaysOutAsThePage(name: String) throws {
-        let shot = try Self.shot(name)
-        let footer = try #require(shot.shown?.footer)
-        let parts = try Self.pillParts(shot)
-        let spans = parts.filter { $0.tag == "span" }
-        #expect(spans.map(\.text) == footer.entries.map(\.label))
-        let layout = FooterLayout(
-            width: shot.viewport.width,
-            labels: zip(spans, footer.entries).map { ($0.rect.w, $1.keys.count) },
-            said: shot.probes.named["said"].map { $0.rect.w - 30 }
-        )
-        let pill = try #require(shot.probes.named["footer-actions"])
-        let box = try #require(layout.pill)
-        #expect(Self.close(box.x, pill.rect.x), "\(name) pill x \(box.x) against \(pill.rect.x)")
-        #expect(Self.close(box.width, pill.rect.w))
-        var drawn: [(Double, Double)] = []
-        for label in layout.labels {
-            drawn.append((label.box.x, label.box.width))
-            drawn += label.keys.map { ($0.x, $0.width) }
-        }
-        #expect(drawn.count == parts.count)
-        for (place, part) in zip(drawn, parts) {
-            #expect(Self.close(place.0, part.rect.x), "\(name) \(part.text ?? "") x \(place.0) against \(part.rect.x)")
-            #expect(Self.close(place.1, part.rect.w))
-        }
-        if let said = shot.probes.named["said"] {
-            #expect(Self.close(layout.said?.x ?? -1, said.rect.x))
-            #expect(Self.close(layout.said?.width ?? -1, said.rect.w))
-        }
     }
 
     @Test(arguments: actionStates) func panelLaysOutAsThePage(name: String) throws {

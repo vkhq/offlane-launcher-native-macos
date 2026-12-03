@@ -73,12 +73,12 @@ final class PanelController {
     /// How far a mouse wheel's line scrolls: Chromium's step on the Mac.
     static let pointsPerWheelLine: CGFloat = 40
 
-    init(fonts: InterFonts? = .shared) {
+    init() {
         let size = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height)
         panel = LauncherPanel(contentRect: CGRect(origin: .zero, size: size))
 
-        field = KeyField.search(fonts: fonts)
-        actions = ActionPanelModel(fonts: fonts)
+        field = KeyField.search()
+        actions = ActionPanelModel()
         let host = NSHostingView(rootView: PanelView(
             field: field, state: state, results: results, actions: actions,
             onUnpin: { [weak self] in self?.unpin() }

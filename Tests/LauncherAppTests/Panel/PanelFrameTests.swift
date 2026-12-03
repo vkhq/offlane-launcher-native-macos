@@ -66,7 +66,7 @@ final class PanelFrameTests: XCTestCase {
 
     func testControllerUsesTheConfiguredFrame() throws {
         NSApplication.shared.setActivationPolicy(.accessory)
-        let controller = PanelController(fonts: try InterFonts(folder: FontSpikeTests.folder))
+        let controller = PanelController()
         XCTAssertEqual(controller.panel.corners, PanelFrame.corners)
         XCTAssertNotNil(controller.panel.material)
         XCTAssertTrue(controller.field.isDescendant(of: try XCTUnwrap(controller.panel.contentView)))

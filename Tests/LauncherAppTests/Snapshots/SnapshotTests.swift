@@ -15,7 +15,6 @@ final class SnapshotTests: XCTestCase {
 
     override func setUp() async throws {
         if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: Self.art) }
-        if TextFonts.shared == nil { TextFonts.shared = try InterFonts(folder: FontSpikeTests.folder) }
     }
 
     /// Nothing drawn: only the panel's tint over the backdrop.
@@ -59,7 +58,7 @@ final class SnapshotTests: XCTestCase {
         let shot = try Self.shot(name)
         let recorded = try XCTUnwrap(shot.shown, "\(name): no `shown` recorded for this state")
         let (played, gone) = try await Self.played(name, recorded, away: away)
-        let field = KeyField.search(fonts: TextFonts.shared)
+        let field = KeyField.search()
         field.stringValue = played.query
         let state = PanelState()
         state.keptOpen = keptOpen
@@ -74,7 +73,7 @@ final class SnapshotTests: XCTestCase {
         var drawn = results.shown
         drawn.actions = played.actions
         XCTAssertEqual(drawn, recorded, "\(name): what the fake core served isn't what the state recorded")
-        let actions = ActionPanelModel(fonts: TextFonts.shared)
+        let actions = ActionPanelModel()
         if let list = drawn.actions { actions.show(list) }
         try Snapshot.check(name, PanelView(field: field, state: state, results: results, actions: actions))
     }
@@ -85,8 +84,8 @@ final class SnapshotTests: XCTestCase {
             let state = PanelState()
             state.notice = AwayNotice(kind: kind)
             let view = PanelView(
-                field: KeyField.search(fonts: TextFonts.shared), state: state, results: ResultsModel(),
-                actions: ActionPanelModel(fonts: TextFonts.shared))
+                field: KeyField.search(), state: state, results: ResultsModel(),
+                actions: ActionPanelModel())
             try Snapshot.check("away-\(kind)", view)
         }
     }
