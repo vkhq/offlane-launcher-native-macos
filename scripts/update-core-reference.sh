@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Refreshes reference/offlane-core: a read-only copy of the core's wire (the
-# framing and JSON-RPC shape every client speaks) from offlane-core at the
-# commit in CORE_PIN. The wire goldens (scripts/gen-golden-wire.mjs) run this
-# copy's encoder and reader. Change CORE_PIN, run this, then
+# framing and JSON-RPC shape every client speaks) and of where its socket is
+# (the rule every client works the path out by) from offlane-core at the
+# commit in CORE_PIN. The goldens (scripts/gen-golden-wire.mjs,
+# scripts/gen-golden-socket.mjs) run this copy's own code. Change CORE_PIN, run this, then
 # `npm run gen:wire`.
 #   scripts/update-core-reference.sh            copy at CORE_PIN
 #   scripts/update-core-reference.sh <commit>   write <commit> to CORE_PIN first
@@ -17,8 +18,10 @@ pin="$(tr -d '[:space:]' <"$root/CORE_PIN")"
 paths=(
   shared/core/wire.ts
   src/transport/frames.ts
+  src/transport/folder.ts
   tests/wire.test.ts
   tests/frames.test.ts
+  tests/folder.test.ts
   LICENSE
 )
 

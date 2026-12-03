@@ -1,0 +1,278 @@
+{
+ "limit": 103,
+ "socketName": "core.sock",
+ "paths": [
+  {
+   "userData": "/Users/u/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/Users/u/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/u/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/",
+   "uid": 502,
+   "path": "/Users/u/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/Users/uuuuuuuu/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/",
+   "uid": 502,
+   "path": "/Users/uuuuuuuu/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/",
+   "uid": 502,
+   "path": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/",
+   "uid": 502,
+   "path": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/",
+   "uid": 502,
+   "path": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-501/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/",
+   "uid": 502,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-502/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-501/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/",
+   "uid": 502,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-502/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-501/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/",
+   "uid": 502,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-502/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-501/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/",
+   "uid": 502,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-502/core.sock"
+  },
+  {
+   "userData": "/Users/ééééééééééééééééééééééé/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/Users/ééééééééééééééééééééééé/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/éééééééééééééééééééééééé/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-501/core.sock"
+  },
+  {
+   "userData": "/Users/😀😀😀😀😀😀😀😀😀😀😀/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/Users/😀😀😀😀😀😀😀😀😀😀😀/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/😀😀😀😀😀😀😀😀😀😀😀😀/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/offlane-501/core.sock"
+  },
+  {
+   "userData": "/Users/Zoë Ångström/Library/Application Support/Offlane",
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T",
+   "uid": 501,
+   "path": "/Users/Zoë Ångström/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "uid": 501,
+   "refused": "too-long"
+  },
+  {
+   "userData": "/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "tmpdir": "/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "uid": 501,
+   "refused": "too-long"
+  },
+  {
+   "userData": "/Users/a/Library/Application Support/Offlane/",
+   "tmpdir": "/tmp",
+   "uid": 501,
+   "path": "/Users/a/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/a//Library/./Application Support/Offlane",
+   "tmpdir": "/tmp",
+   "uid": 501,
+   "path": "/Users/a/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/a/x/../Library/Application Support/Offlane",
+   "tmpdir": "/tmp",
+   "uid": 501,
+   "path": "/Users/a/Library/Application Support/Offlane/run/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/tmp/",
+   "uid": 501,
+   "path": "/tmp/offlane-501/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/tmp//a/../b/.",
+   "uid": 501,
+   "path": "/tmp/b/offlane-501/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/private/tmp",
+   "uid": 501,
+   "path": "/private/tmp/offlane-501/core.sock"
+  },
+  {
+   "userData": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "tmpdir": "/t",
+   "uid": 7,
+   "path": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/run/core.sock"
+  },
+  {
+   "userData": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "tmpdir": "/t",
+   "uid": 7,
+   "path": "/t/offlane-7/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/tmp",
+   "uid": 0,
+   "path": "/tmp/offlane-0/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/tmp",
+   "uid": 501,
+   "path": "/tmp/offlane-501/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/tmp",
+   "uid": 4294967294,
+   "path": "/tmp/offlane-4294967294/core.sock"
+  },
+  {
+   "userData": "/Users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu/Library/Application Support/Offlane",
+   "tmpdir": "/tmp",
+   "uid": -1,
+   "refused": "uid"
+  }
+ ],
+ "tmpdirs": [
+  {
+   "env": {},
+   "tmpdir": "/tmp"
+  },
+  {
+   "env": {
+    "TMPDIR": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/"
+   },
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T"
+  },
+  {
+   "env": {
+    "TMPDIR": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T"
+   },
+   "tmpdir": "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T"
+  },
+  {
+   "env": {
+    "TMPDIR": "/"
+   },
+   "tmpdir": "/"
+  },
+  {
+   "env": {
+    "TMPDIR": "/a//"
+   },
+   "tmpdir": "/a/"
+  },
+  {
+   "env": {
+    "TMPDIR": "",
+    "TMP": "/b/"
+   },
+   "tmpdir": "/b"
+  },
+  {
+   "env": {
+    "TMP": "/b",
+    "TEMP": "/c"
+   },
+   "tmpdir": "/b"
+  },
+  {
+   "env": {
+    "TEMP": "/c/"
+   },
+   "tmpdir": "/c"
+  }
+ ]
+}
