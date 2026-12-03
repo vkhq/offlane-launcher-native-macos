@@ -22,12 +22,13 @@ final class NativeListTests: XCTestCase {
         controller = nil
     }
 
-    func eventually(_ what: String, seconds: Double = 5, _ condition: () -> Bool) async throws {
+    func eventually(_ what: String, seconds: Double = 5, _ condition: () async -> Bool) async throws {
         let deadline = Date().addingTimeInterval(seconds)
-        while !condition() {
-            if Date() > deadline { return XCTFail("timed out waiting: \(what)") }
+        while Date() < deadline {
+            if await condition() { return }
             try await Task.sleep(for: .milliseconds(20))
         }
+        XCTFail("timed out waiting for \(what)")
     }
 
     static func find<T: NSView>(_ type: T.Type, in view: NSView?) -> T? {
