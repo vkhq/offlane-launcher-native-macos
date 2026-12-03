@@ -13,7 +13,19 @@ args=(--repo "$repo" --workflow mac.yml --status success --limit 1 --json databa
 run="$(gh run list "${args[@]}" --jq '.[0] | "\(.databaseId) \(.headBranch) \(.headSha[0:7]) \(.createdAt)"')"
 [ -n "$run" ] || { echo "No successful mac build${branch:+ on $branch} yet."; exit 1; }
 read -r id from sha when <<<"$run"
-echo "Build $id: branch $from, commit $sha, $when"
+
+# A build of an older commit would look like a broken app, so when the
+# branch has moved on, build its head first.
+head="$(gh api "repos/$repo/commits/${branch:-main}" --jq '.sha[0:7]' 2>/dev/null || true)"
+if [ -n "$head" ] && [ "$head" != "$sha" ]; then
+  echo "Newest build is of $sha, but ${branch:-main} is at $head: building $head (about 10 minutes)."
+  gh workflow run mac.yml --repo "$repo" --ref "${branch:-main}" -f tests=false
+  sleep 10
+  new="$(gh run list --repo "$repo" --workflow mac.yml --branch "${branch:-main}" --limit 1 --json databaseId --jq '.[0].databaseId')"
+  gh run watch "$new" --repo "$repo" --exit-status >/dev/null || { echo "Build $new failed."; exit 1; }
+  id="$new"; sha="$head"; when="now"
+fi
+echo "Build $id: branch ${branch:-$from}, commit $sha, $when"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
