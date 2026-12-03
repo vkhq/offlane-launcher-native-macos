@@ -184,6 +184,32 @@ public struct Presentation: Sendable, Equatable {
         }
     }
 
+    /// Whether the panel takes `key` from the search field (the field keeps
+    /// the rest: ⌘A, ⌘C, ⌘V, and ⌘Z while it is the field's own undo).
+    public func takes(_ key: Key, at now: Double) -> Bool {
+        switch key {
+        case .move, .enter, .tab, .escape: return true
+        case .command(let character, let shift):
+            if shift { return false }
+            if character == "k" || KeyRules.rowOfKey(character) != nil { return true }
+            return character == "z" && KeyRules.undoes(query: query, msSinceEdit: now - lastEdit)
+        case .commandAlone, .other: return false
+        }
+    }
+
+    /// The pointer moved onto a row: it is selected.
+    public mutating func pointed(at index: Int) {
+        selection.select(index, in: rows)
+    }
+
+    /// Takes over a state drawn as recorded (fixture mode): its text and
+    /// rows, and its selection as chosen.
+    public mutating func adopt(query: String, rows: [Item], selected: Int) {
+        self.query = query
+        self.rows = rows
+        selection.select(selected, in: rows)
+    }
+
     /// ⌘ came up.
     public mutating func commandUp() { commandHold.up(isCommand: true) }
 
