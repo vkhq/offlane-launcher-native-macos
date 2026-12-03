@@ -9,8 +9,11 @@ import XCTest
 /// combination another process holds coming back as taken.
 @MainActor
 final class HotkeySpikeTests: XCTestCase {
-    /// Nothing else on a Mac uses this, so the tests own it.
+    /// Nothing else on a Mac uses these, so the tests own them: one each,
+    /// as tests run in parallel processes and one holds its key from another.
     let rare = HotkeyCombo(accelerator: "Command+Control+Alt+Shift+F19")!
+    let twice = HotkeyCombo(accelerator: "Command+Control+Alt+Shift+F18")!
+    let held = HotkeyCombo(accelerator: "Command+Control+Alt+Shift+F17")!
 
     func testRegistersAndAPressReachesTheHandler() throws {
         var presses = 0
@@ -57,8 +60,8 @@ final class HotkeySpikeTests: XCTestCase {
 
     /// Registering the same combination twice in this app.
     func testSameAppTwice() throws {
-        let first = Hotkeys.shared.register(rare) {}
-        let second = Hotkeys.shared.register(rare) {}
+        let first = Hotkeys.shared.register(twice) {}
+        let second = Hotkeys.shared.register(twice) {}
         SpikeLog.note("spike hotkey: same app twice → \(first), then \(second)")
         for outcome in [first, second] {
             if case .registered(let handle) = outcome { Hotkeys.shared.unregister(handle) }
@@ -71,18 +74,18 @@ final class HotkeySpikeTests: XCTestCase {
     /// and gets it once the other lets go.
     func testHeldByAnotherAppIsTaken() throws {
         let holder = try ChildProcess.compileSwift(Self.holderSource, name: "hotkey-holder")
-        let child = try ChildProcess(holder.path, [String(rare.keyCode), String(rare.modifiers)])
+        let child = try ChildProcess(holder.path, [String(held.keyCode), String(held.modifiers)])
         let status = try child.line()
         XCTAssertEqual(status, "0", "the other process registered it")
 
-        let outcome = Hotkeys.shared.register(rare) {}
+        let outcome = Hotkeys.shared.register(held) {}
         SpikeLog.note("spike hotkey: held by another process → \(outcome)")
         if case .registered(let handle) = outcome { Hotkeys.shared.unregister(handle) }
         XCTAssertEqual(outcome, .taken)
 
         child.stop()
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
-        let after = Hotkeys.shared.register(rare) {}
+        let after = Hotkeys.shared.register(held) {}
         if case .registered(let handle) = after { Hotkeys.shared.unregister(handle) } else {
             XCTFail("once the other let go: \(after)")
         }
