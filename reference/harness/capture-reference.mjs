@@ -7,6 +7,8 @@
 //   <out>/<name>.json        geometry: named probes and every element drawn,
 //                            with its rect, font, colour, border, radius and
 //                            opacity
+//   <out>/text-widths.json   fixtures/text-widths.json's strings, measured in
+//                            the page's font, for the native font to match
 // Run: node reference/harness/capture-reference.mjs [--out dir] [names…]
 // (default out: reference/shots). Chromium comes from Playwright.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -210,10 +212,47 @@ async function capture(browser, name, build) {
   return problems;
 }
 
+/**
+ * How wide Chromium sets each string of fixtures/text-widths.json in the
+ * launcher's font (the page's own fonts.css), as layout measures it.
+ */
+async function measureText(browser, build) {
+  const fixture = JSON.parse(readFileSync(join(fixturesDir, 'text-widths.json'), 'utf8'));
+  writeFileSync(
+    join(build, 'text-widths.html'),
+    '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
+      '<link rel="stylesheet" href="fonts.css" /><link rel="stylesheet" href="launcher.css" />' +
+      '</head><body></body></html>',
+  );
+  const context = await browser.newContext({ viewport: PANEL, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  await page.goto(pathToFileURL(join(build, 'text-widths.html')).href);
+  const strings = await page.evaluate(async ({ family, strings }) => {
+    const measured = [];
+    for (const s of strings) {
+      await document.fonts.load(`${s.weight} ${s.size}px "${family}"`, s.text);
+      const span = document.createElement('span');
+      span.textContent = s.text;
+      span.style.cssText = `font-family: "${family}"; font-size: ${s.size}px; font-weight: ${s.weight}; white-space: pre;`;
+      document.body.append(span);
+      measured.push({ ...s, width: span.getBoundingClientRect().width });
+      span.remove();
+    }
+    return measured;
+  }, fixture);
+  const result = { title: fixture.title, family: fixture.family, browser: browser.version(), strings };
+  writeFileSync(join(out, 'text-widths.json'), `${JSON.stringify(result, null, 1)}\n`);
+  await context.close();
+}
+
 mkdirSync(out, { recursive: true });
 const built = await build();
 const browser = await chromium.launch();
 let failed = 0;
+if (only.length === 0 || only.includes('text-widths')) {
+  await measureText(browser, built);
+  console.log('✓ text-widths');
+}
 for (const name of names) {
   const problems = await capture(browser, name, built);
   console.log(`${problems.length ? '!' : '✓'} ${name}${problems.length ? `\n    ${problems.join('\n    ')}` : ''}`);

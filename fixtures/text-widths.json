@@ -1,0 +1,26 @@
+{
+  "title": "Text widths: 20 strings in Inter Variable as the launcher sets them, for the native font to match",
+  "family": "Inter Variable",
+  "strings": [
+    { "text": "Search…", "size": 17, "weight": 500 },
+    { "text": "rep", "size": 17, "weight": 500 },
+    { "text": "Safari", "size": 13, "weight": 500 },
+    { "text": "System Settings", "size": 13, "weight": 500 },
+    { "text": "Quarterly report 2026.pdf", "size": 13, "weight": 500 },
+    { "text": "~/Documents/Reports", "size": 13, "weight": 500 },
+    { "text": "Wafer AV To Ty — Today", "size": 13, "weight": 500 },
+    { "text": "Application", "size": 13, "weight": 400 },
+    { "text": "Copy to Clipboard", "size": 13, "weight": 500 },
+    { "text": "Move to Trash", "size": 13, "weight": 600 },
+    { "text": "Suggestions", "size": 11, "weight": 500 },
+    { "text": "Applications", "size": 11, "weight": 500 },
+    { "text": "Show in Finder", "size": 12, "weight": 500 },
+    { "text": "Type part of a file's name", "size": 12, "weight": 400 },
+    { "text": "1,234.56", "size": 22, "weight": 500 },
+    { "text": "Clipboard History", "size": 15, "weight": 500 },
+    { "text": "Search for actions…", "size": 13, "weight": 400 },
+    { "text": "Привет, мир", "size": 13, "weight": 500 },
+    { "text": "Tiếng Việt", "size": 13, "weight": 500 },
+    { "text": "Ελληνικά", "size": 13, "weight": 500 }
+  ]
+}

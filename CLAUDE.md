@@ -31,8 +31,9 @@ can allow it in the cloud environment.
   results (actual, reference, diff, `parity.md`) are its `parity` artifact.
 - `npm run gen` regenerates `Sources/LauncherKit/Design/Tokens.swift`,
   `Tests/LauncherKitTests/Fixtures/tokens.json`,
-  `Sources/LauncherApp/Resources/art.json` and the SVG goldens from it. The
-  Mac build fails if they are out of date. Never edit them by hand.
+  `Sources/LauncherApp/Resources/art.json`, the SVG goldens and
+  `Sources/LauncherApp/Resources/Fonts` (the reference's own Inter files) from
+  it. The Mac build fails if they are out of date. Never edit them by hand.
 
 ## What you can check here, and what only the Mac can
 

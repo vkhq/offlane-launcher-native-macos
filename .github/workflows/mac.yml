@@ -55,7 +55,9 @@ jobs:
         run: |
           npm run gen:tokens
           npm run gen:art -- --no-golden
+          npm run gen:fonts
           git diff --exit-code -- Sources Tests
+          test -z "$(git status --porcelain -- Sources Tests)"
 
       - name: Build
         run: swift build
@@ -85,7 +87,7 @@ jobs:
       - name: Starts
         run: |
           app="${{ steps.app.outputs.app }}"
-          for f in art.json trayTemplate.png trayTemplate@2x.png; do test -f "$app/Contents/Resources/$f"; done
+          for f in art.json trayTemplate.png trayTemplate@2x.png Fonts/inter.json Fonts/OFL.txt; do test -f "$app/Contents/Resources/$f"; done
           open "$app"
           sleep 5
           pgrep -x "Offlane Launcher"

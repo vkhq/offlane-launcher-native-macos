@@ -1,0 +1,127 @@
+{
+ "title": "Text widths: 20 strings in Inter Variable as the launcher sets them, for the native font to match",
+ "family": "Inter Variable",
+ "browser": "158.0.8127.36",
+ "strings": [
+  {
+   "text": "Search…",
+   "size": 17,
+   "weight": 500,
+   "width": 72.546875
+  },
+  {
+   "text": "rep",
+   "size": 17,
+   "weight": 500,
+   "width": 26.75
+  },
+  {
+   "text": "Safari",
+   "size": 13,
+   "weight": 500,
+   "width": 36.296875
+  },
+  {
+   "text": "System Settings",
+   "size": 13,
+   "weight": 500,
+   "width": 100.8125
+  },
+  {
+   "text": "Quarterly report 2026.pdf",
+   "size": 13,
+   "weight": 500,
+   "width": 160.484375
+  },
+  {
+   "text": "~/Documents/Reports",
+   "size": 13,
+   "weight": 500,
+   "width": 137.484375
+  },
+  {
+   "text": "Wafer AV To Ty — Today",
+   "size": 13,
+   "weight": 500,
+   "width": 153.3125
+  },
+  {
+   "text": "Application",
+   "size": 13,
+   "weight": 400,
+   "width": 68.921875
+  },
+  {
+   "text": "Copy to Clipboard",
+   "size": 13,
+   "weight": 500,
+   "width": 112.078125
+  },
+  {
+   "text": "Move to Trash",
+   "size": 13,
+   "weight": 600,
+   "width": 89.125
+  },
+  {
+   "text": "Suggestions",
+   "size": 11,
+   "weight": 500,
+   "width": 65.453125
+  },
+  {
+   "text": "Applications",
+   "size": 11,
+   "weight": 500,
+   "width": 65.359375
+  },
+  {
+   "text": "Show in Finder",
+   "size": 12,
+   "weight": 500,
+   "width": 85.046875
+  },
+  {
+   "text": "Type part of a file's name",
+   "size": 12,
+   "weight": 400,
+   "width": 144.515625
+  },
+  {
+   "text": "1,234.56",
+   "size": 22,
+   "weight": 500,
+   "width": 90.390625
+  },
+  {
+   "text": "Clipboard History",
+   "size": 15,
+   "weight": 500,
+   "width": 125.328125
+  },
+  {
+   "text": "Search for actions…",
+   "size": 13,
+   "weight": 400,
+   "width": 123.28125
+  },
+  {
+   "text": "Привет, мир",
+   "size": 13,
+   "weight": 500,
+   "width": 80.140625
+  },
+  {
+   "text": "Tiếng Việt",
+   "size": 13,
+   "weight": 500,
+   "width": 63.296875
+  },
+  {
+   "text": "Ελληνικά",
+   "size": 13,
+   "weight": 500,
+   "width": 60.03125
+  }
+ ]
+}
