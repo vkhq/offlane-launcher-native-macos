@@ -11,7 +11,22 @@ export { RESULTS_ID, resultId } from '../../offlane-app/src/renderer/launcher/Re
 
 type Props = ComponentProps<typeof Real>;
 
-export function ResultList(props: Props) {
+/** A fixture's `dimAll`: every row dimmed, as the native launcher dims
+ *  them while the core is away (the Electron launcher has no such state). */
+const dimAll = () =>
+  (window as unknown as { __fixture?: { dimAll?: string } }).__fixture?.dimAll;
+
+export function ResultList(given: Props) {
+  const reason = dimAll();
+  const props: Props = reason
+    ? {
+        ...given,
+        sections: given.sections.map((section) => ({
+          ...section,
+          items: section.items.map((item) => ({ ...item, dimmed: item.dimmed ?? reason })),
+        })),
+      }
+    : given;
   (window as unknown as { __list?: object }).__list = {
     sections: props.sections.filter((section) => section.items.length > 0),
     selected: props.selected,

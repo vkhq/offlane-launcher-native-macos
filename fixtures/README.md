@@ -27,6 +27,7 @@ quicklinks, hidden items) unless it says `"common": false`.
 | `pushView` | A view pushed as the panel shows |
 | `submit` | What sending a form answers |
 | `settings` | Settings › Launcher's state |
+| `dimAll` | Every row the list draws dimmed for this reason (state 33) |
 | `steps` | `{type}`, `{press}`, `{down}`, `{up}`, `{wait}`, `{click}`, `{scroll: {selector, top}}`, `{scrollTo: heading}`; each may set `settle` (ms) |
 
 Every fixture is seen at 2026-12-03 10:00 UTC. Words that name features the
@@ -36,4 +37,6 @@ in Settings) are changed in the page before the shot; see `applyD4` in
 `common.json` for the same reason.
 
 State 33 ("Reconnecting") has no counterpart in the Electron launcher: it is
-approximated with every row dimmed and a note, for the native state to match.
+approximated with every row dimmed (`dimAll`, applied to the list the page
+draws) and the note in the footer, as the native launcher shows the rows it
+has while the core is away.

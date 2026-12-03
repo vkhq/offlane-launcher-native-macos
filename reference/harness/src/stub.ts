@@ -58,6 +58,9 @@ export interface Fixture {
   submit?: FormResult;
   /** Settings › Launcher's state. */
   settings?: LauncherSettingsState;
+  /** Every row the list draws dimmed for this reason, as the native launcher
+   *  dims them while the core is away. */
+  dimAll?: string;
 }
 
 const fixture: Fixture = (window as unknown as { __fixture: Fixture }).__fixture;

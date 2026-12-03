@@ -1,5 +1,6 @@
 {
- "title": "Reconnecting: the rows dimmed while the core is away (native only)",
+ "title": "Reconnecting: every row dimmed while the core is away (native only)",
+ "dimAll": "Reconnecting to Offlane",
  "apps": [
   {
    "id": "app:/Applications/Safari.app",

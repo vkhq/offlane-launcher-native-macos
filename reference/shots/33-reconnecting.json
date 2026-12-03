@@ -1,6 +1,6 @@
 {
  "name": "33-reconnecting",
- "title": "Reconnecting: the rows dimmed while the core is away (native only)",
+ "title": "Reconnecting: every row dimmed while the core is away (native only)",
  "page": "launcher",
  "viewport": {
   "width": 750,
@@ -2964,7 +2964,8 @@
        "unpin",
        "hide-item",
        "reset-ranking"
-      ]
+      ],
+      "dimmed": "Reconnecting to Offlane"
      },
      {
       "id": "command:system-lock",
@@ -2984,7 +2985,8 @@
        "unpin",
        "hide-item",
        "reset-ranking"
-      ]
+      ],
+      "dimmed": "Reconnecting to Offlane"
      }
     ]
    },
@@ -2998,7 +3000,8 @@
       "subtitle": "File Search",
       "actions": [
        "open"
-      ]
+      ],
+      "dimmed": "Reconnecting to Offlane"
      },
      {
       "id": "fallback:google",
@@ -3006,7 +3009,8 @@
       "title": "Search Google",
       "actions": [
        "open"
-      ]
+      ],
+      "dimmed": "Reconnecting to Offlane"
      },
      {
       "id": "fallback:define",
@@ -3015,7 +3019,8 @@
       "subtitle": "Dictionary",
       "actions": [
        "open"
-      ]
+      ],
+      "dimmed": "Reconnecting to Offlane"
      },
      {
       "id": "fallback:duckduckgo",
@@ -3023,7 +3028,8 @@
       "title": "Search DuckDuckGo",
       "actions": [
        "open"
-      ]
+      ],
+      "dimmed": "Reconnecting to Offlane"
      },
      {
       "id": "fallback:youtube",
@@ -3031,7 +3037,8 @@
       "title": "Search YouTube",
       "actions": [
        "open"
-      ]
+      ],
+      "dimmed": "Reconnecting to Offlane"
      },
      {
       "id": "fallback:wikipedia",
@@ -3039,7 +3046,8 @@
       "title": "Search Wikipedia",
       "actions": [
        "open"
-      ]
+      ],
+      "dimmed": "Reconnecting to Offlane"
      },
      {
       "id": "fallback:maps",
@@ -3047,7 +3055,8 @@
       "title": "Search Maps",
       "actions": [
        "open"
-      ]
+      ],
+      "dimmed": "Reconnecting to Offlane"
      }
     ]
    }
