@@ -607,7 +607,9 @@ when: states 14–17 pass. `[mac]`
 
 ### Phase N2: Talking to the core
 
-**N2.1 Wire codec.**
+**N2.1 Wire codec.** ✅ Batch 7 (3 Dec 2026), against the core's own wire
+(`reference/offlane-core` at `CORE_PIN`, offlane-core `main` at `69e7e06`):
+byte-for-byte and fault-for-fault with goldens from its encoder and reader.
 
 - Build: in `LauncherKit`:
   - frames (4-byte length, kind, body) with an incremental decoder;
@@ -621,7 +623,8 @@ when: states 14–17 pass. `[mac]`
 - Done when: tests split input at every byte, cover oversized headers, and
   match golden frames produced by the core's encoder. `[kit]`
 
-**N2.2 Contract types.**
+**N2.2 Contract types.** ✅ Batch 7 (3 Dec 2026), provisionally from the
+preload and `shared/launcher` (the core's L2 isn't on its `main` yet).
 
 - Build: `gen-contract.mjs` turns the core's launcher contract (method names,
   params and results, `Item`, `ActionDescriptor`, `View`, `Effect`, events)
@@ -880,7 +883,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 4 ✅ | N1.1, N1.2, N1.3 | — |
 | 5 ✅ | N1.4, N1.5 (its last pixel diffs fixed in batch 6) | — |
 | 6 ✅ | N1.6, N1.7. **You check the look in fixture mode** | — |
-| 7 | N2.1, N2.2 | Better after core C3.1 and L2 (both early in the core plan, waves 2 and 4); works provisionally before them |
+| 7 ✅ | N2.1, N2.2 (N2.1 against the core's wire; N2.2 provisional until L2) | Regenerate N2.2 when core L2 lands |
 | 8 | N2.3, N2.4 | — |
 | 9 | N3.1, N3.2, N3.3 | — |
 | 10 | N4.1–N4.4 | — |
@@ -986,6 +989,15 @@ about one in five needs a follow-up for a failing Mac run.
   - the batch 5 checks above can now be done in `02-saf` and `27-scrolled`:
     scrolling with trackpad and wheel, selection on pointer movement only,
     the fade.
+- **Batch 7** (`scripts/get-mac-build.sh claude/gracious-clarke-lkbauy`):
+  nothing new to see in the app (the wire and contract are used from batch
+  8). Two things to decide:
+  - the requests for the core listed under Batch 7 in Native findings
+    (effects, the events' envelope, ordered sections from search, a smaller
+    state, two dialogs' params) are for the core's L2;
+  - `CORE_PIN` follows offlane-core `main`; re-pin with
+    `scripts/update-core-reference.sh <commit>` and `npm run gen:wire` when
+    the wire changes.
 - **N1 (fixture mode):** side by side with the M0 shots:
   - material, tint, corners, shadow;
   - text weight and size;
@@ -1408,6 +1420,89 @@ What the batches learned, newest last.
 - **Fixture mode** (`--fixture <name>`) loads a launcher state copied into
   the app by `scripts/make-app.sh` and shows it, kept open, ⌘K open if the
   state has it: the way to check the look on a real Mac until N2.
+
+**Batch 7 (N2.1, N2.2), 3 Dec 2026**
+
+- **Verified.** Linux (session): 117 LauncherKit tests, of them 19 for the
+  wire and 12 for the contract. Mac: run
+  [47115273512](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47115273512)
+  (tests on, the last code commit `00e107b`), green on the first round: the
+  generated files current (tokens, art, fonts, wire goldens, contract), the
+  same 117 tests on macOS 27, the app's tests, the app built and started;
+  parity unchanged (23 of 23 states pass), as nothing on screen changed.
+- **The core's wire, copied.** `scripts/update-core-reference.sh [commit]`
+  copies `shared/core/wire.ts`, `src/transport/frames.ts`, their tests and
+  the licence from offlane-core into `reference/offlane-core` at `CORE_PIN`
+  (now `69e7e06a`, `main` on 3 Dec 2026). `npm run gen:wire`
+  (`scripts/gen-golden-wire.mjs`) bundles that copy with esbuild and runs
+  its own `encodeMessage`, `encodeBinary` and `MessageReader` to write
+  `Tests/LauncherKitTests/Fixtures/golden/wire.json`: 20 messages and 3
+  binary frames as the core writes them (hex), 10 it refuses to send, 62
+  bodies read by each side (good and bad JSON, UTF-8, nesting, ids, error
+  data), 21 streams fed whole and a byte at a time, nesting counts and
+  method names. The Mac's "generated files are current" step runs it too.
+- **The Swift codec matches it byte for byte.** `LauncherKit/Wire`:
+  `FrameDecoder` (header judged before any body; sticky after the first
+  error; a chunk holding a bad frame hands on nothing, as the core's),
+  `MessageReader` (sides `.core` and `.client`; binary frames paired with the
+  answer announcing them), `WireMessage.parse` (the core's rules,
+  message for message), `WireCodec.encode*` (checked before sending), and
+  `CoreError` with its data kept. Tests also cut every golden stream at every
+  offset (and at two offsets three apart).
+- **JSON is our own, not Foundation's.** To write exactly the bytes the core
+  writes, `JSONText` reads as `JSON.parse` and writes as `JSON.stringify`:
+  keys keep their order (a repeated key keeps its first place and last
+  value), numbers are written as JavaScript writes them (`1e+21`, `1e-7`,
+  `-0` → `0`), the same escapes, and UTF-8 checked as the WHATWG decoder
+  with `fatal: true` checks it (a leading BOM dropped, as `TextDecoder`
+  drops it). One difference is left: a lone UTF-16 surrogate in a `\u`
+  escape becomes U+FFFD, as a Swift string can't hold one.
+- **Wire names.** The wire's message types are `WireRequest`,
+  `WireResponse`, `WireNotification` and `WireMessage`, so they don't clash
+  with Foundation's `Notification`.
+- **Contract types, generated.** `npm run gen:contract`
+  (`scripts/gen-contract.mjs`, TypeScript 6.0.3's checker, the version
+  offlane-app uses) reads the preload's `launcher` object and
+  `LauncherSettingsApi` and writes `Contract/ContractTypes.swift`: 60
+  structs, 6 tagged unions (`RunResult`, `FormResult`, `FormToolResult`,
+  `LauncherView`, `FormField`, `ViewPatch`), 17 word sets, 19 methods
+  (`launcher.*`, `launcher.settings.*`), 1 notice (`launcher.searched`) and
+  4 events (`launcher.results`, `.viewPatch`, `.pushView`, `.context`). Every
+  preload member is either in the contract or named as left out with why
+  (the panel's own plumbing, icons, cancel, tools); a member the list
+  doesn't name stops the generator, so a re-pin can't drop one silently.
+  - Fields a newer core adds are kept (`unknownFields`) and written back.
+  - A union member of an unknown kind is kept as `.unknown(JSON)`, noted
+    with one log line (`ContractLog`) and left alone; the rest of the list
+    or form still reads.
+  - Word sets (`ActionId`, `Source`…) keep words they don't know.
+  - Numbers are `Double` except fields that are whole by name (`requestId`,
+    `index`, `confirmMs`, `confirmSeconds`, `maxLength`, `count`,
+    `retentionDays`), which are `Int`.
+- **Round trips.** Every fixture's items, context, run answers, pushed views,
+  form answers, Settings state, ⌘K actions and launcher state (over the
+  harness's defaults) is read into the generated types and written back
+  unchanged, with no unknown field or word. `Item` (what a row draws) is now
+  made from `Contract.LauncherItem` (`Item.init(_:)`), checked equal to the
+  rows read before.
+- **Requests for the core (L2), from generating against today's types:**
+  - **effects.** Today's `RunResult` is `done` (with `hide`, `toast`,
+    `confirm`, `pop`, `thenHide`…) or `push`; the effect list of section 3.1
+    (`open`, `reveal`, `copy`, `paste`, `quickLook`, `chooseApp`…) doesn't
+    exist yet, as main does those itself. N4 needs it.
+  - **events' envelope.** The preload gets events on their own channels; the
+    wire has `event` notifications but no named shape yet. The generated
+    `Contract.Event(name:payload:)` takes a name and payload, whatever the
+    envelope turns out to be.
+  - **search.** Today's `launcher.search` returns only apps (scored for the
+    page to merge with its own ranking) and `ResultsChunk` only files; the
+    native launcher needs the core's sections, ordered (`seq`, `tools: false`).
+  - **state.** `LauncherState` carries what the page ranks with (frecency,
+    affinity, aliases, quicklinks, cantRun): the native launcher only needs
+    `past`, `confirmMs` and the hints.
+  - **two settings dialogs** (`addExcludedApp`, `chooseScriptsFolder`) are
+    shown by the launcher: the core is to take the chosen app (bundle id,
+    name) and folder (path) as params.
 
 ## 10. Risks
 
