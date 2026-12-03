@@ -532,7 +532,8 @@ plan first.
 - Done when: the artifact shows actual, reference and diff for a first plain
   state. `[mac]`
 
-**N0.5 Spikes.** Write each finding under "Native findings".
+**N0.5 Spikes.** ✅ Batch 3 (3 Dec 2026), on the Mac; (a), (b) and (d) also
+want the owner's hands (section 9). Write each finding under "Native findings".
 
 - (a) The non-activating panel takes keys over another app, and floats over
   full-screen apps and every Space.
@@ -546,7 +547,8 @@ plan first.
   fail cleanly).
 - Done when: an `on macos` test for each. `[mac][owner: (a), (b)]`
 
-**M0 Real-panel captures.** As in section 4.5. `[local]`
+**M0 Real-panel captures.** As in section 4.5. `[local]` Batch 3 left it to you:
+the steps are in section 9, N0.
 
 ### Phase N1: The panel and its look (on fixtures)
 
@@ -864,7 +866,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 |---|---|---|
 | 1 ✅ | N0.1, N0.2 | Repo and cloud environment (section 11) |
 | 2 ✅ | N0.3, N0.4 | — |
-| 3 | N0.5, then M0 on the Mac | — |
+| 3 ✅ | N0.5 (M0 is yours: section 9) | — |
 | 4 | N1.1, N1.2, N1.3 | — |
 | 5 | N1.4, N1.5 | — |
 | 6 | N1.6, N1.7. **You check the look in fixture mode** | — |
@@ -903,6 +905,29 @@ about one in five needs a follow-up for a failing Mac run.
     your Mac (fonts, the ⌘K panel, the menu window in 23, Settings in light);
   - batch 2: the word in state 33 ("Reconnecting to Offlane…") is a
     placeholder until the core plan's C5.6 fixes it.
+  - batch 3, the build of run
+    [47082529285](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47082529285)
+    (`scripts/get-mac-build.sh claude/cool-thompson-66odi0`): ⌥Space shows a
+    bare panel (material, tint, the search field; square corners until N1.2).
+    With the Electron launcher running, the menu should say "⌥Space is taken
+    by another app" (quit Offlane first to try the panel). Then, with Safari
+    or TextEdit in front:
+    - the panel takes typing while the menu bar stays the other app's, and
+      Esc or a click elsewhere hides it;
+    - over a full-screen app, and on a second Space;
+    - with a Japanese or Chinese input method: ↓ and ↵ pick a candidate in
+      the input method's window and don't leave the field; once committed,
+      the text is in the field.
+  - **M0** (the real panel, section 4.5), 6 shots: set a plain desktop
+    (System Settings › Wallpaper › Colors, the dark grey), then for each
+    state run `screencapture -x -T 5 ~/Desktop/m0-<n>.png` in Terminal and,
+    within 5 s, show the Electron launcher and set the state: 1 empty;
+    2 "saf"; 3 "rep" (Files shown); 4 ⌘K on Safari; 5 Clipboard History
+    (list view); 6 Create Quicklink (form view). A full-screen shot keeps the
+    corners and shadow, which a window shot can't take without the panel
+    losing the keys and hiding. Put the six in `reference/m0/` on a branch
+    (or attach them to an issue) for batch 4 to measure the corner radius and
+    shadow from.
 - **N1 (fixture mode):** side by side with the M0 shots:
   - material, tint, corners, shadow;
   - text weight and size;
@@ -1038,6 +1063,82 @@ What the batches learned, newest last.
   Chromium and recaptures before the tests, so the tests compare with
   shots drawn on the same machine; `reference-shots` and `parity` are
   uploaded. A full capture takes about 30 s there.
+
+**Batch 3 (N0.5), 3 Dec 2026**
+
+- **Verified.** Linux (session): 43 LauncherKit tests, including the new
+  accelerator mapping, its display and the font faces' ranges. Mac (CI run
+  [47082529285](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47082529285),
+  third round): every spike test passes but one assertion of (a), below;
+  state 00 still matches (0 pixels off). The spikes' measurements are in
+  `spikes.txt` in the `parity` artifact (tests run in parallel show only
+  failures' output, so the tests write there). The last commit changes that
+  assertion and hasn't been run on the Mac: three rounds were used.
+- **(a) Panel.** `LauncherPanel` is a borderless `.nonactivatingPanel` at
+  `.popUpMenu` level with `[.canJoinAllSpaces, .fullScreenAuxiliary,
+  .transient, .ignoresCycle]`, never main, no animation, dark. Setting
+  `isFloatingPanel` puts the level back to `.floating` (3), so it is set
+  first. With Finder in front, showing the panel made it key (and a typed
+  key reached its field) while Finder stayed frontmost and active; but
+  `NSApp.isActive` turns true while the panel is key. So "doesn't activate"
+  is checked on what the system has in front, not on `NSApp.isActive`. Over
+  a real app, full screen and other Spaces is an owner check.
+- **(b) Hotkeys.** Carbon `RegisterEventHotKey` with `kEventHotKeyExclusive`
+  reports a combination another process holds as `eventHotKeyExistsErr`
+  (tested with a second process holding ⌃⌥⇧⌘F19), and registering the same
+  combination twice in this app is "taken" too. This catches what the
+  reference can't (its `hotkey.ts`: another copy holding it "says ok to
+  both"). ⌥Space is free on the runner. Shortcuts macOS itself owns (⌘Space
+  for Spotlight, symbolic hotkeys) aren't Carbon registrations and won't be
+  reported: N6.1 should say so in Settings or read them. Accelerators map to
+  key codes by position (`HotkeyCombo`, LauncherKit), as the reference names
+  keys by `KeyboardEvent.code`; F21–F24 have no Mac key code. Swift sees
+  Carbon's sizes as `Int` (no `ByteCount`).
+- **(c) Inter.** The launcher page imports `@fontsource-variable/inter`'s
+  plain `index.css`: 7 WOFF2 files, one per script, with **only the `wght`
+  axis** (100–900). The `opsz` axis is only in the package's `opsz` files,
+  which the page never loads, so Chromium has no optical size to apply and
+  neither must CoreText. `scripts/gen-fonts.mjs` copies those exact files
+  into `Resources/Fonts` with `inter.json` (their `unicode-range`s); CoreText
+  reads WOFF2 as it is. Chromium picks a face per character by
+  `unicode-range` (the last declared first); `FontFaces` does the same, and
+  characters in no face (⌘, CJK) go to the system font. Weight is set on the
+  axis (`kCTFontVariationAttribute`); CoreText omits an axis at its default
+  from `CTFontCopyVariation`. **20 strings, 11–22 pt, weights 400–600, Latin,
+  Cyrillic, Greek and Vietnamese, are within 0.015 pt of Chromium** (limit
+  0.5). Kerning matches with CoreText's defaults. The family is "Inter",
+  PostScript `Inter-Regular_Medium` at 500.
+- **(d) Input methods.** `KeyField` hands ↑/↓ (⌃P/⌃N from the key
+  bindings), ⇥, ⇧⇥, Esc, ↵ and ⌫ to the launcher through the text system's
+  commands (`doCommandBy`), never while text is marked, as the reference
+  returns early on `isComposing`. The reference searches on every input
+  event, composing text included (React `onChange`); `setMarkedText` posts no
+  text change, so a `LauncherPanel` gives `KeyField` its own field editor
+  that reports marked text. Composition is tested through the editor's
+  `NSTextInputClient` calls; a real input method is an owner check.
+- **(e) Peer check.** `UnixSocket` connects and reads `LOCAL_PEERPID` and
+  `LOCAL_PEERTOKEN`; `PeerCheck` turns the audit token into a `SecCode`
+  (`SecCodeCopyGuestWithAttributes`) and checks it with
+  `SecCodeCheckValidity`. Apple's `nc` passes `anchor apple`; a server
+  compiled on the runner (ad-hoc, `socket-server`, no team) fails `anchor
+  apple`, `anchor apple generic` and an Offlane-shaped requirement with
+  `errSecCSReqFailed` (−67050); a server that has gone is refused (100003),
+  not a crash. **For N2.3:** the requirement needs Offlane's real signing
+  identifier and Team ID; the test uses a stand-in.
+- **A first panel in the app.** ⌥Space toggles a `PanelController` with
+  the HUD material, the tint and the 17 pt field in Inter, placed as
+  `window.ts` places it (pointer's display, 22% down, ≤70% tall), hidden by
+  Esc or losing the keys. The menu's first line says whether the hotkey was
+  registered or taken. N1.1 and N1.2 build on it.
+- **For batch 4.** The reference copy has no `src/main/launcher`, which
+  N1.1 names (`window.ts`, `size.ts`, `dragPhase.ts`, `laterHide.ts`): add
+  those to `update-reference.sh`'s list first. Read here from offlane-app at
+  `APP_PIN`: the window is `type: 'panel'`, `vibrancy: 'hud'`,
+  `visualEffectState: 'active'`, `hiddenInMissionControl`,
+  `setAlwaysOnTop(true, 'pop-up-menu')` and visible on all workspaces and
+  over full screen.
+- **Adding npm packages** (for example a WOFF2 decoder) was refused by the
+  session's permission check; none was needed.
 
 ## 10. Risks
 
