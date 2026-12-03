@@ -26,7 +26,9 @@ final class PanelSpikeTests: XCTestCase {
     }
 
     /// With another app in front, the panel is made key: it gets the keys,
-    /// and the other app stays the active, frontmost one.
+    /// and the other app stays the active, frontmost one. (AppKit's own
+    /// `NSApp.isActive` turns true while the panel is key, on macOS 27 too;
+    /// what the system says is in front is what counts.)
     func testTakesKeysWithoutActivating() throws {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
@@ -53,15 +55,18 @@ final class PanelSpikeTests: XCTestCase {
         defer { panel.orderOut(nil) }
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
         let after = NSWorkspace.shared.frontmostApplication
+        let mine = NSRunningApplication.current
         SpikeLog.note(
-            "spike panel: before \(before); after: front \(after?.bundleIdentifier ?? "none"), "
-                + "this app active \(app.isActive), panel key \(panel.isKeyWindow), level \(panel.level.rawValue)")
+            "spike panel: before \(before); after: front \(after?.bundleIdentifier ?? "none") "
+                + "(active \(front?.isActive ?? false)), NSApp.isActive \(app.isActive), "
+                + "this app's NSRunningApplication active \(mine.isActive), panel key \(panel.isKeyWindow), "
+                + "level \(panel.level.rawValue)")
 
         XCTAssertNotEqual(front?.processIdentifier, me, "another app should be in front first")
         XCTAssertTrue(panel.isKeyWindow)
         XCTAssertTrue(panel.isVisible)
-        XCTAssertFalse(app.isActive, "showing the panel activated the app")
         XCTAssertEqual(after?.processIdentifier, front?.processIdentifier, "the front app changed")
+        XCTAssertTrue(front?.isActive ?? false, "the front app stopped being the active one")
 
         // A key typed goes to the field.
         panel.sendEvent(try XCTUnwrap(KeyEvents.key("a", keyCode: 0, window: panel)))

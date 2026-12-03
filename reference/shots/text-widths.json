@@ -1,7 +1,7 @@
 {
  "title": "Text widths: 20 strings in Inter Variable as the launcher sets them, for the native font to match",
  "family": "Inter Variable",
- "browser": "158.0.8127.36",
+ "browser": "153.0.8010.12",
  "strings": [
   {
    "text": "Search…",
@@ -25,7 +25,7 @@
    "text": "System Settings",
    "size": 13,
    "weight": 500,
-   "width": 100.8125
+   "width": 100.796875
   },
   {
    "text": "Quarterly report 2026.pdf",
@@ -43,7 +43,7 @@
    "text": "Wafer AV To Ty — Today",
    "size": 13,
    "weight": 500,
-   "width": 153.3125
+   "width": 153.296875
   },
   {
    "text": "Application",
@@ -67,19 +67,19 @@
    "text": "Suggestions",
    "size": 11,
    "weight": 500,
-   "width": 65.453125
+   "width": 65.4375
   },
   {
    "text": "Applications",
    "size": 11,
    "weight": 500,
-   "width": 65.359375
+   "width": 65.34375
   },
   {
    "text": "Show in Finder",
    "size": 12,
    "weight": 500,
-   "width": 85.046875
+   "width": 85.03125
   },
   {
    "text": "Type part of a file's name",
@@ -109,19 +109,19 @@
    "text": "Привет, мир",
    "size": 13,
    "weight": 500,
-   "width": 80.140625
+   "width": 80.15625
   },
   {
    "text": "Tiếng Việt",
    "size": 13,
    "weight": 500,
-   "width": 63.296875
+   "width": 63.28125
   },
   {
    "text": "Ελληνικά",
    "size": 13,
    "weight": 500,
-   "width": 60.03125
+   "width": 60.046875
   }
  ]
 }
