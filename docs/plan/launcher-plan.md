@@ -573,11 +573,10 @@ snapshot passes, and you check it against the M0 shots. `[mac][owner]`
 geometry, ink and pixels (after turning font smoothing off, see Native findings). The rest of those states comes with N1.4. The glyph, the field (17 pt medium, per D4), the pin
 button. Done when: states 1 and 18 pass. `[mac]`
 
-**N1.4 Result list.** 🟡 Batch 5 (3 Dec 2026): built; every probe of
-states 1–13, 26 and 27 matches on the Mac, and states 1, 5, 8, 10, 11 and 18
-pass whole. States 2–4, 6, 7, 9, 12, 13, 26 and 27 are 0.53–0.83% of pixels
-off (limit 0.5%): text antialiasing, mostly the right-aligned kind labels.
-See "Left for the next batch" under Batch 5 in Native findings.
+**N1.4 Result list.** ✅ Batch 5 (3 Dec 2026), finished in batch 6: states
+1–11, 26 and 27 pass on the Mac, probes and pixels (0.01–0.11% off); 12 and
+13 pass with the footer masked, which N1.6 draws. See "Batch 5's pixel
+fix" under Batch 6 in Native findings.
 
 - Build:
   - sections and every row variant;
@@ -588,10 +587,9 @@ See "Left for the next batch" under Batch 5 in Native findings.
   - the ⌘-number cell.
 - Done when: states 1–13, 26 and 27 pass. `[mac]`
 
-**N1.5 Tiles, line icons, app and file icons.** 🟡 Batch 5 (3 Dec 2026):
-built; sheet 25 passes, the icons in state 2 are geometry-checked and masked;
-sheet 24 is 0.79% off (the bottom of the tiles whose colour lies outside
-sRGB). Build: art from `art.json`;
+**N1.5 Tiles, line icons, app and file icons.** ✅ Batch 5 (3 Dec 2026),
+finished in batch 6: sheets 24 (0.35%) and 25 (0.06%) pass on the Mac, the
+icons in state 2 are geometry-checked and masked. Build: art from `art.json`;
 app and file icons from paths through `NSWorkspace`, cached by path and mtime,
 with the empty square until drawn. Done when: contact sheets 24 and 25 pass,
 and the real icons in state 2 are geometry-checked (they are masked out of the
@@ -877,7 +875,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 2 ✅ | N0.3, N0.4 | — |
 | 3 ✅ | N0.5 (M0 is yours: section 9) | — |
 | 4 ✅ | N1.1, N1.2, N1.3 | — |
-| 5 🟡 | N1.4, N1.5 (built; the last pixel diffs left, see Native findings) | — |
+| 5 ✅ | N1.4, N1.5 (its last pixel diffs fixed in batch 6) | — |
 | 6 | N1.6, N1.7. **You check the look in fixture mode** | — |
 | 7 | N2.1, N2.2 | Better after core C3.1 and L2 (both early in the core plan, waves 2 and 4); works provisionally before them |
 | 8 | N2.3, N2.4 | — |
@@ -1323,6 +1321,30 @@ What the batches learned, newest last.
   etc., so it draws generic icons there.
 - **Generator fix.** `gen-tokens.mjs` now emits `Spacing.s1` (4 pt) for a
   plain `var(--spacing)`, which the rows needed.
+
+**Batch 6 (N1.6, N1.7, and batch 5's pixel fix), 3 Dec 2026**
+
+- **Batch 5's pixel fix.** Mac run [47108089545](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47108089545) (tests on): every state passes,
+  the list states 0.01–0.11% off where they were 0.53–0.83%, sheet 24
+  0.35% (was 0.79%). Three causes, found by lining up each label's ink in
+  the actual and reference images of run [47104948352](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47104948352):
+  - *SwiftUI rounds a view's place to whole points*; Chromium sets text at
+    its box's fractional x. Every kind label was off by exactly
+    x − round(x) (Application at 663.78 drawn at 664, Quicklink at 676.5 at
+    677), and so were subtitles and alias text after a title. `InkText` now
+    takes its `x`: the view goes at ⌊x⌋ and CoreText draws the rest of the
+    way in. The alias capsule's outline stays at the nearest whole point
+    (its lines matched), its text at the exact x. Widths were never the
+    problem: CoreText's typographic widths equal HarfBuzz's (checked
+    against the probes).
+  - *The field's text* (typed and placeholder alike) was 0.5 pt right and
+    0.25 pt high in every state: `SearchField.cellCorrection` is now
+    (−2, 2), from (−1.5, 1.75).
+  - *Tiles outside sRGB.* SwiftUI's `LinearGradient` gamut-maps stops
+    whose sRGB green is negative (pink-600, red-600: green held near 16%
+    where Chromium clips to 0); stops with negative blue (amber, orange)
+    were fine. Tiles now draw a `CGGradient` in Display P3 from the P3
+    stops, all inside P3, so nothing is mapped before the snapshot's clip.
 
 ## 10. Risks
 
