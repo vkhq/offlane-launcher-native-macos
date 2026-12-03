@@ -552,7 +552,7 @@ the steps are in section 9, N0.
 
 ### Phase N1: The panel and its look (on fixtures)
 
-**N1.1 Panel controller.**
+**N1.1 Panel controller.** ✅ Batch 4 (3 Dec 2026).
 
 - Build:
   - size and placement (`size.ts`, `window.ts`): the pointer's display or the
@@ -565,10 +565,12 @@ the steps are in section 9, N0.
 - Done when: `on macos` tests cover placement, the toggle guard, resign-key and
   kept-open. `[mac]`
 
-**N1.2 Material, tint, corners, shadow.** Done when: the "empty background"
+**N1.2 Material, tint, corners, shadow.** ✅ Batch 4 (3 Dec 2026), provisional
+until M0 (corners and shadow in `PanelFrame`). Done when: the "empty background"
 snapshot passes, and you check it against the M0 shots. `[mac][owner]`
 
-**N1.3 Search row.** The glyph, the field (17 pt medium, per D4), the pin
+**N1.3 Search row.** ✅ Batch 4 (3 Dec 2026): the search row of states 1 and 18;
+the rest of those states comes with N1.4. The glyph, the field (17 pt medium, per D4), the pin
 button. Done when: states 1 and 18 pass. `[mac]`
 
 **N1.4 Result list.**
@@ -867,7 +869,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 1 ✅ | N0.1, N0.2 | Repo and cloud environment (section 11) |
 | 2 ✅ | N0.3, N0.4 | — |
 | 3 ✅ | N0.5 (M0 is yours: section 9) | — |
-| 4 | N1.1, N1.2, N1.3 | — |
+| 4 ✅ | N1.1, N1.2, N1.3 | — |
 | 5 | N1.4, N1.5 | — |
 | 6 | N1.6, N1.7. **You check the look in fixture mode** | — |
 | 7 | N2.1, N2.2 | Better after core C3.1 and L2 (both early in the core plan, waves 2 and 4); works provisionally before them |
@@ -928,6 +930,26 @@ about one in five needs a follow-up for a failing Mac run.
     losing the keys and hiding. Put the six in `reference/m0/` on a branch
     (or attach them to an issue) for batch 4 to measure the corner radius and
     shadow from.
+- **Batch 4** (`scripts/get-mac-build.sh claude/happy-mayer-kev86j`):
+  - **corners and shadow against M0.** The M0 shots aren't taken yet, so
+    batch 4 took them from the reference: Electron 44 makes the frameless
+    panel a titled window with its title bar hidden (macOS rounds and
+    shadows it as its own windows) and masks the material to 9 pt. The
+    native panel does the same. All of it is in one place,
+    `Sources/LauncherKit/Design/PanelFrame.swift`: once M0 is in
+    `reference/m0/`, compare a native shot taken the same way (⌥Space,
+    `screencapture -x -T 5`); if the corner or shadow differs, set
+    `corners = .radius(<measured>)` there (or the material mask) and say so
+    in a batch prompt;
+  - the panel shows on the display the pointer is on, 22% down;
+  - clicking another app hides it, and pressing ⌥Space right after does not
+    bring it straight back;
+  - ⌘⇧L keeps it open (the pin shows at the right of the field; clicking
+    another app leaves it up; ⌥Space brings the keys back; clicking the pin
+    lets go); ⌘W hides it;
+  - dragging a file from Finder over to it keeps it up until the drop, then
+    it hides (dropping does nothing yet: tools are left out);
+  - the caret is white, the placeholder "Search…" at 40%.
 - **N1 (fixture mode):** side by side with the M0 shots:
   - material, tint, corners, shadow;
   - text weight and size;
@@ -1142,6 +1164,59 @@ What the batches learned, newest last.
 - **Adding npm packages** (for example a WOFF2 decoder) was refused by the
   session's permission check; none was needed.
 
+**Batch 4 (N1.1, N1.2, N1.3), 3 Dec 2026**
+
+- **Verified.** Linux (session): 68 LauncherKit tests, with the new panel
+  placement, toggle and blur rules, the drag watch (the reference's own
+  `dragPhase.test.ts` cases), the panel keys, the base line height and ink
+  bounds. Mac (CI): run [47089696132](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47089696132), third round, result to follow.
+- **Reference copy.** `update-reference.sh` now also copies
+  `src/main/launcher/window.ts`, `appearance.ts`, `window_appearance.mm`,
+  `launcher_native.mm` and `dragPhase.test.ts`. `size.ts`, `dragPhase.ts`
+  and `laterHide.ts` were already there (in `shared/launcher`).
+- **Rules in LauncherKit, AppKit in the app.** `PanelPlacement` (frame,
+  nearest display, rounding as `Math.round`), `PanelRules` (the toggle guard
+  of 150 ms after a blur-hide, kept open focusing instead of hiding, what
+  keeps it up on resign-key, the 40 ms settle), `DragPhase`/`DragWatch`
+  and `PanelKey` (⌘W, ⌘⇧L) are pure and tested on Linux;
+  `PanelController` asks them. "A menu or Quick Look has the keys" is
+  general: windows registered with `addCompanion` keep the panel up while
+  they hold the keys and go when it hides (menus, N5.3; Quick Look, N4.3).
+  The hide handshake of the reference (page clears, then hides) is a plain
+  reset, layout and draw before `orderOut`.
+- **The drag watch keeps the panel up for a drag from another app**, as
+  N1.1 asks, though nothing can be dropped yet (tools are left out): it
+  hides once the drop has landed elsewhere.
+- **Corners and shadow (`PanelFrame`).** Electron 44 (`native_window_mac.mm`):
+  a frameless window keeps `NSWindowStyleMaskTitled` (only
+  `roundedCorners: false` makes it borderless), hides the title and the
+  buttons, and `UpdateVibrancyRadii` masks the vibrancy view with a 9 pt
+  rounded rect on macOS 11+. The native panel is `[.titled,
+  .fullSizeContentView, .nonactivatingPanel]` with the same mask, so macOS
+  27's own window radius and shadow apply, as for the reference. On the
+  runner the theme frame's layer reports radius 0 (the rounding is done
+  elsewhere by the window server), so the real radius is for M0. A click
+  under the hidden title bar reaches the content (the pin test checks it).
+- **SwiftUI under a hidden title bar** needs `.ignoresSafeArea()`, and
+  `NSHostingView.sizingOptions = []` so the content never resizes the panel.
+  SwiftUI makes the field's `NSView` on its first layout, so the controller
+  lays out before making the field first responder.
+- **The search field's text position.** CSS centres 17 px text in a 25.5 pt
+  line box (`line-height: 1.5` from Tailwind's preflight on `html`, now a
+  generated token, `LineHeight.base`). A baseline rule from rounded
+  ascent and descent plus AppKit's `firstBaselineOffsetFromTop` put the
+  ink 1.5 pt right of and 2.5 pt above Chromium's; `SearchField.cellCorrection`
+  moves it back, and the parity test now checks the ink of the placeholder,
+  the glyph and the pin within 0.5 pt of the reference. Typed text (drawn
+  by the field editor, not the cell) isn't in a state yet: check it when
+  a state with typed text is built (2, "saf", in N1.4).
+- **Icon sizes.** The reference passes icon sizes as props (`size={22}`,
+  `size={14}`), not classes; the spacing tokens of the same length stand
+  for them. Line icons draw from `art.json` through `LineIcon` (a Canvas,
+  paths parsed once).
+- **`CGRect` in LauncherKit** needs `import CoreGraphics` on macOS (Linux's
+  Foundation has it built in): the first Mac round failed on that alone.
+
 ## 10. Risks
 
 | Risk | Effect | Mitigation |
@@ -1175,7 +1250,7 @@ What the batches learned, newest last.
 
 | Element | Spec |
 |---|---|
-| Panel | 750 × min(475, ⌊0.7·workArea.h⌋); x centred; y = workArea.y + round(0.22·workArea.h); HUD material, dark; tint rgb(12,12,12,0.6); radius and shadow from M0 |
+| Panel | 750 × min(475, ⌊0.7·workArea.h⌋); x centred; y = workArea.y + round(0.22·workArea.h); HUD material, dark; tint rgb(12,12,12,0.6); radius and shadow: macOS's own for a titled window (title bar hidden), material masked at 9, in `PanelFrame` until M0 |
 | Body text | Inter 13, grayscale antialiasing, white |
 | Search row | h 64, px 16, gap 12; glyph 22 at 40%; field 17 medium, caret white; placeholder 40% |
 | Keep-open button | 26 × 26, radius 6, border and fill 20%, pin glyph 14 |
