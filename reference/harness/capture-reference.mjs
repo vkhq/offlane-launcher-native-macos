@@ -6,7 +6,9 @@
 //   <out>/<name>.menu.png    a dropdown's menu window, when one is open
 //   <out>/<name>.json        geometry: named probes and every element drawn,
 //                            with its rect, font, colour, border, radius and
-//                            opacity
+//                            opacity; for the launcher page, `shown`: what
+//                            the list was given (the items the core will
+//                            send), the selection, notes and scroll
 //   <out>/text-widths.json   fixtures/text-widths.json's strings, measured in
 //                            the page's font, for the native font to match
 // Run: node reference/harness/capture-reference.mjs [--out dir] [names…]
@@ -91,6 +93,32 @@ function applyD4() {
       span.remove();
     }
   }
+}
+
+/**
+ * What the launcher page shows, as the native views are given it: the
+ * text typed, the sections the list draws (the items the core will send),
+ * the selected row, whether ⌘ shows the numbers, the aliases of the rows
+ * shown, the notes under the list and how far it is scrolled. Runs in the
+ * page.
+ */
+function shown() {
+  const list = window.__list ?? { sections: [], selected: 0, numbers: false, aliases: {} };
+  const ids = new Set(list.sections.flatMap((s) => s.items.map((item) => item.id)));
+  const scroller = document.querySelector('div.overflow-y-auto');
+  return {
+    query: document.querySelector('input[aria-label="Search Offlane"]')?.value ?? '',
+    sections: list.sections,
+    selected: list.selected,
+    numbers: list.numbers,
+    aliases: Object.fromEntries(Object.entries(list.aliases).filter(([id]) => ids.has(id))),
+    notes: [...(scroller?.querySelectorAll(':scope > p') ?? [])].map((p) => ({
+      text: p.textContent ?? '',
+      // A note from a search under the rows, or the centred words for none.
+      kind: p.classList.contains('text-center') ? 'empty' : 'note',
+    })),
+    scrollTop: scroller?.scrollTop ?? 0,
+  };
 }
 
 async function settle(page) {
@@ -181,6 +209,7 @@ async function capture(browser, name, build) {
     backdrop: '#1e1e1e',
     probes: await page.evaluate(geometry, PROBES),
   };
+  if (pageName === 'launcher') result.shown = await page.evaluate(shown);
   await page.screenshot({ path: join(out, `${name}.png`) });
 
   if (menu) {

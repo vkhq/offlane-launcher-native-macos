@@ -4079,5 +4079,225 @@
    }
   ]
  },
+ "shown": {
+  "query": "rep",
+  "sections": [
+   {
+    "heading": "Results",
+    "items": [
+     {
+      "id": "app:/Applications/Replay.app",
+      "source": "app",
+      "title": "Replay",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Replay.app"
+      }
+     },
+     {
+      "id": "command:create-snippet",
+      "source": "command",
+      "title": "Create Snippet",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new snippet",
+       "save text",
+       "template"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Software-Update-Settings.extension",
+      "source": "setting",
+      "title": "Software Update",
+      "subtitle": "System Settings",
+      "keywords": [
+       "macos upgrade",
+       "macos",
+       "upgrade"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Files",
+    "items": [
+     {
+      "id": "file:/Users/you/Documents/Report Q3.pdf",
+      "source": "file",
+      "title": "Report Q3.pdf",
+      "subtitle": "~/Documents",
+      "actions": [
+       "open",
+       "reveal",
+       "quick-look",
+       "copy-file",
+       "copy-path",
+       "copy-name",
+       "trash"
+      ],
+      "kind": "pdf"
+     },
+     {
+      "id": "file:/Users/you/Documents/Replies.txt",
+      "source": "file",
+      "title": "Replies.txt",
+      "subtitle": "~/Documents",
+      "actions": [
+       "open",
+       "reveal",
+       "quick-look",
+       "copy-file",
+       "copy-path",
+       "copy-name",
+       "trash"
+      ],
+      "kind": "file"
+     },
+     {
+      "id": "file:/Users/you/Documents/Repair Notes.md",
+      "source": "file",
+      "title": "Repair Notes.md",
+      "subtitle": "~/Documents",
+      "actions": [
+       "open",
+       "reveal",
+       "quick-look",
+       "copy-file",
+       "copy-path",
+       "copy-name",
+       "trash"
+      ],
+      "kind": "file"
+     },
+     {
+      "id": "file:/Users/you/Documents/Reports",
+      "source": "file",
+      "title": "Reports",
+      "subtitle": "~/Documents",
+      "actions": [
+       "open",
+       "reveal",
+       "quick-look",
+       "copy-file",
+       "copy-path",
+       "copy-name",
+       "trash"
+      ],
+      "folder": true
+     },
+     {
+      "id": "file:/Users/you/Pictures/Representative.png",
+      "source": "file",
+      "title": "Representative.png",
+      "subtitle": "~/Pictures",
+      "actions": [
+       "open",
+       "reveal",
+       "quick-look",
+       "copy-file",
+       "copy-path",
+       "copy-name",
+       "trash"
+      ],
+      "kind": "image"
+     }
+    ]
+   },
+   {
+    "heading": "Use “rep” with…",
+    "items": [
+     {
+      "id": "fallback:files",
+      "source": "fallback",
+      "title": "Search Files",
+      "subtitle": "File Search",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:google",
+      "source": "fallback",
+      "title": "Search Google",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:define",
+      "source": "fallback",
+      "title": "Define Word",
+      "subtitle": "Dictionary",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:duckduckgo",
+      "source": "fallback",
+      "title": "Search DuckDuckGo",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:youtube",
+      "source": "fallback",
+      "title": "Search YouTube",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:wikipedia",
+      "source": "fallback",
+      "title": "Search Wikipedia",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:maps",
+      "source": "fallback",
+      "title": "Search Maps",
+      "actions": [
+       "open"
+      ]
+     }
+    ]
+   }
+  ],
+  "selected": 3,
+  "numbers": false,
+  "aliases": {},
+  "notes": [],
+  "scrollTop": 0
+ },
  "problems": []
 }

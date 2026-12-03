@@ -1725,5 +1725,756 @@
    }
   ]
  },
+ "shown": {
+  "query": "",
+  "sections": [
+   {
+    "heading": "Suggestions",
+    "items": [
+     {
+      "id": "app:/Applications/Safari.app",
+      "source": "app",
+      "title": "Safari",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Safari.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Mail.app",
+      "source": "app",
+      "title": "Mail",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Mail.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Notes.app",
+      "source": "app",
+      "title": "Notes",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Notes.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Calendar.app",
+      "source": "app",
+      "title": "Calendar",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Calendar.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Terminal.app",
+      "source": "app",
+      "title": "Terminal",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Terminal.app"
+      }
+     }
+    ]
+   },
+   {
+    "heading": "Commands",
+    "items": [
+     {
+      "id": "command:open-offlane",
+      "source": "command",
+      "title": "Open Offlane",
+      "subtitle": "Offlane",
+      "keywords": [
+       "home",
+       "main window",
+       "show"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:history",
+      "source": "command",
+      "title": "History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "recent",
+       "past"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:settings",
+      "source": "command",
+      "title": "Settings",
+      "subtitle": "Offlane",
+      "keywords": [
+       "preferences",
+       "options"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:show-save-folder",
+      "source": "command",
+      "title": "Show Save Folder",
+      "subtitle": "Offlane",
+      "keywords": [
+       "downloads",
+       "output",
+       "finder",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pause-downloads",
+      "source": "command",
+      "title": "Pause All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "stop",
+       "hold"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:resume-downloads",
+      "source": "command",
+      "title": "Resume All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "continue",
+       "start",
+       "unpause"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:calc-history",
+      "source": "command",
+      "title": "Calculator History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "sums",
+       "maths",
+       "answers",
+       "results"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-quicklink",
+      "source": "command",
+      "title": "Create Quicklink",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new link",
+       "bookmark",
+       "url",
+       "website"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:edit-quicklinks",
+      "source": "command",
+      "title": "Edit Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "delete",
+       "change",
+       "manage",
+       "links",
+       "alias"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:quicklink-library",
+      "source": "command",
+      "title": "Add Quicklink from Library",
+      "subtitle": "Offlane",
+      "keywords": [
+       "google",
+       "youtube",
+       "wikipedia",
+       "search engines"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:start-timer",
+      "source": "command",
+      "title": "Start Timer",
+      "subtitle": "Offlane",
+      "keywords": [
+       "countdown",
+       "alarm",
+       "remind",
+       "stopwatch"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pomodoro",
+      "source": "command",
+      "title": "Start Pomodoro",
+      "subtitle": "Offlane",
+      "keywords": [
+       "focus",
+       "timer",
+       "break",
+       "work"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:timers",
+      "source": "command",
+      "title": "Timers",
+      "subtitle": "Offlane",
+      "keywords": [
+       "running",
+       "cancel timer",
+       "stop timer",
+       "countdown"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:clipboard-history",
+      "source": "command",
+      "title": "Clipboard History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "copied",
+       "copy",
+       "paste",
+       "pasteboard"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-snippets",
+      "source": "command",
+      "title": "Search Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "text",
+       "insert",
+       "paste",
+       "saved text",
+       "templates"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-snippet",
+      "source": "command",
+      "title": "Create Snippet",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new snippet",
+       "save text",
+       "template"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:import-snippets",
+      "source": "command",
+      "title": "Import Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "json",
+       "load",
+       "snippets file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:keep-open",
+      "source": "command",
+      "title": "Keep Launcher Open",
+      "subtitle": "Offlane",
+      "keywords": [
+       "pin",
+       "stay",
+       "lock",
+       "on top"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:about-launcher",
+      "source": "command",
+      "title": "About Launcher",
+      "subtitle": "Offlane",
+      "keywords": [
+       "help",
+       "shortcuts",
+       "keys",
+       "version"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-sleep",
+      "source": "command",
+      "title": "Sleep",
+      "subtitle": "System",
+      "keywords": [
+       "suspend",
+       "standby"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-lock",
+      "source": "command",
+      "title": "Lock Screen",
+      "subtitle": "System",
+      "keywords": [
+       "away",
+       "display off",
+       "turn off screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-empty-trash",
+      "source": "command",
+      "title": "Empty Trash",
+      "subtitle": "System",
+      "keywords": [
+       "bin",
+       "delete",
+       "rubbish"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-eject",
+      "source": "command",
+      "title": "Eject All Disks",
+      "subtitle": "System",
+      "keywords": [
+       "unmount",
+       "usb",
+       "drive",
+       "dmg",
+       "disk image"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-up",
+      "source": "command",
+      "title": "Volume Up",
+      "subtitle": "System",
+      "keywords": [
+       "louder",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-down",
+      "source": "command",
+      "title": "Volume Down",
+      "subtitle": "System",
+      "keywords": [
+       "quieter",
+       "softer",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-mute",
+      "source": "command",
+      "title": "Toggle Mute",
+      "subtitle": "System",
+      "keywords": [
+       "unmute",
+       "silence",
+       "sound",
+       "volume"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dark-mode",
+      "source": "command",
+      "title": "Toggle Dark Mode",
+      "subtitle": "System",
+      "keywords": [
+       "light mode",
+       "appearance",
+       "theme"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-hidden-files",
+      "source": "command",
+      "title": "Toggle Hidden Files",
+      "subtitle": "System",
+      "keywords": [
+       "show dotfiles",
+       "finder",
+       "invisible"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-restart",
+      "source": "command",
+      "title": "Restart",
+      "subtitle": "System",
+      "keywords": [
+       "reboot"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-shut-down",
+      "source": "command",
+      "title": "Shut Down",
+      "subtitle": "System",
+      "keywords": [
+       "power off",
+       "turn off"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-log-out",
+      "source": "command",
+      "title": "Log Out",
+      "subtitle": "System",
+      "keywords": [
+       "sign out"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     }
+    ]
+   }
+  ],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [],
+  "scrollTop": 0
+ },
  "problems": []
 }

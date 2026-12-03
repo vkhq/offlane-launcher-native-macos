@@ -15022,5 +15022,1209 @@
    }
   ]
  },
+ "shown": {
+  "query": "e",
+  "sections": [
+   {
+    "heading": "Results",
+    "items": [
+     {
+      "id": "command:edit-quicklinks",
+      "source": "command",
+      "title": "Edit Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "delete",
+       "change",
+       "manage",
+       "links",
+       "alias"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-eject",
+      "source": "command",
+      "title": "Eject All Disks",
+      "subtitle": "System",
+      "keywords": [
+       "unmount",
+       "usb",
+       "drive",
+       "dmg",
+       "disk image"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-empty-trash",
+      "source": "command",
+      "title": "Empty Trash",
+      "subtitle": "System",
+      "keywords": [
+       "bin",
+       "delete",
+       "rubbish"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "setting:com.apple.LoginItems-Settings.extension",
+      "source": "setting",
+      "title": "Login Items & Extensions",
+      "subtitle": "System Settings",
+      "keywords": [
+       "startup launch",
+       "startup",
+       "launch"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Battery-Settings.extension",
+      "source": "setting",
+      "title": "Battery",
+      "subtitle": "System Settings",
+      "keywords": [
+       "energy power charging",
+       "energy",
+       "power",
+       "charging"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Internet-Accounts-Settings.extension",
+      "source": "setting",
+      "title": "Internet Accounts",
+      "subtitle": "System Settings",
+      "keywords": [
+       "mail google exchange",
+       "mail",
+       "google",
+       "exchange"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Network-Settings.extension",
+      "source": "setting",
+      "title": "Network",
+      "subtitle": "System Settings",
+      "keywords": [
+       "ethernet internet dns proxy",
+       "ethernet",
+       "internet",
+       "dns",
+       "proxy"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Transfer-Reset-Settings.extension",
+      "source": "setting",
+      "title": "Transfer or Reset",
+      "subtitle": "System Settings",
+      "keywords": [
+       "erase",
+       "erase"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:about-launcher",
+      "source": "command",
+      "title": "About Launcher",
+      "subtitle": "Offlane",
+      "keywords": [
+       "help",
+       "shortcuts",
+       "keys",
+       "version"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-quicklink",
+      "source": "command",
+      "title": "Create Quicklink",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new link",
+       "bookmark",
+       "url",
+       "website"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-snippet",
+      "source": "command",
+      "title": "Create Snippet",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new snippet",
+       "save text",
+       "template"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:import-snippets",
+      "source": "command",
+      "title": "Import Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "json",
+       "load",
+       "snippets file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:keep-open",
+      "source": "command",
+      "title": "Keep Launcher Open",
+      "subtitle": "Offlane",
+      "keywords": [
+       "pin",
+       "stay",
+       "lock",
+       "on top"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-lock",
+      "source": "command",
+      "title": "Lock Screen",
+      "subtitle": "System",
+      "keywords": [
+       "away",
+       "display off",
+       "turn off screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:open-offlane",
+      "source": "command",
+      "title": "Open Offlane",
+      "subtitle": "Offlane",
+      "keywords": [
+       "home",
+       "main window",
+       "show"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pause-downloads",
+      "source": "command",
+      "title": "Pause All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "stop",
+       "hold"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-restart",
+      "source": "command",
+      "title": "Restart",
+      "subtitle": "System",
+      "keywords": [
+       "reboot"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:resume-downloads",
+      "source": "command",
+      "title": "Resume All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "continue",
+       "start",
+       "unpause"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-snippets",
+      "source": "command",
+      "title": "Search Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "text",
+       "insert",
+       "paste",
+       "saved text",
+       "templates"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:settings",
+      "source": "command",
+      "title": "Settings",
+      "subtitle": "Offlane",
+      "keywords": [
+       "preferences",
+       "options"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:show-save-folder",
+      "source": "command",
+      "title": "Show Save Folder",
+      "subtitle": "Offlane",
+      "keywords": [
+       "downloads",
+       "output",
+       "finder",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-sleep",
+      "source": "command",
+      "title": "Sleep",
+      "subtitle": "System",
+      "keywords": [
+       "suspend",
+       "standby"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:start-timer",
+      "source": "command",
+      "title": "Start Timer",
+      "subtitle": "Offlane",
+      "keywords": [
+       "countdown",
+       "alarm",
+       "remind",
+       "stopwatch"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:timers",
+      "source": "command",
+      "title": "Timers",
+      "subtitle": "Offlane",
+      "keywords": [
+       "running",
+       "cancel timer",
+       "stop timer",
+       "countdown"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dark-mode",
+      "source": "command",
+      "title": "Toggle Dark Mode",
+      "subtitle": "System",
+      "keywords": [
+       "light mode",
+       "appearance",
+       "theme"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-hidden-files",
+      "source": "command",
+      "title": "Toggle Hidden Files",
+      "subtitle": "System",
+      "keywords": [
+       "show dotfiles",
+       "finder",
+       "invisible"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-mute",
+      "source": "command",
+      "title": "Toggle Mute",
+      "subtitle": "System",
+      "keywords": [
+       "unmute",
+       "silence",
+       "sound",
+       "volume"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-down",
+      "source": "command",
+      "title": "Volume Down",
+      "subtitle": "System",
+      "keywords": [
+       "quieter",
+       "softer",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-up",
+      "source": "command",
+      "title": "Volume Up",
+      "subtitle": "System",
+      "keywords": [
+       "louder",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "quicklink:maps",
+      "source": "quicklink",
+      "title": "Directions To",
+      "keywords": [
+       "dir"
+      ],
+      "symbol": "map",
+      "actions": [
+       "open",
+       "fill",
+       "edit",
+       "delete",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "quicklink:gh",
+      "source": "quicklink",
+      "title": "Search GitHub",
+      "keywords": [
+       "gh"
+      ],
+      "symbol": "search",
+      "actions": [
+       "open",
+       "fill",
+       "edit",
+       "delete",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "app:/Applications/Calendar.app",
+      "source": "app",
+      "title": "Calendar",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Calendar.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Finder.app",
+      "source": "app",
+      "title": "Finder",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Finder.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Keynote.app",
+      "source": "app",
+      "title": "Keynote",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Keynote.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Messages.app",
+      "source": "app",
+      "title": "Messages",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Messages.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Notes.app",
+      "source": "app",
+      "title": "Notes",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Notes.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Numbers.app",
+      "source": "app",
+      "title": "Numbers",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Numbers.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Pages.app",
+      "source": "app",
+      "title": "Pages",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Pages.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Preview.app",
+      "source": "app",
+      "title": "Preview",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Preview.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Reminders.app",
+      "source": "app",
+      "title": "Reminders",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Reminders.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Replay.app",
+      "source": "app",
+      "title": "Replay",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Replay.app"
+      }
+     },
+     {
+      "id": "app:/System/Applications/System Settings.app",
+      "source": "app",
+      "title": "System Settings",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/System/Applications/System Settings.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Terminal.app",
+      "source": "app",
+      "title": "Terminal",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Terminal.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Visual Studio Code.app",
+      "source": "app",
+      "title": "Visual Studio Code",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Visual Studio Code.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Xcode.app",
+      "source": "app",
+      "title": "Xcode",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Xcode.app"
+      }
+     },
+     {
+      "id": "setting:com.apple.Accessibility-Settings.extension",
+      "source": "setting",
+      "title": "Accessibility",
+      "subtitle": "System Settings",
+      "keywords": [
+       "voiceover zoom",
+       "voiceover",
+       "zoom"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Appearance-Settings.extension",
+      "source": "setting",
+      "title": "Appearance",
+      "subtitle": "System Settings",
+      "keywords": [
+       "dark mode light accent",
+       "dark",
+       "mode",
+       "light",
+       "accent"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.systempreferences.AppleIDSettings",
+      "source": "setting",
+      "title": "Apple Account",
+      "subtitle": "System Settings",
+      "keywords": [
+       "icloud apple id",
+       "icloud",
+       "apple",
+       "id"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.BluetoothSettings",
+      "source": "setting",
+      "title": "Bluetooth",
+      "subtitle": "System Settings",
+      "keywords": [
+       "headphones airpods",
+       "headphones",
+       "airpods"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Date-Time-Settings.extension",
+      "source": "setting",
+      "title": "Date & Time",
+      "subtitle": "System Settings",
+      "keywords": [
+       "clock timezone",
+       "clock",
+       "timezone"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Desktop-Settings.extension",
+      "source": "setting",
+      "title": "Desktop & Dock",
+      "subtitle": "System Settings",
+      "keywords": [
+       "mission control stage manager",
+       "mission",
+       "control",
+       "stage",
+       "manager"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Profiles-Settings.extension",
+      "source": "setting",
+      "title": "Device Management",
+      "subtitle": "System Settings",
+      "keywords": [
+       "profiles mdm",
+       "profiles",
+       "mdm"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Game-Center-Settings.extension",
+      "source": "setting",
+      "title": "Game Center",
+      "subtitle": "System Settings",
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.systempreferences.GeneralSettings",
+      "source": "setting",
+      "title": "General",
+      "subtitle": "System Settings",
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Keyboard-Settings.extension",
+      "source": "setting",
+      "title": "Keyboard",
+      "subtitle": "System Settings",
+      "keywords": [
+       "shortcuts dictation input",
+       "shortcuts",
+       "dictation",
+       "input"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Localization-Settings.extension",
+      "source": "setting",
+      "title": "Language & Region",
+      "subtitle": "System Settings",
+      "keywords": [
+       "locale",
+       "locale"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Lock-Screen-Settings.extension",
+      "source": "setting",
+      "title": "Lock Screen",
+      "subtitle": "System Settings",
+      "keywords": [
+       "sleep password",
+       "sleep",
+       "password"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.ControlCenter-Settings.extension",
+      "source": "setting",
+      "title": "Menu Bar",
+      "subtitle": "System Settings",
+      "keywords": [
+       "control center",
+       "control",
+       "center"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "setting:com.apple.Mouse-Settings.extension",
+      "source": "setting",
+      "title": "Mouse",
+      "subtitle": "System Settings",
+      "keywords": [
+       "scroll pointer",
+       "scroll",
+       "pointer"
+      ],
+      "actions": [
+       "open",
+       "set-alias",
+       "set-hotkey",
+       "reset-ranking"
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Use “e” with…",
+    "items": [
+     {
+      "id": "fallback:files",
+      "source": "fallback",
+      "title": "Search Files",
+      "subtitle": "File Search",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:google",
+      "source": "fallback",
+      "title": "Search Google",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:define",
+      "source": "fallback",
+      "title": "Define Word",
+      "subtitle": "Dictionary",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:duckduckgo",
+      "source": "fallback",
+      "title": "Search DuckDuckGo",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:youtube",
+      "source": "fallback",
+      "title": "Search YouTube",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:wikipedia",
+      "source": "fallback",
+      "title": "Search Wikipedia",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:maps",
+      "source": "fallback",
+      "title": "Search Maps",
+      "actions": [
+       "open"
+      ]
+     }
+    ]
+   }
+  ],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [],
+  "scrollTop": 120
+ },
  "problems": []
 }

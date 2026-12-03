@@ -329,5 +329,19 @@
    }
   ]
  },
+ "shown": {
+  "query": "f a",
+  "sections": [],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [
+   {
+    "text": "Type part of a file’s name",
+    "kind": "empty"
+   }
+  ],
+  "scrollTop": 0
+ },
  "problems": []
 }

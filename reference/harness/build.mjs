@@ -35,6 +35,23 @@ const noTools = {
   },
 };
 
+/** LauncherApp.tsx's result list notes what it draws (src/recordList.tsx);
+ *  the reference file itself is unchanged. */
+const recordList = {
+  name: 'record-list',
+  setup(build) {
+    build.onLoad({ filter: /renderer\/launcher\/LauncherApp\.tsx$/ }, (args) => {
+      const source = readFileSync(args.path, 'utf8');
+      const from = "from './ResultList'";
+      if (!source.includes(from)) throw new Error(`LauncherApp.tsx no longer imports ${from}`);
+      return {
+        contents: source.replace(from, `from ${JSON.stringify(join(here, 'src/recordList.tsx'))}`),
+        loader: 'tsx',
+      };
+    });
+  },
+};
+
 /** Compiles one of the reference's Tailwind entry files, scanning the
  *  reference's renderer for classes as its own build does. */
 function tailwind(input, output) {
@@ -72,7 +89,7 @@ export async function build() {
     // The fonts are found from the harness, where node_modules is the repo's.
     nodePaths: [join(root, 'node_modules')],
     define: { 'process.env.NODE_ENV': '"production"' },
-    plugins: [noTools],
+    plugins: [noTools, recordList],
     logLevel: 'warning',
   });
 

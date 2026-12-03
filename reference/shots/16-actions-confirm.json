@@ -1403,5 +1403,52 @@
    }
   ]
  },
+ "shown": {
+  "query": "f report",
+  "sections": [
+   {
+    "heading": "Files",
+    "items": [
+     {
+      "id": "file:/Users/you/Documents/Report Q3.pdf",
+      "source": "file",
+      "title": "Report Q3.pdf",
+      "subtitle": "~/Documents",
+      "actions": [
+       "open",
+       "reveal",
+       "quick-look",
+       "copy-file",
+       "copy-path",
+       "copy-name",
+       "trash"
+      ],
+      "kind": "pdf"
+     },
+     {
+      "id": "file:/Users/you/Documents/Reports",
+      "source": "file",
+      "title": "Reports",
+      "subtitle": "~/Documents",
+      "actions": [
+       "open",
+       "reveal",
+       "quick-look",
+       "copy-file",
+       "copy-path",
+       "copy-name",
+       "trash"
+      ],
+      "folder": true
+     }
+    ]
+   }
+  ],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [],
+  "scrollTop": 0
+ },
  "problems": []
 }

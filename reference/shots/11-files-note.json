@@ -327,5 +327,19 @@
    }
   ]
  },
+ "shown": {
+  "query": "f budget",
+  "sections": [],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [
+   {
+    "text": "Spotlight is off for this disk, so files can't be found.",
+    "kind": "note"
+   }
+  ],
+  "scrollTop": 0
+ },
  "problems": []
 }

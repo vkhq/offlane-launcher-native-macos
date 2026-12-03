@@ -2914,5 +2914,144 @@
    }
   ]
  },
+ "shown": {
+  "query": "saf",
+  "sections": [
+   {
+    "heading": "Results",
+    "items": [
+     {
+      "id": "app:/Applications/Safari.app",
+      "source": "app",
+      "title": "Safari",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Safari.app"
+      }
+     },
+     {
+      "id": "command:show-save-folder",
+      "source": "command",
+      "title": "Show Save Folder",
+      "subtitle": "Offlane",
+      "keywords": [
+       "downloads",
+       "output",
+       "finder",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-lock",
+      "source": "command",
+      "title": "Lock Screen",
+      "subtitle": "System",
+      "keywords": [
+       "away",
+       "display off",
+       "turn off screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Use “saf” with…",
+    "items": [
+     {
+      "id": "fallback:files",
+      "source": "fallback",
+      "title": "Search Files",
+      "subtitle": "File Search",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:google",
+      "source": "fallback",
+      "title": "Search Google",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:define",
+      "source": "fallback",
+      "title": "Define Word",
+      "subtitle": "Dictionary",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:duckduckgo",
+      "source": "fallback",
+      "title": "Search DuckDuckGo",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:youtube",
+      "source": "fallback",
+      "title": "Search YouTube",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:wikipedia",
+      "source": "fallback",
+      "title": "Search Wikipedia",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:maps",
+      "source": "fallback",
+      "title": "Search Maps",
+      "actions": [
+       "open"
+      ]
+     }
+    ]
+   }
+  ],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [],
+  "scrollTop": 0
+ },
  "problems": []
 }
