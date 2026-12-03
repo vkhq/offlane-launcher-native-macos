@@ -905,8 +905,8 @@ about one in five needs a follow-up for a failing Mac run.
     your Mac (fonts, the ⌘K panel, the menu window in 23, Settings in light);
   - batch 2: the word in state 33 ("Reconnecting to Offlane…") is a
     placeholder until the core plan's C5.6 fixes it.
-  - batch 3, the build of run
-    [47082529285](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47082529285)
+  - batch 3, the app built by run
+    [47083423074](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47083423074)
     (`scripts/get-mac-build.sh claude/cool-thompson-66odi0`): ⌥Space shows a
     bare panel (material, tint, the search field; square corners until N1.2).
     With the Electron launcher running, the menu should say "⌥Space is taken
