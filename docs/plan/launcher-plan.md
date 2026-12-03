@@ -600,7 +600,8 @@ probes and pixels, and the footer is no longer masked in any state. The Said pil
 into {app}". Done when: states 12 and 13 pass. `[mac]`
 
 **N1.7 ⌘K panel.** ✅ Batch 6 (3 Dec 2026): states 14–17 pass on the Mac,
-probes, the filter field's ink and pixels (see Batch 6 in Native findings). Build: placement, groups, lines, destructive red,
+probes, the filter field's ink and pixels (0.10–0.18% off; see Batch 6 in
+Native findings). Build: placement, groups, lines, destructive red,
 confirm-twice text, filter at the bottom (the core filters, N3.1), keys. Done
 when: states 14–17 pass. `[mac]`
 
@@ -1366,6 +1367,12 @@ What the batches learned, newest last.
     were fine. Tiles now draw a `CGGradient` in Display P3 from the P3
     stops, all inside P3, so nothing is mapped before the snapshot's clip.
 
+- **Batch 6 on the Mac.** Run [47111565833](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47111565833) (tests on, the last code
+  commit): all 23 states pass, probes and pixels; the footer states 12 and
+  13 0.10% and 0.06% off, the ⌘K states 14–17 0.10–0.18%, the filter
+  field's ink exact in all four. Two rounds failed before it: the field
+  text 1 pt low and "No actions" not reported, then its probe at the
+  border instead of the list's inset.
 - **The footer and the ⌘K panel are drawn, not laid out.** Each is one
   `Canvas` replaying a `Drawing` (`UI/Chrome.swift`): a list of boxes,
   rings, rules, text lines, glyph strokes and clips worked out on the main
