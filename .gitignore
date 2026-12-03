@@ -1,0 +1,8 @@
+.DS_Store
+.bootstrap/
+.build/
+.swiftpm/
+build/
+node_modules/
+*.xcodeproj/xcuserdata/
+.claude/settings.local.json

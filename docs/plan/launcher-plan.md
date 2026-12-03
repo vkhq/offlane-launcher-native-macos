@@ -1,0 +1,1040 @@
+# Offlane launcher in native Swift: analysis and build plan
+
+Written 3 Dec 2026 against offlane-app `main` at `cce1c1a`. **Rewritten the same day:** the
+launcher is **presentation only**. Its logic and data (search, ranking, its store,
+the encrypted database, clipboard history, snippets, quicklinks, scripts, timers,
+the calculator, the app index and file search) move into **Offlane Core**. That
+move is planned in the core's own plan, Phase 10 (steps L1–L7; the core plan's
+L3, L5, L6 and L7 are now its Phase 11).
+This plan builds the native face that talks to it.
+
+**Status (3 Dec 2026):** decisions D1–D7 are decided as their defaults (section 6).
+In the core's plan the Electron launcher is what ships first, and a native launcher
+is later work (the core plan's Phase 11). So batches 1–12 (fixtures and the fake
+core) can run now; batch 13 onwards waits for the core's launcher test server,
+whatever release brings it.
+
+**Goal:** a native macOS app in Swift, **Offlane Launcher**. It looks and behaves
+exactly like today's Electron launcher, gets everything it shows from the core,
+and does on screen what the core tells it to do. Every step can be built by a
+Claude Code cloud session. A GitHub-hosted Mac builds and tests it, and you test
+the built app by hand.
+
+**Readings taken (say if one is wrong):**
+
+- **Without tools.** The native launcher starts without Offlane's tools (held
+  files, quick runs, job cards, drop-to-tool). Because the core will own tools
+  too, adding them later is a matter of showing what the core already offers
+  (section 3.7).
+- **"Native" means Swift**, with AppKit for the windows and SwiftUI for the
+  content.
+
+---
+
+## Contents
+
+1. Summary
+2. What the Electron launcher is today (the look and feel to copy)
+3. Native architecture: a thin client of the core
+4. How "looks exactly like" is made checkable
+5. How the cloud sessions work
+6. Decisions (with my defaults)
+7. Phases and steps
+8. Batches, and what each waits for in the core plan
+9. Owner checks
+10. Risks
+11. Preflight
+12. Appendix A: visual spec
+13. Appendix B: keyboard map
+14. Appendix C: who does what, by reference file
+
+---
+
+## 1. Summary
+
+- **The split.** The core (TypeScript, in `offlane-core`) decides and keeps.
+  The native launcher (Swift, in `offlane-launcher-native-macos`) shows and
+  does. It talks to the core over the core's private Unix socket, as a
+  first-party client called **`launcher`**. Core plan L3 defines that
+  principal: it gets the `launcher` scope, which no AI app can ever be granted.
+- **What the launcher holds itself:**
+  - the panel and everything drawn in it;
+  - what is on screen right now: the selection, the ⌘K panel, the open views,
+    the Esc steps;
+  - the global hotkeys;
+  - the app that was in front when it showed;
+  - pasting into that app and reading its selected text (macOS grants
+    Accessibility per app, so this must be the launcher's own);
+  - Quick Look, dragging files out, the menu bar item, the Settings window and
+    Open at Login.
+- **What it doesn't hold:** no ranking, no stores, no database, no clipboard
+  watcher, no script runner, no calculator, no Spotlight queries. It holds no
+  data at all: it uses the same data the Electron launcher uses today, in
+  place, through the core. **Nothing needs importing.**
+- **Parity is measured, not judged by eye.**
+  - The real Electron launcher page renders reference screenshots from
+    fixtures, with a dump of every element's size and position.
+  - The native views render from the same fixtures and are diffed against
+    those references on CI.
+  - The core sends the same items to both launchers, so their content matches
+    by construction.
+- **Size: 11 phases, 39 steps, about 15 cloud sessions**, plus two short
+  moments on the Mac to capture the real panel.
+- **The look comes first, the core later.** Phases N0, N1 and N2 need nothing
+  from the core plan, so they can start now. From N3 on, the launcher works
+  against a **fake core**: a fixture server that speaks the same protocol. It
+  meets the real core when core release `1.3.0` brings the launcher test server
+  (N8).
+- **Repo:** `vkhq/offlane-launcher-native-macos` (public; decision D1). Its
+  release is a `.app` that offlane-app puts inside `Offlane.app` and signs
+  (core plan L6).
+
+---
+
+## 2. What the Electron launcher is today
+
+### 2.1 Where the code is, and where it goes
+
+| Part | Size today | After the move |
+|---|---|---|
+| Page (`src/renderer/launcher/`) | about 6,900 lines | The native launcher's UI (this plan) |
+| Main (`src/main/launcher/`) | about 17,800 lines | **Split** (core plan L1). The service, meaning search, providers, stores, database, clipboard, snippets, scripts, quicklinks, timers, system commands, pins, bindings, views and the actions' decisions, goes to the core. The screen part (panel window, tray, hotkeys, paste and selection, Quick Look, drag) is replaced by this app |
+| Shared (`src/shared/launcher/`) | about 11,100 lines | Mostly to `offlane-core/shared/launcher`. This app ports only the parts that decide presentation: keys, Esc steps, ⌘-hold timing, sizes (section 3.3) |
+| Native modules (`launcher_native.mm` etc.) | about 350 lines of Objective-C++ | Swift in this app: front app, AX, posting keys, drag state. The pasteboard reading the clipboard watcher needs stays with the core |
+| Settings › Launcher (`LauncherSettings.tsx`) | 565 lines | Its own window in this app (D6), reading and writing through the core |
+
+### 2.2 The look (full numbers in Appendix A)
+
+- **Window:** 750×475 pt. Height is `min(475, floor(0.7 × work area height))`.
+  macOS HUD material (active, dark appearance forced on). **rgb(12 12 12 / 0.6)**
+  is laid over the whole window. Rounded corners and the system shadow.
+- **Type:** Inter Variable (bundled in the Electron app), grayscale
+  antialiasing. The body is 13 px. The field is 17 px medium (500). Headings and
+  keycaps are 11 px. Notes are 12 px.
+- **Colours:** white in five strengths: soft 60%, faint 40%, active 10%, bar
+  13% and line 20%. The ⌘K panel and the footer pills use opaque `#2e2e2e`.
+  Destructive text is `red-400`. Tile gradients use Tailwind v4 palette
+  colours, which are **oklch, partly outside sRGB**, so they must be drawn in
+  Display P3.
+- **Search row:** 64 tall, 16 side padding, 12 gap. Glyph at 22 px and 40%. Field
+  17 px medium, placeholder 40%. When kept open, a 26 px pin button.
+- **Results:** 8 px side padding and a 56 px bottom pad. The bottom 15% fades
+  out.
+  - Headings: 32 tall, 11 px medium, 60%.
+  - Rows: **38 tall, 10 radius**, 12 gap, 13 px medium. The selected row gets
+    10% white.
+  - Icons: a 22 px gradient tile, or an app's or file's own icon at 26 px.
+  - Then the title, the subtitle at 60%, an alias capsule and the kind label at
+    the right. Holding ⌘ swaps the kind label for ⌘1…⌘9 in the same cell.
+  - The calculator answer row is 56 tall with 22 px text. Dimmed rows are at
+    40%.
+- **Footer:** floating pills, 36 tall, full radius, `#2e2e2e` with a 20% line.
+  A note or toast sits at the left. "Open ↵ · Show in Finder ⌘↵ · Actions ⌘K"
+  sits at the right, with 18 px keycaps.
+- **⌘K panel:** 320 wide, 8 from the right and 48 from the bottom, 12 radius,
+  `#2e2e2e`, popup shadow.
+  - Title: 11 px.
+  - Groups: separated by lines.
+  - Rows: 34 tall, 8 radius, 18 px glyph, shortcut at the right.
+  - Its filter is at the **bottom**: 40 tall.
+  - Destructive rows are red and ask twice.
+- **Views:**
+  - Header: back button, 26 px.
+  - List view: an optional filter dropdown and an optional 256-wide detail
+    pane.
+  - Detail view: markdown with a 208-wide metadata column.
+  - Form view: a 178 | 364 grid, 34-tall fields with an 11 radius, 4% fill
+    and 20% line; when focused, the line is 50% plus a 40% ring.
+  - Dropdowns open a **separate menu window** in the same material.
+- **Motion:** none. The panel appears at once. Native must not add any.
+
+### 2.3 Behaviour that defines the feel (presentation, built here)
+
+- The keys always stay in the field.
+  - ↑/↓ and ⌃N/⌃P move and wrap.
+  - The pointer only selects when it really moves.
+  - ↵ runs the first action, ⌘↵ the second. ⌘1–⌘9 run a row; holding ⌘
+    shows the numbers.
+  - ⌘K toggles the panel. Esc steps back: panel, view, text, hide. ⇥ fills a
+    quicklink's argument. ↑ in an empty field recalls past searches.
+  - Other keys are in Appendix B.
+- A row that arrives late never takes the selection after a key has been
+  pressed this show.
+- On hide, everything resets, so every show is clean.
+
+### 2.4 Left out (tools)
+
+Left out:
+
+- Held files and the held chip.
+- Tool-first.
+- Dropping onto the panel or a tool row.
+- Pasting files or a picture into an empty field.
+- Quick runs, job cards and the run pill.
+- Repeat (⌘R) and cancel (⌘.).
+- Hand-back.
+- Just Now.
+- Copied link → Download Video.
+- Recent Outputs and Downloads in the menu.
+- Tools as rows.
+- The tools' Settings rows: Notify When Done, Save Results, Return on a
+  File = Actions, Use Finder Selection.
+
+The core still offers them to the Electron launcher. The native launcher asks
+for items without tools (a parameter of `launcher.search`, core plan L2) until
+tools come to it (section 3.7).
+
+---
+
+## 3. Native architecture: a thin client of the core
+
+### 3.1 Who does what
+
+```
+ Offlane Launcher (Swift, this repo)                Offlane Core (TypeScript, offlane-core)
+ ───────────────────────────────────                ───────────────────────────────────────
+ Panel, views, menus, Settings window               Launcher service (core plan Phase 10):
+ Selection, ⌘K, Esc steps, ⌘-hold, toasts             search + ranking + suggestions + pins
+ Hotkeys (global + per item)          ── call ──►     launcher.json, encrypted launcher.db
+ Front app, AX paste, selected text   ◄── result ─    apps index, file search (Spotlight)
+ Quick Look, drag out, Open With UI   ◄── events ─    clipboard watcher + history, snippets
+ Open at Login, menu bar item                         quicklinks + templates, scripts, timers
+ Executes effects: open, reveal,                      calculator, system commands, views/forms
+   copy, paste, hide, toast, views                    decides every action → effects
+          │                                                  ▲
+          └──── Unix socket, framed JSON-RPC (core plan 5.4) ┘
+                peer checked both ways by code signature; hello { client: 'launcher' }
+```
+
+- **The rule.** If it decides *what* (which rows, in what order, what an action
+  does, what is kept), it is the core's. If it decides *how it looks or feels*,
+  or needs the screen, the front app or this app's own macOS permissions, it is
+  the launcher's.
+- **Effects.** `launcher.run { item, action, args, context }` returns a list of
+  effects for the launcher to carry out:
+  - `hide`, `toast`, `pushView`, `confirm`;
+  - `open { url | path | app, with? }`, `reveal`;
+  - `copy { text | files | image }`, `paste { text | image, restore }`;
+  - `quickLook`, `chooseApp`, `chooseFolder`.
+
+  Work that needs no screen (Empty Trash, a script, a timer) the core does
+  itself and answers with a toast. This contract is the one core plan L2
+  defines; the Electron launcher's screen part carries out the same effects.
+- **Events** from the core: result chunks for the current search (by sequence
+  number), view patches, settings changes, bindings changes, timer state (for
+  the menu bar), clipboard paused or resumed, `lagged`.
+
+### 3.2 Technology choices
+
+| Concern | Choice | Why |
+|---|---|---|
+| Language | Swift 6, strict concurrency, `@MainActor` UI | Xcode 27.1 on CI and your Mac; Swift 6.x on Linux in the cloud |
+| Minimum macOS | 14 (D3) | SwiftUI `onKeyPress` and `scrollPosition`; stable `SMAppService` |
+| Window | `NSPanel` subclass: `.nonactivatingPanel`, borderless, `.popUpMenu` level, `[.canJoinAllSpaces, .fullScreenAuxiliary, .transient]` | Takes keys over another app without activating it, including over full-screen apps |
+| Material | `NSVisualEffectView(.hudWindow, .behindWindow, .active)`, then the tint layer, then `NSHostingView` | The same layers Electron produces |
+| Content | SwiftUI; every size and colour from `Tokens.swift` | Quick to write, easy to snapshot |
+| Search field | An `NSTextField` subclass through `NSViewRepresentable`, with keys taken in the field editor | ↑/↓/⇥/⌘-keys first, without breaking input methods |
+| Lists | `ScrollView` + `LazyVStack` + `ScrollViewReader` | Exact metrics; `List` adds its own insets |
+| Menus | A child `NSPanel` hosting SwiftUI | `NSMenu` can't look like the reference |
+| Core connection | Our own Swift client: framing, JSON-RPC, hello, events, reconnect (N2) | A small protocol; no dependency |
+| Contract types | Swift `Codable` types **generated** from the core's TypeScript (N2.2; later from the JSON Schema of core plan L5) | One source of truth; drift fails the build |
+| Peer check | `getsockopt(LOCAL_PEERTOKEN)` → `SecCodeCopyGuestWithAttributes` → `SecCodeCheckValidity` against "Offlane's own binary" | Mutual check (core plan 6.1 T6): never send `hello` to a squatter |
+| Hotkeys | Carbon `RegisterEventHotKey` | Reports conflicts, which the core shows as `hotkeyOk` |
+| Icons of apps and files | `NSWorkspace.icon(forFile:)` from the path on the item | Drawing is presentation; no PNGs over the socket |
+| Build | SwiftPM + `scripts/make-app.sh` (Info.plist with `LSUIElement`, entitlements, ad-hoc signature) | Text files only, no `.xcodeproj` |
+| Tests | Swift Testing for `LauncherKit` on Linux and Mac; XCTest and our snapshot helper for the UI on Mac | No third-party packages |
+
+### 3.3 Two Swift modules
+
+- **`LauncherKit`** (Foundation only, built and tested **on Linux in the
+  cloud**):
+  - the wire codec;
+  - the generated contract types;
+  - the presentation state machine: selection, Esc and ⇥ steps, ⌘-hold
+    timing, confirm-twice timing, the late-row rule, recall stepping;
+  - the SVG path parser;
+  - the token and art loaders.
+
+  The presentation rules are ported from `escape.ts`, `keys.ts`,
+  `commandHold.ts`, `confirm.ts`, `undo.ts` and the selection code in
+  `LauncherApp.tsx`, and checked against **golden outputs from the reference
+  TypeScript**.
+- **`LauncherApp`** (macOS):
+  - panel, views, effects executor;
+  - core connection (socket and peer check);
+  - hotkeys, AX, Quick Look, drag, menu bar, Settings, login item;
+  - the fake core.
+
+### 3.4 Identity, packaging and starting
+
+- **Name and id:** "Offlane Launcher", `app.offlane.launcher`, `LSUIElement`.
+- **Shipped inside Offlane.app** as `Contents/Library/LoginItems/Offlane Launcher.app`
+  (core plan D14, step L6). Offlane's packaging signs it with the same Team ID,
+  so the core's peer check can tell it is ours.
+- **Starting the core.** When the core isn't running, the launcher starts it
+  from its containing `Offlane.app` (`Contents/MacOS/Offlane --core`, detached),
+  as the MCP bridge does.
+- **Open at Login:** `SMAppService` for the launcher itself.
+- **Development builds** run on their own (ad-hoc signed) and talk to a
+  *development* core through the development secret (core plan 6.3): the
+  launcher test server on CI, or `npm start` in offlane-app on the Mac.
+
+### 3.5 Repository layout
+
+```
+Package.swift
+Sources/LauncherKit/        wire/, contract/ (generated), state/, svg/, design/
+Sources/LauncherApp/        App/, Panel/, UI/ (SearchRow, ResultList, Row, Tile, Footer, ActionPanel, Views/*),
+                            Core/ (Connection, PeerCheck, Starter, FakeCore), Effects/, System/ (Hotkeys,
+                            FrontApp, Accessibility, Paste, QuickLook, Drag, LoginItem), MenuBar/, Settings/,
+                            Design/ (Tokens.swift generated, Fonts, Art), Resources/ (Inter + OFL, art.json, icons)
+Tests/LauncherKitTests/     + Fixtures/golden/*.json (from reference TypeScript)
+Tests/LauncherAppTests/     snapshots, panel behaviour, effects, fake-core end to end
+reference/
+  offlane-app/              read-only copy of the Electron launcher's files at APP_PIN
+  offlane-core/             read-only copy of the core's launcher contract and wire at CORE_PIN
+  harness/                  fixture page + Playwright capture (section 4)
+  shots/                    reference PNGs + geometry JSON (generated, committed)
+fixtures/                   fake-core scenarios: items, views, effects, events
+scripts/                    bootstrap, make-app, update-reference, gen-tokens, gen-art, gen-golden,
+                            gen-contract, capture-reference, get-mac-build
+docs/plan/                  public-safe copy of this plan + step prompt
+.github/workflows/mac.yml   build, tests, snapshots, artifact; release.yml on a tag
+CLAUDE.md
+```
+
+### 3.6 Security posture
+
+- No App Sandbox (Accessibility and posting keys need it off; Electron's build
+  doesn't use the sandbox either).
+- Hardened runtime.
+- The launcher refuses a server that fails the signature check, and never
+  writes the development secret anywhere.
+- Paths and content it receives from the core stay in memory, and only for the
+  show they belong to.
+- Pasted content is put back on the clipboard after the reference's time
+  limits.
+- Posting keys stops when secure input is on.
+
+### 3.7 Tools later
+
+The contract already carries tools for the Electron launcher. Bringing them to
+the native launcher means:
+
+- asking for them in `launcher.search`;
+- the held chip and job cards as views;
+- drop targets;
+- the `tools.run` and `jobs.own` scopes for the `launcher` principal.
+
+This is a later plan.
+
+---
+
+## 4. How "looks exactly like" is made checkable
+
+### 4.1 Tokens, generated
+
+`scripts/gen-tokens.mjs` compiles the reference `launcher.css` and `theme.css`
+with the Tailwind v4 CLI. It resolves every colour the launcher's classes use,
+from oklch to **Display P3 and sRGB**, and writes `Tokens.swift`: colours,
+radii, spacing, font sizes and weights, shadows. No literal colour or size
+outside it.
+
+### 4.2 Art, generated
+
+`scripts/gen-art.mjs` evaluates `rowArt.ts` (tiles, marks, tones, badges) and
+the icons the launcher uses from `components/icons.tsx` into `art.json`.
+`LauncherKit/svg` parses the path data, with goldens over every path. Tiles are
+drawn as `RowIcon.tsx` draws them:
+
+- a P3 vertical gradient;
+- white as a #fff→#dedee3 gradient;
+- the tones;
+- a badge disc;
+- an inset highlight of 0.5 at 35% plus a 0.5 ring at 10%.
+
+The core names a row's art by id (`commandArt`, `fileArt`…). The art itself is
+presentation and lives here.
+
+### 4.3 Reference screenshots from the real page
+
+`reference/harness` builds **the real `LauncherApp.tsx`** with esbuild and
+Tailwind, plus a stub `window.launcher` that plays back a fixture.
+`capture-reference.mjs` (Playwright) renders each fixture at 750×475 @2x over a
+flat `#1e1e1e` backdrop, which stands in for the material. It writes
+`shots/<state>.png`, plus `shots/<state>.json` with the rect, font, colour,
+border, radius and opacity of every probed element. References are captured on
+the Mac runner. The fixture states are listed in N0.3.
+
+### 4.4 Native snapshots and diffs
+
+The tests render each state through the **fake core**, so the same fixture
+feeds both sides, into an offscreen `NSHostingView` at @2x over the same flat
+backdrop.
+
+- **Pass:** at most 0.5% of pixels off by more than 24/255, **and** every probed
+  element within ±0.5 pt of the reference geometry (`.probe("row-3")` reports
+  frames through a preference key).
+- CI uploads the actual, reference and diff images plus `parity.md`. The cloud
+  session downloads them (`gh run download`) and **looks at them itself**
+  before calling a UI step done.
+
+### 4.5 The real material (Mac, twice)
+
+- **M0:** the Electron panel in 6 states, captured with `screencapture -l` over
+  a fixed desktop. This also measures the corner radius and shadow on your
+  macOS 27.
+- **M2:** the native panel captured the same way, side by side in `parity.md`.
+
+### 4.6 Golden outputs for presentation rules
+
+`gen-golden.mjs` (`tsx`) runs `escape.ts`, `keys.ts`, `commandHold.ts`,
+`confirm.ts`, `undo.ts`, `multiSelect`-free selection and recall stepping over
+scripted key sequences. `LauncherKit` must reach the same states. Search
+results need no goldens: the core produces them for both launchers.
+
+---
+
+## 5. How the cloud sessions work
+
+- **Environment "Offlane Native":** network to `github.com`, `download.swift.org`,
+  `registry.npmjs.org` and the Playwright CDN. A SessionStart hook runs
+  `scripts/bootstrap.sh` in the background (Swift 6.x for Linux, `npm ci` in
+  the harness) and writes `.bootstrap/done`.
+- **On Linux, in the session:** `swift build --target LauncherKit`,
+  `swift test --filter LauncherKitTests`, goldens, contract generation and
+  harness geometry. The app target is behind `#if canImport(AppKit)` and is
+  compiled only on the Mac.
+- **On the Mac runner:** `gh workflow run mac.yml --ref <branch> -f tests=true`
+  on `xcode-27`. It builds, runs all tests (snapshots, panel behaviour,
+  effects, fake core, and from N8 the real core's launcher test server) and
+  uploads the `.app`, the snapshots and `parity.md`. Expect 5–10 minutes. Check
+  every 3–5 minutes, and stop after three failed fix rounds.
+- **Your checks:** collected per phase (section 9). You test the `.app` from
+  `scripts/get-mac-build.sh <branch>` at phase ends.
+- **Prompt** (`docs/plan/step-prompt.md`): read `CLAUDE.md` and the plan, wait
+  for the bootstrap, do batch N's steps in order, commit each step, run the Mac
+  build once per batch, look at the diffs, tick the plan, add "Native findings"
+  and "Owner checks", and make the last commit "Launcher: batch done".
+- **Rules in `CLAUDE.md`:**
+  - no competitor names, plan step numbers or core-plan step numbers in code,
+    comments or commits;
+  - `reference/` only through `update-reference.sh`;
+  - no third-party packages;
+  - macOS only;
+  - no literal colours or sizes;
+  - **no logic that belongs to the core**: if a step seems to need ranking,
+    storing or deciding what an action does, stop and write it down as a
+    request for the core;
+  - every UI step ends with a snapshot fixture.
+- **Starting a batch from here:** `env -u ANTHROPIC_API_KEY -u CLAUDECODE claude --cloud "Read docs/plan/step-prompt.md and do batch N."`
+  run from `~/projects/offlane-launcher-native-macos`, with
+  `.claude/settings.local.json` pointing at the "Offlane Native" environment.
+
+---
+
+## 6. Decisions (decided 3 Dec 2026: every default below)
+
+| # | Decision | Default | Other option |
+|---|---|---|---|
+| D1 | Visibility | **Public**, with a public-safe copy of this plan inside it, as offlane-exact does (free Mac runners) | Public plus a private `-dev` twin with `bring-back.sh`, as the core plan does: costs Mac minutes at 10× for the session's CI runs |
+| D2 | Identity | **"Offlane Launcher", `app.offlane.launcher`**, inside Offlane.app (core plan D14) | A standalone app that finds Offlane.app by bundle id |
+| D3 | Minimum macOS | **14** | 15 |
+| D4 | Placeholder text and other words that promise tool features ("Search, or drop a file…") | **Every word identical, except where it names a missing feature:** the placeholder becomes "Search…" | Identical anyway |
+| D5 | The Exact experiment | **Paused**, compared at the end | Stopped now |
+| D6 | Where launcher settings are edited | **The native launcher's own Settings window** (it works without the main window). Offlane's Settings › Launcher pane becomes a button that opens it (core plan L7) | Keep both, both talking to the core |
+| D7 | Signing | **Ad-hoc in this repo**; Offlane's packaging signs the embedded copy (core plan L6) | Its own Developer ID release as well |
+
+Settled by the rewrite: calculator engine, data import and storage design all
+belong to the core now.
+
+---
+
+## 7. Phases and steps
+
+Each step has **Build**, **Ref** (reference files) and **Done when**. Tags:
+`[kit]` is checked on Linux in the session, `[mac]` by the CI Mac, `[owner]` by
+you, `[local]` on your Mac. **Needs core** names what must exist in the core
+plan first.
+
+### Phase N0: Foundations and the parity harness
+
+**N0.1 Repo, bootstrap and a green Mac build.**
+
+- Build:
+  - `vkhq/offlane-launcher-native-macos`;
+  - `Package.swift` (`LauncherKit`, `LauncherApp`);
+  - a menu-bar app that starts and shows its icon;
+  - `make-app.sh`, `bootstrap.sh`, `CLAUDE.md`, `mac.yml` and
+    `get-mac-build.sh`.
+- Ref: offlane-exact's `mac.yml`.
+- Done when: `LauncherKit` tests pass on Linux, the Mac run is green and
+  uploads the app, and it opens with a menu bar icon. `[kit][mac][owner]`
+
+**N0.2 Reference copy, tokens and art.**
+
+- Build:
+  - `update-reference.sh` copies the launcher page, `shared/launcher`,
+    `components/icons.tsx`, `theme.css`, `LauncherSettings.tsx` and
+    `settingsParts.tsx` from offlane-app at `APP_PIN`;
+  - `gen-tokens.mjs`, `gen-art.mjs`;
+  - the SVG path parser with goldens.
+- Done when: the tokens and art are generated and the goldens pass. `[kit]`
+
+**N0.3 Reference capture harness.**
+
+- Build: `reference/harness`. Esbuild bundles the real `LauncherApp.tsx`; a
+  fixture-driven `window.launcher` stub; a probe selector list;
+  `capture-reference.mjs`. The fixtures double as the fake core's scenarios
+  (`fixtures/`).
+- Fixture states:
+  1. empty (pins, suggestions, hint);
+  2. "saf" (apps);
+  3. "rep" (apps and Files);
+  4. calculator answer;
+  5. ⌘ held;
+  6. alias capsules;
+  7. a dimmed row;
+  8. clipboard rows (text, link, image, colour);
+  9. no results;
+  10. "Type part of a file's name";
+  11. files note;
+  12. toast;
+  13. footer with ⌘↵;
+  14. ⌘K;
+  15. ⌘K filtered;
+  16. ⌘K confirm-twice;
+  17. ⌘K "No actions";
+  18. kept-open pin;
+  19. list view;
+  20. list view with detail and filter;
+  21. detail view;
+  22. form view (every field and an error);
+  23. dropdown menu window;
+  24. tile contact sheet;
+  25. line-icon contact sheet;
+  26. the fade at the end of a scrolled list;
+  27. 30 rows scrolled;
+  28. a short display;
+  29. Settings;
+  30. Settings › Aliases;
+  31. Settings › Clipboard;
+  32. Settings › Permissions;
+  33. "Reconnecting" (dimmed rows: the core plan's C5.6 wording).
+- Done when: every state has a PNG and a geometry JSON that the session has
+  looked at. `[kit][mac]`
+
+**N0.4 Snapshot kit.**
+
+- Build: offscreen render at @2x, flat backdrop, pixel diff, `.probe`
+  geometry, diff images, `parity.md`.
+- Done when: the artifact shows actual, reference and diff for a first plain
+  state. `[mac]`
+
+**N0.5 Spikes.** Write each finding under "Native findings".
+
+- (a) The non-activating panel takes keys over another app, and floats over
+  full-screen apps and every Space.
+- (b) A Carbon ⌥Space hotkey, and conflict detection.
+- (c) Inter Variable: weight 500 and the **`opsz` axis** (Chromium applies it
+  automatically; check CoreText and set it if needed), with widths of 20
+  strings within 0.5 pt of the harness.
+- (d) The key-taking text field keeps IME composition.
+- (e) From Swift: connect to a Unix socket, read `LOCAL_PEERTOKEN`, and check
+  the server's code signature against a requirement (an ad-hoc server must
+  fail cleanly).
+- Done when: an `on macos` test for each. `[mac][owner: (a), (b)]`
+
+**M0 Real-panel captures.** As in section 4.5. `[local]`
+
+### Phase N1: The panel and its look (on fixtures)
+
+**N1.1 Panel controller.**
+
+- Build:
+  - size and placement (`size.ts`, `window.ts`): the pointer's display or the
+    front window's (`showOn`, a setting from the core);
+  - show, hide, toggle with the 150 ms guard after a blur-hide;
+  - hide on resign-key, except when kept open, while a menu or Quick Look has
+    the keys, or during a drag;
+  - stay while a drag from another app may be heading here (`dragPhase.ts`);
+  - ⌘W hides; display changes hide; a full reset on hide.
+- Done when: `on macos` tests cover placement, the toggle guard, resign-key and
+  kept-open. `[mac]`
+
+**N1.2 Material, tint, corners, shadow.** Done when: the "empty background"
+snapshot passes, and you check it against the M0 shots. `[mac][owner]`
+
+**N1.3 Search row.** The glyph, the field (17 pt medium, per D4), the pin
+button. Done when: states 1 and 18 pass. `[mac]`
+
+**N1.4 Result list.**
+
+- Build:
+  - sections and every row variant;
+  - selection; the pointer selects only on real movement;
+  - click runs (a double click doesn't run twice);
+  - scroll-into-view "nearest";
+  - the 56 px pad and the 85% fade;
+  - the ⌘-number cell.
+- Done when: states 1–13, 26 and 27 pass. `[mac]`
+
+**N1.5 Tiles, line icons, app and file icons.** Build: art from `art.json`;
+app and file icons from paths through `NSWorkspace`, cached by path and mtime,
+with the empty square until drawn. Done when: contact sheets 24 and 25 pass,
+and the real icons in state 2 are geometry-checked (they are masked out of the
+pixel diff). `[mac]`
+
+**N1.6 Footer.** The Said pill, the action pill and keycaps; the toast; "Paste
+into {app}". Done when: states 12 and 13 pass. `[mac]`
+
+**N1.7 ⌘K panel.** Build: placement, groups, lines, destructive red,
+confirm-twice text, filter at the bottom (the core filters, N3.1), keys. Done
+when: states 14–17 pass. `[mac]`
+
+### Phase N2: Talking to the core
+
+**N2.1 Wire codec.**
+
+- Build: in `LauncherKit`:
+  - frames (4-byte length, kind, body) with an incremental decoder;
+  - the limits;
+  - JSON-RPC requests, responses, notifications and `CoreError`;
+  - binary frames following a response.
+- Ref: core plan 5.4; `offlane-core/shared/core/wire.ts` and
+  `src/transport/frames.ts`.
+- Needs core: C3.1. Until then, write from 5.4 and check against it when it
+  lands.
+- Done when: tests split input at every byte, cover oversized headers, and
+  match golden frames produced by the core's encoder. `[kit]`
+
+**N2.2 Contract types.**
+
+- Build: `gen-contract.mjs` turns the core's launcher contract (method names,
+  params and results, `Item`, `ActionDescriptor`, `View`, `Effect`, events)
+  into Swift `Codable` types in `LauncherKit/contract/`. Unknown fields are
+  kept, and unknown effect kinds are ignored with a log line.
+- Needs core: L2 (the contract in `shared/core/launcherApi.ts`). Until then,
+  generate from today's `src/preload/launcher.ts` and
+  `shared/launcher/types.ts`, which L2 mirrors. From core release `1.3.0`,
+  generate from `launcher-api.schema.json` (L5).
+- Done when: round-trip tests over the fixtures pass. `[kit]`
+
+**N2.3 The connection.**
+
+- Build:
+  - find the socket (core plan S3's rule);
+  - check the server's signature (N0.5e) before anything is sent;
+  - `hello { client: 'launcher', version }`, or `dev` with the development
+    secret against a development core;
+  - calls with cancellation; `subscribe`; `lagged` → re-fetch;
+  - reconnect with backoff (100 ms → 2 s);
+  - in-flight calls fail clearly;
+  - start the core from the containing Offlane.app if nothing answers;
+  - a "Reconnecting" state that dims the rows (state 33).
+- Done when: tests against a socket server in the test process cover the kill
+  and restart, a squatter (refused), and a late `hello`. `[mac]`
+
+**N2.4 Fake core.**
+
+- Build: `FakeCore` serves `fixtures/` scenarios over the same protocol:
+  - in-process for unit tests;
+  - on a socket for UI tests;
+  - in "fixture mode" (`--fixtures <scenario>`) for snapshots and for you to
+    click through without a core.
+
+  Scenarios script the results per query, effects per action, views, and
+  events.
+- Done when: every snapshot state renders through it. `[mac]`
+
+### Phase N3: The search loop
+
+**N3.1 Search and results.**
+
+- Build:
+  - each edit calls `launcher.search { text, seq, tools: false }` and cancels
+    the previous call;
+  - chunks arrive by `seq`; stale chunks are dropped;
+  - sections are drawn as the core orders them;
+  - the action panel's filter calls `launcher.actions { item, filter }`.
+- Done when: fake-core scenarios for typing fast, a late Files chunk, and a
+  stale answer give the right rows. `[mac]`
+
+**N3.2 Presentation state machine.**
+
+- Build: `LauncherKit/state` handles:
+  - selection by item id, with the late-row rule;
+  - Esc, ⇥ and Backspace steps (tool cases left out);
+  - ⌘-hold timing; ⌘1–⌘9; ⌘K;
+  - confirm-twice and its timing (2 or 5 s from settings);
+  - the ⌘Z key window;
+  - ↑ recall stepping over the past searches the core keeps
+    (`launcher.searched` and `launcher.state`).
+- Ref: `escape.ts`, `keys.ts`, `commandHold.ts`, `confirm.ts`, `undo.ts`,
+  `pastSearches.ts`, `LauncherApp.tsx`.
+- Done when: the goldens over 60 key sequences match. `[kit]`
+
+**N3.3 Show and hide with context.**
+
+- Build:
+  - on show: capture the front app (name, bundle id, pid, its window's
+    display), then `launcher.shown { frontApp }`;
+  - the core answers with the empty-state sections and any context row;
+  - on hide: `launcher.hidden`, cancel everything, reset.
+  - Selected text is read only when an effect asks for it (`{selection}` in a
+    quicklink), and sent to the core in `launcher.run`'s context.
+- Done when: fake-core tests show the right context is sent and nothing is
+  left over between shows. `[mac]`
+
+### Phase N4: Doing things (effects)
+
+**N4.1 Effects executor.**
+
+- Build: `hide`, `toast` (with the reference timing), `pushView`, `confirm`,
+  `open` (`NSWorkspace` with activation; with an app), `reveal`, `copy`, and
+  `chooseApp` (the Open With list, then `launcher.run` again with the choice).
+- Done when: each effect is tested against temporary files and fake apps. `[mac]`
+
+**N4.2 Paste and selected text.**
+
+- Build:
+  - hide, reactivate the front app, wait for it, post ⌘V with the layout's
+    key code;
+  - put the clipboard back after `selection.ts`'s limits;
+  - stop under secure input;
+  - read AX selected text with the ⌘C fallback;
+  - the launcher's own Accessibility state is reported to the core for the
+    Permissions rows (`launcher.permission { accessibility }`).
+- Done when: the timing and decision rules are tested in `LauncherKit` with the
+  reference cases (`selection`, `launcherPaste`). You check paste into Notes,
+  a browser, VS Code and Mail, and a password field. `[kit][owner]`
+
+**N4.3 Quick Look, drag out, Copy File.**
+
+- Build:
+  - `QLPreviewPanel` (⌘Y and space toggle it; the panel keeps the keys and
+    doesn't hide while Quick Look has them);
+  - an `NSDraggingSource` for file rows: stay until the drop, then hide
+    unless the drop was inside;
+  - file URLs on the pasteboard for ⌘C.
+- Done when: unit tests of the drop decision pass. You check Quick Look and
+  dragging. `[mac][owner]`
+
+**N4.4 Undo and destructive actions.** ⌘Z sends `launcher.undo`; Move to Trash
+goes through confirm-twice and then the core's effect. Done when: fake-core
+tests pass. `[mac]`
+
+### Phase N5: Views inside the panel
+
+**N5.1 View stack and list view.**
+
+- Build:
+  - push and pop from `pushView` effects and `viewPatch` events;
+  - the header with Back; Esc steps out;
+  - the list view's own field (`launcher.viewSearch`), filter dropdown,
+    detail pane and empty text.
+- Done when: states 19 and 20 pass. `[mac]`
+
+**N5.2 Detail view.** Build: markdown blocks for the subset the reference
+styles, plus the metadata column. Done when: state 21 passes. `[mac]`
+
+**N5.3 Form view and menus.**
+
+- Build:
+  - the grid;
+  - text, textarea, checkbox, dropdown (the menu panel, 40–600 tall, own
+    search), tags, icon picker;
+  - the hotkey recorder: it records keys and the core validates them
+    (`launcher.checkHotkey`);
+  - errors from the core (`launcher.resolveForm`, `launcher.submitForm`);
+  - the Submit ⌘↵ pill.
+- Done when: states 22 and 23 pass. `[mac]`
+
+### Phase N6: Hotkeys, menu bar, login
+
+**N6.1 Global hotkey.** Build: the hotkey from the core's settings; register
+it; report `hotkeyOk` to the core; re-register on a change event; pause while
+the recorder records. Done when: tests cover the conflict case. You check it
+over other apps. `[mac][owner]`
+
+**N6.2 Item hotkeys.** Build: bindings from the core (with change events),
+each registered; a press calls `launcher.run` with the panel hidden and
+carries out the effects headless (paste, open, toast as a small notice if the
+panel isn't up). Done when: tested. You check one hotkey per kind (app,
+quicklink, snippet). `[mac][owner]`
+
+**N6.3 Menu bar.**
+
+- Build: the template icon. The menu is built on open from `launcher.menu`:
+  - Open Launcher (with the hotkey);
+  - Timers with Cancel;
+  - Pause Clipboard History for 5 Minutes or Resume;
+  - Launcher Settings…;
+  - Quit Offlane Launcher (this app only; the core keeps running).
+- Done when: the items are tested, and Settings comes to the front over
+  another app. `[mac][owner]`
+
+**N6.4 Open at Login.** `SMAppService` with the needs-approval state and Open
+Login Items. Done when: you check it across a logout. `[owner]`
+
+### Phase N7: Settings window
+
+**N7.1 The window and its panes.**
+
+- Build: a light window matching `LauncherSettings.tsx` and
+  `settingsParts.tsx`, with these sections:
+  - Launcher: Enable, Hotkey, Show On, Show in Menu Bar, Open at Login;
+  - Aliases and Hotkeys;
+  - Clipboard History;
+  - Script Commands;
+  - Encrypted Data;
+  - Permissions;
+  - Learning.
+- Done when: states 29–32 pass. `[mac]`
+
+**N7.2 Wired to the core.**
+
+- Build:
+  - `launcher.settings.get` and `.set` with change events;
+  - the dialogs the core can't show: Add App… for excluded apps and Choose…
+    for the scripts folder, which pass paths to the core;
+  - the Permissions rows: Accessibility is the launcher's own; Automation is
+    the core's, as it sends the Apple Events;
+  - reset learning; reset the database.
+- Done when: fake-core tests pass for each control. `[mac]`
+
+### Phase N8: With the real core
+
+**N8.1 CI against the launcher test server.**
+
+- Build: `mac.yml` fetches core release `1.3.0` or later (`CORE_PIN`) and
+  starts its `launcher-test-server` (plain Node, development mode, fixture
+  apps and files) on a temporary socket. End-to-end tests:
+  - type and see apps;
+  - run a command;
+  - open a quicklink form, submit it, and see it listed;
+  - a timer event reaches the menu;
+  - copy text and see a clipboard row.
+- Needs core: L5, release `1.3.0`.
+- Done when: green. `[mac]`
+
+**N8.2 On your Mac with a development core.** `npm start` in offlane-app
+(which runs the core in development mode) plus a development build of this
+app, against your real data. With the classic launcher switched off (core plan
+L6), go through every section of section 9 that doesn't need a signed build.
+`[local][owner]`
+
+**N8.3 Speed budgets.** Done when the signposts on CI meet:
+
+- hotkey to visible: under 30 ms;
+- a keystroke to the first chunk drawn: under 12 ms at the median through the
+  socket;
+- scrolling 500 rows at 120 fps;
+- idle memory: under 40 MB;
+- idle CPU: 0%.
+
+`[mac]`
+
+### Phase N9: Accessibility and the parity sweep
+
+**N9.1 Accessibility.** Build: VoiceOver roles and labels as in the
+reference's aria (combobox, listbox and options, groups with headings,
+keyshortcuts, a live region for toasts); Increase Contrast. Done when: the
+audit test passes. You do 10 minutes with VoiceOver. `[mac][owner]`
+
+**N9.2 Parity sweep.** Re-pin `APP_PIN` and `CORE_PIN`, re-capture, fix every
+state, write `parity.md`, then **M2** side by side. `[mac][local][owner]`
+
+### Phase N10: Shipping inside Offlane
+
+**N10.1 Release artifact.** A tag `v*` builds an **unsigned** `Offlane Launcher.app`
+zip with its SHA-256 and attaches it to a GitHub release. Offlane's
+packaging pins it (core plan L6). Done when: a test tag produces it. `[mac]`
+
+**N10.2 Owner sign-off.** In a signed, notarised Offlane.app with the
+launcher embedded: the core's peer check passes for the launcher; an ad-hoc
+copy of the launcher is refused; every row of section 9. `[owner]`
+
+---
+
+## 8. Batches, and what each waits for
+
+| Batch | Steps | Waits for |
+|---|---|---|
+| 1 | N0.1, N0.2 | Repo and cloud environment (section 11) |
+| 2 | N0.3, N0.4 | — |
+| 3 | N0.5, then M0 on the Mac | — |
+| 4 | N1.1, N1.2, N1.3 | — |
+| 5 | N1.4, N1.5 | — |
+| 6 | N1.6, N1.7. **You check the look in fixture mode** | — |
+| 7 | N2.1, N2.2 | Better after core C3.1 and L2 (both early in the core plan, waves 2 and 4); works provisionally before them |
+| 8 | N2.3, N2.4 | — |
+| 9 | N3.1, N3.2, N3.3 | — |
+| 10 | N4.1–N4.4 | — |
+| 11 | N5.1–N5.3 | — |
+| 12 | N6.1–N6.4, N7.1, N7.2. **You check the launcher in fixture mode end to end** | — |
+| 13 | N8.1, N8.3 | **Core release `1.3.0`** (core plan wave 14) |
+| — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
+| 14 | N9.1, N9.2, then M2 | — |
+| 15 | N10.1. Then N10.2 with you | Core plan L6 and C8.4 |
+
+Batches 1–12 need nothing from the core plan beyond its section 5.4, so they
+can run now and alongside the core's waves. In all, 15 sessions, assuming
+about one in five needs a follow-up for a failing Mac run.
+
+---
+
+## 9. Owner checks (at phase ends)
+
+- **N0:**
+  - the app opens with its icon;
+  - the panel takes keys over another app without activating it;
+  - it floats over a full-screen app and on another Space;
+  - ⌥Space works, and the conflict shows when another app holds it.
+- **N1 (fixture mode):** side by side with the M0 shots:
+  - material, tint, corners, shadow;
+  - text weight and size;
+  - rows and selection;
+  - ⌘K;
+  - Reduce Transparency on.
+- **N4:**
+  - paste into Notes, a browser, VS Code and Mail;
+  - nothing posted in a password field;
+  - Quick Look over the panel;
+  - drag to Finder, Mail and a browser upload;
+  - Move to Trash and ⌘Z.
+- **N6:**
+  - the hotkey from inside other apps;
+  - one item hotkey of each kind;
+  - the menu's Settings… over another app;
+  - Quit (the launcher goes, the core stays);
+  - Open at Login across a logout, and the needs-approval row.
+- **N8.2 (real data, development core):**
+  - apps, files and the calculator;
+  - quicklinks with `{selection}`;
+  - snippets inserted into Mail;
+  - a script with arguments;
+  - clipboard history: a copied password from a password manager is not kept,
+    pause for 5 minutes, an excluded app;
+  - a timer across sleep;
+  - a system command (Sleep, Lock);
+  - killing the core mid-use: the panel dims, then recovers.
+- **N9:** VoiceOver for 10 minutes; a second display (both Show On modes).
+- **N10.2:** the signed and notarised Offlane.app; the launcher starts at
+  login with the core; the classic launcher is off.
+
+---
+
+## 10. Risks
+
+| Risk | Effect | Mitigation |
+|---|---|---|
+| The core's launcher work (core plan Phase 10) arrives late | The native launcher waits | Batches 1–12 need only the wire spec; the fake core and fixture mode let the whole UI be built and tested first |
+| The contract changes under the launcher | Breaks at run time | Generated types; the schema from L5 is checked on CI; unknown effects are ignored with a log line; the protocol version in `hello` |
+| Per-keystroke latency through the socket | Typing feels slower than Electron | Calls are cancelled per keystroke; sequence numbers; budget in N8.3; the core's round trip target is under 2 ms (core plan C8.2) |
+| Text rasterisation (Chromium vs CoreText) | Pixel diffs near text never reach zero | Geometry is the hard gate; the tolerance only covers glyph edges; M0 and M2 by eye |
+| Inter optical size and P3 colours | Text or tiles are subtly off | Spike N0.5(c); tokens carry P3 |
+| Non-activating panel focus with Quick Look, menus and Settings | The panel hides, or a window opens behind | Explicit tests in N1.1, N4.3 and N6.3 |
+| Automation prompts name the core, not the launcher | A surprise prompt "Offlane wants to control System Events" | The words in Settings › Permissions explain it; the core's own spike S1 checks how macOS names it |
+| Two launchers at once during the transition | Two panels on one hotkey | The classic/native switch (core plan L6): only one registers hotkeys |
+
+---
+
+## 11. Preflight
+
+| Need | Status |
+|---|---|
+| GitHub CLI with `repo` and `workflow` scopes | **Have** |
+| `vkhq/offlane-launcher-native-macos` | **Have**: created 3 Dec 2026 with this plan, `CLAUDE.md` and the batch prompt |
+| `xcode-27` Mac runner | **Have** (proven by offlane-exact) |
+| Cloud environment "Offlane Native" (swift.org, npm, Playwright CDN) | **Missing**: create it in claude.ai |
+| Xcode 27.1 / Swift 6.4 on your Mac | **Have** |
+| The core's launcher service and test server | **Not yet**: core plan Phase 10; not needed until batch 13 |
+| Developer ID | **Have**; used by Offlane's packaging (core plan L6), not here |
+
+---
+
+## 12. Appendix A: visual spec (px = pt)
+
+| Element | Spec |
+|---|---|
+| Panel | 750 × min(475, ⌊0.7·workArea.h⌋); x centred; y = workArea.y + round(0.22·workArea.h); HUD material, dark; tint rgb(12,12,12,0.6); radius and shadow from M0 |
+| Body text | Inter 13, grayscale antialiasing, white |
+| Search row | h 64, px 16, gap 12; glyph 22 at 40%; field 17 medium, caret white; placeholder 40% |
+| Keep-open button | 26 × 26, radius 6, border and fill 20%, pin glyph 14 |
+| List | px 8, pb 4 + 56, scroll padding bottom 56, mask from 85% |
+| Section heading | h 32, bottom-aligned, pb 6, px 8, 11 medium, 60% |
+| Row | h 38 (answer 56), radius 10, px 8, gap 12, 13 medium; selected 10%; dimmed 40% |
+| Tile | 22 × 22, radius 6, vertical P3 gradient; inset highlight 0.5 at 35% + 0.5 ring at 10%; 22 grid; white = #fff→#dedee3 (y 3→19); badge r 4.9 at (16.5, 16.5), neutral-950, 1.3 white stroke |
+| App or file icon | 26 × 26 with −2 margin |
+| Line icon on a tile | 16, stroke 2.4, white |
+| Clip sample | 22 × 22, radius 6, 1 px line 20%, cover |
+| Subtitle | 60%; truncates for files and calc |
+| Alias capsule | radius 5, 1 px line 20%, px 6, 11, 60% |
+| Kind or ⌘N cell | right, pl 12, 60%, one grid cell |
+| Footer | bottom, px 8, pb 8, gap 12 |
+| Footer pills | h 36, full radius, 1 px line 20%, #2e2e2e; left px 14, 12 at 60%; right pl 14 pr 10, 12 medium, gap 4; secondary at 60% with ml 12 mr 4; max widths 240 and 176 |
+| Keycap | 18 × 18, radius 5, 1 px line 20%, 11 at 60% |
+| ⌘K panel | w 320, right 8, bottom 48, radius 12, line 20%, #2e2e2e; shadow 0 0 0 0.5 rgb(0,0,0,.18), 0 18 50 rgb(0,0,0,.22) |
+| ⌘K title / list / row / field | px 16 pt 10 pb 4, 11 medium 60% / max h 240, px 6 pb 6, group line with mt 4 pt 4, heading px 10 pt 4 pb 2 / h 34, radius 8, px 10, gap 8, 13 medium, glyph 18, destructive red-400, shortcut 12 at 60% / h 40, top line, px 16, 13, placeholder 40% "Search for actions…" |
+| Notes | px 16, pt 4, pb 12, 12, 60%; centred empty text pt 12 pb 24, 13 medium 60% |
+| View header | h 64, px 16, gap 12; back 26, radius 6, fill 13% (hover 20%), chevron 14 (plain 20) |
+| List-view filter / detail pane | h 28, radius 6, line 20%, fill 13%, px 10, gap 6, 12 medium / w 256, left line, px 16, pb 56, 12; metadata py 6 |
+| Detail view | title 15 medium; body px 20, 13 relaxed; h1 17, h2 14, h3 13 semibold; code 10% radius 4; pre 10% radius 8 p 12 mono 12; blockquote 2 px line pl 12 at 60%; meta column w 208, py 8 |
+| Form | columns 178 / 364, gap 24, rows 20 apart; labels right-aligned pt 8, 12 medium 60%; fields h 34 (textarea 102), radius 11, fill 4%, line 20%, focus line 50% + 1 px ring 40%, invalid red-400; caption pt 8 12/14 medium; footer pills 13 medium at 90% with blur |
+| Menu window | own HUD panel, h 40–600; search h 40 with a line below; list p 8; rows h 36, radius 10, px 8, gap 8; separator mx 4 my 8 |
+
+Colours (tokens): soft 60%, faint 40%, active 10%, bar 13%, line 20% (white);
+menu #2e2e2e; tint rgb(12,12,12,.6); brand #e5432a; red-400. Tile gradients:
+
+- brand: #f5674f → brand
+- video: pink 400→600
+- audio: amber 400 → orange 500
+- images: emerald 400→600
+- pdf: red 400→600
+- text: sky 400 → blue 600
+- files: violet 400→600
+- system: zinc 400→600
+- clipboard: orange 400→600
+- link: indigo 400→600
+- timer: amber 400→600
+- folder: sky 400→600
+- ink: slate 500→700
+- web: blue 400→600
+- quiet: white 20%
+
+## 13. Appendix B: keyboard map (presentation, N3.2)
+
+| Key | In the list | Elsewhere |
+|---|---|---|
+| ↑ / ↓, ⌃P / ⌃N | Move, wrapping; ↑ in an empty field recalls past searches | ⌘K and menus: move |
+| ↵ | The first action | ⌘K: run; a destructive one needs a second ↵ within 2 or 5 s |
+| ⌘↵ | The secondary action | Form: submit |
+| ⌘1…⌘9 | Run row N; holding ⌘ shows the numbers | |
+| ⌘K | Toggle the action panel | |
+| ⇥ | Fill a quicklink's argument | Form: next field |
+| Esc | Panel, then view, then text, then hide | Menu: close |
+| ⌘C | Copy the file (no text selected) | |
+| ⌘Y, space in Quick Look | Quick Look | |
+| ⌘Z (empty field, not just after typing) | Undo (core) | |
+| ⌘, | Launcher Settings | |
+| ⌘⇧L | Keep open, or stop | |
+| ⌘⇧P, ⌃X… | The item's keyed actions (keys come with the item from the core) | |
+| ⌘W | Hide | |
+
+## 14. Appendix C: who does what, by reference file
+
+| Reference (offlane-app today) | Goes to | Native step |
+|---|---|---|
+| `renderer/launcher/LauncherApp.tsx` (layout, keys), `keys.ts`, `shared/launcher/{escape,commandHold,confirm,undo,pastSearches}.ts` (rules) | **Launcher**: `UI/*`, `LauncherKit/state` | N1, N3.2 |
+| `ResultList.tsx`, `RowIcon.tsx`, `rowArt.ts`, `ActionGlyph.tsx`, `components/icons.tsx`, `Footer.tsx`, `ActionPanel.tsx`, `views/*` | **Launcher**: `UI/*`, `Design/Art` | N1, N5 |
+| `main/launcher/window.ts`, `appearance.ts`, `size.ts`, `dragPhase.ts`, `laterHide.ts`, `preview.ts`, `quickLook.ts` | **Launcher**: `Panel/*`, `System/QuickLook`, `System/Drag` | N1.1, N4.3 |
+| `hotkey.ts`, `tray.ts`, `trayMenu.ts` (layout), `loginItem.ts`, `LauncherSettings.tsx` (UI) | **Launcher** | N6, N7 |
+| `selection.ts`, `launcher_native.mm` (front app, AX, keys, drag state) | **Launcher**: `System/*` | N3.3, N4.2 |
+| `useSearch.ts`, `shared/launcher/{rank,normalize,query,frecency,suggestions,pins,hints,fallbacks,commands,actionPanel,settingsPanes}.ts` | **Core** (L1 → C2.2) | — |
+| `store.ts`, `db.ts`, `database.ts`, `scheduler.ts` | **Core** | — |
+| `providers/{apps,files,usage,icons,systemIcons}.ts` | **Core**, except drawing icons, which the launcher does from paths | N1.5 |
+| `features/{clipboard/*,snippets,scripts,quicklinks,timers,system,pins,bindings,hints}.ts`, `shared/launcher/{clipboard*,snippets,scripts,template,quicklinks*,timers,systemCommands,calc/*}.ts` | **Core** | — |
+| `actions.ts`, `ipc.ts`, `index.ts`, `views.ts` (decisions) | **Core** (the launcher service and its methods, L1–L2) | — |
+| `launcher_native.mm` (pasteboard reading for the watcher, automation state) | **Core** (the same Node-API module loads there) | — |
+| Tools: `held*.ts`, `heldRun.ts`, `intake.ts`, `facts.ts`, `folders.ts`, `pill.ts`, `actionHotkey.ts`, `handBack.ts`, `copiedLink.ts`, `pasted.ts`, `features/quick*.ts`, `providers/{outputs,recent,finder}.ts`, `JobCards.tsx`, `HeldChip.tsx`, `ToolChip.tsx`, `Pill.tsx`, `useDrop.ts`, `providers/tools.ts` and the tool parts of `shared/launcher` | **Core** for the logic (it owns tools); the native UI comes later (3.7) | — |
