@@ -74,7 +74,7 @@ enum TextFonts {
 }
 
 /// A CoreText line, handed to a canvas.
-private final class LineBox: @unchecked Sendable {
+final class LineBox: @unchecked Sendable {
     let line: CTLine
     let color: CGColor
     let baseline: CGFloat
@@ -126,27 +126,8 @@ struct InkText: View {
         .accessibilityLabel(text)
     }
 
-    /// Draws one line of text into a CoreGraphics context whose y runs
-    /// down, in a box `width` wide with its line box's top left at
-    /// `origin`, as `InkText` draws it: for views that draw several parts
-    /// in one canvas, each at its exact place.
     @MainActor
-    static func draw(
-        _ text: String, _ style: TextStyle, width: CGFloat, trailing: Bool = false,
-        at origin: CGPoint, color: CGColor? = nil, in cg: CGContext
-    ) {
-        let box = line(text, style, width: width, trailing: trailing)
-        cg.saveGState()
-        cg.unsnappedText()
-        cg.setFillColor(color ?? box.color)
-        cg.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-        cg.textPosition = CGPoint(x: origin.x + box.x, y: origin.y + box.baseline)
-        CTLineDraw(box.line, cg)
-        cg.restoreGState()
-    }
-
-    @MainActor
-    private static func line(_ text: String, _ style: TextStyle, width: CGFloat, trailing: Bool) -> LineBox {
+    static func line(_ text: String, _ style: TextStyle, width: CGFloat, trailing: Bool = false) -> LineBox {
         let attributed = TextFonts.attributed(text, style)
         var line = CTLineCreateWithAttributedString(attributed)
         let whole = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))

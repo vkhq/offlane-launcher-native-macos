@@ -41,27 +41,28 @@ struct FooterView: View {
 
     var body: some View {
         let layout = Self.layout(footer)
-        let footer = footer
+        let drawing = Self.drawing(footer, layout)
         let scale = scale
         let pill = Tokens.Spacing.s9
         ZStack(alignment: .topLeading) {
             Canvas { context, _ in
-                context.withCGContext { cg in
-                    Self.draw(footer, layout, scale: scale, in: cg)
-                }
+                context.withCGContext { cg in drawing.draw(in: cg, scale: scale) }
             }
             .frame(width: Tokens.Panel.width, height: Self.height)
             if let said = layout.said {
-                Color.clear.frame(width: said.width, height: pill).probe("said").padding(.leading, said.x)
+                Color.clear.frame(width: CGFloat(said.width), height: pill).probe("said")
+                    .padding(.leading, CGFloat(said.x))
             }
             if let box = layout.pill {
-                Color.clear.frame(width: box.width, height: pill).probe("footer-actions").padding(.leading, box.x)
+                Color.clear.frame(width: CGFloat(box.width), height: pill).probe("footer-actions")
+                    .padding(.leading, CGFloat(box.x))
             }
             ForEach(Array(layout.labels.flatMap(\.keys).enumerated()), id: \.offset) { index, key in
-                Color.clear.frame(width: key.width, height: key.width)
+                let side = CGFloat(key.width)
+                Color.clear.frame(width: side, height: side)
                     .probe("keycap-\(index)")
-                    .padding(.leading, key.x)
-                    .padding(.top, (pill - key.width) / 2)
+                    .padding(.leading, CGFloat(key.x))
+                    .padding(.top, (pill - side) / 2)
             }
         }
         .frame(width: Tokens.Panel.width, height: Self.height, alignment: .topLeading)
@@ -73,51 +74,50 @@ struct FooterView: View {
     }
 
     @MainActor
-    static func draw(_ footer: FooterShown, _ layout: FooterLayout, scale: CGFloat, in cg: CGContext) {
-        let chrome = Chrome(cg: cg, scale: scale)
+    static func drawing(_ footer: FooterShown, _ layout: FooterLayout) -> Drawing {
+        let drawing = Drawing()
         let pill = Tokens.Spacing.s9
         let border = Tokens.BorderWidth.px1
         if let said = layout.said, let text = layout.saidText, let words = footer.said {
-            chrome.box(
-                CGRect(x: said.x, y: 0, width: said.width, height: pill), radius: pill / 2,
+            drawing.box(
+                CGRect(x: CGFloat(said.x), y: 0, width: CGFloat(said.width), height: pill), radius: pill / 2,
                 fill: Tokens.Color.launcherMenu, line: Tokens.Color.launcherLine
             )
-            InkText.draw(
-                words, saidStyle, width: text.width,
-                at: CGPoint(x: text.x, y: (pill - saidStyle.lineHeight) / 2), in: cg
+            drawing.text(
+                words, saidStyle, width: CGFloat(text.width),
+                at: CGPoint(x: CGFloat(text.x), y: (pill - saidStyle.lineHeight) / 2)
             )
         }
         if let box = layout.pill {
-            chrome.box(
-                CGRect(x: box.x, y: 0, width: box.width, height: pill), radius: pill / 2,
+            drawing.box(
+                CGRect(x: CGFloat(box.x), y: 0, width: CGFloat(box.width), height: pill), radius: pill / 2,
                 fill: Tokens.Color.launcherMenu, line: Tokens.Color.launcherLine
             )
         }
         for (index, (label, entry)) in zip(layout.labels, footer.entries).enumerated() {
             let style = style(index)
-            InkText.draw(
-                entry.label, style, width: label.box.width,
-                at: CGPoint(x: label.box.x, y: (pill - style.lineHeight) / 2), in: cg
+            drawing.text(
+                entry.label, style, width: CGFloat(label.box.width),
+                at: CGPoint(x: CGFloat(label.box.x), y: (pill - style.lineHeight) / 2)
             )
             for (key, cap) in zip(entry.keys, label.keys) {
-                let top = (pill - cap.width) / 2
-                chrome.box(
-                    CGRect(x: cap.x, y: top, width: cap.width, height: cap.width), radius: Tokens.Radius.px5,
+                let side = CGFloat(cap.width)
+                let x = CGFloat(cap.x)
+                let top = (pill - side) / 2
+                drawing.box(
+                    CGRect(x: x, y: top, width: side, height: side), radius: Tokens.Radius.px5,
                     line: Tokens.Color.launcherLine
                 )
                 // Centred in the cap, inside its line.
-                let inner = cap.width - 2 * border
+                let inner = side - 2 * border
                 let width = TextFonts.width(key, keyStyle)
-                InkText.draw(
+                drawing.text(
                     key, keyStyle, width: width,
-                    at: CGPoint(
-                        x: cap.x + border + (inner - width) / 2,
-                        y: top + border + (inner - keyStyle.lineHeight) / 2
-                    ),
-                    in: cg
+                    at: CGPoint(x: x + border + (inner - width) / 2, y: top + border + (inner - keyStyle.lineHeight) / 2)
                 )
             }
         }
+        return drawing
     }
 }
 #endif

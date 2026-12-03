@@ -170,13 +170,23 @@ struct ActionPanelView: View {
         let frame = CGRect(x: layout.frame.x, y: layout.frame.y, width: layout.frame.width, height: layout.frame.height)
         let scale = scale
         let border = Tokens.BorderWidth.px1
-        let inset = ActionPanelLayout.titleInset
-        let listX = frame.minX + border + ActionPanelLayout.listInset
-        let listWidth = frame.width - 2 * (border + ActionPanelLayout.listInset)
-        let top = frame.minY + layout.listTop - shown.scrollTop
-        let rows = layout.groups.flatMap(\.rows)
-        let headings = layout.groups.compactMap(\.heading)
+        let inset = CGFloat(ActionPanelLayout.titleInset)
+        let listInset = CGFloat(ActionPanelLayout.listInset)
+        let listX = frame.minX + border + listInset
+        let listWidth = frame.width - 2 * (border + listInset)
+        let listTop = frame.minY + CGFloat(layout.listTop)
+        let listBottom = listTop + CGFloat(layout.listHeight)
+        let top = listTop - CGFloat(shown.scrollTop)
+        let rowHeight = CGFloat(ActionPanelLayout.row)
+        let headingHeight = CGFloat(ActionPanelLayout.headingTop + ActionPanelLayout.headingBottom)
+            + Self.headingStyle.lineHeight
+        let fieldTop = frame.minY + CGFloat(layout.fieldTop)
+        let fieldHeight = CGFloat(ActionPanelLayout.field)
+        let fieldText = fieldTop + border + (fieldHeight - border - Self.fieldStyle.lineHeight) / 2
+        let rows = layout.groups.flatMap(\.rows).map { top + CGFloat($0) }
+        let headings = layout.groups.compactMap(\.heading).map { top + CGFloat($0) }
         let popup = Tokens.Shadow.popup.last
+        let drawing = Self.drawing(shown, layout, frame: frame)
         return ZStack(alignment: .topLeading) {
             // The soft shadow under it (the ring is drawn with the rest).
             RoundedRectangle(cornerRadius: Tokens.Radius.xl, style: .circular)
@@ -189,20 +199,16 @@ struct ActionPanelView: View {
                 .padding(.leading, frame.minX)
                 .padding(.top, frame.minY)
             Canvas { context, _ in
-                context.withCGContext { cg in
-                    Self.draw(shown, layout, frame: frame, scale: scale, in: cg)
-                }
+                context.withCGContext { cg in drawing.draw(in: cg, scale: scale) }
             }
             .frame(width: panel.width, height: panel.height)
             .allowsHitTesting(false)
             // Where the pointer selects and clicks run.
-            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                let y = top + row
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, y in
                 // Scrolled out of the list, a row takes no pointer.
-                let seen = y + ActionPanelLayout.row > frame.minY + layout.listTop
-                    && y < frame.minY + layout.listTop + layout.listHeight
+                let seen = y + rowHeight > listTop && y < listBottom
                 Color.clear
-                    .frame(width: listWidth, height: ActionPanelLayout.row)
+                    .frame(width: listWidth, height: rowHeight)
                     .contentShape(Rectangle())
                     .probe("action-row-\(index)")
                     .onContinuousHover { phase in
@@ -213,27 +219,27 @@ struct ActionPanelView: View {
                     .padding(.leading, listX)
                     .padding(.top, y)
             }
-            ForEach(Array(headings.enumerated()), id: \.offset) { index, heading in
+            ForEach(Array(headings.enumerated()), id: \.offset) { index, y in
                 Color.clear
-                    .frame(width: listWidth, height: ActionPanelLayout.headingTop + Self.headingStyle.lineHeight + ActionPanelLayout.headingBottom)
+                    .frame(width: listWidth, height: headingHeight)
                     .probe("action-heading-\(index)")
                     .padding(.leading, listX)
-                    .padding(.top, top + heading)
+                    .padding(.top, y)
             }
             Color.clear
-                .frame(width: frame.width - 2 * border, height: layout.titleHeight)
+                .frame(width: frame.width - 2 * border, height: CGFloat(layout.titleHeight))
                 .probe("action-title")
                 .padding(.leading, frame.minX + border)
                 .padding(.top, frame.minY + border)
             ActionFilterField(field: model.field)
-                .frame(width: frame.width - 2 * border - 2 * inset, height: Self.fieldStyle.lineHeight)
+                .frame(width: frame.width - 2 * (border + inset), height: Self.fieldStyle.lineHeight)
                 .padding(.leading, frame.minX + border + inset)
-                .padding(.top, frame.minY + layout.fieldTop + border + (ActionPanelLayout.field - border - Self.fieldStyle.lineHeight) / 2)
+                .padding(.top, fieldText)
             Color.clear
-                .frame(width: frame.width - 2 * border, height: ActionPanelLayout.field)
+                .frame(width: frame.width - 2 * border, height: fieldHeight)
                 .probe("action-filter")
                 .padding(.leading, frame.minX + border)
-                .padding(.top, frame.minY + layout.fieldTop)
+                .padding(.top, fieldTop)
                 .allowsHitTesting(false)
             Color.clear
                 .frame(width: frame.width, height: frame.height)
@@ -248,104 +254,100 @@ struct ActionPanelView: View {
     }
 
     @MainActor
-    static func draw(_ shown: ActionsShown, _ layout: ActionPanelLayout, frame: CGRect, scale: CGFloat, in cg: CGContext) {
-        let chrome = Chrome(cg: cg, scale: scale)
+    static func drawing(_ shown: ActionsShown, _ layout: ActionPanelLayout, frame: CGRect) -> Drawing {
+        let drawing = Drawing()
         let border = Tokens.BorderWidth.px1
-        let inset = ActionPanelLayout.titleInset
+        let inset = CGFloat(ActionPanelLayout.titleInset)
         let radius = Tokens.Radius.xl
         // The hairline ring of its shadow, just outside its edge.
         if let ring = Tokens.Shadow.popup.first {
-            let r = chrome.snapped(frame)
-            cg.addPath(Chrome.rounded(r.insetBy(dx: -ring.spread, dy: -ring.spread), radius: radius + ring.spread))
-            cg.addPath(Chrome.rounded(r, radius: radius))
-            cg.setFillColor(ring.color.cgColor)
-            cg.fillPath(using: .evenOdd)
+            drawing.add(.ring(frame, radius: radius, spread: ring.spread, color: ring.color.cgColor))
         }
-        chrome.box(frame, radius: radius, fill: Tokens.Color.launcherMenu, line: Tokens.Color.launcherLine)
+        drawing.box(frame, radius: radius, fill: Tokens.Color.launcherMenu, line: Tokens.Color.launcherLine)
         // The item's name.
-        InkText.draw(
+        drawing.text(
             shown.title, titleStyle, width: frame.width - 2 * (border + inset),
-            at: CGPoint(x: frame.minX + border + inset, y: frame.minY + border + ActionPanelLayout.titleTop), in: cg
+            at: CGPoint(x: frame.minX + border + inset, y: frame.minY + border + CGFloat(ActionPanelLayout.titleTop))
         )
         // The list, clipped to its height and scrolled.
-        let listX = frame.minX + border + ActionPanelLayout.listInset
-        let listWidth = frame.width - 2 * (border + ActionPanelLayout.listInset)
-        let listTop = frame.minY + layout.listTop
-        let rowInset = ActionPanelLayout.rowInset
-        cg.saveGState()
-        cg.clip(to: CGRect(x: frame.minX + border, y: listTop, width: frame.width - 2 * border, height: layout.listHeight))
-        let top = listTop - shown.scrollTop
+        let listInset = CGFloat(ActionPanelLayout.listInset)
+        let listX = frame.minX + border + listInset
+        let listWidth = frame.width - 2 * (border + listInset)
+        let listTop = frame.minY + CGFloat(layout.listTop)
+        let rowInset = CGFloat(ActionPanelLayout.rowInset)
+        let height = CGFloat(ActionPanelLayout.row)
+        let rightEdge = listX + listWidth - rowInset
+        drawing.add(.clip(CGRect(
+            x: frame.minX + border, y: listTop, width: frame.width - 2 * border, height: CGFloat(layout.listHeight)
+        )))
+        let top = listTop - CGFloat(shown.scrollTop)
         var index = 0
         for (section, group) in zip(shown.sections, layout.groups) {
             if let line = group.line {
-                chrome.rule(CGRect(x: listX, y: top + line, width: listWidth, height: border), Tokens.Color.launcherLine)
+                drawing.rule(
+                    CGRect(x: listX, y: top + CGFloat(line), width: listWidth, height: border), Tokens.Color.launcherLine
+                )
             }
             if let heading = group.heading, let words = section.heading {
-                InkText.draw(
+                drawing.text(
                     words, headingStyle, width: listWidth - 2 * rowInset,
-                    at: CGPoint(x: listX + rowInset, y: top + heading + ActionPanelLayout.headingTop), in: cg
+                    at: CGPoint(x: listX + rowInset, y: top + CGFloat(heading + ActionPanelLayout.headingTop))
                 )
             }
             for (action, rowTop) in zip(section.actions, group.rows) {
-                let y = top + rowTop
-                let height = ActionPanelLayout.row
+                let y = top + CGFloat(rowTop)
                 if index == shown.selected {
-                    chrome.box(
+                    drawing.box(
                         CGRect(x: listX, y: y, width: listWidth, height: height), radius: Tokens.Radius.lg,
                         fill: Tokens.Color.launcherActive
                     )
                 }
                 let style = action.isDestructive ? dangerStyle : rowStyle
                 let glyphX = listX + rowInset
-                drawGlyph(action.id, at: CGPoint(x: glyphX, y: y + (height - glyph) / 2), color: style.color, in: cg)
+                addGlyph(action.id, at: CGPoint(x: glyphX, y: y + (height - glyph) / 2), color: style.color, to: drawing)
                 let textX = glyphX + glyph + glyphGap
-                var textWidth = listX + listWidth - rowInset - textX
+                var textWidth = rightEdge - textX
                 if let key = action.shortcut {
                     let keyWidth = TextFonts.width(key, keyStyle)
-                    InkText.draw(
+                    drawing.text(
                         key, keyStyle, width: keyWidth,
-                        at: CGPoint(x: listX + listWidth - rowInset - keyWidth, y: y + (height - keyStyle.lineHeight) / 2),
-                        in: cg
+                        at: CGPoint(x: rightEdge - keyWidth, y: y + (height - keyStyle.lineHeight) / 2)
                     )
                     textWidth -= keyWidth + glyphGap
                 }
-                InkText.draw(
+                drawing.text(
                     shown.text(of: action), style, width: textWidth,
-                    at: CGPoint(x: textX, y: y + (height - style.lineHeight) / 2), in: cg
+                    at: CGPoint(x: textX, y: y + (height - style.lineHeight) / 2)
                 )
                 index += 1
             }
         }
         if shown.rows.isEmpty {
-            InkText.draw(
+            drawing.text(
                 "No actions", emptyStyle, width: listWidth - 2 * rowInset,
-                at: CGPoint(x: listX + rowInset, y: listTop + ActionPanelLayout.emptyPadding), in: cg
+                at: CGPoint(x: listX + rowInset, y: listTop + CGFloat(ActionPanelLayout.emptyPadding))
             )
         }
-        cg.restoreGState()
+        drawing.add(.unclip)
         // The line over the field.
-        chrome.rule(
-            CGRect(x: frame.minX + border, y: frame.minY + layout.fieldTop, width: frame.width - 2 * border, height: border),
+        drawing.rule(
+            CGRect(
+                x: frame.minX + border, y: frame.minY + CGFloat(layout.fieldTop),
+                width: frame.width - 2 * border, height: border
+            ),
             Tokens.Color.launcherLine
         )
+        return drawing
     }
 
     /// An action's glyph (art.json's `glyphs`), 16 pt, in its words' colour.
     @MainActor
-    static func drawGlyph(_ id: String, at origin: CGPoint, color: TokenColor, in cg: CGContext) {
+    static func addGlyph(_ id: String, at origin: CGPoint, color: TokenColor, to drawing: Drawing) {
         guard let glyphs = ArtStore.shared?.glyphs, let d = glyphs.paths[id] else { return }
-        let grid = CGFloat(glyphs.viewBox[2])
-        let path = ArtStore.path(d)
-        cg.saveGState()
-        cg.translateBy(x: origin.x, y: origin.y)
-        cg.scaleBy(x: glyph / grid, y: glyph / grid)
-        cg.addPath(path.cgPath)
-        cg.setStrokeColor(color.cgColor)
-        cg.setLineWidth(CGFloat(glyphs.lineWidth))
-        cg.setLineCap(.round)
-        cg.setLineJoin(.round)
-        cg.strokePath()
-        cg.restoreGState()
+        drawing.add(.strokes(
+            ArtStore.path(d), origin: origin, scale: glyph / CGFloat(glyphs.viewBox[2]), color: color.cgColor,
+            lineWidth: CGFloat(glyphs.lineWidth)
+        ))
     }
 }
 
