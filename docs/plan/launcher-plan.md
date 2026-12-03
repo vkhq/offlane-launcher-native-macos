@@ -636,7 +636,11 @@ preload and `shared/launcher` (the core's L2 isn't on its `main` yet).
   generate from `launcher-api.schema.json` (L5).
 - Done when: round-trip tests over the fixtures pass. `[kit]`
 
-**N2.3 The connection.**
+**N2.3 The connection.** ✅ Batch 8 (3 Dec 2026): the socket's path by the
+core's own rule (offlane-core `main` at `69e7e06`, `src/transport/folder.ts`,
+with goldens from it); `hello` from this plan, as the core's wire names it
+without params yet; the server checked against a stand-in identity
+(`CoreIdentity`). See Batch 8 in Native findings.
 
 - Build:
   - find the socket (core plan S3's rule);
@@ -651,7 +655,8 @@ preload and `shared/launcher` (the core's L2 isn't on its `main` yet).
 - Done when: tests against a socket server in the test process cover the kill
   and restart, a squatter (refused), and a late `hello`. `[mac]`
 
-**N2.4 Fake core.**
+**N2.4 Fake core.** ✅ Batch 8 (3 Dec 2026): in `LauncherKit`, in process
+and on a socket; fixture mode and every snapshot state go through it.
 
 - Build: `FakeCore` serves `fixtures/` scenarios over the same protocol:
   - in-process for unit tests;
@@ -884,7 +889,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 5 ✅ | N1.4, N1.5 (its last pixel diffs fixed in batch 6) | — |
 | 6 ✅ | N1.6, N1.7. **You check the look in fixture mode** | — |
 | 7 ✅ | N2.1, N2.2 (N2.1 against the core's wire; N2.2 provisional until L2) | Regenerate N2.2 when core L2 lands |
-| 8 | N2.3, N2.4 | — |
+| 8 ✅ | N2.3, N2.4 (the core's identity a stand-in until known) | — |
 | 9 | N3.1, N3.2, N3.3 | — |
 | 10 | N4.1–N4.4 | — |
 | 11 | N5.1–N5.3 | — |
