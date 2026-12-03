@@ -1060,6 +1060,34 @@ about one in five needs a follow-up for a failing Mac run.
     composes, and ↓/↵ stay the input method's;
   - nothing to try for ↑ recall, ⌘Z or the front app until the core
     answers `launcher.shown` (requests under Batch 9 in Native findings).
+- **Batch 10** (`scripts/get-mac-build.sh claude/focused-fermi-aa27g1`):
+  the core sends no effects yet, so every one is tried through the fake
+  core's tour: quit the Electron launcher and
+  `open "Offlane Launcher.app" --args --fixture effects`, then show the
+  panel over another app:
+  - ↵ on TextEdit opens it in front; ↵ on SystemVersion.plist opens it,
+    ⌘↵ shows it selected in Finder;
+  - ⌘K, Copy Path (either row): the note shows, the panel hides about 0.9 s later; a
+    key or moving the pointer meanwhile keeps it;
+  - TextEdit's ⌘K, Open With…: a sheet on the panel, in /Applications;
+    the app chosen opens SystemVersion.plist; Cancel does nothing more;
+  - ⌘K, Quick Look: the preview stands over the
+    panel; Esc, space and ⌘Y close it; clicking it doesn't hide the panel;
+    hiding the panel takes it away;
+  - ⌘K, Copy File, then ⌘V in a Finder window: a copy of the file;
+  - drag the file's row to Finder, a Mail message and a browser's upload
+    field: copied there, the original stays; dropped back on the panel it
+    stays up with the keys;
+  - the clip row ("Hello from the fake core") with Accessibility granted:
+    pasted into Notes, a browser, VS Code and Mail, the clipboard as it was
+    afterwards; without Accessibility: copied, with the note saying so;
+  - in a password field (secure input): nothing posted, copied instead;
+  - select text in another app, show the panel, "Search Selected Text":
+    the browser searches that text (by Accessibility in Notes or Safari;
+    by ⌘C where an app doesn't say, the clipboard put back);
+  - "Choose a Folder…": the sheet, then the note names the folder;
+  - ⌘K, Move to Trash: asks again, the second time the note says so
+    (nothing is moved: a fixture), then ⌘Z: the undo note.
 - **N1 (fixture mode):** side by side with the M0 shots:
   - material, tint, corners, shadow;
   - text weight and size;
