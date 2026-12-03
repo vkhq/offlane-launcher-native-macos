@@ -278,12 +278,18 @@ final class AppEffectsTests: XCTestCase {
         XCTAssertTrue(controller.isShown)
         XCTAssertTrue(controller.companions.isEmpty)
 
-        // Hiding the panel takes it away too.
+        // Hiding the panel takes it away too, however soon after it came
+        // up, and closing it again meanwhile changes nothing: Quick Look
+        // keeps the file until its animation is over.
+        controller.show()
         try effects.quickLook(path)
         try await eventually("the preview is up again") { QLPreviewPanel.shared().isVisible }
         controller.hide()
+        XCTAssertFalse(effects.previews.isOpen)
+        XCTAssertTrue(controller.companions.isEmpty)
         effects.previews.close()
         try await eventually("the preview closed again") { !QLPreviewPanel.shared().isVisible }
+        try await eventually("the file let go") { self.effects.previews.url == nil }
 
         XCTAssertThrowsError(try effects.quickLook(folder.appendingPathComponent("gone.txt").path))
     }

@@ -58,6 +58,7 @@ final class PanelController {
     /// The panel's own windows that may take the keys from it (a menu,
     /// Quick Look). They go when it hides.
     private(set) var companions: [NSWindow] = []
+    private var closers: [ObjectIdentifier: () -> Void] = [:]
     /// When the panel last hid on losing the keys.
     private var blurHiddenAt: Double?
     private var settling: Task<Void, Never>?
@@ -191,8 +192,13 @@ final class PanelController {
     func hide() {
         guard panel.isVisible else { return }
         endWatches()
-        for window in companions { window.orderOut(nil) }
+        let going = companions
         companions.removeAll()
+        for window in going {
+            // One that closes itself (Quick Look's animation) is asked to.
+            if let close = closers.removeValue(forKey: ObjectIdentifier(window)) { close() } else { window.orderOut(nil) }
+        }
+        closers.removeAll()
         held = false
         draggingOut = false
         dropping?.cancel()
@@ -256,7 +262,10 @@ final class PanelController {
 
     /// A window of the panel's own that may take the keys (a menu, Quick
     /// Look): while it has them, the panel stays.
-    func addCompanion(_ window: NSWindow) {
+    /// `close` takes it away when the panel hides; without one it is
+    /// ordered out.
+    func addCompanion(_ window: NSWindow, close: (() -> Void)? = nil) {
+        if let close { closers[ObjectIdentifier(window)] = close }
         guard !companions.contains(where: { $0 === window }) else { return }
         companions.append(window)
         observers.append(NotificationCenter.default.addObserver(
@@ -268,6 +277,7 @@ final class PanelController {
 
     func removeCompanion(_ window: NSWindow) {
         companions.removeAll { $0 === window }
+        closers.removeValue(forKey: ObjectIdentifier(window))
         if isShown && !panel.isKeyWindow && NSApp.keyWindow == nil { settle() }
     }
 

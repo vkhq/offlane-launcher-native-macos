@@ -43,7 +43,9 @@ final class AppEffects: EffectHost {
     init(panel: PanelController, pasteboard: NSPasteboard = .general) {
         self.panel = panel
         self.pasteboard = pasteboard
-        previews.onOpen = { [weak panel] window in panel?.addCompanion(window) }
+        previews.onOpen = { [weak panel, weak previews] window in
+            panel?.addCompanion(window, close: { previews?.close() })
+        }
         previews.onClose = { [weak panel] window in panel?.removeCompanion(window) }
         panel.panel.previews = previews
         dragSource.onEnded = { [weak panel] point in panel?.dragOutEnded(at: point) }
