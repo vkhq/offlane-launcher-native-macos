@@ -44,12 +44,13 @@ final class ResultsModel {
     /// The pointer moved onto a row and selected it.
     @ObservationIgnored var onPointed: (Int) -> Void = { _ in }
     /// Says something to VoiceOver (the bar's note as it comes).
-    @ObservationIgnored var announce: @MainActor (String) -> Void = { text in
-        guard let window = NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first(where: { $0 is LauncherPanel }) else { return }
-        NSAccessibility.post(
-            element: window, notification: .announcementRequested,
-            userInfo: [NSAccessibility.NotificationUserInfoKey.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
-    }
+    @ObservationIgnored var announce: @MainActor (String) -> Void = { Speech.announce($0, priority: .high) }
+    /// Says the selected row to VoiceOver as the selection or the rows
+    /// change under the field ("Safari, Application, 1 of 5"), the keys
+    /// staying in the field.
+    @ObservationIgnored var announceRow: @MainActor (String) -> Void = { Speech.announce($0, priority: .medium) }
+    /// The row last said, so the same row isn't said twice.
+    @ObservationIgnored private var saidRow: String?
     @ObservationIgnored private var pointer = PointerWatch()
 
     struct ScrollAsk: Equatable {
@@ -71,6 +72,7 @@ final class ResultsModel {
         set(new)
         if new.selected == 0 { offset = 0 }
         keepSelectedInView(force: new.selected == 0)
+        sayRow()
     }
 
     /// Exactly as given, scroll included: for drawing a recorded state.
@@ -84,6 +86,18 @@ final class ResultsModel {
         set(ResultsShown())
         ask(0)
         pointer.reset()
+        saidRow = nil
+    }
+
+    /// The selected row, said once as it changes.
+    private func sayRow() {
+        guard let speech = RowSpeech.selected(in: drawn) else {
+            saidRow = nil
+            return
+        }
+        guard speech.line != saidRow else { return }
+        saidRow = speech.line
+        announceRow(speech.line)
     }
 
     private func set(_ new: ResultsShown) {
@@ -128,6 +142,7 @@ final class ResultsModel {
         guard drawn.rows.indices.contains(index) else { return }
         drawn.selected = index
         keepSelectedInView()
+        sayRow()
     }
 
     /// ↑/↓: the selection moves by `step`, wrapping.
@@ -181,6 +196,18 @@ final class ResultsModel {
             next = ListRules.clampScroll(offset, viewport: Double(viewport), content: Double(contentHeight))
         }
         if force || next != offset { ask(next) }
+    }
+}
+
+/// Announcements to VoiceOver, on the panel (or the window with the keys).
+@MainActor
+enum Speech {
+    static func announce(_ text: String, priority: NSAccessibilityPriorityLevel) {
+        guard let window = NSApplication.shared.keyWindow
+            ?? NSApplication.shared.windows.first(where: { $0 is LauncherPanel }) else { return }
+        NSAccessibility.post(
+            element: window, notification: .announcementRequested,
+            userInfo: [NSAccessibility.NotificationUserInfoKey.announcement: text, .priority: priority.rawValue])
     }
 }
 #endif

@@ -140,3 +140,36 @@ public enum RowLook {
         index >= 0 && index < numbered ? "⌘\(index + 1)" : nil
     }
 }
+
+/// What VoiceOver says of a row: its title as the label, then its
+/// subtitle, alias, kind and place in the list ("Safari", "Application,
+/// 1 of 5"), and why it is dimmed as a hint. The selected row is announced
+/// in one line as the selection moves.
+public struct RowSpeech: Equatable, Sendable {
+    public let label: String
+    public let value: String
+    public let hint: String?
+
+    public init(item: Item, index: Int, count: Int, aliases: [String: String] = [:]) {
+        label = item.title
+        var parts: [String] = []
+        if let subtitle = item.subtitle, !subtitle.isEmpty { parts.append(subtitle) }
+        if let alias = RowLook.alias(for: item, aliases: aliases) { parts.append("alias \(alias)") }
+        let kind = RowLook.label(for: item)
+        if !kind.isEmpty { parts.append(kind) }
+        if count > 0 { parts.append("\(index + 1) of \(count)") }
+        value = parts.joined(separator: ", ")
+        hint = item.dimmed.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// Label and value as one announcement.
+    public var line: String { value.isEmpty ? label : "\(label), \(value)" }
+
+    /// The selected row of what is shown, as said when it changes; nil with
+    /// nothing selected.
+    public static func selected(in shown: ResultsShown) -> RowSpeech? {
+        let rows = shown.rows
+        guard rows.indices.contains(shown.selected) else { return nil }
+        return RowSpeech(item: rows[shown.selected], index: shown.selected, count: rows.count, aliases: shown.aliases)
+    }
+}

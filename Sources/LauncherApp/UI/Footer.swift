@@ -7,7 +7,8 @@ import SwiftUI
 /// what an action did at the left, in secondary text, and at the right
 /// what ↵, ⌘↵ and ⌘K do with the selected row, each a borderless button
 /// with its keys after it as a menu shows a key equivalent. Clicking one
-/// does what its keys do.
+/// does what its keys do; VoiceOver has each as a button with its keys,
+/// and with full keyboard access ⇥ reaches them.
 struct FooterView: View {
     let footer: FooterShown
     var onEntry: (FooterShown.Entry) -> Void = { _ in }
@@ -63,7 +64,7 @@ struct FooterEntry: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .focusable(false)
+        // With full keyboard access, ⇥ from the field reaches it.
         .help("\(entry.label) (\(entry.shortcut))")
         .accessibilityLabel(entry.label)
         .accessibilityValue(entry.shortcut)

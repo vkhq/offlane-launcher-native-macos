@@ -51,6 +51,9 @@ final class LauncherPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         tabbingMode = .disallowed
+        // ⇥ reaches the bar's buttons (full keyboard access) as they come
+        // and go.
+        autorecalculatesKeyViewLoop = true
         if corners == .system {
             // No title and no buttons: only the rounding and the shadow.
             titleVisibility = .hidden

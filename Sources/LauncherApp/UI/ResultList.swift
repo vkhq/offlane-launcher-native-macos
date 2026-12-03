@@ -35,18 +35,23 @@ struct ResultRows: View {
                             let index = starts[place] + offset
                             ResultRow(
                                 item: item, index: index, active: index == shown.selected,
-                                numbers: shown.numbers, aliases: shown.aliases
+                                numbers: shown.numbers, aliases: shown.aliases, count: shown.rows.count
                             )
                             .contentShape(Rectangle())
                             .onContinuousHover { phase in
                                 if case .active = phase { model.hovered(index) }
                             }
                             .onTapGesture { model.clicked(item) }
+                            // VoiceOver's press runs it, as a click does.
+                            .accessibilityAction { model.clicked(item) }
                         }
                     }
                 }
                 .padding(.horizontal, Tokens.Spacing.s2)
                 .padding(.bottom, Tokens.Spacing.s2)
+                // The rows as one group, in order, under their headings.
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Results")
             }
             ForEach(Array(shown.notes.enumerated()), id: \.offset) { _, note in
                 NoteView(note: note)
@@ -245,6 +250,8 @@ struct ResultRow: View {
     let active: Bool
     let numbers: Bool
     let aliases: [String: String]
+    /// How many rows there are, for VoiceOver's "1 of 5".
+    var count = 0
     @Environment(\.panelIsKey) private var isKey
 
     static let width = Tokens.Panel.width - 2 * Tokens.Spacing.s2
@@ -301,11 +308,7 @@ struct ResultRow: View {
             }
         }
         .opacity(item.dimmed == nil ? 1 : Tokens.Opacity.o40)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.title)
-        .accessibilityValue([item.subtitle, label].compactMap { $0 }.joined(separator: ", "))
-        .accessibilityHint(item.dimmed ?? "")
-        .accessibilityAddTraits(active ? .isSelected : [])
+        .modifier(RowAccessibility(speech: RowSpeech(item: item, index: index, count: count, aliases: aliases), active: active))
     }
 
     /// The title: Body medium (Title for the calculator's answer). A file's
@@ -344,6 +347,23 @@ struct AliasCapsule: View {
                 RoundedRectangle(cornerRadius: Tokens.Radius.px5, style: .continuous)
                     .strokeBorder(Color(nsColor: .separatorColor), lineWidth: Tokens.BorderWidth.px1)
             )
+    }
+}
+
+/// What VoiceOver has of a row: one element with its title, then its
+/// subtitle, alias, kind and place ("Application, 1 of 5"), why it is
+/// dimmed as its hint, selected while it is the selected row.
+struct RowAccessibility: ViewModifier {
+    let speech: RowSpeech
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(speech.label)
+            .accessibilityValue(speech.value)
+            .accessibilityHint(speech.hint ?? "")
+            .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
     }
 }
 #endif

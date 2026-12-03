@@ -185,10 +185,14 @@ public struct Presentation: Sendable, Equatable {
     }
 
     /// Whether the panel takes `key` from the search field (the field keeps
-    /// the rest: ⌘A, ⌘C, ⌘V, and ⌘Z while it is the field's own undo).
+    /// the rest: ⌘A, ⌘C, ⌘V, and ⌘Z while it is the field's own undo). ⇥
+    /// is taken only where it fills a row in; otherwise it moves the keys
+    /// on as in any window (to the bar's buttons with full keyboard access).
     public func takes(_ key: Key, at now: Double) -> Bool {
         switch key {
-        case .move, .enter, .tab, .escape: return true
+        case .tab(let shift):
+            return KeyRules.tabStep(shift: shift, actions: selectedItem?.actions) == .fill
+        case .move, .enter, .escape: return true
         case .command(let character, let shift):
             if shift { return false }
             if character == "k" || KeyRules.rowOfKey(character) != nil { return true }

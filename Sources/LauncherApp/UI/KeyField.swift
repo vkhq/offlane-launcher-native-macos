@@ -96,7 +96,10 @@ extension KeyField {
     /// placeholder without the words for dropping files, which this
     /// launcher doesn't take yet.
     static func search() -> KeyField {
-        plain(font: PanelText.field, placeholder: "Search…", label: "Search Offlane")
+        let field = plain(font: PanelText.field, placeholder: "Search…", label: "Search Offlane")
+        // VoiceOver says "search text field", as for a search field.
+        field.setAccessibilitySubrole(.searchField)
+        return field
     }
 }
 

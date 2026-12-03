@@ -84,10 +84,11 @@ struct PinButton: View {
         }
         .buttonStyle(.borderless)
         .controlSize(.large)
-        .focusable(false)
         .help("Kept Open (⌘⇧L)")
+        // A toggle that is on: pressing it lets go.
         .accessibilityLabel("Keep Launcher Open")
-        .accessibilityAddTraits(.isSelected)
+        .accessibilityValue("On")
+        .accessibilityAddTraits([.isToggle, .isSelected])
     }
 }
 #endif

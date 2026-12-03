@@ -1,0 +1,53 @@
+import Foundation
+import Testing
+
+@testable import LauncherKit
+
+/// What VoiceOver hears of the rows, and ⇥ moving the keys on where it
+/// fills nothing in.
+@Suite struct AccessibilityTests {
+    static let safari = Item(id: "app:Safari", source: "app", title: "Safari", actions: ["open", "reveal"])
+
+    @Test func aRowSaysItsKindAndPlace() {
+        let speech = RowSpeech(item: Self.safari, index: 0, count: 5)
+        #expect(speech.label == "Safari")
+        #expect(speech.value == "Application, 1 of 5")
+        #expect(speech.hint == nil)
+        #expect(speech.line == "Safari, Application, 1 of 5")
+    }
+
+    @Test func aFileSaysItsFolderAndAlias() {
+        let file = Item(id: "file:/r.pdf", source: "file", title: "r.pdf", subtitle: "~/Documents", alias: "rp")
+        let speech = RowSpeech(item: file, index: 2, count: 3)
+        #expect(speech.line == "r.pdf, ~/Documents, alias rp, File, 3 of 3")
+    }
+
+    @Test func aDimmedRowSaysWhy() {
+        let row = Item(id: "context:x", source: "context", title: "Paste", dimmed: "Nothing copied")
+        let speech = RowSpeech(item: row, index: 0, count: 1)
+        #expect(speech.value == "1 of 1")
+        #expect(speech.hint == "Nothing copied")
+    }
+
+    @Test func theSelectedRowOfWhatIsShown() throws {
+        let shot = try RecordedShot.load(Repo.root.appendingPathComponent("reference/shots/02-saf.json"))
+        let shown = try #require(shot.shown)
+        let speech = try #require(RowSpeech.selected(in: shown))
+        #expect(speech.label == shown.rows[shown.selected].title)
+        #expect(speech.value.hasSuffix("\(shown.selected + 1) of \(shown.rows.count)"))
+        #expect(RowSpeech.selected(in: ResultsShown()) == nil)
+    }
+
+    /// ⇥ is the launcher's only on a row it fills in; elsewhere the window
+    /// moves the keys on (to the bar's buttons with full keyboard access).
+    @Test func tabIsTakenOnlyWhereItFills() {
+        var presentation = Presentation()
+        presentation.rowsArrived([Self.safari])
+        #expect(!presentation.takes(.tab(shift: false), at: 0))
+        #expect(!presentation.takes(.tab(shift: true), at: 0))
+        let link = Item(id: "quicklink:g", source: "quicklink", title: "Google", actions: ["open", "fill"])
+        presentation.rowsArrived([link])
+        #expect(presentation.takes(.tab(shift: false), at: 0))
+        #expect(!presentation.takes(.tab(shift: true), at: 0))
+    }
+}
