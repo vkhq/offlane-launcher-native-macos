@@ -2,7 +2,8 @@
 // components: #tiles is every row picture (RowIcon) and #icons every line
 // icon (components/icons.tsx) and ⌘K glyph (ActionGlyph), each in the order
 // art.json lists them, one to a 30-point cell from (16, 16), 23 to a line.
-// The native sheet draws the same cells from art.json.
+// The native sheet draws the same cells from art.json. #blank is nothing at
+// all: the panel's tint alone.
 import { createRoot } from 'react-dom/client';
 
 import art from '../../../Sources/LauncherApp/Resources/art.json';
@@ -67,6 +68,11 @@ const lineIcons = [
   })),
 ];
 
-createRoot(document.getElementById('root')!).render(
-  <Sheet cells={window.location.hash === '#icons' ? lineIcons : tiles} />,
-);
+const sheets: Record<string, React.ReactNode> = {
+  '#tiles': <Sheet cells={tiles} />,
+  '#icons': <Sheet cells={lineIcons} />,
+  // Nothing on the panel: its tint over the backdrop, the plainest state.
+  '#blank': <div data-sheet="blank" className="h-screen" />,
+};
+
+createRoot(document.getElementById('root')!).render(sheets[window.location.hash]);

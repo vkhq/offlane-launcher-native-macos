@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 import { build } from './build.mjs';
-import { PROBES, geometry } from './probes.mjs';
+import { MENU_PROBES, PROBES, geometry } from './probes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '../..');
@@ -164,7 +164,7 @@ async function capture(browser, name, build) {
   } else if (pageName === 'settings') {
     await page.waitForSelector('#settings-pane > *');
   } else {
-    await page.waitForSelector('[data-cell]');
+    await page.waitForSelector('[data-cell], [data-sheet]', { state: 'attached' });
   }
   for (const s of fixture.steps ?? []) await step(page, s);
   await page.evaluate(applyD4);
@@ -200,7 +200,7 @@ async function capture(browser, name, build) {
     result.menu = {
       at: { x: Number(asked.left), y: Number(asked.top) },
       size,
-      probes: await menu.evaluate(geometry, PROBES),
+      probes: await menu.evaluate(geometry, MENU_PROBES),
     };
     await menu.screenshot({ path: join(out, `${name}.menu.png`) });
   }

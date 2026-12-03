@@ -32,15 +32,20 @@ export const PROBES = [
   ['view-header', 'div.h-16:has(> button[aria-label="Back"])'],
   ['back', 'button[aria-label="Back"]'],
   ['view-field', 'div.h-16 > input'],
-  ['view-row', '[role=listbox]:not(#launcher-results) [role=option]', true],
   ['view-filter', 'button[aria-haspopup]'],
   ['form-label', 'label.text-right, form label', true],
   ['form-field', 'form input, form textarea, form button[role=combobox]', true],
-  ['menu-row', 'body > [role=listbox] [role=option], [role=listbox] [role=option]', true],
   // Contact sheets.
   ['cell', '[data-cell]', true],
   // Settings › Launcher.
   ['settings-section', '#settings-pane section, #settings-pane > div > div', true],
+];
+
+/** In a dropdown's own menu window. */
+export const MENU_PROBES = [
+  ['menu-search', 'input[role=combobox]'],
+  ['menu-list', '[role=listbox]'],
+  ['menu-row', '[role=listbox] [role=option]', true],
 ];
 
 /**
