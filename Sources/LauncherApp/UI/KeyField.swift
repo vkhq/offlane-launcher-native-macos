@@ -2,6 +2,19 @@
 import AppKit
 import LauncherKit
 
+extension CGContext {
+    /// Text as the reference's page draws it: not smoothed (it sets
+    /// `-webkit-font-smoothing: antialiased`), and each glyph where its
+    /// advance puts it rather than snapped to a grid of half device pixels.
+    func unsnappedText() {
+        setShouldSmoothFonts(false)
+        setAllowsFontSubpixelPositioning(true)
+        setShouldSubpixelPositionFonts(true)
+        setAllowsFontSubpixelQuantization(false)
+        setShouldSubpixelQuantizeFonts(false)
+    }
+}
+
 /// The search field: an `NSTextField` whose editor hands ↑/↓ (and ⌃P/⌃N),
 /// ⇥, Esc, ↵ and ⌫ to the launcher first, through the text system's
 /// commands. While an input method is composing (marked text), every key
@@ -42,7 +55,7 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     /// Text without macOS's font smoothing, which thickens it: the
     /// reference's page sets `-webkit-font-smoothing: antialiased`.
     override func draw(_ dirtyRect: NSRect) {
-        NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
+        NSGraphicsContext.current?.cgContext.unsnappedText()
         super.draw(dirtyRect)
     }
 
@@ -120,7 +133,7 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
 final class KeyFieldEditor: NSTextView {
     /// Typed text as the field draws its placeholder: not smoothed.
     override func draw(_ dirtyRect: NSRect) {
-        NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
+        NSGraphicsContext.current?.cgContext.unsnappedText()
         super.draw(dirtyRect)
     }
 

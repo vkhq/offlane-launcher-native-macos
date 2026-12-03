@@ -24,6 +24,33 @@ public enum GamutClip {
         return UInt8((v * 255).rounded())
     }
 
+    static func decode(_ c: Double) -> Double {
+        let m = abs(c)
+        let v = m <= 0.04045 ? m / 12.92 : pow((m + 0.055) / 1.055, 2.4)
+        return c < 0 ? -v : v
+    }
+
+    static func encodeExtended(_ linear: Double) -> Double {
+        let m = abs(linear)
+        let v = m <= 0.0031308 ? m * 12.92 : 1.055 * pow(m, 1 / 2.4) - 0.055
+        return linear < 0 ? -v : v
+    }
+
+    /// A P3 colour in extended-range sRGB: the same colour, its channels
+    /// left outside 0…1 where it lies outside sRGB. Drawn on a P3 screen
+    /// it is the P3 colour; drawn into sRGB each channel is clipped, as
+    /// Chromium clips the reference's colours.
+    public static func extendedSRGB(p3 colour: RGBA) -> RGBA {
+        let l = (decode(colour.red), decode(colour.green), decode(colour.blue))
+        let m = matrix
+        return RGBA(
+            encodeExtended(m[0] * l.0 + m[1] * l.1 + m[2] * l.2),
+            encodeExtended(m[3] * l.0 + m[4] * l.1 + m[5] * l.2),
+            encodeExtended(m[6] * l.0 + m[7] * l.1 + m[8] * l.2),
+            colour.alpha
+        )
+    }
+
     /// One P3 colour (8 bits a channel) in sRGB.
     public static func sRGB(_ r: UInt8, _ g: UInt8, _ b: UInt8) -> (UInt8, UInt8, UInt8) {
         let l = (toLinear[Int(r)], toLinear[Int(g)], toLinear[Int(b)])

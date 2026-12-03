@@ -103,9 +103,7 @@ struct InkText: View {
         let box = Self.line(text, style, width: width, trailing: trailing)
         Canvas { context, _ in
             context.withCGContext { cg in
-                cg.setShouldSmoothFonts(false)
-                cg.setAllowsFontSubpixelPositioning(true)
-                cg.setShouldSubpixelPositionFonts(true)
+                cg.unsnappedText()
                 cg.setFillColor(box.color)
                 cg.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
                 cg.textPosition = CGPoint(x: box.x, y: box.baseline)
@@ -130,16 +128,6 @@ struct InkText: View {
             line: line, color: style.color.cgColor, baseline: TextFonts.baseline(style),
             x: trailing ? width - drawn : 0
         )
-    }
-}
-
-extension TokenColor {
-    /// The token for CoreGraphics, in Display P3.
-    var cgColor: CGColor {
-        CGColor(
-            colorSpace: CGColorSpace(name: CGColorSpace.displayP3)!,
-            components: [p3.red, p3.green, p3.blue, p3.alpha]
-        ) ?? CGColor(gray: 1, alpha: p3.alpha)
     }
 }
 #endif

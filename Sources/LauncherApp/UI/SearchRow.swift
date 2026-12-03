@@ -46,7 +46,7 @@ struct SearchField: NSViewRepresentable {
     /// does: AppKit's cell draws 17 pt Inter 1.5 pt right of and 3.25 pt
     /// higher than the baseline rule puts it (measured by the parity test's
     /// ink bounds on macOS 27, states 1 and 18).
-    static let cellCorrection = CGVector(dx: -1.5, dy: 3.25)
+    static let cellCorrection = CGVector(dx: -1.5, dy: 1.75)
 
     func makeNSView(context: Context) -> FieldBox { FieldBox(field: field) }
     func updateNSView(_ view: FieldBox, context: Context) {}

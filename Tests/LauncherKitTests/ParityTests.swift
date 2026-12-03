@@ -148,4 +148,17 @@ import Testing
         #expect(c.1 == 0)
         #expect(abs(Int(c.2) - Int((s.blue * 255).rounded())) <= 1)
     }
+
+    /// In extended sRGB a colour inside sRGB is its sRGB token; one
+    /// outside keeps a channel below zero, which clips to the token.
+    @Test func extendedSRGBClipsToTheToken() {
+        for colour in [Tokens.Color.blue600, Tokens.Color.red600, Tokens.Color.pink600] {
+            let e = GamutClip.extendedSRGB(p3: colour.p3)
+            let s = colour.sRGB
+            for (a, b) in [(e.red, s.red), (e.green, s.green), (e.blue, s.blue)] {
+                #expect(abs(min(max(a, 0), 1) - b) < 0.01)
+            }
+        }
+        #expect(GamutClip.extendedSRGB(p3: Tokens.Color.red600.p3).green < 0)
+    }
 }
