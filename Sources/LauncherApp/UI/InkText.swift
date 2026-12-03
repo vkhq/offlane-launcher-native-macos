@@ -89,8 +89,8 @@ final class LineBox: @unchecked Sendable {
 }
 
 /// One line of text, set as the reference's page sets it: Inter by script,
-/// on Chromium's baseline, cut with "…" where it doesn't fit, and drawn
-/// without macOS's font smoothing (`-webkit-font-smoothing: antialiased`).
+/// on Chromium's baseline, cut with "…" where it doesn't fit, drawn with
+/// the system's own text rendering (NR.1 replaces it with `Text`).
 /// Its frame is `width` by the style's line height, `x` in from its
 /// parent's left edge.
 ///
@@ -113,7 +113,6 @@ struct InkText: View {
         let part = x - whole
         Canvas { context, _ in
             context.withCGContext { cg in
-                cg.unsnappedText()
                 cg.setFillColor(box.color)
                 cg.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
                 cg.textPosition = CGPoint(x: box.x + part, y: box.baseline)

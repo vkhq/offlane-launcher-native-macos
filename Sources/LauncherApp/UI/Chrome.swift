@@ -82,7 +82,6 @@ final class Drawing: @unchecked Sendable {
                 cg.fill(snapped(rect))
             case let .text(box, origin):
                 cg.saveGState()
-                cg.unsnappedText()
                 cg.setFillColor(box.color)
                 cg.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
                 cg.textPosition = CGPoint(x: origin.x + box.x, y: origin.y + box.baseline)

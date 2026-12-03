@@ -43,7 +43,7 @@ struct SearchField: NSViewRepresentable {
     static let fontSize = Tokens.FontSize.px17.size
     static let lineHeight = Tokens.LineHeight.base.points(forFontSize: fontSize)
     /// How far the field is moved so its text's ink lies where Chromium's
-    /// does: AppKit's cell draws 17 pt Inter, unsmoothed and unsnapped,
+    /// does: AppKit's cell draws 17 pt Inter
     /// 2 pt right of and 2 pt higher than the baseline rule puts it
     /// (measured on macOS 27 by lining up the native and reference images
     /// of the placeholder and typed text in every launcher state).
