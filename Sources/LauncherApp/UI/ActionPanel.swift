@@ -230,11 +230,11 @@ struct ActionPanelView: View {
                 // "No actions": the reference's empty line, a note.
                 Color.clear
                     .frame(
-                        width: frame.width - 2 * border,
+                        width: listWidth,
                         height: Self.emptyStyle.lineHeight + 2 * CGFloat(ActionPanelLayout.emptyPadding)
                     )
                     .probe("note-0")
-                    .padding(.leading, frame.minX + border)
+                    .padding(.leading, listX)
                     .padding(.top, listTop)
                     .allowsHitTesting(false)
             }
