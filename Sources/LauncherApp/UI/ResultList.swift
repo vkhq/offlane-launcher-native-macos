@@ -96,6 +96,14 @@ struct ResultScroller: NSViewRepresentable {
 final class ResultScrollView: NSScrollView {
     let host: NSHostingView<ResultRows>
     var isKey = false
+    /// A scroller style kept whatever the system says later (AppKit sets
+    /// the person's preferred one again as it changes); nil, the person's.
+    private let pinnedStyle: NSScroller.Style?
+
+    override var scrollerStyle: NSScroller.Style {
+        get { super.scrollerStyle }
+        set { super.scrollerStyle = pinnedStyle ?? newValue }
+    }
     /// The person scrolled (or the view was scrolled as asked): the top of
     /// what shows, in the rows' own coordinates.
     var onScroll: (Double) -> Void = { _ in }
@@ -106,6 +114,7 @@ final class ResultScrollView: NSScrollView {
     init(rows: ResultRows, scrollerStyle style: NSScroller.Style? = nil) {
         host = NSHostingView(rootView: rows)
         host.sizingOptions = []
+        pinnedStyle = style
         super.init(frame: .zero)
         if let style { scrollerStyle = style }
         drawsBackground = false
