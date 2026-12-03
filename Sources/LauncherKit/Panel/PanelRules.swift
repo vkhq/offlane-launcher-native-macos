@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 /// Where the panel goes on a display (the reference's `window.ts` and
 /// `size.ts`). Rects are in AppKit's screen space: y grows upwards.
