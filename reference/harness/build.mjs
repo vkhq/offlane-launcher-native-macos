@@ -35,19 +35,22 @@ const noTools = {
   },
 };
 
-/** LauncherApp.tsx's result list notes what it draws (src/recordList.tsx);
- *  the reference file itself is unchanged. */
+/** LauncherApp.tsx's result list and ⌘K panel note what they draw
+ *  (src/recordList.tsx, src/recordActions.tsx); the reference file itself
+ *  is unchanged. */
 const recordList = {
   name: 'record-list',
   setup(build) {
     build.onLoad({ filter: /renderer\/launcher\/LauncherApp\.tsx$/ }, (args) => {
-      const source = readFileSync(args.path, 'utf8');
-      const from = "from './ResultList'";
-      if (!source.includes(from)) throw new Error(`LauncherApp.tsx no longer imports ${from}`);
-      return {
-        contents: source.replace(from, `from ${JSON.stringify(join(here, 'src/recordList.tsx'))}`),
-        loader: 'tsx',
-      };
+      let source = readFileSync(args.path, 'utf8');
+      for (const [from, to] of [
+        ["from './ResultList'", 'src/recordList.tsx'],
+        ["from './ActionPanel'", 'src/recordActions.tsx'],
+      ]) {
+        if (!source.includes(from)) throw new Error(`LauncherApp.tsx no longer imports ${from}`);
+        source = source.replace(from, `from ${JSON.stringify(join(here, to))}`);
+      }
+      return { contents: source, loader: 'tsx' };
     });
   },
 };

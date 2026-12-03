@@ -3,11 +3,13 @@ import LauncherKit
 import SwiftUI
 
 /// Everything drawn over the panel's material: the tint, then the search
-/// row at the top and the results under it.
+/// row at the top and the results under it, the footer over the list's end,
+/// and the ⌘K panel over all of it.
 struct PanelView: View {
     let field: KeyField
     let state: PanelState
     let results: ResultsModel
+    let actions: ActionPanelModel
     var onUnpin: () -> Void = {}
 
     var body: some View {
@@ -17,6 +19,11 @@ struct PanelView: View {
                 SearchRow(field: field, state: state, onUnpin: onUnpin)
                 ResultList(model: results)
             }
+            if let footer = results.shown.footer {
+                FooterView(footer: footer)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            }
+            ActionPanelView(model: actions)
         }
         // The window's title bar is hidden: the content fills it all.
         .ignoresSafeArea()

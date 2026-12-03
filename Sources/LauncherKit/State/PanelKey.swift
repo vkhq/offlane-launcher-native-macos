@@ -4,6 +4,8 @@ public enum PanelKey: Sendable, Equatable {
     case close
     /// ⌘⇧L: keeps it open, or no longer.
     case keepOpen
+    /// ⌘K: opens the action panel for the selected row, or closes it.
+    case actions
 
     /// The key for a press: `key` is the character it types without
     /// modifiers (as the reference reads `event.key`); repeats do nothing.
@@ -13,6 +15,7 @@ public enum PanelKey: Sendable, Equatable {
         switch (key.lowercased(), shift) {
         case ("w", false): self = .close
         case ("l", true): self = .keepOpen
+        case ("k", false): self = .actions
         default: return nil
         }
     }

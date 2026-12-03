@@ -22,20 +22,19 @@ final class ParityStateTests: XCTestCase {
         try Snapshot.check("00-background", PanelTint())
     }
 
-    /// Probes of what later steps draw (the footer), not asked for yet.
-    static func later(_ probe: String) -> Bool {
-        probe == "said" || probe == "footer-actions" || probe.hasPrefix("keycap")
-    }
+    /// Probes of what later steps draw, not asked for yet: none now.
+    static func later(_ probe: String) -> Bool { false }
 
     static func shot(_ name: String) throws -> ReferenceShot {
         try ReferenceShot.load(Snapshot.referenceFolder.appendingPathComponent("\(name).json"))
     }
 
     /// The launcher in a reference state: the search row with what was
-    /// typed and the list as it was given, scrolled as it was. Left out of
-    /// the pixels: the footer (a later step) and apps' and files' own icons,
-    /// which the reference stands in for with lettered tiles (their places
-    /// are still checked).
+    /// typed, the list as it was given, scrolled as it was, the footer, and
+    /// the ⌘K panel if it was open. Left out of the pixels: apps' and files'
+    /// own icons, which the reference stands in for with lettered tiles
+    /// (their places are still checked), where the ⌘K panel doesn't cover
+    /// them.
     @discardableResult
     func launcher(_ name: String, keptOpen: Bool = false, inkOfField: Bool = true) throws -> KeyField {
         let shot = try Self.shot(name)
@@ -45,22 +44,50 @@ final class ParityStateTests: XCTestCase {
         let state = PanelState()
         state.keptOpen = keptOpen
         let results = ResultsModel()
-        results.restore(shown)
+        var rows = shown
+        rows.actions = nil
+        results.restore(rows)
+        let actions = ActionPanelModel(fonts: TextFonts.shared)
+        if let list = shown.actions { actions.show(list) }
 
         let named = shot.probes.named
         var masks: [ParityRect] = []
-        for probe in ["said", "footer-actions"] {
-            if let rect = named[probe]?.rect { masks.append(rect.grown(by: Tokens.Spacing.s0_5)) }
-        }
+        let panel = named["action-panel"]?.rect
         for (index, item) in shown.rows.enumerated() where item.icon != nil {
-            if let rect = named["row-icon-\(index)"]?.rect { masks.append(rect) }
+            guard let rect = named["row-icon-\(index)"]?.rect else { continue }
+            if let panel, rect.x + rect.w > panel.x, rect.y + rect.h > panel.y, rect.y < panel.y + panel.h { continue }
+            masks.append(rect)
         }
         let result = try Snapshot.check(
-            name, PanelView(field: field, state: state, results: results),
+            name, PanelView(field: field, state: state, results: results, actions: actions),
             required: { !Self.later($0) }, masks: masks
         )
-        if inkOfField, let result { try fieldInk(name, result) }
+        if inkOfField, let result {
+            try fieldInk(name, result)
+            if shown.actions != nil { try actionFieldInk(name, result) }
+        }
         return field
+    }
+
+    /// Where the ⌘K field's text (typed or its placeholder) lies, against
+    /// the reference's.
+    func actionFieldInk(
+        _ name: String,
+        _ result: (actual: ParityImage, reference: ParityImage, scale: Double, backdrop: (UInt8, UInt8, UInt8))
+    ) throws {
+        let region = ParityRect(x: 430, y: 390, w: 300, h: 32)
+        let menu = Tokens.Color.launcherMenu.sRGB
+        let ground = (UInt8(menu.red * 255), UInt8(menu.green * 255), UInt8(menu.blue * 255))
+        func ink(_ image: ParityImage) -> String {
+            image.inkBounds(in: region, scale: result.scale, background: ground).map {
+                String(format: "(%.1f, %.1f, %.1f×%.1f)", $0.x, $0.y, $0.w, $0.h)
+            } ?? "none"
+        }
+        SpikeLog.note("\(name) action field ink: native \(ink(result.actual)), reference \(ink(result.reference))")
+        let native = result.actual.inkBounds(in: region, scale: result.scale, background: ground)
+        let reference = result.reference.inkBounds(in: region, scale: result.scale, background: ground)
+        XCTAssertEqual(native?.x ?? -1, reference?.x ?? -1, accuracy: 0.5, "\(name) action field ink x")
+        XCTAssertEqual(native?.y ?? -1, reference?.y ?? -1, accuracy: 0.5, "\(name) action field ink y")
     }
 
     /// Where the field's text, the glyph's and the pin's ink lies, against
@@ -115,6 +142,14 @@ final class ParityStateTests: XCTestCase {
     func testToast() throws { try launcher("12-toast") }
     /// A file's row selected.
     func testFileSelected() throws { try launcher("13-footer-secondary") }
+    /// ⌘K: the action panel for an app.
+    func testActions() throws { try launcher("14-actions") }
+    /// ⌘K filtered by what is typed in its field.
+    func testActionsFiltered() throws { try launcher("15-actions-filtered") }
+    /// ⌘K: a destructive action waiting for its second ↵.
+    func testActionsConfirm() throws { try launcher("16-actions-confirm") }
+    /// ⌘K: nothing matches.
+    func testActionsNone() throws { try launcher("17-actions-none") }
     /// Kept open: the pin at the right of the field.
     func testKeptOpen() throws { try launcher("18-kept-open", keptOpen: true) }
     /// Scrolled part way: the fade over the last 15%.

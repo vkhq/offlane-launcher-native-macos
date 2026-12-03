@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let panel = PanelController()
         self.menuBar = menuBar
         self.panel = panel
+        if let name = FixtureMode.name(in: CommandLine.arguments) { FixtureMode.start(name, on: panel) }
 
         let shown = HotkeyCombo.display(Self.defaultHotkey)
         guard let combo = HotkeyCombo(accelerator: Self.defaultHotkey) else { return }

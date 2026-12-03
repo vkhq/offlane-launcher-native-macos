@@ -58,9 +58,13 @@ struct SearchField: NSViewRepresentable {
 /// by that much) and its baseline where Chromium puts it in the line box.
 final class FieldBox: NSView {
     let field: KeyField
+    /// How far the field is moved so its text's ink lies where Chromium's
+    /// does (`SearchField.cellCorrection` for the search field).
+    let correction: CGVector
 
-    init(field: KeyField) {
+    init(field: KeyField, correction: CGVector = SearchField.cellCorrection) {
         self.field = field
+        self.correction = correction
         super.init(frame: .zero)
         addSubview(field)
     }
@@ -80,11 +84,13 @@ final class FieldBox: NSView {
     }
 
     private func place() {
-        field.frame = Self.fieldFrame(for: field, in: bounds)
+        field.frame = Self.fieldFrame(for: field, in: bounds, correction: correction)
     }
 
     /// Where the field goes in a box this size.
-    static func fieldFrame(for field: KeyField, in bounds: CGRect) -> CGRect {
+    static func fieldFrame(
+        for field: KeyField, in bounds: CGRect, correction: CGVector = SearchField.cellCorrection
+    ) -> CGRect {
         let height = ceil(field.intrinsicContentSize.height)
         let inset = field.textInset
         var top = 0.0
@@ -95,7 +101,7 @@ final class FieldBox: NSView {
             field.frame = CGRect(x: 0, y: 0, width: bounds.width, height: height)
             top = baseline - field.firstBaselineOffsetFromTop
         }
-        let fix = SearchField.cellCorrection
+        let fix = correction
         return CGRect(x: -inset + fix.dx, y: top + fix.dy, width: bounds.width + 2 * inset, height: height)
     }
 }
@@ -132,9 +138,16 @@ extension KeyField {
     /// the reference's placeholder without the words for dropping files,
     /// which this launcher doesn't take yet.
     static func search(fonts: InterFonts?) -> KeyField {
+        let field = styled(
+            fonts: fonts, size: SearchField.fontSize, weight: Tokens.Weight.medium, placeholder: "Search…"
+        )
+        field.setAccessibilityLabel("Search Offlane")
+        return field
+    }
+
+    /// A field in Inter at a size and weight, white, its placeholder at 40%.
+    static func styled(fonts: InterFonts?, size: CGFloat, weight: Int, placeholder: String) -> KeyField {
         let field = KeyField(frame: .zero)
-        let size = SearchField.fontSize
-        let weight = Tokens.Weight.medium
         field.font = fonts?.font(face: 0, size: size, weight: weight).map { $0 as NSFont }
             ?? NSFont.systemFont(ofSize: size, weight: InterFonts.systemWeight(weight))
         field.textColor = Tokens.Color.white.nsColor
@@ -150,7 +163,6 @@ extension KeyField {
                 return styled
             }
         }
-        let placeholder = "Search…"
         let text = NSMutableAttributedString(
             attributedString: fonts?.attributed(placeholder, size: size, weight: weight)
                 ?? NSAttributedString(string: placeholder, attributes: [.font: field.font as Any])
@@ -160,7 +172,6 @@ extension KeyField {
             range: NSRange(location: 0, length: text.length)
         )
         field.placeholderAttributedString = text
-        field.setAccessibilityLabel("Search Offlane")
         return field
     }
 }

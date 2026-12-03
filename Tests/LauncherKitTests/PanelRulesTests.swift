@@ -155,6 +155,8 @@ import Testing
         #expect(PanelKey(key: "w", command: true, shift: false, option: true, control: false) == nil)
         #expect(PanelKey(key: "w", command: false, shift: false, option: false, control: false) == nil)
         #expect(PanelKey(key: "l", command: true, shift: true, option: false, control: false, isRepeat: true) == nil)
+        #expect(PanelKey(key: "k", command: true, shift: false, option: false, control: false) == .actions)
+        #expect(PanelKey(key: "k", command: true, shift: true, option: false, control: false) == nil)
     }
 }
 

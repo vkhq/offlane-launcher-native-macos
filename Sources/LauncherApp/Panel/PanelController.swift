@@ -23,6 +23,10 @@ final class PanelController {
     let field: KeyField
     let state = PanelState()
     let results = ResultsModel()
+    let actions: ActionPanelModel
+    /// The ⌘K panel's list for the selected row, as the core gives it; nil,
+    /// none (until the core is connected, N3.1, only fixture mode has one).
+    var actionsFor: () -> ActionsShown? = { nil }
 
     /// A point on the display to show on, when the core's Show On setting
     /// says the front window's; nil for the pointer's.
@@ -61,9 +65,11 @@ final class PanelController {
         panel = LauncherPanel(contentRect: CGRect(origin: .zero, size: size))
 
         field = KeyField.search(fonts: fonts)
-        let host = NSHostingView(rootView: PanelView(field: field, state: state, results: results, onUnpin: { [weak self] in
-            self?.unpin()
-        }))
+        actions = ActionPanelModel(fonts: fonts)
+        let host = NSHostingView(rootView: PanelView(
+            field: field, state: state, results: results, actions: actions,
+            onUnpin: { [weak self] in self?.unpin() }
+        ))
         // The panel's size is its own, whatever the view would like.
         host.sizingOptions = []
         host.frame = CGRect(origin: .zero, size: size)
@@ -76,8 +82,12 @@ final class PanelController {
 
     private func wire() {
         field.onCommand = { [weak self] command in
-            guard command == .escape else { return false }
-            self?.hide()
+            guard let self else { return false }
+            switch command {
+            case .escape: hide()
+            case .up, .down: results.move(command == .down ? 1 : -1)
+            default: return false
+            }
             return true
         }
         panel.onKeyEquivalent = { [weak self] key in
@@ -85,8 +95,13 @@ final class PanelController {
             switch key {
             case .close: hide()
             case .keepOpen: keepOpen(!state.keptOpen)
+            case .actions: toggleActions()
             }
             return true
+        }
+        actions.onClose = { [weak self] in
+            guard let self, panel.isVisible else { return }
+            panel.makeFirstResponder(field)
         }
         wheel = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
             let took = MainActor.assumeIsolated { self?.scrolled(event) ?? false }
@@ -146,11 +161,20 @@ final class PanelController {
         for call in onShow { call() }
     }
 
-    /// Gives the panel the keys, in its field.
+    /// Gives the panel the keys, in its field (the ⌘K panel's, while open).
     private func focus() {
         if field.window !== panel { panel.contentView?.layoutSubtreeIfNeeded() }
         panel.makeKeyAndOrderFront(nil)
-        panel.makeFirstResponder(field)
+        panel.makeFirstResponder(actions.isOpen ? actions.field : field)
+    }
+
+    /// ⌘K: the action panel for the selected row, or closed again.
+    func toggleActions() {
+        if actions.isOpen { return actions.close() }
+        guard let list = actionsFor() else { return }
+        actions.show(list)
+        panel.contentView?.layoutSubtreeIfNeeded()
+        panel.makeFirstResponder(actions.field)
     }
 
     /// Hides and resets, so the next show is clean: what was typed, kept
@@ -163,6 +187,7 @@ final class PanelController {
         held = false
         state.keptOpen = false
         field.stringValue = ""
+        actions.close()
         results.reset()
         for call in onHide { call() }
         // Drawn reset before it goes, so the next show has nothing old.

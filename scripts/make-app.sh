@@ -30,6 +30,20 @@ cp "$root/reference/offlane-app/assets/brand/trayTemplate.png" \
    "$app/Contents/Resources/"
 [ -d "$root/Sources/LauncherApp/Resources" ] && cp -R "$root/Sources/LauncherApp/Resources/." "$app/Contents/Resources/"
 chmod -R u+w "$app"
+# Fixture mode's states (--fixture <state>): what each launcher shot shows.
+if command -v node >/dev/null && ls "$root"/reference/shots/*.json >/dev/null 2>&1; then
+  mkdir -p "$app/Contents/Resources/Fixtures"
+  node -e '
+    const fs = require("fs"), path = require("path");
+    const [from, to] = process.argv.slice(1);
+    for (const file of fs.readdirSync(from).filter((f) => /^\d\d-.*\.json$/.test(f))) {
+      const shot = JSON.parse(fs.readFileSync(path.join(from, file), "utf8"));
+      if (!shot.shown) continue;
+      const { name, title, page, viewport, scale } = shot;
+      const kept = { name, title, page, viewport, scale, probes: { named: {}, elements: [] }, shown: shot.shown };
+      fs.writeFileSync(path.join(to, file), JSON.stringify(kept));
+    }' "$root/reference/shots" "$app/Contents/Resources/Fixtures"
+fi
 
 cat >"$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

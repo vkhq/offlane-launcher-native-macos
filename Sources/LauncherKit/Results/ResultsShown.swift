@@ -3,7 +3,8 @@ import Foundation
 /// What the result list shows at a moment: the sections the core sent, the
 /// selected row, whether ⌘ held shows the numbers, the person's aliases for
 /// the rows, the notes under the rows, and how far the list is scrolled.
-/// The reference capture records the same for each state (`shown`).
+/// With them, the footer under the list and the ⌘K panel, if open. The
+/// reference capture records the same for each state (`shown`).
 public struct ResultsShown: Codable, Sendable, Equatable {
     /// Words under the rows: a note from a search, or the centred words
     /// for when there is nothing to show.
@@ -27,10 +28,15 @@ public struct ResultsShown: Codable, Sendable, Equatable {
     public var aliases: [String: String]
     public var notes: [Note]
     public var scrollTop: Double
+    /// The footer; nil, none.
+    public var footer: FooterShown?
+    /// The ⌘K panel; nil, closed.
+    public var actions: ActionsShown?
 
     public init(
         query: String = "", sections: [ResultSection] = [], selected: Int = 0, numbers: Bool = false,
-        aliases: [String: String] = [:], notes: [Note] = [], scrollTop: Double = 0
+        aliases: [String: String] = [:], notes: [Note] = [], scrollTop: Double = 0,
+        footer: FooterShown? = nil, actions: ActionsShown? = nil
     ) {
         self.query = query
         self.sections = sections.filter { !$0.items.isEmpty }
@@ -39,6 +45,8 @@ public struct ResultsShown: Codable, Sendable, Equatable {
         self.aliases = aliases
         self.notes = notes
         self.scrollTop = scrollTop
+        self.footer = footer
+        self.actions = actions
     }
 
     /// Every row, in order across sections.

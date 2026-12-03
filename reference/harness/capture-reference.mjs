@@ -118,7 +118,53 @@ function shown() {
       kind: p.classList.contains('text-center') ? 'empty' : 'note',
     })),
     scrollTop: scroller?.scrollTop ?? 0,
+    footer: footer(),
+    actions: actions(),
   };
+
+  /** The footer: what is said at the left, and in the pill at the right
+   *  each label with the keys after it ("Open Application" ↵, "Reveal in
+   *  Finder" ⌘↵, "Actions" ⌘K). */
+  function footer() {
+    const said = document.querySelector('span[role=status] > span')?.textContent ?? null;
+    const pill = document.querySelector('div.absolute.bottom-0 > div.rounded-full');
+    if (!said && !pill) return null;
+    const entries = [];
+    for (const child of pill?.children ?? []) {
+      if (child.tagName === 'KBD') entries.at(-1)?.keys.push(child.textContent ?? '');
+      else entries.push({ label: child.textContent ?? '', keys: [] });
+    }
+    return { said, entries };
+  }
+
+  /** The ⌘K panel, if open: the item's name, what is typed in its field,
+   *  the actions as the panel lists them for that (in their groups, each
+   *  group's heading), which is selected and which awaits a second ↵. */
+  function actions() {
+    const given = window.__actions;
+    const dialog = document.querySelector('[role=dialog][aria-label^="Actions for"]');
+    if (!given || !dialog) return null;
+    const filter = dialog.querySelector('input')?.value ?? '';
+    const { sections, more } = window.__panelList(given.actions, filter);
+    const options = [...dialog.querySelectorAll('[role=option]')];
+    return {
+      title: given.title,
+      filter,
+      sections: sections.map((section) => ({
+        heading: (section.group && window.__groupHeadings[section.group]) || null,
+        actions: section.actions.map(({ id, title, shortcut, destructive }) => ({
+          id,
+          title,
+          ...(shortcut ? { shortcut } : {}),
+          ...(destructive ? { destructive } : {}),
+        })),
+      })),
+      more,
+      selected: Math.max(0, options.findIndex((o) => o.getAttribute('aria-selected') === 'true')),
+      confirming: given.confirming ?? null,
+      scrollTop: dialog.querySelector('[role=listbox]')?.scrollTop ?? 0,
+    };
+  }
 }
 
 async function settle(page) {

@@ -52,6 +52,13 @@ final class ResultsModel {
         keepSelectedInView()
     }
 
+    /// ↑/↓: the selection moves by `step`, wrapping.
+    func move(_ step: Int) {
+        let count = shown.rows.count
+        guard count > 0 else { return }
+        select(((shown.selected + step) % count + count) % count)
+    }
+
     /// The pointer is over a row: it selects it only if it really moved.
     func hovered(_ index: Int) {
         let at = NSEvent.mouseLocation
