@@ -254,7 +254,7 @@ tools come to it (section 3.7).
 | Language | Swift 6, strict concurrency, `@MainActor` UI | Xcode 27.1 on CI and your Mac; Swift 6.x on Linux in the cloud |
 | Minimum macOS | 14 (D3) | SwiftUI `onKeyPress` and `scrollPosition`; stable `SMAppService` |
 | Window | `NSPanel` subclass: `.nonactivatingPanel`, borderless, `.popUpMenu` level, `[.canJoinAllSpaces, .fullScreenAuxiliary, .transient]` | Takes keys over another app without activating it, including over full-screen apps |
-| Material | `NSVisualEffectView(.hudWindow, .behindWindow, .active)`, then the tint layer, then `NSHostingView` | The same layers Electron produces |
+| Material | `NSVisualEffectView(.popover, .behindWindow, .active)`, then `NSHostingView` (batch 12; until then HUD and a tint) | The system's material for a transient panel, light or dark |
 | Content | SwiftUI; every size and colour from `Tokens.swift` | Quick to write, easy to snapshot |
 | Search field | An `NSTextField` subclass through `NSViewRepresentable`, with keys taken in the field editor | ↑/↓/⇥/⌘-keys first, without breaking input methods |
 | Lists | `ScrollView` + `LazyVStack` + `ScrollViewReader` | Exact metrics; `List` adds its own insets |
@@ -800,7 +800,7 @@ Services), the panel's own ⌘ keys still first; with no core, the panel says
 so in place of its rows and offers Open Offlane; the parity gate retired,
 snapshots are the app's own goldens.
 
-**NR.1 System text.** Now: Inter Variable bundled (`gen-fonts`,
+**NR.1 System text.** ✅ Batch 12 (3 Dec 2026). Now: Inter Variable bundled (`gen-fonts`,
 `InterFonts`, `TextFonts`, per-script faces in `KeyField.style`), and font
 smoothing turned off with subpixel positioning forced (`unsnappedText()` in
 `KeyField`, `KeyFieldEditor`, `InkText`) to match Chromium. Becomes: the
@@ -810,7 +810,7 @@ plain `NSTextField` (or `NSSearchField`) with its own font; `InkText` (text
 drawn as Chromium places glyphs) replaced by `Text`. `Resources/Fonts`,
 `gen-fonts.mjs` and the font spike tests go. `[mac]`
 
-**NR.2 System colours and appearance.** Now: the panel forced to dark
+**NR.2 System colours and appearance.** ✅ Batch 12 (3 Dec 2026). Now: the panel forced to dark
 (`darkAqua`), every colour a token (white at 60/40/20/13/10%, #2e2e2e, the
 tint rgb(12,12,12,.6) over the HUD material, `GamutClip` for P3).
 Becomes: the appearance the person chose, colours from the system's semantic
@@ -1041,7 +1041,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 9 ✅ | N3.1, N3.2, N3.3 (the core's search, show and hide answers asked for under Batch 9 in Native findings) | — |
 | 10 ✅ | N4.1–N4.4 (the effects asked for under Batch 10 in Native findings) | Core L2 to send them |
 | 11 ✅ | Batch 10's Quick Look test fixed; NR.0 (main menu, the empty panel's notice, parity retired); this plan revised; NR.1 begun (see Batch 11 in Native findings) | — |
-| 12 | NR.1 (system text), NR.2 (system colours, appearance, material) | — |
+| 12 ✅ | NR.1 (system text), NR.2 (system colours, appearance, material) (see Batch 12 in Native findings) | — |
 | 13 | NR.3 (native list), NR.6 (footer and notes), NR.7 (motion), NR.8 | — |
 | 14 | NR.4 (VoiceOver, keyboard access), NR.5 (⌘K as a menu). **You check the reworked panel in fixture mode, light and dark** | — |
 | 15 | N5.1–N5.3 with standard controls | — |
@@ -1197,6 +1197,26 @@ for a failing Mac run.
     composes, and ↓/↵ stay the input method's;
   - nothing to try for ↑ recall, ⌘Z or the front app until the core
     answers `launcher.shown` (requests under Batch 9 in Native findings).
+- **Batch 12** (`scripts/get-mac-build.sh claude/gallant-volta-l7r6vr`; fixture
+  mode, e.g. `open "Offlane Launcher.app" --args --fixture 02-saf`, then
+  ⌥Space over another app):
+  - the panel in light and in dark (System Settings › Appearance; switch
+    while it is up too): the popover material, text and lines readable in
+    both, nothing left white-on-white or black-on-black;
+  - the selection is your accent colour (try another accent) with white
+    text while the panel has the keys; click another app's window with the
+    panel kept open (⌘⇧L): it turns grey;
+  - Increase Contrast (Accessibility › Display): lines and the panel's
+    edge get stronger; Reduce Transparency: the material goes opaque. The
+    snapshots can't show either (macOS doesn't draw the high-contrast
+    appearances offscreen);
+  - the field: text in the system font at Title 2, the system's caret and
+    placeholder colour; typing in Chinese, Japanese or Korean and emoji
+    uses the system's fonts for them;
+  - ⌘K: rows and destructive items (Move to Trash in red) readable in both
+    appearances (it becomes a menu in batch 14);
+  - the `snapshots` artifact of the final run: the goldens, each state in
+    `-dark` and `-light`.
 - **Batch 11** (`scripts/get-mac-build.sh claude/wizardly-cannon-4rn9ia`):
   - in the panel's field: type, ⌘A selects it all, ⌘C, ⌘X, ⌘V, ⌘Z and
     ⇧⌘Z do what they do in any text field; right-click shows Services;
@@ -2160,6 +2180,74 @@ What the batches learned, newest last.
   recording) failed on two tests, both fixed: the same key event sent twice
   was looked at once (the panel's once-per-event check now only skips the
   menu's second pass), and ⇧⌘Z was sent as "z" rather than "Z".
+
+**Batch 12 (NR.1, NR.2), 3 Dec 2026**
+
+- **System text.** Inter, its per-script faces (`InterFonts`, `FontFaces`,
+  `gen-fonts.mjs`, `Resources/Fonts`), `InkText`, `TextFonts`, the
+  Chromium baseline rule (`TextBox`) and the measured cell corrections of
+  the fields are gone, and with them the layouts that set text where
+  Chromium did (`RowLayout`, `FooterLayout`, the canvas `Drawing`) and the
+  font spike tests. Text is SwiftUI's `Text` in the system's text styles:
+  rows Body (medium for titles), section headings and aliases Subheadline,
+  notes and footer Callout, the calculator's answer Title; the search
+  field an `NSTextField` in Title 2 (17 pt), ⌘K's in Body, both with the
+  system's label, placeholder and caret colours. A row's parts are an
+  `HStack`: a file's name keeps up to 70% of the row (truncating in the
+  middle, as Finder does), its folder giving way; other titles give way
+  first. `ActionPanelLayout` stays (⌘K's rows and scroll) until NR.5
+  replaces the panel with a menu; the scroll model stays until NR.3.
+- **System colours.** No forced dark: the panel follows the person's
+  appearance. The material is `.popover` (the transient-panel material,
+  light or dark; picked over `.hudWindow`, which is meant for media HUDs),
+  without the tint. Labels use the hierarchy (primary, secondary), lines
+  `separatorColor`, the footer's pills `controlBackgroundColor`, ⌘K's
+  panel `windowBackgroundColor`, destructive actions `systemRed`. The
+  selection is `selectedContentBackgroundColor` while the panel is key
+  (`PanelState.isKey`, from the panel's key notifications) and
+  `unemphasizedSelectedContentBackgroundColor` otherwise; on the accent,
+  a row's text (secondary too) is `alternateSelectedControlTextColor`.
+  The search glyph and the pin are SF Symbols. Offlane's tiles and the
+  white line icons on them stay (art.json): they are its own pictures.
+  Token colours are no longer used by any view except the tiles.
+- **Snapshots at a true 2x, light and dark.** The batch 11 finding (SwiftUI
+  drew at the runner's 1x and was scaled up) is fixed in the harness: the
+  snapshot window reports a backing scale of 2 (`SnapshotWindow`), so
+  SwiftUI's layers are drawn at 2x like AppKit's. Each state is drawn in
+  `dark` and `light` over that appearance's window background (which
+  stands for the material), with the panel key; `02-saf-inactive` shows
+  the unemphasized selection. On macOS 27 the light window background is
+  white. 00-background (the tint) is gone. The high-contrast appearances
+  (`accessibilityHighContrast…Aqua`) asked for by name are drawn exactly as
+  the plain ones offscreen (checked: identical renders), so Increase
+  Contrast is an owner check, not a golden.
+- **Seen in the goldens.** Fixed: a selected row's subtitle, alias and
+  kind (and a selected action's key) were secondary grey over the accent,
+  hard to read; they are now the alternate colour, as in a selected table
+  row (`Selection.soft`; the two-level `foregroundStyle` alone reached the
+  kind but not the subtitles). Not fixed, left for NR.6, which makes the
+  footer a plain bar: each footer pill shows a 1 pt flat line at its ends,
+  18 pt tall, just outside the capsule's curve, as if a rounded rect of
+  radius 9 were stroked with it; it stayed with circular capsules, so it
+  may be how SwiftUI's shape layers come out offscreen (worth a look on
+  the Mac); and in dark the pills (`controlBackgroundColor`) are close to
+  the panel's own colour.
+- **Verified.** Linux (session): 195 LauncherKit tests (the font, baseline
+  and row and footer layout tests gone with what they tested). Mac: run
+  [47168402697](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47168402697)
+  (tests on, at `92a51f3`: the last code commit and the goldens) green:
+  generated files current, the same 195 tests, all 103 app tests (the 3
+  font spike tests and the tint's snapshot gone; the unemphasized selection
+  new), the 54 snapshots against their goldens, the app starts. The goldens
+  were recorded in runs
+  [47161624365](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47161624365),
+  [47163129784](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47163129784)
+  and [47164429109](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47164429109)
+  (all green; each looked at, the fixes above between them), and every one
+  of the last run's 54 looked at before committing. One run in between
+  ([47165348894](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47165348894))
+  never got a Mac runner and was cancelled after 15 minutes queued; it ran
+  nothing.
 
 ## 10. Risks
 
