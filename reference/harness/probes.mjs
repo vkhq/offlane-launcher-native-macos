@@ -106,7 +106,7 @@ export function geometry(probes) {
       out.value = el.value;
       if (el.placeholder) out.placeholder = el.placeholder;
     }
-    for (const a of ['role', 'aria-label', 'aria-selected', 'aria-disabled', 'data-item']) {
+    for (const a of ['role', 'aria-label', 'aria-selected', 'aria-disabled', 'data-item', 'data-cell']) {
       const v = el.getAttribute(a);
       if (v !== null) out[a] = v;
     }

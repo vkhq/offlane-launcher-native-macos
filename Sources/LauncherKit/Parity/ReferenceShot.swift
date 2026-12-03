@@ -8,6 +8,13 @@ public struct ReferenceElement: Codable, Sendable, Equatable {
     public let style: [String: String]
     public let text: String?
     public let path: String?
+    /// A contact sheet's cell: which picture it holds (`group/id`).
+    public let cell: String?
+
+    enum CodingKeys: String, CodingKey {
+        case tag, rect, style, text, path
+        case cell = "data-cell"
+    }
 }
 
 /// The geometry JSON beside each reference PNG in reference/shots.

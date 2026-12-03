@@ -24,7 +24,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:open-offlane"
    },
    "cell-1": {
     "tag": "div",
@@ -40,7 +41,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:history"
    },
    "cell-2": {
     "tag": "div",
@@ -56,7 +58,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:settings"
    },
    "cell-3": {
     "tag": "div",
@@ -72,7 +75,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:show-save-folder"
    },
    "cell-4": {
     "tag": "div",
@@ -88,7 +92,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:pause-downloads"
    },
    "cell-5": {
     "tag": "div",
@@ -104,7 +109,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:resume-downloads"
    },
    "cell-6": {
     "tag": "div",
@@ -120,7 +126,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:calc-history"
    },
    "cell-7": {
     "tag": "div",
@@ -136,7 +143,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:create-quicklink"
    },
    "cell-8": {
     "tag": "div",
@@ -152,7 +160,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:edit-quicklinks"
    },
    "cell-9": {
     "tag": "div",
@@ -168,7 +177,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:quicklink-library"
    },
    "cell-10": {
     "tag": "div",
@@ -184,7 +194,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:start-timer"
    },
    "cell-11": {
     "tag": "div",
@@ -200,7 +211,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:pomodoro"
    },
    "cell-12": {
     "tag": "div",
@@ -216,7 +228,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:timers"
    },
    "cell-13": {
     "tag": "div",
@@ -232,7 +245,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:clipboard-history"
    },
    "cell-14": {
     "tag": "div",
@@ -248,7 +262,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:search-snippets"
    },
    "cell-15": {
     "tag": "div",
@@ -264,7 +279,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:create-snippet"
    },
    "cell-16": {
     "tag": "div",
@@ -280,7 +296,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:import-snippets"
    },
    "cell-17": {
     "tag": "div",
@@ -296,7 +313,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:choose-file"
    },
    "cell-18": {
     "tag": "div",
@@ -312,7 +330,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:keep-open"
    },
    "cell-19": {
     "tag": "div",
@@ -328,7 +347,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:about-launcher"
    },
    "cell-20": {
     "tag": "div",
@@ -344,7 +364,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:launcher-settings"
    },
    "cell-21": {
     "tag": "div",
@@ -360,7 +381,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-sleep"
    },
    "cell-22": {
     "tag": "div",
@@ -376,7 +398,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-lock"
    },
    "cell-23": {
     "tag": "div",
@@ -392,7 +415,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-empty-trash"
    },
    "cell-24": {
     "tag": "div",
@@ -408,7 +432,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-eject"
    },
    "cell-25": {
     "tag": "div",
@@ -424,7 +449,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-volume-up"
    },
    "cell-26": {
     "tag": "div",
@@ -440,7 +466,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-volume-down"
    },
    "cell-27": {
     "tag": "div",
@@ -456,7 +483,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-mute"
    },
    "cell-28": {
     "tag": "div",
@@ -472,7 +500,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-dark-mode"
    },
    "cell-29": {
     "tag": "div",
@@ -488,7 +517,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-hidden-files"
    },
    "cell-30": {
     "tag": "div",
@@ -504,7 +534,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-restart"
    },
    "cell-31": {
     "tag": "div",
@@ -520,7 +551,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-shut-down"
    },
    "cell-32": {
     "tag": "div",
@@ -536,7 +568,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "command/command:system-log-out"
    },
    "cell-33": {
     "tag": "div",
@@ -552,7 +585,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:files"
    },
    "cell-34": {
     "tag": "div",
@@ -568,7 +602,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:google"
    },
    "cell-35": {
     "tag": "div",
@@ -584,7 +619,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:define"
    },
    "cell-36": {
     "tag": "div",
@@ -600,7 +636,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:duckduckgo"
    },
    "cell-37": {
     "tag": "div",
@@ -616,7 +653,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:youtube"
    },
    "cell-38": {
     "tag": "div",
@@ -632,7 +670,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:wikipedia"
    },
    "cell-39": {
     "tag": "div",
@@ -648,7 +687,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "fallback/fallback:maps"
    },
    "cell-40": {
     "tag": "div",
@@ -664,7 +704,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/video"
    },
    "cell-41": {
     "tag": "div",
@@ -680,7 +721,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/audio"
    },
    "cell-42": {
     "tag": "div",
@@ -696,7 +738,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/image"
    },
    "cell-43": {
     "tag": "div",
@@ -712,7 +755,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/pdf"
    },
    "cell-44": {
     "tag": "div",
@@ -728,7 +772,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "file/file"
    },
    "cell-45": {
     "tag": "div",
@@ -744,7 +789,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "folder/folder"
    },
    "cell-46": {
     "tag": "div",
@@ -760,7 +806,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/open"
    },
    "cell-47": {
     "tag": "div",
@@ -776,7 +823,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/reveal"
    },
    "cell-48": {
     "tag": "div",
@@ -792,7 +840,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/quick-look"
    },
    "cell-49": {
     "tag": "div",
@@ -808,7 +857,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/copy-file"
    },
    "cell-50": {
     "tag": "div",
@@ -824,7 +874,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/copy-path"
    },
    "cell-51": {
     "tag": "div",
@@ -840,7 +891,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/privacy"
    },
    "cell-52": {
     "tag": "div",
@@ -856,7 +908,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/open-link"
    },
    "cell-53": {
     "tag": "div",
@@ -872,7 +925,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "heldFile/copy-link"
    },
    "cell-54": {
     "tag": "div",
@@ -888,7 +942,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/calc"
    },
    "cell-55": {
     "tag": "div",
@@ -904,7 +959,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/timer"
    },
    "cell-56": {
     "tag": "div",
@@ -920,7 +976,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/newTimer"
    },
    "cell-57": {
     "tag": "div",
@@ -936,7 +993,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/quicklink"
    },
    "cell-58": {
     "tag": "div",
@@ -952,7 +1010,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/library"
    },
    "cell-59": {
     "tag": "div",
@@ -968,7 +1027,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/snippet"
    },
    "cell-60": {
     "tag": "div",
@@ -984,7 +1044,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/script"
    },
    "cell-61": {
     "tag": "div",
@@ -1000,7 +1061,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/text"
    },
    "cell-62": {
     "tag": "div",
@@ -1016,7 +1078,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/link"
    },
    "cell-63": {
     "tag": "div",
@@ -1032,7 +1095,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/image"
    },
    "cell-64": {
     "tag": "div",
@@ -1048,7 +1112,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/paste"
    },
    "cell-65": {
     "tag": "div",
@@ -1064,7 +1129,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/setting"
    },
    "cell-66": {
     "tag": "div",
@@ -1080,7 +1146,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/folder"
    },
    "cell-67": {
     "tag": "div",
@@ -1096,7 +1163,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/web"
    },
    "cell-68": {
     "tag": "div",
@@ -1112,7 +1180,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/again"
    },
    "cell-69": {
     "tag": "div",
@@ -1128,7 +1197,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/hint"
    },
    "cell-70": {
     "tag": "div",
@@ -1144,7 +1214,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/done"
    },
    "cell-71": {
     "tag": "div",
@@ -1160,7 +1231,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "other/failed"
    },
    "cell-72": {
     "tag": "div",
@@ -1176,7 +1248,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/download-video"
    },
    "cell-73": {
     "tag": "div",
@@ -1192,7 +1265,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/trim-video"
    },
    "cell-74": {
     "tag": "div",
@@ -1208,7 +1282,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/convert-video"
    },
    "cell-75": {
     "tag": "div",
@@ -1224,7 +1299,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/merge-videos"
    },
    "cell-76": {
     "tag": "div",
@@ -1240,7 +1316,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/compress-video"
    },
    "cell-77": {
     "tag": "div",
@@ -1256,7 +1333,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/burn-in-subtitles"
    },
    "cell-78": {
     "tag": "div",
@@ -1272,7 +1350,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/change-aspect-ratio"
    },
    "cell-79": {
     "tag": "div",
@@ -1288,7 +1367,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/video-to-gif"
    },
    "cell-80": {
     "tag": "div",
@@ -1304,7 +1384,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/crop-video"
    },
    "cell-81": {
     "tag": "div",
@@ -1320,7 +1401,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/change-speed"
    },
    "cell-82": {
     "tag": "div",
@@ -1336,7 +1418,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/mute-video"
    },
    "cell-83": {
     "tag": "div",
@@ -1352,7 +1435,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/rotate-video"
    },
    "cell-84": {
     "tag": "div",
@@ -1368,7 +1452,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/resize-video"
    },
    "cell-85": {
     "tag": "div",
@@ -1384,7 +1469,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/replace-audio"
    },
    "cell-86": {
     "tag": "div",
@@ -1400,7 +1486,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/extract-audio"
    },
    "cell-87": {
     "tag": "div",
@@ -1416,7 +1503,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/clean-up-audio"
    },
    "cell-88": {
     "tag": "div",
@@ -1432,7 +1520,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/trim-audio"
    },
    "cell-89": {
     "tag": "div",
@@ -1448,7 +1537,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/convert-audio"
    },
    "cell-90": {
     "tag": "div",
@@ -1464,7 +1554,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/record-audio"
    },
    "cell-91": {
     "tag": "div",
@@ -1480,7 +1571,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/convert-images"
    },
    "cell-92": {
     "tag": "div",
@@ -1496,7 +1588,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/compress-images"
    },
    "cell-93": {
     "tag": "div",
@@ -1512,7 +1605,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/resize-images"
    },
    "cell-94": {
     "tag": "div",
@@ -1528,7 +1622,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/rotate-images"
    },
    "cell-95": {
     "tag": "div",
@@ -1544,7 +1639,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/remove-background"
    },
    "cell-96": {
     "tag": "div",
@@ -1560,7 +1656,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/remove-metadata"
    },
    "cell-97": {
     "tag": "div",
@@ -1576,7 +1673,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/split-pdf"
    },
    "cell-98": {
     "tag": "div",
@@ -1592,7 +1690,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/organize-pdf"
    },
    "cell-99": {
     "tag": "div",
@@ -1608,7 +1707,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/extract-pages"
    },
    "cell-100": {
     "tag": "div",
@@ -1624,7 +1724,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/sign-pdf"
    },
    "cell-101": {
     "tag": "div",
@@ -1640,7 +1741,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/pdf-to-images"
    },
    "cell-102": {
     "tag": "div",
@@ -1656,7 +1758,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/images-to-pdf"
    },
    "cell-103": {
     "tag": "div",
@@ -1672,7 +1775,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/remove-password"
    },
    "cell-104": {
     "tag": "div",
@@ -1688,7 +1792,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/add-password"
    },
    "cell-105": {
     "tag": "div",
@@ -1704,7 +1809,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/compress-pdf"
    },
    "cell-106": {
     "tag": "div",
@@ -1720,7 +1826,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/delete-pages"
    },
    "cell-107": {
     "tag": "div",
@@ -1736,7 +1843,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/remove-pdf-metadata"
    },
    "cell-108": {
     "tag": "div",
@@ -1752,7 +1860,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/add-page-numbers"
    },
    "cell-109": {
     "tag": "div",
@@ -1768,7 +1877,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/add-watermark"
    },
    "cell-110": {
     "tag": "div",
@@ -1784,7 +1894,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/redact-pdf"
    },
    "cell-111": {
     "tag": "div",
@@ -1800,7 +1911,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/crop-pdf"
    },
    "cell-112": {
     "tag": "div",
@@ -1816,7 +1928,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/merge-pdfs"
    },
    "cell-113": {
     "tag": "div",
@@ -1832,7 +1945,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/translate"
    },
    "cell-114": {
     "tag": "div",
@@ -1848,7 +1962,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/summarize"
    },
    "cell-115": {
     "tag": "div",
@@ -1864,7 +1979,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/extract-text"
    },
    "cell-116": {
     "tag": "div",
@@ -1880,7 +1996,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/transcribe"
    },
    "cell-117": {
     "tag": "div",
@@ -1896,7 +2013,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "tool/batch-rename"
    }
   },
   "elements": [

@@ -46,7 +46,7 @@ import Testing
 
 @Suite struct GeometryCheckTests {
     func element(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> ReferenceElement {
-        ReferenceElement(tag: "div", rect: ParityRect(x: x, y: y, w: w, h: h), style: [:], text: nil, path: nil)
+        ReferenceElement(tag: "div", rect: ParityRect(x: x, y: y, w: w, h: h), style: [:], text: nil, path: nil, cell: nil)
     }
 
     @Test func withinHalfAPointPasses() {

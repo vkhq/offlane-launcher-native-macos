@@ -24,7 +24,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/ArrowDownToLine"
    },
    "cell-1": {
     "tag": "div",
@@ -40,7 +41,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Calendar"
    },
    "cell-2": {
     "tag": "div",
@@ -56,7 +58,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Camera"
    },
    "cell-3": {
     "tag": "div",
@@ -72,7 +75,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Check"
    },
    "cell-4": {
     "tag": "div",
@@ -88,7 +92,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/ChevronDown"
    },
    "cell-5": {
     "tag": "div",
@@ -104,7 +109,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/ChevronLeft"
    },
    "cell-6": {
     "tag": "div",
@@ -120,7 +126,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/ChevronRight"
    },
    "cell-7": {
     "tag": "div",
@@ -136,7 +143,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/CircleAlert"
    },
    "cell-8": {
     "tag": "div",
@@ -152,7 +160,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Clock"
    },
    "cell-9": {
     "tag": "div",
@@ -168,7 +177,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/File"
    },
    "cell-10": {
     "tag": "div",
@@ -184,7 +194,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/FileImage"
    },
    "cell-11": {
     "tag": "div",
@@ -200,7 +211,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/FilePdf"
    },
    "cell-12": {
     "tag": "div",
@@ -216,7 +228,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Film"
    },
    "cell-13": {
     "tag": "div",
@@ -232,7 +245,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Folder"
    },
    "cell-14": {
     "tag": "div",
@@ -248,7 +262,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Gauge"
    },
    "cell-15": {
     "tag": "div",
@@ -264,7 +279,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Globe"
    },
    "cell-16": {
     "tag": "div",
@@ -280,7 +296,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Hash"
    },
    "cell-17": {
     "tag": "div",
@@ -296,7 +313,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/House"
    },
    "cell-18": {
     "tag": "div",
@@ -312,7 +330,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Image"
    },
    "cell-19": {
     "tag": "div",
@@ -328,7 +347,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/InsertText"
    },
    "cell-20": {
     "tag": "div",
@@ -344,7 +364,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Languages"
    },
    "cell-21": {
     "tag": "div",
@@ -360,7 +381,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/LayoutGrid"
    },
    "cell-22": {
     "tag": "div",
@@ -376,7 +398,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Link2"
    },
    "cell-23": {
     "tag": "div",
@@ -392,7 +415,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/LoaderCircle"
    },
    "cell-24": {
     "tag": "div",
@@ -408,7 +432,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Lock"
    },
    "cell-25": {
     "tag": "div",
@@ -424,7 +449,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/MapPin"
    },
    "cell-26": {
     "tag": "div",
@@ -440,7 +466,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/MessageSquareText"
    },
    "cell-27": {
     "tag": "div",
@@ -456,7 +483,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Mic"
    },
    "cell-28": {
     "tag": "div",
@@ -472,7 +500,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Music"
    },
    "cell-29": {
     "tag": "div",
@@ -488,7 +517,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Play"
    },
    "cell-30": {
     "tag": "div",
@@ -504,7 +534,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Plus"
    },
    "cell-31": {
     "tag": "div",
@@ -520,7 +551,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Search"
    },
    "cell-32": {
     "tag": "div",
@@ -536,7 +568,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Sparkles"
    },
    "cell-33": {
     "tag": "div",
@@ -552,7 +585,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/Tag"
    },
    "cell-34": {
     "tag": "div",
@@ -568,7 +602,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "icon/X"
    },
    "cell-35": {
     "tag": "div",
@@ -584,7 +619,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/open"
    },
    "cell-36": {
     "tag": "div",
@@ -600,7 +636,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/open-background"
    },
    "cell-37": {
     "tag": "div",
@@ -616,7 +653,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/run"
    },
    "cell-38": {
     "tag": "div",
@@ -632,7 +670,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/reveal"
    },
    "cell-39": {
     "tag": "div",
@@ -648,7 +687,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-file"
    },
    "cell-40": {
     "tag": "div",
@@ -664,7 +704,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-path"
    },
    "cell-41": {
     "tag": "div",
@@ -680,7 +721,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-name"
    },
    "cell-42": {
     "tag": "div",
@@ -696,7 +738,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/quick-look"
    },
    "cell-43": {
     "tag": "div",
@@ -712,7 +755,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/open-in-tool"
    },
    "cell-44": {
     "tag": "div",
@@ -728,7 +772,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/quick-run"
    },
    "cell-45": {
     "tag": "div",
@@ -744,7 +789,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/trash"
    },
    "cell-46": {
     "tag": "div",
@@ -760,7 +806,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-result"
    },
    "cell-47": {
     "tag": "div",
@@ -776,7 +823,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-expression"
    },
    "cell-48": {
     "tag": "div",
@@ -792,7 +840,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/fill"
    },
    "cell-49": {
     "tag": "div",
@@ -808,7 +857,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/edit"
    },
    "cell-50": {
     "tag": "div",
@@ -824,7 +874,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/delete"
    },
    "cell-51": {
     "tag": "div",
@@ -840,7 +891,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/add"
    },
    "cell-52": {
     "tag": "div",
@@ -856,7 +908,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/start-timer"
    },
    "cell-53": {
     "tag": "div",
@@ -872,7 +925,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/cancel-timer"
    },
    "cell-54": {
     "tag": "div",
@@ -888,7 +942,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/set-alias"
    },
    "cell-55": {
     "tag": "div",
@@ -904,7 +959,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/set-hotkey"
    },
    "cell-56": {
     "tag": "div",
@@ -920,7 +976,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/reset-ranking"
    },
    "cell-57": {
     "tag": "div",
@@ -936,7 +993,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/paste-clip"
    },
    "cell-58": {
     "tag": "div",
@@ -952,7 +1010,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-clip"
    },
    "cell-59": {
     "tag": "div",
@@ -968,7 +1027,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/open-link"
    },
    "cell-60": {
     "tag": "div",
@@ -984,7 +1044,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/download-video"
    },
    "cell-61": {
     "tag": "div",
@@ -1000,7 +1061,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/pin"
    },
    "cell-62": {
     "tag": "div",
@@ -1016,7 +1078,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/unpin"
    },
    "cell-63": {
     "tag": "div",
@@ -1032,7 +1095,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/hide-item"
    },
    "cell-64": {
     "tag": "div",
@@ -1048,7 +1112,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/save-elsewhere"
    },
    "cell-65": {
     "tag": "div",
@@ -1064,7 +1129,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/delete-clip"
    },
    "cell-66": {
     "tag": "div",
@@ -1080,7 +1146,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/delete-all-clips"
    },
    "cell-67": {
     "tag": "div",
@@ -1096,7 +1163,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/insert-snippet"
    },
    "cell-68": {
     "tag": "div",
@@ -1112,7 +1180,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/copy-snippet"
    },
    "cell-69": {
     "tag": "div",
@@ -1128,7 +1197,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/edit-snippet"
    },
    "cell-70": {
     "tag": "div",
@@ -1144,7 +1214,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/delete-snippet"
    },
    "cell-71": {
     "tag": "div",
@@ -1160,7 +1231,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/run-script"
    },
    "cell-72": {
     "tag": "div",
@@ -1176,7 +1248,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/do"
    },
    "cell-73": {
     "tag": "div",
@@ -1192,7 +1265,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/adjust"
    },
    "cell-74": {
     "tag": "div",
@@ -1208,7 +1282,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/hold"
    },
    "cell-75": {
     "tag": "div",
@@ -1224,7 +1299,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/dismiss"
    },
    "cell-76": {
     "tag": "div",
@@ -1240,7 +1316,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/try-again"
    },
    "cell-77": {
     "tag": "div",
@@ -1256,7 +1333,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/change-settings"
    },
    "cell-78": {
     "tag": "div",
@@ -1272,7 +1350,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/undo"
    },
    "cell-79": {
     "tag": "div",
@@ -1288,7 +1367,8 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)"
-    }
+    },
+    "data-cell": "glyph/repeat"
    }
   },
   "elements": [

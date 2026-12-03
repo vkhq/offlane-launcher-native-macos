@@ -195,3 +195,25 @@ import Testing
         #expect(!ListRules.clickRuns(trash, clickCount: 2))
     }
 }
+
+@Suite struct ContactSheetTests {
+    /// The sheets name each cell, in art.json's order, for the native sheet
+    /// to draw the same pictures in the same places.
+    @Test func cellsNameTheirPictures() throws {
+        let art = try ArtTests.load()
+        for name in ["24-tiles", "25-line-icons"] {
+            let shot = try ResultListTests.shot(name)
+            let cells = shot.probes.named.filter { $0.key.hasPrefix("cell-") }
+            #expect(cells.count > 50)
+            for (_, cell) in cells {
+                let key = try #require(cell.cell, "\(name)")
+                let parts = key.split(separator: "/", maxSplits: 1).map(String.init)
+                switch parts[0] {
+                case "icon": #expect(art.icons.set[parts[1]] != nil, "\(key)")
+                case "glyph": #expect(art.glyphs.paths[parts[1]] != nil, "\(key)")
+                default: #expect(art.row(parts[0], parts[1]) != nil, "\(key)")
+                }
+            }
+        }
+    }
+}
