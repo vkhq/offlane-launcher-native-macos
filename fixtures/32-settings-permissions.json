@@ -1,0 +1,88 @@
+{
+ "title": "Settings › Permissions",
+ "page": "settings",
+ "common": false,
+ "settings": {
+  "enabled": true,
+  "hotkey": "Alt+Space",
+  "useFinderSelection": false,
+  "showInMenuBar": true,
+  "showOn": "cursor",
+  "notifyRuns": false,
+  "clipboardHistory": {
+   "enabled": true,
+   "retentionDays": 30,
+   "excludedApps": [
+    {
+     "bundleId": "com.example.passwords",
+     "name": "Passwords"
+    },
+    {
+     "bundleId": "com.apple.keychainaccess",
+     "name": "Keychain Access"
+    }
+   ]
+  },
+  "scriptsFolder": "/Users/you/Scripts",
+  "returnOnFile": "open",
+  "saveResults": "folder",
+  "confirmSeconds": 2,
+  "justNow": false,
+  "hotkeyOk": true,
+  "openAtLogin": "on",
+  "bindings": [
+   {
+    "itemId": "app:/Applications/Safari.app",
+    "title": "Safari",
+    "alias": "sf",
+    "hotkey": "Control+Alt+S",
+    "hotkeyOk": true
+   },
+   {
+    "itemId": "command:clipboard-history",
+    "title": "Clipboard History",
+    "hotkey": "Command+Shift+V",
+    "hotkeyOk": false
+   },
+   {
+    "itemId": "app:/Applications/Terminal.app",
+    "title": "Terminal",
+    "alias": "t"
+   }
+  ],
+  "pins": [
+   {
+    "id": "command:settings",
+    "title": "Settings",
+    "what": "pin"
+   },
+   {
+    "id": "app:/Applications/Xcode.app",
+    "title": "Xcode",
+    "what": "hidden"
+   }
+  ],
+  "permissions": [
+   {
+    "name": "accessibility",
+    "state": "granted"
+   },
+   {
+    "name": "system-events",
+    "state": "denied"
+   }
+  ],
+  "scripts": {
+   "count": 3
+  }
+ },
+ "viewport": {
+  "width": 820,
+  "height": 800
+ },
+ "steps": [
+  {
+   "scrollTo": "Permissions"
+  }
+ ]
+}

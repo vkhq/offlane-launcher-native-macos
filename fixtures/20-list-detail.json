@@ -1,0 +1,139 @@
+{
+ "title": "A list view with a filter and the detail pane",
+ "pushView": {
+  "viewId": "v2",
+  "view": {
+   "type": "list",
+   "title": "Clipboard History",
+   "detail": "side",
+   "filter": {
+    "label": "Type",
+    "value": "all",
+    "options": [
+     {
+      "value": "all",
+      "label": "All Types"
+     },
+     {
+      "value": "text",
+      "label": "Text"
+     },
+     {
+      "value": "link",
+      "label": "Links"
+     },
+     {
+      "value": "image",
+      "label": "Images"
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "Today",
+     "items": [
+      {
+       "id": "clip:1",
+       "source": "clip",
+       "title": "Meet at the station at 6, platform 4",
+       "clip": "text",
+       "actions": [
+        "paste-clip",
+        "copy-clip",
+        "pin",
+        "delete-clip",
+        "delete-all-clips"
+       ],
+       "subtitle": "Notes · 2 min ago",
+       "detail": {
+        "text": "Meet at the station at 6, platform 4",
+        "metadata": [
+         {
+          "label": "From",
+          "value": "Notes"
+         },
+         {
+          "label": "Copied",
+          "value": "Today at 09:58"
+         },
+         {
+          "label": "Characters",
+          "value": "36"
+         }
+        ]
+       }
+      },
+      {
+       "id": "clip:2",
+       "source": "clip",
+       "title": "https://example.com/docs/getting-started",
+       "clip": "link",
+       "actions": [
+        "paste-clip",
+        "copy-clip",
+        "open-link",
+        "pin",
+        "delete-clip",
+        "delete-all-clips"
+       ],
+       "subtitle": "Safari · 10 min ago",
+       "detail": {
+        "text": "https://example.com/docs/getting-started",
+        "metadata": [
+         {
+          "label": "From",
+          "value": "Safari"
+         }
+        ]
+       }
+      },
+      {
+       "id": "clip:3",
+       "source": "clip",
+       "title": "Image 1280 × 960",
+       "clip": "image",
+       "actions": [
+        "paste-clip",
+        "copy-clip",
+        "pin",
+        "delete-clip",
+        "delete-all-clips"
+       ],
+       "subtitle": "Preview · 1 hr ago",
+       "detail": {
+        "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCAzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjM2I4MmY2Ii8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMSIgcj0iNSIgZmlsbD0iI2ZkZTA0NyIvPjxwYXRoIGQ9Ik0wIDMwIDE1IDE2bDkgOCA2LTUgMTAgMTFaIiBmaWxsPSIjMTZhMzRhIi8+PC9zdmc+",
+        "metadata": [
+         {
+          "label": "Size",
+          "value": "1280 × 960"
+         }
+        ]
+       }
+      },
+      {
+       "id": "clip:4",
+       "source": "clip",
+       "title": "#E5432A",
+       "clip": "colour",
+       "actions": [
+        "paste-clip",
+        "copy-clip",
+        "pin",
+        "delete-clip",
+        "delete-all-clips"
+       ],
+       "subtitle": "Terminal · Yesterday",
+       "detail": {
+        "colour": "#e5432a",
+        "metadata": []
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "context": {
+  "frontApp": "Notes"
+ }
+}

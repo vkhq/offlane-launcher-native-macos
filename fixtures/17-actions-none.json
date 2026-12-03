@@ -1,0 +1,15 @@
+{
+ "title": "⌘K: no actions match",
+ "steps": [
+  {
+   "type": "saf"
+  },
+  {
+   "press": "Meta+k",
+   "settle": 150
+  },
+  {
+   "type": "zzqx"
+  }
+ ]
+}

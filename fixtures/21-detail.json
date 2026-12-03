@@ -1,0 +1,25 @@
+{
+ "title": "A detail view: markdown and metadata",
+ "pushView": {
+  "viewId": "v3",
+  "view": {
+   "type": "detail",
+   "title": "About Launcher",
+   "markdown": "# Offlane Launcher\n\nSearch apps, files and commands from anywhere with **⌥Space**.\n\n## Tips\n\n- Type `c ` to search clipboard history.\n- Press ⌘K for every action.\n\n> Nothing you type leaves this Mac.\n\n```\nf report\n```\n\n### More\n\nSee Settings › Launcher.",
+   "metadata": [
+    {
+     "label": "Version",
+     "value": "1.0.0"
+    },
+    {
+     "label": "Hotkey",
+     "value": "⌥Space"
+    },
+    {
+     "label": "Items",
+     "value": "1,204"
+    }
+   ]
+  }
+ }
+}

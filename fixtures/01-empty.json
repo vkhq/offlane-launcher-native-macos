@@ -1,0 +1,23 @@
+{
+ "title": "Nothing typed: pinned items, suggestions, a first-run hint",
+ "state": {
+  "pins": {
+   "pinned": [
+    "command:settings",
+    "app:/Applications/Notes.app"
+   ],
+   "hidden": [
+    "command:choose-file"
+   ]
+  },
+  "hints": [
+   "drop"
+  ],
+  "frecency": {
+   "command:timers": [
+    3,
+    1764750000000
+   ]
+  }
+ }
+}

@@ -1,0 +1,392 @@
+{
+ "title": "A dimmed row",
+ "apps": [
+  {
+   "id": "app:/Applications/Safari.app",
+   "source": "app",
+   "title": "Safari",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Safari.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Preview.app",
+   "source": "app",
+   "title": "Preview",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Preview.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Mail.app",
+   "source": "app",
+   "title": "Mail",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Mail.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Notes.app",
+   "source": "app",
+   "title": "Notes",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Notes.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Calendar.app",
+   "source": "app",
+   "title": "Calendar",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Calendar.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Reminders.app",
+   "source": "app",
+   "title": "Reminders",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Reminders.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Photos.app",
+   "source": "app",
+   "title": "Photos",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Photos.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Messages.app",
+   "source": "app",
+   "title": "Messages",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Messages.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Maps.app",
+   "source": "app",
+   "title": "Maps",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Maps.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Music.app",
+   "source": "app",
+   "title": "Music",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Music.app"
+   },
+   "dimmed": "Music is being updated",
+   "subtitle": "Updating"
+  },
+  {
+   "id": "app:/Applications/Keynote.app",
+   "source": "app",
+   "title": "Keynote",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Keynote.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Pages.app",
+   "source": "app",
+   "title": "Pages",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Pages.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Numbers.app",
+   "source": "app",
+   "title": "Numbers",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Numbers.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Terminal.app",
+   "source": "app",
+   "title": "Terminal",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Terminal.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Xcode.app",
+   "source": "app",
+   "title": "Xcode",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Xcode.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Finder.app",
+   "source": "app",
+   "title": "Finder",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Finder.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Visual Studio Code.app",
+   "source": "app",
+   "title": "Visual Studio Code",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Visual Studio Code.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Replay.app",
+   "source": "app",
+   "title": "Replay",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Replay.app"
+   }
+  },
+  {
+   "id": "app:/System/Applications/System Settings.app",
+   "source": "app",
+   "title": "System Settings",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/System/Applications/System Settings.app"
+   }
+  }
+ ],
+ "steps": [
+  {
+   "type": "mus"
+  }
+ ]
+}

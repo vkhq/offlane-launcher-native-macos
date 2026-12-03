@@ -1,0 +1,19 @@
+{
+ "title": "A note after an action, in the footer",
+ "run": {
+  "app:/Applications/Safari.app": {
+   "kind": "done",
+   "hide": false,
+   "toast": "Safari is already open"
+  }
+ },
+ "steps": [
+  {
+   "type": "saf"
+  },
+  {
+   "press": "Enter",
+   "settle": 150
+  }
+ ]
+}

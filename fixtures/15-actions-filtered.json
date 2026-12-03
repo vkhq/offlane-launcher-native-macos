@@ -1,0 +1,15 @@
+{
+ "title": "⌘K filtered",
+ "steps": [
+  {
+   "type": "saf"
+  },
+  {
+   "press": "Meta+k",
+   "settle": 150
+  },
+  {
+   "type": "cop"
+  }
+ ]
+}

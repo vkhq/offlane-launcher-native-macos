@@ -1,0 +1,18 @@
+{
+ "title": "The footer for a file: ↵ and ⌘↵",
+ "steps": [
+  {
+   "type": "rep",
+   "settle": 200
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  }
+ ]
+}

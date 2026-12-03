@@ -1,0 +1,4 @@
+/* The fonts the Electron app bundles: Inter for the launcher (its
+   renderer/launcher/index.tsx), Noto Sans for the main window. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/noto-sans';

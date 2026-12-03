@@ -1,0 +1,641 @@
+{
+ "apps": [
+  {
+   "id": "app:/Applications/Safari.app",
+   "source": "app",
+   "title": "Safari",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Safari.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Preview.app",
+   "source": "app",
+   "title": "Preview",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Preview.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Mail.app",
+   "source": "app",
+   "title": "Mail",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Mail.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Notes.app",
+   "source": "app",
+   "title": "Notes",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Notes.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Calendar.app",
+   "source": "app",
+   "title": "Calendar",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Calendar.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Reminders.app",
+   "source": "app",
+   "title": "Reminders",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Reminders.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Photos.app",
+   "source": "app",
+   "title": "Photos",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Photos.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Messages.app",
+   "source": "app",
+   "title": "Messages",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Messages.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Maps.app",
+   "source": "app",
+   "title": "Maps",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Maps.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Music.app",
+   "source": "app",
+   "title": "Music",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Music.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Keynote.app",
+   "source": "app",
+   "title": "Keynote",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Keynote.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Pages.app",
+   "source": "app",
+   "title": "Pages",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Pages.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Numbers.app",
+   "source": "app",
+   "title": "Numbers",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Numbers.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Terminal.app",
+   "source": "app",
+   "title": "Terminal",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Terminal.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Xcode.app",
+   "source": "app",
+   "title": "Xcode",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Xcode.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Finder.app",
+   "source": "app",
+   "title": "Finder",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Finder.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Visual Studio Code.app",
+   "source": "app",
+   "title": "Visual Studio Code",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Visual Studio Code.app"
+   }
+  },
+  {
+   "id": "app:/Applications/Replay.app",
+   "source": "app",
+   "title": "Replay",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Replay.app"
+   }
+  },
+  {
+   "id": "app:/System/Applications/System Settings.app",
+   "source": "app",
+   "title": "System Settings",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/System/Applications/System Settings.app"
+   }
+  }
+ ],
+ "suggested": [
+  {
+   "id": "app:/Applications/Safari.app",
+   "score": 0.9
+  },
+  {
+   "id": "app:/Applications/Mail.app",
+   "score": 0.8
+  },
+  {
+   "id": "app:/Applications/Notes.app",
+   "score": 0.7
+  },
+  {
+   "id": "app:/Applications/Calendar.app",
+   "score": 0.6
+  },
+  {
+   "id": "app:/Applications/Terminal.app",
+   "score": 0.5
+  }
+ ],
+ "files": [
+  {
+   "id": "file:/Users/you/Documents/Report Q3.pdf",
+   "source": "file",
+   "title": "Report Q3.pdf",
+   "subtitle": "~/Documents",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "pdf"
+  },
+  {
+   "id": "file:/Users/you/Documents/Replies.txt",
+   "source": "file",
+   "title": "Replies.txt",
+   "subtitle": "~/Documents",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "file"
+  },
+  {
+   "id": "file:/Users/you/Documents/Repair Notes.md",
+   "source": "file",
+   "title": "Repair Notes.md",
+   "subtitle": "~/Documents",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "file"
+  },
+  {
+   "id": "file:/Users/you/Documents/Reports",
+   "source": "file",
+   "title": "Reports",
+   "subtitle": "~/Documents",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "folder": true
+  },
+  {
+   "id": "file:/Users/you/Pictures/Representative.png",
+   "source": "file",
+   "title": "Representative.png",
+   "subtitle": "~/Pictures",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "image"
+  },
+  {
+   "id": "file:/Users/you/Movies/Rehearsal.mov",
+   "source": "file",
+   "title": "Rehearsal.mov",
+   "subtitle": "~/Movies",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "video"
+  },
+  {
+   "id": "file:/Users/you/Music/Reprise.m4a",
+   "source": "file",
+   "title": "Reprise.m4a",
+   "subtitle": "~/Music",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "audio"
+  },
+  {
+   "id": "file:/Users/you/Documents/Quarterly Plan.pdf",
+   "source": "file",
+   "title": "Quarterly Plan.pdf",
+   "subtitle": "~/Documents",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "pdf"
+  }
+ ],
+ "clips": [
+  {
+   "id": "clip:1",
+   "source": "clip",
+   "title": "Meet at the station at 6, platform 4",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 2 min ago"
+  },
+  {
+   "id": "clip:2",
+   "source": "clip",
+   "title": "https://example.com/docs/getting-started",
+   "clip": "link",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "open-link",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Safari · 10 min ago"
+  },
+  {
+   "id": "clip:3",
+   "source": "clip",
+   "title": "Image 1280 × 960",
+   "clip": "image",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Preview · 1 hr ago",
+   "detail": {
+    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCAzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjM2I4MmY2Ii8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMSIgcj0iNSIgZmlsbD0iI2ZkZTA0NyIvPjxwYXRoIGQ9Ik0wIDMwIDE1IDE2bDkgOCA2LTUgMTAgMTFaIiBmaWxsPSIjMTZhMzRhIi8+PC9zdmc+",
+    "metadata": [
+     {
+      "label": "Size",
+      "value": "1280 × 960"
+     }
+    ]
+   }
+  },
+  {
+   "id": "clip:4",
+   "source": "clip",
+   "title": "#E5432A",
+   "clip": "colour",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Terminal · Yesterday",
+   "detail": {
+    "colour": "#e5432a",
+    "metadata": []
+   }
+  }
+ ],
+ "state": {
+  "pins": {
+   "pinned": [],
+   "hidden": [
+    "command:choose-file"
+   ]
+  },
+  "quicklinks": [
+   {
+    "id": "gh",
+    "name": "Search GitHub",
+    "alias": "gh",
+    "arguments": [
+     {
+      "name": "query"
+     }
+    ],
+    "icon": "search"
+   },
+   {
+    "id": "maps",
+    "name": "Directions To",
+    "alias": "dir",
+    "arguments": [
+     {
+      "name": "place"
+     }
+    ],
+    "icon": "map"
+   }
+  ]
+ },
+ "run": {}
+}

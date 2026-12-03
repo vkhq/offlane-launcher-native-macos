@@ -1,0 +1,12 @@
+{
+ "title": "⌘K: the action panel",
+ "steps": [
+  {
+   "type": "saf"
+  },
+  {
+   "press": "Meta+k",
+   "settle": 150
+  }
+ ]
+}

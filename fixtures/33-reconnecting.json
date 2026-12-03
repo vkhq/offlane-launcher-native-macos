@@ -1,0 +1,412 @@
+{
+ "title": "Reconnecting: the rows dimmed while the core is away (native only)",
+ "apps": [
+  {
+   "id": "app:/Applications/Safari.app",
+   "source": "app",
+   "title": "Safari",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Safari.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Preview.app",
+   "source": "app",
+   "title": "Preview",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Preview.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Mail.app",
+   "source": "app",
+   "title": "Mail",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Mail.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Notes.app",
+   "source": "app",
+   "title": "Notes",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Notes.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Calendar.app",
+   "source": "app",
+   "title": "Calendar",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Calendar.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Reminders.app",
+   "source": "app",
+   "title": "Reminders",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Reminders.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Photos.app",
+   "source": "app",
+   "title": "Photos",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Photos.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Messages.app",
+   "source": "app",
+   "title": "Messages",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Messages.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Maps.app",
+   "source": "app",
+   "title": "Maps",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Maps.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Music.app",
+   "source": "app",
+   "title": "Music",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Music.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Keynote.app",
+   "source": "app",
+   "title": "Keynote",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Keynote.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Pages.app",
+   "source": "app",
+   "title": "Pages",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Pages.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Numbers.app",
+   "source": "app",
+   "title": "Numbers",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Numbers.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Terminal.app",
+   "source": "app",
+   "title": "Terminal",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Terminal.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Xcode.app",
+   "source": "app",
+   "title": "Xcode",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Xcode.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Finder.app",
+   "source": "app",
+   "title": "Finder",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Finder.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Visual Studio Code.app",
+   "source": "app",
+   "title": "Visual Studio Code",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Visual Studio Code.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/Applications/Replay.app",
+   "source": "app",
+   "title": "Replay",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/Applications/Replay.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  },
+  {
+   "id": "app:/System/Applications/System Settings.app",
+   "source": "app",
+   "title": "System Settings",
+   "actions": [
+    "open",
+    "reveal",
+    "copy-path",
+    "set-alias",
+    "set-hotkey",
+    "pin",
+    "unpin",
+    "hide-item",
+    "reset-ranking"
+   ],
+   "icon": {
+    "type": "cached",
+    "key": "/System/Applications/System Settings.app"
+   },
+   "dimmed": "Reconnecting to Offlane"
+  }
+ ],
+ "context": {
+  "note": "Reconnecting to Offlane…"
+ },
+ "steps": [
+  {
+   "type": "saf"
+  }
+ ]
+}

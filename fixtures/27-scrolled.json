@@ -1,0 +1,507 @@
+{
+ "title": "30 rows, scrolled to the 22nd",
+ "clips": [
+  {
+   "id": "clip:1",
+   "source": "clip",
+   "title": "Meet at the station at 6, platform 4",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 2 min ago"
+  },
+  {
+   "id": "clip:2",
+   "source": "clip",
+   "title": "https://example.com/docs/getting-started",
+   "clip": "link",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "open-link",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Safari · 10 min ago"
+  },
+  {
+   "id": "clip:3",
+   "source": "clip",
+   "title": "Image 1280 × 960",
+   "clip": "image",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Preview · 1 hr ago",
+   "detail": {
+    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCAzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjM2I4MmY2Ii8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMSIgcj0iNSIgZmlsbD0iI2ZkZTA0NyIvPjxwYXRoIGQ9Ik0wIDMwIDE1IDE2bDkgOCA2LTUgMTAgMTFaIiBmaWxsPSIjMTZhMzRhIi8+PC9zdmc+",
+    "metadata": [
+     {
+      "label": "Size",
+      "value": "1280 × 960"
+     }
+    ]
+   }
+  },
+  {
+   "id": "clip:4",
+   "source": "clip",
+   "title": "#E5432A",
+   "clip": "colour",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Terminal · Yesterday",
+   "detail": {
+    "colour": "#e5432a",
+    "metadata": []
+   }
+  },
+  {
+   "id": "clip:5",
+   "source": "clip",
+   "title": "Copied line 5: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 5 days ago"
+  },
+  {
+   "id": "clip:6",
+   "source": "clip",
+   "title": "Copied line 6: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 6 days ago"
+  },
+  {
+   "id": "clip:7",
+   "source": "clip",
+   "title": "Copied line 7: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 7 days ago"
+  },
+  {
+   "id": "clip:8",
+   "source": "clip",
+   "title": "Copied line 8: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 8 days ago"
+  },
+  {
+   "id": "clip:9",
+   "source": "clip",
+   "title": "Copied line 9: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 9 days ago"
+  },
+  {
+   "id": "clip:10",
+   "source": "clip",
+   "title": "Copied line 10: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 10 days ago"
+  },
+  {
+   "id": "clip:11",
+   "source": "clip",
+   "title": "Copied line 11: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 11 days ago"
+  },
+  {
+   "id": "clip:12",
+   "source": "clip",
+   "title": "Copied line 12: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 12 days ago"
+  },
+  {
+   "id": "clip:13",
+   "source": "clip",
+   "title": "Copied line 13: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 13 days ago"
+  },
+  {
+   "id": "clip:14",
+   "source": "clip",
+   "title": "Copied line 14: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 14 days ago"
+  },
+  {
+   "id": "clip:15",
+   "source": "clip",
+   "title": "Copied line 15: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 15 days ago"
+  },
+  {
+   "id": "clip:16",
+   "source": "clip",
+   "title": "Copied line 16: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 16 days ago"
+  },
+  {
+   "id": "clip:17",
+   "source": "clip",
+   "title": "Copied line 17: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 17 days ago"
+  },
+  {
+   "id": "clip:18",
+   "source": "clip",
+   "title": "Copied line 18: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 18 days ago"
+  },
+  {
+   "id": "clip:19",
+   "source": "clip",
+   "title": "Copied line 19: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 19 days ago"
+  },
+  {
+   "id": "clip:20",
+   "source": "clip",
+   "title": "Copied line 20: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 20 days ago"
+  },
+  {
+   "id": "clip:21",
+   "source": "clip",
+   "title": "Copied line 21: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 21 days ago"
+  },
+  {
+   "id": "clip:22",
+   "source": "clip",
+   "title": "Copied line 22: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 22 days ago"
+  },
+  {
+   "id": "clip:23",
+   "source": "clip",
+   "title": "Copied line 23: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 23 days ago"
+  },
+  {
+   "id": "clip:24",
+   "source": "clip",
+   "title": "Copied line 24: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 24 days ago"
+  },
+  {
+   "id": "clip:25",
+   "source": "clip",
+   "title": "Copied line 25: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 25 days ago"
+  },
+  {
+   "id": "clip:26",
+   "source": "clip",
+   "title": "Copied line 26: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 26 days ago"
+  },
+  {
+   "id": "clip:27",
+   "source": "clip",
+   "title": "Copied line 27: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 27 days ago"
+  },
+  {
+   "id": "clip:28",
+   "source": "clip",
+   "title": "Copied line 28: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 28 days ago"
+  },
+  {
+   "id": "clip:29",
+   "source": "clip",
+   "title": "Copied line 29: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 29 days ago"
+  },
+  {
+   "id": "clip:30",
+   "source": "clip",
+   "title": "Copied line 30: the quick brown fox",
+   "clip": "text",
+   "actions": [
+    "paste-clip",
+    "copy-clip",
+    "pin",
+    "delete-clip",
+    "delete-all-clips"
+   ],
+   "subtitle": "Notes · 30 days ago"
+  }
+ ],
+ "steps": [
+  {
+   "type": "c "
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowDown"
+  }
+ ]
+}

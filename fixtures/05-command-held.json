@@ -1,0 +1,15 @@
+{
+ "title": "⌘ held: the rows show ⌘1…⌘9",
+ "steps": [
+  {
+   "type": "rep",
+   "settle": 200
+  },
+  {
+   "down": "Meta"
+  },
+  {
+   "wait": 450
+  }
+ ]
+}

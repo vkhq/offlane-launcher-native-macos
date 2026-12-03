@@ -1,0 +1,122 @@
+{
+ "title": "A list view",
+ "pushView": {
+  "viewId": "v1",
+  "view": {
+   "type": "list",
+   "title": "Search Snippets",
+   "searchPlaceholder": "Search snippets…",
+   "sections": [
+    {
+     "title": "Snippets",
+     "items": [
+      {
+       "id": "snippet:00000000000000000000000000000001",
+       "source": "snippet",
+       "title": "Email signature",
+       "subtitle": "Kind regards, …",
+       "alias": ";sig",
+       "actions": [
+        "insert-snippet",
+        "copy-snippet",
+        "edit-snippet",
+        "delete-snippet"
+       ],
+       "detail": {
+        "text": "Kind regards,\nAlex",
+        "metadata": [
+         {
+          "label": "Keyword",
+          "value": ";sig"
+         },
+         {
+          "label": "Used",
+          "value": "12 times"
+         }
+        ]
+       }
+      },
+      {
+       "id": "snippet:00000000000000000000000000000002",
+       "source": "snippet",
+       "title": "Address",
+       "subtitle": "1 Infinite Loop, …",
+       "alias": ";addr",
+       "actions": [
+        "insert-snippet",
+        "copy-snippet",
+        "edit-snippet",
+        "delete-snippet"
+       ],
+       "detail": {
+        "text": "1 Infinite Loop\nCupertino",
+        "metadata": [
+         {
+          "label": "Keyword",
+          "value": ";addr"
+         },
+         {
+          "label": "Used",
+          "value": "4 times"
+         }
+        ]
+       }
+      },
+      {
+       "id": "snippet:00000000000000000000000000000003",
+       "source": "snippet",
+       "title": "Meeting link",
+       "subtitle": "https://meet.example.com/…",
+       "alias": ";meet",
+       "actions": [
+        "insert-snippet",
+        "copy-snippet",
+        "edit-snippet",
+        "delete-snippet"
+       ],
+       "detail": {
+        "text": "https://meet.example.com/abc-defg",
+        "metadata": [
+         {
+          "label": "Keyword",
+          "value": ";meet"
+         },
+         {
+          "label": "Used",
+          "value": "31 times"
+         }
+        ]
+       }
+      },
+      {
+       "id": "snippet:00000000000000000000000000000004",
+       "source": "snippet",
+       "title": "Shrug",
+       "subtitle": "¯\\_(ツ)_/¯",
+       "alias": ";shrug",
+       "actions": [
+        "insert-snippet",
+        "copy-snippet",
+        "edit-snippet",
+        "delete-snippet"
+       ],
+       "detail": {
+        "text": "¯\\_(ツ)_/¯",
+        "metadata": [
+         {
+          "label": "Keyword",
+          "value": ";shrug"
+         },
+         {
+          "label": "Used",
+          "value": "Never"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

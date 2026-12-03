@@ -1,0 +1,14 @@
+{
+ "title": "Alias capsules: an app's and quicklinks'",
+ "state": {
+  "aliases": {
+   "app:/Applications/Safari.app": "sf",
+   "app:/Applications/Terminal.app": "t"
+  }
+ },
+ "steps": [
+  {
+   "type": "s"
+  }
+ ]
+}

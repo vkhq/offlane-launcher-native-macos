@@ -1,0 +1,9 @@
+{
+ "title": "The calculator's answer",
+ "steps": [
+  {
+   "type": "12*4.5",
+   "settle": 200
+  }
+ ]
+}

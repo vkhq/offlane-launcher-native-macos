@@ -1,0 +1,29 @@
+{
+ "title": "⌘K: a destructive action asked for twice",
+ "run": {
+  "file:/Users/you/Documents/Report Q3.pdf trash": [
+   {
+    "kind": "done",
+    "hide": false,
+    "confirm": true
+   }
+  ]
+ },
+ "steps": [
+  {
+   "type": "f report",
+   "settle": 200
+  },
+  {
+   "press": "Meta+k",
+   "settle": 150
+  },
+  {
+   "type": "trash"
+  },
+  {
+   "press": "Enter",
+   "settle": 150
+  }
+ ]
+}

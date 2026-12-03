@@ -1,0 +1,224 @@
+#!/usr/bin/env node
+// Captures the reference: the real launcher page (built by build.mjs) in each
+// fixture's state, at 750×475 @2x over a flat #1e1e1e backdrop that stands in
+// for the panel's material. For each fixture in fixtures/ it writes
+//   <out>/<name>.png         the panel
+//   <out>/<name>.menu.png    a dropdown's menu window, when one is open
+//   <out>/<name>.json        geometry: named probes and every element drawn,
+//                            with its rect, font, colour, border, radius and
+//                            opacity
+// Run: node reference/harness/capture-reference.mjs [--out dir] [names…]
+// (default out: reference/shots). Chromium comes from Playwright.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { chromium } from 'playwright';
+
+import { build } from './build.mjs';
+import { PROBES, geometry } from './probes.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '../..');
+const fixturesDir = join(root, 'fixtures');
+
+/** The panel's size (plan Appendix A), and the backdrop under its tint. */
+const PANEL = { width: 750, height: 475 };
+const BACKDROP = { r: 30, g: 30, b: 30, a: 1 };
+/** The screen a menu's window measures its room on: a 14-inch MacBook's
+ *  default, with the panel where Appendix A puts it (22% down). */
+const SCREEN = { width: 1512, height: 982 };
+/** Every fixture is seen at this moment: frecency and clocks depend on it. */
+const NOW = new Date('2026-12-03T10:00:00Z');
+
+const args = process.argv.slice(2);
+let out = join(root, 'reference/shots');
+const only = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--out') out = args[++i];
+  else only.push(args[i]);
+}
+
+/** A fixture over fixtures/common.json (shared apps, files and the rest),
+ *  unless it says `"common": false`. */
+function loadFixture(name) {
+  const own = JSON.parse(readFileSync(join(fixturesDir, `${name}.json`), 'utf8'));
+  if (own.common === false) return own;
+  const common = JSON.parse(readFileSync(join(fixturesDir, 'common.json'), 'utf8'));
+  return {
+    ...common,
+    ...own,
+    state: { ...common.state, ...own.state },
+    run: { ...common.run, ...own.run },
+  };
+}
+
+const names = readdirSync(fixturesDir)
+  .filter((file) => /^\d\d-.*\.json$/.test(file))
+  .map((file) => file.replace(/\.json$/, ''))
+  .filter((name) => only.length === 0 || only.some((want) => name.startsWith(want)))
+  .sort();
+
+/**
+ * Decision D4: every word as the reference has it, except words that name a
+ * feature the native launcher leaves out (tools, plan 2.4). Made in the DOM
+ * before the shot, so the layout reflows as the native one should.
+ */
+function applyD4() {
+  const field = document.querySelector('input[aria-label="Search Offlane"]');
+  if (field?.placeholder === 'Search, or drop a file…') field.placeholder = 'Search…';
+  // Settings › Launcher: the rows for tools and for what the native launcher
+  // leaves out (plan 2.4), and the Finder section, which is only Use Finder
+  // Selection.
+  const LEFT_OUT_ROWS = ['Notify When Done', 'Return on a File', 'Save Results', 'Just Now'];
+  for (const label of document.querySelectorAll('#settings-pane p.font-medium')) {
+    if (!LEFT_OUT_ROWS.includes(label.textContent ?? '')) continue;
+    let row = label;
+    while (row.parentElement && !row.parentElement.className.includes('[&>*+*]:border-t')) {
+      row = row.parentElement;
+    }
+    row.remove();
+  }
+  for (const heading of document.querySelectorAll('#settings-pane section > header > h2')) {
+    if (heading.textContent === 'Finder') heading.closest('section')?.remove();
+  }
+  // "Hold ⇥" on a file's row in the footer: holding files is a tool feature.
+  for (const span of document.querySelectorAll('span')) {
+    if (span.textContent === 'Hold' && span.nextElementSibling?.textContent === '⇥') {
+      span.nextElementSibling.remove();
+      span.remove();
+    }
+  }
+}
+
+async function settle(page) {
+  await page.evaluate(() => document.fonts.ready);
+  // Two frames: what React last rendered is drawn.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+}
+
+async function step(page, s) {
+  if (s.type !== undefined) await page.keyboard.type(s.type, { delay: 15 });
+  else if (s.press) await page.keyboard.press(s.press);
+  else if (s.down) await page.keyboard.down(s.down);
+  else if (s.up) await page.keyboard.up(s.up);
+  else if (s.wait) await page.waitForTimeout(s.wait);
+  else if (s.click) await page.click(s.click);
+  else if (s.scroll) {
+    await page.evaluate(({ selector, top }) => {
+      const box = document.querySelector(selector);
+      if (box) box.scrollTop = top;
+    }, s.scroll);
+  } else if (s.scrollTo) {
+    await page.evaluate((text) => {
+      const heading = [...document.querySelectorAll('h2, h3, p, span')].find(
+        (el) => el.textContent?.trim() === text,
+      );
+      heading?.scrollIntoView({ block: 'start' });
+    }, s.scrollTo);
+  } else throw new Error(`unknown step ${JSON.stringify(s)}`);
+  // Main answers on the next turn of the loop; let that land.
+  await page.waitForTimeout(s.settle ?? 60);
+}
+
+async function capture(browser, name, build) {
+  const fixture = loadFixture(name);
+  const pageName = fixture.page ?? 'launcher';
+  const viewport = { ...PANEL, ...fixture.viewport };
+  const context = await browser.newContext({ viewport, screen: SCREEN, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(`console: ${message.text()}`);
+  });
+  await page.clock.setFixedTime(NOW);
+  await page.addInitScript((f) => {
+    window.__fixture = f;
+    // Where a menu's window asks to be, for the capture to size it so.
+    const open = window.open.bind(window);
+    window.open = (url, target, features) => {
+      window.__menuFeatures = features;
+      return open(url, target, features);
+    };
+  }, fixture);
+  const backdrop = async (p) =>
+    (await context.newCDPSession(p)).send('Emulation.setDefaultBackgroundColorOverride', {
+      color: BACKDROP,
+    });
+  await backdrop(page);
+  let menu = null;
+  context.on('page', (popup) => {
+    menu = popup;
+  });
+
+  const url = pathToFileURL(join(build, `${pageName}.html`));
+  if (fixture.sheet) url.hash = fixture.sheet;
+  await page.goto(url.href);
+  if (pageName === 'launcher') {
+    await page.waitForFunction(() => window.__harness.calls.some((c) => c.name === 'search'));
+    await page.evaluate(() => window.__harness.show());
+    await page.waitForTimeout(80);
+  } else if (pageName === 'settings') {
+    await page.waitForSelector('#settings-pane > *');
+  } else {
+    await page.waitForSelector('[data-cell]');
+  }
+  for (const s of fixture.steps ?? []) await step(page, s);
+  await page.evaluate(applyD4);
+  await settle(page);
+
+  const result = {
+    name,
+    title: fixture.title,
+    page: pageName,
+    viewport,
+    scale: 2,
+    backdrop: '#1e1e1e',
+    probes: await page.evaluate(geometry, PROBES),
+  };
+  await page.screenshot({ path: join(out, `${name}.png`) });
+
+  if (menu) {
+    await menu.waitForLoadState();
+    const features = await page.evaluate(() => window.__menuFeatures ?? '');
+    const asked = Object.fromEntries(
+      features.split(',').map((pair) => pair.split('=').map((v) => v.trim())),
+    );
+    const heights = await page.evaluate(() =>
+      window.__harness.calls.filter((c) => c.name === 'menuHeight').map((c) => c.args[0]),
+    );
+    const size = {
+      width: Number(asked.width),
+      height: heights.at(-1) ?? Number(asked.height),
+    };
+    await backdrop(menu);
+    await menu.setViewportSize(size);
+    await settle(menu);
+    result.menu = {
+      at: { x: Number(asked.left), y: Number(asked.top) },
+      size,
+      probes: await menu.evaluate(geometry, PROBES),
+    };
+    await menu.screenshot({ path: join(out, `${name}.menu.png`) });
+  }
+  result.problems = problems;
+  writeFileSync(join(out, `${name}.json`), `${JSON.stringify(result, null, 1)}\n`);
+  await context.close();
+  return problems;
+}
+
+mkdirSync(out, { recursive: true });
+const built = await build();
+const browser = await chromium.launch();
+let failed = 0;
+for (const name of names) {
+  const problems = await capture(browser, name, built);
+  console.log(`${problems.length ? '!' : '✓'} ${name}${problems.length ? `\n    ${problems.join('\n    ')}` : ''}`);
+  if (problems.some((p) => p.startsWith('page error'))) failed += 1;
+}
+await browser.close();
+console.log(`${names.length} states → ${out}`);
+if (failed) process.exit(1);

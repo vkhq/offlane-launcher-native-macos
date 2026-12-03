@@ -1,0 +1,99 @@
+{
+ "title": "A form view: every field, and an error",
+ "pushView": {
+  "viewId": "v4",
+  "view": {
+   "type": "form",
+   "title": "Create Quicklink",
+   "submit": "Save Quicklink",
+   "fields": [
+    {
+     "id": "name",
+     "label": "Name",
+     "kind": "text",
+     "value": "",
+     "placeholder": "Quicklink name",
+     "required": true
+    },
+    {
+     "id": "link",
+     "label": "Link",
+     "kind": "text",
+     "value": "https://github.com/search?q={query}",
+     "link": true,
+     "hint": "Use {query} where what you type goes."
+    },
+    {
+     "id": "notes",
+     "label": "Notes",
+     "kind": "text",
+     "value": "For code and issues.",
+     "multiline": true
+    },
+    {
+     "id": "open",
+     "label": "Open With",
+     "kind": "dropdown",
+     "value": "default",
+     "options": [
+      {
+       "value": "default",
+       "label": "Default Browser"
+      },
+      {
+       "value": "safari",
+       "label": "Safari"
+      },
+      {
+       "value": "firefox",
+       "label": "Firefox"
+      },
+      {
+       "value": "chrome",
+       "label": "Chrome"
+      }
+     ]
+    },
+    {
+     "id": "icon",
+     "label": "Icon",
+     "kind": "icon",
+     "value": "search",
+     "from": "link"
+    },
+    {
+     "id": "tags",
+     "label": "Tags",
+     "kind": "tags",
+     "value": "code, work",
+     "placeholder": "Add a tag"
+    },
+    {
+     "id": "hotkey",
+     "label": "Hotkey",
+     "kind": "hotkey",
+     "value": "Control+Alt+G"
+    },
+    {
+     "id": "private",
+     "label": "Private",
+     "kind": "checkbox",
+     "value": false,
+     "hint": "Never shown in suggestions."
+    }
+   ]
+  }
+ },
+ "submit": {
+  "kind": "errors",
+  "errors": {
+   "name": "A quicklink needs a name."
+  }
+ },
+ "steps": [
+  {
+   "press": "Meta+Enter",
+   "settle": 150
+  }
+ ]
+}

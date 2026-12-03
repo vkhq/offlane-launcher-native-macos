@@ -1,0 +1,15 @@
+{
+ "title": "The fade at the end of a scrolled list",
+ "steps": [
+  {
+   "type": "e",
+   "settle": 250
+  },
+  {
+   "scroll": {
+    "selector": "div.overflow-y-auto",
+    "top": 120
+   }
+  }
+ ]
+}

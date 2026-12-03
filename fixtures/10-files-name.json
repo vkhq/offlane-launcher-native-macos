@@ -1,0 +1,9 @@
+{
+ "title": "\"f a\": type part of a file's name",
+ "steps": [
+  {
+   "type": "f a",
+   "settle": 200
+  }
+ ]
+}
