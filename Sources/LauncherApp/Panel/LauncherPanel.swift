@@ -19,9 +19,10 @@ final class LauncherPanel: NSPanel {
             backing: .buffered,
             defer: false
         )
+        // Floating first: setting it puts the level back to .floating.
+        isFloatingPanel = true
         level = .popUpMenu
         collectionBehavior = Self.behavior
-        isFloatingPanel = true
         hidesOnDeactivate = false
         becomesKeyOnlyIfNeeded = false
         isMovable = false
@@ -41,5 +42,17 @@ final class LauncherPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     /// Never main: the front app keeps its main window.
     override var canBecomeMain: Bool { false }
+
+    private lazy var keyFieldEditor: KeyFieldEditor = {
+        let editor = KeyFieldEditor()
+        editor.isFieldEditor = true
+        return editor
+    }()
+
+    /// The search field gets the editor that reports composing text.
+    override func fieldEditor(_ createFlag: Bool, for object: Any?) -> NSText? {
+        if object is KeyField { return keyFieldEditor }
+        return super.fieldEditor(createFlag, for: object)
+    }
 }
 #endif

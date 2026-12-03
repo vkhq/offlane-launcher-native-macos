@@ -16,7 +16,7 @@ final class FontSpikeTests: XCTestCase {
         let fonts = try InterFonts(folder: Self.folder)
         XCTAssertTrue(fonts.isComplete, "CoreText didn't load every WOFF2 file")
         let font = try XCTUnwrap(fonts.font(face: 0, size: 13, weight: 500))
-        print("spike font: family \(CTFontCopyFamilyName(font)), name \(CTFontCopyPostScriptName(font))")
+        SpikeLog.note("spike font: family \(CTFontCopyFamilyName(font)), name \(CTFontCopyPostScriptName(font))")
         let axes = (CTFontCopyVariationAxes(font) as? [[CFString: Any]]) ?? []
         let tags = axes.compactMap { ($0[kCTFontVariationAxisIdentifierKey] as? NSNumber)?.uint32Value }
         XCTAssertEqual(tags, [0x7767_6874], "only the weight axis")
@@ -26,8 +26,9 @@ final class FontSpikeTests: XCTestCase {
         let fonts = try InterFonts(folder: Self.folder)
         for weight in [400, 500, 600] {
             let font = try XCTUnwrap(fonts.font(face: 0, size: 13, weight: weight))
+            // CoreText leaves an axis at its default (400) out.
             let variation = CTFontCopyVariation(font) as? [NSNumber: NSNumber]
-            XCTAssertEqual(variation?[InterFonts.weightAxis]?.intValue, weight)
+            XCTAssertEqual(variation?[InterFonts.weightAxis]?.intValue ?? 400, weight)
         }
         // Heavier is wider: the axis really changes the glyphs.
         XCTAssertLessThan(
@@ -60,7 +61,7 @@ final class FontSpikeTests: XCTestCase {
             XCTAssertEqual(ours, item.width, accuracy: 0.5, "\(item.text) at \(item.size)/\(item.weight)")
         }
         lines.append(String(format: "  worst %.3f pt", worst))
-        print(lines.joined(separator: "\n"))
+        SpikeLog.note(lines.joined(separator: "\n"))
     }
 }
 #endif

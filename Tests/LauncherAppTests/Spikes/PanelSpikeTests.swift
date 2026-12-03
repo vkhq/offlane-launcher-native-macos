@@ -25,14 +25,25 @@ final class PanelSpikeTests: XCTestCase {
         XCTAssertEqual(panel.appearance?.name, .darkAqua)
     }
 
-    /// Made key while the app is not active, it gets the keys and the app
-    /// stays inactive.
+    /// With another app in front, the panel is made key: it gets the keys,
+    /// and the other app stays the active, frontmost one.
     func testTakesKeysWithoutActivating() throws {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        app.deactivate()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
-        let wasActive = app.isActive
+        // As the app itself has, so launching's own activation is behind us.
+        app.finishLaunching()
+        let finder = Process()
+        finder.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        finder.arguments = ["-a", "Finder"]
+        try finder.run()
+        finder.waitUntilExit()
+        let me = ProcessInfo.processInfo.processIdentifier
+        let deadline = Date().addingTimeInterval(5)
+        while Date() < deadline, app.isActive || NSWorkspace.shared.frontmostApplication?.processIdentifier == me {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        }
+        let front = NSWorkspace.shared.frontmostApplication
+        let before = "front \(front?.bundleIdentifier ?? "none"), this app active \(app.isActive)"
 
         let panel = LauncherPanel(contentRect: CGRect(x: 200, y: 200, width: 750, height: 475))
         let field = KeyField(frame: CGRect(x: 16, y: 400, width: 600, height: 24))
@@ -40,16 +51,20 @@ final class PanelSpikeTests: XCTestCase {
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(field)
         defer { panel.orderOut(nil) }
-        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        let after = NSWorkspace.shared.frontmostApplication
+        SpikeLog.note(
+            "spike panel: before \(before); after: front \(after?.bundleIdentifier ?? "none"), "
+                + "this app active \(app.isActive), panel key \(panel.isKeyWindow), level \(panel.level.rawValue)")
 
-        print("spike panel: app active before \(wasActive), after \(app.isActive); panel key \(panel.isKeyWindow)")
+        XCTAssertNotEqual(front?.processIdentifier, me, "another app should be in front first")
         XCTAssertTrue(panel.isKeyWindow)
         XCTAssertTrue(panel.isVisible)
-        if !wasActive { XCTAssertFalse(app.isActive, "showing the panel activated the app") }
+        XCTAssertFalse(app.isActive, "showing the panel activated the app")
+        XCTAssertEqual(after?.processIdentifier, front?.processIdentifier, "the front app changed")
 
         // A key typed goes to the field.
-        let event = try XCTUnwrap(KeyEvents.key("a", keyCode: 0, window: panel))
-        panel.sendEvent(event)
+        panel.sendEvent(try XCTUnwrap(KeyEvents.key("a", keyCode: 0, window: panel)))
         XCTAssertEqual((field.currentEditor() as? NSTextView)?.string, "a")
     }
 }

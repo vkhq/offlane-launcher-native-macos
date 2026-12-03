@@ -41,7 +41,7 @@ final class PeerCheckSpikeTests: XCTestCase {
         let socket = try Self.connect(path)
         XCTAssertEqual(try socket.peerProcess(), server.pid)
         let token = try socket.peerToken()
-        print("spike peer: nc is \(PeerCheck.describe(token))")
+        SpikeLog.note("spike peer: nc is \(PeerCheck.describe(token))")
         XCTAssertEqual(PeerCheck.check(token, requirement: "anchor apple"), .trusted)
         XCTAssertEqual(PeerCheck.check(token, requirement: Self.offlane), .refused(Self.requirementFailed))
     }
@@ -56,10 +56,10 @@ final class PeerCheckSpikeTests: XCTestCase {
         let socket = try Self.connect(path)
         XCTAssertEqual(try socket.peerProcess(), server.pid)
         let token = try socket.peerToken()
-        print("spike peer: the ad-hoc server is \(PeerCheck.describe(token))")
+        SpikeLog.note("spike peer: the ad-hoc server is \(PeerCheck.describe(token))")
         for requirement in ["anchor apple", "anchor apple generic", Self.offlane] {
             let verdict = PeerCheck.check(token, requirement: requirement)
-            print("spike peer: ad hoc against \(requirement) → \(verdict)")
+            SpikeLog.note("spike peer: ad hoc against \(requirement) → \(verdict)")
             XCTAssertNotEqual(verdict, .trusted, requirement)
         }
     }
@@ -73,7 +73,7 @@ final class PeerCheckSpikeTests: XCTestCase {
         let token = try socket.peerToken()
         server.stop()
         let verdict = PeerCheck.check(token, requirement: "anchor apple")
-        print("spike peer: a server that has gone → \(verdict)")
+        SpikeLog.note("spike peer: a server that has gone → \(verdict)")
         XCTAssertNotEqual(verdict, .trusted)
     }
 

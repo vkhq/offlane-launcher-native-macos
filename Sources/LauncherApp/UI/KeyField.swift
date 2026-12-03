@@ -5,7 +5,10 @@ import LauncherKit
 /// The search field: an `NSTextField` whose editor hands ↑/↓ (and ⌃P/⌃N),
 /// ⇥, Esc, ↵ and ⌫ to the launcher first, through the text system's
 /// commands. While an input method is composing (marked text), every key
-/// stays with the input method, as the reference does with `isComposing`.
+/// stays with the input method, as the reference does with `isComposing`;
+/// the text being composed is still reported, as the reference searches on
+/// every input event. In a `LauncherPanel`, which gives it a
+/// `KeyFieldEditor`; elsewhere, composing text is reported once committed.
 final class KeyField: NSTextField, NSTextFieldDelegate {
     /// A command from the keys; true if the launcher took it.
     var onCommand: ((FieldCommand) -> Bool)?
@@ -42,9 +45,38 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     }
 
     func controlTextDidChange(_ notification: Notification) {
-        // The editor's own text: asking the field would end the editing.
-        let editor = notification.userInfo?["NSFieldEditor"] as? NSTextView
-        onText?(editor?.string ?? stringValue, editor?.hasMarkedText() ?? false)
+        report(notification.userInfo?["NSFieldEditor"] as? NSTextView)
+    }
+
+    /// The last text reported, so a change seen twice is reported once.
+    private var reported: (text: String, composing: Bool)?
+
+    /// Reports the editor's own text: asking the field would end the editing.
+    func report(_ editor: NSTextView?) {
+        let now = (text: editor?.string ?? stringValue, composing: editor?.hasMarkedText() ?? false)
+        if let reported, reported == now { return }
+        reported = now
+        onText?(now.text, now.composing)
+    }
+
+    /// Cleared from outside (on hide): the next text is new.
+    override var stringValue: String {
+        didSet { reported = nil }
+    }
+}
+
+/// The editor a `LauncherPanel` gives its `KeyField`s: the window's usual
+/// field editor, which also says when an input method changes the text it
+/// is composing (the text system posts no text change for that).
+final class KeyFieldEditor: NSTextView {
+    override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        (delegate as? KeyField)?.report(self)
+    }
+
+    override func unmarkText() {
+        super.unmarkText()
+        (delegate as? KeyField)?.report(self)
     }
 }
 #endif

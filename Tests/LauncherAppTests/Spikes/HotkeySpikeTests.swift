@@ -47,7 +47,7 @@ final class HotkeySpikeTests: XCTestCase {
     func testDefaultHotkey() throws {
         let combo = try XCTUnwrap(HotkeyCombo(accelerator: "Alt+Space"))
         let outcome = Hotkeys.shared.register(combo) {}
-        print("spike hotkey: ⌥Space → \(outcome)")
+        SpikeLog.note("spike hotkey: ⌥Space → \(outcome)")
         switch outcome {
         case .registered(let handle): Hotkeys.shared.unregister(handle)
         case .taken: break
@@ -59,7 +59,7 @@ final class HotkeySpikeTests: XCTestCase {
     func testSameAppTwice() throws {
         let first = Hotkeys.shared.register(rare) {}
         let second = Hotkeys.shared.register(rare) {}
-        print("spike hotkey: same app twice → \(first), then \(second)")
+        SpikeLog.note("spike hotkey: same app twice → \(first), then \(second)")
         for outcome in [first, second] {
             if case .registered(let handle) = outcome { Hotkeys.shared.unregister(handle) }
         }
@@ -76,7 +76,7 @@ final class HotkeySpikeTests: XCTestCase {
         XCTAssertEqual(status, "0", "the other process registered it")
 
         let outcome = Hotkeys.shared.register(rare) {}
-        print("spike hotkey: held by another process → \(outcome)")
+        SpikeLog.note("spike hotkey: held by another process → \(outcome)")
         if case .registered(let handle) = outcome { Hotkeys.shared.unregister(handle) }
         XCTAssertEqual(outcome, .taken)
 
