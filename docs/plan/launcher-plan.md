@@ -2562,8 +2562,8 @@ What the batches learned, newest last.
 - **Verified.** Linux (session): 196 LauncherKit tests (the probe tests
   gone; new: the panel's parts, scrolling with no room for a bar, the bar's
   keys, the motion rule, the sheets). Mac: run
-  [RUN_URL](RUN_URL) (tests on, at the goldens' commit, the last code
-  commit before it) green: generated files current, APP_TESTS app tests
+  [47179301005](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47179301005) (tests on, at the goldens' commit, the last code
+  commit before it) green: generated files current, all 108 app tests
   (new: the list as a scroll view following and followed by the model, the
   bar's buttons, the announcement, the fade and Reduce Motion), the 54
   snapshots against their goldens. The goldens were recorded in run
