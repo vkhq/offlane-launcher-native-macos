@@ -569,9 +569,8 @@ the steps are in section 9, N0.
 until M0 (corners and shadow in `PanelFrame`). Done when: the "empty background"
 snapshot passes, and you check it against the M0 shots. `[mac][owner]`
 
-**N1.3 Search row.** Batch 4 (3 Dec 2026): built; geometry and ink placement of
-states 1 and 18 pass, their pixel check doesn't yet (font smoothing, see
-Native findings). The rest of those states comes with N1.4. The glyph, the field (17 pt medium, per D4), the pin
+**N1.3 Search row.** ✅ Batch 4 (3 Dec 2026): states 1 and 18 pass on the Mac,
+geometry, ink and pixels (after turning font smoothing off, see Native findings). The rest of those states comes with N1.4. The glyph, the field (17 pt medium, per D4), the pin
 button. Done when: states 1 and 18 pass. `[mac]`
 
 **N1.4 Result list.**
@@ -1184,12 +1183,12 @@ What the batches learned, newest last.
   The reference turns macOS's font smoothing off
   (`-webkit-font-smoothing: antialiased`, launcher.css); AppKit leaves it
   on, which thickens text. The batch's last change draws `KeyField` and its
-  editor without font smoothing; **it hasn't run on the Mac** (three rounds
-  were used). Next session: run the Mac build first; if 1 and 18 still fail,
-  look at the diff images of the `parity` artifact. Note that the share is
+  editor without font smoothing; run
+  [47094666996](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47094666996)
+  (with the tests, on the batch's last commit) passes on the Mac, states 1
+  and 18 included. Note that the share is
   of the pixels compared (the search row; the rest is masked until N1.4).
-- **Left for the next batch.** States 1 and 18's pixel check, as above.
-  SwiftUI `Text` will need the same (no font smoothing) when rows are drawn
+- **Left for the next batch.** SwiftUI `Text` will need the same (no font smoothing) when rows are drawn
   in N1.4.
 - **Reference copy.** `update-reference.sh` now also copies
   `src/main/launcher/window.ts`, `appearance.ts`, `window_appearance.mm`,
