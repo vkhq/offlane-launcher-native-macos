@@ -42,6 +42,7 @@ the built app by hand.
 7. Phases and steps
 8. Batches, and what each waits for in the core plan
 9. Owner checks
+9a. Native findings
 10. Risks
 11. Preflight
 12. Appendix A: visual spec
@@ -459,7 +460,7 @@ plan first.
 
 ### Phase N0: Foundations and the parity harness
 
-**N0.1 Repo, bootstrap and a green Mac build.**
+**N0.1 Repo, bootstrap and a green Mac build.** ✅ Batch 1 (3 Dec 2026).
 
 - Build:
   - `vkhq/offlane-launcher-native-macos`;
@@ -471,7 +472,7 @@ plan first.
 - Done when: `LauncherKit` tests pass on Linux, the Mac run is green and
   uploads the app, and it opens with a menu bar icon. `[kit][mac][owner]`
 
-**N0.2 Reference copy, tokens and art.**
+**N0.2 Reference copy, tokens and art.** ✅ Batch 1 (3 Dec 2026).
 
 - Build:
   - `update-reference.sh` copies the launcher page, `shared/launcher`,
@@ -861,7 +862,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 
 | Batch | Steps | Waits for |
 |---|---|---|
-| 1 | N0.1, N0.2 | Repo and cloud environment (section 11) |
+| 1 ✅ | N0.1, N0.2 | Repo and cloud environment (section 11) |
 | 2 | N0.3, N0.4 | — |
 | 3 | N0.5, then M0 on the Mac | — |
 | 4 | N1.1, N1.2, N1.3 | — |
@@ -887,7 +888,17 @@ about one in five needs a follow-up for a failing Mac run.
 ## 9. Owner checks (at phase ends)
 
 - **N0:**
-  - the app opens with its icon;
+  - **Before batch 2:** merge `.github/workflows/mac.yml` into `main` (or the
+    whole batch 1 branch). `gh workflow run mac.yml` only finds a workflow
+    that is on the default branch; until then a push to a `claude/...`
+    branch runs it instead (with the tests), which the push trigger at the
+    top of `mac.yml` says. Once it is on `main`, that trigger can go;
+  - this repo has no licence file yet, and `reference/offlane-app` is a copy
+    of GPL-3.0 files (its `LICENSE` is copied with them): choose this repo's
+    licence;
+  - the app opens with its icon (`scripts/get-mac-build.sh <branch>`): the
+    menu bar shows Offlane's tray icon, and its menu has "Quit Offlane
+    Launcher", which quits it;
   - the panel takes keys over another app without activating it;
   - it floats over a full-screen app and on another Space;
   - ⌥Space works, and the conflict shows when another app holds it.
@@ -924,6 +935,59 @@ about one in five needs a follow-up for a failing Mac run.
   login with the core; the classic launcher is off.
 
 ---
+
+## 9a. Native findings
+
+What the batches learned, newest last.
+
+**Batch 1 (N0.1, N0.2), 3 Dec 2026**
+
+- **Verified.** Linux (session): `swift build`, 22 LauncherKit tests
+  (tokens, art, SVG parser and goldens), both generators. Mac (CI run
+  [47069885170](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47069885170),
+  macOS 27.0.1, Xcode 27.1): generated files current, the same 22 tests plus
+  the menu bar item's XCTests, `make-app.sh` (ad-hoc signed with the hardened
+  runtime, `codesign --verify --strict` passes), the app starts and stays up,
+  and the zip is uploaded. No snapshots or `parity.md` yet: they start with
+  N0.3 and N0.4 (batch 2).
+- **Toolchains.** Linux sessions use Swift 6.4.3 (`~/.swift`, installed by
+  `scripts/bootstrap.sh` from download.swift.org); the Mac runner `xcode-27`
+  has Xcode 27.1 with Swift 6.4. Swift Testing works on both; the app's tests
+  use XCTest and run on the Mac only.
+- **Dispatching the Mac build.** `gh workflow run` returns 404 while
+  `mac.yml` is not on the default branch, so batch 1 ran it from a push
+  trigger on `claude/**` branches (see Owner checks, N0).
+- **No SwiftPM resources.** `Bundle.module` looks for its resource bundle
+  beside the `.app`, which a signed app can't have. `make-app.sh` copies
+  `Sources/LauncherApp/Resources` (and the tray icons from `reference/`)
+  into `Contents/Resources`, and tests read fixtures by path. `art.json` is
+  therefore in `LauncherApp/Resources`, and LauncherKit's loader takes a URL.
+- **Every size in the launcher page is a Tailwind class** (no inline
+  styles), so `Tokens.swift` covers them all: 30 spacing steps, 9 radii,
+  9 text sizes, 3 shadows and 62 colours, named after the classes
+  (`Spacing.s9_5` is `h-9.5`, 38 pt). `tokens.json` keeps all 308 classes'
+  resolved declarations for later steps and the harness.
+- **22 of the 62 colours lie outside sRGB** (most tile colours, `red-400`,
+  `green-600`). Tokens carry Display P3 for drawing and per-channel clipped
+  sRGB for comparing with screenshots; the clipped values match Tailwind's
+  own sRGB fallbacks (`red-400` is `#ff6467` either way).
+- **Tile gradients interpolate in Oklab** (Tailwind v4's `bg-linear-to-b`
+  is `to bottom in oklab`). `art.json` carries each tile gradient as 9
+  stops already interpolated in Oklab, so SwiftUI can draw them as given.
+- **Art comes from rendering the reference components**, not from copied
+  numbers: the badge disc (r 4.9 at 16.5, 16.5, line 1.3), the white shade
+  (y 3→19), line icons on tiles (16, line 2.4), dots at 1.4× the line, the
+  glyphs (16 grid, line 1.5). If the reference changes shape, `gen-art.mjs`
+  fails loudly rather than guessing.
+- **SVG path goldens (268 paths, measured by Chromium):** lengths agree to
+  0.04%. Bounding boxes agree to 0.006 units of 24: Chromium draws arcs as
+  conics, so its circles come out a hair larger; ours are exact. At the point
+  where one subpath ends and the next starts, either point is accepted.
+- **Motion in the reference:** only in tools (job cards, the run pill: left
+  out) and in Settings' switch (`transition-colors`/`transition-transform`,
+  150 ms). The panel itself has none.
+- **Art for tools** (`toolArt`, `heldFileArt`) is in `art.json` too: it costs
+  nothing and the core already names it.
 
 ## 10. Risks
 

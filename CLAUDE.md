@@ -22,6 +22,15 @@ end of `.bootstrap/log.txt`, fix what you can and rerun `bash scripts/bootstrap.
 If a download is blocked by the network, say exactly which host, so the owner
 can allow it in the cloud environment.
 
+## Generated files
+
+- `reference/offlane-app` is the Electron launcher at `APP_PIN`
+  (`scripts/update-reference.sh [commit]`).
+- `npm run gen` regenerates `Sources/LauncherKit/Design/Tokens.swift`,
+  `Tests/LauncherKitTests/Fixtures/tokens.json`,
+  `Sources/LauncherApp/Resources/art.json` and the SVG goldens from it. The
+  Mac build fails if they are out of date. Never edit them by hand.
+
 ## What you can check here, and what only the Mac can
 
 - **Here (Linux):** `LauncherKit` builds and tests (wire codec, contract types,
