@@ -17,6 +17,19 @@ public struct FakeScenario: Codable, Sendable, Equatable {
         }
     }
 
+    /// A later part of a search's answer, sent as an event after the answer.
+    public struct Chunk: Codable, Sendable, Equatable {
+        /// After the answer is sent, wait this long (ms) first.
+        public var afterMs: Int
+        /// The whole answer as it is then (its seq and part are set when sent).
+        public var search: LauncherAnswers.Search
+
+        public init(afterMs: Int, search: LauncherAnswers.Search) {
+            self.afterMs = afterMs
+            self.search = search
+        }
+    }
+
     public var name: String
     /// What `hello` answers; nil: `{ core: "fake", version }`.
     public var hello: JSONValue?
@@ -24,10 +37,18 @@ public struct FakeScenario: Codable, Sendable, Equatable {
     public var refuseHello: Bool
     /// Search answers by what is typed; anything else finds nothing.
     public var searches: [String: LauncherAnswers.Search]
+    /// Later parts of a search's answer, by what is typed, in order.
+    public var chunks: [String: [Chunk]]
+    /// Before answering a search for this text, wait this long (ms): in
+    /// place of the method's delay.
+    public var searchDelays: [String: Int]
+    /// What `launcher.shown` answers; nil: the search for no text.
+    public var shown: LauncherAnswers.Shown?
     /// ⌘K's lists by `"<item id>\t<filter>"`.
     public var actions: [String: LauncherAnswers.Actions]
-    /// Run answers by `"<item id> <action>"` or `"<item id>"`, used in turn,
-    /// the last then repeated; otherwise done and hide.
+    /// Run answers by `"<item id> <action>"`, `"<item id> secondary"` (⌘↵)
+    /// or `"<item id>"`, used in turn, the last then repeated; otherwise done
+    /// and hide.
     public var runs: [String: [JSONValue]]
     /// Before answering a method, wait this long (ms).
     public var delays: [String: Int]
@@ -36,13 +57,18 @@ public struct FakeScenario: Codable, Sendable, Equatable {
 
     public init(
         name: String, hello: JSONValue? = nil, refuseHello: Bool = false,
-        searches: [String: LauncherAnswers.Search] = [:], actions: [String: LauncherAnswers.Actions] = [:],
+        searches: [String: LauncherAnswers.Search] = [:], chunks: [String: [Chunk]] = [:],
+        searchDelays: [String: Int] = [:], shown: LauncherAnswers.Shown? = nil,
+        actions: [String: LauncherAnswers.Actions] = [:],
         runs: [String: [JSONValue]] = [:], delays: [String: Int] = [:], events: [Event] = []
     ) {
         self.name = name
         self.hello = hello
         self.refuseHello = refuseHello
         self.searches = searches
+        self.chunks = chunks
+        self.searchDelays = searchDelays
+        self.shown = shown
         self.actions = actions
         self.runs = runs
         self.delays = delays
@@ -50,6 +76,26 @@ public struct FakeScenario: Codable, Sendable, Equatable {
     }
 
     public static func actionsKey(_ itemId: String, _ filter: String) -> String { "\(itemId)\t\(filter)" }
+
+    private enum CodingKeys: String, CodingKey {
+        case name, hello, refuseHello, searches, chunks, searchDelays, shown, actions, runs, delays, events
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            name: try c.decode(String.self, forKey: .name),
+            hello: try c.decodeIfPresent(JSONValue.self, forKey: .hello),
+            refuseHello: try c.decodeIfPresent(Bool.self, forKey: .refuseHello) ?? false,
+            searches: try c.decodeIfPresent([String: LauncherAnswers.Search].self, forKey: .searches) ?? [:],
+            chunks: try c.decodeIfPresent([String: [Chunk]].self, forKey: .chunks) ?? [:],
+            searchDelays: try c.decodeIfPresent([String: Int].self, forKey: .searchDelays) ?? [:],
+            shown: try c.decodeIfPresent(LauncherAnswers.Shown.self, forKey: .shown),
+            actions: try c.decodeIfPresent([String: LauncherAnswers.Actions].self, forKey: .actions) ?? [:],
+            runs: try c.decodeIfPresent([String: [JSONValue]].self, forKey: .runs) ?? [:],
+            delays: try c.decodeIfPresent([String: Int].self, forKey: .delays) ?? [:],
+            events: try c.decodeIfPresent([Event].self, forKey: .events) ?? [])
+    }
 }
 
 /// A stand-in for the core that speaks its protocol: frames, JSON-RPC,
@@ -124,7 +170,12 @@ public actor FakeCore {
         switch incoming {
         case .request(let request):
             received.append(.request(request))
-            let delay = scenario.delays[request.method] ?? 0
+            var delay = scenario.delays[request.method] ?? 0
+            if request.method == LauncherAnswers.searchMethod,
+               let text = request.params?.objectValue?["text"]?.stringValue,
+               let own = scenario.searchDelays[text] {
+                delay = own
+            }
             if delay == 0 {
                 answer(request, on: channel)
             } else {
@@ -144,7 +195,7 @@ public actor FakeCore {
     }
 
     private func answer(_ request: WireRequest, on channel: any ByteChannel) {
-        if cancelled.remove(request.id) != nil { return }
+        if cancelled.contains(request.id) { return }
         let outcome: Result<JSONValue, CoreError> = result(for: request)
         let response: WireResponse
         switch outcome {
@@ -153,6 +204,9 @@ public actor FakeCore {
         }
         guard let bytes = try? WireCodec.encode(.response(response)) else { return }
         try? channel.send(bytes)
+        if request.method == LauncherAnswers.searchMethod, case .success = outcome {
+            sendChunks(for: request, on: channel)
+        }
         if request.method == CoreConnection.subscribeMethod, case .success = outcome {
             for event in scenario.events {
                 Task {
@@ -163,6 +217,38 @@ public actor FakeCore {
                 }
             }
         }
+    }
+
+    /// A search's later parts, each after its pause, unless the search is
+    /// cancelled meanwhile.
+    private func sendChunks(for request: WireRequest, on channel: any ByteChannel) {
+        let params = request.params?.objectValue ?? [:]
+        let text = params["text"]?.stringValue ?? ""
+        let seq = params["seq"]?.safeInteger ?? 0
+        guard let chunks = scenario.chunks[text], !chunks.isEmpty else { return }
+        let id = request.id
+        Task {
+            for (index, chunk) in chunks.enumerated() {
+                if chunk.afterMs > 0 { try? await Task.sleep(for: .milliseconds(chunk.afterMs)) }
+                guard await self.sendChunk(
+                    chunk.search, seq: seq, part: index + 1, done: index == chunks.count - 1, request: id, on: channel) else { return }
+            }
+        }
+    }
+
+    private func sendChunk(
+        _ search: LauncherAnswers.Search, seq: Int, part: Int, done: Bool, request id: Int,
+        on channel: any ByteChannel
+    ) -> Bool {
+        if cancelled.contains(id) { return false }
+        var search = search
+        search.seq = seq
+        search.part = part
+        search.done = done
+        guard let payload = try? JSONValue(encoding: search) else { return false }
+        sendNotification(
+            CoreNotice.eventMethod, ["name": .string(LauncherAnswers.resultsEvent), "payload": payload], on: channel)
+        return true
     }
 
     private func sendNotification(_ method: String, _ params: JSONValue, on channel: any ByteChannel) {
@@ -186,7 +272,14 @@ public actor FakeCore {
             let text = params["text"]?.stringValue ?? params["query"]?.stringValue ?? ""
             var found = scenario.searches[text] ?? LauncherAnswers.Search()
             found.seq = params["seq"]?.safeInteger ?? 0
+            found.part = 0
+            if let chunks = scenario.chunks[text], !chunks.isEmpty { found.done = false }
             return encoded(found)
+        case LauncherAnswers.shownMethod:
+            var shown = scenario.shown ?? LauncherAnswers.Shown(search: scenario.searches[""] ?? LauncherAnswers.Search())
+            shown.search.seq = 0
+            shown.search.part = 0
+            return encoded(shown)
         case LauncherAnswers.actionsMethod:
             let id = params["itemId"]?.stringValue ?? ""
             let filter = params["filter"]?.stringValue ?? ""
@@ -194,6 +287,7 @@ public actor FakeCore {
         case LauncherAnswers.runMethod:
             let id = params["itemId"]?.stringValue ?? ""
             let action = params["action"]?.stringValue
+                ?? (params["secondary"]?.boolValue == true ? "secondary" : nil)
             let key = action.map { "\(id) \($0)" }
             guard let use = key.flatMap({ scenario.runs[$0] != nil ? $0 : nil }) ?? (scenario.runs[id] != nil ? id : nil),
                   let answers = scenario.runs[use], !answers.isEmpty

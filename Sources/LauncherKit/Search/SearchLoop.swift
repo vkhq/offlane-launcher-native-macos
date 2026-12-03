@@ -1,0 +1,138 @@
+import Foundation
+
+/// Asks the core again and again for the latest of something (a search, ⌘K's
+/// list for a filter): each new ask cancels the one before (the core is told,
+/// so it stops that work), and only the latest ask's answer is handed on.
+@MainActor
+public final class LatestCall<Answer: Sendable> {
+    private var running: Task<Void, Never>?
+    /// Counts asks: an answer for an older one is dropped.
+    public private(set) var turn = 0
+    /// The latest answer, as it comes.
+    public var onAnswer: (Answer) -> Void = { _ in }
+    /// A call that failed (other than by being cancelled).
+    public var onError: (any Error) -> Void = { _ in }
+
+    public init() {}
+
+    /// Asks with `call`, in place of any ask still under way.
+    public func ask(_ call: @escaping @Sendable () async throws -> Answer) {
+        turn += 1
+        let mine = turn
+        running?.cancel()
+        running = Task { @MainActor [weak self] in
+            do {
+                let answer = try await call()
+                guard let self, mine == self.turn, !Task.isCancelled else { return }
+                self.onAnswer(answer)
+            } catch is CancellationError {
+            } catch {
+                guard let self, mine == self.turn else { return }
+                self.onError(error)
+            }
+        }
+    }
+
+    /// Stops the ask under way; an answer still coming is dropped.
+    public func stop() {
+        turn += 1
+        running?.cancel()
+        running = nil
+    }
+}
+
+/// The search loop: each edit of the field asks the core
+/// (`launcher.search { text, seq, tools: false }`), cancelling the search
+/// before; rows the core finds later come as `launcher.results` events with
+/// the same `seq`. What is handed on is always an answer for the latest
+/// text, each part later than the last: an answer for older text, or an
+/// older part, is dropped. The rows are drawn as the core orders them; the
+/// launcher merges and ranks nothing. Until the new answer comes, the last
+/// one stays drawn, so rows don't blink out on each keystroke.
+@MainActor
+public final class SearchLoop {
+    public struct Answer: Sendable, Equatable {
+        /// What was typed, as asked.
+        public let text: String
+        public let search: LauncherAnswers.Search
+    }
+
+    private let core: any CoreCaller
+    private let call = LatestCall<LauncherAnswers.Search>()
+    /// The seq of the latest search asked.
+    public private(set) var seq = 0
+    /// What the latest search was for.
+    public private(set) var text = ""
+    /// The latest part handed on for `seq`; -1, none yet.
+    private var part = -1
+    /// An answer for the latest text, as it comes.
+    public var onAnswer: (Answer) -> Void = { _ in }
+    public var onError: (any Error) -> Void = { _ in }
+
+    public init(core: any CoreCaller) {
+        self.core = core
+        call.onAnswer = { [weak self] found in self?.take(found, seq: found.seq) }
+        call.onError = { [weak self] error in self?.onError(error) }
+    }
+
+    /// The field's text changed: the core is asked for it.
+    public func search(_ text: String) {
+        seq += 1
+        part = -1
+        self.text = text
+        let seq = seq
+        let core = core
+        call.ask {
+            var found = try await core.search(text, seq: seq)
+            // Answered for this ask, whatever seq it carries.
+            found.seq = seq
+            return found
+        }
+    }
+
+    /// What to show before anything is typed, from `launcher.shown`'s
+    /// answer: taken as the answer to a search for no text.
+    public func showing(_ found: LauncherAnswers.Search) {
+        call.stop()
+        seq += 1
+        part = -1
+        text = ""
+        var found = found
+        found.seq = seq
+        take(found, seq: seq)
+    }
+
+    /// An event from the core: a later part of a search's answer, if it is
+    /// one for the latest search.
+    public func take(event name: String, payload: JSONValue) {
+        guard name == LauncherAnswers.resultsEvent else { return }
+        guard payload.objectValue?["seq"] != nil, let found = try? payload.decode(LauncherAnswers.Search.self) else {
+            // Today's chunk (files for the page to merge) has no seq: the
+            // native launcher draws only whole answers.
+            ContractLog.note("\(name) without a whole answer, left alone")
+            return
+        }
+        take(found, seq: found.seq)
+    }
+
+    /// The connection came back, or fell behind: the latest search is asked
+    /// again.
+    public func refetch() {
+        search(text)
+    }
+
+    /// The panel hid: the search under way is stopped, and anything still
+    /// coming for it dropped.
+    public func stop() {
+        call.stop()
+        seq += 1
+        part = -1
+        text = ""
+    }
+
+    private func take(_ found: LauncherAnswers.Search, seq: Int) {
+        guard seq == self.seq, found.part > part else { return }
+        part = found.part
+        onAnswer(Answer(text: text, search: found))
+    }
+}
