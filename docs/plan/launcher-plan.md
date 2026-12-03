@@ -820,7 +820,7 @@ material alone (`.popover` or `.hudWindow`, picked by eye) without the tint;
 Increase Contrast and Reduce Transparency honoured (the material becomes
 opaque by itself; borders get stronger). Goldens in light and dark. `[mac]`
 
-**NR.3 The list as a native list.** Now: a custom scroll model (`scrollTop`,
+**NR.3 The list as a native list.** ✅ Batch 13 (3 Dec 2026). Now: a custom scroll model (`scrollTop`,
 Chromium's 40 pt wheel line, "nearest" scrolling and the 85% fade mask,
 `ListRules.clampScroll`), rows in a `VStack` offset by padding. Becomes: a
 real scroll view (`ScrollView` + `ScrollViewReader`, or `NSTableView` if
@@ -851,19 +851,19 @@ select replaces the filter field, so `launcher.actionsFilter` is no longer
 needed by this face (noted for the core). The panel stays while the menu is
 up (a companion, as now). `[mac][owner]`
 
-**NR.6 Footer and notes.** Now: custom pills with drawn keycaps, a toast pill.
+**NR.6 Footer and notes.** ✅ Batch 13 (3 Dec 2026). Now: custom pills with drawn keycaps, a toast pill.
 Becomes: a plain bottom bar on the material: the selected row's primary
 action and ⌘K's as borderless buttons with their key equivalents in the
 system's keycap style (`NSMenuItem`-like "⌘K" text in secondary colour);
 notes in secondary text; the toast as a short announcement in the bar (and to
 VoiceOver). `[mac]`
 
-**NR.7 Motion.** Now: no motion anywhere (`animationBehavior = .none`).
+**NR.7 Motion.** ✅ Batch 13 (3 Dec 2026). Now: no motion anywhere (`animationBehavior = .none`).
 Becomes: the system's: a short fade in and out for the panel
 (`.utilityWindow` behaviour) unless Reduce Motion is on, list changes not
 animated (search results must not move under the pointer). `[mac]`
 
-**NR.8 Fixture mode and the snapshot states.** Fixture mode keeps playing the
+**NR.8 Fixture mode and the snapshot states.** ✅ Batch 13 (3 Dec 2026). Fixture mode keeps playing the
 recorded states through the fake core (they are realistic data); its notes
 stop saying "as the reference drew it". The reference-only probes
 (`.probe`, `Probe.swift`) and `ReferenceShot` geometry go once no test reads
@@ -1042,7 +1042,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 10 ✅ | N4.1–N4.4 (the effects asked for under Batch 10 in Native findings) | Core L2 to send them |
 | 11 ✅ | Batch 10's Quick Look test fixed; NR.0 (main menu, the empty panel's notice, parity retired); this plan revised; NR.1 begun (see Batch 11 in Native findings) | — |
 | 12 ✅ | NR.1 (system text), NR.2 (system colours, appearance, material) (see Batch 12 in Native findings) | — |
-| 13 | NR.3 (native list), NR.6 (footer and notes), NR.7 (motion), NR.8 | — |
+| 13 ✅ | NR.3 (native list), NR.6 (footer and notes), NR.7 (motion), NR.8 (see Batch 13 in Native findings) | — |
 | 14 | NR.4 (VoiceOver, keyboard access), NR.5 (⌘K as a menu). **You check the reworked panel in fixture mode, light and dark** | — |
 | 15 | N5.1–N5.3 with standard controls | — |
 | 16 | N6.1–N6.4, N7.1, N7.2. **You check the launcher in fixture mode end to end** | — |
