@@ -185,10 +185,10 @@ final class CoreSocketTests: XCTestCase {
         let connection = CoreConnector.connection(
             trust: try Self.ownTrust(), hello: CoreHello(), path: { path },
             startCore: {
-                started.lock.lock()
-                started.count += 1
-                started.server = try? FakeCoreServer(path: path, core: core)
-                started.lock.unlock()
+                started.lock.withLock {
+                    started.count += 1
+                    started.server = try? FakeCoreServer(path: path, core: core)
+                }
             }, options: Self.quick)
         await connection.start()
         try await eventually("connected") { await connection.status == .connected }
