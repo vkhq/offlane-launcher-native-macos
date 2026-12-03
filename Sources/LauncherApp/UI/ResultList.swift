@@ -52,8 +52,9 @@ struct ResultRows: View {
                 NoteView(note: note)
             }
         }
-        .frame(width: Tokens.Panel.width, alignment: .topLeading)
-        .frame(maxHeight: .infinity, alignment: .top)
+        // As wide as the scroll view leaves (a legacy scroller takes its
+        // own room).
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.panelIsKey, isKey)
     }
 }
@@ -73,8 +74,7 @@ struct ResultScroller: NSViewRepresentable {
     @MainActor static var scrollerStyle: NSScroller.Style?
 
     func makeNSView(context: Context) -> ResultScrollView {
-        let view = ResultScrollView(rows: ResultRows(model: model, isKey: isKey))
-        if let style = Self.scrollerStyle { view.scrollerStyle = style }
+        let view = ResultScrollView(rows: ResultRows(model: model, isKey: isKey), scrollerStyle: Self.scrollerStyle)
         view.onScroll = { [weak model] top in model?.scrolled(to: top) }
         view.isKey = isKey
         view.set(contentHeight: contentHeight, ask: ask)
@@ -103,10 +103,11 @@ final class ResultScrollView: NSScrollView {
     private var applied = -1
     private var pending: Double?
 
-    init(rows: ResultRows) {
+    init(rows: ResultRows, scrollerStyle style: NSScroller.Style? = nil) {
         host = NSHostingView(rootView: rows)
         host.sizingOptions = []
         super.init(frame: .zero)
+        if let style { scrollerStyle = style }
         drawsBackground = false
         borderType = .noBorder
         hasVerticalScroller = true
@@ -144,10 +145,17 @@ final class ResultScrollView: NSScrollView {
         place()
     }
 
+    /// The scrollers came or went, or changed style: the rows take the
+    /// width left to them.
+    override func tile() {
+        super.tile()
+        place()
+    }
+
     /// Sizes the rows to the view's width and their height, then scrolls as
     /// asked once there is room to.
     private func place() {
-        let width = contentSize.width > 0 ? contentSize.width : Tokens.Panel.width
+        let width = contentView.bounds.width > 0 ? contentView.bounds.width : Tokens.Panel.width
         let size = CGSize(width: width, height: max(contentHeight, contentSize.height))
         if documentView?.frame.size != size {
             documentView?.frame = CGRect(origin: .zero, size: size)
@@ -177,7 +185,7 @@ struct SectionHeading: View {
             .lineLimit(1)
             .padding(.horizontal, Tokens.Spacing.s2)
             .padding(.bottom, Tokens.Spacing.s1_5)
-            .frame(width: ResultRow.width, height: Tokens.Spacing.s8, alignment: .bottomLeading)
+            .frame(maxWidth: .infinity, minHeight: Tokens.Spacing.s8, maxHeight: Tokens.Spacing.s8, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -205,7 +213,7 @@ struct NoteView: View {
                 .lineLimit(1)
                 .padding(.horizontal, Tokens.Spacing.s4)
                 .padding(.top, Tokens.Spacing.s1)
-                .frame(width: Tokens.Panel.width, height: Self.height(.note), alignment: .topLeading)
+                .frame(maxWidth: .infinity, minHeight: Self.height(.note), maxHeight: Self.height(.note), alignment: .topLeading)
         case .empty:
             Text(note.text)
                 .font(.body.weight(.medium))
@@ -213,7 +221,7 @@ struct NoteView: View {
                 .lineLimit(1)
                 .padding(.horizontal, Tokens.Spacing.s4)
                 .padding(.top, Tokens.Spacing.s3)
-                .frame(width: Tokens.Panel.width, height: Self.height(.empty), alignment: .top)
+                .frame(maxWidth: .infinity, minHeight: Self.height(.empty), maxHeight: Self.height(.empty), alignment: .top)
         }
     }
 }
@@ -273,7 +281,9 @@ struct ResultRow: View {
             .layoutPriority(2)
         }
         .padding(.horizontal, Tokens.Spacing.s2)
-        .frame(width: Self.width, height: answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5, alignment: .leading)
+        .frame(
+            maxWidth: .infinity, minHeight: answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5,
+            maxHeight: answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5, alignment: .leading)
         .modifier(SelectionInk(onAccent: onAccent))
         .background {
             if active {
