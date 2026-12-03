@@ -91,26 +91,38 @@ private final class LineBox: @unchecked Sendable {
 /// One line of text, set as the reference's page sets it: Inter by script,
 /// on Chromium's baseline, cut with "…" where it doesn't fit, and drawn
 /// without macOS's font smoothing (`-webkit-font-smoothing: antialiased`).
-/// Its frame is `width` by the style's line height.
+/// Its frame is `width` by the style's line height, `x` in from its
+/// parent's left edge.
+///
+/// SwiftUI rounds a view's place to whole points, while Chromium sets text
+/// where its box falls, a fraction of a pixel included (a right-aligned
+/// kind, a subtitle after a title). So the view goes at the whole point
+/// at or left of `x`, and its text is drawn the rest of the way in.
 struct InkText: View {
     let text: String
     let style: TextStyle
     let width: CGFloat
     /// Set at the right edge rather than the left.
     var trailing = false
+    /// Where the text's box starts, from the parent's left edge.
+    var x: CGFloat = 0
 
     var body: some View {
         let box = Self.line(text, style, width: width, trailing: trailing)
+        let whole = x.rounded(.down)
+        let part = x - whole
         Canvas { context, _ in
             context.withCGContext { cg in
                 cg.unsnappedText()
                 cg.setFillColor(box.color)
                 cg.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-                cg.textPosition = CGPoint(x: box.x, y: box.baseline)
+                cg.textPosition = CGPoint(x: box.x + part, y: box.baseline)
                 CTLineDraw(box.line, cg)
             }
         }
-        .frame(width: max(0, width), height: style.lineHeight)
+        // A point wider when moved in, so the last glyph isn't cut.
+        .frame(width: max(0, width) + (part > 0 ? 1 : 0), height: style.lineHeight)
+        .padding(.leading, whole)
         .accessibilityLabel(text)
     }
 

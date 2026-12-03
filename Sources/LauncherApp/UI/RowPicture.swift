@@ -52,10 +52,7 @@ struct TileBackground<Content: View>: View {
         let style = ArtStore.shared?.tiles[tile]
         ZStack {
             if let gradient = style?.gradient {
-                shape.fill(LinearGradient(
-                    stops: gradient.stops.map { Gradient.Stop(color: $0.color.color, location: $0.location) },
-                    startPoint: .top, endPoint: .bottom
-                ))
+                TileGradient(stops: gradient.stops.map { ($0.color, $0.location) })
             } else if let fill = style?.fill {
                 shape.fill(fill.color)
             }
@@ -63,6 +60,38 @@ struct TileBackground<Content: View>: View {
             content()
         }
         .frame(width: size, height: size)
+    }
+}
+
+/// A tile's colour top to bottom, as a CoreGraphics gradient in Display P3.
+/// SwiftUI's `LinearGradient` maps colours outside sRGB gently before they
+/// reach the screen (a red tile's green stopped at 16% instead of falling
+/// to 0), where Chromium clips each channel; drawn from the P3 stops, which
+/// all lie inside P3, nothing is mapped and the snapshot's clip matches.
+struct TileGradient: View {
+    let stops: [(color: TokenColor, location: Double)]
+
+    var body: some View {
+        let space = CGColorSpace(name: CGColorSpace.displayP3)!
+        let components = stops.flatMap { [$0.color.p3.red, $0.color.p3.green, $0.color.p3.blue, $0.color.p3.alpha] }
+            .map { CGFloat($0) }
+        let locations = stops.map { CGFloat($0.location) }
+        let gradient = CGGradient(
+            colorSpace: space, colorComponents: components, locations: locations, count: stops.count
+        )
+        Canvas { context, size in
+            let rect = CGRect(origin: .zero, size: size)
+            guard let gradient else { return }
+            context.withCGContext { cg in
+                let radius = Tokens.Radius.md
+                cg.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+                cg.clip()
+                cg.drawLinearGradient(
+                    gradient, start: .zero, end: CGPoint(x: 0, y: size.height),
+                    options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+                )
+            }
+        }
     }
 }
 

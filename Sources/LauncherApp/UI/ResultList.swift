@@ -167,32 +167,35 @@ struct ResultRow: View {
             pictureView(picture)
                 .padding(.leading, layout.picture.x - pictureMargin(picture))
                 .padding(.top, (height - tile) / 2 - pictureMargin(picture))
-            InkText(text: item.title, style: titleStyle, width: layout.title.width)
-                .padding(.leading, layout.title.x)
+            InkText(text: item.title, style: titleStyle, width: layout.title.width, x: layout.title.x)
                 .padding(.top, (height - titleStyle.lineHeight) / 2)
             if let subtitle = item.subtitle, let span = layout.subtitle {
-                InkText(text: subtitle, style: soft, width: span.width)
-                    .padding(.leading, span.x)
+                InkText(text: subtitle, style: soft, width: span.width, x: span.x)
                     .padding(.top, (height - soft.lineHeight) / 2)
             }
             if let alias, let span = layout.alias {
-                AliasCapsule(text: alias, width: span.width)
-                    .padding(.leading, span.x)
+                AliasCapsule(text: alias, width: span.width, x: span.x)
                     .padding(.top, (height - Self.aliasStyle.lineHeight - 2 * border) / 2)
             }
-            ZStack(alignment: .topLeading) {
-                InkText(text: label, style: soft, width: labelWidth)
-                    .padding(.leading, Tokens.Spacing.s3)
+            // The kind, or with ⌘ held its key, each placed on its own (a
+            // fraction of a point in, as Chromium sets them).
+            let kindText = layout.kind.x + Tokens.Spacing.s3
+            Group {
+                InkText(text: label, style: soft, width: labelWidth, x: kindText)
                     .opacity(shortcut == nil ? 1 : 0)
                 if let shortcut {
-                    InkText(text: shortcut, style: soft, width: layout.kind.width - Tokens.Spacing.s3, trailing: true)
-                        .padding(.leading, Tokens.Spacing.s3)
+                    InkText(
+                        text: shortcut, style: soft, width: layout.kind.width - Tokens.Spacing.s3,
+                        trailing: true, x: kindText
+                    )
                 }
             }
-            .frame(width: layout.kind.width, height: soft.lineHeight, alignment: .topLeading)
-            .probe("row-kind-\(index)")
-            .padding(.leading, layout.kind.x)
             .padding(.top, (height - soft.lineHeight) / 2)
+            Color.clear
+                .frame(width: layout.kind.width, height: soft.lineHeight)
+                .probe("row-kind-\(index)")
+                .padding(.leading, layout.kind.x)
+                .padding(.top, (height - soft.lineHeight) / 2)
         }
         .frame(width: Self.width, height: height, alignment: .topLeading)
         .opacity(item.dimmed == nil ? 1 : Tokens.Opacity.o40)
@@ -222,21 +225,29 @@ struct ResultRow: View {
 }
 
 /// An alias beside a row's title: 11 pt at 60% in a rounded outline.
+///
+/// The outline goes at the nearest whole point to `x` (where SwiftUI would
+/// put it, and where its lines match the reference's); the text inside at
+/// its exact place, as Chromium sets it.
 struct AliasCapsule: View {
     let text: String
     let width: CGFloat
+    /// Where the capsule starts, from the row's left edge.
+    var x: CGFloat = 0
 
     var body: some View {
         let style = ResultRow.aliasStyle
         let border = Tokens.BorderWidth.px1
-        InkText(text: text, style: style, width: width - 2 * (Tokens.Spacing.s1_5 + border))
-            .padding(.leading, Tokens.Spacing.s1_5 + border)
+        let pad = Tokens.Spacing.s1_5 + border
+        let outline = x.rounded()
+        InkText(text: text, style: style, width: width - 2 * pad, x: x - outline + pad)
             .padding(.top, border)
             .frame(width: width, height: style.lineHeight + 2 * border, alignment: .topLeading)
             .overlay(
                 RoundedRectangle(cornerRadius: Tokens.Radius.px5, style: .circular)
                     .strokeBorder(Tokens.Color.launcherLine.color, lineWidth: border)
             )
+            .padding(.leading, outline)
     }
 }
 #endif

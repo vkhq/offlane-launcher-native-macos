@@ -43,10 +43,11 @@ struct SearchField: NSViewRepresentable {
     static let fontSize = Tokens.FontSize.px17.size
     static let lineHeight = Tokens.LineHeight.base.points(forFontSize: fontSize)
     /// How far the field is moved so its text's ink lies where Chromium's
-    /// does: AppKit's cell draws 17 pt Inter 1.5 pt right of and 3.25 pt
-    /// higher than the baseline rule puts it (measured by the parity test's
-    /// ink bounds on macOS 27, states 1 and 18).
-    static let cellCorrection = CGVector(dx: -1.5, dy: 1.75)
+    /// does: AppKit's cell draws 17 pt Inter, unsmoothed and unsnapped,
+    /// 2 pt right of and 2 pt higher than the baseline rule puts it
+    /// (measured on macOS 27 by lining up the native and reference images
+    /// of the placeholder and typed text in every launcher state).
+    static let cellCorrection = CGVector(dx: -2, dy: 2)
 
     func makeNSView(context: Context) -> FieldBox { FieldBox(field: field) }
     func updateNSView(_ view: FieldBox, context: Context) {}
