@@ -204,6 +204,48 @@ final class PanelCoreTests: XCTestCase {
     }
 }
 
+extension PanelCoreTests {
+    /// A key as it reaches the panel, with ⌘ held.
+    func commandKey(_ character: String, keyCode: UInt16) throws -> NSEvent {
+        try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: .command, timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: controller.panel.windowNumber, context: nil, characters: character,
+            charactersIgnoringModifiers: character, isARepeat: false, keyCode: keyCode))
+    }
+
+    /// Move to Trash from ⌘K: asked for twice (the panel staying open and
+    /// saying so), done by the core, which says so; then ⌘Z asks the core
+    /// to undo it and its answer is the note.
+    func testTrashTwiceThenUndoThroughThePanel() async throws {
+        let core = try await start(.effectsTour)
+        controller.show()
+        try await eventually("the tour's rows") { self.titles.count == 5 }
+        try command(#selector(NSResponder.moveDown(_:)))
+        XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
+        try await eventually("the file's actions") { self.controller.actions.isOpen }
+        let trash = try XCTUnwrap(controller.actions.shown?.rows.first { $0.id == "trash" })
+        controller.actions.onRun(trash)
+        try await eventually("asked for again") { self.controller.actions.shown?.confirming == "trash" }
+        XCTAssertTrue(controller.actions.isOpen)
+        controller.actions.onRun(trash)
+        try await eventually("done") {
+            self.controller.results.shown.footer?.said == "Moved to Trash (not really: a fixture)"
+        }
+        XCTAssertFalse(controller.actions.isOpen)
+        XCTAssertTrue(controller.isShown)
+        let runs = await requests(core, LauncherAnswers.runMethod)
+        XCTAssertEqual(runs.compactMap { $0.objectValue?["action"]?.stringValue }, ["trash", "trash"])
+
+        // ⌘Z, with nothing typed this show: the launcher's, so the core's.
+        XCTAssertEqual(controller.panel.onKeyDown?(try commandKey("z", keyCode: 6)), true, "⌘Z not taken")
+        try await eventually("undone") {
+            self.controller.results.shown.footer?.said == "Put SystemVersion.plist back (not really: a fixture)"
+        }
+        let undone = await requests(core, Contract.Methods.Undo.name)
+        XCTAssertEqual(undone.count, 1)
+    }
+}
+
 extension Presentation {
     /// A fresh state with what a hide keeps (the searches for ↑ and the
     /// confirm time) taken from `other`.
