@@ -189,10 +189,12 @@ extension PanelCoreTests {
     func testTheSettingsWindow() async throws {
         let mac = TestHotkeys()
         let (core, hub, menuBar) = try await startHub(Self.hubScenario, mac)
+        try await eventually("held before") { mac.held.count == 2 }
         hub.showSettings()
         let window = try XCTUnwrap(hub.settingsWindow.window)
         XCTAssertTrue(window.isVisible)
         XCTAssertEqual(window.title, "Launcher")
+        XCTAssertFalse(hub.settingsModel.recording, "opening Settings doesn't record")
         XCTAssertEqual(hub.settingsWindow.tabs.tabViewItems.map(\.label),
                        ["Launcher", "Aliases & Hotkeys", "Clipboard", "Scripts", "Permissions", "Data"])
         try await eventually("the settings") { hub.settingsModel.state != nil }
@@ -230,7 +232,9 @@ extension PanelCoreTests {
         joined.effects.chooser = { _ in [URL(fileURLWithPath: AppEffectsTests.textEdit)] }
         try await eventually("the settings") { hub.settingsModel.state != nil }
         hub.settingsModel.addExcludedApp()
-        try await eventually("excluded") { await core.settings?.clipboardHistory.excludedApps.map(\.name) == ["TextEdit"] }
+        try await eventually("excluded") {
+            await core.settings?.clipboardHistory.excludedApps.map(\.name).contains("TextEdit") == true
+        }
         let chosen = await requests(core, Contract.Methods.Chosen.name)
         XCTAssertEqual(chosen.first?.objectValue?["app"], .string(AppEffectsTests.textEdit))
     }

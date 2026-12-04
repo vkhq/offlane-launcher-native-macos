@@ -50,6 +50,9 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         if !window.isVisible { window.center() }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+        // The keys don't start in a hotkey field: recording would let go of
+        // every hotkey just for opening Settings. A click or Tab starts it.
+        if window.firstResponder is HotkeyRecorderView { window.makeFirstResponder(nil) }
         model.reload()
     }
 
