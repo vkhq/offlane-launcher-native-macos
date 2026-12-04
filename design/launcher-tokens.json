@@ -94,7 +94,11 @@
     "fieldTall": { "value": 72, "spec": "ours: a form's tall text field" },
     "fieldRadius": { "value": 6, "spec": "ours: a form field's corners" },
     "fieldPadding": { "value": 8, "spec": "ours: inside a form field" },
-    "pageSide": { "value": 20, "spec": "ours: a detail or form view's sides" }
+    "pageSide": { "value": 20, "spec": "ours: a detail or form view's sides" },
+    "settingsWidth": { "value": 620, "spec": "ours: the Settings window's panes" },
+    "settingsHeight": { "value": 460, "spec": "ours: the Settings window's panes, scrolled beyond" },
+    "hotkeyFieldWidth": { "value": 128, "spec": "ours: a hotkey field in Settings" },
+    "noticeLift": { "value": 140, "spec": "ours: a notice's bottom above the screen's, when the panel isn't up" }
   },
   "fonts": {
     "placeholder": { "size": 18, "lineHeight": 21.09, "weight": 400, "spec": "Placeholder (and the typed text)" },

@@ -275,8 +275,17 @@ public final class PanelDriver {
     /// effects carried out and what it says given to `onNotice`; a view it
     /// opens is the panel's (`onRunResult`), which shows for it.
     public func hotkeyPressed(_ itemId: String, frontApp: LauncherAnswers.FrontApp?) {
+        runWithoutPanel(itemId, frontApp: frontApp, hotkey: true)
+    }
+
+    /// Runs an item's action with the panel not up (the menu bar's Cancel
+    /// on a timer, an item's hotkey), as `hotkeyPressed` says.
+    public func runWithoutPanel(
+        _ itemId: String, action: String? = nil, frontApp: LauncherAnswers.FrontApp? = nil, hotkey: Bool = false
+    ) {
         let params = LauncherAnswers.RunParams(
-            itemId: itemId, context: LauncherAnswers.RunContext(frontApp: frontApp), hotkey: true)
+            itemId: itemId, action: action, context: LauncherAnswers.RunContext(frontApp: frontApp),
+            hotkey: hotkey ? true : nil)
         let core = core
         Task { @MainActor [weak self] in
             do {

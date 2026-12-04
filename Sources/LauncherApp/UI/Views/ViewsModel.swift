@@ -17,7 +17,11 @@ final class ViewsModel {
     /// A list view's rows, selection and scroll.
     let results = ResultsModel()
     /// A form's hotkey field is taking the keys pressed.
-    @ObservationIgnored var recording = false
+    @ObservationIgnored var recording = false {
+        didSet { if recording != oldValue { onRecording(recording) } }
+    }
+    /// It began or stopped: the launcher's hotkeys stand aside meanwhile.
+    @ObservationIgnored var onRecording: (Bool) -> Void = { _ in }
 
     /// The Back button.
     @ObservationIgnored var onBack: () -> Void = {}

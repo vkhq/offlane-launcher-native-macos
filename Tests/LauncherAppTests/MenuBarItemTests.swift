@@ -1,5 +1,6 @@
 #if canImport(AppKit)
 import AppKit
+import LauncherKit
 import XCTest
 
 @testable import LauncherApp
@@ -11,38 +12,87 @@ final class MenuBarItemTests: XCTestCase {
         XCTAssertTrue(icon.isTemplate)
     }
 
-    func testStatusItemShowsTheIconAndAQuitItem() throws {
+    /// The menu as it opens before the core answers: the launcher's own
+    /// entries, the hotkey beside Open Launcher, Quit last.
+    func testTheLaunchersOwnEntries() throws {
         let item = MenuBarItem()
         defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
         XCTAssertNotNil(item.statusItem.button?.image)
         XCTAssertEqual(item.statusItem.button?.toolTip, "Offlane Launcher")
-        let quit = try XCTUnwrap(item.statusItem.menu?.items.last)
-        XCTAssertEqual(quit.title, "Quit Offlane Launcher")
-        XCTAssertEqual(quit.keyEquivalent, "q")
+        item.setHotkey("Alt+Space", held: true)
+        let menu = item.menu
+        XCTAssertEqual(Self.titles(menu), ["Open Launcher", "—", "Launcher Settings…", "—", "Quit Offlane Launcher"])
+        let open = menu.items[0]
+        XCTAssertEqual(open.keyEquivalent, " ")
+        XCTAssertEqual(open.keyEquivalentModifierMask, .option)
+        XCTAssertEqual(menu.items.last?.keyEquivalent, "q")
+        XCTAssertEqual(menu.items[2].keyEquivalent, ",")
     }
 
-    func testHotkeyStatusLine() throws {
+    /// The core's timers and clipboard pause, drawn as it answers; each
+    /// entry does its command.
+    func testTheCoresEntriesAndTheirCommands() throws {
         let item = MenuBarItem()
         defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
-        item.setHotkeyStatus("Hotkey: ⌥Space")
-        item.setHotkeyStatus("⌥Space is taken by another app")
-        let menu = try XCTUnwrap(item.statusItem.menu)
-        XCTAssertEqual(menu.items.map(\.title).filter { !$0.isEmpty }, ["⌥Space is taken by another app", "Quit Offlane Launcher"])
+        var commands: [MenuBarMenu.Command] = []
+        item.onCommand = { commands.append($0) }
+        item.setHotkey("Alt+Space", held: true)
+        item.take(FakeScenario.sampleMenu)
+        let menu = item.menu
+        XCTAssertEqual(Self.titles(menu), [
+            "Open Launcher", "—", "Timers", "Tea — 4:12 left", "—", "Pause Clipboard History for 5 Minutes", "—",
+            "Launcher Settings…", "—", "Quit Offlane Launcher",
+        ])
+        let timer = try XCTUnwrap(menu.items.first { $0.title.hasPrefix("Tea") })
+        let cancel = try XCTUnwrap(timer.submenu?.items.first)
+        XCTAssertEqual(cancel.title, "Cancel")
+        for entry in [cancel, menu.items[0], menu.items[5], menu.items[7], menu.items[9]] {
+            _ = entry.target?.perform(entry.action, with: entry)
+        }
+        XCTAssertTrue(commands.contains(.cancelTimer(itemId: "timer:tea")))
+        XCTAssertTrue(commands.contains(.pauseClipboard))
+        XCTAssertTrue(commands.contains(.settings))
+        XCTAssertTrue(commands.contains(.quit))
+        XCTAssertTrue(commands.contains(.openLauncher))
+    }
+
+    /// Opening the menu asks the core.
+    func testOpeningAsksTheCore() async throws {
+        let item = MenuBarItem()
+        defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
+        item.askMenu = { FakeScenario.sampleMenu }
+        item.menuNeedsUpdate(item.menu)
+        let deadline = Date().addingTimeInterval(5)
+        while item.listed == nil, Date() < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(item.listed, FakeScenario.sampleMenu)
+        XCTAssertTrue(item.menu.items.contains { $0.title == "Timers" })
+    }
+
+    /// What is wrong, at the top: no core, the hotkey taken.
+    func testWhatIsWrongComesFirst() throws {
+        let item = MenuBarItem()
+        defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
+        item.setAway("Offlane isn’t running")
+        item.setHotkey("Alt+Space", held: false)
+        let menu = item.menu
+        XCTAssertEqual(Array(Self.titles(menu).prefix(4)), [
+            "Offlane isn’t running", "⌥Space is in use by another app", "—", "Open Launcher",
+        ])
         XCTAssertFalse(menu.items[0].isEnabled)
-        XCTAssertTrue(menu.items[1].isSeparatorItem)
+        XCTAssertEqual(menu.items[3].keyEquivalent, "")
+        item.setShown(false)
+        XCTAssertFalse(item.statusItem.isVisible)
     }
 
-    /// The core's line goes under the hotkey's, whichever comes first, with
-    /// one separator under both.
-    func testCoreStatusLine() throws {
-        let item = MenuBarItem()
-        defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
-        item.setCoreStatus("Connecting to Offlane…")
-        item.setHotkeyStatus("Hotkey: ⌥Space")
-        item.setCoreStatus("Connected to Offlane")
-        let menu = try XCTUnwrap(item.statusItem.menu)
-        XCTAssertEqual(menu.items.map { $0.isSeparatorItem ? "—" : $0.title },
-                       ["Hotkey: ⌥Space", "Connected to Offlane", "—", "Quit Offlane Launcher"])
+    func testAcceleratorsAsKeyEquivalents() {
+        XCTAssertEqual(MenuKey.equivalent("Control+Alt+T")?.key, "t")
+        XCTAssertEqual(MenuKey.equivalent("Control+Alt+T")?.modifiers, [.control, .option])
+        XCTAssertEqual(MenuKey.equivalent("Command+Shift+F5")?.key, String(Character(UnicodeScalar(NSF5FunctionKey)!)))
+        XCTAssertNil(MenuKey.equivalent("Hyper+K"))
+    }
+
+    static func titles(_ menu: NSMenu) -> [String] {
+        menu.items.map { $0.isSeparatorItem ? "—" : $0.title }
     }
 }
 #endif

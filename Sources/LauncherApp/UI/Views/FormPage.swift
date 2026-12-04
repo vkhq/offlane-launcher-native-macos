@@ -235,10 +235,11 @@ extension Contract.FormField {
 struct HotkeyRecorder: NSViewRepresentable {
     let value: String
     let label: String
+    var style: HotkeyRecorderView.Style = .panel
     let onChange: (String) -> Void
     let onRecording: (Bool) -> Void
 
-    func makeNSView(context: Context) -> HotkeyRecorderView { HotkeyRecorderView() }
+    func makeNSView(context: Context) -> HotkeyRecorderView { HotkeyRecorderView(style: style) }
 
     func updateNSView(_ view: HotkeyRecorderView, context: Context) {
         view.onChange = onChange
@@ -249,17 +250,34 @@ struct HotkeyRecorder: NSViewRepresentable {
 }
 
 final class HotkeyRecorderView: NSView {
+    /// How it looks and ends: in the panel (dark, the design's font,
+    /// recording until it loses the keys, ⌫ clearing it) or in Settings
+    /// (the system's look, done with the first hotkey taken, Esc cancelling,
+    /// never empty).
+    enum Style {
+        case panel
+        case settings
+    }
+
     var onChange: (String) -> Void = { _ in }
     var onRecording: (Bool) -> Void = { _ in }
     var label = "" { didSet { setAccessibilityLabel(label) } }
     var value = "" { didSet { if value != oldValue { said() } } }
+    let style: Style
     private let text = NSTextField(labelWithString: "")
-    private var recording = false { didSet { said() } }
+    private(set) var recording = false { didSet { said() } }
 
-    init() {
+    init(style: Style = .panel) {
+        self.style = style
         super.init(frame: .zero)
-        appearance = NSAppearance(named: .darkAqua)
-        text.font = Design.Font.body.nsFont
+        switch style {
+        case .panel:
+            appearance = NSAppearance(named: .darkAqua)
+            text.font = Design.Font.body.nsFont
+        case .settings:
+            text.font = .systemFont(ofSize: NSFont.systemFontSize)
+            text.alignment = .center
+        }
         text.lineBreakMode = .byTruncatingTail
         text.translatesAutoresizingMaskIntoConstraints = false
         addSubview(text)
@@ -268,9 +286,12 @@ final class HotkeyRecorderView: NSView {
             text.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -Design.Size.fieldPadding),
             text.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
+        if style == .settings { text.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Design.Size.fieldPadding).isActive = true }
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
-        setAccessibilityHelp("Press the keys for the hotkey; Delete clears it.")
+        setAccessibilityHelp(style == .panel
+            ? "Press the keys for the hotkey; Delete clears it."
+            : "Press the keys for the hotkey, with Command, Control or Option; Escape cancels.")
         said()
     }
 
@@ -279,10 +300,21 @@ final class HotkeyRecorderView: NSView {
 
     /// What it shows and says: the hotkey as a menu shows it, or what to do.
     private func said() {
-        let shown = value.isEmpty ? (recording ? "Press Keys…" : "Click to Record") : HotkeyCombo.display(value)
-        text.stringValue = shown
-        text.textColor = (value.isEmpty ? Design.Color.placeholder : Design.Color.title).nsColor
+        switch style {
+        case .panel:
+            let shown = value.isEmpty ? (recording ? "Press Keys…" : "Click to Record") : HotkeyCombo.display(value)
+            text.stringValue = shown
+            text.textColor = (value.isEmpty ? Design.Color.placeholder : Design.Color.title).nsColor
+        case .settings:
+            text.stringValue = recording ? "Press Keys…" : HotkeyCombo.display(value)
+            text.textColor = recording ? .placeholderTextColor : .labelColor
+        }
         setAccessibilityValue(value.isEmpty ? "None" : HotkeyCombo.display(value))
+    }
+
+    /// Done recording (Settings): the keys go back to the window.
+    private func done() {
+        window?.makeFirstResponder(nil)
     }
 
     override var acceptsFirstResponder: Bool { true }
@@ -301,6 +333,8 @@ final class HotkeyRecorderView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        // In Settings a second click stops recording, as the button it is.
+        if style == .settings, recording { return done() }
         window?.makeFirstResponder(self)
     }
 
@@ -321,8 +355,12 @@ final class HotkeyRecorderView: NSView {
     private func take(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         let plain = flags.subtracting([.function, .numericPad, .capsLock]).isEmpty
-        // ⌫ or ⌦ alone clears it.
-        if plain, event.keyCode == 51 || event.keyCode == 117 {
+        if style == .settings, plain, event.keyCode == 53 {
+            done()
+            return true
+        }
+        // ⌫ or ⌦ alone clears it (in the panel's forms).
+        if style == .panel, plain, event.keyCode == 51 || event.keyCode == 117 {
             onChange("")
             return true
         }
@@ -336,8 +374,10 @@ final class HotkeyRecorderView: NSView {
             option: flags.contains(.option), shift: flags.contains(.shift))
         else { return false }
         // ⌘↵ sends the form.
-        if accelerator == "Command+Return" { return false }
-        if !event.isARepeat { onChange(accelerator) }
+        if style == .panel, accelerator == "Command+Return" { return false }
+        guard !event.isARepeat else { return true }
+        if style == .settings { done() }
+        onChange(accelerator)
         return true
     }
 }

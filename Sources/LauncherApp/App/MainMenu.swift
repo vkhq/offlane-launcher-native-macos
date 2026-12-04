@@ -11,6 +11,7 @@ enum MainMenu {
         let main = NSMenu(title: "Main Menu")
         main.addItem(submenu(appMenu(appName)))
         main.addItem(submenu(editMenu()))
+        main.addItem(submenu(windowMenu()))
         return main
     }
 
@@ -36,6 +37,9 @@ enum MainMenu {
         let menu = NSMenu(title: name)
         menu.addItem(item("About \(name)", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""))
         menu.addItem(.separator())
+        // The app delegate answers it (`AppDelegate.showSettings`).
+        menu.addItem(item("Settings…", showSettings, ","))
+        menu.addItem(.separator())
         let services = NSMenuItem(title: "Services", action: nil, keyEquivalent: "")
         let servicesMenu = NSMenu(title: "Services")
         services.submenu = servicesMenu
@@ -47,6 +51,18 @@ enum MainMenu {
         menu.addItem(item("Show All", #selector(NSApplication.unhideAllApplications(_:)), ""))
         menu.addItem(.separator())
         menu.addItem(item("Quit \(name)", #selector(NSApplication.terminate(_:)), "q"))
+        return menu
+    }
+
+    /// What Settings… sends, to the app delegate at the end of the chain.
+    static let showSettings = Selector(("showSettings:"))
+
+    /// ⌘W and ⌘M for the Settings window, as any window has.
+    static func windowMenu() -> NSMenu {
+        let menu = NSMenu(title: "Window")
+        menu.addItem(item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"))
+        menu.addItem(item("Close", #selector(NSWindow.performClose(_:)), "w"))
+        NSApplication.shared.windowsMenu = menu
         return menu
     }
 

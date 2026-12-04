@@ -96,3 +96,21 @@ private func hotkeyPressed(
     return noErr
 }
 #endif
+
+#if canImport(AppKit)
+extension HotkeyBook.Registrar {
+    /// macOS's, through Carbon (`Hotkeys`).
+    @MainActor
+    static func carbon(_ hotkeys: Hotkeys = .shared) -> HotkeyBook.Registrar {
+        HotkeyBook.Registrar(
+            register: { combo, press in
+                switch hotkeys.register(combo, onPress: { press() }) {
+                case .registered(let handle): (.held, Int(handle.id))
+                case .taken: (.taken, nil)
+                case .refused(let status): (.refused(status), nil)
+                }
+            },
+            unregister: { token in hotkeys.unregister(Hotkeys.Handle(id: UInt32(token))) })
+    }
+}
+#endif

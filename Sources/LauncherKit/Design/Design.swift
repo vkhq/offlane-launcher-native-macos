@@ -197,6 +197,14 @@ public enum Design {
         public static let fieldPadding: CGFloat = 8
         /// ours: a detail or form view's sides
         public static let pageSide: CGFloat = 20
+        /// ours: the Settings window's panes
+        public static let settingsWidth: CGFloat = 620
+        /// ours: the Settings window's panes, scrolled beyond
+        public static let settingsHeight: CGFloat = 460
+        /// ours: a hotkey field in Settings
+        public static let hotkeyFieldWidth: CGFloat = 128
+        /// ours: a notice's bottom above the screen's, when the panel isn't up
+        public static let noticeLift: CGFloat = 140
     }
 
     /// Text in SF Pro (the system font): size and line height in points, weight as a number (400 regular, 510 between regular and semibold, 590 semibold).

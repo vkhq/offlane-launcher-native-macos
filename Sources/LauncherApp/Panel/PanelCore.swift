@@ -68,7 +68,11 @@ final class PanelCore {
             // effects' to carry out.
             switch result {
             case .done(let done): if done.hide { self?.panel.hide() }
-            case .push(let push): views.push(viewId: push.viewId, view: push.view)
+            case .push(let push):
+                // A view from a run without the panel (an item's hotkey)
+                // brings the panel up for it.
+                if let panel = self?.panel, !panel.isShown { panel.show() }
+                views.push(viewId: push.viewId, view: push.view)
             case .unknown: break
             }
         }

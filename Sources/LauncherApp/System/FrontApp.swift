@@ -20,6 +20,17 @@ enum FrontApp {
     /// numbers displays; window bounds need no permission (their titles
     /// would).
     static func display(of pid: pid_t) -> Int? {
+        guard let bounds = frontWindow(of: pid) else { return nil }
+        var display: CGDirectDisplayID = 0
+        var count: UInt32 = 0
+        let centre = CGPoint(x: bounds.midX, y: bounds.midY)
+        if CGGetDisplaysWithPoint(centre, 1, &display, &count) == .success, count > 0 { return Int(display) }
+        return nil
+    }
+
+    /// The bounds of the process's frontmost window on screen, in the
+    /// window server's coordinates (top left of the main display).
+    static func frontWindow(of pid: pid_t) -> CGRect? {
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
         guard let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return nil }
         // Front to back: the first of its windows in the normal layer.
@@ -29,12 +40,22 @@ enum FrontApp {
                   let dictionary = window[kCGWindowBounds as String] as? NSDictionary,
                   let bounds = CGRect(dictionaryRepresentation: dictionary as CFDictionary)
             else { continue }
-            var display: CGDirectDisplayID = 0
-            var count: UInt32 = 0
-            let centre = CGPoint(x: bounds.midX, y: bounds.midY)
-            if CGGetDisplaysWithPoint(centre, 1, &display, &count) == .success, count > 0 { return Int(display) }
+            return bounds
         }
         return nil
+    }
+
+    /// The centre of the front app's front window, in AppKit's screen
+    /// coordinates: where Show On's "the front window's display" shows the
+    /// panel. Nil when there is none (the pointer's display, then).
+    @MainActor
+    static func frontWindowCentre() -> CGPoint? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+              let bounds = frontWindow(of: app.processIdentifier),
+              let main = NSScreen.screens.first
+        else { return nil }
+        return CGPoint(x: bounds.midX, y: main.frame.maxY - bounds.midY)
     }
 }
 #endif
