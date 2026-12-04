@@ -3026,8 +3026,12 @@ What the batches learned, newest last.
   release).
 - **Verified.** Linux (session): LauncherKit's 251 tests (new: key glyphs
   ordered and spoken, the footer's keys, the keyboard map table). Mac:
-  run [47287970117](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47287970117)
-  (tests on, at the last code commit) green on its second attempt: every
+  run [47289490568](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47289490568)
+  (tests on, at the last code commit, which only reworded a test's
+  comment) green: hotkey to visible median 10.7 ms, keystroke to first
+  chunk 6.6 ms, idle 21.0 MB and 0.02 s of CPU over 30 s. Before it, run
+  [47287970117](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47287970117)
+  (the same code but that comment) green on its second attempt: every
   app test (new: the audit over every state, view, away notice and
   Settings pane; ⌘P's filter menu and choosing; the away notice said; the
   main menu's File and Window items), the snapshots against their
