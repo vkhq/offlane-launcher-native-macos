@@ -407,7 +407,7 @@ struct DataPane: View {
                     note: "Forget which tools and commands you use most, what you type to find them, and Calculator History. Results go back to their plain order.")
             }
         }
-        .confirmationDialog("Reset what the launcher has learnt?", isPresented: $askingLearning) {
+        .confirmationDialog("Reset what the launcher has learned?", isPresented: $askingLearning) {
             Button("Reset Learning", role: .destructive) { model.driver.resetLearning() }
         } message: {
             Text("Results go back to their plain order. Your settings stay.")
@@ -427,7 +427,12 @@ struct DataPane: View {
                 }
             }
             .confirmationDialog(all ? "Delete the launcher’s encrypted data?" : "Delete clipboard history?", isPresented: $askingDatabase) {
-                Button("Reset", role: .destructive) { model.driver.resetDatabase() }
+                // The button says what the question asks (HIG: name the action).
+                Button(all ? "Delete Encrypted Data" : "Delete Clipboard History", role: .destructive) {
+                    model.driver.resetDatabase()
+                }
+            } message: {
+                Text("This can’t be undone.")
             }
         }
     }
