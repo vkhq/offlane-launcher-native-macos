@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
 @MainActor
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     let model: SettingsModel
-    let tabs = SettingsTabs()
+    let tabs = NSTabViewController()
 
     init(model: SettingsModel) {
         self.model = model
@@ -23,6 +23,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             let host = NSHostingController(rootView: AnyView(kind.view(model)))
             host.sizingOptions = [.preferredContentSize]
             let item = NSTabViewItem(viewController: host)
+            // The window takes the pane's title, as a Mac app's Settings window does.
+            host.title = kind.title
             item.label = kind.title
             item.identifier = kind.rawValue
             item.image = NSImage(systemSymbolName: kind.symbol, accessibilityDescription: kind.title)
@@ -88,14 +90,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         }
         let response = await panel.beginSheetModal(for: window)
         return response == .OK ? panel.url?.path : nil
-    }
-}
-/// The panes, the window titled after the one shown, as a Mac app's
-/// Settings window is.
-final class SettingsTabs: NSTabViewController {
-    override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
-        super.tabView(tabView, didSelect: tabViewItem)
-        if let label = tabViewItem?.label { view.window?.title = label }
     }
 }
 #endif

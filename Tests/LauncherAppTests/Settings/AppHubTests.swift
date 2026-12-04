@@ -16,7 +16,8 @@ final class TestHotkeys {
 
     var registrar: HotkeyBook.Registrar {
         HotkeyBook.Registrar(
-            register: { [unowned self] combo, press in
+            register: { [weak self] combo, press in
+                guard let self else { return (.refused(0), nil) }
                 if othersHold.contains(combo) || held.values.contains(combo) { return (.taken, nil) }
                 let token = next
                 next += 1
@@ -24,7 +25,8 @@ final class TestHotkeys {
                 presses[token] = press
                 return (.held, token)
             },
-            unregister: { [unowned self] token in
+            unregister: { [weak self] token in
+                guard let self else { return }
                 held[token] = nil
                 presses[token] = nil
             })
