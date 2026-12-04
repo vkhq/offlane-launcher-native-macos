@@ -20,6 +20,14 @@ final class PanelCoreTests: XCTestCase {
     var menus: [NSMenu] = []
 
     func start(_ scenario: FakeScenario) async throws -> FakeCore {
+        let core = try prepare(scenario)
+        try await connect()
+        return core
+    }
+
+    /// The fake core served and the panel joined to it, not yet connected
+    /// (so the app's other parts can join first, as the app joins them).
+    func prepare(_ scenario: FakeScenario) throws -> FakeCore {
         NSApplication.shared.setActivationPolicy(.accessory)
         let path = FakeCoreServer.temporaryPath()
         let core = FakeCore(scenario: scenario)
@@ -34,9 +42,12 @@ final class PanelCoreTests: XCTestCase {
             return true
         }
         joined = PanelCore(panel: controller, link: link)
+        return core
+    }
+
+    func connect() async throws {
         link.start()
         try await eventually("connected") { self.link.status == .connected }
-        return core
     }
 
     override func tearDown() async throws {
@@ -105,7 +116,8 @@ final class PanelCoreTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(500))
         XCTAssertFalse(titles.contains("stale"))
         let searched = await requests(core, LauncherAnswers.searchMethod).compactMap { $0.objectValue?["text"]?.stringValue }
-        XCTAssertEqual(searched.last, "rep")
+        // The show's own search (no text) may go after what was typed.
+        XCTAssertEqual(searched.filter { !$0.isEmpty }.last, "rep")
         XCTAssertEqual(controller.results.shown.query, "rep")
     }
 

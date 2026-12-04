@@ -65,6 +65,18 @@ extension PanelCoreTests {
         return (hub, menuBar)
     }
 
+    /// The fake core, and the hub joined to it before it connects (as the
+    /// app joins it: the core asks the screen for the hotkeys as it
+    /// attaches).
+    func startHub(
+        _ scenario: FakeScenario, _ mac: TestHotkeys, notices: @escaping (String) -> Void = { _ in }
+    ) async throws -> (FakeCore, AppHub, MenuBarItem) {
+        let core = try prepare(scenario)
+        let (hub, menuBar) = self.hub(mac, notices: notices)
+        try await connect()
+        return (core, hub, menuBar)
+    }
+
     /// The screen's answers to the core's hotkey requests.
     func hotkeyResults(_ core: FakeCore) async -> [Bool] {
         await requests(core, Contract.Methods.HotkeyResult.name).compactMap { $0.objectValue?["ok"]?.boolValue }
@@ -73,9 +85,8 @@ extension PanelCoreTests {
     /// The hotkeys the core asks the screen for are held, each answered,
     /// and its changes are followed.
     func testHotkeysFollowTheCoresRequests() async throws {
-        let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
-        let (hub, _) = hub(mac)
+        let (core, hub, _) = try await startHub(Self.hubScenario, mac)
         try await eventually("the settings' hotkeys held") { mac.holds("Alt+Space") && mac.holds("Control+Alt+T") }
         try await eventually("answered") { await self.hotkeyResults(core) == [true, true] }
         // The launcher's toggles the panel.
@@ -97,10 +108,9 @@ extension PanelCoreTests {
     /// Another app holds the launcher's hotkey: the menu and Settings say
     /// so, the core is told, and Settings' suggestion takes another.
     func testATakenHotkeyIsSaidAndAnotherOffered() async throws {
-        let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
         mac.othersHold = [HotkeyCombo(accelerator: "Alt+Space")!]
-        let (hub, menuBar) = hub(mac)
+        let (core, hub, menuBar) = try await startHub(Self.hubScenario, mac)
         try await eventually("told to the core") { await self.hotkeyResults(core).first == false }
         try await eventually("said in Settings") { hub.settingsModel.state?.hotkeyOk == false }
         XCTAssertEqual(menuBar.menu.items.first?.title, "⌥Space is in use by another app")
@@ -124,10 +134,9 @@ extension PanelCoreTests {
     /// An item's hotkey is told to the core, which has the screen carry out
     /// its effects with the panel not up.
     func testAnItemsHotkeyIsTheCores() async throws {
-        let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
         var notices: [String] = []
-        _ = hub(mac) { notices.append($0) }
+        let (core, _, _) = try await startHub(Self.hubScenario, mac) { notices.append($0) }
         try await eventually("held") { mac.holds("Control+Alt+T") }
         mac.press("Control+Alt+T")
         try await eventually("the note") { notices == ["Opened TextEdit"] }
@@ -140,9 +149,8 @@ extension PanelCoreTests {
     /// While a form's hotkey field records, no hotkey is held, so the keys
     /// pressed reach it.
     func testRecordingLetsGoOfTheHotkeys() async throws {
-        _ = try await start(Self.hubScenario)
         let mac = TestHotkeys()
-        _ = hub(mac)
+        _ = try await startHub(Self.hubScenario, mac)
         try await eventually("held") { mac.held.count == 2 }
         controller.views.recording = true
         XCTAssertTrue(mac.held.isEmpty)
@@ -153,9 +161,8 @@ extension PanelCoreTests {
     /// The menu's entries do what they say, through the core where they
     /// are the core's.
     func testTheMenusCommands() async throws {
-        let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
-        let (hub, menuBar) = hub(mac)
+        let (core, hub, menuBar) = try await startHub(Self.hubScenario, mac)
         menuBar.menuNeedsUpdate(menuBar.menu)
         try await eventually("the core's entries") { menuBar.menu.items.contains { $0.title == "Tea — ends at 14:05" } }
         let asked = await requests(core, Contract.Methods.Menu.name)
@@ -180,9 +187,8 @@ extension PanelCoreTests {
     /// The Settings window: its toolbar of panes, the core's settings in
     /// them, a change sent and followed by the launcher's own parts.
     func testTheSettingsWindow() async throws {
-        let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
-        let (hub, menuBar) = hub(mac)
+        let (core, hub, menuBar) = try await startHub(Self.hubScenario, mac)
         hub.showSettings()
         let window = try XCTUnwrap(hub.settingsWindow.window)
         XCTAssertTrue(window.isVisible)
@@ -208,9 +214,8 @@ extension PanelCoreTests {
 
     /// No core: the window says so and offers to open Offlane.
     func testTheSettingsWindowWithoutTheCore() async throws {
-        let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
-        let (hub, _) = hub(mac)
+        let (core, hub, _) = try await startHub(Self.hubScenario, mac)
         server?.stop()
         await core.dropAll()
         try await eventually("away") { hub.settingsModel.away != nil }
@@ -220,9 +225,8 @@ extension PanelCoreTests {
     /// The core's dialogs on the screen: Add App… in Settings is asked of
     /// the screen as a choice, the app chosen named back.
     func testTheCoresDialogsAreTheScreens() async throws {
-        let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
-        let (hub, _) = hub(mac)
+        let (core, hub, _) = try await startHub(Self.hubScenario, mac)
         joined.effects.chooser = { _ in [URL(fileURLWithPath: AppEffectsTests.textEdit)] }
         try await eventually("the settings") { hub.settingsModel.state != nil }
         hub.settingsModel.addExcludedApp()
@@ -234,9 +238,8 @@ extension PanelCoreTests {
     /// What only the screen knows reaches the core: shown or not, and Open
     /// at Login as the core asks it to be.
     func testTheScreensContextAndOpenAtLogin() async throws {
-        let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
-        let (hub, _) = hub(mac)
+        let (core, hub, _) = try await startHub(Self.hubScenario, mac)
         var set: [Bool] = []
         hub.setLogin = { on in set.append(on); return nil }
         try await eventually("held") { mac.holds("Alt+Space") }

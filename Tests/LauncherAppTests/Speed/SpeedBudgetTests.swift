@@ -75,9 +75,8 @@ extension PanelCoreTests {
     /// under 30 ms at the median.
     func testBudgetHotkeyToVisible() async throws {
         try budgetsOnly()
-        _ = try await start(Self.hubScenario)
         let mac = TestHotkeys()
-        _ = hub(mac)
+        _ = try await startHub(Self.hubScenario, mac)
         try await eventually("held") { mac.holds("Alt+Space") }
         var times: [Double] = []
         for _ in 0..<15 {

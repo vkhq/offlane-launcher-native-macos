@@ -45,8 +45,7 @@ extension PanelCoreTests {
             return true
         }
         joined = PanelCore(panel: controller, link: link)
-        let mac = TestHotkeys()
-        let joinedHub = hub(mac)
+        let joinedHub = hub(TestHotkeys())
         link.start()
         try await eventually("connected to the test server", seconds: 20) { self.link.status == .connected }
         return joinedHub
