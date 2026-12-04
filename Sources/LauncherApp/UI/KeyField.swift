@@ -102,6 +102,9 @@ extension KeyField {
             attributes: [.font: font, .foregroundColor: Design.Color.placeholder.nsColor])
         setAccessibilityPlaceholderValue(placeholder)
         setAccessibilityLabel(label)
+        // A text field answers assistive apps through its cell too.
+        cell?.setAccessibilityPlaceholderValue(placeholder)
+        cell?.setAccessibilityLabel(label)
     }
 
     /// The design's placeholder.
@@ -115,6 +118,8 @@ extension KeyField {
         // VoiceOver says "search text field", as for a search field.
         field.setAccessibilitySubrole(.searchField)
         field.setAccessibilityIdentifier(PanelControl.search.identifier())
+        field.cell?.setAccessibilitySubrole(.searchField)
+        field.cell?.setAccessibilityIdentifier(PanelControl.search.identifier())
         return field
     }
 }

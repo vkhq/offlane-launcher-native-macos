@@ -45,27 +45,68 @@ enum AccessibilityAudit {
         NSAccessibility.Role.disclosureTriangle.rawValue, NSAccessibility.Role.incrementor.rawValue,
     ]
 
-    static func string(_ element: NSObject, _ attribute: NSAccessibility.Attribute) -> String {
-        guard let value = element.accessibilityAttributeValue(attribute) else { return "" }
+    /// An attribute through the old attribute API (what an assistive app's
+    /// request is answered with when the element has no method for it).
+    static func attribute(_ element: AnyObject, _ attribute: NSAccessibility.Attribute) -> String {
+        guard let object = element as? NSObject, let value = object.accessibilityAttributeValue(attribute) else { return "" }
+        return text(value)
+    }
+
+    static func text(_ value: Any?) -> String {
         if let text = value as? String { return text }
         if let text = value as? NSAttributedString { return text.string }
         if let number = value as? NSNumber { return number.stringValue }
         return ""
     }
 
+    /// A property of the element's own accessibility methods, if it has
+    /// that method (SwiftUI's elements and AppKit's views answer them).
+    static func own(_ element: AnyObject, _ name: String) -> Any? {
+        guard let object = element as? NSObject, object.responds(to: Selector(name)) else { return nil }
+        return object.value(forKey: name)
+    }
+
+    /// The element's own accessibility methods first, the old attributes
+    /// where they say nothing.
+    static func read(_ element: AnyObject) -> (role: String, subrole: String, label: String, title: String,
+                                              value: String, identifier: String, size: CGSize) {
+        func either(_ name: String, _ old: NSAccessibility.Attribute) -> String {
+            let new = text(own(element, name))
+            return new.isEmpty ? attribute(element, old) : new
+        }
+        var size = (own(element, "accessibilityFrame") as? NSValue)?.rectValue.size ?? .zero
+        if size == .zero, let object = element as? NSObject {
+            size = (object.accessibilityAttributeValue(.size) as? NSValue)?.sizeValue ?? .zero
+        }
+        return (either("accessibilityRole", .role), either("accessibilitySubrole", .subrole),
+                either("accessibilityLabel", .description), either("accessibilityTitle", .title),
+                either("accessibilityValue", .value), either("accessibilityIdentifier", .identifier), size)
+    }
+
+    /// The elements an assistive app sees: those that are elements, with
+    /// what is inside the others (plain views, groups SwiftUI folds away)
+    /// taken up into their place.
     static func nodes(of root: NSView) -> [AXNode] {
         var found: [AXNode] = []
-        func walk(_ element: NSObject, depth: Int, within: [String]) {
-            let role = string(element, .role)
-            let size = (element.accessibilityAttributeValue(.size) as? NSValue)?.sizeValue ?? .zero
-            found.append(AXNode(
-                role: role, subrole: string(element, .subrole), label: string(element, .description),
-                title: string(element, .title), value: string(element, .value),
-                identifier: string(element, .identifier), size: size, depth: depth, within: within))
-            let children = element.accessibilityAttributeValue(.children) as? [Any] ?? []
-            for child in NSAccessibility.unignoredChildren(from: children) {
-                if let child = child as? NSObject { walk(child, depth: depth + 1, within: within + [role]) }
+        var seen = Set<ObjectIdentifier>()
+        func walk(_ element: AnyObject, depth: Int, within: [String]) {
+            guard seen.insert(ObjectIdentifier(element)).inserted, found.count < 5000 else { return }
+            let isElement = (own(element, "isAccessibilityElement") as? NSNumber)?.boolValue ?? true
+            var depth = depth
+            var within = within
+            if isElement || element === root {
+                let read = read(element)
+                found.append(AXNode(
+                    role: read.role, subrole: read.subrole, label: read.label, title: read.title, value: read.value,
+                    identifier: read.identifier, size: read.size, depth: depth, within: within))
+                depth += 1
+                within.append(read.role)
             }
+            var children = own(element, "accessibilityChildren") as? [Any] ?? []
+            if children.isEmpty, let object = element as? NSObject {
+                children = object.accessibilityAttributeValue(.children) as? [Any] ?? []
+            }
+            for child in children { walk(child as AnyObject, depth: depth, within: within) }
         }
         walk(root, depth: 0, within: [])
         return found
@@ -79,6 +120,8 @@ enum AccessibilityAudit {
             // Links and the like inside a text view are the text view's to
             // give (VoiceOver reads them in its text).
             if node.within.contains(NSAccessibility.Role.textArea.rawValue) { continue }
+            // A scroll bar is the system's own, its parts too.
+            if node.within.contains(NSAccessibility.Role.scrollBar.rawValue) { continue }
             let role = node.role
             if controls.contains(role) {
                 if node.named.isEmpty && !(role == NSAccessibility.Role.textField.rawValue && !node.identifier.isEmpty) {
