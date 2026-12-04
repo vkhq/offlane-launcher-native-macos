@@ -53,6 +53,8 @@ struct ActionPill: View {
         }
         .padding(.leading, Design.Size.actionBarLeading)
         .padding(.trailing, Design.Size.actionBarTrailing)
+        // As wide as its actions, no wider.
+        .fixedSize(horizontal: true, vertical: false)
         .modifier(PillBackground())
     }
 }
@@ -72,7 +74,6 @@ struct FooterEntry: View {
                     .designText(first ? Design.Font.primaryAction : Design.Font.action, first ? ink.title : Design.Color.action.color)
                     .truncationMode(.tail)
                     .frame(maxWidth: first ? Tokens.Spacing.s60 : nil, alignment: .leading)
-                    .fixedSize(horizontal: !first, vertical: false)
                 Keycaps(keys: entry.keys)
             }
             .contentShape(Rectangle())
@@ -110,8 +111,7 @@ struct FilterPill: View {
             FilterGlyph()
                 .frame(width: Design.Size.filterIcon, height: Design.Size.filterIcon)
         }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
+        .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
         .frame(width: Design.Size.pillHeight)

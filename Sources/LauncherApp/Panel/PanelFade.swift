@@ -44,7 +44,9 @@ final class PanelFade {
         let view = NSImageView(image: image)
         view.imageScaling = .scaleNone
 
-        let ghost = LauncherPanel(contentRect: CGRect(origin: .zero, size: panel.frame.size), corners: panel.corners)
+        // The picture casts no shadow of its own: the panel's goes with it.
+        let ghost = LauncherPanel(
+            contentRect: CGRect(origin: .zero, size: panel.frame.size), corners: panel.corners, castsShadow: false)
         ghost.setContent(view)
         ghost.setFrame(panel.frame, display: false)
         ghost.appearance = panel.effectiveAppearance
@@ -57,7 +59,6 @@ final class PanelFade {
             context.duration = PanelMotion.fadeOut
             context.timingFunction = CAMediaTimingFunction(name: .easeIn)
             ghost.animator().alphaValue = 0
-            ghost.shade?.animator().alphaValue = 0
         } completionHandler: { [weak self, weak ghost] in
             MainActor.assumeIsolated {
                 guard let self, let ghost, self.ghost === ghost else { return }

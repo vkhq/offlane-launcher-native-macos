@@ -249,7 +249,7 @@ struct NoteView: View {
 /// answer), its picture, title (SF Pro 14 at 510) and subtitle (14,
 /// secondary, cut short at its end), then its kind at the right; the selected one on 8% white, rounded 8 pt; a dimmed one
 /// faded. A file's name keeps up to 70% of the row and its folder gives
-/// way; elsewhere the title gives way first.
+/// way; elsewhere too the subtitle gives way first.
 struct ResultRow: View {
     let item: Item
     let index: Int
@@ -276,10 +276,11 @@ struct ResultRow: View {
             RowPicture(picture: picture)
             title(answer: answer, leads: leads)
             if let subtitle = item.subtitle, !subtitle.isEmpty {
+                // The subtitle gives way first (a long link stays one line).
                 Text(subtitle)
                     .designText(Design.Font.subtitle, ink.secondary)
                     .truncationMode(leads ? .middle : .tail)
-                    .layoutPriority(leads ? 0 : 1)
+                    .layoutPriority(0)
             }
             if let alias {
                 AliasCapsule(text: alias)
@@ -305,7 +306,7 @@ struct ResultRow: View {
             maxHeight: answer ? Design.Size.answerHeight : Design.Size.rowHeight, alignment: .leading)
         .background {
             if active {
-                RoundedRectangle(cornerRadius: Design.Size.rowRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: Design.Size.rowRadius, style: .circular)
                     .fill(ink.selection)
             }
         }
@@ -326,7 +327,7 @@ struct ResultRow: View {
                 .fixedSize(horizontal: true, vertical: false)
                 .layoutPriority(1)
         } else {
-            text.layoutPriority(0)
+            text.layoutPriority(1)
         }
     }
 }
@@ -344,7 +345,7 @@ struct AliasCapsule: View {
             .padding(.horizontal, Design.Size.keycapPadding)
             .frame(height: Design.Size.keycapHeight)
             .overlay(
-                RoundedRectangle(cornerRadius: Design.Size.keycapRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: Design.Size.keycapRadius, style: .circular)
                     .strokeBorder(ink.keycapBorder, lineWidth: Design.Size.keycapBorder)
             )
     }

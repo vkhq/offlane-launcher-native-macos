@@ -27,8 +27,12 @@ final class LauncherPanel: NSPanel {
         }
     }
 
-    init(contentRect: NSRect, corners: PanelFrame.Corners = PanelFrame.corners) {
+    /// Whether it casts the design's shadow (the fading picture doesn't).
+    let castsShadow: Bool
+
+    init(contentRect: NSRect, corners: PanelFrame.Corners = PanelFrame.corners, castsShadow: Bool = true) {
         self.corners = corners
+        self.castsShadow = castsShadow
         super.init(
             contentRect: contentRect,
             styleMask: Self.styleMask(for: corners),
@@ -79,25 +83,29 @@ final class LauncherPanel: NSPanel {
         root.addSubview(content)
         if case .radius(let radius) = corners {
             root.layer?.cornerRadius = radius
-            root.layer?.cornerCurve = .continuous
+            root.layer?.cornerCurve = .circular
             root.layer?.masksToBounds = true
         }
         contentView = root
         self.material = material
         self.content = content
-        if case .radius(let radius) = corners, !PanelFrame.hasShadow, shade == nil {
+        if castsShadow, case .radius(let radius) = corners, !PanelFrame.hasShadow, shade == nil {
             shade = PanelShadowWindow(radius: radius)
         }
     }
 
     /// The design's shadow behind the panel, once its content is set.
     private(set) var shade: PanelShadowWindow?
+    private var placingShade = false
 
     /// Puts the shadow where the panel is: behind it while it shows;
     /// gone while it doesn't. (Its alpha follows the panel's as that is
     /// set, and fades with it in `PanelFade`.)
     func placeShade() {
-        guard let shade else { return }
+        guard let shade, !placingShade else { return }
+        // Adding or taking away a child window may order this one again.
+        placingShade = true
+        defer { placingShade = false }
         if isVisible {
             shade.setFrame(PanelShadowWindow.frame(around: frame), display: false)
             shade.level = level

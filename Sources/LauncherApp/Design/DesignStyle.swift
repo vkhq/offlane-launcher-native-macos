@@ -86,6 +86,9 @@ extension ShadowLayer {
     var swiftUIRadius: CGFloat { blur / 2 }
 }
 
+// The design's corners are plain circular arcs (the design tool's, without
+// smoothing), so every shape here is drawn with `.circular` corners.
+
 /// A key in a keycap, as the design draws them: 20 pt tall, 5 pt either
 /// side, a 1 pt line inside at 22% white, the glyph in SF Pro 12.
 struct Keycap: View {
@@ -101,7 +104,7 @@ struct Keycap: View {
             .padding(.horizontal, Design.Size.keycapPadding)
             .frame(minWidth: Design.Size.keycapHeight, minHeight: Design.Size.keycapHeight, maxHeight: Design.Size.keycapHeight)
             .overlay(
-                RoundedRectangle(cornerRadius: Design.Size.keycapRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: Design.Size.keycapRadius, style: .circular)
                     .strokeBorder(ink.keycapBorder, lineWidth: Design.Size.keycapBorder)
             )
             .accessibilityHidden(true)
@@ -125,7 +128,8 @@ struct PillBackground: ViewModifier {
     @Environment(\.panelInk) private var ink
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Design.Size.pillRadius, style: .continuous)
+        // Fully round: the design's 18 pt radius on a 36 pt pill.
+        let shape = Capsule(style: .circular)
         let shadow = Design.Shadow.pill
         content
             .frame(height: Design.Size.pillHeight)

@@ -332,8 +332,9 @@ final class AppEffectsTests: XCTestCase {
     func testTheRowUnderThePointer() {
         let rows = (0..<3).map { Item(id: "app:\($0)", source: "app", title: "\($0)", actions: ["open"]) }
         controller.results.show(ResultsShown(sections: [ResultSection(heading: "Applications", items: rows)]))
-        let heading = Tokens.Spacing.s8
-        let row = Tokens.Spacing.s9_5
+        // 4 pt over the 33 pt header, then 38 pt rows.
+        let heading = CGFloat(PanelLayout.listTop + PanelLayout.heading)
+        let row = CGFloat(PanelLayout.row)
         XCTAssertNil(controller.results.row(atListY: heading / 2))
         XCTAssertEqual(controller.results.row(atListY: heading + 1)?.id, "app:0")
         XCTAssertEqual(controller.results.row(atListY: heading + row + 1)?.id, "app:1")

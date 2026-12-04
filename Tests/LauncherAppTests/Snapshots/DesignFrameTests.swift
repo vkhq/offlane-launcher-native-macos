@@ -36,7 +36,7 @@ final class DesignFrameTests: XCTestCase {
                 ]),
                 ResultSection(heading: "Drafts", items: [
                     Item(id: "command:create-quicklink", source: "command", title: "Create Quicklink", subtitle: draft, actions: ["open"]),
-                    Item(id: "command:create-quicklink#2", source: "command", title: "Create Quicklink", subtitle: draft, actions: ["open"]),
+                    Item(id: "command:create-quicklink", source: "command", title: "Create Quicklink", subtitle: draft, actions: ["open"]),
                 ]),
                 ResultSection(heading: "Suggestions", items: [
                     app("Google Chrome", "/Applications/Google Chrome.app"),

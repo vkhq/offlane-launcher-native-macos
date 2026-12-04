@@ -36,7 +36,7 @@ struct PanelBody: View {
     @Environment(\.panelInk) private var ink
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Design.Size.panelRadius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Design.Size.panelRadius, style: .circular)
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 SearchRow(field: field, state: state, onUnpin: onUnpin)

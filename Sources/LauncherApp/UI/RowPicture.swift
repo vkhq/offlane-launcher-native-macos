@@ -48,7 +48,7 @@ struct TileBackground<Content: View>: View {
 
     var body: some View {
         let size = Design.Size.icon
-        let shape = RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .circular)
         ZStack {
             if let colour = Self.colour(ArtStore.shared?.tiles[tile]) {
                 shape.fill(colour.color)
@@ -127,7 +127,7 @@ struct ClipSample: View {
 
     var body: some View {
         let size = Design.Size.icon
-        let shape = RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .circular)
         ZStack {
             if let image, let picture = DataURL.image(image) {
                 Image(nsImage: picture).resizable().aspectRatio(contentMode: .fill)

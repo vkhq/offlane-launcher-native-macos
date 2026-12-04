@@ -9,12 +9,12 @@ import XCTest
 /// and full screen is for the owner to see.
 @MainActor
 final class PanelSpikeTests: XCTestCase {
-    func testSetUpAsTheReferenceWindow() {
+    func testSetUpAsTheDesignsWindow() {
         let panel = LauncherPanel(contentRect: CGRect(x: 0, y: 0, width: 750, height: 475))
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
-        // Titled, its title bar hidden, as the reference's frameless window.
-        XCTAssertTrue(panel.styleMask.contains(.titled))
-        XCTAssertTrue(panel.styleMask.contains(.fullSizeContentView))
+        // Borderless, rounding itself to the design's corners.
+        XCTAssertFalse(panel.styleMask.contains(.titled))
+        XCTAssertEqual(panel.corners, .radius(14))
         XCTAssertFalse(panel.styleMask.contains(.resizable))
         XCTAssertEqual(panel.level, .popUpMenu)
         XCTAssertTrue(panel.collectionBehavior.contains(.canJoinAllSpaces))
@@ -24,8 +24,8 @@ final class PanelSpikeTests: XCTestCase {
         XCTAssertTrue(panel.canBecomeKey)
         XCTAssertFalse(panel.canBecomeMain)
         XCTAssertEqual(panel.animationBehavior, .none)
-        // Light or dark as the person chose: no appearance of its own.
-        XCTAssertNil(panel.appearance)
+        // Dark, as the design is, whatever the person chose.
+        XCTAssertEqual(panel.appearance?.name, .darkAqua)
     }
 
     /// With another app in front, the panel is made key: it gets the keys,
@@ -89,7 +89,7 @@ final class PanelControllerTests: XCTestCase {
         XCTAssertTrue(controller.isShown)
         XCTAssertEqual(controller.panel.frame.width, 750)
         XCTAssertLessThanOrEqual(controller.panel.frame.height, 475)
-        XCTAssertEqual(controller.field.font?.pointSize, 17)
+        XCTAssertEqual(controller.field.font?.pointSize, 18)
 
         let panel = controller.panel
         panel.sendEvent(try XCTUnwrap(KeyEvents.key("s", keyCode: 1, window: panel)))

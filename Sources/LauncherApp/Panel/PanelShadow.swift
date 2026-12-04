@@ -47,7 +47,7 @@ struct PanelShadowView: View {
 
     var body: some View {
         let shadow = PanelFrame.shadow
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: radius, style: .circular)
         ZStack {
             shape.fill(Color.black)
                 .shadow(color: shadow.color.color, radius: shadow.swiftUIRadius, x: shadow.x, y: shadow.y)
