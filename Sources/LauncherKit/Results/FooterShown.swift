@@ -28,8 +28,15 @@ public struct FooterShown: Codable, Sendable, Equatable {
             }
         }
 
-        /// The keys as a menu shows a key equivalent: "⌘K", "↵".
-        public var shortcut: String { keys.joined() }
+        /// The keys as a menu shows a key equivalent, in the Mac's order:
+        /// "⌘K", "↩", "⇧⌘P".
+        public var shortcut: String { KeyGlyphs.ordered(keys).joined() }
+
+        /// The keycaps drawn, in the Mac's order.
+        public var keycaps: [String] { KeyGlyphs.ordered(keys) }
+
+        /// The keys as VoiceOver says them: "Command K".
+        public var spoken: String { KeyGlyphs.spoken(keys) }
     }
 
     /// The note at the left, if any.

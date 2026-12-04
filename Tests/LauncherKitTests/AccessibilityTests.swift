@@ -51,3 +51,42 @@ import Testing
         #expect(!presentation.takes(.tab(shift: true), at: 0))
     }
 }
+
+/// Keys drawn and said as the Mac does, and how the keyboard reaches each
+/// control of the panel.
+@Suite struct KeyGlyphsTests {
+    @Test func modifiersInTheMacsOrder() {
+        #expect(KeyGlyphs.ordered("⌘⇧P") == "⇧⌘P")
+        #expect(KeyGlyphs.ordered("⌥⌘⌃X") == "⌃⌥⌘X")
+        #expect(KeyGlyphs.ordered(["⌘", "⇧", "C"]) == ["⇧", "⌘", "C"])
+        #expect(KeyGlyphs.ordered(["⌘", "↵"]) == ["⌘", "↩"])
+        #expect(KeyGlyphs.ordered(["↵"]) == ["↩"])
+        #expect(KeyGlyphs.ordered("F5") == "F5")
+    }
+
+    @Test func spokenAsWords() {
+        #expect(KeyGlyphs.spoken(["⌘", "K"]) == "Command K")
+        #expect(KeyGlyphs.spoken(["⌘", "↵"]) == "Command Return")
+        #expect(KeyGlyphs.spoken(["⌘⇧P"]) == "Shift Command P")
+        #expect(KeyGlyphs.spoken(["⇥"]) == "Tab")
+    }
+
+    @Test func theFootersKeys() {
+        let reveal = FooterShown.Entry(label: "Reveal in Finder", keys: ["⌘", "↵"])
+        #expect(reveal.shortcut == "⌘↩")
+        #expect(reveal.keycaps == ["⌘", "↩"])
+        #expect(reveal.spoken == "Command Return")
+        // What a click does is still read from the core's own keys.
+        #expect(reveal.key == .enter(command: true))
+    }
+
+    @Test func everyControlIsReachedByKeys() {
+        for control in PanelControl.allCases {
+            #expect(!control.keys.isEmpty)
+            #expect(PanelControl(identifier: control.identifier()) == control)
+            #expect(PanelControl(identifier: control.identifier(3)) == control)
+        }
+        #expect(PanelControl(identifier: "panel.rowing") == nil)
+        #expect(PanelControl(identifier: "other") == nil)
+    }
+}
