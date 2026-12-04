@@ -142,7 +142,7 @@ final class CoreSocketTests: XCTestCase {
         try await eventually("connected") { await connection.status == .connected }
         let hello = await core.received.first
         XCTAssertEqual(hello, .request(WireRequest(id: 1, method: "hello", params: CoreHello(version: "1", developmentSecret: "s").params)))
-        XCTAssertEqual(CoreHello(version: "1", developmentSecret: "s").params?.objectValue?["dev"], "s")
+        XCTAssertEqual(CoreHello(version: "1", developmentSecret: "s").params.objectValue?["dev"], "s")
         let problems = await core.problems
         XCTAssertEqual(problems, [])
         await connection.stop()

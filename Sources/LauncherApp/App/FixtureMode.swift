@@ -10,7 +10,9 @@ import LauncherKit
 /// text and ⌘K list): ↑/↓ move the selection, ⌘K opens and closes the
 /// state's action panel, Esc clears the text and then hides; ⌥Space shows
 /// it again. `--fixture effects` is a tour of the effects instead
-/// (`FakeScenario.effectsTour`).
+/// (`FakeScenario.effectsTour`); `--fixture idle` is the same fake core
+/// served over a Unix socket in this process, the panel not shown: the
+/// launcher as it is between uses, for measuring it idle.
 @MainActor
 enum FixtureMode {
     static func name(in arguments: [String]) -> String? {
@@ -31,6 +33,7 @@ enum FixtureMode {
     @discardableResult
     static func start(_ name: String, on panel: PanelController) -> (CoreLink, PanelCore)? {
         if name == FakeScenario.effectsTourName { return tour(on: panel) }
+        if name == idleName { return idle(on: panel) }
         guard let recorded = shown(name) else {
             NSLog("Offlane Launcher: no fixture named \(name) in Resources/Fixtures")
             return nil
@@ -80,6 +83,26 @@ enum FixtureMode {
         let panelCore = PanelCore(panel: panel, link: link)
         link.start()
         panel.show()
+        return (link, panelCore)
+    }
+
+    static let idleName = "idle"
+    /// The socket's server, kept while the app runs.
+    private static var server: FakeCoreServer?
+
+    /// `--fixture idle`: the tour's fake core over a socket, the panel not
+    /// shown.
+    static func idle(on panel: PanelController) -> (CoreLink, PanelCore)? {
+        let path = FakeCoreServer.temporaryPath()
+        do {
+            server = try FakeCoreServer(path: path, core: FakeCore(scenario: .effectsTour))
+        } catch {
+            NSLog("Offlane Launcher: the fake core couldn't serve \(path): \(error)")
+            return nil
+        }
+        let link = CoreLink(CoreConnector.connection(trust: .development, hello: CoreHello(), path: { path }))
+        let panelCore = PanelCore(panel: panel, link: link)
+        link.start()
         return (link, panelCore)
     }
 

@@ -81,6 +81,14 @@ jobs:
           SNAPSHOT_RECORD: ${{ inputs.record && '1' || '' }}
         run: swift test --parallel 2>&1 | tee test-log.txt
 
+      # The speed budgets, one at a time with nothing else running.
+      - name: Speed budgets
+        if: ${{ inputs.tests }}
+        env:
+          SNAPSHOT_OUT: build/snapshots
+          SPEED_BUDGETS: "1"
+        run: swift test --filter Budget 2>&1 | tee -a test-log.txt
+
       # A test that crashed says where in macOS's crash report.
       - name: Crash reports
         if: ${{ failure() && inputs.tests }}
@@ -106,6 +114,12 @@ jobs:
           sleep 5
           pgrep -x "Offlane Launcher"
           osascript -e 'tell application id "app.offlane.launcher" to quit' || pkill -x "Offlane Launcher"
+
+      # The speed budgets for the launcher idle: memory and CPU, against its
+      # fake core over a socket (the others are in the tests).
+      - name: Idle budgets
+        if: ${{ inputs.tests }}
+        run: scripts/idle-budget.sh "${{ steps.app.outputs.app }}" build/snapshots/budgets.txt
 
       - name: Zip
         run: |
