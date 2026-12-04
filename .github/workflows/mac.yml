@@ -162,9 +162,13 @@ jobs:
           osascript -e 'tell application id "app.offlane.launcher" to quit' || pkill -x "Offlane Launcher"
 
       # The speed budgets for the launcher idle: memory and CPU, against its
-      # fake core over a socket (the others are in the tests).
+      # fake core over a socket (the others are in the tests). Reported, not
+      # a failed build, as the speed budgets are: idle CPU sits at its limit
+      # on shared runners (0.03-0.05 s over 30 s for the same app from run
+      # to run); the budgets are judged on a real Mac.
       - name: Idle budgets
         if: ${{ inputs.tests }}
+        continue-on-error: true
         run: scripts/idle-budget.sh "${{ steps.app.outputs.app }}" build/snapshots/budgets.txt
 
       # The release's zip and SHA-256 as a tag makes them (release.yml).
