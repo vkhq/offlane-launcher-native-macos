@@ -63,9 +63,9 @@ public struct ListGeometry: Equatable, Sendable {
 
     public init(
         sections: [ResultSection], heading: Double, row: Double, answerRow: Double,
-        bottomPadding: Double
+        topPadding: Double = 0, bottomPadding: Double
     ) {
-        var y = 0.0
+        var y = topPadding
         var rows: [ClosedRange<Double>] = []
         for section in sections where !section.items.isEmpty {
             y += heading

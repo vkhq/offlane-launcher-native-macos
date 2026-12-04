@@ -161,11 +161,14 @@ import Testing
 }
 
 @Suite struct PanelFrameTests {
-    @Test func asTheReferenceWindowUntilMeasured() {
-        #expect(PanelFrame.corners == .system)
+    @Test func asTheDesignGivesIt() {
+        // The design's: 14 pt corners, its own shadow in place of the system's.
+        #expect(PanelFrame.corners == .radius(14))
         #expect(PanelFrame.materialMask(for: .system) == 9)
         #expect(PanelFrame.materialMask(for: .radius(12)) == 12)
-        #expect(PanelFrame.hasShadow)
+        #expect(!PanelFrame.hasShadow)
+        #expect(PanelFrame.shadow.y == 24 && PanelFrame.shadow.blur == 64)
+        #expect(PanelFrame.shadowMargin == 88)
     }
 }
 

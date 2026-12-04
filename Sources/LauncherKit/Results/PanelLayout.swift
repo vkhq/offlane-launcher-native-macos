@@ -1,38 +1,52 @@
 import Foundation
 
-/// The panel's parts, top to bottom: the search row, the list (a scroll
-/// view of its own) and the bar at the bottom. The list ends where the bar
-/// begins: nothing floats over it, so keeping a row in sight needs no
-/// room left for the bar.
+/// The panel's parts, as the owner's design lays them out
+/// (design/launcher-spec.md): the search bar at the top, the list under it
+/// to the panel's bottom (a scroll view of its own), and over the list's
+/// bottom the fade and, in it, the footer's pills. Keeping a row in sight
+/// leaves the fade clear, and the list can scroll its last row out of it.
 public enum PanelLayout {
-    /// The search row's height.
-    public static let searchRow = Double(Tokens.Spacing.s16)
-    /// The bar at the bottom: what an action did, and the selected row's
-    /// actions with their keys.
-    public static let bar = Double(Tokens.Spacing.s10)
-    /// A section's heading band.
-    public static let heading = Double(Tokens.Spacing.s8)
+    /// The search bar's height.
+    public static let searchRow = Double(Design.Size.searchHeight)
+    /// The fade over the list's bottom, and the footer in it: 36 pt pills,
+    /// 8 pt above the panel's bottom.
+    public static let fade = Double(Design.Size.fadeHeight)
+    public static let bar = Double(Design.Size.footerHeight)
+    public static let barBottom = Double(Design.Size.footerBottom)
+    /// A section's header band.
+    public static let heading = Double(Design.Size.headerHeight)
     /// A row, and the calculator's answer.
-    public static let row = Double(Tokens.Spacing.s9_5)
-    public static let answerRow = Double(Tokens.Spacing.s14)
-    /// Room under the last row, inside the scroll view.
-    public static let listBottom = Double(Tokens.Spacing.s2)
+    public static let row = Double(Design.Size.rowHeight)
+    public static let answerRow = Double(Design.Size.answerHeight)
+    /// Room over the first heading or row, inside the scroll view.
+    public static let listTop = Double(Design.Size.listTop)
+    /// Room under the last row, inside the scroll view: the fade's, so the
+    /// last row can be scrolled clear of it.
+    public static let listBottom = fade
 
-    /// The list's visible height in a panel this tall.
+    /// The list's height in a panel this tall: all of it under the search
+    /// bar (the fade and the footer float over its bottom).
     public static func viewport(panelHeight: Double) -> Double {
-        max(0, panelHeight - searchRow - bar)
+        max(0, panelHeight - searchRow)
     }
+
+    /// How much of the list's bottom the fade covers: a selected row is
+    /// kept above it.
+    public static let covered = fade
 
     /// Where each row lies down the list.
     public static func geometry(_ sections: [ResultSection]) -> ListGeometry {
-        ListGeometry(sections: sections, heading: heading, row: row, answerRow: answerRow, bottomPadding: listBottom)
+        ListGeometry(
+            sections: sections, heading: heading, row: row, answerRow: answerRow, topPadding: listTop,
+            bottomPadding: listBottom)
     }
 
     /// The list's y (from its top, as shown, not scrolled) of a point
-    /// `fromPanelTop` below the panel's top; nil outside the list.
+    /// `fromPanelTop` below the panel's top; nil outside the list or over
+    /// the footer's band.
     public static func listY(fromPanelTop y: Double, panelHeight: Double) -> Double? {
         let listY = y - searchRow
-        guard listY >= 0, listY < viewport(panelHeight: panelHeight) else { return nil }
+        guard listY >= 0, y < panelHeight - bar - barBottom else { return nil }
         return listY
     }
 }
