@@ -8,7 +8,9 @@
 # run with `--socket <path>` (absolute), the development secret in
 # OFFLANE_DEV_SECRET (32 bytes as 64 lowercase hex digits, which the
 # launcher sends as hello's `dev`); the socket appears (a link to the
-# core's own) once its world is in place, and goes on SIGTERM.
+# core's own) once its world is in place, and goes on SIGTERM. From
+# v1.5.1 the server trusts its clients by that secret alone, whatever
+# signs the node it runs under, so it runs under the runner's own node.
 #
 # Writes OFFLANE_E2E_SOCKET and OFFLANE_DEV_SECRET to $GITHUB_ENV (or
 # prints them), the server's pid to .e2e/server.pid and its output to
@@ -43,19 +45,7 @@ fi
 (cd "$work/package" && npm install --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null)
 socket="/tmp/ofl-e2e-$$.sock"
 secret="$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("hex"))')"
-# On macOS the core checks its peers' code signatures against its own,
-# even in development: under a signed node (as on GitHub's runners) the
-# server's own connection, made to put its fixtures in place as the
-# launcher, is the core's own program and refused as a launcher. A copy of
-# node signed ad hoc has no team, so the core checks no signatures, as a
-# development checkout runs (a request for the core).
-node_bin="$(command -v node)"
-if [ "$(uname)" = "Darwin" ]; then
-  cp "$node_bin" "$work/node"
-  codesign --force --sign - "$work/node" 2>/dev/null
-  node_bin="$work/node"
-fi
-OFFLANE_DEV_SECRET="$secret" nohup "$node_bin" "$work/package/$bin" --socket "$socket" >"$work/server.log" 2>&1 &
+OFFLANE_DEV_SECRET="$secret" nohup node "$work/package/$bin" --socket "$socket" >"$work/server.log" 2>&1 &
 echo $! >"$work/server.pid"
 for _ in $(seq 1 300); do
   [ -S "$socket" ] && break
