@@ -10,7 +10,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-app="${1:?the app's path}"
+app="${1:?give the path of Offlane Launcher.app}"
 version="$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' "$root/Sources/LauncherKit/LauncherKit.swift")"
 plist="$app/Contents/Info.plist"
 
