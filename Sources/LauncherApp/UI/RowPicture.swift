@@ -24,7 +24,34 @@ struct RowPicture: View {
             TileBackground(tile: tile) {
                 LineIcon(name: name, size: Design.Size.iconGlyph, lineWidth: LineIcon.gridWidth(forStroke: Design.Size.iconGlyphStroke, size: Design.Size.iconGlyph))
             }
+        case .design(let icon):
+            DesignIconView(icon: icon)
         }
+    }
+}
+
+/// One of the design's command icons: its solid tile and white glyph,
+/// stroked at the design's 1.28 pt.
+struct DesignIconView: View {
+    let icon: DesignIcon
+
+    var body: some View {
+        let size = Design.Size.icon
+        let strokes = icon.strokes.map { ArtStore.path($0) }
+        let paint = Design.Color.glyph.color
+        let line = Design.Size.iconGlyphStroke
+        ZStack {
+            RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .circular)
+                .fill(icon.tile.color)
+            Canvas { context, canvas in
+                context.scaleBy(x: canvas.width / DesignIcon.grid, y: canvas.height / DesignIcon.grid)
+                for path in strokes {
+                    context.stroke(path, with: .color(paint), style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 

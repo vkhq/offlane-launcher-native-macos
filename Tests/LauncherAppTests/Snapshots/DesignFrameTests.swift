@@ -10,8 +10,9 @@ import XCTest
 /// header, Drafts, Suggestions, Commands), the first draft selected, the
 /// ⇥ hint, the filter's pill and the action pill, on the picture's own
 /// canvas (878 × 602, the panel at 64, 40) with the design's shadow round
-/// it. The words at the rows' right, and the icons' colours, are what the
-/// launcher gives such rows today (see Native findings, batch 15).
+/// it. The command icons are the design's (`DesignIcon`); the words at the
+/// rows' right are what the launcher gives such rows today (see Native
+/// findings, batch 15).
 @MainActor
 final class DesignFrameTests: XCTestCase {
     override func setUp() async throws {
@@ -32,17 +33,17 @@ final class DesignFrameTests: XCTestCase {
             query: "",
             sections: [
                 ResultSection(heading: "", items: [
-                    Item(id: "command:open-offlane", source: "command", title: "See what's new", subtitle: "v1.0.0", actions: ["open"]),
+                    Item(id: "command:whats-new", source: "command", title: "See what's new", subtitle: "v1.0.0", actions: ["open"]),
                 ]),
                 ResultSection(heading: "Drafts", items: [
-                    Item(id: "command:create-quicklink", source: "command", title: "Create Quicklink", subtitle: draft, actions: ["open"]),
-                    Item(id: "command:create-quicklink", source: "command", title: "Create Quicklink", subtitle: draft, actions: ["open"]),
+                    Item(id: "command:draft", source: "command", title: "Create Quicklink", subtitle: draft, actions: ["open"]),
+                    Item(id: "command:draft", source: "command", title: "Create Quicklink", subtitle: draft, actions: ["open"]),
                 ]),
                 ResultSection(heading: "Suggestions", items: [
                     app("Google Chrome", "/Applications/Google Chrome.app"),
                     app("Visual Studio Code", "/Applications/Visual Studio Code.app"),
                     app("Claude", "/Applications/Claude.app"),
-                    Item(id: "command:history", source: "command", title: "Maximize", subtitle: "Window Management", actions: ["open"]),
+                    Item(id: "command:maximize", source: "command", title: "Maximize", subtitle: "Window Management", actions: ["open"]),
                     app("Finder", "/System/Library/CoreServices/Finder.app"),
                 ]),
                 ResultSection(heading: "Commands", items: [
@@ -57,6 +58,15 @@ final class DesignFrameTests: XCTestCase {
         )
     }
 
+    /// The frame's command icons: the design's solid tiles and glyphs.
+    /// Which icon a command has is the core's to send, and it sends none
+    /// yet, so the fixture names them.
+    static let pictures: [String: RowLook.Picture] = [
+        "command:whats-new": .design(.list),
+        "command:draft": .design(.link),
+        "command:maximize": .design(.arrows),
+    ]
+
     func testTheDesignFrame() throws {
         let state = PanelState()
         state.isKey = true
@@ -65,6 +75,7 @@ final class DesignFrameTests: XCTestCase {
             label: "Filter", options: [(value: "all", label: "All")], chosen: "all", choose: { _ in })
         let results = ResultsModel()
         results.restore(Self.shown)
+        results.pictures = Self.pictures
         let panel = PanelView(field: KeyField.search(), state: state, results: results)
         let margin = CGFloat(PanelFrame.shadowMargin)
         let size = CGSize(width: Design.Size.panelWidth, height: Design.Size.panelHeight)

@@ -25,6 +25,8 @@ public enum RowLook {
         case tile(group: String, id: String)
         /// One of the line icons, white on a tile.
         case lineIcon(name: String, tile: String)
+        /// One of the owner's frame's command icons, on its solid tile.
+        case design(DesignIcon)
     }
 
     /// The picture for an item, from the art the launcher carries.

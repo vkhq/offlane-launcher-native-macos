@@ -23,6 +23,11 @@ final class ResultsModel {
         return now
     }
 
+    /// Pictures for rows by item id, in place of their kind's. Only the
+    /// design frame's fixture gives any: which icon a command has is the
+    /// core's to send (a request in the plan), and it sends none yet.
+    var pictures: [String: RowLook.Picture] = [:]
+
     /// The core is away: every row is dimmed and the bar says so, until
     /// it is back.
     private(set) var away = false

@@ -66,6 +66,7 @@ struct ResultRows: View {
         // own room).
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.panelIsKey, isKey)
+        .environment(\.rowPictures, model.pictures)
         // A hosting view of its own: the panel's look is given again here.
         .panelLook()
     }
@@ -261,6 +262,7 @@ struct ResultRow: View {
     /// How many rows there are, for VoiceOver's "1 of 5".
     var count = 0
     @Environment(\.panelInk) private var ink
+    @Environment(\.rowPictures) private var pictures
 
     static let width = Design.Size.rowWidth
     /// The most of the row a file's name takes.
@@ -272,7 +274,8 @@ struct ResultRow: View {
         let label = RowLook.label(for: item)
         let shortcut = numbers ? RowLook.shortcut(index) : nil
         let alias = RowLook.alias(for: item, aliases: aliases)
-        let picture = ArtStore.shared.map { RowLook.picture(for: item, art: $0) }
+        let picture = pictures[item.id]
+            ?? ArtStore.shared.map { RowLook.picture(for: item, art: $0) }
             ?? .lineIcon(name: "File", tile: "system")
         HStack(spacing: Design.Size.rowGap) {
             RowPicture(picture: picture)
@@ -367,6 +370,19 @@ struct RowAccessibility: ViewModifier {
             .accessibilityValue(speech.value)
             .accessibilityHint(speech.hint ?? "")
             .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+private struct RowPicturesKey: EnvironmentKey {
+    static let defaultValue: [String: RowLook.Picture] = [:]
+}
+
+extension EnvironmentValues {
+    /// Pictures for rows by item id, in place of their kind's
+    /// (`ResultsModel.pictures`).
+    var rowPictures: [String: RowLook.Picture] {
+        get { self[RowPicturesKey.self] }
+        set { self[RowPicturesKey.self] = newValue }
     }
 }
 #endif
