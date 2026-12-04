@@ -11,10 +11,11 @@ import Security
 ///
 /// The read never shows a dialog: it is made with `kSecUseAuthenticationUI`
 /// set to fail (as the core's contract asks) and with the keychain's user
-/// interaction off while it runs, so a copy of the launcher the
-/// item doesn't trust, or a locked keychain, is an error here and the panel
-/// says it can't connect. The file-based keychain is searched, never the
-/// data protection one. The launcher only reads the item: it never makes,
+/// interaction off while it runs, so a copy of the launcher the item
+/// doesn't trust is an error here and the panel says it can't connect. A
+/// locked keychain isn't read at all (a read there waits for it to be
+/// unlocked, prompts or not): it says the same. Only the person's default
+/// (login) file-based keychain is searched, never the data protection one. The launcher only reads the item: it never makes,
 /// changes or removes it, and keeps the secret no longer than one answer.
 struct KeychainLauncherSecret: LauncherSecretSource {
     var service = Contract.Connection.LauncherSecret.service
@@ -33,15 +34,29 @@ struct KeychainLauncherSecret: LauncherSecretSource {
             kSecUseDataProtectionKeychain as String: false,
             kSecUseAuthenticationUI as String: kSecUseAuthenticationUIFail,
         ]
-        if let keychainPath {
-            var keychain: SecKeychain?
-            let opened = SecKeychainOpen(keychainPath, &keychain)
-            guard opened == errSecSuccess, let keychain else { throw .unreadable(opened) }
-            query[kSecMatchSearchList as String] = [keychain]
-        }
+        let keychain = try Self.keychain(at: keychainPath)
+        // A locked keychain isn't read at all: even with prompts off, a read
+        // waits there for it to be unlocked.
+        var state: SecKeychainStatus = 0
+        let looked = SecKeychainGetStatus(keychain, &state)
+        guard looked == errSecSuccess else { throw looked == errSecNoSuchKeychain ? .missing : .unreadable(looked) }
+        guard state & SecKeychainStatus(kSecUnlockStateStatus) != 0 else { throw .notAllowed }
+        query[kSecMatchSearchList as String] = [keychain]
         var found: CFTypeRef?
         let status = Self.withoutAsking { SecItemCopyMatching(query as CFDictionary, &found) }
         return try Self.secret(status: status, found: found)
+    }
+
+    /// The keychain searched: the file at `path` (tests), or the person's
+    /// login keychain, where the core keeps the item.
+    static func keychain(at path: String?) throws(LauncherSecretError) -> SecKeychain {
+        var keychain: SecKeychain?
+        let status = path.map { SecKeychainOpen($0, &keychain) }
+            ?? SecKeychainCopyDomainDefault(.user, &keychain)
+        guard status == errSecSuccess, let keychain else {
+            throw status == errSecNoSuchKeychain || status == errSecNoDefaultKeychain ? .missing : .unreadable(status)
+        }
+        return keychain
     }
 
     /// Runs `body` with the file-based keychain's user interaction off, so
