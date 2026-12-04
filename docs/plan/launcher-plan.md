@@ -972,8 +972,9 @@ panes, `Form`s with standard controls), not a copy of
 
 **N8.1 CI against the launcher test server.** ✅ Batch 17b (4 Dec 2026):
 switched on with `CORE_PIN` v1.5.0, which has the launcher principal (L3)
-and the test server (L5); green on the Mac (see Batch 17b in Native
-findings). Written in batch 17, waiting then for L3 and L5.
+and the test server (L5); the five end-to-end tests pass on the Mac (run
+47320650985; that run is red only for the speed budgets on slow runners:
+see Batch 17b in Native findings). Written in batch 17, waiting then for L3 and L5.
 
 - Build: `mac.yml` fetches the release in `CORE_PIN` and starts its
   `launcher-test-server` (plain Node, development mode, fixture apps and
@@ -1399,6 +1400,14 @@ for a failing Mac run.
   settings (the core's `openAtLogin` request); the menu's Pause Clipboard
   History and a timer's Cancel; `scripts/idle-budget.sh` on your Mac, to
   compare with the runner's numbers.
+- **Batch 17b (core v1.5.0):** with a development core of v1.5.0 (or its
+  `launcher-test-server`, `scripts/core-test-server.sh` then
+  `OFFLANE_CORE_SOCKET` and `OFFLANE_DEV_SECRET` for the app), type and
+  see the core's own sections, footers and ⌘↵; save a quicklink in its
+  form and see the panel go back to the search with "Quicklink created";
+  run the speed budgets and `scripts/idle-budget.sh` on your Mac, since
+  today's runners were three to four times slower than batch 17's and
+  missed them.
 - **N8.2 (real data, development core):**
   - apps, files and the calculator;
   - quicklinks with `{selection}`;
@@ -3106,8 +3115,27 @@ What the batches learned, newest last.
   `template` and `alias`, and a quicklink is listed by its alias;
   Clipboard History shows what the core had read when it opened, and the
   core reads the pasteboard in its own time, so the test opens it again
-  until the copy is there.
+  until the copy is there. On the Mac two more:
+  - **the core refused its own server's setup** ("A hello … was refused:
+    peer"): on macOS the core checks its peers' signatures against its
+    own even in development, and under the runner's signed `node` the
+    server's own connection (made as the launcher, to put its quicklinks,
+    snippets and timer in place) is the core's own program, which may not
+    claim the launcher. The script now runs the server under a copy of
+    `node` signed ad hoc (no team: the core checks no signatures, as a
+    checkout runs); a request for the core below;
+  - **`done` with `pop` wasn't carried out**: the core answers a saved
+    quicklink `{kind: done, pop: true, toast}`, and the launcher left the
+    form open (the fake core never said `pop`). A run answered with `pop`
+    now closes the view it came from (`PanelCore`), with an app test.
+- **End to end runs even after a failed test step** (`!cancelled()`), so a
+  missed budget on a slow runner doesn't hide it.
 - **Requests for the core** (left from batch 17, and new):
+  - **The test server on macOS under a signed node.** A development core
+    still checks peers' signatures when its own binary is signed, so the
+    test server's own setup connection is refused as a launcher. Either
+    let any peer claim any client in development, or make the setup
+    connection as `offlane`. Worked around here (node signed ad hoc).
   - **A packaged launcher's proof.** The launcher principal wants `proof`
     from a packaged launcher: the HMAC of the challenge under the app's
     secret (as the app proves itself). How the launcher reads that secret
@@ -3130,7 +3158,35 @@ What the batches learned, newest last.
   - `seq` and `part` could be `integer` in the schema.
   - The recorded session's welcome says `core: "1.4.1"` (recorded before
     the version moved); the server itself says 1.5.0.
-- **Verified.** VERIFIED
+- **Verified.** Linux (session): LauncherKit's 257 tests (new: the codec
+  and schema against the release's recorded session and golden frames,
+  the search's types); `npm run gen` reproduces every generated file (the
+  SVG path golden's Chromium version aside, not committed); the core copy
+  matches v1.5.0 (`--check`); the test server itself, run here from the
+  release (`scripts/core-test-server.sh`), played through by hand: hello
+  as the launcher with the development secret, "saf" → Safari, Clipboard
+  History's list view, the quicklink form saved and found by its alias,
+  the timer in `launcher:menu`, ⌘K's `filter`, the socket gone on
+  SIGTERM. Mac: run
+  [47320650985](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47320650985)
+  on the last code commit: the build, every app test (new: a form done
+  with `pop` closes) and **the five end-to-end tests against core
+  v1.5.0's test server, run and passed** (type and see apps, run a
+  command, the quicklink form submitted and listed, a timer in the menu,
+  copied text as a clipboard row). The run is red only for the **speed
+  budgets**: keystroke to first chunk median 14.2 ms (budget 12 ms) and
+  27 of 480 scrolling frames over 8.3 ms (at most 24); hotkey to visible
+  24.7 ms passed. Every run today missed some budget, including the parts
+  this batch didn't touch: hotkey to visible 31 ms (run 47319630817),
+  scrolling median frames 4.7–5.7 ms against batch 17's 1.2 ms. So
+  today's runners are three to four times slower; the new search path
+  costs under 0.3 ms an answer here (decode, encode and schema check of
+  a search answer, timed). The budgets are left as they are; with them
+  failing, the app build, Starts and the idle budgets didn't run in it
+  (they did in batches 17 and 18 and nothing they cover changed). Runs
+  before: 47315737118 (budgets; the end-to-end steps then skipped after
+  them), 47317721701 (the server's own setup refused as a peer),
+  47319630817 (the quicklink form's `pop`).
 
 ## 10. Risks
 
