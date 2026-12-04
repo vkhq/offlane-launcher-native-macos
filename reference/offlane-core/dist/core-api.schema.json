@@ -3,7 +3,7 @@
   "$id": "https://github.com/vkhq/offlane-core/core-api.schema.json",
   "title": "Offlane's core API",
   "description": "Every method, topic and message of the socket protocol, generated from the code. Messages are JSON-RPC 2.0 without batches; a client says hello before anything else.",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "protocol": {
     "lowest": 1,
     "highest": 1
@@ -342,7 +342,7 @@
     "development": {
       "variable": "OFFLANE_DEV_SECRET",
       "file": "dev-secret",
-      "description": "A core run from a checkout (build \"development\") checks no signatures and asks no proof: every client proves itself with the development secret instead, 32 bytes sent as 64 lowercase hex digits in hello.dev. The core takes it from OFFLANE_DEV_SECRET when it is started with one, or else makes one; either way it writes the 32 bytes to dev-secret in the socket's folder, readable by the person alone, and removes it when it stops. A development client, such as a launcher, takes the same from OFFLANE_DEV_SECRET or reads that file. A packaged core never reads or takes it."
+      "description": "A core run from a checkout (build \"development\") asks no proof: every client proves itself with the development secret instead, 32 bytes sent as 64 lowercase hex digits in hello.dev. Where the runtime it runs on is signed by a team, it still turns away a peer it can tell is one of Offlane's other programs; the launcher's test server never reads a signature at all, so the secret is its only check on any Mac. The core takes it from OFFLANE_DEV_SECRET when it is started with one, or else makes one; either way it writes the 32 bytes to dev-secret in the socket's folder, readable by the person alone, and removes it when it stops. A development client, such as a launcher, takes the same from OFFLANE_DEV_SECRET or reads that file. A packaged core never reads or takes it."
     }
   },
   "methods": {
@@ -1842,7 +1842,8 @@
             "type": "string"
           },
           "seq": {
-            "type": "number"
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -3679,7 +3680,7 @@
             "method": "challenge",
             "params": {
               "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
-              "connection": "WVEwGKEmoxsfKwNq"
+              "connection": "fbdioM-Y8bdY8MdD"
             }
           }
         },
@@ -3708,7 +3709,7 @@
             "id": 1,
             "result": {
               "protocol": 1,
-              "core": "1.4.1",
+              "core": "1.5.1",
               "principal": {
                 "kind": "launcher",
                 "name": "Offlane Launcher"
@@ -3717,7 +3718,7 @@
                 "catalog.read",
                 "launcher"
               ],
-              "connection": "WVEwGKEmoxsfKwNq"
+              "connection": "fbdioM-Y8bdY8MdD"
             }
           }
         },
@@ -3784,7 +3785,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "holdHotkey",
-                "id": "haPna3hBAfuH",
+                "id": "aXYctBKsp-1i",
                 "accelerator": "Alt+Space"
               }
             }
@@ -3804,9 +3805,9 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "421cd760-4ab0-4ed2-96a5-8b1b2637ae6b",
+                    "id": "b291bdd9-4c56-4b68-a2d6-4ab2f9ac1c83",
                     "name": "bread",
-                    "ends": "21:44"
+                    "ends": "5:33"
                   }
                 ],
                 "clipboard": "on",
@@ -3815,7 +3816,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796420650442
+                "nextTimer": 1796428997495
               }
             }
           }
@@ -3905,7 +3906,7 @@
             "id": 4,
             "method": "launcher.hotkeyResult",
             "params": {
-              "id": "haPna3hBAfuH",
+              "id": "aXYctBKsp-1i",
               "ok": true
             }
           }
@@ -4874,7 +4875,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "e0ddc933-68f2-4cd7-974a-a9745bf12cba",
+                "viewId": "56a29e53-76d6-4957-bed9-c3f7f35cb8ef",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -4944,7 +4945,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "f1585f60-ba21-49e1-b16a-754fa18a4ac0",
+                "viewId": "c971a2ae-77d3-424c-81fb-316e111a7d20",
                 "view": {
                   "type": "form",
                   "title": "Create Quicklink",
@@ -5038,10 +5039,10 @@
             "id": 11,
             "method": "launcher.submitForm",
             "params": {
-              "viewId": "f1585f60-ba21-49e1-b16a-754fa18a4ac0",
+              "viewId": "c971a2ae-77d3-424c-81fb-316e111a7d20",
               "values": {
                 "template": "https://example.com/?q={query}",
-                "alias": "e2e6d2074",
+                "alias": "e2e9ddd23",
                 "icon": "",
                 "openWith": "",
                 "tags": ""
@@ -5069,7 +5070,7 @@
             "id": 12,
             "method": "launcher.native.search",
             "params": {
-              "text": "e2e6d2074",
+              "text": "e2e9ddd23",
               "seq": 4
             }
           }
@@ -5088,11 +5089,11 @@
                   "heading": "Results",
                   "items": [
                     {
-                      "id": "quicklink:ce08d50e-1f13-426d-8ff8-161577567216",
+                      "id": "quicklink:c1e86839-610b-48ce-adb5-d626198e7c37",
                       "source": "quicklink",
-                      "title": "e2e6d2074",
+                      "title": "e2e9ddd23",
                       "keywords": [
-                        "e2e6d2074"
+                        "e2e9ddd23"
                       ],
                       "symbol": "globe",
                       "actions": [
@@ -5108,7 +5109,7 @@
                   ]
                 },
                 {
-                  "heading": "Use “e2e6d2074” with…",
+                  "heading": "Use “e2e9ddd23” with…",
                   "items": [
                     {
                       "id": "fallback:files",
@@ -5173,10 +5174,10 @@
               ],
               "notes": [],
               "aliases": {
-                "quicklink:ce08d50e-1f13-426d-8ff8-161577567216": "e2e6d2074"
+                "quicklink:c1e86839-610b-48ce-adb5-d626198e7c37": "e2e9ddd23"
               },
               "footers": {
-                "quicklink:ce08d50e-1f13-426d-8ff8-161577567216": [
+                "quicklink:c1e86839-610b-48ce-adb5-d626198e7c37": [
                   {
                     "label": "Open Quicklink",
                     "keys": [
@@ -5556,14 +5557,14 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "cc13f578-6866-435a-894b-427f62d9ea1b",
+                    "id": "ebac9e24-5ad0-425d-9c66-2625a4f98edc",
                     "name": "e2e tea",
-                    "ends": "9:49"
+                    "ends": "17:38"
                   },
                   {
-                    "id": "421cd760-4ab0-4ed2-96a5-8b1b2637ae6b",
+                    "id": "b291bdd9-4c56-4b68-a2d6-4ab2f9ac1c83",
                     "name": "bread",
-                    "ends": "21:44"
+                    "ends": "5:33"
                   }
                 ],
                 "clipboard": "on",
@@ -5572,7 +5573,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796377750625
+                "nextTimer": 1796386097712
               }
             }
           }
@@ -5586,7 +5587,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "r4n9BYjrHU9R",
+                "id": "_0ThouVuIOKf",
                 "effects": [
                   {
                     "kind": "hide"
@@ -5603,7 +5604,7 @@
             "id": 15,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "r4n9BYjrHU9R",
+              "id": "_0ThouVuIOKf",
               "ok": true
             }
           }
@@ -5652,7 +5653,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "0X0ARdQ32JJV",
+                "id": "sI9TZhJyhZrO",
                 "effects": [
                   {
                     "kind": "show"
@@ -5669,7 +5670,7 @@
             "id": 17,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "0X0ARdQ32JJV",
+              "id": "sI9TZhJyhZrO",
               "ok": true
             }
           }
@@ -5683,7 +5684,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "choose",
-                "id": "XVmP-UmoChF2",
+                "id": "_antLncifWm_",
                 "choice": "files"
               }
             }
@@ -5704,7 +5705,7 @@
             "id": 18,
             "method": "launcher.chosen",
             "params": {
-              "id": "XVmP-UmoChF2",
+              "id": "_antLncifWm_",
               "cancelled": true
             }
           }
@@ -5971,7 +5972,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "73ee79a4-5519-422c-86c0-b5495e28a632",
+                "viewId": "bae70fd1-1d46-4247-a334-9ae6a73402fa",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -6016,7 +6017,7 @@
                           "id": "clip:1",
                           "source": "clip",
                           "clip": "text",
-                          "title": "offlane e2e a7a3d95e",
+                          "title": "offlane e2e 04c46b92",
                           "actions": [
                             "copy-clip",
                             "pin",
@@ -6024,7 +6025,7 @@
                             "delete-all-clips"
                           ],
                           "detail": {
-                            "text": "offlane e2e a7a3d95e",
+                            "text": "offlane e2e 04c46b92",
                             "metadata": [
                               {
                                 "label": "Type",
@@ -6032,7 +6033,7 @@
                               },
                               {
                                 "label": "Copied",
-                                "value": "Today at 09:44"
+                                "value": "Today at 17:33"
                               },
                               {
                                 "label": "Size",
@@ -6041,7 +6042,24 @@
                             ]
                           }
                         }
-                      ]
+                      ],
+                      "footers": {
+                        "clip:1": [
+                          {
+                            "label": "Copy to Clipboard",
+                            "keys": [
+                              "↵"
+                            ]
+                          },
+                          {
+                            "label": "Actions",
+                            "keys": [
+                              "⌘",
+                              "K"
+                            ]
+                          }
+                        ]
+                      }
                     }
                   ]
                 }
@@ -10505,10 +10523,12 @@
       "type": "object",
       "properties": {
         "seq": {
-          "type": "number"
+          "type": "integer",
+          "minimum": 0
         },
         "part": {
-          "type": "number"
+          "type": "integer",
+          "minimum": 0
         },
         "done": {
           "type": "boolean"
@@ -13626,6 +13646,15 @@
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/ActionId"
+          }
+        },
+        "footers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/NativeFooterEntry"
+            }
           }
         }
       },
