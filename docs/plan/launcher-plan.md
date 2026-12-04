@@ -1065,7 +1065,9 @@ desktops, light and dark. `[mac][owner]`
 **N10.0 The packaged launcher's proof.** ✅ Batch 19 (4 Dec 2026), against
 core v1.6.0: the launcher reads its secret from the login keychain item the
 core makes and answers `hello`'s challenge with it (section 3.4); the
-development path (`OFFLANE_DEV_SECRET`) unchanged. `[linux][mac]`
+development path (`OFFLANE_DEV_SECRET`) unchanged. Checked with a fake
+keychain (LauncherKit) and a real item in a throwaway keychain (the Mac
+job's Keychain step). `[linux][mac]`
 
 **N10.1 Release artifact.** ✅ (the workflow; batch 19) A tag `v<version>`
 (`.github/workflows/release.yml`) builds `Offlane Launcher.app` on a
@@ -3318,6 +3320,102 @@ What the batches learned, newest last.
   launcher's proof (N10.2), ⌘K's group headings and "5 Minutes", `ActionId`
   without `open-with`, failed screen effects of a run, pasting a
   picture, `openPage`, `rejected`, `followRun` and `pillOf`.
+
+**Batch 19 (core v1.6.0: the packaged launcher's proof; N10.1), 4 Dec 2026**
+
+- **Shipping intent (owner).** The native launcher ships inside Offlane.app
+  beside the Electron launcher, off by default behind a Settings flag, and
+  only once complete and stable; the Electron launcher stays the default.
+  Noted at the top of this plan; the flag and embedding are core plan L6.
+- **`CORE_PIN` is v1.6.0.** `scripts/update-core-reference.sh v1.6.0`:
+  the schema (a new `connection.launcherSecret`: the item's service,
+  account, keychain and the launcher's place in the app), `frames.json`
+  and `messages.json` changed; the wire files didn't. The copy now also
+  holds `src/transport/handshake.ts` with `shared/core/principal.ts` and
+  `scopes.ts` (what it imports), so the proof's golden comes from the
+  core's own `proofFor`. `npm run gen:contract`: only the version moved in
+  the types; the generator now writes `Contract.Connection.LauncherSecret`
+  (service, account, keychain, `launcherInApp`) and
+  `developmentSecretVariable` from the schema, so neither is typed by hand.
+- **The proof** (LauncherKit, `LauncherProof`): HMAC-SHA256 under the
+  32-byte secret of the nonce's bytes then the connection id's UTF-8
+  bytes, as lowercase hex (the core takes no other case). SHA-256 and HMAC
+  are written out in Swift (LauncherKit is Foundation-only and tested on
+  Linux; no packages), checked against FIPS 180-4 and RFC 4231 vectors and
+  against `golden/proof.json` (`scripts/gen-golden-proof.mjs`, run by
+  `npm run gen:wire`, from the core's `proofFor` and `proofMatches`).
+- **`hello`** (`CoreHello.Credential`): `.development(secret)` as before
+  (sent at once with `dev`, no waiting: unchanged); `.launcherSecret(source)`
+  for a packaged launcher: `CoreConnection` waits for the challenge within
+  hello's time (a `NoticeReader` reads it, keeping anything that came
+  before it for the loop), reads the secret then, and sends `proof` with
+  build `packaged`. A secret it can't read (missing, not allowed, wrong
+  size) sends no `hello`: the status is `refused` with the reason, so the
+  panel shows "Can't connect to Offlane", and it is tried again with the
+  backoff, reading the item afresh each time (the core replaces it when
+  Offlane's data is erased). A proof the core refuses is the same refusal,
+  in the core's words. `FakeCore` can hold a launcher secret and check the
+  proof as the core does.
+- **The keychain read** (`KeychainLauncherSecret`, the app):
+  `SecItemCopyMatching` for the generic password by the schema's service
+  and account, in the default (login) file-based keychain only
+  (`kSecMatchSearchList`, `kSecUseDataProtectionKeychain` false), with
+  `kSecUseAuthenticationUIFail`. **Found on the Mac:** that key alone does
+  not stop a file-based keychain's access-list prompt; the read hung
+  waiting on it (runs 47342387753 and 47344536873, both stalled). The read
+  now also turns the keychain's user interaction off while it runs
+  (`SecKeychainSetUserInteractionAllowed`, put back after; the launcher
+  reads no other item), and the untrusted item fails at once with
+  `errSecInteractionNotAllowed`. **And:** a *locked* keychain still waits
+  with prompts off (run 47352436545: the read hadn't come back after 15
+  s), so the launcher checks the keychain's lock state first and doesn't
+  read a locked one: "can't connect" at once, tried again later.
+  Both deprecated-API warnings are expected (the file-based keychain's
+  calls are all deprecated, and the core's contract is that keychain).
+- **Tests.** LauncherKit (274, twelve new): SHA-256 and HMAC vectors, the
+  core's golden proofs, a wrong-size secret or nonce, `hello` with a proof
+  fitting the schema, the development `hello` unchanged, and over the fake
+  core: a packaged launcher answers and is let in, a wrong secret is
+  refused and read again until right, an unreadable secret greets nothing
+  and shows "can't connect", no challenge means no `hello`. Mac
+  (`LauncherKeychainTests`, a throwaway keychain made per test): a trusted
+  item is read; one trusting no program is refused at once without a
+  dialog; missing and wrong-size items said; a locked keychain refused at
+  once; over a socket the core's challenge answered with the item, and an
+  untrusted item shows "can't connect" with nothing sent. They run in
+  their own step, each test in its own process with a 60 s limit
+  (`scripts/keychain-tests.sh`), so a read waiting on a dialog is named
+  and killed instead of stalling the job (it did, twice, before).
+- **N10.1.** `.github/workflows/release.yml` on a tag `v*` (checks the
+  tag is `v` + `LauncherKit.version`, the core pin and the generated
+  files, builds the app, zips it and attaches the zip and `.sha256` to the
+  release; `contents: write`). The zip is `scripts/release-zip.sh`, which
+  `mac.yml` runs too: run 47358577312 made `Offlane-Launcher-0.1.0.zip`
+  (SHA-256 `5e2b1063…6d5a`, `shasum -c` OK, unzipped app verifies;
+  `Signature=adhoc`, no team, hardened runtime). The release workflow
+  itself can't be run before it is on `main` (GitHub dispatches only the
+  default branch's workflows, and tags are the owner's), so its first run
+  is the owner's first tag.
+- **Idle budgets are report-only now**, as the speed budgets are: the same
+  app measured 0.03 s (run 47353720056), 0.04 s and 0.05 s (run
+  47355268985 and its re-run) of idle CPU over 30 s against a limit of
+  0.03 s; fixture mode doesn't touch the keychain. Judged on a real Mac.
+- **Verified.** Linux (session): LauncherKit's 274 tests; `npm run gen`'s
+  wire, keys and contract steps reproduce every generated file;
+  `--check` matches v1.6.0. Mac: run
+  [47358577312](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47358577312)
+  on the last code commit, **green end to end**: build, every app test,
+  the seven keychain tests against a real keychain, the speed budgets
+  (report-only; keystroke and hotkey met, scrolling 21 of 480 frames
+  over, under its 24), **the five end-to-end tests against core v1.6.0's
+  test server** (development secret path), the app build, Starts, idle
+  budgets (0.02 s, 21 MB), the release zip. No look changed: no goldens.
+- **Requests for the core:** answered by v1.6.0: a packaged launcher's
+  proof. Still open: ⌘K's group headings and "5 Minutes", `ActionId`
+  without `open-with`, failed screen effects of a run, pasting a picture,
+  `openPage`, `rejected`, `followRun` and `pillOf`. New: the contract
+  could say that a locked login keychain makes the launcher wait (it
+  doesn't read, and tries again with its backoff, up to every 2 s).
 
 ## 10. Risks
 
