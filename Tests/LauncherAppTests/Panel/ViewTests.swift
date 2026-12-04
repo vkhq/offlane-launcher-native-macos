@@ -77,7 +77,9 @@ extension PanelCoreTests {
     /// The bar under a list view shows the selected row's entries as the
     /// core sent them, and clicking one does what its keys do there.
     func testAListViewsBarIsTheCoresAndItsEntriesRunTheRow() async throws {
-        let core = try await start(FakeScenario(name: "views"))
+        // Each run is done with the panel left up, so the view stays.
+        let row = "snippet:00000000000000000000000000000002"
+        let core = try await start(FakeScenario(name: "views", runs: [row: [["kind": "done", "hide": false]]]))
         controller.show()
         await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("19-list-view")))
         try await eventually("the list") { self.controller.views.top?.viewId == "v1" }
@@ -91,7 +93,7 @@ extension PanelCoreTests {
         controller.views.entry(bar.entries[0])
         try await eventually("↵'s run") { await self.requests(core, Contract.Methods.Run.name).count == 2 }
         let runs = await requests(core, Contract.Methods.Run.name).map { $0.objectValue ?? [:] }
-        XCTAssertEqual(runs.map { $0["itemId"]?.stringValue }, Array(repeating: "snippet:00000000000000000000000000000002", count: 2))
+        XCTAssertEqual(runs.map { $0["itemId"]?.stringValue }, [row, row])
         XCTAssertEqual(runs.map { $0["action"]?.stringValue }, ["copy-snippet", "insert-snippet"])
     }
 
