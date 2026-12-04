@@ -122,7 +122,8 @@ extension PanelCoreTests {
         mac.othersHold.insert(HotkeyCombo(accelerator: "Command+Shift+F")!)
         hub.settingsModel.setHotkey("Command+Shift+F")
         XCTAssertEqual(hub.settingsModel.error, SettingsText.hotkeyRejected("Command+Shift+F", kept: SettingsText.fallbackHotkey))
-        XCTAssertEqual(await core.settings?.hotkey, SettingsText.fallbackHotkey)
+        let kept = await core.settings?.hotkey
+        XCTAssertEqual(kept, SettingsText.fallbackHotkey)
     }
 
     /// An item's hotkey runs it with the panel not up; what it says is the
@@ -198,7 +199,8 @@ extension PanelCoreTests {
         try await eventually("the settings") { hub.settingsModel.state != nil }
         hub.settingsModel.set(Contract.LauncherSettingsPatch(showInMenuBar: false))
         try await eventually("the icon gone") { !menuBar.statusItem.isVisible }
-        XCTAssertEqual(await core.settings?.showInMenuBar, false)
+        let shown = await core.settings?.showInMenuBar
+        XCTAssertEqual(shown, false)
         // Recording the launcher's hotkey lets go of every hotkey.
         try await eventually("held") { mac.held.count == 2 }
         hub.settingsModel.recording(true)
