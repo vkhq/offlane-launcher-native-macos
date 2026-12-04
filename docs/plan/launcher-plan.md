@@ -2610,7 +2610,25 @@ What the batches learned, newest last.
   through the fake core: list rows and headings, search by query and by
   filter, back and clear, the core's view events, a form's values,
   errors, submit and resolve, a row run from a view, a key press's
-  accelerator). Mac: RUNS_HERE
+  accelerator). Mac: run
+  [47240482429](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47240482429)
+  (tests on, at the last code commit, `571607e`) green on its second
+  attempt: generated files current, every app test (new: the shadow
+  window, the views through a fake core over the socket: a run's list
+  view opening, typing searched by the core, the arrows and ↵ in it, Esc
+  and ⌘[ back to the search as it was, a page hiding the field, a form
+  sent with ⌘↵ and its error, hiding closing them all), and the 58
+  snapshots against their goldens. Its first attempt failed only
+  `testStaysForADragFromAnotherAppUntilItsDropHasLanded` (the drag timer
+  not hiding the panel within the test's 2 s on a loaded runner; it
+  passed in the run before on the same code and on the re-run): a flaky
+  test to watch, not changed here. The goldens were recorded in run
+  [47239320930](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47239320930)
+  and looked at, every one: the design's look in all the earlier states
+  (light the same as dark, the panel being dark), the four views, and
+  the design frame. Runs before: the fade test crashing (above), the
+  shadow's alpha test, and the filter pill drawn empty (a menu's label
+  draws only text and images), all fixed.
 
 ## 10. Risks
 
