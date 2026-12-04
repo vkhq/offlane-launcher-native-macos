@@ -89,6 +89,21 @@ jobs:
           SPEED_BUDGETS: "1"
         run: swift test --filter Budget 2>&1 | tee -a test-log.txt
 
+      # Against the real core: its launcher test server, from CORE_PIN's
+      # release. Waiting for a release that has it; until then the script
+      # says so and the tests skip.
+      - name: Core test server
+        if: ${{ inputs.tests }}
+        run: scripts/core-test-server.sh
+
+      - name: End to end
+        if: ${{ inputs.tests && env.OFFLANE_E2E_SOCKET != '' }}
+        env:
+          SNAPSHOT_OUT: build/snapshots
+        run: |
+          swift test --filter EndToEnd 2>&1 | tee -a test-log.txt
+          kill "$(cat .e2e/server.pid)" || true
+
       # A test that crashed says where in macOS's crash report.
       - name: Crash reports
         if: ${{ failure() && inputs.tests }}

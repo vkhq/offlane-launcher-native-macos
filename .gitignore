@@ -7,3 +7,4 @@ node_modules/
 *.xcodeproj/xcuserdata/
 .claude/settings.local.json
 reference/harness/build/
+.e2e/
