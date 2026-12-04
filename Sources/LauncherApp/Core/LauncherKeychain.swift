@@ -10,7 +10,8 @@ import Security
 /// signatures, so that launcher reads it without anyone being asked.
 ///
 /// The read never shows a dialog: it is made with `kSecUseAuthenticationUI`
-/// set to fail (as the core's contract asks), so a copy of the launcher the
+/// set to fail (as the core's contract asks) and with the keychain's user
+/// interaction off while it runs, so a copy of the launcher the
 /// item doesn't trust, or a locked keychain, is an error here and the panel
 /// says it can't connect. The file-based keychain is searched, never the
 /// data protection one. The launcher only reads the item: it never makes,
@@ -39,8 +40,25 @@ struct KeychainLauncherSecret: LauncherSecretSource {
             query[kSecMatchSearchList as String] = [keychain]
         }
         var found: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &found)
+        let status = Self.withoutAsking { SecItemCopyMatching(query as CFDictionary, &found) }
         return try Self.secret(status: status, found: found)
+    }
+
+    /// Runs `body` with the file-based keychain's user interaction off, so
+    /// an access list that would ask, or a locked keychain, fails with
+    /// `errSecInteractionNotAllowed` instead of showing a dialog: the
+    /// authentication-UI key alone doesn't stop those for a file-based
+    /// keychain. The switch is the process's; the launcher reads no other
+    /// keychain item, and it is put back after.
+    private static let interaction = NSLock()
+    static func withoutAsking(_ body: () -> OSStatus) -> OSStatus {
+        interaction.lock()
+        defer { interaction.unlock() }
+        var was: DarwinBoolean = true
+        SecKeychainGetUserInteractionAllowed(&was)
+        SecKeychainSetUserInteractionAllowed(false)
+        defer { SecKeychainSetUserInteractionAllowed(was.boolValue) }
+        return body()
     }
 
     /// What a read's status and result mean for the launcher.

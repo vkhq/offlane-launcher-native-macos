@@ -80,7 +80,20 @@ jobs:
         env:
           SNAPSHOT_OUT: build/snapshots
           SNAPSHOT_RECORD: ${{ inputs.record && '1' || '' }}
-        run: swift test --parallel 2>&1 | tee test-log.txt
+        run: swift test --parallel --skip LauncherKeychainTests 2>&1 | tee test-log.txt
+
+      # A real item in a throwaway keychain, one test at a time: a read that
+      # waited on a dialog would hang, so this step has its own short limit.
+      - name: Keychain
+        if: ${{ !cancelled() && inputs.tests && steps.build.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          swift test --filter LauncherKeychainTests 2>&1 | tee keychain-log.txt
+          cat keychain-log.txt >> test-log.txt
+          ran="$(grep -cE "Test Case .*LauncherKeychainTests.* passed" keychain-log.txt || true)"
+          echo "Keychain tests passed: $ran"
+          test "$ran" -ge 7
 
       # The speed budgets, one at a time with nothing else running. Shared
       # runners vary by several times from hour to hour, so a missed budget
