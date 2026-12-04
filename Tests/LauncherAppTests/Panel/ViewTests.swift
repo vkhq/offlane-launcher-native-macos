@@ -123,5 +123,19 @@ extension PanelCoreTests {
         XCTAssertFalse(joined.viewDriver.isOpen)
         XCTAssertFalse(controller.field.isHidden)
     }
+
+    /// A form sent and answered `done` with `pop` (as the core answers a
+    /// quicklink saved) closes, back to the search, its toast said.
+    func testAFormDoneWithPopCloses() async throws {
+        let done: JSONValue = ["kind": "done", "hide": false, "pop": true, "toast": "Quicklink created"]
+        let core = try await start(FakeScenario(name: "views", views: ["launcher.submitForm v4": [done]]))
+        controller.show()
+        await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("22-form")))
+        try await eventually("the form") { self.controller.views.top?.viewId == "v4" }
+        XCTAssertEqual(controller.panel.onKeyDown?(try key("\r", keyCode: 36, flags: .command)), true)
+        try await eventually("the form closed") { self.controller.views.top == nil }
+        XCTAssertTrue(controller.isShown)
+        XCTAssertFalse(controller.field.isHidden)
+    }
 }
 #endif

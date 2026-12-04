@@ -70,7 +70,11 @@ final class PanelCore {
             // The rest of what a run asks (opening, pasting) is the
             // effects' to carry out.
             switch result {
-            case .done(let done): if done.hide { self?.panel.hide() }
+            case .done(let done):
+                // `pop`: the view the run came from (a form sent) closes,
+                // back to the one under it.
+                if done.pop == true { views.back() }
+                if done.hide { self?.panel.hide() }
             case .push(let push):
                 // A view from a run without the panel (an item's hotkey)
                 // brings the panel up for it.
