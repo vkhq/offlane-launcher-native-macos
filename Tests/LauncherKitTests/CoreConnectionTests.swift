@@ -261,7 +261,7 @@ struct CoreConnectionTests {
         keychain.set(.success(secret))
         try await eventually("connected") { await connection.status == .connected }
         #expect(keychain.reads >= 2)
-        #expect(await seen.statuses.last == .connected)
+        try await eventually("seen connected") { await seen.statuses.last == .connected }
         await connection.stop()
     }
 
