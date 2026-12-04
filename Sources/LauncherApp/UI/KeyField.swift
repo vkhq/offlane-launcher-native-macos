@@ -147,14 +147,21 @@ final class KeyFieldEditor: NSTextView {
         super.setNeedsDisplay(wider, avoidAdditionalLayout: flag)
     }
 
+    /// The field being edited. AppKit makes the field the editor's
+    /// delegate, but the delegate is typed as a text view's delegate,
+    /// which `KeyField` isn't declared to be, so it is reached as an object.
+    var keyField: KeyField? {
+        (delegate as AnyObject?) as? KeyField
+    }
+
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
         super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
-        (delegate as? KeyField)?.report(self)
+        keyField?.report(self)
     }
 
     override func unmarkText() {
         super.unmarkText()
-        (delegate as? KeyField)?.report(self)
+        keyField?.report(self)
     }
 }
 #endif

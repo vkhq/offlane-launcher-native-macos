@@ -87,6 +87,24 @@ final class FieldSpikeTests: XCTestCase {
         XCTAssertEqual(commands, [.down])
     }
 
+    /// The panel's editor reaches its field, so what an input method does
+    /// to the marked text is reported even where the text system posts no
+    /// change: committing it as it stands changes no text.
+    func testTheEditorReportsMarkedText() throws {
+        let editor = try XCTUnwrap(try editor as? KeyFieldEditor)
+        XCTAssertTrue(editor.keyField === field)
+        let nowhere = NSRange(location: NSNotFound, length: 0)
+        editor.setMarkedText("か", selectedRange: NSRange(location: 1, length: 0), replacementRange: nowhere)
+        XCTAssertEqual(texts.last?.0, "か")
+        XCTAssertEqual(texts.last?.1, true)
+        texts = []
+        editor.unmarkText()
+        XCTAssertFalse(field.isComposing)
+        XCTAssertEqual(texts.count, 1, "committing the marked text wasn't reported")
+        XCTAssertEqual(texts.last?.0, "か")
+        XCTAssertEqual(texts.last?.1, false)
+    }
+
     func testTypingEdits() throws {
         for (character, code) in [("s", UInt16(1)), ("a", 0), ("f", 3)] {
             panel.sendEvent(try XCTUnwrap(KeyEvents.key(character, keyCode: code, window: panel)))
