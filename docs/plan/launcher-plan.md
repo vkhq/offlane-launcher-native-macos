@@ -27,6 +27,13 @@ smoothing setting, the ⌘K panel drawn as a child panel instead of a menu).
 N7, N9 rewritten), 8 and Appendix A are revised; what already built must
 change is Phase NR's list.
 
+**Shipping intent (owner, 4 Dec 2026):** the native launcher ships inside
+Offlane.app beside the Electron launcher, **off by default** behind a flag in
+Offlane's Settings, and only once it is complete and stable; the Electron
+launcher stays the default. Embedding, signing and the flag are the core
+plan's L6 (in offlane-app's packaging), not this repo's: this repo's release
+is the unsigned `.app` zip that L6 pins (N10.1).
+
 **Goal:** a native macOS app in Swift, **Offlane Launcher**: a proper Mac app
 (standard AppKit and SwiftUI controls, system fonts, materials, colours,
 menus and accessibility) with the same product as today's Electron launcher
@@ -298,6 +305,19 @@ tools come to it (section 3.7).
   from its containing `Offlane.app` (`Contents/MacOS/Offlane --core`, detached),
   as the MCP bridge does.
 - **Open at Login:** `SMAppService` for the launcher itself.
+- **Proving it is Offlane's launcher** (core v1.6.0). A packaged core keeps
+  the launcher's own 32-byte secret in one generic-password item of the
+  person's login keychain (service `app.offlane.launcher-secret`, account
+  `launcher`), whose access list names the core and the launcher at
+  `Offlane.app/Contents/Library/LoginItems/Offlane Launcher.app` by their
+  designated requirements. The packaged launcher waits for `hello`'s
+  challenge, reads the item (file-based keychain, `kSecUseAuthenticationUI`
+  set to fail: never a dialog) and sends `proof`, the hex HMAC-SHA256 under
+  it of the nonce's 32 bytes then the connection id's UTF-8 bytes. A read
+  that would need a dialog, a locked keychain or a missing item shows the
+  panel's "Can't connect to Offlane". The launcher never makes, changes or
+  removes the item, and reads it again for each connection (erasing
+  Offlane's data replaces it).
 - **Development builds** run on their own (ad-hoc signed) and talk to a
   *development* core through the development secret (core plan 6.3): the
   launcher test server on CI, or `npm start` in offlane-app on the Mac.
@@ -1042,13 +1062,32 @@ desktops, light and dark. `[mac][owner]`
 
 ### Phase N10: Shipping inside Offlane
 
-**N10.1 Release artifact.** A tag `v*` builds an **unsigned** `Offlane Launcher.app`
-zip with its SHA-256 and attaches it to a GitHub release. Offlane's
-packaging pins it (core plan L6). Done when: a test tag produces it. `[mac]`
+**N10.0 The packaged launcher's proof.** ✅ Batch 19 (4 Dec 2026), against
+core v1.6.0: the launcher reads its secret from the login keychain item the
+core makes and answers `hello`'s challenge with it (section 3.4); the
+development path (`OFFLANE_DEV_SECRET`) unchanged. `[linux][mac]`
 
-**N10.2 Owner sign-off.** In a signed, notarised Offlane.app with the
-launcher embedded: the core's peer check passes for the launcher; an ad-hoc
-copy of the launcher is refused; every row of section 9. `[owner]`
+**N10.1 Release artifact.** ✅ (the workflow; batch 19) A tag `v<version>`
+(`.github/workflows/release.yml`) builds `Offlane Launcher.app` on a
+GitHub-hosted Mac, **unsigned** (an ad hoc signature only, which macOS needs
+to run it; no Developer ID), zips it as `Offlane-Launcher-<version>.zip`
+with `Offlane-Launcher-<version>.zip.sha256` (`shasum -a 256 -c` reads it)
+and attaches both to the tag's GitHub release. The tag must be the version
+in `LauncherKit.swift` (`v0.1.0` today), or the workflow stops. The zip is
+made by `scripts/release-zip.sh`, which every Mac build also runs, so it is
+known to work before a tag needs it. **Core plan L6 embeds and signs it**:
+Offlane's packaging fetches the zip, checks its SHA-256 against the pin,
+puts the app at `Offlane.app/Contents/Library/LoginItems/Offlane
+Launcher.app` and signs it with Offlane's team (the launcher's designated
+requirement then fits the keychain item's access list and the core's peer
+check), behind the Settings flag, off by default. Done when: the owner's
+first tag produces the release. `[mac][owner tags]`
+
+**N10.2 Owner sign-off** (stays with you, at the end, after L6). In a
+signed, notarised Offlane.app with the launcher embedded: the core's peer
+check passes for the launcher and its proof is taken; an ad-hoc copy of the
+launcher is refused; the native launcher is off until the flag turns it on;
+every row of section 9. `[owner]`
 
 ---
 
@@ -1077,7 +1116,8 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 17c ✅ | `CORE_PIN` v1.5.1 and the wire types regenerated; the test server under the runner's own `node` (the ad hoc re-signing gone); a view's list draws its bar from the core's `footers`; the codec checked against the new golden frames and session (see Batch 17c in Native findings) | Core release v1.5.1 |
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
 | 18 ✅ | N9.1, N9.2 (see Batch 18 in Native findings). **You do the VoiceOver session and M2** (section 9, Batch 18) | — |
-| 19 | N10.1. Then N10.2 with you | Core plan L6 and C8.4 |
+| 19 ✅ | `CORE_PIN` v1.6.0; the packaged launcher's proof from its keychain item (N10.0); N10.1's release workflow (see Batch 19 in Native findings) | Core release v1.6.0 |
+| — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
 can run now and alongside the core's waves. In all, 19 sessions (four more
@@ -1486,8 +1526,22 @@ for a failing Mac run.
     a Mac app: a key that does nothing, a menu or tooltip worded oddly,
     focus landing somewhere unexpected after a menu, sheet or Settings,
     the shadow or material looking wrong on a light desktop.
-- **N10.2:** the signed and notarised Offlane.app; the launcher starts at
-  login with the core; the classic launcher is off.
+- **N10.1:** tag the release from `main` once batch 19 is merged
+  (`git tag v0.1.0 && git push origin v0.1.0`; the tag must match
+  `LauncherKit.version`): the `release` workflow attaches
+  `Offlane-Launcher-0.1.0.zip` and its `.sha256` to the release. Unzipped,
+  `Offlane Launcher.app` opens (right-click › Open the first time, as it
+  isn't notarised).
+- **N10.2** (after core plan L6, which embeds and signs the zip): the
+  signed and notarised Offlane.app; with the Settings flag off (the
+  default) the Electron launcher is the one on ⌥Space and the native one
+  doesn't run; with it on, the native launcher starts at login with the
+  core, connects without any keychain dialog (Keychain Access shows the
+  item `app.offlane.launcher-secret` trusting Offlane and Offlane Launcher),
+  and the classic launcher is off; a copy of `Offlane Launcher.app` moved
+  out of Offlane.app or re-signed ad hoc says "Can't connect to Offlane"
+  with no dialog; after Offlane › erase data, the launcher connects again
+  by itself; every row of section 9.
 
 ---
 
@@ -3145,7 +3199,7 @@ What the batches learned, newest last.
     test server's own setup connection is refused as a launcher. Either
     let any peer claim any client in development, or make the setup
     connection as `offlane`. Worked around here (node signed ad hoc).
-  - **A packaged launcher's proof.** The launcher principal wants `proof`
+  - ✅ (v1.6.0; batch 19) **A packaged launcher's proof.** The launcher principal wants `proof`
     from a packaged launcher: the HMAC of the challenge under the app's
     secret (as the app proves itself). How the launcher reads that secret
     (a shared keychain item, or the app handing it over when it starts
