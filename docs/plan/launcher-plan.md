@@ -912,18 +912,18 @@ the core (see Batch 15 in Native findings).
 
 ### Phase N6: Hotkeys, menu bar, login
 
-**N6.1 Global hotkey.** Build: the hotkey from the core's settings; register
+**N6.1 Global hotkey.** ✅ Batch 16 (4 Dec 2026). Build: the hotkey from the core's settings; register
 it; report `hotkeyOk` to the core; re-register on a change event; pause while
 the recorder records. Done when: tests cover the conflict case. You check it
 over other apps. `[mac][owner]`
 
-**N6.2 Item hotkeys.** Build: bindings from the core (with change events),
+**N6.2 Item hotkeys.** ✅ Batch 16 (4 Dec 2026). Build: bindings from the core (with change events),
 each registered; a press calls `launcher.run` with the panel hidden and
 carries out the effects headless (paste, open, toast as a small notice if the
 panel isn't up). Done when: tested. You check one hotkey per kind (app,
 quicklink, snippet). `[mac][owner]`
 
-**N6.3 Menu bar.**
+**N6.3 Menu bar.** ✅ Batch 16 (4 Dec 2026).
 
 - Build: the template icon. The menu is built on open from `launcher.menu`:
   - Open Launcher (with the hotkey);
@@ -934,7 +934,7 @@ quicklink, snippet). `[mac][owner]`
 - Done when: the items are tested, and Settings comes to the front over
   another app. `[mac][owner]`
 
-**N6.4 Open at Login.** `SMAppService` with the needs-approval state and Open
+**N6.4 Open at Login.** ✅ Batch 16 (4 Dec 2026). `SMAppService` with the needs-approval state and Open
 Login Items. Done when: you check it across a logout. `[owner]`
 
 ### Phase N7: Settings window
@@ -944,7 +944,7 @@ panes, `Form`s with standard controls), not a copy of
 `LauncherSettings.tsx`; that file says which settings there are.
 
 
-**N7.1 The window and its panes.**
+**N7.1 The window and its panes.** ✅ Batch 16 (4 Dec 2026).
 
 - Build: a light window matching `LauncherSettings.tsx` and
   `settingsParts.tsx`, with these sections:
@@ -957,7 +957,7 @@ panes, `Form`s with standard controls), not a copy of
   - Learning.
 - Done when: states 29–32 pass. `[mac]`
 
-**N7.2 Wired to the core.**
+**N7.2 Wired to the core.** ✅ Batch 16 (4 Dec 2026).
 
 - Build:
   - `launcher.settings.get` and `.set` with change events;
@@ -1047,7 +1047,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 13 ✅ | NR.3 (native list), NR.6 (footer and notes), NR.7 (motion), NR.8 (see Batch 13 in Native findings) | — |
 | 14 ✅ | NR.4 (VoiceOver, keyboard access), NR.5 (⌘K as a menu) (see Batch 14 in Native findings). **You check the reworked panel in fixture mode, light and dark** | — |
 | 15 ✅ | The panel built to `design/launcher-spec.md`; N5.1–N5.3 with standard controls (see Batch 15 in Native findings). **You compare the design frame with `design/launcher.svg`** | — |
-| 16 | N6.1–N6.4, N7.1, N7.2. **You check the launcher in fixture mode end to end** | — |
+| 16 ✅ | N6.1–N6.4, N7.1, N7.2 (see Batch 16 in Native findings). **You check the launcher in fixture mode end to end** | — |
 | 17 | N8.1, N8.3 | **Core release `1.3.0`** (core plan wave 14) |
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
 | 18 | N9.1, N9.2, then M2 | — |
@@ -1350,6 +1350,24 @@ for a failing Mac run.
   - the menu's Settings… over another app;
   - Quit (the launcher goes, the core stays);
   - Open at Login across a logout, and the needs-approval row.
+- **Batch 16 (fixture mode: launch the app with `--fixture effects`):**
+  - ⌥Space over another app opens and closes the panel; give ⌥Space to
+    another app first and the menu's first line and Settings › Launcher say
+    it is taken, and Use ⌃⌥Space there fixes it;
+  - ⌃⌥T opens TextEdit from any app with no panel; its note shows as the
+    small notice near the bottom of the screen and VoiceOver says it;
+  - the menu bar menu: Open Launcher with ⌥Space beside it, Tea with
+    Cancel (the notice says it was cancelled), Pause Clipboard History for
+    5 Minutes then Resume, Launcher Settings… coming to the front over
+    another app (the launcher is an accessory app, `NSApp.activate()`),
+    Quit;
+  - the Settings window: its six panes in the toolbar, the window titled
+    after each, every control, recording a hotkey with ⌥Space pressed (it
+    is recorded, not the panel opening), Add App… and Choose… sheets,
+    Reset… confirmations, Open at Login and its needs-approval row in the
+    installed app, Accessibility's Allow… opening System Settings;
+  - an input method (Japanese Kana) in the search field: the core is
+    asked as you compose, and once more as you commit.
 - **N8.2 (real data, development core):**
   - apps, files and the calculator;
   - quicklinks with `{selection}`;
@@ -2629,6 +2647,94 @@ What the batches learned, newest last.
   the design frame. Runs before: the fade test crashing (above), the
   shadow's alpha test, and the filter pill drawn empty (a menu's label
   draws only text and images), all fixed.
+
+**Batch 16 (hotkeys, menu bar, login, Settings; N6.1–N6.4, N7.1, N7.2), 4 Dec 2026**
+
+- **Two fixes first.**
+  - The design frame's command tiles are the design's: `DesignIcon`
+    (list, link, arrows) drawn on the spec's solid red, purple and blue
+    tiles with the glyph strokes from `design/launcher.svg` (checked
+    against the picture in `DesignIconTests`). Which icon a command has is
+    the core's to send; it sends none yet, so the fixture names them
+    (`ResultsModel.pictures`). Request for the core: a design icon name
+    and tile colour per command row.
+  - Marked text is reported again: `KeyFieldEditor` reached its field with
+    `delegate as? KeyField`, which always failed (the delegate is typed as
+    a text view's delegate); it now casts through `AnyObject`. Committing
+    marked text as it stands is reported once, not composing
+    (`testTheEditorReportsMarkedText`).
+- **What was built.**
+  - `HotkeyBook` (LauncherKit) holds the launcher's hotkey and every
+    binding's, as the core's settings ask; a new launcher hotkey is tried
+    before it is sent and the old one kept if macOS refuses it; every
+    hotkey is let go of while a hotkey field records (panel forms and
+    Settings) and taken back after; the launcher's is registered first so
+    it wins a clash. The app registers through Carbon
+    (`Registrar.carbon`).
+  - An item's hotkey runs `launcher.run` (with `hotkey: true`) with the
+    panel hidden; its effects are carried out headless and its toast or
+    error is a small non-activating notice (`NoticeWindow`) near the
+    bottom of the pointer's screen, also said to VoiceOver. A view it
+    opens shows the panel.
+  - The menu bar menu is built each time it opens from `launcher.menu`:
+    what is wrong first (the core away, the hotkey taken), Open Launcher
+    with its hotkey, Timers (each a submenu with Cancel, run as
+    `cancel-timer`), Pause Clipboard History for 5 Minutes or Resume,
+    Launcher Settings… ⌘, and Quit Offlane Launcher ⌘Q.
+  - Open at Login is `SMAppService.mainApp`, with its needs-approval state
+    and Open Login Items; only in the installed app.
+  - The Settings window is an `NSTabViewController` toolbar of six panes
+    (Launcher, Aliases & Hotkeys, Clipboard, Scripts, Permissions, Data)
+    hosting grouped SwiftUI `Form`s with standard controls, titled after
+    the pane shown; it follows the system appearance (the panel alone is
+    the design's dark), and with no core it says so with Open Offlane.
+    Learning and Encrypted Data are in Data. The app menu gained
+    Settings… ⌘, and a Window menu (Minimize, Close).
+  - `SettingsDriver` (LauncherKit) is the window's side of the core:
+    `launcher.settings.get` and `.set`, removing bindings, pins and
+    excluded apps, Add App… and Choose… passing the chosen path, opening
+    and turning off the scripts folder, resetting learning and the
+    database, asking for a permission; the core's change events taken as
+    they come.
+- **Requests for the core** (each defined as provisional in
+  `LauncherAnswers+Settings.swift` and served by the fake core):
+  - `launcher.hotkeys` (notice): which hotkeys macOS gave the launcher.
+    `hotkeyOk` and each binding's `hotkeyOk` are the launcher's word now,
+    as it holds the hotkeys; the core can drop them from its settings or
+    echo what it was told.
+  - a `launcher.settings` event with the whole state on every change
+    (bindings changed elsewhere included);
+  - `launcher.menu` → timers (item id, title, time left) and clipboard
+    history's pause; `launcher.clipboardPause{minutes}` (0 resumes)
+    answering the same;
+  - `launcher.settings.addExcludedApp{path}` and
+    `launcher.settings.chooseScriptsFolder{path}`: the core reads the app's
+    bundle and checks the folder;
+  - `launcher.run`'s `hotkey` flag, so the core knows no panel is up;
+  - Open at Login is the launcher's own (`SMAppService` on this app), not
+    the core's `openAtLogin`;
+  - the retention (1, 7, 30, 90 days) and confirm (2, 5 s) choices are
+    the reference's, written in the launcher; the core sending its choices
+    would remove them;
+  - a way for a core row to open Settings at a pane.
+- **Verified.** Linux (session): LauncherKit's 239 tests (new: the hotkey
+  book's conflict, pause and report cases, the settings driver per
+  control through the fake core, the menu's entries, the design icons
+  against the picture, an item's hotkey run without the panel). Mac:
+  run [47248514067](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47248514067)
+  (tests on, recording) green: every app test (new: the hub over a fake
+  core on the socket: hotkeys following the core's settings and told to
+  it, a taken ⌥Space said in the menu and Settings and fixed with
+  ⌃⌥Space, a refused hotkey not sent, an item's hotkey running with the
+  panel down and its notice, recording letting go of the hotkeys, each
+  menu command, the Settings window's panes and a change reaching the
+  core; the menu bar item's entries and key equivalents; marked text).
+  Its goldens were looked at, every one, and committed: the design frame
+  and the 14 Settings states (six panes and no core, light and dark).
+  Runs before it: the menu's key type clashing with the ⌘K menu's, the
+  Accessibility prompt's key as shared state, two test asserts reading
+  the fake core in an autoclosure, the window titled "Untitled" after
+  changing panes, and the test registrar outliving its test, all fixed.
 
 ## 10. Risks
 
