@@ -196,7 +196,7 @@ enum AccessibilityAudit {
     }
 }
 
-/// N9.1: every state the panel can be in, and Settings, through the audit:
+/// Every state the panel can be in, and Settings, through the audit:
 /// each row one button said with its kind and place, the field a search
 /// field, every control labelled and reached by the keys.
 @MainActor
