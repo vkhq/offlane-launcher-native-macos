@@ -12,6 +12,11 @@ import XCTest
 /// challenge answered over a socket. Trusted by nothing: refused at once,
 /// with no dialog. Missing, or the wrong size: said so.
 final class LauncherKeychainTests: XCTestCase {
+    /// Each step said on stderr at once, so a step that hangs is named.
+    private func note(_ step: String) {
+        FileHandle.standardError.write(Data("keychain test: \(name): \(step)\n".utf8))
+    }
+
     private var folder: URL!
     private var path: String!
     private var keychain: SecKeychain!
@@ -22,19 +27,23 @@ final class LauncherKeychainTests: XCTestCase {
         path = folder.appendingPathComponent("throwaway.keychain-db").path
         let password = "throwaway"
         var made: SecKeychain?
+        note("making the keychain")
         let status = SecKeychainCreate(path, UInt32(password.utf8.count), password, false, nil, &made)
         XCTAssertEqual(status, errSecSuccess, "the throwaway keychain couldn't be made")
         keychain = try XCTUnwrap(made)
+        note("keychain made (\(status))")
     }
 
     override func tearDownWithError() throws {
-        if let keychain { SecKeychainDelete(keychain) }
+        note("deleting the keychain")
+        if let keychain { note("deleted (\(SecKeychainDelete(keychain)))") }
         try? FileManager.default.removeItem(at: folder)
     }
 
     /// Adds the launcher's item, trusting this process (`trusted == nil`,
     /// the creator) or the programs given (none: nobody may read it unasked).
     private func addItem(_ secret: [UInt8], trusted: [SecTrustedApplication]? = nil) throws {
+        note("adding the item (\(secret.count) bytes, trusted \(trusted.map { "\($0.count) apps" } ?? "this process"))")
         var access: SecAccess?
         XCTAssertEqual(SecAccessCreate("Offlane Launcher" as CFString, trusted as CFArray?, &access), errSecSuccess)
         let status = SecItemAdd([
@@ -47,6 +56,7 @@ final class LauncherKeychainTests: XCTestCase {
             kSecUseDataProtectionKeychain as String: false,
         ] as CFDictionary, nil)
         XCTAssertEqual(status, errSecSuccess, "the item couldn't be added")
+        note("item added (\(status))")
     }
 
     private var reader: KeychainLauncherSecret { KeychainLauncherSecret(keychainPath: path) }
@@ -58,6 +68,7 @@ final class LauncherKeychainTests: XCTestCase {
         let done = DispatchSemaphore(value: 0)
         final class Box: @unchecked Sendable { var result: Result<[UInt8], LauncherSecretError>? }
         let box = Box()
+        note("reading")
         DispatchQueue.global().async {
             do throws(LauncherSecretError) {
                 box.result = .success(try reader.read())
@@ -70,6 +81,7 @@ final class LauncherKeychainTests: XCTestCase {
             XCTFail("the keychain read didn't come back: a dialog may have been asked for")
             return nil
         }
+        note("read: \(String(describing: box.result))")
         return box.result
     }
 
@@ -99,6 +111,7 @@ final class LauncherKeychainTests: XCTestCase {
     /// A locked keychain can't be read without asking for its password.
     func testALockedKeychainIsRefusedAtOnce() throws {
         try addItem([UInt8](repeating: 3, count: 32))
+        note("locking")
         XCTAssertEqual(SecKeychainLock(keychain), errSecSuccess)
         XCTAssertEqual(readWithin(15), .failure(.notAllowed))
     }

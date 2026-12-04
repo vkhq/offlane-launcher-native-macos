@@ -82,18 +82,15 @@ jobs:
           SNAPSHOT_RECORD: ${{ inputs.record && '1' || '' }}
         run: swift test --parallel --skip LauncherKeychainTests 2>&1 | tee test-log.txt
 
-      # A real item in a throwaway keychain, one test at a time: a read that
-      # waited on a dialog would hang, so this step has its own short limit.
+      # A real item in a throwaway keychain, each test in its own run with a
+      # time limit (scripts/keychain-tests.sh): a read that waited on a
+      # dialog would hang, and is killed and named instead.
       - name: Keychain
         if: ${{ !cancelled() && inputs.tests && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
+        timeout-minutes: 12
         run: |
           set -o pipefail
-          swift test --filter LauncherKeychainTests 2>&1 | tee keychain-log.txt
-          cat keychain-log.txt >> test-log.txt
-          ran="$(grep -cE "Test Case .*LauncherKeychainTests.* passed" keychain-log.txt || true)"
-          echo "Keychain tests passed: $ran"
-          test "$ran" -ge 7
+          scripts/keychain-tests.sh 2>&1 | tee -a test-log.txt
 
       # The speed budgets, one at a time with nothing else running. Shared
       # runners vary by several times from hour to hour, so a missed budget
