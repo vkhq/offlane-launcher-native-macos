@@ -3,12 +3,12 @@ import AppKit
 import LauncherKit
 import UniformTypeIdentifiers
 
-/// Carries out the core's effects on this Mac, as the Electron launcher's
-/// main process does them: opening with the app coming forward, Finder
-/// showing files, the clipboard, pasting into the app that was in front
-/// (Accessibility), Quick Look over the panel, the choose dialogs as sheets
-/// on the panel (which stays while they are up), dragging files out. It
-/// does what it is given and decides nothing of what an action does.
+/// Carries out the core's effects on this Mac: opening with the app coming
+/// forward, Finder showing files, the clipboard, pasting into the app that
+/// was in front (Accessibility), Quick Look over the panel, dragging files
+/// out; and the dialogs and the selection the core asks of the screen, the
+/// dialogs as sheets on the panel (which stays while they are up). It does
+/// what it is given and decides nothing of what an action does.
 @MainActor
 final class AppEffects: EffectHost {
     /// What `open` comes to: files or addresses (with an app other than
@@ -31,11 +31,15 @@ final class AppEffects: EffectHost {
     var opener: @MainActor (Opening) async throws -> Void = { try await AppEffects.workspaceOpen($0) }
     /// Showing in Finder, with Finder in front.
     var revealer: @MainActor ([URL]) -> Void = { NSWorkspace.shared.activateFileViewerSelecting($0) }
-    /// The person's choice in an open dialog; nil if they made none.
-    var chooser: (@MainActor (NSOpenPanel) async -> URL?)?
+    /// The person's choice in an open dialog; none if they made none.
+    var chooser: (@MainActor (NSOpenPanel) async -> [URL])?
     /// The clipboard is about to change for reading what is selected, and
     /// back: told to the core, whose clipboard history leaves it alone.
     var onClipboardHold: @MainActor (Bool) -> Void = { _ in }
+    /// A short note by the menu bar icon.
+    var onMenuBarNote: @MainActor (String) -> Void = { NSLog("Offlane Launcher: \($0)") }
+    /// Opens Offlane; false if it isn't found (tests give their own).
+    var openOfflane: @MainActor () -> Bool = { OfflaneApp.open() }
     /// The mouse event that last moved the pointer with the button down in
     /// the panel, for a drag out to begin with.
     var dragEvent: @MainActor () -> NSEvent? = { nil }
@@ -55,7 +59,12 @@ final class AppEffects: EffectHost {
 
     func hidePanel() { panel.hide() }
 
-    func open(_ open: Effect.Open) async throws {
+    func showPanel() { panel.show() }
+
+    /// The panel stays up though it loses the keys, until it next hides.
+    func keepOpen() { panel.hold(true) }
+
+    func open(_ open: Contract.EffectOpen) async throws {
         try await opener(try Self.opening(open))
     }
 
@@ -63,38 +72,24 @@ final class AppEffects: EffectHost {
         revealer(try paths.map(Self.existing))
     }
 
-    func copy(_ copy: Effect.Copy) throws {
+    func copy(_ copy: Contract.EffectCopy) throws {
         var objects: [any NSPasteboardWriting] = []
         for path in copy.files ?? [] { objects.append(try Self.existing(path) as NSURL) }
-        let item = NSPasteboardItem()
-        if let text = copy.text { item.setString(text, forType: .string) }
-        if let png = copy.png {
-            guard let data = Data(base64Encoded: png) else { throw EffectError("That picture can’t be read") }
-            item.setData(data, forType: .png)
-        }
-        if !item.types.isEmpty || objects.isEmpty {
-            if copy.transient == true {
-                for entry in Paster.passing { item.setData(entry.data, forType: NSPasteboard.PasteboardType(entry.type)) }
-            }
+        if let text = copy.text {
+            let item = NSPasteboardItem()
+            item.setString(text, forType: .string)
             objects.append(item)
         }
-        guard copy.text != nil || copy.png != nil || !(copy.files ?? []).isEmpty else {
-            throw EffectError("There’s nothing to copy")
-        }
+        guard !objects.isEmpty else { throw EffectError("There’s nothing to copy") }
         pasteboard.clearContents()
         guard pasteboard.writeObjects(objects) else { throw EffectError("Couldn’t copy that") }
     }
 
-    func paste(_ paste: Effect.Paste) async -> Bool {
-        let content: Paster.Content
-        if let text = paste.text {
-            content = .text(text)
-        } else if let png = paste.png, let data = Data(base64Encoded: png) {
-            content = .png(data)
-        } else {
-            return false
-        }
-        return await paster.paste(content, cursorBack: paste.cursorBack ?? 0)
+    /// Text only: a picture to paste comes in a binary frame, which no
+    /// answer carries yet.
+    func paste(_ paste: Contract.EffectPaste) async -> Bool {
+        guard let text = paste.content.text else { return false }
+        return await paster.paste(.text(text), cursorBack: paste.cursorBack ?? 0)
     }
 
     func quickLook(_ path: String) throws {
@@ -105,28 +100,51 @@ final class AppEffects: EffectHost {
         previews.toggle(url)
     }
 
-    func chooseApp(_ choose: Effect.Choose) async -> LauncherAnswers.Chosen.App? {
-        let dialog = NSOpenPanel()
-        dialog.prompt = choose.prompt ?? "Choose"
-        dialog.directoryURL = URL(fileURLWithPath: choose.from ?? "/Applications", isDirectory: true)
-        dialog.allowedContentTypes = [.application]
-        dialog.canChooseFiles = true
-        dialog.canChooseDirectories = false
-        dialog.allowsMultipleSelection = false
-        dialog.treatsFilePackagesAsDirectories = false
-        guard let url = await ask(dialog) else { return nil }
-        return Self.chosenApp(url)
+    /// A page of Offlane's own window: Offlane comes to the front (which
+    /// page is Offlane's to show; the launcher can't name it yet).
+    func openPage(_ request: Contract.OpenRequest) async throws {
+        guard openOfflane() else { throw EffectError("Couldn’t find Offlane") }
     }
 
-    func chooseFolder(_ choose: Effect.Choose) async -> String? {
+    func beep() { NSSound.beep() }
+
+    func menuBarNote(_ text: String) { onMenuBarNote(text) }
+
+    // MARK: The screen's dialogs
+
+    /// Has the person choose, as the core asks: an app, files, a file or a
+    /// folder, the snippets file or the scripts folder.
+    func choose(_ choice: Contract.LauncherChoice) async -> ScreenDriver.Choice {
         let dialog = NSOpenPanel()
-        dialog.prompt = choose.prompt ?? "Choose"
-        if let from = choose.from { dialog.directoryURL = URL(fileURLWithPath: from, isDirectory: true) }
-        dialog.canChooseFiles = false
-        dialog.canChooseDirectories = true
-        dialog.canCreateDirectories = true
+        dialog.prompt = "Choose"
         dialog.allowsMultipleSelection = false
-        return await ask(dialog)?.path
+        dialog.canCreateDirectories = false
+        switch choice {
+        case .app:
+            dialog.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
+            dialog.allowedContentTypes = [.application]
+            dialog.canChooseFiles = true
+            dialog.canChooseDirectories = false
+            dialog.treatsFilePackagesAsDirectories = false
+            guard let url = await ask(dialog).first else { return .cancelled }
+            return .app(url.path)
+        case .files:
+            dialog.canChooseFiles = true
+            dialog.canChooseDirectories = false
+            dialog.allowsMultipleSelection = true
+        case .scriptsFolder:
+            dialog.canChooseFiles = false
+            dialog.canChooseDirectories = true
+            dialog.canCreateDirectories = true
+        case .snippetsFile:
+            dialog.canChooseFiles = true
+            dialog.canChooseDirectories = false
+        default:
+            dialog.canChooseFiles = true
+            dialog.canChooseDirectories = true
+        }
+        let urls = await ask(dialog)
+        return urls.isEmpty ? .cancelled : .paths(urls.map(\.path))
     }
 
     func selectedText() async -> String? {
@@ -151,7 +169,7 @@ final class AppEffects: EffectHost {
 
     /// A dialog as a sheet on the panel, which stays while it is up; on its
     /// own, with this app in front, when the panel isn't up.
-    private func ask(_ dialog: NSOpenPanel) async -> URL? {
+    private func ask(_ dialog: NSOpenPanel) async -> [URL] {
         if let chooser {
             panel.hold(true)
             defer { panel.hold(false) }
@@ -161,18 +179,11 @@ final class AppEffects: EffectHost {
             panel.hold(true)
             defer { panel.hold(false) }
             let answer = await dialog.beginSheetModal(for: panel.panel)
-            return answer == .OK ? dialog.url : nil
+            return answer == .OK ? dialog.urls : []
         }
         NSApp.activate()
         let answer = await dialog.begin()
-        return answer == .OK ? dialog.url : nil
-    }
-
-    /// The app at `url`, as the core is told of it.
-    static func chosenApp(_ url: URL) -> LauncherAnswers.Chosen.App {
-        LauncherAnswers.Chosen.App(
-            path: url.path, bundleId: Bundle(url: url)?.bundleIdentifier,
-            name: url.deletingPathExtension().lastPathComponent)
+        return answer == .OK ? dialog.urls : []
     }
 
     /// A file or folder that is there; why not, said as the core's rows say
@@ -185,28 +196,35 @@ final class AppEffects: EffectHost {
     }
 
     /// An app by its path, else its bundle id.
-    static func app(_ ref: Effect.AppRef) throws -> URL {
-        if let path = ref.path, path.hasPrefix("/"), FileManager.default.fileExists(atPath: path) {
-            return URL(fileURLWithPath: path)
+    static func app(_ ref: String) throws -> URL {
+        if ref.hasPrefix("/") {
+            guard FileManager.default.fileExists(atPath: ref) else {
+                throw EffectError("Couldn’t find \(((ref as NSString).lastPathComponent as NSString).deletingPathExtension)")
+            }
+            return URL(fileURLWithPath: ref)
         }
-        if let id = ref.bundleId, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
-            return url
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: ref) else {
+            throw EffectError("Couldn’t find \(ref)")
         }
-        let name = ref.path.map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension }
-        throw EffectError("Couldn’t find \(name ?? ref.bundleId ?? "the app")")
+        return url
     }
 
-    /// What an `open` effect comes to.
-    static func opening(_ open: Effect.Open) throws -> Opening {
-        let with = try open.with.map(app)
+    /// What an `open` effect comes to: an address or a file, with `app` if
+    /// given; an app's own bundle by itself is the app opened.
+    static func opening(_ open: Contract.EffectOpen) throws -> Opening {
+        let with = try open.app.map(app)
         if let address = open.url {
             guard let url = URL(string: address), url.scheme != nil else {
                 throw EffectError("That isn’t an address")
             }
             return .urls([url], with: with)
         }
-        if let path = open.path { return .urls([try existing(path)], with: with) }
-        if let ref = open.app { return .app(try app(ref)) }
+        if let path = open.path {
+            let url = try existing(path)
+            if with == nil, url.pathExtension == "app" { return .app(url) }
+            return .urls([url], with: with)
+        }
+        if let with { return .app(with) }
         throw EffectError("There’s nothing to open")
     }
 

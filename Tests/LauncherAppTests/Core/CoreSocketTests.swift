@@ -46,7 +46,8 @@ final class CoreSocketTests: XCTestCase {
         XCTAssertEqual(found.sections, Self.saf.sections)
         XCTAssertEqual(found.seq, 4)
         let methods = await core.methods
-        XCTAssertEqual(methods, ["hello", "subscribe", LauncherAnswers.searchMethod])
+        XCTAssertEqual(methods.first, "hello")
+        XCTAssertEqual(Set(methods), ["hello", "subscribe", Contract.Methods.Attach.name, LauncherAnswers.searchMethod])
         await connection.stop()
     }
 
@@ -140,7 +141,10 @@ final class CoreSocketTests: XCTestCase {
         await connection.start()
         try await eventually("connected") { await connection.status == .connected }
         let hello = await core.received.first
-        XCTAssertEqual(hello, .request(WireRequest(id: 1, method: "hello", params: ["client": "launcher", "version": "1", "dev": "s"])))
+        XCTAssertEqual(hello, .request(WireRequest(id: 1, method: "hello", params: CoreHello(version: "1", developmentSecret: "s").params)))
+        XCTAssertEqual(CoreHello(version: "1", developmentSecret: "s").params?.objectValue?["dev"], "s")
+        let problems = await core.problems
+        XCTAssertEqual(problems, [])
         await connection.stop()
         XCTAssertEqual(CoreTrust.forThisLauncher(environment: [:]).trust, .signed(requirement: CoreIdentity.requirement))
     }

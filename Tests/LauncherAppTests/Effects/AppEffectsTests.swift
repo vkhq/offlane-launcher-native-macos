@@ -61,23 +61,22 @@ final class AppEffectsTests: XCTestCase {
 
     func testOpenIsResolvedAsGiven() throws {
         let path = try file("a b.txt")
-        XCTAssertEqual(try AppEffects.opening(Effect.Open(path: path)), .urls([URL(fileURLWithPath: path)], with: nil))
+        XCTAssertEqual(try AppEffects.opening(Contract.EffectOpen(path: path)), .urls([URL(fileURLWithPath: path)], with: nil))
         let address = "https://example.com/?q=fish%20%26%20chips"
-        XCTAssertEqual(try AppEffects.opening(Effect.Open(url: address)), .urls([URL(string: address)!], with: nil))
+        XCTAssertEqual(try AppEffects.opening(Contract.EffectOpen(url: address)), .urls([URL(string: address)!], with: nil))
         XCTAssertEqual(
-            try AppEffects.opening(Effect.Open(path: path, with: Effect.AppRef(path: Self.textEdit))),
+            try AppEffects.opening(Contract.EffectOpen(app: Self.textEdit, path: path)),
             .urls([URL(fileURLWithPath: path)], with: URL(fileURLWithPath: Self.textEdit)))
-        guard case .app(let finder) = try AppEffects.opening(Effect.Open(app: Effect.AppRef(bundleId: "com.apple.finder")))
+        // With an app by its bundle id.
+        guard case .urls(_, let finder?) = try AppEffects.opening(Contract.EffectOpen(app: "com.apple.finder", path: path))
         else { return XCTFail("Finder wasn't found by its bundle id") }
         XCTAssertEqual(finder.lastPathComponent, "Finder.app")
-        // A path that is gone falls back to the bundle id.
-        XCTAssertEqual(
-            try AppEffects.opening(Effect.Open(app: Effect.AppRef(bundleId: "com.apple.TextEdit", path: "/Gone/TextEdit.app"))),
-            .app(URL(fileURLWithPath: Self.textEdit)))
+        // An app's own bundle is the app opened.
+        XCTAssertEqual(try AppEffects.opening(Contract.EffectOpen(path: Self.textEdit)), .app(URL(fileURLWithPath: Self.textEdit)))
     }
 
     func testOpenRefusesWhatIsntThere() throws {
-        func why(_ open: Effect.Open) -> String {
+        func why(_ open: Contract.EffectOpen) -> String {
             do {
                 _ = try AppEffects.opening(open)
                 return "opened"
@@ -85,20 +84,21 @@ final class AppEffectsTests: XCTestCase {
                 return "\(error)"
             }
         }
-        XCTAssertEqual(why(Effect.Open(path: folder.appendingPathComponent("gone.txt").path)), "Couldn’t find gone.txt")
-        XCTAssertEqual(why(Effect.Open(path: "relative/a.txt")), "Couldn’t find a.txt")
-        XCTAssertEqual(why(Effect.Open(url: "not an address")), "That isn’t an address")
-        XCTAssertEqual(why(Effect.Open(app: Effect.AppRef(bundleId: "app.offlane.nothing-here"))), "Couldn’t find app.offlane.nothing-here")
-        XCTAssertEqual(why(Effect.Open(app: Effect.AppRef(path: "/Applications/Nothing Here.app"))), "Couldn’t find Nothing Here")
-        XCTAssertEqual(why(Effect.Open()), "There’s nothing to open")
+        let path = try file("there.txt")
+        XCTAssertEqual(why(Contract.EffectOpen(path: folder.appendingPathComponent("gone.txt").path)), "Couldn’t find gone.txt")
+        XCTAssertEqual(why(Contract.EffectOpen(path: "relative/a.txt")), "Couldn’t find a.txt")
+        XCTAssertEqual(why(Contract.EffectOpen(url: "not an address")), "That isn’t an address")
+        XCTAssertEqual(why(Contract.EffectOpen(app: "app.offlane.nothing-here", path: path)), "Couldn’t find app.offlane.nothing-here")
+        XCTAssertEqual(why(Contract.EffectOpen(app: "/Applications/Nothing Here.app", path: path)), "Couldn’t find Nothing Here")
+        XCTAssertEqual(why(Contract.EffectOpen()), "There’s nothing to open")
     }
 
     func testOpenGoesToMacOSAsResolved() async throws {
         let asked = Asked<AppEffects.Opening>()
         effects.opener = { asked.items.append($0) }
         let path = try file("note.txt")
-        try await effects.open(Effect.Open(path: path))
-        try await effects.open(Effect.Open(app: Effect.AppRef(path: Self.textEdit)))
+        try await effects.open(Contract.EffectOpen(path: path))
+        try await effects.open(Contract.EffectOpen(path: Self.textEdit))
         XCTAssertEqual(asked.items, [.urls([URL(fileURLWithPath: path)], with: nil), .app(URL(fileURLWithPath: Self.textEdit))])
     }
 
@@ -151,32 +151,22 @@ final class AppEffectsTests: XCTestCase {
 
     // MARK: copy
 
-    func testCopyTextFilesAndPictures() throws {
-        try effects.copy(Effect.Copy(text: "hello there"))
+    func testCopyTextAndFiles() throws {
+        try effects.copy(Contract.EffectCopy(text: "hello there"))
         XCTAssertEqual(board.string(forType: .string), "hello there")
-        XCTAssertFalse(board.types?.contains(NSPasteboard.PasteboardType("org.nspasteboard.TransientType")) ?? true)
-
-        try effects.copy(Effect.Copy(text: "passing", transient: true))
-        XCTAssertEqual(board.string(forType: .string), "passing")
-        XCTAssertTrue(board.types?.contains(NSPasteboard.PasteboardType("org.nspasteboard.TransientType")) ?? false)
 
         let a = try file("a.txt")
         let b = try file("b c.txt")
-        try effects.copy(Effect.Copy(files: [a, b]))
+        try effects.copy(Contract.EffectCopy(files: [a, b]))
         let urls = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
         XCTAssertEqual(urls?.map(\.path), [a, b])
-
-        let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
-        try effects.copy(Effect.Copy(png: png.base64EncodedString()))
-        XCTAssertEqual(board.data(forType: .png), png)
     }
 
     func testCopyRefusesAndLeavesTheClipboard() throws {
-        try effects.copy(Effect.Copy(text: "mine"))
+        try effects.copy(Contract.EffectCopy(text: "mine"))
         let count = board.changeCount
-        XCTAssertThrowsError(try effects.copy(Effect.Copy(files: [folder.appendingPathComponent("gone.txt").path])))
-        XCTAssertThrowsError(try effects.copy(Effect.Copy(png: "not base64!")))
-        XCTAssertThrowsError(try effects.copy(Effect.Copy()))
+        XCTAssertThrowsError(try effects.copy(Contract.EffectCopy(files: [folder.appendingPathComponent("gone.txt").path])))
+        XCTAssertThrowsError(try effects.copy(Contract.EffectCopy()))
         XCTAssertEqual(board.changeCount, count)
         XCTAssertEqual(board.string(forType: .string), "mine")
     }
@@ -184,21 +174,21 @@ final class AppEffectsTests: XCTestCase {
     // MARK: paste
 
     /// Without Accessibility (the CI Mac grants none), nothing is posted, the
-    /// panel stays and the clipboard is as it was: the caller then does what
-    /// the core said to do otherwise.
+    /// panel stays and the clipboard is as it was: the launcher then says it
+    /// couldn't paste.
     func testPasteWithoutAccessibilityLeavesTheClipboard() async throws {
         try XCTSkipIf(MacPasteSystem.accessibility, "this Mac lets the tests post keys")
-        try effects.copy(Effect.Copy(text: "mine"))
+        try effects.copy(Contract.EffectCopy(text: "mine"))
         let count = board.changeCount
         controller.show()
-        let pasted = await effects.paste(Effect.Paste(text: "x"))
+        let pasted = await effects.paste(Contract.EffectPaste(content: Contract.PasteContent(text: "x")))
         XCTAssertFalse(pasted)
         XCTAssertEqual(board.changeCount, count)
         XCTAssertEqual(board.string(forType: .string), "mine")
         XCTAssertTrue(controller.isShown)
         let selected = await effects.selectedText()
         XCTAssertNil(selected)
-        let nothing = await effects.paste(Effect.Paste())
+        let nothing = await effects.paste(Contract.EffectPaste(content: Contract.PasteContent()))
         XCTAssertFalse(nothing)
     }
 
@@ -213,7 +203,7 @@ final class AppEffectsTests: XCTestCase {
 
     func testTheClipboardIsReadAndPutBackAsItWas() throws {
         let system = MacPasteSystem(pasteboard: board)
-        try effects.copy(Effect.Copy(text: "mine"))
+        try effects.copy(Contract.EffectCopy(text: "mine"))
         let saved = try XCTUnwrap(system.readItems(maxBytes: Paster.maxSaved))
         XCTAssertNil(system.readItems(maxBytes: 2))
         let count = system.writeItems([[PasteboardEntry(Paster.textType, Data("passing".utf8))] + Paster.passing])
@@ -225,37 +215,69 @@ final class AppEffectsTests: XCTestCase {
 
     // MARK: choosing
 
+    /// The core asks for an app: the panel is held while the dialog is up,
+    /// and the app's path is the answer.
     func testChooseAppHoldsThePanelAndNamesTheApp() async throws {
         controller.show()
         effects.chooser = { [unowned self] dialog in
             XCTAssertTrue(self.controller.held)
-            XCTAssertEqual(dialog.prompt, "Open")
             XCTAssertEqual(dialog.directoryURL?.path, "/Applications")
             XCTAssertTrue(dialog.canChooseFiles)
             XCTAssertFalse(dialog.allowsMultipleSelection)
-            return URL(fileURLWithPath: Self.textEdit)
+            return [URL(fileURLWithPath: Self.textEdit)]
         }
-        let then = Effect.Then(itemId: "file:/a.txt", action: "open-with")
-        let chosen = await effects.chooseApp(Effect.Choose(then: then, prompt: "Open", from: "/Applications"))
-        XCTAssertEqual(chosen, LauncherAnswers.Chosen.App(path: Self.textEdit, bundleId: "com.apple.TextEdit", name: "TextEdit"))
+        let chosen = await effects.choose(.app)
+        XCTAssertEqual(chosen, .app(Self.textEdit))
         XCTAssertFalse(controller.held)
         XCTAssertTrue(controller.isShown)
 
-        effects.chooser = { _ in nil }
-        let none = await effects.chooseApp(Effect.Choose(then: then))
-        XCTAssertNil(none)
+        effects.chooser = { _ in [] }
+        let none = await effects.choose(.app)
+        XCTAssertEqual(none, .cancelled)
     }
 
-    func testChooseFolder() async throws {
+    func testChooseFilesAndFolders() async throws {
         controller.show()
         effects.chooser = { [unowned self] dialog in
             XCTAssertTrue(dialog.canChooseDirectories)
             XCTAssertFalse(dialog.canChooseFiles)
-            XCTAssertEqual(dialog.prompt, "Use Folder")
-            return self.folder
+            XCTAssertTrue(dialog.canCreateDirectories)
+            return [self.folder]
         }
-        let chosen = await effects.chooseFolder(Effect.Choose(then: Effect.Then(itemId: "x"), prompt: "Use Folder"))
-        XCTAssertEqual(chosen.map { URL(fileURLWithPath: $0).standardizedFileURL }, folder.standardizedFileURL)
+        let folder = await effects.choose(.scriptsFolder)
+        XCTAssertEqual(folder, .paths([self.folder.path]))
+        let a = try file("a.txt")
+        let b = try file("b.txt")
+        effects.chooser = { dialog in
+            XCTAssertTrue(dialog.allowsMultipleSelection)
+            XCTAssertFalse(dialog.canChooseDirectories)
+            return [URL(fileURLWithPath: a), URL(fileURLWithPath: b)]
+        }
+        let files = await effects.choose(.files)
+        XCTAssertEqual(files, .paths([a, b]))
+    }
+
+    // MARK: the rest
+
+    func testOpenPageBringsOfflaneAndMenuBarNotesAreSaid() async throws {
+        var opened = 0
+        effects.openOfflane = {
+            opened += 1
+            return true
+        }
+        try await effects.openPage(Contract.OpenRequest(path: "/settings"))
+        XCTAssertEqual(opened, 1)
+        effects.openOfflane = { false }
+        do {
+            try await effects.openPage(Contract.OpenRequest(path: "/settings"))
+            XCTFail("opened without Offlane")
+        } catch {
+            XCTAssertEqual("\(error)", "Couldn’t find Offlane")
+        }
+        var notes: [String] = []
+        effects.onMenuBarNote = { notes.append($0) }
+        effects.menuBarNote("Tea is ready")
+        XCTAssertEqual(notes, ["Tea is ready"])
     }
 
     // MARK: Quick Look

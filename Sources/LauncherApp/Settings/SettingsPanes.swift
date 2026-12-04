@@ -129,7 +129,7 @@ struct LauncherPane: View {
     let model: SettingsModel
     let state: Contract.LauncherSettingsState
 
-    private func toggle(_ value: Bool, _ patch: @escaping (Bool) -> Contract.LauncherSettingsPatch) -> Binding<Bool> {
+    private func toggle(_ value: Bool, _ patch: @escaping (Bool) -> Contract.SettingsSetParams) -> Binding<Bool> {
         Binding(get: { value }, set: { model.set(patch($0)) })
     }
 
@@ -192,8 +192,8 @@ struct LauncherPane: View {
         }
         Section("Files and Results") {
             Picker(selection: Binding(get: { state.returnOnFile }, set: { model.set(.init(returnOnFile: $0)) })) {
-                Text("Open").tag(Contract.LauncherStateReturnOnFile.open)
-                Text("Show What Can Be Done").tag(Contract.LauncherStateReturnOnFile.actions)
+                Text("Open").tag(Contract.LauncherSettingsStateReturnOnFile.open)
+                Text("Show What Can Be Done").tag(Contract.LauncherSettingsStateReturnOnFile.actions)
             } label: {
                 RowLabel(title: "Return on a File", note: "What ↵ does on a file the launcher finds. ⇥ always shows what can be done with it.")
             }

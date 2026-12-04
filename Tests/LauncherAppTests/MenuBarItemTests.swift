@@ -40,7 +40,7 @@ final class MenuBarItemTests: XCTestCase {
         item.take(FakeScenario.sampleMenu)
         let menu = item.menu
         XCTAssertEqual(Self.titles(menu), [
-            "Open Launcher", "—", "Timers", "Tea — 4:12 left", "—", "Pause Clipboard History for 5 Minutes", "—",
+            "Open Launcher", "—", "Timers", "Tea — ends at 14:05", "—", "Pause Clipboard History for 5 Minutes", "—",
             "Launcher Settings…", "—", "Quit Offlane Launcher",
         ])
         let timer = try XCTUnwrap(menu.items.first { $0.title.hasPrefix("Tea") })
@@ -49,7 +49,7 @@ final class MenuBarItemTests: XCTestCase {
         for entry in [cancel, menu.items[0], menu.items[5], menu.items[7], menu.items[9]] {
             _ = entry.target?.perform(entry.action, with: entry)
         }
-        XCTAssertTrue(commands.contains(.cancelTimer(itemId: "timer:tea")))
+        XCTAssertTrue(commands.contains(.cancelTimer(id: "timer:tea")))
         XCTAssertTrue(commands.contains(.pauseClipboard))
         XCTAssertTrue(commands.contains(.settings))
         XCTAssertTrue(commands.contains(.quit))

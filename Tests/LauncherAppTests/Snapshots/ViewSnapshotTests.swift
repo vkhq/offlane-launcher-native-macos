@@ -25,7 +25,7 @@ final class ViewSnapshotTests: XCTestCase {
     /// The panel with `open` on top, as `PanelCore` sets it up.
     func view(_ name: String, change: (inout OpenView) -> Void = { _ in }) throws {
         let fixture = try Self.fixture(name)
-        let push: Contract.PushView = try XCTUnwrap(fixture["pushView"]).decode()
+        let push: Contract.PushViewData = try XCTUnwrap(fixture["pushView"]).decode()
         var open = OpenView(viewId: push.viewId, view: push.view)
         if let errors = fixture["submit"]?.objectValue?["errors"]?.objectValue {
             open.errors = errors.reduce(into: [:]) { $0[$1.key] = $1.value.stringValue ?? "" }

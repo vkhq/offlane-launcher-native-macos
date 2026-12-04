@@ -7,8 +7,8 @@ import XCTest
 
 /// The panel joined to a fake core over a real Unix socket: typing in its
 /// field reaches the core and the rows it answers are drawn (typed fast, a
-/// late Files part, a stale answer), the front app is told on show, and
-/// nothing is left over between shows.
+/// late Files part, a stale answer), showing is told, and nothing is left
+/// over between shows.
 @MainActor
 final class PanelCoreTests: XCTestCase {
     var server: FakeCoreServer?
@@ -109,19 +109,17 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertEqual(controller.results.shown.query, "rep")
     }
 
-    func testShowTellsTheFrontAppAndHideLeavesNothing() async throws {
+    func testShowIsToldAndHideLeavesNothing() async throws {
         let core = try await start(FakeScenario(
             name: "show",
             searches: ["saf": .init(sections: [ResultSection(heading: "Applications", items: [Self.row("Safari")])])],
             shown: .init(
                 search: .init(sections: [ResultSection(heading: "Suggestions", items: [Self.row("Finder")])]),
                 past: ["saf"])))
-        let front = FrontApp.current()
-        SpikeLog.note("front app as the panel shows: \(String(describing: front))")
         controller.show()
         try await eventually("the suggestions") { self.titles == ["Finder"] }
-        let shown = await requests(core, LauncherAnswers.shownMethod)
-        XCTAssertEqual(shown, [try JSONValue(encoding: LauncherAnswers.ShownParams(frontApp: front))])
+        let shown = await requests(core, Contract.Methods.Shown.name)
+        XCTAssertEqual(shown.count, 1)
 
         try type("saf")
         try await eventually("saf's rows") { self.titles == ["Safari"] }
@@ -136,12 +134,12 @@ final class PanelCoreTests: XCTestCase {
         controller.hide()
         XCTAssertEqual(controller.results.shown, ResultsShown())
         XCTAssertEqual(joined.driver.presentation, Presentation().shownKeeping(joined.driver.presentation))
-        try await eventually("hidden told") { await self.requests(core, LauncherAnswers.hiddenMethod).count == 1 }
+        try await eventually("hidden told") { await self.requests(core, Contract.Methods.Hidden.name).count == 1 }
         controller.show()
         XCTAssertEqual(controller.field.stringValue, "")
         try await eventually("the suggestions once more") { self.titles == ["Finder"] }
         XCTAssertEqual(controller.results.shown.query, "")
-        let shows = await requests(core, LauncherAnswers.shownMethod)
+        let shows = await requests(core, Contract.Methods.Shown.name)
         XCTAssertEqual(shows.count, 2)
     }
 
@@ -156,11 +154,11 @@ final class PanelCoreTests: XCTestCase {
     /// ⌘K through the core: the row's list pops up as a menu, the keys
     /// staying in the search field; ⌘K again closes it.
     func testActionsFromTheCore() async throws {
-        let open = ActionsShown.Action(id: "open", title: "Open")
+        let open = Contract.ActionDescriptor(id: "open", title: "Open", group: "main")
         _ = try await start(FakeScenario(
             name: "actions",
             searches: ["saf": .init(sections: [ResultSection(heading: "Applications", items: [Self.row("Safari")])])],
-            actions: [FakeScenario.actionsKey("app:Safari", ""): .init(title: "Safari", sections: [.init(actions: [open])])]))
+            actions: ["app:Safari": [open]]))
         controller.show()
         try type("saf")
         try await eventually("saf's rows") { self.titles == ["Safari"] }
@@ -177,13 +175,15 @@ final class PanelCoreTests: XCTestCase {
     }
 
     /// The fake core's tour of the effects, through the panel: ↵ on the app
-    /// hides the panel and opens it (macOS is faked); the launcher's own
-    /// Accessibility is told to the core on show, once.
+    /// hides the panel and opens it (macOS is faked); whether the launcher
+    /// can paste is told to the core on show, once.
     func testTheTourOpensThroughThePanel() async throws {
         let core = try await start(.effectsTour)
         let opened = Asked<AppEffects.Opening>()
         joined.effects.opener = { opened.items.append($0) }
         joined.accessibility = { false }
+        var told: [Contract.LauncherScreenContext] = []
+        joined.report = { told.append($0) }
         controller.show()
         try await eventually("the tour's rows") { self.titles.count == 5 }
         try command(#selector(NSResponder.insertNewline(_:)))
@@ -192,9 +192,9 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertFalse(controller.isShown)
         controller.show()
         try await eventually("the tour's rows again") { self.titles.count == 5 }
-        let told = await requests(core, LauncherAnswers.permissionMethod)
-        XCTAssertEqual(told, [["accessibility": false]])
-        let runs = await requests(core, LauncherAnswers.runMethod)
+        XCTAssertEqual(told.filter { $0.canPaste != nil }, [Contract.LauncherScreenContext(canPaste: false, trusted: false)])
+        XCTAssertEqual(told.filter { $0.visible != nil }.map(\.visible), [true, false, true])
+        let runs = await requests(core, Contract.Methods.Run.name)
         XCTAssertEqual(runs.first?.objectValue?["itemId"], .string("app:\(AppEffectsTests.textEdit)"))
     }
 
@@ -260,7 +260,7 @@ extension PanelCoreTests {
         }
         XCTAssertFalse(controller.actions.isOpen)
         XCTAssertTrue(controller.isShown)
-        let runs = await requests(core, LauncherAnswers.runMethod)
+        let runs = await requests(core, Contract.Methods.Run.name)
         XCTAssertEqual(runs.compactMap { $0.objectValue?["action"]?.stringValue }, ["trash", "trash"])
 
         // ⌘Z, with nothing typed this show: the launcher's, so the core's.
@@ -289,7 +289,7 @@ extension PanelCoreTests {
         XCTAssertFalse(joined.driver.presentation.panel)
         XCTAssertTrue(controller.isShown)
         XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
-        let runs = await requests(core, LauncherAnswers.runMethod)
+        let runs = await requests(core, Contract.Methods.Run.name)
         XCTAssertEqual(runs.compactMap { $0.objectValue?["action"]?.stringValue }, ["trash"])
     }
 

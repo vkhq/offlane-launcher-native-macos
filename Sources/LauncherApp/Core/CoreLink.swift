@@ -13,6 +13,7 @@ final class CoreLink {
     private(set) var status: CoreConnection.Status = .connecting
     @ObservationIgnored var onStatus: [(CoreConnection.Status) -> Void] = []
     @ObservationIgnored var onRefetch: [(CoreConnection.Refetch) -> Void] = []
+    /// The core's events, by topic, with their data.
     @ObservationIgnored var onEvent: [(String, JSONValue) -> Void] = []
     @ObservationIgnored private var watching: Task<Void, Never>?
 
@@ -82,8 +83,8 @@ final class CoreLink {
             for call in onStatus { call(new) }
         case .refetch(let why):
             for call in onRefetch { call(why) }
-        case .event(let name, let payload):
-            for call in onEvent { call(name, payload) }
+        case .event(let topic, let data):
+            for call in onEvent { call(topic, data) }
         }
     }
 }

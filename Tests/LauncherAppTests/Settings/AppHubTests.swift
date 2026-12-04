@@ -45,25 +45,19 @@ final class TestHotkeys {
 extension PanelCoreTests {
     static let textEdit = Contract.BindingRow(itemId: "app:TextEdit", title: "TextEdit", alias: "te", hotkey: "Control+Alt+T")
 
-    static func done(hide: Bool, toast: String) -> JSONValue {
-        (try? JSONValue(encoding: Contract.RunDone.with([], hide: hide, toast: toast))) ?? .null
-    }
-
     static var hubScenario: FakeScenario {
         FakeScenario(
             name: "hub",
-            runs: [
-                "app:TextEdit": [done(hide: true, toast: "Opened TextEdit")],
-                "timer:tea cancel-timer": [done(hide: false, toast: "Tea cancelled")],
-            ],
             settings: FakeScenario.sampleSettings(bindings: [textEdit]),
-            menu: FakeScenario.sampleMenu)
+            menu: FakeScenario.sampleMenu,
+            hotkeys: ["Control+Alt+T": [.menuBarNote(Contract.EffectMenuBarNote(text: "Opened TextEdit"))]])
     }
 
     func hub(_ mac: TestHotkeys, notices: @escaping (String) -> Void = { _ in }) -> (AppHub, MenuBarItem) {
         let menuBar = MenuBarItem()
         let hub = AppHub(link: link, panel: controller, panelCore: joined, menuBar: menuBar, registrar: mac.registrar)
         hub.notice = notices
+        hub.setLogin = { _ in nil }
         addTeardownBlock { @MainActor in
             NSStatusBar.system.removeStatusItem(menuBar.statusItem)
             hub.settingsWindow.close()
@@ -71,36 +65,33 @@ extension PanelCoreTests {
         return (hub, menuBar)
     }
 
-    func hotkeyReports(_ core: FakeCore) async -> [JSONValue] {
-        await core.received.compactMap { message in
-            if case .notification(let n) = message, n.method == LauncherAnswers.hotkeysMethod { return n.params }
-            return nil
-        }
+    /// The screen's answers to the core's hotkey requests.
+    func hotkeyResults(_ core: FakeCore) async -> [Bool] {
+        await requests(core, Contract.Methods.HotkeyResult.name).compactMap { $0.objectValue?["ok"]?.boolValue }
     }
 
-    /// The hotkeys the core's settings ask for are held, which are held is
-    /// told to the core, and its changes are followed.
-    func testHotkeysFollowTheCoresSettings() async throws {
+    /// The hotkeys the core asks the screen for are held, each answered,
+    /// and its changes are followed.
+    func testHotkeysFollowTheCoresRequests() async throws {
         let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
         let (hub, _) = hub(mac)
         try await eventually("the settings' hotkeys held") { mac.holds("Alt+Space") && mac.holds("Control+Alt+T") }
-        try await eventually("told to the core") {
-            await self.hotkeyReports(core).last == ["launcher": true, "items": [["itemId": "app:TextEdit", "ok": true]]]
-        }
+        try await eventually("answered") { await self.hotkeyResults(core) == [true, true] }
         // The launcher's toggles the panel.
         mac.press("Alt+Space")
         XCTAssertTrue(controller.isShown)
         mac.press("Alt+Space")
         try await eventually("hidden") { !self.controller.isShown }
-        // The core's own change: the item's hotkey deleted elsewhere.
-        await core.changeSettings { $0.bindings = [] }
+        // The core lets go of the item's.
+        await core.ask(.unregisterHotkey(.init(accelerator: "Control+Alt+T")))
         try await eventually("let go of") { !mac.holds("Control+Alt+T") }
         XCTAssertTrue(mac.holds("Alt+Space"))
         // Turned off: none, and no icon.
-        hub.settings.set(Contract.LauncherSettingsPatch(enabled: false))
+        hub.settings.set(Contract.SettingsSetParams(enabled: false))
+        try await eventually("no icon") { !hub.menuBar.statusItem.isVisible }
+        await core.ask(.turnOff(.init()))
         try await eventually("none held") { mac.held.isEmpty }
-        XCTAssertFalse(hub.menuBar.statusItem.isVisible)
     }
 
     /// Another app holds the launcher's hotkey: the menu and Settings say
@@ -110,27 +101,29 @@ extension PanelCoreTests {
         let mac = TestHotkeys()
         mac.othersHold = [HotkeyCombo(accelerator: "Alt+Space")!]
         let (hub, menuBar) = hub(mac)
-        try await eventually("the settings") { hub.settingsModel.state != nil }
-        XCTAssertEqual(hub.settingsModel.state?.hotkeyOk, false)
+        try await eventually("told to the core") { await self.hotkeyResults(core).first == false }
+        try await eventually("said in Settings") { hub.settingsModel.state?.hotkeyOk == false }
         XCTAssertEqual(menuBar.menu.items.first?.title, "⌥Space is in use by another app")
-        try await eventually("told to the core") { await self.hotkeyReports(core).last?.objectValue?["launcher"] == false }
-        // Settings' Use ⌃⌥Space: tried, held, then saved.
+        // Settings' Use ⌃⌥Space: the core asks for it to be held, then saves it.
         hub.settingsModel.setHotkey(SettingsText.fallbackHotkey)
         try await eventually("saved") { await core.settings?.hotkey == SettingsText.fallbackHotkey }
         XCTAssertTrue(mac.holds(SettingsText.fallbackHotkey))
         try await eventually("shown as held") { hub.settingsModel.state?.hotkeyOk == true }
         XCTAssertEqual(menuBar.menu.items.first?.title, "Open Launcher")
-        // One another app holds isn't sent; the one before stays.
+        // One another app holds is refused; the one before stays.
         mac.othersHold.insert(HotkeyCombo(accelerator: "Command+Shift+F")!)
         hub.settingsModel.setHotkey("Command+Shift+F")
-        XCTAssertEqual(hub.settingsModel.error, SettingsText.hotkeyRejected("Command+Shift+F", kept: SettingsText.fallbackHotkey))
+        try await eventually("refused") {
+            hub.settingsModel.error == SettingsText.hotkeyRejected("Command+Shift+F", kept: SettingsText.fallbackHotkey)
+        }
         let kept = await core.settings?.hotkey
         XCTAssertEqual(kept, SettingsText.fallbackHotkey)
+        XCTAssertTrue(mac.holds(SettingsText.fallbackHotkey))
     }
 
-    /// An item's hotkey runs it with the panel not up; what it says is the
-    /// notice's.
-    func testAnItemsHotkeyRunsItWithoutThePanel() async throws {
+    /// An item's hotkey is told to the core, which has the screen carry out
+    /// its effects with the panel not up.
+    func testAnItemsHotkeyIsTheCores() async throws {
         let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
         var notices: [String] = []
@@ -139,12 +132,9 @@ extension PanelCoreTests {
         mac.press("Control+Alt+T")
         try await eventually("the note") { notices == ["Opened TextEdit"] }
         XCTAssertFalse(controller.isShown)
-        let run = await core.received.compactMap { message -> JSONObject? in
-            if case .request(let r) = message, r.method == LauncherAnswers.runMethod { return r.params?.objectValue }
-            return nil
-        }.last
-        XCTAssertEqual(run?["itemId"], "app:TextEdit")
-        XCTAssertEqual(run?["hotkey"], true)
+        let pressed = await requests(core, Contract.Methods.HotkeyPressed.name)
+        XCTAssertEqual(pressed, [["accelerator": "Control+Alt+T"]])
+        try await eventually("carried out") { await self.requests(core, Contract.Methods.CarriedOut.name).count == 1 }
     }
 
     /// While a form's hotkey field records, no hotkey is held, so the keys
@@ -165,20 +155,21 @@ extension PanelCoreTests {
     func testTheMenusCommands() async throws {
         let core = try await start(Self.hubScenario)
         let mac = TestHotkeys()
-        var notices: [String] = []
-        let (hub, menuBar) = hub(mac) { notices.append($0) }
+        let (hub, menuBar) = hub(mac)
         menuBar.menuNeedsUpdate(menuBar.menu)
-        try await eventually("the core's entries") { menuBar.menu.items.contains { $0.title == "Tea — 4:12 left" } }
-        hub.menuCommand(.cancelTimer(itemId: "timer:tea"))
-        try await eventually("cancelled") { notices == ["Tea cancelled"] }
+        try await eventually("the core's entries") { menuBar.menu.items.contains { $0.title == "Tea — ends at 14:05" } }
+        let asked = await requests(core, Contract.Methods.Menu.name)
+        XCTAssertEqual(asked.last?.objectValue?["hotkey"], "Alt+Space")
+        hub.menuCommand(.cancelTimer(id: "timer:tea"))
+        try await eventually("cancelled") { menuBar.listed?.timers.isEmpty == true }
+        XCTAssertFalse(menuBar.menu.items.contains { $0.title.hasPrefix("Tea") })
         hub.menuCommand(.pauseClipboard)
-        try await eventually("paused") { menuBar.listed?.clipboard?.paused == true }
+        try await eventually("paused") { menuBar.listed?.clipboard == .paused }
         XCTAssertTrue(menuBar.menu.items.contains { $0.title.hasPrefix("Resume Clipboard History") })
-        let pause = await core.received.compactMap { message -> JSONValue? in
-            if case .request(let r) = message, r.method == LauncherAnswers.clipboardPauseMethod { return r.params }
-            return nil
-        }
-        XCTAssertEqual(pause, [["minutes": 5]])
+        let cancelled = await requests(core, Contract.Methods.CancelTimer.name)
+        XCTAssertEqual(cancelled, [["id": "timer:tea"]])
+        hub.menuCommand(.resumeClipboard)
+        try await eventually("resumed") { menuBar.listed?.clipboard == .on }
         hub.menuCommand(.openLauncher)
         XCTAssertTrue(controller.isShown)
         hub.menuCommand(.settings)
@@ -199,7 +190,7 @@ extension PanelCoreTests {
         XCTAssertEqual(hub.settingsWindow.tabs.tabViewItems.map(\.label),
                        ["Launcher", "Aliases & Hotkeys", "Clipboard", "Scripts", "Permissions", "Data"])
         try await eventually("the settings") { hub.settingsModel.state != nil }
-        hub.settingsModel.set(Contract.LauncherSettingsPatch(showInMenuBar: false))
+        hub.settingsModel.set(Contract.SettingsSetParams(showInMenuBar: false))
         try await eventually("the icon gone") { !menuBar.statusItem.isVisible }
         let shown = await core.settings?.showInMenuBar
         XCTAssertEqual(shown, false)
@@ -224,6 +215,38 @@ extension PanelCoreTests {
         await core.dropAll()
         try await eventually("away") { hub.settingsModel.away != nil }
         XCTAssertTrue(mac.holds("Alt+Space"), "the hotkey stays while the core is away")
+    }
+
+    /// The core's dialogs on the screen: Add App… in Settings is asked of
+    /// the screen as a choice, the app chosen named back.
+    func testTheCoresDialogsAreTheScreens() async throws {
+        let core = try await start(Self.hubScenario)
+        let mac = TestHotkeys()
+        let (hub, _) = hub(mac)
+        joined.effects.chooser = { _ in [URL(fileURLWithPath: AppEffectsTests.textEdit)] }
+        try await eventually("the settings") { hub.settingsModel.state != nil }
+        hub.settingsModel.addExcludedApp()
+        try await eventually("excluded") { await core.settings?.clipboardHistory.excludedApps.map(\.name) == ["TextEdit"] }
+        let chosen = await requests(core, Contract.Methods.Chosen.name)
+        XCTAssertEqual(chosen.first?.objectValue?["app"], .string(AppEffectsTests.textEdit))
+    }
+
+    /// What only the screen knows reaches the core: shown or not, and Open
+    /// at Login as the core asks it to be.
+    func testTheScreensContextAndOpenAtLogin() async throws {
+        let core = try await start(Self.hubScenario)
+        let mac = TestHotkeys()
+        let (hub, _) = hub(mac)
+        var set: [Bool] = []
+        hub.setLogin = { on in set.append(on); return nil }
+        try await eventually("held") { mac.holds("Alt+Space") }
+        controller.show()
+        try await eventually("visible told") { await core.context.visible == true }
+        controller.hide()
+        try await eventually("hidden told") { await core.context.visible == false }
+        await core.ask(.openAtLogin(.init(on: true)))
+        try await eventually("set") { set == [true] }
+        try await eventually("reported") { await self.requests(core, Contract.Methods.Context.name).count >= 3 }
     }
 }
 #endif

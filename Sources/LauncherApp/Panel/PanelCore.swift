@@ -6,9 +6,9 @@ import LauncherKit
 /// and the panel's keys go to the driver, and what it hands back is drawn
 /// (rows, selection, footer, numbers, the ⌘K menu) or done (the field's
 /// text set, hiding), and the effects of a run's answer are carried out
-/// (`AppEffects`). On show the front app is read and told to the core, and
-/// the launcher's own Accessibility when it changed; on hide everything
-/// stops and the core is told.
+/// (`AppEffects`). On show the core is told, with what only the screen
+/// knows (that it shows, and whether it may paste) as it changes; on hide
+/// everything stops and the core is told.
 @MainActor
 final class PanelCore {
     let driver: PanelDriver
@@ -29,6 +29,9 @@ final class PanelCore {
     /// The Accessibility last told to the core; nil, not yet on this
     /// connection.
     private var toldAccessibility: Bool?
+    /// Tells the core what only the screen knows (`launcher.context`): the
+    /// app's screen driver, set by the hub.
+    var report: @MainActor (Contract.LauncherScreenContext) -> Void = { _ in }
     /// Whether macOS lets the launcher paste (tests set their own).
     var accessibility: @MainActor () -> Bool = { MacPasteSystem.accessibility }
     /// Opens Offlane; false if it isn't found (tests set their own).
@@ -113,7 +116,8 @@ final class PanelCore {
         }
         if !fixture {
             panel.onShow.append { [weak self] in
-                driver.showing(frontApp: FrontApp.current())
+                driver.showing()
+                self?.report(Contract.LauncherScreenContext(visible: true))
                 self?.tellAccessibility()
             }
         }
@@ -125,9 +129,10 @@ final class PanelCore {
             effects.previews.close()
             views.clear()
             driver.hidden()
+            report(Contract.LauncherScreenContext(visible: false))
         }
-        link.onEvent.append { name, payload in
-            if !views.event(name, payload: payload) { driver.event(name, payload: payload) }
+        link.onEvent.append { topic, data in
+            if !views.event(topic, data: data) { driver.event(topic, data: data) }
         }
         link.onRefetch.append { [weak self] _ in
             // A new connection: the core is told again on the next show.
@@ -137,7 +142,7 @@ final class PanelCore {
 
         let connection = link.connection
         effects.onClipboardHold = { on in
-            Task { try? await connection.notify(LauncherAnswers.clipboardHoldMethod, try JSONValue(encoding: LauncherAnswers.ClipboardHoldParams(on: on))) }
+            Task { _ = try? await connection.call(Contract.Methods.HoldHistory.self, Contract.HoldHistoryParams(on: on)) }
         }
         effects.dragEvent = { [weak self] in self?.lastDrag }
         panel.panel.onMouse = { [weak self] event in self?.mouse(event) }
@@ -157,8 +162,8 @@ final class PanelCore {
         let driver = driver
         let views = viewDriver
         views.onChange = { [weak self] stack in self?.viewsChanged(stack) }
-        views.onRun = { itemId, secondary, query in
-            driver.runFromView(itemId: itemId, secondary: secondary, query: query)
+        views.onRun = { itemId, action, query in
+            driver.runFromView(itemId: itemId, action: action, query: query)
         }
         views.onFormResult = { result in driver.settleForm(result) }
         views.onError = { error in NSLog("Offlane Launcher: \(error)") }
@@ -218,17 +223,13 @@ final class PanelCore {
         return false
     }
 
-    /// Tells the core whether macOS lets this launcher paste, when that
-    /// changed (Settings' Permissions rows).
+    /// Tells the core whether macOS lets this launcher paste (it is
+    /// trusted for Accessibility), when that changed.
     private func tellAccessibility() {
         let now = accessibility()
         guard now != toldAccessibility else { return }
         toldAccessibility = now
-        let connection = link.connection
-        Task {
-            try? await connection.notify(
-                LauncherAnswers.permissionMethod, try JSONValue(encoding: LauncherAnswers.PermissionParams(accessibility: now)))
-        }
+        report(Contract.LauncherScreenContext(canPaste: now, trusted: now))
     }
 
     /// A press on a row that moves far enough becomes a drag: the core is

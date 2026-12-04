@@ -3,12 +3,13 @@ import AppKit
 import LauncherKit
 
 /// The launcher's parts outside the panel, joined to it and to the core:
-/// the hotkeys (`HotkeyBook`, held as the core's settings ask, told back to
-/// the core), the menu bar icon and its menu, the Settings window, Open at
-/// Login, and the notice a run says while the panel isn't up.
+/// the screen the core asks things of (`ScreenDriver`: the hotkeys held as
+/// it asks, its dialogs, the selection, Open at Login, effects it starts
+/// itself), the menu bar icon and its menu, the Settings window, and the
+/// notice a run says while the panel isn't up.
 @MainActor
-final class AppHub {
-    /// Until the core sends the person's own (the reference's default).
+final class AppHub: ScreenHost {
+    /// Until the core asks for the person's own (the reference's default).
     static let defaultHotkey = "Alt+Space"
 
     let link: CoreLink
@@ -16,13 +17,18 @@ final class AppHub {
     let panelCore: PanelCore
     let menuBar: MenuBarItem
     let hotkeys: HotkeyBook
+    let screen: ScreenDriver
     let settings: SettingsDriver
     let settingsModel: SettingsModel
     private(set) lazy var settingsWindow = SettingsWindowController(model: settingsModel)
     /// The settings as the core last sent them.
     private(set) var current: Contract.LauncherSettingsState?
+    /// The run the core follows, as it last went (no picture of it yet: noted).
+    private(set) var followed: Contract.PillView?
     /// Says a run's note while the panel isn't up (tests set their own).
     var notice: (String) -> Void = { NoticeWindow.shared.show($0) }
+    /// Open at Login, set by the core (tests set their own).
+    var setLogin: (Bool) -> String? = { LoginItem.set($0) }
 
     init(
         link: CoreLink, panel: PanelController, panelCore: PanelCore, menuBar: MenuBarItem,
@@ -33,6 +39,7 @@ final class AppHub {
         self.panelCore = panelCore
         self.menuBar = menuBar
         hotkeys = HotkeyBook(registrar: registrar)
+        screen = ScreenDriver(core: link.connection, hotkeys: hotkeys, panel: panelCore.driver)
         settings = SettingsDriver(core: link.connection)
         settingsModel = SettingsModel(driver: settings)
         wire()
@@ -42,25 +49,24 @@ final class AppHub {
         let connection = link.connection
         let panel = panel
         let driver = panelCore.driver
+        let screen = screen
 
-        // The hotkeys: the launcher's shows and hides the panel; an item's
-        // runs it without the panel. Which are held goes to the core.
-        hotkeys.onPress = { [weak self] target in
-            switch target {
-            case .launcher: panel.toggle()
-            case .item(let id): self?.itemHotkey(id)
-            }
-        }
-        hotkeys.onReport = { [weak self] report in
-            Task { try? await connection.hotkeys(report) }
-            self?.hotkeysChanged()
-        }
-        settings.tryHotkey = { [weak self] accelerator in self?.hotkeys.tryLauncher(accelerator) ?? .refused(0) }
+        // The screen: the launcher's hotkey shows and hides the panel; an
+        // item's is the core's (told, it runs the item and asks for the
+        // effects). What only the screen knows is told as it changes.
+        screen.host = self
+        screen.onLauncherHotkey = { panel.toggle() }
+        screen.onDetached = { NSLog("Offlane Launcher: another launcher is Offlane's screen now") }
+        screen.onError = { error in NSLog("Offlane Launcher: \(error)") }
+        hotkeys.onChange = { [weak self] in self?.hotkeysChanged() }
+        panelCore.report = { change in screen.report(change) }
+        settings.effects = { effects in await driver.carryOutForCore(effects) }
         settings.onState = { [weak self] state in self?.take(state) }
-        settingsModel.shown = { [weak self] state in self?.hotkeys.shown(state) ?? state }
         settingsModel.onRecording = { [weak self] on in self?.recording(on) }
+        settingsModel.onLogin = { state in screen.report(Contract.LauncherScreenContext(openAtLogin: Self.login(state))) }
         panel.views.onRecording = { [weak self] on in self?.recording(on) }
         driver.onNotice = { [weak self] text in self?.notice(text) }
+        panelCore.effects.onMenuBarNote = { [weak self] text in self?.notice(text) }
         panel.showAt = { [weak self] in
             self?.current?.showOn == .keyWindow ? FrontApp.frontWindowCentre() : nil
         }
@@ -68,33 +74,61 @@ final class AppHub {
         hotkeys.want([.launcher: Self.defaultHotkey])
 
         // The core: its settings asked for once connected, again on a new
-        // connection; its changes taken as they come.
+        // connection, with what the screen knows told again; its changes
+        // taken as they come.
         link.onStatus.append { [weak self] status in
             guard let self else { return }
             let away = self.link.isAway ? self.link.statusLine : nil
             self.menuBar.setAway(away)
             self.settingsModel.setAway(away)
-            if case .connected = status { self.settings.load() }
+            if case .connected = status {
+                self.settings.load()
+                self.screen.reattached()
+            }
         }
         link.onRefetch.append { [weak self] _ in self?.settings.load() }
-        link.onEvent.append { [weak self] name, payload in self?.settings.event(name, payload: payload) }
+        link.onEvent.append { [weak self] topic, data in
+            guard let self, !self.screen.event(topic, data: data) else { return }
+            if topic == "launcher:menu", let state = try? data.decode(Contract.LauncherMenuState.self) {
+                self.menuBar.take(Contract.LauncherMenu(state))
+                return
+            }
+            self.settings.event(topic, data: data)
+        }
         let away = link.isAway ? link.statusLine : nil
         menuBar.setAway(away)
         settingsModel.setAway(away)
         if case .connected = link.status { settings.load() }
+        screen.report(Contract.LauncherScreenContext(openAtLogin: Self.login(LoginItem.state)))
 
         // The menu.
-        menuBar.askMenu = { try? await connection.menu() }
+        let hotkeys = hotkeys
+        menuBar.askMenu = {
+            let hotkey = await MainActor.run { hotkeys.wanted[.launcher] }
+            return try? await connection.call(Contract.Methods.Menu.self, Contract.MenuParams(hotkey: hotkey))
+        }
         menuBar.onCommand = { [weak self] command in self?.menuCommand(command) }
         hotkeysChanged()
     }
 
-    /// New settings from the core: the hotkeys held as they say, the icon
-    /// shown as they say, the panel gone if the launcher was turned off.
+    /// Open at Login as the core's word for it.
+    static func login(_ state: LoginItemState) -> Contract.LauncherSettingsStateOpenAtLogin? {
+        switch state {
+        case .on: .on
+        case .off: .off
+        case .needsApproval: .needsApproval
+        case .unavailable: nil
+        }
+    }
+
+    /// New settings from the core: the icon shown as they say, the panel
+    /// gone if the launcher was turned off. (The hotkeys are the core's to
+    /// ask for, on `launcher:screen`.)
     private func take(_ state: Contract.LauncherSettingsState) {
         current = state
-        hotkeys.apply(state)
-        menuBar.setShown(state.enabled && state.showInMenuBar)
+        let shown = state.enabled && state.showInMenuBar
+        menuBar.setShown(shown)
+        if shown != screen.told.menuBar { screen.report(Contract.LauncherScreenContext(menuBar: shown)) }
         if !state.enabled { panel.hide() }
         settingsModel.refresh()
     }
@@ -111,30 +145,17 @@ final class AppHub {
         if on { hotkeys.pause() } else { hotkeys.resume() }
     }
 
-    /// An item's hotkey: it runs as the core says, the panel hidden first
-    /// if it was up; a view it opens shows the panel.
-    private func itemHotkey(_ itemId: String) {
-        let front = FrontApp.current()
-        if panel.isShown { panel.hide() }
-        panelCore.driver.hotkeyPressed(itemId, frontApp: front)
-    }
-
     func menuCommand(_ command: MenuBarMenu.Command) {
         let connection = link.connection
         switch command {
         case .openLauncher:
             panel.show()
-        case .cancelTimer(let itemId):
-            panelCore.driver.runWithoutPanel(itemId, action: Contract.ActionId.cancelTimer.rawValue)
-        case .pauseClipboard, .resumeClipboard:
-            let minutes = command == .pauseClipboard ? MenuBarMenu.pauseMinutes : 0
-            Task { [weak self] in
-                do {
-                    self?.menuBar.take(try await connection.pauseClipboard(minutes: minutes))
-                } catch {
-                    self?.notice(SettingsText.failure(error))
-                }
-            }
+        case .cancelTimer(let id):
+            call { _ = try await connection.call(Contract.Methods.CancelTimer.self, Contract.CancelTimerParams(id: id)) }
+        case .pauseClipboard:
+            call { _ = try await connection.call(Contract.Methods.PauseClipboard.self, Contract.Nothing()) }
+        case .resumeClipboard:
+            call { _ = try await connection.call(Contract.Methods.ResumeClipboard.self, Contract.Nothing()) }
         case .settings:
             showSettings()
         case .quit:
@@ -142,9 +163,50 @@ final class AppHub {
         }
     }
 
+    /// A call from the menu: the menu changes as `launcher:menu` says;
+    /// what went wrong is said.
+    private func call(_ work: @escaping @MainActor () async throws -> Void) {
+        Task { [weak self] in
+            do {
+                try await work()
+            } catch {
+                self?.notice(SettingsText.failure(error))
+            }
+        }
+    }
+
     func showSettings() {
         panel.hide()
         settingsWindow.present()
+    }
+
+    // MARK: ScreenHost
+
+    func turnOn() {}
+
+    func turnOff() { panel.hide() }
+
+    /// On the Settings window when it is in front (Add App…, Choose…),
+    /// else on the panel, or on its own.
+    func choose(_ choice: Contract.LauncherChoice) async -> ScreenDriver.Choice {
+        if settingsWindow.takesDialogs { return await settingsWindow.choose(choice) }
+        return await panelCore.effects.choose(choice)
+    }
+
+    func selectedText() async -> String? {
+        await panelCore.effects.selectedText()
+    }
+
+    func askAccessibility() { AccessibilityAsk.ask() }
+
+    func setOpenAtLogin(_ on: Bool) {
+        if let failed = setLogin(on) { NSLog("Offlane Launcher: Open at Login: \(failed)") }
+        screen.report(Contract.LauncherScreenContext(openAtLogin: Self.login(LoginItem.state)))
+        settingsModel.reload()
+    }
+
+    func follow(_ pill: Contract.PillView?) {
+        followed = pill
     }
 }
 #endif

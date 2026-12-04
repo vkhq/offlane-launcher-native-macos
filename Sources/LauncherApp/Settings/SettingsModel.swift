@@ -15,7 +15,7 @@ final class SettingsModel {
     private(set) var state: Contract.LauncherSettingsState?
     private(set) var error: String?
     private(set) var note: String?
-    /// Open at Login, the launcher's own.
+    /// Open at Login, the launcher's own (told to the core as it changes).
     private(set) var login: LoginItemState
     /// Whether macOS lets the launcher paste and read what is selected.
     private(set) var accessibility: Bool
@@ -24,13 +24,10 @@ final class SettingsModel {
     /// Whether the core can be asked now; what to say if not.
     private(set) var away: String?
 
-    /// The settings as the person should see them (the hotkeys' outcomes).
-    @ObservationIgnored var shown: (Contract.LauncherSettingsState) -> Contract.LauncherSettingsState = { $0 }
     /// A hotkey field began or ended recording.
     @ObservationIgnored var onRecording: (Bool) -> Void = { _ in }
-    /// Has the person choose an app or a folder: its path, or nil.
-    @ObservationIgnored var chooseApp: () async -> String? = { nil }
-    @ObservationIgnored var chooseFolder: () async -> String? = { nil }
+    /// Open at Login changed (told to the core).
+    @ObservationIgnored var onLogin: (LoginItemState) -> Void = { _ in }
     /// The launcher's own, from macOS (tests set their own).
     @ObservationIgnored var loginState: () -> LoginItemState = { LoginItem.state }
     @ObservationIgnored var setLogin: (Bool) -> String? = { LoginItem.set($0) }
@@ -46,9 +43,9 @@ final class SettingsModel {
         driver.onChange = { [weak self] in self?.refresh() }
     }
 
-    /// The driver's state again, through `shown`.
+    /// The driver's state again.
     func refresh() {
-        state = driver.state.map(shown)
+        state = driver.state
         error = driver.error
         note = driver.note
     }
@@ -65,7 +62,7 @@ final class SettingsModel {
         away = text
     }
 
-    func set(_ patch: Contract.LauncherSettingsPatch) { driver.set(patch) }
+    func set(_ patch: Contract.SettingsSetParams) { driver.set(patch) }
 
     func setHotkey(_ accelerator: String) { driver.setHotkey(accelerator) }
 
@@ -78,6 +75,7 @@ final class SettingsModel {
     func setOpenAtLogin(_ on: Bool) {
         let failed = setLogin(on)
         login = loginState()
+        onLogin(login)
         if let failed { error = failed }
     }
 
@@ -85,7 +83,7 @@ final class SettingsModel {
 
     /// A permission's button: Accessibility is asked for here; the others
     /// are the core's, as it sends the Apple Events.
-    func request(_ name: Contract.Permission) {
+    func request(_ name: Contract.PermissionRowName) {
         if name == .accessibility {
             askAccessibility()
             accessibility = readAccessibility()
@@ -99,19 +97,11 @@ final class SettingsModel {
         row.name == .accessibility ? (accessibility ? .granted : .denied) : row.state
     }
 
-    func addExcludedApp() {
-        Task {
-            guard let path = await chooseApp() else { return }
-            driver.addExcludedApp(path: path)
-        }
-    }
+    /// Add App…: the core asks the launcher to have one chosen.
+    func addExcludedApp() { driver.addExcludedApp() }
 
-    func chooseScriptsFolder() {
-        Task {
-            guard let path = await chooseFolder() else { return }
-            driver.chooseScriptsFolder(path: path)
-        }
-    }
+    /// Choose…: the core asks the launcher to have the folder chosen.
+    func chooseScriptsFolder() { driver.chooseScriptsFolder() }
 }
 
 /// Asks macOS for Accessibility: its prompt the first time, then System

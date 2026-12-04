@@ -55,7 +55,11 @@ jobs:
       - name: Bootstrap (node tools)
         run: scripts/bootstrap.sh
 
-      # The generated files must match what the generators make from reference/.
+      # The core's copy must be what CORE_PIN's release has (its schema
+      # included), and the generated files what the generators make from it.
+      - name: Core reference matches CORE_PIN
+        run: scripts/update-core-reference.sh --check
+
       - name: Generated files are current
         if: ${{ hashFiles('scripts/gen-tokens.mjs') != '' }}
         run: |

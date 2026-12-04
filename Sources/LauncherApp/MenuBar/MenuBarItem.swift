@@ -17,10 +17,10 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
     /// An entry was chosen.
     var onCommand: (MenuBarMenu.Command) -> Void = { _ in }
     /// Asks the core what the menu lists (nil: it can't be asked now).
-    var askMenu: () async -> LauncherAnswers.Menu? = { nil }
+    var askMenu: () async -> Contract.LauncherMenu? = { nil }
 
     /// What the core last listed.
-    private(set) var listed: LauncherAnswers.Menu?
+    private(set) var listed: Contract.LauncherMenu?
     /// The launcher's hotkey, and whether it is held.
     private var hotkey: String?
     private var hotkeyHeld = true
@@ -78,7 +78,7 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
 
     /// The core's answer: drawn if it changed anything (the menu may still
     /// be open).
-    func take(_ answer: LauncherAnswers.Menu) {
+    func take(_ answer: Contract.LauncherMenu) {
         guard answer != listed else { return }
         listed = answer
         rebuild()

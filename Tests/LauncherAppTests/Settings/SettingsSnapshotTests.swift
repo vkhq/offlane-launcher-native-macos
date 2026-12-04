@@ -34,6 +34,7 @@ final class SettingsSnapshotTests: XCTestCase {
         let session = CoreSession(channel: await core.connectInMemory())
         self.session = session
         await session.start()
+        _ = try await session.call(CoreHello.method, CoreHello(version: "snapshots").params)
         let driver = SettingsDriver(core: session)
         let model = SettingsModel(driver: driver)
         model.loginState = { .off }

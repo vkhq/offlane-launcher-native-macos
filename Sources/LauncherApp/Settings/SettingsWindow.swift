@@ -38,8 +38,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         window.setFrameAutosaveName("Offlane Launcher Settings")
         super.init(window: window)
         window.delegate = self
-        model.chooseApp = { [weak self] in await self?.choose(app: true) }
-        model.chooseFolder = { [weak self] in await self?.choose(app: false) }
     }
 
     @available(*, unavailable)
@@ -70,26 +68,34 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         model.recording(false)
     }
 
+    /// Whether a dialog the core asks for goes on this window: it is the
+    /// one in front.
+    var takesDialogs: Bool { window?.isVisible == true && window?.isKeyWindow == true }
+
     /// An app (for clipboard history to leave alone) or a folder (for
-    /// scripts), chosen in the system's open panel on this window.
-    private func choose(app: Bool) async -> String? {
-        guard let window else { return nil }
+    /// scripts), as the core asks, chosen in the system's open panel as a
+    /// sheet on this window.
+    func choose(_ choice: Contract.LauncherChoice) async -> ScreenDriver.Choice {
+        guard let window else { return .cancelled }
+        let app = choice == .app
         let panel = NSOpenPanel()
-        panel.canChooseFiles = app
-        panel.canChooseDirectories = !app
-        panel.allowsMultipleSelection = false
+        panel.canChooseFiles = choice != .scriptsFolder
+        panel.canChooseDirectories = choice == .scriptsFolder || choice == .fileOrFolder
+        panel.canCreateDirectories = choice == .scriptsFolder
+        panel.allowsMultipleSelection = choice == .files
         panel.treatsFilePackagesAsDirectories = false
+        panel.prompt = "Choose"
         if app {
             panel.allowedContentTypes = [.application]
             panel.directoryURL = URL(fileURLWithPath: "/Applications")
             panel.prompt = "Add"
             panel.message = "Copies made in this app won’t be kept in clipboard history."
-        } else {
-            panel.prompt = "Choose"
+        } else if choice == .scriptsFolder {
             panel.message = "Scripts in this folder become launcher commands."
         }
         let response = await panel.beginSheetModal(for: window)
-        return response == .OK ? panel.url?.path : nil
+        guard response == .OK, !panel.urls.isEmpty else { return .cancelled }
+        return app ? .app(panel.urls[0].path) : .paths(panel.urls.map(\.path))
     }
 }
 #endif

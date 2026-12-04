@@ -11,7 +11,7 @@ import XCTest
 /// events open a page and a form; Esc, ⌘[ and Back go back; ⌘↵ sends the
 /// form and what is wrong is shown; hiding closes them all.
 extension PanelCoreTests {
-    static func pushed(_ name: String) throws -> Contract.PushView {
+    static func pushed(_ name: String) throws -> Contract.PushViewData {
         let data = try Data(contentsOf: Snapshot.repo.appendingPathComponent("fixtures/\(name).json"))
         let object = try JSONDecoder().decode(JSONValue.self, from: data)
         return try XCTUnwrap(object.objectValue?["pushView"]).decode()
@@ -31,7 +31,7 @@ extension PanelCoreTests {
         let list = try Self.pushed("19-list-view")
         let push: JSONValue = try ["kind": "push", "viewId": .string(list.viewId), "view": JSONValue(encoding: list.view)]
         let found: JSONValue = [["title": "Found", "items": [[
-            "id": "snippet:2", "source": "snippet", "title": "Address", "actions": [],
+            "id": "snippet:2", "source": "snippet", "title": "Address", "actions": ["insert-snippet"],
         ]]]]
         let core = try await start(FakeScenario(
             name: "views",
@@ -65,11 +65,12 @@ extension PanelCoreTests {
         // ↵ runs the view's row with what is typed there.
         try command(#selector(NSResponder.insertNewline(_:)))
         try await eventually("run") {
-            await self.requests(core, LauncherAnswers.runMethod).count == 2
+            await self.requests(core, Contract.Methods.Run.name).count == 2
         }
-        let run = await requests(core, LauncherAnswers.runMethod).last?.objectValue
+        let run = await requests(core, Contract.Methods.Run.name).last?.objectValue
         XCTAssertEqual(run?["itemId"]?.stringValue, "snippet:2")
         XCTAssertEqual(run?["query"]?.stringValue, "add")
+        XCTAssertEqual(run?["action"]?.stringValue, "insert-snippet")
     }
 
     func testEscAndCommandBracketGoBackAndTheSearchComesBackAsItWas() async throws {
@@ -79,9 +80,9 @@ extension PanelCoreTests {
         controller.show()
         try type("saf")
         try await eventually("saf's rows") { self.titles == ["Safari"] }
-        await core.send(event: "launcher.pushView", payload: try JSONValue(encoding: Self.pushed("19-list-view")))
+        await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("19-list-view")))
         try await eventually("the list") { self.controller.views.top?.viewId == "v1" }
-        await core.send(event: "launcher.pushView", payload: try JSONValue(encoding: Self.pushed("21-detail")))
+        await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("21-detail")))
         try await eventually("the page") { self.controller.views.top?.viewId == "v3" }
         // A page has no field: it is hidden, its title said in its place.
         XCTAssertTrue(controller.field.isHidden)
@@ -103,7 +104,7 @@ extension PanelCoreTests {
         let wrong: JSONValue = ["kind": "errors", "errors": ["name": "A quicklink needs a name."]]
         let core = try await start(FakeScenario(name: "views", views: ["launcher.submitForm v4": [wrong]]))
         controller.show()
-        await core.send(event: "launcher.pushView", payload: try JSONValue(encoding: Self.pushed("22-form")))
+        await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("22-form")))
         try await eventually("the form") { self.controller.views.top?.viewId == "v4" }
         XCTAssertTrue(controller.field.isHidden)
         XCTAssertEqual(controller.views.string("link"), "https://github.com/search?q={query}")
