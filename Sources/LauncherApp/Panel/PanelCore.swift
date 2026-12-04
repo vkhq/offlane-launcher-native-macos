@@ -175,6 +175,7 @@ final class PanelCore {
         panel.views.onFilter = { views.choose(filter: $0) }
         panel.views.onEdited = { views.edited($0) }
         panel.views.onSubmit = { views.submit() }
+        panel.views.onEnter = { views.enter(secondary: $0) }
     }
 
     /// The views changed: drawn; another one on top (or none) puts its

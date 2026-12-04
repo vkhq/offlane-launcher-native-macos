@@ -61,8 +61,8 @@ struct PanelBody: View {
                 BottomFade()
                 if let open {
                     FooterView(
-                        footer: Self.footer(open, note: results.shown.footer?.said),
-                        onEntry: { _ in views.onSubmit() }, filter: views.filter)
+                        footer: open.footer(note: results.shown.footer?.said),
+                        onEntry: { views.entry($0) }, filter: views.filter)
                     .padding(.bottom, Design.Size.footerBottom)
                 } else {
                     FooterView(
@@ -77,18 +77,6 @@ struct PanelBody: View {
         .background(shape.fill(ink.fill))
         .clipShape(shape)
         .overlay(shape.strokeBorder(ink.border, lineWidth: Design.Size.panelBorder).allowsHitTesting(false))
-    }
-}
-
-extension PanelBody {
-    /// A view's footer: a form's button that sends it (⌘↵), and the note
-    /// a run left. (What a list view's rows do is the core's to say; it
-    /// sends no footer for them yet.)
-    static func footer(_ open: OpenView, note: String?) -> FooterShown {
-        if case .form(let form) = open.view {
-            return FooterShown(said: note, entries: [FooterShown.Entry(label: form.submit, keys: ["⌘", "↵"])])
-        }
-        return FooterShown(said: note, entries: [])
     }
 }
 

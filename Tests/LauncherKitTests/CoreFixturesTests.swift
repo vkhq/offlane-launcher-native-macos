@@ -184,4 +184,34 @@ private enum Recorded {
         #expect(files.done)
         #expect(files.sections.map(\.heading).contains("Files"))
     }
+
+    /// Clipboard History, as the core's server opens it with a copy in
+    /// it, draws its bar from the core's footers for the row (⌘K's left
+    /// out, a view's rows having no ⌘K menu yet).
+    @Test func aRecordedListViewDrawsItsBarFromTheCoresFooters() throws {
+        var bars: [FooterShown] = []
+        for (fromClient, json) in Recorded.messages where !fromClient {
+            guard case .response(let response) = try WireMessage.parse(json),
+                  case .result(let result) = response.outcome,
+                  let value = result.objectValue?["value"], value.objectValue?["kind"] == "push",
+                  case .list = try value.decode(Contract.PushedView.self).view else { continue }
+            let pushed = try value.decode(Contract.PushedView.self)
+            let open = OpenView(viewId: pushed.viewId, view: pushed.view)
+            guard open.selectedItem != nil else { continue }
+            bars.append(open.footer(note: nil))
+        }
+        let bar = try #require(bars.last)
+        #expect(bar.entries == [FooterShown.Entry(label: "Copy to Clipboard", keys: ["↵"])])
+    }
+
+    /// The session's welcome names the release it was recorded with.
+    @Test func theSessionWasRecordedWithThisRelease() throws {
+        let welcomes = Recorded.messages.compactMap { fromClient, json -> Contract.Welcome? in
+            guard !fromClient, case .response(let response)? = try? WireMessage.parse(json),
+                  case .result(let result) = response.outcome, result.objectValue?["principal"] != nil else { return nil }
+            return try? result.decode(Contract.Welcome.self)
+        }
+        let welcome = try #require(welcomes.first)
+        #expect(welcome.core == Contract.coreVersion)
+    }
 }

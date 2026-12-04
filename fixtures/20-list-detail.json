@@ -128,7 +128,103 @@
         "metadata": []
        }
       }
-     ]
+     ],
+     "secondary": {
+      "clip:1": "copy-clip",
+      "clip:2": "copy-clip",
+      "clip:3": "copy-clip",
+      "clip:4": "copy-clip"
+     },
+     "footers": {
+      "clip:1": [
+       {
+        "label": "Paste into Notes",
+        "keys": [
+         "↵"
+        ]
+       },
+       {
+        "label": "Copy to Clipboard",
+        "keys": [
+         "⌘",
+         "↵"
+        ]
+       },
+       {
+        "label": "Actions",
+        "keys": [
+         "⌘",
+         "K"
+        ]
+       }
+      ],
+      "clip:2": [
+       {
+        "label": "Paste into Notes",
+        "keys": [
+         "↵"
+        ]
+       },
+       {
+        "label": "Copy to Clipboard",
+        "keys": [
+         "⌘",
+         "↵"
+        ]
+       },
+       {
+        "label": "Actions",
+        "keys": [
+         "⌘",
+         "K"
+        ]
+       }
+      ],
+      "clip:3": [
+       {
+        "label": "Paste into Notes",
+        "keys": [
+         "↵"
+        ]
+       },
+       {
+        "label": "Copy to Clipboard",
+        "keys": [
+         "⌘",
+         "↵"
+        ]
+       },
+       {
+        "label": "Actions",
+        "keys": [
+         "⌘",
+         "K"
+        ]
+       }
+      ],
+      "clip:4": [
+       {
+        "label": "Paste into Notes",
+        "keys": [
+         "↵"
+        ]
+       },
+       {
+        "label": "Copy to Clipboard",
+        "keys": [
+         "⌘",
+         "↵"
+        ]
+       },
+       {
+        "label": "Actions",
+        "keys": [
+         "⌘",
+         "K"
+        ]
+       }
+      ]
+     }
     }
    ]
   }

@@ -95,14 +95,45 @@ import Testing
         #expect(rig.views.top?.selected == 1)
         rig.views.enter()
         rig.views.enter(secondary: true)
-        // ↵ runs the row's first action; ⌘↵ nothing, its section having no
-        // `secondary` for it.
-        #expect(rig.runs.map(\.0) == ["snippet:00000000000000000000000000000002"])
-        #expect(rig.runs.map(\.1) == [rig.views.top?.selectedItem?.actions.first?.rawValue])
+        // ↵ runs the row's first action; ⌘↵ what its section's `secondary`
+        // says for it.
+        #expect(rig.runs.map(\.0) == Array(repeating: "snippet:00000000000000000000000000000002", count: 2))
+        #expect(rig.runs.map(\.1) == ["insert-snippet", "copy-snippet"])
         rig.views.clicked("snippet:00000000000000000000000000000004")
         #expect(rig.views.top?.selected == 3)
         #expect(rig.runs.last?.0 == "snippet:00000000000000000000000000000004")
         await rig.close()
+    }
+
+    @Test func theBarShowsTheSelectedRowsEntriesFromItsSection() throws {
+        let push = try Self.pushed("20-list-detail")
+        var open = OpenView(viewId: push.viewId, view: push.view)
+        open.selectedId = "clip:3"
+        let bar = open.footer(note: "Copied")
+        #expect(bar.said == "Copied")
+        // The core's entries for the row, ⌘K's left out: a view's rows have
+        // no ⌘K menu yet.
+        #expect(bar.entries.map(\.label) == ["Paste into Notes", "Copy to Clipboard"])
+        #expect(bar.entries.map(\.keys) == [["↵"], ["⌘", "↵"]])
+    }
+
+    @Test func aRowWithNoFootersHasABarWithOnlyTheNote() {
+        let list = Contract.ListView(title: "Snippets", sections: [
+            Contract.ViewSection(items: [Contract.LauncherItem(id: "a", source: .snippet, title: "A", actions: [])]),
+        ], type: "list")
+        let open = OpenView(viewId: "v", view: .list(list))
+        #expect(open.footer(note: nil) == FooterShown())
+        #expect(open.footer(note: "Done") == FooterShown(said: "Done"))
+    }
+
+    @Test func aFormsBarSendsIt() throws {
+        let push = try Self.pushed("22-form")
+        let open = OpenView(viewId: push.viewId, view: push.view)
+        guard case .form(let form) = push.view else {
+            Issue.record("not a form")
+            return
+        }
+        #expect(open.footer(note: nil).entries == [FooterShown.Entry(label: form.submit, keys: ["⌘", "↵"])])
     }
 
     @Test func whatIsTypedIsSearchedByTheCore() async throws {

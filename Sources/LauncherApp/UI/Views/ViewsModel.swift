@@ -33,6 +33,15 @@ final class ViewsModel {
     @ObservationIgnored var onEdited: (Contract.FormValues) -> Void = { _ in }
     /// The form is to be sent.
     @ObservationIgnored var onSubmit: () -> Void = {}
+    /// A list's selected row is to run: ↵ its first action, ⌘↵ (true) its
+    /// second.
+    @ObservationIgnored var onEnter: (_ secondary: Bool) -> Void = { _ in }
+
+    /// One of the bar's entries was clicked: it does what its keys do.
+    func entry(_ entry: FooterShown.Entry) {
+        guard case .enter(let command)? = entry.key else { return }
+        if case .form? = top?.view { onSubmit() } else { onEnter(command) }
+    }
 
     /// The views as the driver has them now.
     func show(_ top: OpenView?, resolved: [String: Contract.FormOption] = [:]) {
