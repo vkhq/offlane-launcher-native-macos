@@ -59,7 +59,7 @@ final class SnapshotTests: XCTestCase {
     /// (⌘K's list is played too, but it is a menu, drawn by the system.)
     func launcher(
         _ name: String, keptOpen: Bool = false, away: Bool = false, looks: [Snapshot.Look] = SnapshotTests.looks,
-        isKey: Bool = true
+        isKey: Bool = true, variant: String? = nil
     ) async throws {
         let shot = try Self.shot(name)
         let recorded = try XCTUnwrap(shot.shown, "\(name): no `shown` recorded for this state")
@@ -82,7 +82,8 @@ final class SnapshotTests: XCTestCase {
         XCTAssertEqual(drawn, recorded, "\(name): what the fake core served isn't what the state recorded")
         let view = PanelView(field: field, state: state, results: results)
         for look in looks {
-            try Snapshot.check(isKey ? name : "\(name)-inactive", view, look: look)
+            let golden = [name, isKey ? nil : "inactive", variant].compactMap { $0 }.joined(separator: "-")
+            try Snapshot.check(golden, view, look: look)
         }
     }
 
@@ -137,6 +138,19 @@ final class SnapshotTests: XCTestCase {
     func testScrolled() async throws { try await launcher("27-scrolled") }
     /// The core away: every row dimmed, the bar saying so.
     func testReconnecting() async throws { try await launcher("33-reconnecting", away: true) }
+
+    /// Increase Contrast (stronger lines, secondary text and selection) and
+    /// Reduce Transparency (an opaque fill): rows, the selection, keycaps,
+    /// an alias and the bar. (The panel's own colours, as `PanelInk` gives
+    /// them; system controls follow the system's settings by themselves.)
+    func testIncreaseContrastAndReduceTransparency() async throws {
+        defer { PanelLook.forced = nil }
+        for (suffix, ink) in [("contrast", PanelInk(contrast: true)), ("opaque", PanelInk(opaque: true))] {
+            PanelLook.forced = ink
+            try await launcher("02-saf", variant: suffix)
+            try await launcher("06-aliases", variant: suffix)
+        }
+    }
 
     /// Every row picture in art.json, in the reference's cells.
     func testTileSheet() throws { try sheet("24-tiles") }

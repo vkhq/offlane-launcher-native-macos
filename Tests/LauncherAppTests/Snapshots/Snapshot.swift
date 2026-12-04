@@ -23,7 +23,8 @@ import XCTest
 enum Snapshot {
     /// An appearance a state is drawn in. (The high-contrast appearances
     /// can't be had offscreen: asked for by name, macOS draws the plain
-    /// ones, so Increase Contrast is checked by eye on the Mac.)
+    /// ones. The panel's own colours for Increase Contrast and Reduce
+    /// Transparency are drawn by forcing them, `PanelLook.forced`.)
     enum Look: String, CaseIterable {
         case dark, light
 

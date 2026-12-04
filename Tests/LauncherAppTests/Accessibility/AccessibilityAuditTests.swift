@@ -1,0 +1,320 @@
+#if canImport(AppKit)
+import AppKit
+import LauncherKit
+import SwiftUI
+import XCTest
+
+@testable import LauncherApp
+
+/// One element of the accessibility tree, as VoiceOver gets it.
+struct AXNode {
+    var role: String
+    var subrole: String
+    var label: String
+    var title: String
+    var value: String
+    var identifier: String
+    var size: CGSize
+    var depth: Int
+    /// The roles of the elements it is inside, nearest last.
+    var within: [String]
+
+    var named: String { label.isEmpty ? title : label }
+
+    var line: String {
+        var parts = [role + (subrole.isEmpty ? "" : "/\(subrole)")]
+        if !named.isEmpty { parts.append("“\(named)”") }
+        if !value.isEmpty { parts.append("value “\(value)”") }
+        if !identifier.isEmpty { parts.append("#\(identifier)") }
+        return String(repeating: "  ", count: depth) + parts.joined(separator: " ")
+    }
+}
+
+/// Walks a view's accessibility tree (unignored elements only, as an
+/// assistive app sees them) and checks it: every control labelled and
+/// reached by the keyboard, every picture said or hidden, a busy spinner
+/// labelled, nothing of an unknown role saying something.
+@MainActor
+enum AccessibilityAudit {
+    /// Roles a person acts on.
+    static let controls: Set<String> = [
+        NSAccessibility.Role.button.rawValue, NSAccessibility.Role.checkBox.rawValue,
+        NSAccessibility.Role.radioButton.rawValue, NSAccessibility.Role.popUpButton.rawValue,
+        NSAccessibility.Role.menuButton.rawValue, NSAccessibility.Role.textField.rawValue,
+        NSAccessibility.Role.comboBox.rawValue, NSAccessibility.Role.slider.rawValue,
+        NSAccessibility.Role.disclosureTriangle.rawValue, NSAccessibility.Role.incrementor.rawValue,
+    ]
+
+    static func string(_ element: NSObject, _ attribute: NSAccessibility.Attribute) -> String {
+        guard let value = element.accessibilityAttributeValue(attribute) else { return "" }
+        if let text = value as? String { return text }
+        if let text = value as? NSAttributedString { return text.string }
+        if let number = value as? NSNumber { return number.stringValue }
+        return ""
+    }
+
+    static func nodes(of root: NSView) -> [AXNode] {
+        var found: [AXNode] = []
+        func walk(_ element: NSObject, depth: Int, within: [String]) {
+            let role = string(element, .role)
+            let size = (element.accessibilityAttributeValue(.size) as? NSValue)?.sizeValue ?? .zero
+            found.append(AXNode(
+                role: role, subrole: string(element, .subrole), label: string(element, .description),
+                title: string(element, .title), value: string(element, .value),
+                identifier: string(element, .identifier), size: size, depth: depth, within: within))
+            let children = element.accessibilityAttributeValue(.children) as? [Any] ?? []
+            for child in NSAccessibility.unignoredChildren(from: children) {
+                if let child = child as? NSObject { walk(child, depth: depth + 1, within: within + [role]) }
+            }
+        }
+        walk(root, depth: 0, within: [])
+        return found
+    }
+
+    /// The tree's problems, each a line; `panel` holds every control to the
+    /// panel's keyboard map (`PanelControl`).
+    static func problems(_ nodes: [AXNode], panel: Bool) -> [String] {
+        var problems: [String] = []
+        for node in nodes {
+            // Links and the like inside a text view are the text view's to
+            // give (VoiceOver reads them in its text).
+            if node.within.contains(NSAccessibility.Role.textArea.rawValue) { continue }
+            let role = node.role
+            if controls.contains(role) {
+                if node.named.isEmpty && !(role == NSAccessibility.Role.textField.rawValue && !node.identifier.isEmpty) {
+                    problems.append("a \(role) has no label: \(node.line)")
+                }
+                if node.size.width < 1 || node.size.height < 1 {
+                    problems.append("a \(role) has no size: \(node.line)")
+                }
+                if panel {
+                    if let control = PanelControl(identifier: node.identifier) {
+                        if control == .action && node.value.isEmpty {
+                            problems.append("an action says no keys: \(node.line)")
+                        }
+                    } else {
+                        problems.append("a \(role) the keyboard map doesn't name: \(node.line)")
+                    }
+                }
+            }
+            if role == NSAccessibility.Role.image.rawValue && node.named.isEmpty {
+                problems.append("a picture says nothing (label it, or hide it): \(node.line)")
+            }
+            if role == NSAccessibility.Role.busyIndicator.rawValue || role == NSAccessibility.Role.progressIndicator.rawValue,
+               node.named.isEmpty {
+                problems.append("a progress indicator has no label: \(node.line)")
+            }
+            if role == NSAccessibility.Role.unknown.rawValue && !node.named.isEmpty {
+                problems.append("an element of unknown role: \(node.line)")
+            }
+        }
+        return problems
+    }
+
+    /// The view's tree drawn in a window as the snapshots are, written to
+    /// the snapshots artifact (`a11y/<name>.txt`), and its problems.
+    static func audit<V: View>(
+        _ name: String, _ view: V, size: CGSize, panel: Bool = true
+    ) throws -> (nodes: [AXNode], problems: [String]) {
+        let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+        host.frame = CGRect(origin: .zero, size: size)
+        let window = SnapshotWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        host.layoutSubtreeIfNeeded()
+        let nodes = nodes(of: host)
+        let problems = problems(nodes, panel: panel)
+        let out = Snapshot.outFolder.appendingPathComponent("a11y")
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        let text = nodes.map(\.line).joined(separator: "\n")
+            + (problems.isEmpty ? "" : "\n\nProblems:\n" + problems.joined(separator: "\n")) + "\n"
+        try text.write(to: out.appendingPathComponent("\(name).txt"), atomically: true, encoding: .utf8)
+        window.contentView = nil
+        return (nodes, problems)
+    }
+}
+
+/// N9.1: every state the panel can be in, and Settings, through the audit:
+/// each row one button said with its kind and place, the field a search
+/// field, every control labelled and reached by the keys.
+@MainActor
+final class AccessibilityAuditTests: XCTestCase {
+    static let panelSize = CGSize(width: Design.Size.panelWidth, height: Design.Size.panelHeight)
+
+    override func setUp() async throws {
+        if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
+        ResultScroller.scrollerStyle = .overlay
+    }
+
+    /// Every recorded state with rows.
+    static let states = [
+        "01-empty", "02-saf", "03-rep", "04-calc", "05-command-held", "06-aliases", "07-dimmed", "08-clipboard",
+        "09-no-results", "10-files-name", "11-files-note", "12-toast", "13-footer-secondary", "18-kept-open",
+        "26-fade", "27-scrolled", "33-reconnecting",
+    ]
+
+    func testEveryStateOfTheSearch() throws {
+        var failures: [String] = []
+        for name in Self.states {
+            let shot = try SnapshotTests.shot(name)
+            let shown = try XCTUnwrap(shot.shown, "\(name): no rows recorded")
+            let field = KeyField.search()
+            field.stringValue = shown.query
+            let state = PanelState()
+            state.isKey = true
+            state.keptOpen = name == "18-kept-open"
+            let results = ResultsModel()
+            var rows = shown
+            rows.actions = nil
+            results.restore(rows)
+            if name == "33-reconnecting" { results.setAway(true) }
+            let drawn = results.shown
+            let (nodes, problems) = try AccessibilityAudit.audit(
+                name, PanelView(field: field, state: state, results: results), size: Self.panelSize)
+            failures += problems.map { "\(name): \($0)" }
+
+            // The field: a search field, labelled.
+            let fields = nodes.filter { $0.identifier == PanelControl.search.identifier() }
+            if fields.count != 1 || fields.first?.subrole != NSAccessibility.Subrole.searchField.rawValue
+                || fields.first?.label != KeyField.searchLabel {
+                failures.append("\(name): the search field isn't one search field labelled “\(KeyField.searchLabel)”")
+            }
+            // Each row once, said as `RowSpeech` has it.
+            let said = nodes.filter { PanelControl(identifier: $0.identifier) == .row }
+            if said.count != drawn.rows.count {
+                failures.append("\(name): \(said.count) rows said, \(drawn.rows.count) shown")
+            }
+            for node in said {
+                guard let index = Int(node.identifier.split(separator: ".").last ?? ""), drawn.rows.indices.contains(index)
+                else { failures.append("\(name): a row's identifier names no row: \(node.line)"); continue }
+                let speech = RowSpeech(item: drawn.rows[index], index: index, count: drawn.rows.count, aliases: drawn.aliases)
+                if node.named != speech.label || node.value != speech.value {
+                    failures.append("\(name): row \(index) says “\(node.named)”, “\(node.value)”, not “\(speech.label)”, “\(speech.value)”")
+                }
+            }
+            // The bar's actions, each with its keys in words.
+            for (index, entry) in (drawn.footer?.entries ?? []).enumerated() {
+                let node = nodes.first { $0.identifier == PanelControl.action.identifier(index) }
+                if node?.named != entry.label || node?.value != entry.spoken {
+                    failures.append("\(name): the bar's “\(entry.label)” isn't said with “\(entry.spoken)”")
+                }
+            }
+            if state.keptOpen, !nodes.contains(where: { $0.identifier == PanelControl.pin.identifier() }) {
+                failures.append("\(name): the pin isn't there")
+            }
+        }
+        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+
+    func testTheViews() throws {
+        var failures: [String] = []
+        for name in ["19-list-view", "20-list-detail", "21-detail", "22-form"] {
+            let fixture = try ViewSnapshotTests.fixture(name)
+            let push: Contract.PushViewData = try XCTUnwrap(fixture["pushView"]).decode()
+            let open = OpenView(viewId: push.viewId, view: push.view)
+            let field = KeyField.search()
+            if let list = open.list {
+                field.setPlaceholder(list.searchPlaceholder ?? "Search \(list.title)…", label: list.title)
+            } else {
+                field.isHidden = true
+            }
+            let state = PanelState()
+            state.isKey = true
+            let views = ViewsModel()
+            views.show(open)
+            let (nodes, problems) = try AccessibilityAudit.audit(
+                name, PanelView(field: field, state: state, results: ResultsModel(), views: views), size: Self.panelSize)
+            failures += problems.map { "\(name): \($0)" }
+            if !nodes.contains(where: { $0.identifier == PanelControl.back.identifier() && $0.named == "Back" }) {
+                failures.append("\(name): no Back button")
+            }
+            if open.list?.filter != nil,
+               !nodes.contains(where: { $0.identifier == PanelControl.filter.identifier() && !$0.value.isEmpty }) {
+                failures.append("\(name): the filter isn't said with its choice")
+            }
+            if case .form(let form) = open.view {
+                let fields = nodes.filter { PanelControl(identifier: $0.identifier) == .formField }
+                if fields.isEmpty { failures.append("\(name): no form field named") }
+                if !nodes.contains(where: { $0.named == form.submit }) {
+                    failures.append("\(name): no “\(form.submit)” button")
+                }
+            }
+        }
+        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+
+    func testTheAwayNotices() throws {
+        var failures: [String] = []
+        for kind in [AwayNotice.Kind.connecting, .notRunning, .refused, .notFound] {
+            let notice = AwayNotice(kind: kind)
+            let state = PanelState()
+            state.notice = notice
+            let (nodes, problems) = try AccessibilityAudit.audit(
+                "away-\(kind)", PanelView(field: KeyField.search(), state: state, results: ResultsModel()),
+                size: Self.panelSize)
+            failures += problems.map { "away-\(kind): \($0)" }
+            if !nodes.contains(where: { $0.named == notice.title || $0.value == notice.title }) {
+                failures.append("away-\(kind): “\(notice.title)” isn't said")
+            }
+            let open = nodes.contains { $0.identifier == PanelControl.openOfflane.identifier() }
+            if open != notice.offersOpen { failures.append("away-\(kind): Open Offlane \(open ? "shown" : "missing")") }
+        }
+        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+
+    /// Settings is standard controls: each labelled (full keyboard access
+    /// reaches them as it reaches any window's).
+    func testSettings() async throws {
+        let snapshots = SettingsSnapshotTests()
+        let model = try await snapshots.model(SettingsSnapshotTests.settings)
+        var failures: [String] = []
+        for kind in SettingsPaneKind.allCases {
+            let (nodes, problems) = try AccessibilityAudit.audit(
+                "settings-\(kind.rawValue)", kind.view(model), size: SettingsSnapshotTests.size, panel: false)
+            failures += problems.map { "settings-\(kind.rawValue): \($0)" }
+            if !nodes.contains(where: { AccessibilityAudit.controls.contains($0.role) }) {
+                failures.append("settings-\(kind.rawValue): no controls found")
+            }
+        }
+        try await snapshots.tearDown()
+        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+}
+
+/// What VoiceOver is told as it happens, through a fake core over a
+/// socket; and the list's filter reached by ⌘P.
+extension PanelCoreTests {
+    func testTheAwayNoticeIsSaidAsTheCoreGoes() async throws {
+        _ = try await start(FakeScenario(
+            name: "away",
+            searches: ["": .init(sections: [ResultSection(heading: "Applications", items: [Self.row("Safari")])])]))
+        var said: [String] = []
+        controller.results.announce = { said.append($0) }
+        controller.show()
+        server?.stop()
+        try await eventually("the notice said") { said.contains(AwayNotice(kind: .notRunning).title) }
+    }
+
+    func testTheFilterOpensWithCommandPAndChoosing() async throws {
+        let core = try await start(FakeScenario(name: "views"))
+        var shown: [NSMenu] = []
+        controller.presentFilter = { menu, _ in shown.append(menu) }
+        controller.show()
+        await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("20-list-detail")))
+        try await eventually("the list") { self.controller.views.top?.viewId == "v2" }
+        XCTAssertEqual(controller.panel.onKeyDown?(try key("p", keyCode: 35, flags: .command)), true)
+        try await eventually("the filter's menu") { shown.count == 1 }
+        let menu = try XCTUnwrap(shown.first)
+        XCTAssertTrue(menu.items.first?.isSectionHeader ?? false)
+        XCTAssertEqual(menu.items.first?.title, "Type")
+        let choices = menu.items.dropFirst()
+        XCTAssertEqual(choices.first?.title, "All Types")
+        XCTAssertEqual(choices.first?.state, .on)
+        let links = try XCTUnwrap(menu.items.firstIndex { $0.title == "Links" })
+        menu.performActionForItem(at: links)
+        try await eventually("chosen") { self.controller.views.top?.chosenFilter == "link" }
+        XCTAssertTrue(controller.isShown)
+    }
+}
+#endif

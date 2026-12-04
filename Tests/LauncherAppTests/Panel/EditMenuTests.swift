@@ -11,8 +11,11 @@ import XCTest
 extension PanelCoreTests {
     func testTheMainMenuHasTheStandardItems() throws {
         let menu = MainMenu.make(appName: "Offlane Launcher")
+        XCTAssertEqual(menu.items.map(\.title), ["Offlane Launcher", "File", "Edit", "Window"])
         let app = try XCTUnwrap(menu.items.first?.submenu)
-        let edit = try XCTUnwrap(menu.items.dropFirst().first?.submenu)
+        let file = try XCTUnwrap(menu.items[1].submenu)
+        let edit = try XCTUnwrap(menu.items[2].submenu)
+        let window = try XCTUnwrap(menu.items[3].submenu)
         XCTAssertEqual(edit.title, "Edit")
         func key(_ menu: NSMenu, _ action: String) -> String? {
             guard let item = menu.items.first(where: { $0.action.map(NSStringFromSelector) == action }) else { return nil }
@@ -32,6 +35,10 @@ extension PanelCoreTests {
         XCTAssertEqual(key(edit, "paste:"), "⌘v")
         XCTAssertEqual(key(edit, "selectAll:"), "⌘a")
         XCTAssertNotNil(app.items.first { $0.title == "Services" }?.submenu)
+        XCTAssertEqual(key(app, "showSettings:"), "⌘,")
+        XCTAssertEqual(key(file, "performClose:"), "⌘w")
+        XCTAssertEqual(key(window, "performMiniaturize:"), "⌘m")
+        XCTAssertEqual(window.items.compactMap { $0.isSeparatorItem ? nil : $0.title }, ["Minimize", "Zoom", "Bring All to Front"])
     }
 
     /// A key as macOS delivers it: through the app, so the key window and
