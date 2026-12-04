@@ -125,14 +125,15 @@ public enum LauncherSecretError: Error, Equatable, Sendable {
 /// `src/native/peer.ts`): signed through Apple by Offlane's team, and the
 /// identifier of Offlane's own binary, which the core runs as.
 ///
-/// The team and identifier here are **stand-ins**: Offlane's real ones are
-/// set here, and only here, once known.
+/// These are Offlane's real team and identifier, and are set here only. The
+/// identifier is also `Offlane.app`'s bundle identifier, which Launch
+/// Services finds it by.
 public enum CoreIdentity {
-    /// Offlane's Apple team: stand-in.
-    public static let team = "ABCDE12345"
+    /// Offlane's Apple team.
+    public static let team = "JXN3BBVV75"
     /// The signing identifier of Offlane's own binary (the core runs as
-    /// `Offlane.app/Contents/MacOS/Offlane --core`): stand-in.
-    public static let identifier = "app.offlane.app"
+    /// `Offlane.app/Contents/MacOS/Offlane --core`).
+    public static let identifier = "app.offlane.desktop"
 
     /// The requirement in the code requirement language.
     public static var requirement: String { requirement(team: team, identifier: identifier) }

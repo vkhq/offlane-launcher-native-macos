@@ -508,12 +508,12 @@ struct FakeCoreTests {
 
     @Test func coreIdentityIsInTheCoresForm() {
         #expect(CoreIdentity.requirement
-            == #"anchor apple generic and certificate leaf[subject.OU] = "ABCDE12345" and identifier "app.offlane.app""#)
+            == #"anchor apple generic and certificate leaf[subject.OU] = "JXN3BBVV75" and identifier "app.offlane.desktop""#)
         #expect(CoreIdentity.fits(team: CoreIdentity.team, identifier: CoreIdentity.identifier))
-        #expect(!CoreIdentity.fits(team: "abcde12345", identifier: "app.offlane.app"))
-        #expect(!CoreIdentity.fits(team: "ABCDE12345", identifier: #"app" or anchor apple"#))
-        #expect(!CoreIdentity.fits(team: "ABCDE12345", identifier: "app..offlane"))
-        #expect(CoreIdentity.fits(team: "ABCDE12345", identifier: "offlane"))
+        #expect(!CoreIdentity.fits(team: "jxn3bbvv75", identifier: "app.offlane.desktop"))
+        #expect(!CoreIdentity.fits(team: "JXN3BBVV75", identifier: #"app" or anchor apple"#))
+        #expect(!CoreIdentity.fits(team: "JXN3BBVV75", identifier: "app..offlane"))
+        #expect(CoreIdentity.fits(team: "JXN3BBVV75", identifier: "offlane"))
     }
 
     @Test func theContainingApp() {

@@ -683,8 +683,9 @@ preload and `shared/launcher` (the core's L2 isn't on its `main` yet).
 **N2.3 The connection.** ✅ Batch 8 (3 Dec 2026): the socket's path by the
 core's own rule (offlane-core `main` at `69e7e06`, `src/transport/folder.ts`,
 with goldens from it); `hello` from this plan, as the core's wire names it
-without params yet; the server checked against a stand-in identity
-(`CoreIdentity`). See Batch 8 in Native findings.
+without params yet; the server checked against `CoreIdentity` (a stand-in then; Offlane's
+real team `JXN3BBVV75` and identifier `app.offlane.desktop` since 4 Dec
+2026). See Batch 8 in Native findings.
 
 - Build:
   - find the socket (core plan S3's rule);
@@ -1231,11 +1232,9 @@ for a failing Mac run.
     socket against `CoreIdentity` in
     `Sources/LauncherKit/Core/CoreHello.swift`, and nowhere else: its team
     (`ABCDE12345`) and the identifier of Offlane's own binary
-    (`app.offlane.app`) are stand-ins. Put in Offlane's real Team ID and
-    the identifier its packaging signs `Offlane.app` with (`codesign -dv
-    /Applications/Offlane.app` shows both), or say them in a batch prompt.
-    Until then a release launcher refuses every core, and the starter
-    won't start one.
+    (`app.offlane.app`) were stand-ins; the real ones (`JXN3BBVV75`,
+    `app.offlane.desktop`) went in on 4 Dec 2026 (see "Offlane's real
+    identity" below).
   - with no core running, the menu says "Reconnecting to Offlane…" under
     the hotkey line, and the panel's footer says it too (the words are the
     placeholder of batch 2);
@@ -1711,7 +1710,7 @@ What the batches learned, newest last.
   apple`, `anchor apple generic` and an Offlane-shaped requirement with
   `errSecCSReqFailed` (−67050); a server that has gone is refused (100003),
   not a crash. **For N2.3:** the requirement needs Offlane's real signing
-  identifier and Team ID; the test uses a stand-in.
+  identifier and Team ID (now in: `JXN3BBVV75`, `app.offlane.desktop`).
 - **A first panel in the app.** ⌥Space toggles a `PanelController` with
   the HUD material, the tint and the 17 pt field in Inter, placed as
   `window.ts` places it (pointer's display, 22% down, ≤70% tall), hidden by
@@ -2402,7 +2401,7 @@ What the batches learned, newest last.
   panel now shows `AwayNoticeView` in place of the rows: a title, a line
   of explanation, and Open Offlane (a standard prominent button; ↵ too),
   which opens the Offlane.app the launcher ships in, else the one Launch
-  Services knows as `app.offlane.app` (the stand-in identity), else says
+  Services knows as `app.offlane.desktop` (Offlane's identity, `CoreIdentity`), else says
   Offlane isn't installed. The words are the launcher's own until the core's
   plan fixes them. While rows are shown and the core goes, the rows dim as
   before (state 33) until NR.3 decides; the notice shows when there is
@@ -3416,6 +3415,24 @@ What the batches learned, newest last.
   `openPage`, `rejected`, `followRun` and `pillOf`. New: the contract
   could say that a locked login keychain makes the launcher wait (it
   doesn't read, and tries again with its backoff, up to every 2 s).
+
+**Offlane's real identity, 4 Dec 2026**
+
+- **Found on the owner's Mac.** With the signed Offlane.app from
+  `vkhq/offlane-app`, the bundled launcher refused the real core: "The
+  core's socket is served by code that isn't Offlane's
+  (app.offlane.desktop, JXN3BBVV75; -67050)", so switching to the native
+  launcher said Can't connect to Offlane. `CoreIdentity` still held the
+  stand-ins (`ABCDE12345`, `app.offlane.app`).
+- **Now** `CoreIdentity` is Offlane's team `JXN3BBVV75` and identifier
+  `app.offlane.desktop`. That one place feeds the core peer check, the
+  check of the Offlane.app around the launcher before the starter runs
+  `Offlane --core`, and the bundle identifier Open Offlane asks Launch
+  Services for. `LauncherKit.version` is 0.1.1 (v0.1.0 is already tagged),
+  so the fix can be released as `v0.1.1`.
+- **Owner check:** with the new zip embedded in Offlane.app, switch to the
+  native launcher: it connects with no "isn't Offlane's" line in its log;
+  with Offlane quit, Open Offlane in the panel opens `/Applications/Offlane.app`.
 
 ## 10. Risks
 
