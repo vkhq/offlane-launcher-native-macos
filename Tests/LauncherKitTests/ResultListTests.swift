@@ -74,6 +74,12 @@ import Testing
         // 4 pt over the header, a 33 pt header, a 38 pt row, the fade's 70 under it.
         #expect(geometry.rows == [37...75])
         #expect(geometry.height == 145)
+        // A section without a heading starts at once (the design's first row).
+        let bare = PanelLayout.geometry([
+            ResultSection(heading: "", items: [Item(id: "a", source: "app", title: "A")]),
+            ResultSection(heading: "Drafts", items: [Item(id: "b", source: "app", title: "B")]),
+        ])
+        #expect(bare.rows == [4...42, 75...113])
     }
 
     /// ↓ through 30 rows keeps the selected one in sight the least

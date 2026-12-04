@@ -9,17 +9,17 @@ public enum PanelPlacement {
     /// How far down the work area the panel's top sits.
     public static let topShare = 0.22
 
-    /// The panel's height on a work area this tall: less than usual only
+    /// The panel's height (the design's 474 pt) on a work area this tall: less only
     /// where it wouldn't fit.
     public static func height(workAreaHeight: Double) -> Double {
-        min(Double(Tokens.Panel.height), (workAreaHeight * Tokens.Panel.maxShare).rounded(.down))
+        min(Double(Design.Size.panelHeight), (workAreaHeight * Tokens.Panel.maxShare).rounded(.down))
     }
 
     /// The panel's frame on a display whose work area (visible frame) is
     /// `area`: centred, its top 22% of the way down, rounded as the
     /// reference rounds.
     public static func frame(in area: CGRect) -> CGRect {
-        let width = Double(Tokens.Panel.width)
+        let width = Double(Design.Size.panelWidth)
         let height = height(workAreaHeight: area.height)
         let x = jsRound(area.minX + (area.width - width) / 2)
         let top = area.maxY - jsRound(area.height * topShare)

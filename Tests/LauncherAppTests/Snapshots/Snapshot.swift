@@ -148,7 +148,7 @@ enum Snapshot {
     /// off, or when there is no golden yet (unless recording).
     static func check<V: View>(
         _ state: String, _ view: V, look: Look = .dark,
-        size: CGSize = CGSize(width: Tokens.Panel.width, height: Tokens.Panel.height),
+        size: CGSize = CGSize(width: Design.Size.panelWidth, height: Design.Size.panelHeight),
         file: StaticString = #filePath, line: UInt = #line
     ) throws {
         try compare(state, try render(view, size: size, look: look), look: look, file: file, line: line)

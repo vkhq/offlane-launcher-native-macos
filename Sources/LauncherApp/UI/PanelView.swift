@@ -2,9 +2,12 @@
 import LauncherKit
 import SwiftUI
 
-/// Everything drawn over the panel's material: the search row at the top,
-/// the results under it in their scroll view, the bar at the bottom (⌘K's
-/// menu pops up under it). Light or dark as the person's appearance is.
+/// Everything drawn in the panel, as the owner's design lays it out
+/// (design/launcher-spec.md): the search bar at the top, the list under it
+/// to the bottom, and over the list's bottom the fade with the footer's
+/// pills in it; the panel's fill, 1 pt border and 14 pt corners round it
+/// all. Dark whatever the appearance; Increase Contrast and Reduce
+/// Transparency apply on top (`PanelInk`).
 struct PanelView: View {
     let field: KeyField
     let state: PanelState
@@ -14,26 +17,66 @@ struct PanelView: View {
     var onFooterEntry: (FooterShown.Entry) -> Void = { _ in }
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
+        PanelBody(field: field, state: state, results: results, onUnpin: onUnpin, onFooterEntry: onFooterEntry)
+            .panelLook()
+            // The window's title bar is hidden: the content fills it all.
+            .ignoresSafeArea()
+            // The selection is shown while the panel has the keys.
+            .environment(\.panelIsKey, state.isKey)
+    }
+}
+
+/// The panel's parts, with its colours from the environment.
+struct PanelBody: View {
+    let field: KeyField
+    let state: PanelState
+    let results: ResultsModel
+    let onUnpin: () -> Void
+    let onFooterEntry: (FooterShown.Entry) -> Void
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Design.Size.panelRadius, style: .continuous)
+        ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 SearchRow(field: field, state: state, onUnpin: onUnpin)
                 if let notice = state.notice {
                     AwayNoticeView(notice: notice, onOpen: state.onOpenOfflane)
                 } else {
-                    // Hairlines at the list's ends, over it (they take no
-                    // room from it).
                     ResultList(model: results, isKey: state.isKey)
                         .frame(maxHeight: .infinity)
-                        .overlay(alignment: .top) { Divider() }
-                        .overlay(alignment: .bottom) { Divider() }
-                    FooterView(footer: results.shown.footer ?? FooterShown(), onEntry: onFooterEntry)
                 }
             }
+            if state.notice == nil {
+                BottomFade()
+                FooterView(
+                    footer: results.shown.footer ?? FooterShown(), onEntry: onFooterEntry, filter: state.filter
+                )
+                .padding(.bottom, Design.Size.footerBottom)
+            }
         }
-        // The window's title bar is hidden: the content fills it all.
-        .ignoresSafeArea()
-        // The selection is emphasized while the panel has the keys.
-        .environment(\.panelIsKey, state.isKey)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(shape.fill(ink.fill))
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(ink.border, lineWidth: Design.Size.panelBorder).allowsHitTesting(false))
+    }
+}
+
+/// The fade over the list's bottom: the panel's fill from clear to 92% at
+/// 60% of the way down, to all of it at the bottom.
+struct BottomFade: View {
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        let stops = Design.Gradient.bottomFade.map { stop in
+            // With Reduce Transparency the panel is opaque: so is the fade's end.
+            Gradient.Stop(color: ink.opaque && stop.location == 1 ? ink.fill : stop.color.color, location: stop.location)
+        }
+        LinearGradient(gradient: Gradient(stops: stops), startPoint: .top, endPoint: .bottom)
+            .frame(height: Design.Size.fadeHeight)
+            .frame(maxWidth: .infinity)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 #endif

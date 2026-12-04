@@ -77,13 +77,13 @@ import Testing
         // 1512 × 982 with a 33 pt menu bar: work area 1512 × 949 from y 0.
         let frame = PanelPlacement.frame(in: CGRect(x: 0, y: 0, width: 1512, height: 949))
         // x = round((1512 − 750) / 2); top = 949 − round(208.78) = 740.
-        #expect(frame == CGRect(x: 381, y: 740 - 475, width: 750, height: 475))
+        #expect(frame == CGRect(x: 381, y: 740 - 474, width: 750, height: 474))
     }
 
     @Test func aShortDisplayTakesAtMost70Percent() {
         #expect(PanelPlacement.height(workAreaHeight: 600) == 420)
-        #expect(PanelPlacement.height(workAreaHeight: 678.9) == 475)
         #expect(PanelPlacement.height(workAreaHeight: 678) == 474)
+        #expect(PanelPlacement.height(workAreaHeight: 677) == 473)
         let frame = PanelPlacement.frame(in: CGRect(x: 0, y: 0, width: 1024, height: 600))
         #expect(frame.height == 420)
         #expect(frame.maxY == CGFloat(600 - 132))

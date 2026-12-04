@@ -19,11 +19,11 @@ final class ResultsModelTests: XCTestCase {
         let model = ResultsModel()
         model.show(Self.rows(30))
         XCTAssertEqual(model.shown.scrollTop, 0)
-        // The 22nd row: its bottom at the list's bottom, the bar under it
-        // (the list's 371 points between the search row and the bar).
-        XCTAssertEqual(model.viewport, 475 - 64 - 40)
+        // The 22nd row: its bottom at the fade's top (the list's 414 points
+        // under the search bar, the fade's 70 over its bottom).
+        XCTAssertEqual(model.viewport, 474 - 60)
         model.select(21)
-        XCTAssertEqual(model.shown.scrollTop, 32 + 22 * 38 - 371)
+        XCTAssertEqual(model.shown.scrollTop, 4 + 33 + 22 * 38 - (414 - 70))
         let asked = model.scrollAsk
         XCTAssertEqual(asked.top, model.shown.scrollTop)
         // The person scrolls: the model follows, the scroll view not asked.
@@ -32,7 +32,7 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertEqual(model.scrollAsk, asked)
         XCTAssertEqual(model.row(atListY: 0)?.id, "clip:5", "the row at 200 points down")
         model.select(0)
-        XCTAssertEqual(model.shown.scrollTop, 32)
+        XCTAssertEqual(model.shown.scrollTop, 37)
         model.select(99)
         XCTAssertEqual(model.shown.selected, 0, "no such row")
     }
@@ -66,8 +66,8 @@ final class ResultsModelTests: XCTestCase {
         model.scroll(by: -50)
         XCTAssertEqual(model.shown.scrollTop, 0)
         model.scroll(by: 10_000)
-        // 32 + 30 × 38 + 8, less what shows.
-        XCTAssertEqual(model.shown.scrollTop, 32 + 30 * 38 + 8 - 371)
+        // 4 + 33 + 30 × 38 + the fade's 70, less what shows.
+        XCTAssertEqual(model.shown.scrollTop, 4 + 33 + 30 * 38 + 70 - 414)
         // A short list doesn't scroll.
         model.show(Self.rows(3))
         model.scroll(by: 100)

@@ -26,6 +26,8 @@ final class PanelFade {
             context.duration = PanelMotion.fadeIn
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
             panel.animator().alphaValue = 1
+            // Its shadow with it (set to 0 with the panel, just above).
+            panel.shade?.animator().alphaValue = 1
         }
     }
 
@@ -55,6 +57,7 @@ final class PanelFade {
             context.duration = PanelMotion.fadeOut
             context.timingFunction = CAMediaTimingFunction(name: .easeIn)
             ghost.animator().alphaValue = 0
+            ghost.shade?.animator().alphaValue = 0
         } completionHandler: { [weak self, weak ghost] in
             MainActor.assumeIsolated {
                 guard let self, let ghost, self.ghost === ghost else { return }

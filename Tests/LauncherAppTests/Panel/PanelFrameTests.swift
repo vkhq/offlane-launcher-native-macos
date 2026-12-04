@@ -22,7 +22,7 @@ final class PanelFrameTests: XCTestCase {
         for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
             XCTAssertTrue(panel.standardWindowButton(button)?.isHidden ?? true)
         }
-        XCTAssertTrue(panel.hasShadow)
+        XCTAssertEqual(panel.hasShadow, PanelFrame.hasShadow)
         XCTAssertFalse(panel.isOpaque)
         XCTAssertEqual(panel.backgroundColor.alphaComponent, 0)
         // The content fills the window, title bar and all.
@@ -31,7 +31,8 @@ final class PanelFrameTests: XCTestCase {
         XCTAssertEqual(panel.contentLayoutRect.size.width, panel.frame.width)
 
         let material = try XCTUnwrap(panel.material)
-        XCTAssertEqual(material.material, .popover)
+        XCTAssertEqual(material.material, .hudWindow)
+        XCTAssertEqual(material.appearance?.name, .darkAqua)
         XCTAssertEqual(material.blendingMode, .behindWindow)
         XCTAssertEqual(material.state, .active)
         XCTAssertEqual(material.frame, content.bounds)
@@ -62,6 +63,35 @@ final class PanelFrameTests: XCTestCase {
         XCTAssertEqual(layer.cornerRadius, 12)
         XCTAssertTrue(layer.masksToBounds)
         XCTAssertEqual(panel.material?.maskImage?.capInsets.left, 12)
+    }
+
+    /// The design's frame: its own 14 pt corners, dark whatever the
+    /// appearance, and its shadow in a click-through window behind it that
+    /// comes and goes with it.
+    func testTheDesignsCornersAndShadow() throws {
+        let frame = CGRect(x: 200, y: 200, width: 750, height: 474)
+        let panel = LauncherPanel(contentRect: frame, corners: PanelFrame.corners)
+        panel.setContent(NSView())
+        XCTAssertEqual(panel.contentView?.layer?.cornerRadius, 14)
+        XCTAssertFalse(panel.hasShadow)
+        XCTAssertEqual(panel.appearance?.name, .darkAqua)
+        let shade = try XCTUnwrap(panel.shade)
+        XCTAssertTrue(shade.ignoresMouseEvents)
+        XCTAssertFalse(shade.canBecomeKey)
+        XCTAssertFalse(shade.isVisible)
+
+        panel.orderFront(nil)
+        defer { panel.orderOut(nil) }
+        XCTAssertTrue(shade.isVisible)
+        XCTAssertTrue(shade.parent === panel)
+        XCTAssertEqual(shade.frame, frame.insetBy(dx: -88, dy: -88))
+        panel.setFrame(frame.offsetBy(dx: 40, dy: 10), display: false)
+        XCTAssertEqual(shade.frame, frame.offsetBy(dx: 40, dy: 10).insetBy(dx: -88, dy: -88))
+        panel.alphaValue = 0.5
+        XCTAssertEqual(shade.alphaValue, 0.5)
+        panel.orderOut(nil)
+        XCTAssertFalse(shade.isVisible)
+        XCTAssertNil(shade.parent)
     }
 
     func testControllerUsesTheConfiguredFrame() throws {

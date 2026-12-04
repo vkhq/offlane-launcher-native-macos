@@ -68,7 +68,8 @@ public struct ListGeometry: Equatable, Sendable {
         var y = topPadding
         var rows: [ClosedRange<Double>] = []
         for section in sections where !section.items.isEmpty {
-            y += heading
+            // A section without a heading has no band for it.
+            if !section.heading.isEmpty { y += heading }
             for item in section.items {
                 let h = RowLook.isAnswer(item) ? answerRow : row
                 rows.append(y...(y + h))

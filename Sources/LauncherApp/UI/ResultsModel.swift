@@ -36,9 +36,9 @@ final class ResultsModel {
     private(set) var scrollAsk = ScrollAsk(top: 0, count: 0)
     /// What the core last sent, without the dimming.
     @ObservationIgnored private var sent = ResultsShown()
-    /// The list's visible height: the panel's between the search row and
-    /// the bar.
-    var viewport: CGFloat = PanelLayout.viewport(panelHeight: Tokens.Panel.height)
+    /// The list's visible height: the panel's under the search bar (the
+    /// fade and the footer float over its bottom).
+    var viewport: CGFloat = PanelLayout.viewport(panelHeight: Design.Size.panelHeight)
     /// A row was clicked to run (the core decides what that does).
     @ObservationIgnored var onRun: (Item) -> Void = { _ in }
     /// The pointer moved onto a row and selected it.
@@ -191,7 +191,7 @@ final class ResultsModel {
             let row = rows[drawn.selected]
             next = ListRules.scrollNearest(
                 offset: offset, top: row.lowerBound, bottom: row.upperBound, viewport: Double(viewport),
-                content: Double(contentHeight))
+                content: Double(contentHeight), paddingBottom: PanelLayout.covered)
         } else {
             next = ListRules.clampScroll(offset, viewport: Double(viewport), content: Double(contentHeight))
         }

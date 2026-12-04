@@ -3,72 +3,141 @@ import AppKit
 import LauncherKit
 import SwiftUI
 
-/// The bar at the bottom of the panel, on its material under a hairline:
-/// what an action did at the left, in secondary text, and at the right
-/// what ↵, ⌘↵ and ⌘K do with the selected row, each a borderless button
-/// with its keys after it as a menu shows a key equivalent. Clicking one
-/// does what its keys do; VoiceOver has each as a button with its keys,
-/// and with full keyboard access ⇥ reaches them.
+/// The footer, floating over the list's bottom as the design has it: at
+/// the left the filter's round pill when the view has a filter, then what
+/// an action did; at the right the action pill, with what ↵ does (and ⌘↵)
+/// and Actions, each label with its keys in keycaps. Each is a button that
+/// does what its keys do; VoiceOver has each with its keys, and with full
+/// keyboard access ⇥ reaches them.
 struct FooterView: View {
     let footer: FooterShown
     var onEntry: (FooterShown.Entry) -> Void = { _ in }
+    /// The view's filter, as a pill with its menu; nil, none.
+    var filter: FilterPill.Model?
+    @Environment(\.panelInk) private var ink
 
     var body: some View {
-        HStack(spacing: Tokens.Spacing.s4) {
+        HStack(spacing: Design.Size.searchGap) {
+            if let filter {
+                FilterPill(model: filter)
+            }
             if let said = footer.said {
                 Text(said)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .designText(Design.Font.action, ink.secondary)
                     .truncationMode(.tail)
                     .accessibilityAddTraits(.updatesFrequently)
             }
             Spacer(minLength: 0)
-            ForEach(Array(footer.entries.enumerated()), id: \.offset) { index, entry in
-                if index > 0 {
-                    Divider().frame(height: Tokens.Spacing.s4)
-                }
-                FooterEntry(entry: entry, first: index == 0, last: index == footer.entries.count - 1) {
-                    onEntry(entry)
-                }
+            if !footer.entries.isEmpty {
+                ActionPill(entries: footer.entries, onEntry: onEntry)
             }
         }
-        .padding(.horizontal, Tokens.Spacing.s4)
-        .frame(width: Tokens.Panel.width, height: PanelLayout.bar)
+        .padding(.leading, Design.Size.footerLeading)
+        .padding(.trailing, Design.Size.footerTrailing)
+        .frame(maxWidth: .infinity)
+        .frame(height: Design.Size.footerHeight)
     }
 }
 
-/// One of the bar's actions: its label (the first, what ↵ does, at most
-/// 240 pt; later ones at most 176 pt, but the last whole) and its keys in
-/// secondary text, as a borderless button.
+/// The action pill: the first entry (what ↵ does) in the title's colour
+/// and weight, the others as "Actions" is, each followed by its keycaps.
+struct ActionPill: View {
+    let entries: [FooterShown.Entry]
+    let onEntry: (FooterShown.Entry) -> Void
+
+    var body: some View {
+        HStack(spacing: Design.Size.actionBarGap) {
+            ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+                FooterEntry(entry: entry, first: index == 0) { onEntry(entry) }
+            }
+        }
+        .padding(.leading, Design.Size.actionBarLeading)
+        .padding(.trailing, Design.Size.actionBarTrailing)
+        .modifier(PillBackground())
+    }
+}
+
+/// One of the pill's actions: its label (the first at most 240 pt) and its
+/// keycaps, as a plain button.
 struct FooterEntry: View {
     let entry: FooterShown.Entry
     let first: Bool
-    let last: Bool
     let action: () -> Void
+    @Environment(\.panelInk) private var ink
 
     var body: some View {
-        let limit: CGFloat = first ? Tokens.Spacing.s60 : (last ? .infinity : Tokens.Spacing.s44)
         Button(action: action) {
-            HStack(spacing: Tokens.Spacing.s1_5) {
+            HStack(spacing: first ? Design.Size.primaryGap : Design.Size.actionsGap) {
                 Text(entry.label)
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                    .frame(maxWidth: limit, alignment: .leading)
-                    .fixedSize(horizontal: true, vertical: false)
-                Text(entry.shortcut)
-                    .foregroundStyle(.secondary)
-                    .fixedSize()
+                    .designText(first ? Design.Font.primaryAction : Design.Font.action, first ? ink.title : Design.Color.action.color)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: first ? Tokens.Spacing.s60 : nil, alignment: .leading)
+                    .fixedSize(horizontal: !first, vertical: false)
+                Keycaps(keys: entry.keys)
             }
-            .font(.callout)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.plain)
         // With full keyboard access, ⇥ from the field reaches it.
         .help("\(entry.label) (\(entry.shortcut))")
         .accessibilityLabel(entry.label)
         .accessibilityValue(entry.shortcut)
-        .layoutPriority(first ? 1 : 0)
+        .layoutPriority(first ? 0 : 1)
+    }
+}
+
+/// The filter's round pill: the design's two-line icon, and the view's
+/// choices in a menu, the chosen one ticked.
+struct FilterPill: View {
+    struct Model {
+        let label: String
+        let options: [(value: String, label: String)]
+        let chosen: String
+        let choose: (String) -> Void
+    }
+
+    let model: Model
+
+    var body: some View {
+        Menu {
+            Picker(model.label, selection: Binding(get: { model.chosen }, set: { model.choose($0) })) {
+                ForEach(model.options, id: \.value) { option in
+                    Text(option.label).tag(option.value)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            FilterGlyph()
+                .frame(width: Design.Size.filterIcon, height: Design.Size.filterIcon)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .frame(width: Design.Size.pillHeight)
+        .modifier(PillBackground())
+        .help(model.label)
+        .accessibilityLabel(model.label)
+        .accessibilityValue(model.options.first { $0.value == model.chosen }?.label ?? "")
+    }
+}
+
+/// Two lines, the lower shorter: the design's filter icon, stroked at
+/// 1.33 pt on its 16 pt box.
+struct FilterGlyph: View {
+    var body: some View {
+        Canvas { context, size in
+            var path = Path()
+            let w = size.width, h = size.height
+            path.move(to: CGPoint(x: w * 0.125, y: h * 0.34))
+            path.addLine(to: CGPoint(x: w * 0.875, y: h * 0.34))
+            path.move(to: CGPoint(x: w * 0.28, y: h * 0.66))
+            path.addLine(to: CGPoint(x: w * 0.72, y: h * 0.66))
+            context.stroke(
+                path, with: .color(Design.Color.pillIcon.color),
+                style: StrokeStyle(lineWidth: Design.Size.filterIconStroke, lineCap: .round))
+        }
+        .accessibilityHidden(true)
     }
 }
 #endif

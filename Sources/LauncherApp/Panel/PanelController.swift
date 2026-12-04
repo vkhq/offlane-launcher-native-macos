@@ -12,9 +12,13 @@ final class PanelState {
     var keptOpen = false
     /// Said in place of the rows while there is no core to ask.
     var notice: AwayNotice?
-    /// The panel has the keys: its selection shows in the accent colour,
-    /// else in the system's unemphasized grey.
+    /// The panel has the keys: its selection shows.
     var isKey = false
+    /// What ⇥ does from the field, said at the search bar's right with its
+    /// keycap; nil, nothing shown (the core says no such thing yet).
+    var tabHint: String?
+    /// The open view's filter, as the footer's round pill; nil, none.
+    var filter: FilterPill.Model?
     /// Open Offlane was chosen (its button, or ↵ while it is offered).
     @ObservationIgnored var onOpenOfflane: () -> Void = {}
 }

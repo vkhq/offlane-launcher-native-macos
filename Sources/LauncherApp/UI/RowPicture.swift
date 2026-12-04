@@ -4,17 +4,17 @@ import LauncherKit
 import SwiftUI
 
 /// What sits at a row's left (`RowLook.Picture`), Offlane's own pictures
-/// of its kinds of row (the reference's RowIcon.tsx). Its frame is the tile's: an
-/// app's icon reaches 2 pt beyond it all round, as the reference's `-m-0.5`.
+/// of its kinds of row, as the design draws them: 22 pt, rounded 6 pt, a
+/// solid tile with a white 14 pt glyph; an app's or file's own icon at
+/// 22 pt.
 struct RowPicture: View {
     let picture: RowLook.Picture
 
     var body: some View {
-        let tile = Tokens.Spacing.s5_5
+        let tile = Design.Size.icon
         switch picture {
         case .appIcon(let path):
             AppIcon(path: path)
-                .frame(width: Tokens.Spacing.s6_5, height: Tokens.Spacing.s6_5)
                 .frame(width: tile, height: tile)
         case .clipSample(let image, let colour):
             ClipSample(image: image, colour: colour)
@@ -22,7 +22,7 @@ struct RowPicture: View {
             if let art = ArtStore.shared?.row(group, id) { TileView(art: art) } else { Color.clear.frame(width: tile, height: tile) }
         case .lineIcon(let name, let tile):
             TileBackground(tile: tile) {
-                LineIcon(name: name, size: Tokens.Spacing.s4, lineWidth: ArtStore.shared?.lineIcon.lineWidth)
+                LineIcon(name: name, size: Design.Size.iconGlyph, lineWidth: LineIcon.gridWidth(forStroke: Design.Size.iconGlyphStroke, size: Design.Size.iconGlyph))
             }
         }
     }
@@ -40,89 +40,29 @@ struct TileView: View {
     }
 }
 
-/// A tile: 22 pt, rounded, its colour top to bottom, lit from above (an
-/// inset line of light along the top, a faint ring); `none` is bare.
+/// A tile: 22 pt, rounded 6 pt, in one solid colour (the design's): the
+/// tile's own fill, or the middle of its gradient; `none` is bare.
 struct TileBackground<Content: View>: View {
     let tile: String
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        let size = Tokens.Spacing.s5_5
-        let shape = RoundedRectangle(cornerRadius: Tokens.Radius.md, style: .circular)
-        let style = ArtStore.shared?.tiles[tile]
+        let size = Design.Size.icon
+        let shape = RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .continuous)
         ZStack {
-            if let gradient = style?.gradient {
-                TileGradient(stops: gradient.stops.map { ($0.color, $0.location) })
-            } else if let fill = style?.fill {
-                shape.fill(fill.color)
+            if let colour = Self.colour(ArtStore.shared?.tiles[tile]) {
+                shape.fill(colour.color)
             }
-            if tile != "none" { TileLight() }
             content()
         }
         .frame(width: size, height: size)
     }
-}
 
-/// A tile's colour top to bottom, as a CoreGraphics gradient in Display P3.
-/// SwiftUI's `LinearGradient` maps colours outside sRGB gently before they
-/// reach the screen (a red tile's green stopped at 16% instead of falling
-/// to 0), where Chromium clips each channel; drawn from the P3 stops, which
-/// all lie inside P3, nothing is mapped and the snapshot's clip matches.
-struct TileGradient: View {
-    let stops: [(color: TokenColor, location: Double)]
-
-    var body: some View {
-        let space = CGColorSpace(name: CGColorSpace.displayP3)!
-        let components = stops.flatMap { [$0.color.p3.red, $0.color.p3.green, $0.color.p3.blue, $0.color.p3.alpha] }
-            .map { CGFloat($0) }
-        let locations = stops.map { CGFloat($0.location) }
-        let gradient = CGGradient(
-            colorSpace: space, colorComponents: components, locations: locations, count: stops.count
-        )
-        Canvas { context, size in
-            let rect = CGRect(origin: .zero, size: size)
-            guard let gradient else { return }
-            context.withCGContext { cg in
-                let radius = Tokens.Radius.md
-                cg.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
-                cg.clip()
-                cg.drawLinearGradient(
-                    gradient, start: .zero, end: CGPoint(x: 0, y: size.height),
-                    options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
-                )
-            }
-        }
-    }
-}
-
-/// The reference's tile shadow, `inset 0 0.5px 0 white/35%, inset 0 0 0
-/// 0.5px white/10%`: a sliver of light under the top edge and a ring.
-struct TileLight: View {
-    var body: some View {
-        let layers = Tokens.Shadow.tileInset
-        Canvas { context, size in
-            let rect = CGRect(origin: .zero, size: size)
-            let outline = Path(roundedRect: rect, cornerRadius: Tokens.Radius.md, style: .circular)
-            context.clip(to: outline)
-            for layer in layers where layer.isInset {
-                if layer.spread > 0 {
-                    // A ring as wide as the spread, inside the edge.
-                    let inner = Path(
-                        roundedRect: rect.insetBy(dx: layer.spread, dy: layer.spread),
-                        cornerRadius: max(0, Tokens.Radius.md - layer.spread), style: .circular
-                    )
-                    var ring = outline
-                    ring.addPath(inner)
-                    context.fill(ring, with: .color(layer.color.color), style: FillStyle(eoFill: true))
-                } else {
-                    // What the box moved by the offset leaves uncovered.
-                    var sliver = outline
-                    sliver.addPath(outline.offsetBy(dx: layer.x, dy: layer.y))
-                    context.fill(sliver, with: .color(layer.color.color), style: FillStyle(eoFill: true))
-                }
-            }
-        }
-        .allowsHitTesting(false)
+    /// A tile's one colour.
+    static func colour(_ style: Art.TileStyle?) -> TokenColor? {
+        if let fill = style?.fill { return fill }
+        guard let stops = style?.gradient?.stops, !stops.isEmpty else { return nil }
+        return stops[stops.count / 2].color
     }
 }
 
@@ -186,8 +126,8 @@ struct ClipSample: View {
     let colour: String?
 
     var body: some View {
-        let size = Tokens.Spacing.s5_5
-        let shape = RoundedRectangle(cornerRadius: Tokens.Radius.md, style: .circular)
+        let size = Design.Size.icon
+        let shape = RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .continuous)
         ZStack {
             if let image, let picture = DataURL.image(image) {
                 Image(nsImage: picture).resizable().aspectRatio(contentMode: .fill)

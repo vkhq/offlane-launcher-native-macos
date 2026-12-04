@@ -13,7 +13,7 @@ struct ResultList: View {
     var body: some View {
         ResultScroller(
             model: model, isKey: isKey, contentHeight: model.contentHeight, ask: model.scrollAsk)
-            .frame(width: Tokens.Panel.width)
+            .frame(width: Design.Size.panelWidth)
             .accessibilityLabel("Results")
     }
 }
@@ -30,7 +30,7 @@ struct ResultRows: View {
             if !shown.rows.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(shown.sections.enumerated()), id: \.offset) { place, section in
-                        SectionHeading(text: section.heading)
+                        if !section.heading.isEmpty { SectionHeading(text: section.heading) }
                         ForEach(Array(section.items.enumerated()), id: \.offset) { offset, item in
                             let index = starts[place] + offset
                             ResultRow(
@@ -47,8 +47,11 @@ struct ResultRows: View {
                         }
                     }
                 }
-                .padding(.horizontal, Tokens.Spacing.s2)
-                .padding(.bottom, Tokens.Spacing.s2)
+                // 4 pt over the first, 7 at the sides; the fade's room under
+                // the last, so it can be scrolled clear of the fade.
+                .padding(.top, Design.Size.listTop)
+                .padding(.horizontal, Design.Size.listSide)
+                .padding(.bottom, Design.Size.fadeHeight)
                 // The rows as one group, in order, under their headings.
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Results")
@@ -61,6 +64,8 @@ struct ResultRows: View {
         // own room).
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.panelIsKey, isKey)
+        // A hosting view of its own: the panel's look is given again here.
+        .panelLook()
     }
 }
 
@@ -124,6 +129,9 @@ final class ResultScrollView: NSScrollView {
         if let style { scrollerStyle = style }
         drawsBackground = false
         borderType = .noBorder
+        // Dark, as the panel is, whatever the appearance: a light knob.
+        appearance = NSAppearance(named: .darkAqua)
+        scrollerKnobStyle = .light
         hasVerticalScroller = true
         hasHorizontalScroller = false
         autohidesScrollers = true
@@ -169,7 +177,7 @@ final class ResultScrollView: NSScrollView {
     /// Sizes the rows to the view's width and their height, then scrolls as
     /// asked once there is room to.
     private func place() {
-        let width = contentView.bounds.width > 0 ? contentView.bounds.width : Tokens.Panel.width
+        let width = contentView.bounds.width > 0 ? contentView.bounds.width : Design.Size.panelWidth
         let size = CGSize(width: width, height: max(contentHeight, contentSize.height))
         if documentView?.frame.size != size {
             documentView?.frame = CGRect(origin: .zero, size: size)
@@ -187,34 +195,35 @@ final class FlippedView: NSView {
     override var isFlipped: Bool { true }
 }
 
-/// A section's heading: Subheadline (11 pt) semibold, secondary, on the
-/// bottom of a 32 pt band.
+/// A section's header: SF Pro 12 at 510, secondary, 13 pt over it and
+/// 6 under, 8 in from the row's edge (33 pt in all).
 struct SectionHeading: View {
     let text: String
+    @Environment(\.panelInk) private var ink
 
     var body: some View {
         Text(text)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .padding(.horizontal, Tokens.Spacing.s2)
-            .padding(.bottom, Tokens.Spacing.s1_5)
-            .frame(maxWidth: .infinity, minHeight: Tokens.Spacing.s8, maxHeight: Tokens.Spacing.s8, alignment: .bottomLeading)
+            .designText(Design.Font.header, ink.secondary)
+            .padding(.leading, Design.Size.headerLeading)
+            .padding(.bottom, Design.Size.headerBottom)
+            .frame(maxWidth: .infinity, minHeight: Design.Size.headerHeight, maxHeight: Design.Size.headerHeight, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Words under the rows: a search's note (Callout, secondary), or the
-/// centred words for when nothing shows (Body, secondary).
+/// Words under the rows: a search's note, or the centred words for when
+/// nothing shows, in the panel's body text, secondary.
 struct NoteView: View {
     let note: ResultsShown.Note
+    @Environment(\.panelInk) private var ink
 
     /// How tall a note is, for the list's scrolling.
     @MainActor
     static func height(_ kind: ResultsShown.Note.Kind) -> CGFloat {
+        let line = Design.Font.body.lineHeight
         switch kind {
-        case .note: Tokens.Spacing.s1 + PanelText.lineHeight(.callout) + Tokens.Spacing.s3
-        case .empty: Tokens.Spacing.s3 + PanelText.lineHeight(.body) + Tokens.Spacing.s6
+        case .note: return Design.Size.listTop + line + Design.Size.searchGap
+        case .empty: return Design.Size.searchGap + line + Design.Size.rowHeight
         }
     }
 
@@ -222,28 +231,25 @@ struct NoteView: View {
         switch note.kind {
         case .note:
             Text(note.text)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .padding(.horizontal, Tokens.Spacing.s4)
-                .padding(.top, Tokens.Spacing.s1)
+                .designText(Design.Font.body, ink.secondary)
+                .padding(.horizontal, Design.Size.listSide + Design.Size.rowLeading)
+                .padding(.top, Design.Size.listTop)
                 .frame(maxWidth: .infinity, minHeight: Self.height(.note), maxHeight: Self.height(.note), alignment: .topLeading)
         case .empty:
             Text(note.text)
-                .font(.body.weight(.medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .padding(.horizontal, Tokens.Spacing.s4)
-                .padding(.top, Tokens.Spacing.s3)
+                .designText(Design.Font.title, ink.secondary)
+                .padding(.horizontal, Design.Size.listSide + Design.Size.rowLeading)
+                .padding(.top, Design.Size.searchGap)
                 .frame(maxWidth: .infinity, minHeight: Self.height(.empty), maxHeight: Self.height(.empty), alignment: .top)
         }
     }
 }
 
-/// One row: its picture, title, subtitle, alias and kind, 38 pt tall (56
-/// for the calculator's answer), the selected one on the system's selection
-/// colour, a dimmed one faded. A file's name keeps up to 70% of the row and its
-/// folder gives way; elsewhere the title gives way first.
+/// One row, as the design draws it: 38 pt (56 for the calculator's
+/// answer), its picture, title (SF Pro 14 at 510) and subtitle (14,
+/// secondary, cut short at its end), then its kind at the right; the selected one on 8% white, rounded 8 pt; a dimmed one
+/// faded. A file's name keeps up to 70% of the row and its folder gives
+/// way; elsewhere the title gives way first.
 struct ResultRow: View {
     let item: Item
     let index: Int
@@ -252,9 +258,9 @@ struct ResultRow: View {
     let aliases: [String: String]
     /// How many rows there are, for VoiceOver's "1 of 5".
     var count = 0
-    @Environment(\.panelIsKey) private var isKey
+    @Environment(\.panelInk) private var ink
 
-    static let width = Tokens.Panel.width - 2 * Tokens.Spacing.s2
+    static let width = Design.Size.rowWidth
     /// The most of the row a file's name takes.
     static let titleShare: CGFloat = 0.7
 
@@ -264,23 +270,19 @@ struct ResultRow: View {
         let label = RowLook.label(for: item)
         let shortcut = numbers ? RowLook.shortcut(index) : nil
         let alias = RowLook.alias(for: item, aliases: aliases)
-        let onAccent = active && isKey
-        let soft = Selection.soft(onAccent: onAccent)
         let picture = ArtStore.shared.map { RowLook.picture(for: item, art: $0) }
             ?? .lineIcon(name: "File", tile: "system")
-        HStack(spacing: Tokens.Spacing.s3) {
+        HStack(spacing: Design.Size.rowGap) {
             RowPicture(picture: picture)
             title(answer: answer, leads: leads)
-            if let subtitle = item.subtitle {
+            if let subtitle = item.subtitle, !subtitle.isEmpty {
                 Text(subtitle)
-                    .font(.body)
-                    .foregroundStyle(soft)
-                    .lineLimit(1)
+                    .designText(Design.Font.subtitle, ink.secondary)
                     .truncationMode(leads ? .middle : .tail)
                     .layoutPriority(leads ? 0 : 1)
             }
             if let alias {
-                AliasCapsule(text: alias, style: soft)
+                AliasCapsule(text: alias)
                     .fixedSize()
                     .layoutPriority(2)
             }
@@ -290,34 +292,33 @@ struct ResultRow: View {
                 Text(label).opacity(shortcut == nil ? 1 : 0)
                 if let shortcut { Text(shortcut) }
             }
-            .font(.body)
-            .foregroundStyle(soft)
+            .font(Design.Font.subtitle.font)
+            .foregroundStyle(ink.secondary)
             .lineLimit(1)
             .fixedSize()
             .layoutPriority(2)
         }
-        .padding(.horizontal, Tokens.Spacing.s2)
+        .padding(.leading, Design.Size.rowLeading)
+        .padding(.trailing, Design.Size.rowTrailing)
         .frame(
-            maxWidth: .infinity, minHeight: answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5,
-            maxHeight: answer ? Tokens.Spacing.s14 : Tokens.Spacing.s9_5, alignment: .leading)
-        .modifier(SelectionInk(onAccent: onAccent))
+            maxWidth: .infinity, minHeight: answer ? Design.Size.answerHeight : Design.Size.rowHeight,
+            maxHeight: answer ? Design.Size.answerHeight : Design.Size.rowHeight, alignment: .leading)
         .background {
             if active {
-                RoundedRectangle(cornerRadius: Tokens.Radius.px10, style: .continuous)
-                    .fill(Selection.band(emphasized: isKey))
+                RoundedRectangle(cornerRadius: Design.Size.rowRadius, style: .continuous)
+                    .fill(ink.selection)
             }
         }
         .opacity(item.dimmed == nil ? 1 : Tokens.Opacity.o40)
         .modifier(RowAccessibility(speech: RowSpeech(item: item, index: index, count: count, aliases: aliases), active: active))
     }
 
-    /// The title: Body medium (Title for the calculator's answer). A file's
-    /// name is held to its share of the row at most; others give way.
+    /// The title: SF Pro 14 at 510 (the answer's larger). A file's name is
+    /// held to its share of the row at most; others give way.
     @ViewBuilder
     private func title(answer: Bool, leads: Bool) -> some View {
         let text = Text(item.title)
-            .font(answer ? .title.weight(.medium) : .body.weight(.medium))
-            .lineLimit(1)
+            .designText(answer ? Design.Font.answer : Design.Font.title, ink.title)
             .truncationMode(leads ? .middle : .tail)
         if leads {
             text
@@ -330,22 +331,21 @@ struct ResultRow: View {
     }
 }
 
-/// An alias beside a row's title: Subheadline (11 pt), secondary, in a
-/// rounded outline.
+/// An alias beside a row's title, in a keycap's outline and type.
 struct AliasCapsule: View {
     let text: String
-    var style = Selection.soft(onAccent: false)
+    @Environment(\.panelInk) private var ink
 
     var body: some View {
         Text(text)
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(style)
+            .font(Design.Font.keycap.font)
+            .foregroundStyle(ink.keycapGlyph)
             .lineLimit(1)
-            .padding(.horizontal, Tokens.Spacing.s1_5)
-            .padding(.vertical, Tokens.BorderWidth.px1)
+            .padding(.horizontal, Design.Size.keycapPadding)
+            .frame(height: Design.Size.keycapHeight)
             .overlay(
-                RoundedRectangle(cornerRadius: Tokens.Radius.px5, style: .continuous)
-                    .strokeBorder(Color(nsColor: .separatorColor), lineWidth: Tokens.BorderWidth.px1)
+                RoundedRectangle(cornerRadius: Design.Size.keycapRadius, style: .continuous)
+                    .strokeBorder(ink.keycapBorder, lineWidth: Design.Size.keycapBorder)
             )
     }
 }

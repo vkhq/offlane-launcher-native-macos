@@ -13,6 +13,14 @@ struct LineIcon: View {
     var lineWidth: Double?
     var color: TokenColor = Tokens.Color.white
 
+    /// The line's width on the icons' grid that draws `stroke` points at
+    /// `size` points.
+    @MainActor
+    static func gridWidth(forStroke stroke: CGFloat, size: CGFloat) -> Double? {
+        guard let grid = ArtStore.shared?.icons.viewBox[2], size > 0 else { return nil }
+        return Double(stroke) * grid / Double(size)
+    }
+
     var body: some View {
         let icons = ArtStore.shared?.icons
         let parts = icons?.set[name]

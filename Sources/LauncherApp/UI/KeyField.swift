@@ -81,22 +81,26 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
 }
 
 extension KeyField {
-    /// A field in one of the system's fonts, in the label colour, with the
-    /// system's placeholder colour and caret.
-    static func plain(font: NSFont, placeholder: String, label: String) -> KeyField {
+    /// A field in one of the design's fonts, in its title colour, with its
+    /// placeholder colour.
+    static func plain(font: DesignFont, placeholder: String, label: String) -> KeyField {
         let field = KeyField(frame: .zero)
-        field.font = font
-        field.textColor = .labelColor
-        field.placeholderString = placeholder
+        field.font = font.nsFont
+        field.textColor = Design.Color.title.nsColor
+        field.placeholderAttributedString = NSAttributedString(
+            string: placeholder,
+            attributes: [.font: font.nsFont, .foregroundColor: Design.Color.placeholder.nsColor])
+        field.setAccessibilityPlaceholderValue(placeholder)
         field.setAccessibilityLabel(label)
         return field
     }
 
-    /// The search field: Title 2 (17 pt). "Search…" is the reference's
-    /// placeholder without the words for dropping files, which this
-    /// launcher doesn't take yet.
+    /// The design's placeholder.
+    static let searchPlaceholder = "Search for apps and commands…"
+
+    /// The search field: SF Pro 18, as the design has it.
     static func search() -> KeyField {
-        let field = plain(font: PanelText.field, placeholder: "Search…", label: "Search Offlane")
+        let field = plain(font: Design.Font.placeholder, placeholder: searchPlaceholder, label: "Search Offlane")
         // VoiceOver says "search text field", as for a search field.
         field.setAccessibilitySubrole(.searchField)
         return field
@@ -107,6 +111,33 @@ extension KeyField {
 /// field editor, which also says when an input method changes the text it
 /// is composing (the text system posts no text change for that).
 final class KeyFieldEditor: NSTextView {
+    /// The design's caret: the brand colour, 2 pt wide, 22 tall at most,
+    /// rounded 1 pt.
+    func useDesignCaret() {
+        insertionPointColor = Design.Color.caret.nsColor
+    }
+
+    override func drawInsertionPoint(in rect: NSRect, color: NSColor, turnedOn flag: Bool) {
+        guard flag else {
+            super.drawInsertionPoint(in: rect, color: color, turnedOn: flag)
+            return
+        }
+        let height = min(rect.height, Design.Size.caretHeight)
+        let caret = NSRect(
+            x: rect.minX, y: rect.midY - height / 2, width: Design.Size.caretWidth, height: height)
+        color.setFill()
+        let radius = Design.Size.caretWidth / 2
+        NSBezierPath(roundedRect: caret, xRadius: radius, yRadius: radius).fill()
+    }
+
+    /// The caret is wider than AppKit's: what it covers is drawn again
+    /// when it blinks or moves.
+    override func setNeedsDisplay(_ rect: NSRect, avoidAdditionalLayout flag: Bool) {
+        var wider = rect
+        wider.size.width += Design.Size.caretWidth
+        super.setNeedsDisplay(wider, avoidAdditionalLayout: flag)
+    }
+
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
         super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
         (delegate as? KeyField)?.report(self)

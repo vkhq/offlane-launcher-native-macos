@@ -217,12 +217,15 @@ final class PanelControllerBehaviourTests: XCTestCase {
         let field = controller.field
         XCTAssertTrue(field.window === controller.panel)
         let inWindow = field.convert(field.bounds, to: nil)
-        // After the 16 pt edge, the 22 pt glyph and the 12 pt gap, to the
-        // other edge; centred down the 64 pt row, in the system's Title 2.
-        XCTAssertEqual(inWindow.minX, 50, accuracy: 0.01)
-        XCTAssertEqual(inWindow.width, 684, accuracy: 0.01)
-        XCTAssertEqual(controller.panel.frame.height - inWindow.midY, 32, accuracy: 1)
+        // After the design's 15 pt edge, the 22 pt glyph and the 12 pt gap,
+        // to 20 pt from the other edge; centred down the 60 pt bar, in SF
+        // Pro 18.
+        XCTAssertEqual(inWindow.minX, 49, accuracy: 0.01)
+        XCTAssertEqual(inWindow.width, 681, accuracy: 0.01)
+        XCTAssertEqual(controller.panel.frame.height - inWindow.midY, 30, accuracy: 1)
         XCTAssertEqual(field.font, PanelText.field)
+        XCTAssertEqual(field.font?.pointSize, 18)
+        XCTAssertEqual(field.placeholderAttributedString?.string, KeyField.searchPlaceholder)
         XCTAssertTrue(controller.panel.firstResponder === field.currentEditor())
     }
 }

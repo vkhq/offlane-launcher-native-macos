@@ -1,18 +1,16 @@
 #if canImport(AppKit)
 import AppKit
+import LauncherKit
 
-/// The system's text styles the panel's AppKit fields are set in, and the
-/// heights AppKit gives their lines. SwiftUI's text uses the same styles
-/// (`.title2`, `.body`, `.callout`, `.subheadline`) directly.
+/// The panel's AppKit text, in the design's fonts (design/launcher-spec.md).
 enum PanelText {
-    /// The search field: Title 2 (17 pt on the Mac).
-    static var field: NSFont { .preferredFont(forTextStyle: .title2) }
+    /// The search field: SF Pro 18, as the design's placeholder.
+    static var field: NSFont { Design.Font.placeholder.nsFont }
 
-    /// How tall one line of a text style is: its ascent, descent and
-    /// leading, as AppKit lays it out.
-    static func lineHeight(_ style: NSFont.TextStyle) -> CGFloat {
-        let font = NSFont.preferredFont(forTextStyle: style)
-        return ceil(font.ascender - font.descender + font.leading)
+    /// How tall one line of a font is: its ascent, descent and leading, as
+    /// AppKit lays it out.
+    static func lineHeight(_ font: NSFont) -> CGFloat {
+        ceil(font.ascender - font.descender + font.leading)
     }
 }
 #endif

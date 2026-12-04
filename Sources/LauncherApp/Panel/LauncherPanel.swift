@@ -54,6 +54,9 @@ final class LauncherPanel: NSPanel {
         // ⇥ reaches the bar's buttons (full keyboard access) as they come
         // and go.
         autorecalculatesKeyViewLoop = true
+        // Dark, as the design is, whatever the person's appearance: the
+        // menus and sheets it shows follow.
+        appearance = NSAppearance(named: .darkAqua)
         if corners == .system {
             // No title and no buttons: only the rounding and the shadow.
             titleVisibility = .hidden
@@ -82,6 +85,61 @@ final class LauncherPanel: NSPanel {
         contentView = root
         self.material = material
         self.content = content
+        if case .radius(let radius) = corners, !PanelFrame.hasShadow, shade == nil {
+            shade = PanelShadowWindow(radius: radius)
+        }
+    }
+
+    /// The design's shadow behind the panel, once its content is set.
+    private(set) var shade: PanelShadowWindow?
+
+    /// Puts the shadow where the panel is: behind it while it shows;
+    /// gone while it doesn't. (Its alpha follows the panel's as that is
+    /// set, and fades with it in `PanelFade`.)
+    func placeShade() {
+        guard let shade else { return }
+        if isVisible {
+            shade.setFrame(PanelShadowWindow.frame(around: frame), display: false)
+            shade.level = level
+            if shade.parent !== self { addChildWindow(shade, ordered: .below) }
+        } else {
+            if shade.parent === self { removeChildWindow(shade) }
+            shade.orderOut(nil)
+        }
+    }
+
+    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWindowNumber: Int) {
+        super.order(place, relativeTo: otherWindowNumber)
+        placeShade()
+    }
+
+    override func orderOut(_ sender: Any?) {
+        super.orderOut(sender)
+        placeShade()
+    }
+
+    override func orderFront(_ sender: Any?) {
+        super.orderFront(sender)
+        placeShade()
+    }
+
+    override func orderFrontRegardless() {
+        super.orderFrontRegardless()
+        placeShade()
+    }
+
+    override func makeKeyAndOrderFront(_ sender: Any?) {
+        super.makeKeyAndOrderFront(sender)
+        placeShade()
+    }
+
+    override func setFrame(_ frameRect: NSRect, display flag: Bool) {
+        super.setFrame(frameRect, display: flag)
+        placeShade()
+    }
+
+    override var alphaValue: CGFloat {
+        didSet { shade?.alphaValue = alphaValue }
     }
 
     /// What is drawn over the material, once set.
@@ -186,6 +244,7 @@ final class LauncherPanel: NSPanel {
     private lazy var keyFieldEditor: KeyFieldEditor = {
         let editor = KeyFieldEditor()
         editor.isFieldEditor = true
+        editor.useDesignCaret()
         return editor
     }()
 
