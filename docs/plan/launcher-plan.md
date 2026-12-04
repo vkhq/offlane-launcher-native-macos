@@ -3430,6 +3430,13 @@ What the batches learned, newest last.
   `Offlane --core`, and the bundle identifier Open Offlane asks Launch
   Services for. `LauncherKit.version` is 0.1.1 (v0.1.0 is already tagged),
   so the fix can be released as `v0.1.1`.
+- **Verified.** Linux: LauncherKit's 274 tests, `npm run gen`. Mac: run
+  [47398106453](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47398106453)
+  green end to end. On the way, `aRefusedProofIsReadAgainAndTriedAgain`
+  failed once because it read its status watcher before the watcher had
+  seen the connection; it now waits for it. `testATakenHotkeyIsSaidAndAnotherOffered`
+  timed out once and passed in later runs. Twice a run sat queued with no
+  Mac runner; cancelling and starting it again got one at once.
 - **Owner check:** with the new zip embedded in Offlane.app, switch to the
   native launcher: it connects with no "isn't Offlane's" line in its log;
   with Offlane quit, Open Offlane in the panel opens `/Applications/Offlane.app`.
