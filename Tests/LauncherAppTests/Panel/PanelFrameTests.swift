@@ -87,8 +87,9 @@ final class PanelFrameTests: XCTestCase {
         XCTAssertEqual(shade.frame, frame.insetBy(dx: -88, dy: -88))
         panel.setFrame(frame.offsetBy(dx: 40, dy: 10), display: false)
         XCTAssertEqual(shade.frame, frame.offsetBy(dx: 40, dy: 10).insetBy(dx: -88, dy: -88))
-        panel.alphaValue = 0.5
-        XCTAssertEqual(shade.alphaValue, 0.5)
+        // It fades in with the panel, without motion at once.
+        PanelFade().fadeIn(panel, animated: false)
+        XCTAssertEqual(shade.alphaValue, 1)
         panel.orderOut(nil)
         XCTAssertFalse(shade.isVisible)
         XCTAssertNil(shade.parent)

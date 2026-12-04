@@ -1,0 +1,126 @@
+#if canImport(AppKit)
+import AppKit
+import LauncherKit
+import XCTest
+
+@testable import LauncherApp
+
+/// The core's views in the panel, through a fake core over a real socket:
+/// a run that answers with a list opens it over the search, typing there is
+/// searched by the core, the arrows and Esc are the view's; the core's own
+/// events open a page and a form; Esc, ⌘[ and Back go back; ⌘↵ sends the
+/// form and what is wrong is shown; hiding closes them all.
+extension PanelCoreTests {
+    static func pushed(_ name: String) throws -> Contract.PushView {
+        let data = try Data(contentsOf: Snapshot.repo.appendingPathComponent("fixtures/\(name).json"))
+        let object = try JSONDecoder().decode(JSONValue.self, from: data)
+        return try XCTUnwrap(object.objectValue?["pushView"]).decode()
+    }
+
+    /// A key as it reaches the panel.
+    func key(_ character: String, keyCode: UInt16, flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
+        try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: controller.panel.windowNumber, context: nil, characters: character,
+            charactersIgnoringModifiers: character, isARepeat: false, keyCode: keyCode))
+    }
+
+    var viewTitles: [String] { controller.views.results.shown.rows.map(\.title) }
+
+    func testARunsViewOpensOverTheSearchAndEscGoesBack() async throws {
+        let list = try Self.pushed("19-list-view")
+        let push: JSONValue = try ["kind": "push", "viewId": .string(list.viewId), "view": JSONValue(encoding: list.view)]
+        let found: JSONValue = [["title": "Found", "items": [[
+            "id": "snippet:2", "source": "snippet", "title": "Address", "actions": [],
+        ]]]]
+        let core = try await start(FakeScenario(
+            name: "views",
+            searches: ["snip": .init(sections: [ResultSection(heading: "Commands", items: [Self.row("Search Snippets", "command")])])],
+            runs: ["command:Search Snippets": [push]],
+            views: ["launcher.viewSearch v1 add": [found]]))
+        controller.show()
+        try type("snip")
+        try await eventually("the command") { self.titles == ["Search Snippets"] }
+        try command(#selector(NSResponder.insertNewline(_:)))
+        try await eventually("the list view") { self.controller.views.top?.viewId == "v1" }
+        XCTAssertTrue(controller.isShown)
+        XCTAssertEqual(viewTitles, ["Email signature", "Address", "Meeting link", "Shrug"])
+        XCTAssertEqual(controller.field.placeholderAttributedString?.string, "Search snippets…")
+        XCTAssertEqual(controller.field.accessibilityLabel(), "Search Snippets")
+        XCTAssertEqual(editor?.string, "")
+
+        // The arrows move the view's selection, not the search's.
+        try command(#selector(NSResponder.moveDown(_:)))
+        XCTAssertEqual(controller.views.results.shown.selected, 1)
+        XCTAssertEqual(controller.results.shown.selected, 0)
+
+        // What is typed is the core's to search.
+        try type("add")
+        try await eventually("the core's rows") { self.viewTitles == ["Address"] }
+        let asked = await requests(core, Contract.Methods.ViewSearch.name)
+        XCTAssertEqual(asked.last?.objectValue?["query"]?.stringValue, "add")
+        let searched = await requests(core, LauncherAnswers.searchMethod).compactMap { $0.objectValue?["text"]?.stringValue }
+        XCTAssertFalse(searched.contains("snipadd"), "typed in the view, searched as the search")
+
+        // ↵ runs the view's row with what is typed there.
+        try command(#selector(NSResponder.insertNewline(_:)))
+        try await eventually("run") {
+            await self.requests(core, LauncherAnswers.runMethod).count == 2
+        }
+        let run = await requests(core, LauncherAnswers.runMethod).last?.objectValue
+        XCTAssertEqual(run?["itemId"]?.stringValue, "snippet:2")
+        XCTAssertEqual(run?["query"]?.stringValue, "add")
+    }
+
+    func testEscAndCommandBracketGoBackAndTheSearchComesBackAsItWas() async throws {
+        let core = try await start(FakeScenario(
+            name: "views",
+            searches: ["saf": .init(sections: [ResultSection(heading: "Applications", items: [Self.row("Safari")])])]))
+        controller.show()
+        try type("saf")
+        try await eventually("saf's rows") { self.titles == ["Safari"] }
+        await core.send(event: "launcher.pushView", payload: try JSONValue(encoding: Self.pushed("19-list-view")))
+        try await eventually("the list") { self.controller.views.top?.viewId == "v1" }
+        await core.send(event: "launcher.pushView", payload: try JSONValue(encoding: Self.pushed("21-detail")))
+        try await eventually("the page") { self.controller.views.top?.viewId == "v3" }
+        // A page has no field: it is hidden, its title said in its place.
+        XCTAssertTrue(controller.field.isHidden)
+
+        XCTAssertEqual(controller.panel.onKeyDown?(try key("[", keyCode: 33, flags: .command)), true)
+        XCTAssertEqual(controller.views.top?.viewId, "v1")
+        XCTAssertFalse(controller.field.isHidden)
+        XCTAssertEqual(controller.panel.onKeyDown?(try key("\u{1b}", keyCode: 53)), true)
+        XCTAssertNil(controller.views.top)
+        XCTAssertEqual(controller.field.stringValue, "saf")
+        XCTAssertEqual(controller.field.placeholderAttributedString?.string, KeyField.searchPlaceholder)
+        XCTAssertEqual(titles, ["Safari"])
+        XCTAssertTrue(controller.isShown)
+        // With no view, Esc is the search's again.
+        XCTAssertEqual(controller.panel.onKeyDown?(try key("\u{1b}", keyCode: 53)), false)
+    }
+
+    func testAFormIsSentWithCommandReturnAndSaysWhatIsWrong() async throws {
+        let wrong: JSONValue = ["kind": "errors", "errors": ["name": "A quicklink needs a name."]]
+        let core = try await start(FakeScenario(name: "views", views: ["launcher.submitForm v4": [wrong]]))
+        controller.show()
+        await core.send(event: "launcher.pushView", payload: try JSONValue(encoding: Self.pushed("22-form")))
+        try await eventually("the form") { self.controller.views.top?.viewId == "v4" }
+        XCTAssertTrue(controller.field.isHidden)
+        XCTAssertEqual(controller.views.string("link"), "https://github.com/search?q={query}")
+        controller.views.set("notes", .string("Changed"))
+        XCTAssertEqual(controller.views.top?.formValues["notes"], .string("Changed"))
+
+        XCTAssertEqual(controller.panel.onKeyDown?(try key("\r", keyCode: 36, flags: .command)), true)
+        try await eventually("the error") { self.controller.views.top?.errors["name"] != nil }
+        let sent = await requests(core, Contract.Methods.SubmitForm.name).last?.objectValue
+        XCTAssertEqual(sent?["values"]?.objectValue?["notes"]?.stringValue, "Changed")
+        XCTAssertTrue(controller.isShown)
+
+        // Hiding closes every view; the next show is the search.
+        controller.hide()
+        XCTAssertNil(controller.views.top)
+        XCTAssertFalse(joined.viewDriver.isOpen)
+        XCTAssertFalse(controller.field.isHidden)
+    }
+}
+#endif

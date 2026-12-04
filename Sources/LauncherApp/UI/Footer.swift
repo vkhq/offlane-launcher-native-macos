@@ -108,8 +108,8 @@ struct FilterPill: View {
             }
             .pickerStyle(.inline)
         } label: {
-            FilterGlyph()
-                .frame(width: Design.Size.filterIcon, height: Design.Size.filterIcon)
+            // A menu's label draws text and images only: the glyph as one.
+            Image(nsImage: FilterGlyph.image)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
@@ -124,20 +124,25 @@ struct FilterPill: View {
 
 /// Two lines, the lower shorter: the design's filter icon, stroked at
 /// 1.33 pt on its 16 pt box.
-struct FilterGlyph: View {
-    var body: some View {
-        Canvas { context, size in
-            var path = Path()
-            let w = size.width, h = size.height
+@MainActor
+enum FilterGlyph {
+    static let image: NSImage = {
+        let side = Design.Size.filterIcon
+        let image = NSImage(size: CGSize(width: side, height: side), flipped: true) { rect in
+            let w = rect.width, h = rect.height
+            let path = NSBezierPath()
             path.move(to: CGPoint(x: w * 0.125, y: h * 0.34))
-            path.addLine(to: CGPoint(x: w * 0.875, y: h * 0.34))
+            path.line(to: CGPoint(x: w * 0.875, y: h * 0.34))
             path.move(to: CGPoint(x: w * 0.28, y: h * 0.66))
-            path.addLine(to: CGPoint(x: w * 0.72, y: h * 0.66))
-            context.stroke(
-                path, with: .color(Design.Color.pillIcon.color),
-                style: StrokeStyle(lineWidth: Design.Size.filterIconStroke, lineCap: .round))
+            path.line(to: CGPoint(x: w * 0.72, y: h * 0.66))
+            path.lineWidth = Design.Size.filterIconStroke
+            path.lineCapStyle = .round
+            Design.Color.pillIcon.nsColor.setStroke()
+            path.stroke()
+            return true
         }
-        .accessibilityHidden(true)
-    }
+        image.accessibilityDescription = nil
+        return image
+    }()
 }
 #endif

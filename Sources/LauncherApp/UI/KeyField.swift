@@ -87,20 +87,29 @@ extension KeyField {
         let field = KeyField(frame: .zero)
         field.font = font.nsFont
         field.textColor = Design.Color.title.nsColor
-        field.placeholderAttributedString = NSAttributedString(
-            string: placeholder,
-            attributes: [.font: font.nsFont, .foregroundColor: Design.Color.placeholder.nsColor])
-        field.setAccessibilityPlaceholderValue(placeholder)
-        field.setAccessibilityLabel(label)
+        field.setPlaceholder(placeholder, label: label)
         return field
+    }
+
+    /// What the field says while empty, and what VoiceOver calls it: the
+    /// search's, or a list view's.
+    func setPlaceholder(_ placeholder: String, label: String) {
+        let font = font ?? Design.Font.placeholder.nsFont
+        placeholderAttributedString = NSAttributedString(
+            string: placeholder,
+            attributes: [.font: font, .foregroundColor: Design.Color.placeholder.nsColor])
+        setAccessibilityPlaceholderValue(placeholder)
+        setAccessibilityLabel(label)
     }
 
     /// The design's placeholder.
     static let searchPlaceholder = "Search for apps and commands…"
+    /// What VoiceOver calls the search field.
+    static let searchLabel = "Search Offlane"
 
     /// The search field: SF Pro 18, as the design has it.
     static func search() -> KeyField {
-        let field = plain(font: Design.Font.placeholder, placeholder: searchPlaceholder, label: "Search Offlane")
+        let field = plain(font: Design.Font.placeholder, placeholder: searchPlaceholder, label: searchLabel)
         // VoiceOver says "search text field", as for a search field.
         field.setAccessibilitySubrole(.searchField)
         return field

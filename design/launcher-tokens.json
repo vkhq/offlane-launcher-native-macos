@@ -88,7 +88,13 @@
     "inputGap": { "value": 2, "spec": "Input gap: caret then text" },
     "paneGap": { "value": 12, "spec": "ours: between a view's label and value, and its parts" },
     "detailWidth": { "value": 300, "spec": "ours: a list view's detail pane" },
-    "formLabel": { "value": 160, "spec": "ours: a form's label column" }
+    "formLabel": { "value": 160, "spec": "ours: a form's label column" },
+    "paragraphGap": { "value": 8, "spec": "ours: between a detail view's paragraphs" },
+    "fieldHeight": { "value": 28, "spec": "ours: a form's one-line field" },
+    "fieldTall": { "value": 72, "spec": "ours: a form's tall text field" },
+    "fieldRadius": { "value": 6, "spec": "ours: a form field's corners" },
+    "fieldPadding": { "value": 8, "spec": "ours: inside a form field" },
+    "pageSide": { "value": 20, "spec": "ours: a detail or form view's sides" }
   },
   "fonts": {
     "placeholder": { "size": 18, "lineHeight": 21.09, "weight": 400, "spec": "Placeholder (and the typed text)" },
@@ -101,7 +107,10 @@
     "action": { "size": 14, "lineHeight": 16.41, "weight": 400, "spec": "\"Actions\"" },
     "answer": { "size": 24, "lineHeight": 28.64, "weight": 510, "spec": "ours: the calculator's answer" },
     "notice": { "size": 15, "lineHeight": 17.9, "weight": 590, "spec": "ours: the away notice's title" },
-    "body": { "size": 13, "lineHeight": 18, "weight": 400, "spec": "ours: notes, a view's text and form labels" }
+    "body": { "size": 13, "lineHeight": 18, "weight": 400, "spec": "ours: notes, a view's text and form labels" },
+    "heading1": { "size": 20, "lineHeight": 25, "weight": 590, "spec": "ours: a detail view's first heading" },
+    "heading2": { "size": 17, "lineHeight": 22, "weight": 590, "spec": "ours: a detail view's second heading" },
+    "heading3": { "size": 15, "lineHeight": 20, "weight": 590, "spec": "ours: a detail view's lesser headings" }
   },
   "shadows": {
     "panel": { "x": 0, "y": 24, "blur": 64, "spread": 0, "color": "panelShadow", "spec": "Panel shadow" },

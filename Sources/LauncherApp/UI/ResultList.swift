@@ -9,11 +9,13 @@ import SwiftUI
 struct ResultList: View {
     let model: ResultsModel
     let isKey: Bool
+    /// The panel's width, or less beside a view's detail pane.
+    var width: CGFloat = Design.Size.panelWidth
 
     var body: some View {
         ResultScroller(
             model: model, isKey: isKey, contentHeight: model.contentHeight, ask: model.scrollAsk)
-            .frame(width: Design.Size.panelWidth)
+            .frame(width: width)
             .accessibilityLabel("Results")
     }
 }

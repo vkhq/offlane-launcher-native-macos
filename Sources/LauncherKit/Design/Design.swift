@@ -185,6 +185,18 @@ public enum Design {
         public static let detailWidth: CGFloat = 300
         /// ours: a form's label column
         public static let formLabel: CGFloat = 160
+        /// ours: between a detail view's paragraphs
+        public static let paragraphGap: CGFloat = 8
+        /// ours: a form's one-line field
+        public static let fieldHeight: CGFloat = 28
+        /// ours: a form's tall text field
+        public static let fieldTall: CGFloat = 72
+        /// ours: a form field's corners
+        public static let fieldRadius: CGFloat = 6
+        /// ours: inside a form field
+        public static let fieldPadding: CGFloat = 8
+        /// ours: a detail or form view's sides
+        public static let pageSide: CGFloat = 20
     }
 
     /// Text in SF Pro (the system font): size and line height in points, weight as a number (400 regular, 510 between regular and semibold, 590 semibold).
@@ -211,6 +223,12 @@ public enum Design {
         public static let notice = DesignFont(size: 15, lineHeight: 17.9, weight: 590)
         /// ours: notes, a view's text and form labels
         public static let body = DesignFont(size: 13, lineHeight: 18, weight: 400)
+        /// ours: a detail view's first heading
+        public static let heading1 = DesignFont(size: 20, lineHeight: 25, weight: 590)
+        /// ours: a detail view's second heading
+        public static let heading2 = DesignFont(size: 17, lineHeight: 22, weight: 590)
+        /// ours: a detail view's lesser headings
+        public static let heading3 = DesignFont(size: 15, lineHeight: 20, weight: 590)
     }
 
     /// Drop shadows, as the design tool gives them (its blur is CSS's: twice the Gaussian's deviation).

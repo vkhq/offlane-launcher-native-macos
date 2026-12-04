@@ -12,6 +12,8 @@ import LauncherKit
 @MainActor
 final class PanelCore {
     let driver: PanelDriver
+    /// The views the core opens over the search.
+    let viewDriver: ViewDriver
     let effects: AppEffects
     private unowned let panel: PanelController
     private let link: CoreLink
@@ -38,6 +40,7 @@ final class PanelCore {
         self.panel = panel
         self.link = link
         driver = PanelDriver(core: link.connection)
+        viewDriver = ViewDriver(core: link.connection)
         effects = AppEffects(panel: panel)
         driver.host = effects
         wire(link: link, fixture: fixture)
@@ -59,18 +62,30 @@ final class PanelCore {
         driver.onActions = { [weak self] change in self?.actions(change) }
         driver.onSetText = { [weak self] text in self?.panel.field.setText(text) }
         driver.onHide = { [weak self] in self?.panel.hide() }
+        let views = viewDriver
         driver.onRunResult = { [weak self] result in
-            // The rest of what a run asks (opening, pasting, views) is the
+            // The rest of what a run asks (opening, pasting) is the
             // effects' to carry out.
-            if case .done(let done) = result, done.hide { self?.panel.hide() }
+            switch result {
+            case .done(let done): if done.hide { self?.panel.hide() }
+            case .push(let push): views.push(viewId: push.viewId, view: push.view)
+            case .unknown: break
+            }
         }
         driver.onError = { error in NSLog("Offlane Launcher: \(error)") }
+        wireViews()
 
-        panel.field.onText = { text, _ in driver.edited(text) }
+        panel.field.onText = { text, _ in
+            if views.top?.list != nil { views.typed(text) } else if !views.isOpen { driver.edited(text) }
+        }
         panel.field.onCommand = { [weak self] command in self?.fieldCommand(command) ?? false }
         panel.panel.onKeyDown = { [weak self] event in self?.keyDown(event) ?? false }
         panel.panel.onFlagsChanged = { [weak self] event in self?.flagsChanged(event) }
-        panel.onActionsKey = { driver.key(.command("k", shift: false)) }
+        panel.onActionsKey = { [weak self] in
+            // A view's rows have no ⌘K list yet (the core sends none for them).
+            guard self?.viewDriver.isOpen != true else { return }
+            driver.key(.command("k", shift: false))
+        }
         panel.onFooterKey = { key in
             guard driver.takes(key) else { return }
             driver.key(key)
@@ -80,6 +95,11 @@ final class PanelCore {
             driver.blurred()
         }
         panel.results.onRun = { item in driver.clicked(item) }
+        panel.views.results.onRun = { item in views.clicked(item.id) }
+        panel.views.results.onPointed = { [weak self] index in
+            guard let rows = self?.viewDriver.top?.rows, rows.indices.contains(index) else { return }
+            views.select(rows[index].id)
+        }
         panel.results.onPointed = { index in driver.pointed(at: index) }
         panel.actions.onRun = { action in driver.runAction(action) }
         let closed = panel.actions.onClose
@@ -99,9 +119,12 @@ final class PanelCore {
             press = nil
             lastDrag = nil
             effects.previews.close()
+            views.clear()
             driver.hidden()
         }
-        link.onEvent.append { name, payload in driver.event(name, payload: payload) }
+        link.onEvent.append { name, payload in
+            if !views.event(name, payload: payload) { driver.event(name, payload: payload) }
+        }
         link.onRefetch.append { [weak self] _ in
             // A new connection: the core is told again on the next show.
             self?.toldAccessibility = nil
@@ -123,6 +146,74 @@ final class PanelCore {
         }
     }
 
+    /// The views' driver joined to the panel: what it has drawn, a row of
+    /// a view run as the search's are, a form's answer carried out as a
+    /// run's.
+    private func wireViews() {
+        let driver = driver
+        let views = viewDriver
+        views.onChange = { [weak self] stack in self?.viewsChanged(stack) }
+        views.onRun = { itemId, secondary, query in
+            driver.runFromView(itemId: itemId, secondary: secondary, query: query)
+        }
+        views.onFormResult = { result in driver.settleForm(result) }
+        views.onError = { error in NSLog("Offlane Launcher: \(error)") }
+        panel.views.onBack = { views.back() }
+        panel.views.onFilter = { views.choose(filter: $0) }
+        panel.views.onEdited = { views.edited($0) }
+        panel.views.onSubmit = { views.submit() }
+    }
+
+    /// The views changed: drawn; another one on top (or none) puts its
+    /// text in the field, or hides the field for a page or a form.
+    private func viewsChanged(_ stack: ViewStack) {
+        let before = panel.views.top?.viewId
+        let top = stack.top
+        panel.views.show(top, resolved: top.flatMap { viewDriver.resolved[$0.viewId] } ?? [:])
+        guard top?.viewId != before else { return }
+        let field = panel.field
+        if let top, let list = top.list {
+            field.isHidden = false
+            field.setPlaceholder(list.searchPlaceholder ?? "Search \(list.title)…", label: list.title)
+            field.setText(top.query)
+            panel.panel.makeFirstResponder(field)
+        } else if top != nil {
+            // A form's first field takes the keys as it shows; a page has
+            // none to give them.
+            field.isHidden = true
+            panel.panel.makeFirstResponder(nil)
+        } else {
+            field.isHidden = false
+            field.setPlaceholder(KeyField.searchPlaceholder, label: KeyField.searchLabel)
+            field.setText(driver.query)
+            panel.panel.makeFirstResponder(field)
+        }
+        if panel.isShown, let title = top.flatMap({ SearchRow.title($0.view) }) { panel.results.announce(title) }
+    }
+
+    /// A key while a view is up, before what has the keys sees it: Esc and
+    /// ⌘[ go back, ⌘↵ runs a list's row's second action or sends a form.
+    /// True if taken.
+    private func viewKey(_ event: NSEvent, flags: NSEvent.ModifierFlags) -> Bool {
+        guard let top = viewDriver.top, !panel.views.recording else { return false }
+        let others = flags.subtracting([.numericPad, .function, .capsLock])
+        if event.keyCode == 53, others.isEmpty {
+            if panel.field.isComposing { return false }
+            if !event.isARepeat { viewDriver.back() }
+            return true
+        }
+        if others == .command, event.charactersIgnoringModifiers == "[" {
+            viewDriver.back()
+            return true
+        }
+        if others == .command, Self.isReturn(event) {
+            if event.isARepeat { return true }
+            if case .form = top.view { viewDriver.submit() } else { viewDriver.enter(secondary: true) }
+            return true
+        }
+        return false
+    }
+
     /// Tells the core whether macOS lets this launcher paste, when that
     /// changed (Settings' Permissions rows).
     private func tellAccessibility() {
@@ -140,6 +231,11 @@ final class PanelCore {
     /// asked which files go with it, and the drag begins with them if the
     /// button is still down by then.
     private func mouse(_ event: NSEvent) {
+        // A view's rows aren't dragged out (yet): the search's are under it.
+        if viewDriver.isOpen {
+            press = nil
+            return
+        }
         switch event.type {
         case .leftMouseDown:
             lastDrag = nil
@@ -166,6 +262,18 @@ final class PanelCore {
 
     /// ↑/↓ (⌃P/⌃N), ↵, ⇥, Esc from the field's text system.
     private func fieldCommand(_ command: FieldCommand) -> Bool {
+        // In a list view the field's keys are the view's.
+        if viewDriver.top?.list != nil {
+            switch command {
+            case .up: viewDriver.move(-1)
+            case .down: viewDriver.move(1)
+            case .enter: viewDriver.enter()
+            case .escape: viewDriver.back()
+            case .tab, .backtab: break
+            case .backspace: return false
+            }
+            return true
+        }
         // ↵ with the notice up is its Open Offlane.
         if command == .enter, panel.state.notice?.offersOpen == true {
             openOfflaneAsked()
@@ -204,6 +312,10 @@ final class PanelCore {
             if !event.isARepeat { effects.previews.close() }
             return true
         }
+        if viewDriver.isOpen {
+            // The search's own keys (⌘1–⌘9, ⌘Z, the numbers) aren't the view's.
+            return viewKey(event, flags: flags)
+        }
         let commandOnly = flags.contains(.command) && !flags.contains(.control) && !flags.contains(.option)
         if commandOnly, !panel.actions.isOpen {
             let character = event.charactersIgnoringModifiers ?? ""
@@ -221,6 +333,8 @@ final class PanelCore {
     private func flagsChanged(_ event: NSEvent) {
         let down = event.modifierFlags.intersection(.deviceIndependentFlagsMask).contains(.command)
         defer { command = down }
+        // ⌘ held shows the search's numbers, not a view's.
+        if viewDriver.isOpen { return }
         if down && !command {
             driver.key(.commandAlone)
         } else if !down && command {

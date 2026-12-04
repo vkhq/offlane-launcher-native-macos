@@ -34,6 +34,8 @@ final class PanelController {
     let field: KeyField
     let state = PanelState()
     let results = ResultsModel()
+    /// The views the core opened over the search.
+    let views = ViewsModel()
     let actions: ActionMenuModel
     /// The ⌘K menu's list for the selected row, as the core gives it; nil,
     /// none (fixture mode's, when no core answers ⌘K).
@@ -92,7 +94,7 @@ final class PanelController {
         field = KeyField.search()
         actions = ActionMenuModel()
         let host = NSHostingView(rootView: PanelView(
-            field: field, state: state, results: results,
+            field: field, state: state, results: results, views: views,
             onUnpin: { [weak self] in self?.unpin() },
             onFooterEntry: { [weak self] entry in self?.footerEntry(entry) }
         ))
@@ -118,6 +120,8 @@ final class PanelController {
         }
         panel.onKeyEquivalent = { [weak self] key in
             guard let self else { return false }
+            // A form's hotkey field takes every key pressed.
+            if views.recording { return false }
             switch key {
             case .close: hide()
             case .keepOpen: keepOpen(!state.keptOpen)

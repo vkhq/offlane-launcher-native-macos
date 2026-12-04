@@ -12,12 +12,15 @@ struct PanelView: View {
     let field: KeyField
     let state: PanelState
     let results: ResultsModel
+    /// The views the core opened over the search.
+    var views = ViewsModel()
     var onUnpin: () -> Void = {}
     /// One of the bar's actions was clicked.
     var onFooterEntry: (FooterShown.Entry) -> Void = { _ in }
 
     var body: some View {
-        PanelBody(field: field, state: state, results: results, onUnpin: onUnpin, onFooterEntry: onFooterEntry)
+        PanelBody(
+            field: field, state: state, results: results, views: views, onUnpin: onUnpin, onFooterEntry: onFooterEntry)
             .panelLook()
             // The window's title bar is hidden: the content fills it all.
             .ignoresSafeArea()
@@ -31,17 +34,22 @@ struct PanelBody: View {
     let field: KeyField
     let state: PanelState
     let results: ResultsModel
+    let views: ViewsModel
     let onUnpin: () -> Void
     let onFooterEntry: (FooterShown.Entry) -> Void
     @Environment(\.panelInk) private var ink
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Design.Size.panelRadius, style: .circular)
+        let open = state.notice == nil ? views.top : nil
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
-                SearchRow(field: field, state: state, onUnpin: onUnpin)
+                SearchRow(field: field, state: state, view: open, onUnpin: onUnpin, onBack: { views.onBack() })
                 if let notice = state.notice {
                     AwayNoticeView(notice: notice, onOpen: state.onOpenOfflane)
+                } else if let open {
+                    ViewBody(views: views, open: open, isKey: state.isKey)
+                        .frame(maxHeight: .infinity)
                 } else {
                     ResultList(model: results, isKey: state.isKey)
                         .frame(maxHeight: .infinity)
@@ -49,16 +57,35 @@ struct PanelBody: View {
             }
             if state.notice == nil {
                 BottomFade()
-                FooterView(
-                    footer: results.shown.footer ?? FooterShown(), onEntry: onFooterEntry, filter: state.filter
-                )
-                .padding(.bottom, Design.Size.footerBottom)
+                if let open {
+                    FooterView(
+                        footer: Self.footer(open, note: results.shown.footer?.said),
+                        onEntry: { _ in views.onSubmit() }, filter: views.filter)
+                    .padding(.bottom, Design.Size.footerBottom)
+                } else {
+                    FooterView(
+                        footer: results.shown.footer ?? FooterShown(), onEntry: onFooterEntry, filter: state.filter
+                    )
+                    .padding(.bottom, Design.Size.footerBottom)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(shape.fill(ink.fill))
         .clipShape(shape)
         .overlay(shape.strokeBorder(ink.border, lineWidth: Design.Size.panelBorder).allowsHitTesting(false))
+    }
+}
+
+extension PanelBody {
+    /// A view's footer: a form's button that sends it (⌘↵), and the note
+    /// a run left. (What a list view's rows do is the core's to say; it
+    /// sends no footer for them yet.)
+    static func footer(_ open: OpenView, note: String?) -> FooterShown {
+        if case .form(let form) = open.view {
+            return FooterShown(said: note, entries: [FooterShown.Entry(label: form.submit, keys: ["⌘", "↵"])])
+        }
+        return FooterShown(said: note, entries: [])
     }
 }
 

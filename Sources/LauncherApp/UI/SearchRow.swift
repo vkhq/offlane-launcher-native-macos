@@ -9,18 +9,40 @@ import SwiftUI
 struct SearchRow: View {
     let field: KeyField
     let state: PanelState
+    /// The view the core opened over the search, if any: Back in the
+    /// magnifier's place, and its title in the field's unless it is a list.
+    var view: OpenView?
     /// The pin was clicked: no longer kept open.
     var onUnpin: () -> Void = {}
+    /// The Back button was clicked.
+    var onBack: () -> Void = {}
     @Environment(\.panelInk) private var ink
 
     var body: some View {
+        let titled = view.flatMap { $0.list == nil ? Self.title($0.view) : nil }
         HStack(spacing: Design.Size.searchGap) {
-            SearchGlyph()
-                .frame(width: Design.Size.searchIcon, height: Design.Size.searchIcon)
-                .accessibilityHidden(true)
-            SearchField(field: field)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if let hint = state.tabHint {
+            if view != nil {
+                BackButton(action: onBack)
+            } else {
+                SearchGlyph()
+                    .frame(width: Design.Size.searchIcon, height: Design.Size.searchIcon)
+                    .accessibilityHidden(true)
+            }
+            ZStack(alignment: .leading) {
+                // The field stays in place (it keeps the search's text and
+                // editing), hidden while a page or form is up.
+                SearchField(field: field)
+                    .opacity(titled == nil ? 1 : 0)
+                    .allowsHitTesting(titled == nil)
+                if let titled {
+                    Text(titled)
+                        .designText(Design.Font.placeholder, ink.title)
+                        .truncationMode(.tail)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let hint = state.tabHint, view == nil {
                 HStack(spacing: Design.Size.primaryGap) {
                     Text(hint).designText(Design.Font.quickAI, ink.placeholder)
                     Keycap(glyph: "⇥")
@@ -37,6 +59,38 @@ struct SearchRow: View {
         .padding(.trailing, Design.Size.searchTrailing)
         .frame(maxWidth: .infinity)
         .frame(height: Design.Size.searchHeight)
+    }
+}
+
+extension SearchRow {
+    /// A view's title, as its header says it.
+    static func title(_ view: Contract.LauncherView) -> String? {
+        switch view {
+        case .list(let list): list.title
+        case .detail(let detail): detail.title
+        case .form(let form): form.untitled == true ? nil : form.title
+        case .unknown: nil
+        }
+    }
+}
+
+/// Back, in the magnifier's place while a view is up: the system's chevron,
+/// as a borderless button (Esc and ⌘[ do the same).
+struct BackButton: View {
+    let action: () -> Void
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.backward")
+                .font(Design.Font.placeholder.font)
+                .foregroundStyle(ink.secondary)
+                .frame(width: Design.Size.searchIcon, height: Design.Size.searchIcon)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .help("Back (Esc)")
+        .accessibilityLabel("Back")
     }
 }
 
