@@ -43,7 +43,19 @@ fi
 (cd "$work/package" && npm install --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null)
 socket="/tmp/ofl-e2e-$$.sock"
 secret="$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("hex"))')"
-OFFLANE_DEV_SECRET="$secret" nohup node "$work/package/$bin" --socket "$socket" >"$work/server.log" 2>&1 &
+# On macOS the core checks its peers' code signatures against its own,
+# even in development: under a signed node (as on GitHub's runners) the
+# server's own connection, made to put its fixtures in place as the
+# launcher, is the core's own program and refused as a launcher. A copy of
+# node signed ad hoc has no team, so the core checks no signatures, as a
+# development checkout runs (a request for the core).
+node_bin="$(command -v node)"
+if [ "$(uname)" = "Darwin" ]; then
+  cp "$node_bin" "$work/node"
+  codesign --force --sign - "$work/node" 2>/dev/null
+  node_bin="$work/node"
+fi
+OFFLANE_DEV_SECRET="$secret" nohup "$node_bin" "$work/package/$bin" --socket "$socket" >"$work/server.log" 2>&1 &
 echo $! >"$work/server.pid"
 for _ in $(seq 1 300); do
   [ -S "$socket" ] && break
