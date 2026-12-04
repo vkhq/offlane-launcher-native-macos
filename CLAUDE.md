@@ -37,6 +37,13 @@ behaviour or Chromium's rendering.**
   gate against reference shots is retired. Snapshot tests stay, as regression
   tests of the native app's own look (its goldens are its own renders, reviewed
   by eye in the Mac build's artifact), alongside behaviour tests.
+- **The panel's look is `design/launcher-spec.md` (owner, 4 Dec 2026).** Its
+  colours, font sizes, line heights, spacing, radii, shadows and blur are the
+  target, drawn with the system font (SF Pro) and native views; `design/launcher.svg`
+  is a picture of it, and the spec's numbers win where they differ. Where it
+  differs from the system colours chosen earlier, the spec wins. The design is
+  dark: the panel stays dark in light mode too. Reduce Transparency, Increase
+  Contrast and Reduce Motion still apply on top of it.
 - The rule that the launcher decides nothing (no ranking, matching or stores)
   is unchanged.
 
