@@ -970,17 +970,26 @@ panes, `Form`s with standard controls), not a copy of
 
 ### Phase N8: With the real core
 
-**N8.1 CI against the launcher test server.**
+**N8.1 CI against the launcher test server.** ⏳ Waiting (written in batch
+17, 4 Dec 2026): core release v1.4.0 has the launcher's screen (L8) but not
+the launcher principal (L3) or the test server (L5).
 
-- Build: `mac.yml` fetches core release `1.3.0` or later (`CORE_PIN`) and
-  starts its `launcher-test-server` (plain Node, development mode, fixture
-  apps and files) on a temporary socket. End-to-end tests:
+- Build: `mac.yml` fetches the release in `CORE_PIN` and starts its
+  `launcher-test-server` (plain Node, development mode, fixture apps and
+  files) on a temporary socket (`scripts/core-test-server.sh`, the Core test
+  server step), then runs the End to end step. End-to-end tests
+  (`Tests/LauncherAppTests/EndToEnd`):
   - type and see apps;
   - run a command;
   - open a quicklink form, submit it, and see it listed;
-  - a timer event reaches the menu;
+  - a timer reaches the menu;
   - copy text and see a clipboard row.
-- Needs core: L5, release `1.3.0`.
+- Written and compiled; skipped while the pinned release has no test server
+  (the script says "Waiting" and the step is left out). Moving `CORE_PIN` to
+  a release with L3 and L5 switches them on; then check the script's
+  assumptions (the bin's name, `--socket`, `OFFLANE_DEV_SECRET`) and the
+  fixtures' names in `EndToEnd` against the server.
+- Needs core: L3 and L5, in a release after v1.4.0.
 - Done when: green. `[mac]`
 
 **N8.2 On your Mac with a development core.** `npm start` in offlane-app
@@ -989,7 +998,9 @@ app, against your real data. With the classic launcher switched off (core plan
 L6), go through every section of section 9 that doesn't need a signed build.
 `[local][owner]`
 
-**N8.3 Speed budgets.** Done when the signposts on CI meet:
+**N8.3 Speed budgets.** ✅ Batch 17 (4 Dec 2026): measured through the
+fake core over a Unix socket, each written to `budgets.txt` in the
+`snapshots` artifact. Done when the Mac build meets:
 
 - hotkey to visible: under 30 ms;
 - a keystroke to the first chunk drawn: under 12 ms at the median through the
@@ -1048,7 +1059,8 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 14 ✅ | NR.4 (VoiceOver, keyboard access), NR.5 (⌘K as a menu) (see Batch 14 in Native findings). **You check the reworked panel in fixture mode, light and dark** | — |
 | 15 ✅ | The panel built to `design/launcher-spec.md`; N5.1–N5.3 with standard controls (see Batch 15 in Native findings). **You compare the design frame with `design/launcher.svg`** | — |
 | 16 ✅ | N6.1–N6.4, N7.1, N7.2 (see Batch 16 in Native findings). **You check the launcher in fixture mode end to end** | — |
-| 17 | N8.1, N8.3 | **Core release `1.3.0`** (core plan wave 14) |
+| 17 ✅ | `CORE_PIN` v1.4.0 and the wire types generated from its schema; the launcher and its fake core on v1.4.0's own methods, events and shapes (L8, the launcher's screen); N8.3; N8.1 written and waiting (see Batch 17 in Native findings) | Core release v1.4.0 |
+| — | N8.1 switched on: move `CORE_PIN` | A core release with L3 (the launcher principal) and L5 (the test server) |
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
 | 18 | N9.1, N9.2, then M2 | — |
 | 19 | N10.1. Then N10.2 with you | Core plan L6 and C8.4 |
@@ -1368,6 +1380,15 @@ for a failing Mac run.
     installed app, Accessibility's Allow… opening System Settings;
   - an input method (Japanese Kana) in the search field: the core is
     asked as you compose, and once more as you commit.
+- **Batch 17 (core v1.4.0's screen, in fixture mode or with a development
+  core once L3 is out):** ⌥Space and an item's hotkey over other apps, now
+  held as the core asks (`holdHotkey`, `registerHotkey`); Add App… and
+  Choose… in Settings, now the core's `choose` request answered by a sheet;
+  a quicklink with `{selection}` reading the selected text in another app
+  (the core's `selection` request); Open at Login set from Offlane's own
+  settings (the core's `openAtLogin` request); the menu's Pause Clipboard
+  History and a timer's Cancel; `scripts/idle-budget.sh` on your Mac, to
+  compare with the runner's numbers.
 - **N8.2 (real data, development core):**
   - apps, files and the calculator;
   - quicklinks with `{selection}`;
@@ -2735,6 +2756,108 @@ What the batches learned, newest last.
   Accessibility prompt's key as shared state, two test asserts reading
   the fake core in an autoclosure, the window titled "Untitled" after
   changing panes, and the test registrar outliving its test, all fixed.
+
+**Batch 17 (core v1.4.0: the generated wire, the screen over the socket; N8.3; N8.1 waiting), 4 Dec 2026**
+
+- **The core's own wire, generated.** `CORE_PIN` is v1.4.0;
+  `scripts/update-core-reference.sh` copies its wire files at the tag and
+  `dist/core-api.schema.json` from the release's tarball (checked against
+  its SHA-256), and `npm run gen:contract` makes
+  `Sources/LauncherKit/Contract/ContractTypes.swift` from that schema alone
+  (no hand copies): every method (`Contract.Methods`, params and result),
+  topic (`Contract.Topic`), the screen's requests
+  (`Contract.LauncherScreenRequest`) and `$defs`, closed enums as such,
+  unknown fields kept. The Mac build checks the copy against the release
+  (`--check`) and the generated files against the generators.
+  `SchemaCheck` holds every message to the schema, in both directions,
+  in the fake core (problems fail the tests) and in the contract tests.
+- **Provisional pieces replaced by v1.4.0's.**
+  - Connecting: the core's `challenge`, then `hello` with `protocol`,
+    `client: "launcher"`, `build` (and `dev` for a development core),
+    `subscribe` to the launcher's topics, then `launcher.attach`.
+  - The screen (L8): the core's requests on `launcher:screen` (turnOn,
+    turnOff, holdHotkey, registerHotkey, unregisterHotkey, choose,
+    selection, askAccessibility, openAtLogin, followRun, runsChanged,
+    effects) are carried out by `ScreenDriver` and answered with
+    `launcher.hotkeyResult`, `launcher.chosen`, `launcher.context` and
+    `launcher.carriedOut`; an item's hotkey is `launcher.hotkeyPressed`,
+    the core running it and sending its effects back; `launcher:detached`
+    when another launcher is the screen. What only the screen knows
+    (visible, can paste, trusted, menu bar shown, Open at Login) is told
+    with `launcher.context`, and again on each new connection.
+  - The launcher's own provisional `launcher.hotkeys`, `launcher.settings`
+    patches, `clipboardPause`, `addExcludedApp{path}`,
+    `chooseScriptsFolder{path}`, the front app on show and the `hotkey`
+    flag on runs are gone: Settings uses `launcher.settings.get/set`,
+    `excludedApps.add` and `scripts.chooseFolder` (the core asks the
+    screen to `choose`), the menu `launcher.menu{hotkey}`,
+    `pauseClipboard`, `resumeClipboard`, `cancelTimer` and the
+    `launcher:menu` topic; runs are `launcher.run{itemId, action, query}`
+    answered `{value, effects}`; ⌘K is `launcher.actions` (descriptors,
+    grouped by `group`); views are `launcher:push-view` and
+    `launcher:view-patch`, `viewSearch`, `submitForm`, `resolveForm`;
+    `launcher.undo`, `launcher.dragOut`, `launcher.shown`/`hidden`/
+    `searched`, `launcher.holdHistory`.
+  - Effects are v1.4.0's: `open` is `{url}` or `{path}` with an optional
+    `app` (an app opened is its bundle's path), `copy` text or files,
+    `paste` text, `show`, `keepOpen`, `openPage`, `beep`, `menuBarNote`.
+  - The fake core speaks exactly the schema: its scenarios are written in
+    the generated types, and every message it sends or hears is checked.
+    The effects tour's Open With… is the `do` action followed by the
+    core's `choose` (an app), and its `{selection}` quicklink the core's
+    `selection` request.
+  - `--fixture idle` serves the tour's fake core over a socket in the app,
+    the panel not shown, for the idle budgets.
+- **Still provisional** (`LauncherAnswers.swift`; requests below).
+- **Requests for the core:**
+  - **The search as the panel draws it.** v1.4.0's `launcher.search`
+    answers scored items for the page to rank, group and merge with its
+    own frecency; the launcher decides none of that, so it still asks
+    `launcher.native.search{text, seq}` for the sections in order, the
+    notes under them, aliases and footer labels per row, and what ⌘↵ runs
+    per row (`secondary`), with later parts (files) on
+    `launcher:native-results`. Without it the end-to-end "type and see
+    apps" can't pass against the real core.
+  - ⌘↵ in a view's list (no `secondary` there), and ⌘K's own filter
+    (`launcher.actions` has no `filter`: the menu's type-select filters
+    for now, the core not asked).
+  - The words of ⌘K's group headings (`file` → File, `tools` → Tools) and
+    the menu's "5 Minutes" are the reference page's, written in the
+    launcher; the core could send them.
+  - `ActionId` is closed and has no `open-with`: the tour uses `do`.
+  - A run's effects that fail on the screen (a paste refused) have no
+    report back from a run (`carriedOut` is only for the core's own
+    `effects` request); the launcher says "Couldn't paste…" itself.
+  - Paste of a picture: `paste` carries text only; a picture needs the
+    binary frame named in the schema's framing, with no answer using it.
+  - `openPage` for the native launcher: it brings Offlane forward; which
+    page shows is Offlane's.
+  - `rejected` in the settings state: taken as "the hotkey asked for
+    wasn't held", the hotkey before kept; confirm.
+  - Open at Login is the launcher's (`SMAppService` on itself) and told
+    with `launcher.context`; the core's `openAtLogin` request sets it.
+  - `followRun` and `pillOf`: stored, nothing drawn yet (a pill near the
+    pointer is to design).
+  - The front app is no longer sent on show; nothing in v1.4.0 asks for it.
+  - **L3 and L5** for N8.1, and the test server as
+    `scripts/core-test-server.sh` takes it (the package's
+    `launcher-test-server` bin, `--socket <path>`, the development secret
+    in `OFFLANE_DEV_SECRET`, the socket made once ready), or tell us its
+    shape.
+- **N8.3, the speed budgets** (`Tests/LauncherAppTests/Speed`, run on
+  their own in the Speed budgets step with `SPEED_BUDGETS=1`, so the
+  parallel tests' load doesn't measure the runner):
+  - hotkey to visible: the hub's hotkey press (a registrar standing for
+    Carbon's) to the panel on screen and drawn, median of 15;
+  - keystroke to first chunk: a character into the field's editor to the
+    fake core's rows for it, over the socket, laid out and drawn, median
+    of 29 (the first warms up);
+  - 500 rows: scrolled 24 pt a frame, each frame laid out and drawn, at
+    most one frame in twenty over 1/120 s;
+  - idle memory and CPU: `scripts/idle-budget.sh` on the built app with
+    `--fixture idle`, after 10 s, physical footprint under 40 MB and at
+    most 0.03 s of CPU time over 30 s.
+- **Verified.** VERIFIED_PLACEHOLDER
 
 ## 10. Risks
 
