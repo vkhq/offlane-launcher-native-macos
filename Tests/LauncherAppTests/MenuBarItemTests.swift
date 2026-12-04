@@ -85,10 +85,10 @@ final class MenuBarItemTests: XCTestCase {
     }
 
     func testAcceleratorsAsKeyEquivalents() {
-        XCTAssertEqual(MenuKey.equivalent("Control+Alt+T")?.key, "t")
-        XCTAssertEqual(MenuKey.equivalent("Control+Alt+T")?.modifiers, [.control, .option])
-        XCTAssertEqual(MenuKey.equivalent("Command+Shift+F5")?.key, String(Character(UnicodeScalar(NSF5FunctionKey)!)))
-        XCTAssertNil(MenuKey.equivalent("Hyper+K"))
+        XCTAssertEqual(MenuBarKey.equivalent("Control+Alt+T")?.key, "t")
+        XCTAssertEqual(MenuBarKey.equivalent("Control+Alt+T")?.modifiers, [.control, .option])
+        XCTAssertEqual(MenuBarKey.equivalent("Command+Shift+F5")?.key, String(Character(UnicodeScalar(NSF5FunctionKey)!)))
+        XCTAssertNil(MenuBarKey.equivalent("Hyper+K"))
     }
 
     static func titles(_ menu: NSMenu) -> [String] {

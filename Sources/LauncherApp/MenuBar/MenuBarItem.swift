@@ -104,7 +104,7 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
             let item = NSMenuItem(title: title, action: #selector(chosen(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = Box(command)
-            if let hotkey, let key = MenuKey.equivalent(hotkey) {
+            if let hotkey, let key = MenuBarKey.equivalent(hotkey) {
                 item.keyEquivalent = key.key
                 item.keyEquivalentModifierMask = key.modifiers
             }
@@ -155,7 +155,7 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
 
 /// An accelerator as a menu item's key equivalent, so a menu shows the
 /// hotkey beside what it does.
-enum MenuKey {
+enum MenuBarKey {
     static func equivalent(_ accelerator: String) -> (key: String, modifiers: NSEvent.ModifierFlags)? {
         var parts = accelerator.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
         guard let name = parts.popLast(), !name.isEmpty else { return nil }

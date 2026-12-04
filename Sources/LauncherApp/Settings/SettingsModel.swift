@@ -119,7 +119,8 @@ final class SettingsModel {
 @MainActor
 enum AccessibilityAsk {
     static func ask() {
-        let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+        // The value of kAXTrustedCheckOptionPrompt, which Swift 6 sees as shared state.
+        let prompt = "AXTrustedCheckOptionPrompt"
         if AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary) { return }
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
