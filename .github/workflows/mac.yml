@@ -72,6 +72,7 @@ jobs:
           test -z "$(git status --porcelain -- Sources Tests)"
 
       - name: Build
+        id: build
         run: swift build
 
       - name: Tests on macOS
@@ -91,12 +92,14 @@ jobs:
 
       # Against the real core: its launcher test server, from CORE_PIN's
       # release. The end-to-end tests must run: a skip fails the step.
+      # They run even when an earlier test step failed (a budget missed on a
+      # slow runner says nothing about them).
       - name: Core test server
-        if: ${{ inputs.tests }}
+        if: ${{ !cancelled() && inputs.tests && steps.build.outcome == 'success' }}
         run: scripts/core-test-server.sh
 
       - name: End to end
-        if: ${{ inputs.tests }}
+        if: ${{ !cancelled() && inputs.tests && steps.build.outcome == 'success' }}
         env:
           SNAPSHOT_OUT: build/snapshots
           OFFLANE_E2E_REQUIRED: "1"
