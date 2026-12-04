@@ -1015,14 +1015,17 @@ fake core over a Unix socket, each written to `budgets.txt` in the
 
 Revised in batch 11 (the parity sweep is retired).
 
-**N9.1 Accessibility audit.** Build: an audit test over every state
+**N9.1 Accessibility audit.** ✅ Batch 18 (4 Dec 2026), the audit test
+passing; your 10 minutes with VoiceOver are in section 9 (Batch 18). Build: an audit test over every state
 (every element labelled, roles right, nothing unreachable by the keyboard),
 VoiceOver announcements for the selection, notes and toasts; Increase
 Contrast, Reduce Transparency, Reduce Motion and larger text checked by
 goldens. Done when: the audit test passes. You do 10 minutes with VoiceOver.
 `[mac][owner]`
 
-**N9.2 HIG review.** Re-pin `APP_PIN` and `CORE_PIN` for content, go through
+**N9.2 HIG review.** ✅ Batch 18 (4 Dec 2026), the review and its fixes;
+`APP_PIN` not re-pinned (see Batch 18 in Native findings), `CORE_PIN` stays
+v1.4.0 (no newer release); **M2** is yours (section 9, Batch 18). Re-pin `APP_PIN` and `CORE_PIN` for content, go through
 every state against the Human Interface Guidelines (menus, keyboard, focus,
 wording), fix, re-record goldens, then **M2**: you use it for a day over real
 desktops, light and dark. `[mac][owner]`
@@ -1062,7 +1065,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 17 ✅ | `CORE_PIN` v1.4.0 and the wire types generated from its schema; the launcher and its fake core on v1.4.0's own methods, events and shapes (L8, the launcher's screen); N8.3; N8.1 written and waiting (see Batch 17 in Native findings) | Core release v1.4.0 |
 | — | N8.1 switched on: move `CORE_PIN` | A core release with L3 (the launcher principal) and L5 (the test server) |
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
-| 18 | N9.1, N9.2, then M2 | — |
+| 18 ✅ | N9.1, N9.2 (see Batch 18 in Native findings). **You do the VoiceOver session and M2** (section 9, Batch 18) | — |
 | 19 | N10.1. Then N10.2 with you | Core plan L6 and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1400,6 +1403,64 @@ for a failing Mac run.
   - a system command (Sleep, Lock);
   - killing the core mid-use: the panel dims, then recovers.
 - **N9:** VoiceOver for 10 minutes; a second display (both Show On modes).
+- **Batch 18 (N9; `scripts/get-mac-build.sh claude/determined-planck-o3nl2n`,
+  quit the Electron launcher first; fixture mode with
+  `open "Offlane Launcher.app" --args --fixture effects` unless a step
+  says otherwise).**
+  - **VoiceOver, 10 minutes** (⌘F5 on; VO is ⌃⌥). With Safari in front:
+    1. ⌥Space: VoiceOver says "Search Offlane, search text field". Type
+       "saf": ↓ and ↑ say each row as it is selected ("Safari,
+       Application, 1 of …"); the keys stay in the field throughout.
+    2. VO-→ from the field: the rows' heading ("Results", a heading),
+       the rows as buttons with their kind and place, then the bar's
+       buttons: "Open Application, Return", "Reveal in Finder, Command
+       Return", "Actions, Command K" (keys said in words, not symbols).
+       The bar comes after the rows, not before. VO-Space on a row runs it.
+    3. ⌘K: the menu is read as a menu, each item with its key. Esc closes
+       it and VoiceOver is back in the field.
+    4. On the file row, ⌘K › Move to Trash: the sheet is read ("Move to
+       Trash?", the file's name, the red button, Cancel); Esc cancels.
+    5. Copy Path from ⌘K: the note in the bar is spoken as it comes.
+    6. Quit Offlane (or run the launcher with no core) and show the
+       panel: "Offlane isn't running" is spoken, and the Open Offlane
+       button is read with its hint. While it connects, the spinner is
+       read as "Connecting".
+    7. A list view with a filter (clipboard history, or `--fixture
+       20-list-detail`): ⌘P opens the filter's menu with its name as the
+       header and the chosen type ticked; choosing one changes the rows.
+       The filter pill is read as "Type, All Types". The detail pane's
+       facts are read as label, then value ("From, Notes").
+    8. A form (Create Quicklink): ⇥ goes field to field, each read by its
+       label; an error is read with its field's name.
+    9. Settings (⌘, or the menu bar menu): each switch and pop-up is read
+       by its row's title ("Show in Menu Bar, on, switch"), not as an
+       unlabelled button.
+  - **Full keyboard access** (System Settings › Keyboard › Keyboard
+    navigation on): ⇥ from the field reaches the bar's buttons and, in a
+    list view, the filter pill; Space presses each.
+  - **Zoom** (Accessibility › Zoom, "Follow keyboard focus"): zoomed in,
+    ↓ through the rows keeps the selected row in view.
+  - **Increase Contrast and Reduce Transparency** (Accessibility ›
+    Display), each on its own, then both: the panel stays dark, its
+    border, keycaps and secondary text stronger with Increase Contrast
+    (compare `02-saf-contrast-dark.png` in the `snapshots` artifact), the
+    panel opaque with Reduce Transparency.
+  - **Reduce Motion** on: the panel and the small notice (an item hotkey,
+    ⌃⌥T) appear and go at once, with no fade.
+  - **Menus:** with Settings in front, the menu bar's File menu has Close
+    ⌘W, the Window menu Minimize, Zoom and Bring All to Front; in the
+    panel ⌘W still hides it.
+  - **Settings › Data** with the database problem (the fixture's sample):
+    Reset… asks "Delete the launcher's encrypted data?" with a red
+    **Delete Encrypted Data** button and "This can't be undone."
+  - **M2** (the real panel over real desktops, a day of use): with a
+    development core (or fixture mode until L3), use ⌥Space for your
+    normal work for a day, half of it in light mode and half in dark, on
+    a busy desktop picture and a plain one, over full-screen apps, on a
+    second Space and a second display. Note anything that doesn't read as
+    a Mac app: a key that does nothing, a menu or tooltip worded oddly,
+    focus landing somewhere unexpected after a menu, sheet or Settings,
+    the shadow or material looking wrong on a light desktop.
 - **N10.2:** the signed and notarised Offlane.app; the launcher starts at
   login with the core; the classic launcher is off.
 
@@ -2889,6 +2950,102 @@ What the batches learned, newest last.
   joining after the fake core had attached, the show's own search going
   after what was typed, the sample settings already excluding an app, and
   the Settings recording bug above, all fixed.
+
+**Batch 18 (N9.1 accessibility audit, N9.2 HIG review), 4 Dec 2026**
+
+- **The audit** (`Tests/LauncherAppTests/Accessibility`). Each state is
+  drawn in a window, as the snapshots are, and its accessibility tree
+  walked as an assistive app sees it (each element's own accessibility
+  methods, then the old attributes). SwiftUI makes its elements only for
+  an assistive app, so the test tells the app one is there
+  (`AXEnhancedUserInterface` and `AXManualAccessibility`), as VoiceOver
+  does on connecting. Covered: every recorded state of the search (17),
+  the four views, the four away notices and the six Settings panes. The
+  rules: every control (button, switch, pop-up, field…) has a label and
+  a size; every picture is said or hidden; a busy spinner is labelled;
+  nothing of unknown role says something; in the panel every control's
+  identifier (`PanelControl`, LauncherKit: `panel.row.3`, `panel.back`…)
+  names the keys that reach it, so nothing is for the pointer alone; each
+  row is one button said as `RowSpeech` has it; the bar's actions are
+  said with their keys in words; the field is one search field; the rows
+  are read before the bar. Each tree is written to the `snapshots`
+  artifact (`a11y/<state>.txt`) to read.
+- **What the audit found, fixed:**
+  - the list view's filter could only be reached with the pointer (or
+    full keyboard access): it is now an `NSMenu` (its name as the header,
+    the chosen one ticked) popped up by its pill or **⌘P**, as the
+    reference's list view has it;
+  - Settings' switches and pop-ups had no label (their label is two
+    lines of text, which SwiftUI didn't give them): each is labelled by
+    its row's title;
+  - a page's facts were elements of unknown role: each is now text, its
+    label then its value;
+  - the connecting spinner had no label ("Connecting");
+  - VoiceOver read the bar before the rows: the field and rows now come
+    first;
+  - the search field's label and role are set on its cell too.
+- **Announcements:** the selection (batch 14), notes and toasts (13), the
+  item hotkey's notice (16) and a view's title (15) were already said; a
+  new test hears the away notice said as the core goes.
+- **The display settings by golden:** Increase Contrast and Reduce
+  Transparency can't be had offscreen from the system, so the panel's own
+  colours for them (`PanelInk`) are forced in the snapshots
+  (`PanelLook.forced`): `02-saf` and `06-aliases` with `-contrast` and
+  `-opaque`, dark and light. System controls (Settings, the form's
+  pop-ups) follow the settings by themselves. Reduce Motion: the panel's
+  fade and the notice's were already gated, with tests; nothing else
+  moves. **Larger text:** macOS has no text size setting that reaches an
+  app like this one (Accessibility › Display › Text Size lists Apple's
+  own apps); the panel keeps the design's sizes. What macOS offers for
+  low vision (Zoom following keyboard focus, Hover Text) needs right
+  frames and focus, which the audit checks; Zoom is in the owner checks.
+- **The HIG review, fixed:**
+  - keys are drawn as the Mac draws them: modifiers in ⌃⌥⇧⌘ order, Return
+    as ↩ (the design's own keycap; the core sends "↵" and "⌘⇧P"),
+    `KeyGlyphs` (LauncherKit); VoiceOver hears them as words ("Shift
+    Command P");
+  - the main menu: Close ⌘W moved to a File menu; the Window menu has
+    Minimize, Zoom and Bring All to Front;
+  - tooltips say what a click does: the pin "Stop Keeping Open (⇧⌘L)",
+    Back "Back (⎋)", the filter "Type: All Types (⌘P)";
+  - Settings' database reset asked "Delete …?" over a "Reset" button: the
+    button is now "Delete Encrypted Data" (or "Delete Clipboard
+    History"), with "This can't be undone."; "learnt" is "learned".
+- **Reviewed and kept:** ⌘K's menu (headers, separators, key
+  equivalents, red destructive items); the confirmation sheet's default
+  button is the destructive action, since the core's ask-twice means ↩
+  confirms (Finder's Empty Trash does the same); Settings opens with no
+  field focused (batch 17); the panel's field takes the keys on every
+  show and after every menu and sheet; the menu bar menu's wording.
+- **Not re-pinned: `APP_PIN`.** offlane-app's `main` (f30b9cb, "Launcher
+  works with Offlane's background part over its socket") has moved files
+  `scripts/update-reference.sh` copies (the tools manifest and shared
+  helpers) into the core, so the script stops on them. Re-pinning means a
+  new path list and fixtures, a piece of work of its own, and the content
+  comes from the core now anyway. `CORE_PIN` stays v1.4.0 (no newer
+  release).
+- **Verified.** Linux (session): LauncherKit's 251 tests (new: key glyphs
+  ordered and spoken, the footer's keys, the keyboard map table). Mac:
+  run [47287970117](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47287970117)
+  (tests on, at the last code commit) green on its second attempt: every
+  app test (new: the audit over every state, view, away notice and
+  Settings pane; ⌘P's filter menu and choosing; the away notice said; the
+  main menu's File and Window items), the snapshots against their
+  goldens, the speed budgets (hotkey to visible median 6.9 ms, keystroke
+  to first chunk 5.4 ms) and the idle budgets (20.0 MB, 0.03 s of CPU
+  over 30 s, at its limit as in batch 17). Its first attempt missed the
+  keystroke budget (median 12.8 ms) on the same commit, and run
+  47287322765 the idle CPU (0.04 s): the runners vary that much, so the
+  idle CPU budget and the 12 ms median are worth measuring on your Mac
+  (`scripts/idle-budget.sh`) before tightening or loosening them. Goldens were recorded in run
+  [47287322765](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47287322765)
+  and looked at: 36 changed only by the bar's ↩ (and the form's ⌘↩), 8
+  new for contrast and transparency. Runs before: the audit reading only
+  the old attributes (AppKit's views but none of SwiftUI's), then
+  SwiftUI's elements missing until the app was told an assistive app is
+  there, then the findings above, all fixed. One run had two panel
+  behaviour tests time out once (focus settling under load); they passed
+  on every run after.
 
 ## 10. Risks
 
