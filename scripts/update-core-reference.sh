@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Refreshes reference/offlane-core: a read-only copy of the core's wire (the
 # framing and JSON-RPC shape every client speaks) and of where its socket is
-# (the rule every client works the path out by) from offlane-core at the
+# (the rule every client works the path out by) and of the handshake (the
+# bytes a packaged launcher's proof covers) from offlane-core at the
 # release tag in CORE_PIN, and the release's API schema
 # (dist/core-api.schema.json, from the tarball the release attaches, checked
 # against its SHA-256) and the launcher fixtures packed with it, which scripts/gen-contract.mjs makes the launcher's
@@ -27,6 +28,9 @@ paths=(
   shared/core/wire.ts
   src/transport/frames.ts
   src/transport/folder.ts
+  src/transport/handshake.ts
+  shared/core/principal.ts
+  shared/core/scopes.ts
   tests/wire.test.ts
   tests/frames.test.ts
   tests/folder.test.ts

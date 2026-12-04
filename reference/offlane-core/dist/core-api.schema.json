@@ -3,7 +3,7 @@
   "$id": "https://github.com/vkhq/offlane-core/core-api.schema.json",
   "title": "Offlane's core API",
   "description": "Every method, topic and message of the socket protocol, generated from the code. Messages are JSON-RPC 2.0 without batches; a client says hello before anything else.",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "protocol": {
     "lowest": 1,
     "highest": 1
@@ -343,6 +343,13 @@
       "variable": "OFFLANE_DEV_SECRET",
       "file": "dev-secret",
       "description": "A core run from a checkout (build \"development\") asks no proof: every client proves itself with the development secret instead, 32 bytes sent as 64 lowercase hex digits in hello.dev. Where the runtime it runs on is signed by a team, it still turns away a peer it can tell is one of Offlane's other programs; the launcher's test server never reads a signature at all, so the secret is its only check on any Mac. The core takes it from OFFLANE_DEV_SECRET when it is started with one, or else makes one; either way it writes the 32 bytes to dev-secret in the socket's folder, readable by the person alone, and removes it when it stops. A development client, such as a launcher, takes the same from OFFLANE_DEV_SECRET or reads that file. A packaged core never reads or takes it."
+    },
+    "launcherSecret": {
+      "service": "app.offlane.launcher-secret",
+      "account": "launcher",
+      "keychain": "login",
+      "launcher": "Contents/Library/LoginItems/Offlane Launcher.app",
+      "description": "A packaged launcher answers the challenge with its own secret, never the app's: hello.proof is HMAC-SHA256 under it of the nonce's 32 bytes then the connection id's UTF-8 bytes, as 64 lowercase hex digits. The secret is 32 bytes, made by a packaged core the first time it runs and kept in one generic-password item of the person's login keychain (the file-based keychain: no access group, no kSecUseDataProtectionKeychain), with service app.offlane.launcher-secret and account launcher. Its access list trusts the core and the launcher at Contents/Library/LoginItems/Offlane Launcher.app inside Offlane.app, by designated requirement, so both read it without the person being asked and keep doing so across updates signed the same way; the core trusts the launcher only once its code passes the launcher's requirement. The launcher reads it with kSecUseAuthenticationUI set to kSecUseAuthenticationUIFail, so a refusal is an error and never a dialog; it never makes, changes or removes it. Where the launcher isn't in the app, the item trusts the core alone, and it is made again for both once an update brings the launcher. Erasing Offlane's data replaces it with a new one, so a launcher whose proof is refused reads it again before it tries again. A core run from a checkout never makes or reads it."
     }
   },
   "methods": {
@@ -3680,7 +3687,7 @@
             "method": "challenge",
             "params": {
               "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
-              "connection": "fbdioM-Y8bdY8MdD"
+              "connection": "aKRKg9Mmpn53Or9P"
             }
           }
         },
@@ -3709,7 +3716,7 @@
             "id": 1,
             "result": {
               "protocol": 1,
-              "core": "1.5.1",
+              "core": "1.6.0",
               "principal": {
                 "kind": "launcher",
                 "name": "Offlane Launcher"
@@ -3718,7 +3725,7 @@
                 "catalog.read",
                 "launcher"
               ],
-              "connection": "fbdioM-Y8bdY8MdD"
+              "connection": "aKRKg9Mmpn53Or9P"
             }
           }
         },
@@ -3785,7 +3792,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "holdHotkey",
-                "id": "aXYctBKsp-1i",
+                "id": "47eXDdMEY__d",
                 "accelerator": "Alt+Space"
               }
             }
@@ -3805,9 +3812,9 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "b291bdd9-4c56-4b68-a2d6-4ab2f9ac1c83",
+                    "id": "d8db14f2-287e-4701-a6b7-bce54cc71171",
                     "name": "bread",
-                    "ends": "5:33"
+                    "ends": "6:21"
                   }
                 ],
                 "clipboard": "on",
@@ -3816,7 +3823,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796428997495
+                "nextTimer": 1796431883125
               }
             }
           }
@@ -3906,7 +3913,7 @@
             "id": 4,
             "method": "launcher.hotkeyResult",
             "params": {
-              "id": "aXYctBKsp-1i",
+              "id": "47eXDdMEY__d",
               "ok": true
             }
           }
@@ -4875,7 +4882,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "56a29e53-76d6-4957-bed9-c3f7f35cb8ef",
+                "viewId": "4eddb8ab-16f2-4388-8a35-aac3424d798f",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -4945,7 +4952,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "c971a2ae-77d3-424c-81fb-316e111a7d20",
+                "viewId": "62ff3cb1-83df-46bb-b41c-277c57870549",
                 "view": {
                   "type": "form",
                   "title": "Create Quicklink",
@@ -5039,10 +5046,10 @@
             "id": 11,
             "method": "launcher.submitForm",
             "params": {
-              "viewId": "c971a2ae-77d3-424c-81fb-316e111a7d20",
+              "viewId": "62ff3cb1-83df-46bb-b41c-277c57870549",
               "values": {
                 "template": "https://example.com/?q={query}",
-                "alias": "e2e9ddd23",
+                "alias": "e2e09d38f",
                 "icon": "",
                 "openWith": "",
                 "tags": ""
@@ -5070,7 +5077,7 @@
             "id": 12,
             "method": "launcher.native.search",
             "params": {
-              "text": "e2e9ddd23",
+              "text": "e2e09d38f",
               "seq": 4
             }
           }
@@ -5089,11 +5096,11 @@
                   "heading": "Results",
                   "items": [
                     {
-                      "id": "quicklink:c1e86839-610b-48ce-adb5-d626198e7c37",
+                      "id": "quicklink:d6c1c5bb-ae61-43be-bc3a-b0e84b85079e",
                       "source": "quicklink",
-                      "title": "e2e9ddd23",
+                      "title": "e2e09d38f",
                       "keywords": [
-                        "e2e9ddd23"
+                        "e2e09d38f"
                       ],
                       "symbol": "globe",
                       "actions": [
@@ -5109,7 +5116,7 @@
                   ]
                 },
                 {
-                  "heading": "Use “e2e9ddd23” with…",
+                  "heading": "Use “e2e09d38f” with…",
                   "items": [
                     {
                       "id": "fallback:files",
@@ -5174,10 +5181,10 @@
               ],
               "notes": [],
               "aliases": {
-                "quicklink:c1e86839-610b-48ce-adb5-d626198e7c37": "e2e9ddd23"
+                "quicklink:d6c1c5bb-ae61-43be-bc3a-b0e84b85079e": "e2e09d38f"
               },
               "footers": {
-                "quicklink:c1e86839-610b-48ce-adb5-d626198e7c37": [
+                "quicklink:d6c1c5bb-ae61-43be-bc3a-b0e84b85079e": [
                   {
                     "label": "Open Quicklink",
                     "keys": [
@@ -5557,14 +5564,14 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "ebac9e24-5ad0-425d-9c66-2625a4f98edc",
+                    "id": "d2899f23-5ab3-446e-ad8b-f1b72a6ebb29",
                     "name": "e2e tea",
-                    "ends": "17:38"
+                    "ends": "18:26"
                   },
                   {
-                    "id": "b291bdd9-4c56-4b68-a2d6-4ab2f9ac1c83",
+                    "id": "d8db14f2-287e-4701-a6b7-bce54cc71171",
                     "name": "bread",
-                    "ends": "5:33"
+                    "ends": "6:21"
                   }
                 ],
                 "clipboard": "on",
@@ -5573,7 +5580,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796386097712
+                "nextTimer": 1796388983315
               }
             }
           }
@@ -5587,7 +5594,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "_0ThouVuIOKf",
+                "id": "BgyI9zz136q4",
                 "effects": [
                   {
                     "kind": "hide"
@@ -5604,7 +5611,7 @@
             "id": 15,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "_0ThouVuIOKf",
+              "id": "BgyI9zz136q4",
               "ok": true
             }
           }
@@ -5653,7 +5660,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "sI9TZhJyhZrO",
+                "id": "cWRZk3n0Y3tf",
                 "effects": [
                   {
                     "kind": "show"
@@ -5670,7 +5677,7 @@
             "id": 17,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "sI9TZhJyhZrO",
+              "id": "cWRZk3n0Y3tf",
               "ok": true
             }
           }
@@ -5684,7 +5691,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "choose",
-                "id": "_antLncifWm_",
+                "id": "XlOQrhanjSwR",
                 "choice": "files"
               }
             }
@@ -5705,7 +5712,7 @@
             "id": 18,
             "method": "launcher.chosen",
             "params": {
-              "id": "_antLncifWm_",
+              "id": "XlOQrhanjSwR",
               "cancelled": true
             }
           }
@@ -5972,7 +5979,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "bae70fd1-1d46-4247-a334-9ae6a73402fa",
+                "viewId": "6690a2c2-b904-45a4-ab1a-12c7ecac9bdd",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -6017,7 +6024,7 @@
                           "id": "clip:1",
                           "source": "clip",
                           "clip": "text",
-                          "title": "offlane e2e 04c46b92",
+                          "title": "offlane e2e bb10d2f2",
                           "actions": [
                             "copy-clip",
                             "pin",
@@ -6025,7 +6032,7 @@
                             "delete-all-clips"
                           ],
                           "detail": {
-                            "text": "offlane e2e 04c46b92",
+                            "text": "offlane e2e bb10d2f2",
                             "metadata": [
                               {
                                 "label": "Type",
@@ -6033,7 +6040,7 @@
                               },
                               {
                                 "label": "Copied",
-                                "value": "Today at 17:33"
+                                "value": "Today at 18:21"
                               },
                               {
                                 "label": "Size",

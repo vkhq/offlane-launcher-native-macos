@@ -488,6 +488,23 @@ out('        /// A notification: stop the call of this id.');
 out('        public static let cancelMethod = "cancel"');
 out('        /// A notification from the core: `{ topic, data }`.');
 out('        public static let eventMethod = "event"');
+if (connection.development) {
+  out('        /// The environment variable a development client takes the development');
+  out('        /// secret from (64 hex digits, sent as `hello.dev`).');
+  out(`        public static let developmentSecretVariable = ${JSON.stringify(connection.development.variable)}`);
+}
+if (connection.launcherSecret) {
+  const secret = connection.launcherSecret;
+  out('        /// Where a packaged launcher reads its own secret: a generic-password');
+  out(`        /// item of the person's ${secret.keychain} keychain, by service and account.`);
+  out('        public enum LauncherSecret {');
+  out(`            public static let service = ${JSON.stringify(secret.service)}`);
+  out(`            public static let account = ${JSON.stringify(secret.account)}`);
+  out(`            public static let keychain = ${JSON.stringify(secret.keychain)}`);
+  out('            /// Where the launcher must be inside Offlane.app for the item to trust it.');
+  out(`            public static let launcherInApp = ${JSON.stringify(secret.launcher)}`);
+  out('        }');
+}
 out(`        /// The error codes, by name.`);
 out('        public enum Errors {');
 for (const [name, code] of Object.entries(schema.errors)) out(`            public static let ${ident(name)} = ${code}`);
