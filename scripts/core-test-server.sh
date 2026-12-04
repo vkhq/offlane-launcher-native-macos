@@ -1,20 +1,18 @@
 #!/usr/bin/env bash
 # Starts the core's launcher test server from the release in CORE_PIN, for
 # the end-to-end tests (Tests/LauncherAppTests/EndToEnd): plain Node,
-# development mode, fixture apps and files, on a temporary socket.
+# development mode, the fixture world packed with the release
+# (tests/fixtures/launcher/world.json), on a temporary socket.
 #
-# Waiting: a release with the server (and the launcher principal it lets
-# the launcher in as) is due from the core; until CORE_PIN names one, this
-# says so and starts nothing, and the end-to-end tests skip. Moving
-# CORE_PIN to such a release switches them on.
-#
-# What it takes the server to be (to check against the release that has
-# it): the package's `launcher-test-server` bin, run with
-# `--socket <path>`, the development secret in OFFLANE_DEV_SECRET, and the
-# socket made once it is ready.
+# The server (core v1.5.0 on): the package's `launcher-test-server` bin,
+# run with `--socket <path>` (absolute), the development secret in
+# OFFLANE_DEV_SECRET (32 bytes as 64 lowercase hex digits, which the
+# launcher sends as hello's `dev`); the socket appears (a link to the
+# core's own) once its world is in place, and goes on SIGTERM.
 #
 # Writes OFFLANE_E2E_SOCKET and OFFLANE_DEV_SECRET to $GITHUB_ENV (or
-# prints them), and the server's pid to .e2e/server.pid.
+# prints them), the server's pid to .e2e/server.pid and its output to
+# .e2e/server.log. Stop it with `kill "$(cat .e2e/server.pid)"`.
 #   scripts/core-test-server.sh
 set -euo pipefail
 
@@ -38,17 +36,18 @@ bin="$(node -e '
   process.stdout.write(bins["launcher-test-server"] || "");
 ' "$work/package/package.json")"
 if [ -z "$bin" ]; then
-  echo "Waiting: core $pin has no launcher test server; the end-to-end tests skip until CORE_PIN names a release with it."
-  exit 0
+  echo "Core $pin has no launcher-test-server bin." >&2
+  exit 1
 fi
 
 (cd "$work/package" && npm install --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null)
 socket="/tmp/ofl-e2e-$$.sock"
-secret="$(node -e 'process.stdout.write(require("crypto").randomBytes(16).toString("hex"))')"
+secret="$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("hex"))')"
 OFFLANE_DEV_SECRET="$secret" nohup node "$work/package/$bin" --socket "$socket" >"$work/server.log" 2>&1 &
 echo $! >"$work/server.pid"
-for _ in $(seq 1 100); do
+for _ in $(seq 1 300); do
   [ -S "$socket" ] && break
+  kill -0 "$(cat "$work/server.pid")" 2>/dev/null || break
   sleep 0.2
 done
 if [ ! -S "$socket" ]; then

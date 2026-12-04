@@ -90,19 +90,33 @@ jobs:
         run: swift test --filter Budget 2>&1 | tee -a test-log.txt
 
       # Against the real core: its launcher test server, from CORE_PIN's
-      # release. Waiting for a release that has it; until then the script
-      # says so and the tests skip.
+      # release. The end-to-end tests must run: a skip fails the step.
       - name: Core test server
         if: ${{ inputs.tests }}
         run: scripts/core-test-server.sh
 
       - name: End to end
-        if: ${{ inputs.tests && env.OFFLANE_E2E_SOCKET != '' }}
+        if: ${{ inputs.tests }}
         env:
           SNAPSHOT_OUT: build/snapshots
+          OFFLANE_E2E_REQUIRED: "1"
         run: |
-          swift test --filter EndToEnd 2>&1 | tee -a test-log.txt
-          kill "$(cat .e2e/server.pid)" || true
+          set -o pipefail
+          swift test --filter EndToEnd 2>&1 | tee e2e-log.txt
+          cat e2e-log.txt >> test-log.txt
+          if grep -E "Test Case .*EndToEnd.* skipped" e2e-log.txt; then
+            echo "End-to-end tests were skipped." >&2
+            exit 1
+          fi
+          ran="$(grep -cE "Test Case .*testEndToEnd.* passed" e2e-log.txt || true)"
+          echo "End-to-end tests passed: $ran"
+          test "$ran" -ge 5
+
+      - name: Core test server log
+        if: ${{ always() && inputs.tests }}
+        run: |
+          if [ -f .e2e/server.pid ]; then kill "$(cat .e2e/server.pid)" 2>/dev/null || true; fi
+          if [ -f .e2e/server.log ]; then tail -200 .e2e/server.log; fi
 
       # A test that crashed says where in macOS's crash report.
       - name: Crash reports

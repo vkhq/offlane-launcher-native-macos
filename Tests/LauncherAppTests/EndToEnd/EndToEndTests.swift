@@ -6,25 +6,29 @@ import XCTest
 @testable import LauncherApp
 
 /// The launcher against the real core: the core release's launcher test
-/// server (development mode, fixture apps and files), started by
-/// `scripts/core-test-server.sh` in the Mac build's End to end step, which
-/// sets `OFFLANE_E2E_SOCKET` and `OFFLANE_DEV_SECRET`. Without them (a core
-/// release with no test server) these are skipped.
+/// server (development mode, the fixture world of the release's
+/// `tests/fixtures/launcher/world.json`), started by
+/// `scripts/core-test-server.sh` in the Mac build's Core test server step,
+/// which sets `OFFLANE_E2E_SOCKET` and `OFFLANE_DEV_SECRET`. Without them
+/// these are skipped, except in the End to end step, which sets
+/// `OFFLANE_E2E_REQUIRED` so that a missing server fails them.
 ///
-/// What the server's fixtures are taken to hold is in `EndToEnd` below,
-/// to be checked against the server once a release has it.
+/// What the server holds, as its world and its recorded session
+/// (`messages.json`) show it, is in `EndToEnd` below.
 enum EndToEnd {
     /// An app among the fixture apps, and what is typed to find it.
     static let app = (typed: "saf", title: "Safari")
     /// A command that opens a list view.
     static let command = (typed: "clipboard history", title: "Clipboard History")
-    /// The command that opens the quicklink form, and its fields.
-    static let quicklink = (typed: "create quicklink", title: "Create Quicklink", name: "name", link: "link")
+    /// The command that opens the quicklink form, and its fields: the
+    /// link's template and the alias it is listed by.
+    static let quicklink = (typed: "create quicklink", title: "Create Quicklink", template: "template", alias: "alias")
     /// What is typed to start a timer (the core reads it), and its name.
     static let timer = (typed: "timer 5m e2e tea", name: "e2e tea")
 
     static var socket: String? { ProcessInfo.processInfo.environment["OFFLANE_E2E_SOCKET"] }
     static var secret: String? { ProcessInfo.processInfo.environment["OFFLANE_DEV_SECRET"] }
+    static var required: Bool { ProcessInfo.processInfo.environment["OFFLANE_E2E_REQUIRED"] == "1" }
 }
 
 extension PanelCoreTests {
@@ -32,7 +36,11 @@ extension PanelCoreTests {
     /// its socket, as a development launcher joins a development core.
     func startEndToEnd() async throws -> (AppHub, MenuBarItem) {
         guard let socket = EndToEnd.socket, !socket.isEmpty else {
-            throw XCTSkip("no launcher test server (a core release with it switches these on)")
+            if EndToEnd.required {
+                XCTFail("OFFLANE_E2E_SOCKET isn't set: the launcher test server didn't start")
+                throw CancellationError()
+            }
+            throw XCTSkip("no launcher test server (scripts/core-test-server.sh starts one)")
         }
         NSApplication.shared.setActivationPolicy(.accessory)
         link = CoreLink(CoreConnector.connection(
@@ -82,18 +90,18 @@ extension PanelCoreTests {
     }
 
     /// The quicklink form: filled, sent with ⌘↵, and the quicklink then
-    /// found by its name.
+    /// found by its alias, which is its title.
     func testEndToEndAQuicklinkFormIsSubmittedAndListed() async throws {
         _ = try await startEndToEnd()
-        let name = "E2E \(UUID().uuidString.prefix(6))"
+        let name = "e2e\(UUID().uuidString.prefix(6).lowercased())"
         try await search(EndToEnd.quicklink.typed, for: EndToEnd.quicklink.title)
         try run(EndToEnd.quicklink.title)
         try await eventually("the form", seconds: 10) {
             if case .form? = self.controller.views.top?.view { return true }
             return false
         }
-        controller.views.set(EndToEnd.quicklink.name, .string(name))
-        controller.views.set(EndToEnd.quicklink.link, .string("https://example.com/?q={query}"))
+        controller.views.set(EndToEnd.quicklink.template, .string("https://example.com/?q={query}"))
+        controller.views.set(EndToEnd.quicklink.alias, .string(name))
         XCTAssertEqual(controller.panel.onKeyDown?(try key("\r", keyCode: 36, flags: .command)), true)
         try await eventually("the form done", seconds: 10) { self.controller.views.top == nil || !self.controller.isShown }
         controller.hide()
@@ -113,17 +121,25 @@ extension PanelCoreTests {
         }
     }
 
-    /// Text copied in another app becomes a clipboard row.
+    /// Text copied in another app becomes a clipboard row. The core reads
+    /// the pasteboard as it changes, in its own time, so Clipboard History
+    /// is opened again until the copy is in it.
     func testEndToEndCopiedTextIsAClipboardRow() async throws {
         _ = try await startEndToEnd()
         let text = "offlane e2e \(UUID().uuidString.prefix(8))"
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        try await search(EndToEnd.command.typed, for: EndToEnd.command.title)
-        try run(EndToEnd.command.title)
-        try await eventually("the clipboard row", seconds: 15) {
-            self.controller.views.results.shown.rows.contains { $0.title.contains(text) }
-        }
+        let deadline = Date().addingTimeInterval(20)
+        func listed() -> Bool { controller.views.results.shown.rows.contains { $0.title.contains(text) } }
+        repeat {
+            controller.hide()
+            try await search(EndToEnd.command.typed, for: EndToEnd.command.title)
+            try run(EndToEnd.command.title)
+            try await eventually("Clipboard History", seconds: 10) { self.controller.views.top != nil }
+            if listed() { break }
+            try await Task.sleep(for: .milliseconds(500))
+        } while !listed() && Date() < deadline
+        XCTAssertTrue(listed(), "no clipboard row for \(text): \(controller.views.results.shown.rows.map(\.title))")
     }
 }
 #endif
