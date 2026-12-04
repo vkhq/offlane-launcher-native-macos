@@ -28,6 +28,7 @@ struct FormPage: View {
                     if let id = field.fieldId {
                         FormRow(label: field.fieldLabel, hint: field.fieldHint, error: errors[id]) {
                             control(field, id: id, wrong: errors[id] != nil)
+                                .accessibilityIdentifier(PanelControl.formField.rawValue + "." + id)
                         }
                     }
                 }
@@ -109,7 +110,7 @@ struct FormPage: View {
             .accessibilityLabel(label)
         case .hotkey:
             HotkeyRecorder(
-                value: views.string(id), label: label,
+                value: views.string(id), label: label, identifier: PanelControl.formField.rawValue + "." + id,
                 onChange: { views.set(id, .string($0)) },
                 onRecording: { views.recording = $0 })
                 .frame(height: Design.Size.fieldHeight)
@@ -235,6 +236,8 @@ extension Contract.FormField {
 struct HotkeyRecorder: NSViewRepresentable {
     let value: String
     let label: String
+    /// Its accessibility identifier, if it has one.
+    var identifier: String?
     var style: HotkeyRecorderView.Style = .panel
     let onChange: (String) -> Void
     let onRecording: (Bool) -> Void
@@ -245,6 +248,7 @@ struct HotkeyRecorder: NSViewRepresentable {
         view.onChange = onChange
         view.onRecording = onRecording
         view.label = label
+        if let identifier { view.setAccessibilityIdentifier(identifier) }
         view.value = value
     }
 }

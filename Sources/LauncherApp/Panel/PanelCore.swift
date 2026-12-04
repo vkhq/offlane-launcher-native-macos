@@ -215,6 +215,12 @@ final class PanelCore {
             viewDriver.back()
             return true
         }
+        // ⌘P: the list's filter, as a menu (the keys reach it, not only
+        // the pointer).
+        if others == .command, event.charactersIgnoringModifiers?.lowercased() == "p", panel.views.filter != nil {
+            if !event.isARepeat { panel.openFilter() }
+            return true
+        }
         if others == .command, Self.isReturn(event) {
             if event.isARepeat { return true }
             if case .form = top.view { viewDriver.submit() } else { viewDriver.enter(secondary: true) }

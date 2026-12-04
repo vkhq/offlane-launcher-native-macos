@@ -114,6 +114,7 @@ extension KeyField {
         let field = plain(font: Design.Font.placeholder, placeholder: searchPlaceholder, label: searchLabel)
         // VoiceOver says "search text field", as for a search field.
         field.setAccessibilitySubrole(.searchField)
+        field.setAccessibilityIdentifier(PanelControl.search.identifier())
         return field
     }
 }

@@ -89,8 +89,9 @@ struct BackButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .help("Back (Esc)")
+        .help("Back (⎋)")
         .accessibilityLabel("Back")
+        .accessibilityIdentifier(PanelControl.back.identifier())
     }
 }
 
@@ -175,7 +176,9 @@ struct PinButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .help("Kept Open (⌘⇧L)")
+        // Says what a click does: the panel no longer stays open.
+        .help("Stop Keeping Open (⇧⌘L)")
+        .accessibilityIdentifier(PanelControl.pin.identifier())
         // A toggle that is on: pressing it lets go.
         .accessibilityLabel("Keep Launcher Open")
         .accessibilityValue("On")

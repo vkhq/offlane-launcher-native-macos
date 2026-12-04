@@ -58,9 +58,14 @@ struct PanelLook: ViewModifier {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
+    /// The settings to draw with whatever the system says: the snapshots'
+    /// Increase Contrast and Reduce Transparency, which can't be had
+    /// offscreen otherwise. Nil, the system's.
+    @MainActor static var forced: PanelInk?
+
     func body(content: Content) -> some View {
         content
-            .environment(\.panelInk, PanelInk(contrast, reduceTransparency: reduceTransparency))
+            .environment(\.panelInk, Self.forced ?? PanelInk(contrast, reduceTransparency: reduceTransparency))
             .environment(\.colorScheme, .dark)
     }
 }

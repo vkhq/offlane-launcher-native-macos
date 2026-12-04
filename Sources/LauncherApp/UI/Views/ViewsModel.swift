@@ -27,6 +27,8 @@ final class ViewsModel {
     @ObservationIgnored var onBack: () -> Void = {}
     /// The list's filter was changed.
     @ObservationIgnored var onFilter: (String) -> Void = { _ in }
+    /// The filter's menu is to pop up (its pill clicked, or ⌘P).
+    @ObservationIgnored var onOpenFilter: () -> Void = {}
     /// The form was edited: all its values.
     @ObservationIgnored var onEdited: (Contract.FormValues) -> Void = { _ in }
     /// The form is to be sent.
@@ -45,11 +47,13 @@ final class ViewsModel {
     var filter: FilterPill.Model? {
         guard let top, let filter = top.list?.filter else { return nil }
         let choose = onFilter
+        let open = onOpenFilter
         return FilterPill.Model(
             label: filter.label,
             options: filter.options.map { (value: $0.value, label: $0.label) },
             chosen: top.chosenFilter ?? filter.value,
-            choose: { choose($0) })
+            choose: { choose($0) },
+            open: { open() })
     }
 
     /// The form's fields, with what the core resolved.

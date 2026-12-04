@@ -316,7 +316,8 @@ struct ResultRow: View {
             }
         }
         .opacity(item.dimmed == nil ? 1 : Tokens.Opacity.o40)
-        .modifier(RowAccessibility(speech: RowSpeech(item: item, index: index, count: count, aliases: aliases), active: active))
+        .modifier(RowAccessibility(
+            speech: RowSpeech(item: item, index: index, count: count, aliases: aliases), index: index, active: active))
     }
 
     /// The title: SF Pro 14 at 510 (the answer's larger). A file's name is
@@ -361,11 +362,13 @@ struct AliasCapsule: View {
 /// dimmed as its hint, selected while it is the selected row.
 struct RowAccessibility: ViewModifier {
     let speech: RowSpeech
+    let index: Int
     let active: Bool
 
     func body(content: Content) -> some View {
         content
             .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier(PanelControl.row.identifier(index))
             .accessibilityLabel(speech.label)
             .accessibilityValue(speech.value)
             .accessibilityHint(speech.hint ?? "")

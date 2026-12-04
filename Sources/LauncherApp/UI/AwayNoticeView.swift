@@ -13,7 +13,9 @@ struct AwayNoticeView: View {
     var body: some View {
         VStack(spacing: Design.Size.searchGap) {
             if notice.kind == .connecting {
-                ProgressView().controlSize(.small)
+                ProgressView()
+                    .controlSize(.small)
+                    .accessibilityLabel("Connecting")
             } else {
                 Image(systemName: notice.kind == .notFound ? "questionmark.app" : "bolt.horizontal.circle")
                     .font(.largeTitle)
@@ -37,6 +39,7 @@ struct AwayNoticeView: View {
                     .controlSize(.large)
                     .padding(.top, Design.Size.listTop)
                     .accessibilityHint("Opens Offlane, which the launcher searches through")
+                    .accessibilityIdentifier(PanelControl.openOfflane.identifier())
             }
         }
         .padding(Tokens.Spacing.s8)

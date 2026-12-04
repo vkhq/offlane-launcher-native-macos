@@ -48,7 +48,7 @@ struct ActionPill: View {
     var body: some View {
         HStack(spacing: Design.Size.actionBarGap) {
             ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
-                FooterEntry(entry: entry, first: index == 0) { onEntry(entry) }
+                FooterEntry(entry: entry, index: index) { onEntry(entry) }
             }
         }
         .padding(.leading, Design.Size.actionBarLeading)
@@ -63,9 +63,11 @@ struct ActionPill: View {
 /// keycaps, as a plain button.
 struct FooterEntry: View {
     let entry: FooterShown.Entry
-    let first: Bool
+    let index: Int
     let action: () -> Void
     @Environment(\.panelInk) private var ink
+
+    var first: Bool { index == 0 }
 
     var body: some View {
         Button(action: action) {
@@ -74,51 +76,71 @@ struct FooterEntry: View {
                     .designText(first ? Design.Font.primaryAction : Design.Font.action, first ? ink.title : Design.Color.action.color)
                     .truncationMode(.tail)
                     .frame(maxWidth: first ? Tokens.Spacing.s60 : nil, alignment: .leading)
-                Keycaps(keys: entry.keys)
+                Keycaps(keys: entry.keycaps)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         // With full keyboard access, ⇥ from the field reaches it.
         .help("\(entry.label) (\(entry.shortcut))")
+        // Its keys in words ("Command K"): VoiceOver doesn't read ⌘.
         .accessibilityLabel(entry.label)
-        .accessibilityValue(entry.shortcut)
+        .accessibilityValue(entry.spoken)
+        .accessibilityIdentifier(PanelControl.action.identifier(index))
         .layoutPriority(first ? 0 : 1)
     }
 }
 
-/// The filter's round pill: the design's two-line icon, and the view's
-/// choices in a menu, the chosen one ticked.
+/// The filter's round pill: the design's two-line icon. A click, or ⌘P,
+/// pops up the view's choices as a menu (`FilterMenu`), the chosen one
+/// ticked.
 struct FilterPill: View {
     struct Model {
         let label: String
         let options: [(value: String, label: String)]
         let chosen: String
         let choose: (String) -> Void
+        /// Pops the menu up (the panel does, under the pill).
+        var open: () -> Void = {}
+
+        var chosenLabel: String { options.first { $0.value == chosen }?.label ?? "" }
     }
 
     let model: Model
 
     var body: some View {
-        Menu {
-            Picker(model.label, selection: Binding(get: { model.chosen }, set: { model.choose($0) })) {
-                ForEach(model.options, id: \.value) { option in
-                    Text(option.label).tag(option.value)
-                }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            // A menu's label draws text and images only: the glyph as one.
+        Button(action: model.open) {
             Image(nsImage: FilterGlyph.image)
+                .frame(width: Design.Size.pillHeight, height: Design.Size.pillHeight)
+                .contentShape(Circle())
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
+        .buttonStyle(.plain)
         .frame(width: Design.Size.pillHeight)
         .modifier(PillBackground())
-        .help(model.label)
+        .help("\(model.label): \(model.chosenLabel) (⌘P)")
         .accessibilityLabel(model.label)
-        .accessibilityValue(model.options.first { $0.value == model.chosen }?.label ?? "")
+        .accessibilityValue(model.chosenLabel)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(PanelControl.filter.identifier())
+    }
+}
+
+/// The filter's choices as a menu: the filter's name as its header, each
+/// choice with the chosen one ticked.
+@MainActor
+enum FilterMenu {
+    static func menu(for model: FilterPill.Model, target: MenuTarget) -> NSMenu {
+        let menu = NSMenu(title: model.label)
+        menu.autoenablesItems = false
+        menu.addItem(NSMenuItem.sectionHeader(title: model.label))
+        for (index, option) in model.options.enumerated() {
+            let item = NSMenuItem(title: option.label, action: #selector(MenuTarget.choose(_:)), keyEquivalent: "")
+            item.target = target
+            item.tag = index
+            item.state = option.value == model.chosen ? .on : .off
+            menu.addItem(item)
+        }
+        return menu
     }
 }
 

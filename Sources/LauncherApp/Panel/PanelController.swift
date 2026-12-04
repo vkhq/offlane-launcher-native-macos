@@ -135,6 +135,7 @@ final class PanelController {
             panel.makeFirstResponder(field)
         }
         actions.present = { [weak self] menu in self?.popUp(menu) ?? false }
+        views.onOpenFilter = { [weak self] in self?.openFilter() }
         actions.presentSheet = { [weak self] alert, done in
             guard let self else { return done(.cancel) }
             self.sheet(alert, done: done)
@@ -214,6 +215,38 @@ final class PanelController {
         if actions.isOpen { return actions.close() }
         guard let list = actionsFor() else { return }
         actions.show(list)
+    }
+
+    /// Receives the filter menu's choice.
+    private let filterTarget = MenuTarget()
+
+    /// The open view's filter as a menu, popped up over the bar's left
+    /// end where its pill is (its pill clicked, or ⌘P); true if there is one.
+    @discardableResult
+    func openFilter() -> Bool {
+        guard let model = views.filter, panel.isVisible, let view = panel.contentView else { return false }
+        let menu = FilterMenu.menu(for: model, target: filterTarget)
+        filterTarget.chosen = { index in
+            guard model.options.indices.contains(index) else { return }
+            model.choose(model.options[index].value)
+        }
+        // Popped up once the key or click that asked is done with: the menu
+        // runs its own loop until it closes, the panel staying meanwhile.
+        Task { @MainActor [weak self] in
+            guard let self, self.panel.isVisible else { return }
+            self.menuUp = true
+            defer { self.menuUp = false }
+            self.presentFilter(menu, view)
+        }
+        return true
+    }
+
+    /// Shows the filter's menu (tests keep it); by default it tracks until
+    /// closed, the panel staying meanwhile.
+    var presentFilter: (NSMenu, NSView) -> Void = { menu, view in
+        let chosen = menu.items.first { $0.state == .on }
+        let inWindow = CGPoint(x: Design.Size.footerLeading, y: Design.Size.footerBottom + Design.Size.pillHeight)
+        menu.popUp(positioning: chosen, at: view.convert(inWindow, from: nil), in: view)
     }
 
     /// Pops ⌘K's menu up under the bar's right end, where its Actions
