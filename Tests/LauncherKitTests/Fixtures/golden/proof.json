@@ -1,0 +1,53 @@
+{
+  "generatedBy": "scripts/gen-golden-proof.mjs",
+  "from": "reference/offlane-core/src/transport/handshake.ts (proofFor, proofMatches)",
+  "secretBytes": 32,
+  "devSecretVariable": "OFFLANE_DEV_SECRET",
+  "cases": [
+    {
+      "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+      "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
+      "connection": "aKRKg9Mmpn53Or9P",
+      "proof": "fd909e397cadaf1ec9341bfce5326e91b02514d1eb83358d75372e96a9b220b7",
+      "matches": true,
+      "matchesUpperCase": false,
+      "otherSecretMatches": false
+    },
+    {
+      "secret": "5485cb5d03981cc3bd989290a6be33ca392c013279a5c3c3fd10a1cae57e1460",
+      "nonce": "654e2c87d7820cbeb1b5b550f43166549582b5b353e00e277283bfc72dadf1b4",
+      "connection": "fbdioM-Y8bdY8MdD",
+      "proof": "8e073748ef41d66458ae14135682acbb48d119e901ecccf9ed06fd050c1a568e",
+      "matches": true,
+      "matchesUpperCase": false,
+      "otherSecretMatches": false
+    },
+    {
+      "secret": "ded6c02a4bc1fb712f3b71efcb883ad5b31f4cef6a327b079573143ec9c71fb3",
+      "nonce": "e889d30b85421e8cc830d15f3b5008c1896600e9a9129e09bd301483cefe8981",
+      "connection": "x_-09AZaz",
+      "proof": "9fc53b321bd0bd0e7c16e9f1364ea2ecfa3d772de2fa6534fb155efcde682a5d",
+      "matches": true,
+      "matchesUpperCase": false,
+      "otherSecretMatches": false
+    },
+    {
+      "secret": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "nonce": "801125136d32a6287ce42b2630f06d53dcb3a0c8de7d1ace094b016a950a04d2",
+      "connection": "",
+      "proof": "f041b40c80c0fbe233155a60d1f33142d8a1753cea70f4af80724a47c4da6879",
+      "matches": true,
+      "matchesUpperCase": false,
+      "otherSecretMatches": false
+    },
+    {
+      "secret": "c8ce10bdf3f64984a2bb9e3b0535ce13f8bc0b62716428944ac4bdeb2c158bd1",
+      "nonce": "f5429debab559ab33bd308824a4ac7482e018ff3b3218d324f0fb733d172dd63",
+      "connection": "connexión ✓",
+      "proof": "b172a1e4e2d4f23c1f4610e0cd7edab6d66d7b5dd75a995d586c3cf31dcc8a59",
+      "matches": true,
+      "matchesUpperCase": false,
+      "otherSecretMatches": false
+    }
+  ]
+}

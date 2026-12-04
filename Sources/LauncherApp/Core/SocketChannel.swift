@@ -85,14 +85,17 @@ enum CoreTrust: Sendable, Equatable {
     /// How this launcher trusts the core, and what it says in `hello`. The
     /// development secret is read from `OFFLANE_DEV_SECRET`, and only a
     /// launcher not signed by a team (a development build) uses it; it is
-    /// never written anywhere.
+    /// never written anywhere. Otherwise the launcher is a packaged one: it
+    /// answers the core's challenge with its own secret, read from the login
+    /// keychain for each connection (`KeychainLauncherSecret`).
     static func forThisLauncher(
-        environment: [String: String] = ProcessInfo.processInfo.environment
+        environment: [String: String] = ProcessInfo.processInfo.environment,
+        launcherSecret: any LauncherSecretSource = KeychainLauncherSecret()
     ) -> (trust: CoreTrust, hello: CoreHello) {
-        if let secret = environment["OFFLANE_DEV_SECRET"], !secret.isEmpty, !PeerCheck.selfIsTeamSigned() {
+        if let secret = environment[Contract.Connection.developmentSecretVariable], !secret.isEmpty, !PeerCheck.selfIsTeamSigned() {
             return (.development, CoreHello(developmentSecret: secret))
         }
-        return (.signed(requirement: CoreIdentity.requirement), CoreHello())
+        return (.signed(requirement: CoreIdentity.requirement), CoreHello(launcherSecret: launcherSecret))
     }
 }
 

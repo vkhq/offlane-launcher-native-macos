@@ -70,6 +70,9 @@ public struct FakeScenario: Sendable, Equatable {
     public var name: String
     /// `hello` is answered "unauthenticated" instead.
     public var refuseHello: Bool
+    /// A packaged core's check: `hello` must carry the proof of the
+    /// challenge under this secret, or it is refused as the core refuses it.
+    public var launcherSecret: [UInt8]?
     /// Search answers by what is typed; anything else finds nothing.
     public var searches: [String: SearchAnswer]
     /// Later parts of a search's answer, by what is typed, in order.
@@ -127,10 +130,11 @@ public struct FakeScenario: Sendable, Equatable {
         views: [String: [JSONValue]] = [:], delays: [String: Int] = [:], events: [Event] = [],
         settings: Contract.LauncherSettingsState? = nil, menu: Contract.LauncherMenu? = nil,
         hotkeys: [String: [Contract.Effect]] = [:], pills: [String: [Contract.PillView?]] = [:],
-        follows: [String: Follow] = [:]
+        follows: [String: Follow] = [:], launcherSecret: [UInt8]? = nil
     ) {
         self.name = name
         self.refuseHello = refuseHello
+        self.launcherSecret = launcherSecret
         self.searches = searches
         self.chunks = chunks
         self.searchDelays = searchDelays
@@ -164,6 +168,7 @@ public actor FakeCore {
     private struct Peer {
         let channel: any ByteChannel
         let connection: String
+        var nonce = ""
         var greeted = false
         var topics: Set<String> = []
         var seen = SchemaCheck.Conversation()
@@ -225,6 +230,7 @@ public actor FakeCore {
             if screen == key { screen = nil }
         }
         let nonce = (UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").lowercased()
+        peers[key]?.nonce = nonce
         write(.notification(WireNotification(
             method: Contract.Connection.challengeMethod,
             params: encodedValue(Contract.Challenge(nonce: nonce, connection: connection)))), to: key)
@@ -493,6 +499,13 @@ public actor FakeCore {
         if request.method == Contract.Connection.helloMethod {
             if scenario.refuseHello {
                 return .failure(CoreError(code: ErrorCode.unauthenticated, message: "This launcher wasn't recognised."))
+            }
+            if let secret = scenario.launcherSecret, let peer = peers[key] {
+                let expected = try? LauncherProof.proof(
+                    secret: secret, challenge: Contract.Challenge(nonce: peer.nonce, connection: peer.connection))
+                guard let expected, params["proof"]?.stringValue == expected, params["build"]?.stringValue == "packaged" else {
+                    return .failure(CoreError(code: ErrorCode.unauthenticated, message: "This client couldn't prove it is Offlane."))
+                }
             }
             peers[key]?.greeted = true
             return encoded(Contract.Welcome(

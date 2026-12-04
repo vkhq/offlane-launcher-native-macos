@@ -24,6 +24,19 @@ private actor CoreSlot {
     }
 }
 
+/// One channel for the first connect, then nothing listening.
+private actor OneChannel {
+    private var channel: (any ByteChannel)?
+    var tries = 0
+    init(_ channel: any ByteChannel) { self.channel = channel }
+    func take() throws -> any ByteChannel {
+        tries += 1
+        guard let given = channel else { throw CoreConnection.ConnectFailure.nothingListening }
+        channel = nil
+        return given
+    }
+}
+
 /// Waits until `condition` holds, or fails after `seconds`.
 private func eventually(
     _ what: String, seconds: Double = 5, _ condition: @Sendable () async -> Bool
@@ -204,6 +217,86 @@ struct CoreConnectionTests {
         #expect(await core.hasScreen)
         #expect(await core.problems == [])
         try await eventually("connected") { await seen.statuses == [.connected] }
+        await connection.stop()
+    }
+
+    /// A packaged launcher waits for the challenge, reads its secret and
+    /// answers it; a core holding the same secret lets it in.
+    @Test func aPackagedLauncherAnswersTheChallenge() async throws {
+        let secret = [UInt8](repeating: 0x5a, count: 32)
+        let core = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], launcherSecret: secret))
+        let slot = CoreSlot()
+        await slot.put(core)
+        let keychain = FakeLauncherSecret(.success(secret))
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(version: "9", launcherSecret: keychain), options: quick)
+        await connection.start()
+        let found = try await connection.search("saf", seq: 1)
+        #expect(found.sections == saf.sections)
+        #expect(await connection.status == .connected)
+        let challenge = try #require(await connection.challenge)
+        let received = await core.received
+        let proof = try LauncherProof.proof(secret: secret, challenge: challenge)
+        #expect(received.first == .request(WireRequest(id: 1, method: "hello", params: [
+            "protocol": [1, 1], "client": "launcher", "version": "9", "build": "packaged", "proof": .string(proof),
+        ])))
+        #expect(keychain.reads == 1)
+        #expect(await core.problems == [])
+        await connection.stop()
+    }
+
+    /// The wrong secret is refused by the core; once the keychain holds the
+    /// one the core has (erasing Offlane's data makes a new one), the next
+    /// try reads it again and gets in.
+    @Test func aRefusedProofIsReadAgainAndTriedAgain() async throws {
+        let secret = [UInt8](repeating: 0x5a, count: 32)
+        let core = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], launcherSecret: secret))
+        let slot = CoreSlot()
+        await slot.put(core)
+        let keychain = FakeLauncherSecret(.success([UInt8](repeating: 0x11, count: 32)))
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(launcherSecret: keychain), options: quick)
+        let seen = watch(connection)
+        await connection.start()
+        try await eventually("refused") { await connection.status == .refused("The core didn't accept this launcher: This client couldn't prove it is Offlane.") }
+        #expect(AwayNotice.forStatus(await connection.status)?.kind == .refused)
+        keychain.set(.success(secret))
+        try await eventually("connected") { await connection.status == .connected }
+        #expect(keychain.reads >= 2)
+        #expect(await seen.statuses.last == .connected)
+        await connection.stop()
+    }
+
+    /// A secret that can't be read without asking the person (or isn't
+    /// there) sends no `hello` at all: the panel says it can't connect, and
+    /// it is tried again.
+    @Test func aSecretThatCantBeReadIsShownAsCantConnect() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t", launcherSecret: [UInt8](repeating: 1, count: 32)))
+        let slot = CoreSlot()
+        await slot.put(core)
+        let keychain = FakeLauncherSecret(.failure(.notAllowed))
+        let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(launcherSecret: keychain), options: quick)
+        await connection.start()
+        try await eventually("refused") { await connection.status == .refused(LauncherSecretError.notAllowed.reason) }
+        #expect(AwayNotice.forStatus(await connection.status)?.kind == .refused)
+        try await eventually("tried again") { keychain.reads >= 2 }
+        #expect(await core.received.isEmpty)
+        await #expect(throws: CoreCallError.notConnected) { try await connection.search("saf", seq: 1) }
+        keychain.set(.failure(.missing))
+        try await eventually("missing") { await connection.status == .refused(LauncherSecretError.missing.reason) }
+        await connection.stop()
+    }
+
+    /// A core that never sends its challenge: the packaged launcher gives up
+    /// within hello's time and tries again, as for an unanswered hello.
+    @Test func noChallengeNoHello() async throws {
+        let (client, server) = MemoryChannel.pair()
+        let slot = OneChannel(client)
+        let keychain = FakeLauncherSecret(.success([UInt8](repeating: 1, count: 32)))
+        let connection = CoreConnection(connect: { try await slot.take() }, hello: CoreHello(launcherSecret: keychain), options: quick)
+        await connection.start()
+        try await eventually("a second try") { await slot.tries >= 2 }
+        #expect(keychain.reads == 0)
+        #expect(await connection.status == .reconnecting)
+        _ = server
         await connection.stop()
     }
 

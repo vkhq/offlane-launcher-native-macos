@@ -220,8 +220,9 @@ public actor CoreConnection: CoreCaller {
                 }
                 let session = CoreSession(channel: channel)
                 await session.start()
+                let notices = NoticeReader(session.notifications)
                 do {
-                    welcome = try await greet(session)
+                    welcome = try await greet(session, notices)
                 } catch {
                     await session.close()
                     endHandshake(nil)
@@ -239,7 +240,7 @@ public actor CoreConnection: CoreCaller {
                 set(.connected)
                 if everConnected { updateSink.yield(.refetch(.reconnected)) }
                 everConnected = true
-                for await notification in session.notifications {
+                while let notification = await notices.next() {
                     switch CoreNotice(notification) {
                     case .challenge(let said): challenge = said
                     case .event(let topic, let data): updateSink.yield(.event(topic: topic, data: data))
@@ -258,6 +259,10 @@ public actor CoreConnection: CoreCaller {
             } catch ConnectFailure.refused(let why) {
                 refused = true
                 set(.refused(why))
+            } catch let failure as LauncherSecretError {
+                refused = true
+                if status != .refused(failure.reason) { ContractLog.note(failure.reason) }
+                set(.refused(failure.reason))
             } catch CoreCallError.core(let error) where error.code == ErrorCode.unauthenticated {
                 refused = true
                 set(.refused("The core didn't accept this launcher: \(error.message)"))
@@ -275,10 +280,29 @@ public actor CoreConnection: CoreCaller {
     }
 
     /// `hello` within its time, then `subscribe` to the topics, then
-    /// `launcher.attach` (a core that doesn't know either is fine).
-    private func greet(_ session: CoreSession) async throws -> Contract.Connection.Welcome? {
-        let params = hello.params
+    /// `launcher.attach` (a core that doesn't know either is fine). A
+    /// packaged launcher first waits for the core's challenge, within the
+    /// same time, and answers it with its own secret, read now: a secret it
+    /// can't read is a refusal, tried again later like any other.
+    private func greet(_ session: CoreSession, _ notices: NoticeReader) async throws -> Contract.Connection.Welcome? {
         let timeout = options.helloTimeout
+        let params: JSONValue
+        if hello.answersChallenge {
+            let said = try await withThrowingTaskGroup(of: Contract.Connection.Challenge?.self) { group in
+                group.addTask { await notices.challenge() }
+                group.addTask {
+                    try await Task.sleep(for: timeout)
+                    return nil
+                }
+                defer { group.cancelAll() }
+                guard let first = try await group.next(), let said = first else { throw CoreCallError.timedOut }
+                return said
+            }
+            challenge = said
+            params = try hello.params(answering: said)
+        } else {
+            params = hello.params
+        }
         let answer = try await withThrowingTaskGroup(of: CoreAnswer?.self) { group in
             group.addTask { try await session.call(CoreHello.method, params) }
             group.addTask {
@@ -307,5 +331,41 @@ public actor CoreConnection: CoreCaller {
         let welcome = try? answer.result.decode(Contract.Connection.Welcome.self)
         if welcome == nil { ContractLog.note("the core's welcome didn't fit the schema") }
         return welcome
+    }
+}
+
+/// The one reader of a session's notifications: `hello` may read the
+/// challenge before the connection's loop reads the rest. Anything else that
+/// comes before the challenge is kept and handed on first. One reader at a
+/// time, one after the other (the handshake's, then the loop's), so it holds
+/// no lock.
+final class NoticeReader: @unchecked Sendable {
+    private var iterator: AsyncStream<WireNotification>.AsyncIterator
+    private var early: [WireNotification] = []
+
+    init(_ stream: AsyncStream<WireNotification>) {
+        iterator = stream.makeAsyncIterator()
+    }
+
+    /// The next notification; nil once the connection has ended. Only one
+    /// caller reads at a time (the handshake, then the loop).
+    func next() async -> WireNotification? {
+        if !early.isEmpty { return early.removeFirst() }
+        var reading = iterator
+        let next = await reading.next()
+        iterator = reading
+        return next
+    }
+
+    /// The core's challenge, keeping what came before it; nil if the
+    /// connection ends first.
+    func challenge() async -> Contract.Connection.Challenge? {
+        while true {
+            var reading = iterator
+            guard let notification = await reading.next() else { return nil }
+            iterator = reading
+            if case .challenge(let said) = CoreNotice(notification) { return said }
+            early.append(notification)
+        }
     }
 }

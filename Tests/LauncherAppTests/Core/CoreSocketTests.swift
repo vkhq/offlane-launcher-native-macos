@@ -146,7 +146,16 @@ final class CoreSocketTests: XCTestCase {
         let problems = await core.problems
         XCTAssertEqual(problems, [])
         await connection.stop()
-        XCTAssertEqual(CoreTrust.forThisLauncher(environment: [:]).trust, .signed(requirement: CoreIdentity.requirement))
+        let packaged = CoreTrust.forThisLauncher(environment: [:])
+        XCTAssertEqual(packaged.trust, .signed(requirement: CoreIdentity.requirement))
+        XCTAssertTrue(packaged.hello.answersChallenge)
+        XCTAssertNil(packaged.hello.developmentSecret)
+        let development = CoreTrust.forThisLauncher(environment: ["OFFLANE_DEV_SECRET": "ab"])
+        if !PeerCheck.selfIsTeamSigned() {
+            XCTAssertEqual(development.trust, .development)
+            XCTAssertEqual(development.hello.developmentSecret, "ab")
+            XCTAssertFalse(development.hello.answersChallenge)
+        }
     }
 
     /// `hello` answered late: a call waits for it. Never answered: given up
