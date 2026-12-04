@@ -52,6 +52,26 @@ public struct HotkeyCombo: Equatable, Hashable, Sendable {
         return modifiers + (keys[key] ?? key)
     }
 
+    /// The accelerator a key press makes, as the reference's
+    /// acceleratorFromKey writes it: modifiers in Command, Control, Alt,
+    /// Shift order, then the key by its place on the keyboard. Nil for a key
+    /// no accelerator names, or without ⌘, ⌃ or ⌥ (Shift alone would take
+    /// that capital from every app) unless it is a function key.
+    public static func accelerator(
+        keyCode: UInt32, command: Bool, control: Bool, option: Bool, shift: Bool
+    ) -> String? {
+        guard let key = keyNames[keyCode] else { return nil }
+        let strong = command || control || option
+        let function = key.count > 1 && key.hasPrefix("F") && Int(key.dropFirst()) != nil
+        guard strong || function else { return nil }
+        let modifiers = [(command, "Command"), (control, "Control"), (option, "Alt"), (shift, "Shift")]
+            .filter(\.0).map(\.1)
+        return (modifiers + [key]).joined(separator: "+")
+    }
+
+    /// Each key code's name in an accelerator.
+    static let keyNames: [UInt32: String] = Dictionary(keyCodes.map { ($0.value, $0.key) }) { first, _ in first }
+
     private static let modifierBits: [String: UInt32] = [
         "Command": Modifier.command, "Cmd": Modifier.command,
         "CommandOrControl": Modifier.command, "CmdOrCtrl": Modifier.command,

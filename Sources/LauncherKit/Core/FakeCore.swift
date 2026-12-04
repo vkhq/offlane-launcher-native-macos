@@ -60,6 +60,12 @@ public struct FakeScenario: Codable, Sendable, Equatable {
     /// What `launcher.undo` answers (the note it says), in turn, the last
     /// then repeated; none: null, nothing to undo.
     public var undo: [JSONValue]
+    /// What the methods of the core's views answer (`launcher.viewSearch`,
+    /// `launcher.submitForm`, `launcher.resolveForm`), by
+    /// `"<method> <view id> <query or text>"`, `"<method> <view id>"` or
+    /// `"<method>"`, used in turn, the last then repeated. A search not
+    /// found finds nothing; a form not found is done and hides.
+    public var views: [String: [JSONValue]]
     /// Before answering a method, wait this long (ms).
     public var delays: [String: Int]
     /// Sent once events are subscribed to.
@@ -70,8 +76,8 @@ public struct FakeScenario: Codable, Sendable, Equatable {
         searches: [String: LauncherAnswers.Search] = [:], chunks: [String: [Chunk]] = [:],
         searchDelays: [String: Int] = [:], shown: LauncherAnswers.Shown? = nil,
         actions: [String: LauncherAnswers.Actions] = [:],
-        runs: [String: [JSONValue]] = [:], drags: [String: JSONValue] = [:], undo: [JSONValue] = [], delays: [String: Int] = [:],
-        events: [Event] = []
+        runs: [String: [JSONValue]] = [:], drags: [String: JSONValue] = [:], undo: [JSONValue] = [], views: [String: [JSONValue]] = [:],
+        delays: [String: Int] = [:], events: [Event] = []
     ) {
         self.name = name
         self.hello = hello
@@ -84,6 +90,7 @@ public struct FakeScenario: Codable, Sendable, Equatable {
         self.runs = runs
         self.drags = drags
         self.undo = undo
+        self.views = views
         self.delays = delays
         self.events = events
     }
@@ -91,7 +98,7 @@ public struct FakeScenario: Codable, Sendable, Equatable {
     public static func actionsKey(_ itemId: String, _ filter: String) -> String { "\(itemId)\t\(filter)" }
 
     private enum CodingKeys: String, CodingKey {
-        case name, hello, refuseHello, searches, chunks, searchDelays, shown, actions, runs, drags, undo, delays, events
+        case name, hello, refuseHello, searches, chunks, searchDelays, shown, actions, runs, drags, undo, views, delays, events
     }
 
     public init(from decoder: Decoder) throws {
@@ -108,6 +115,7 @@ public struct FakeScenario: Codable, Sendable, Equatable {
             runs: try c.decodeIfPresent([String: [JSONValue]].self, forKey: .runs) ?? [:],
             drags: try c.decodeIfPresent([String: JSONValue].self, forKey: .drags) ?? [:],
             undo: try c.decodeIfPresent([JSONValue].self, forKey: .undo) ?? [],
+            views: try c.decodeIfPresent([String: [JSONValue]].self, forKey: .views) ?? [:],
             delays: try c.decodeIfPresent([String: Int].self, forKey: .delays) ?? [:],
             events: try c.decodeIfPresent([Event].self, forKey: .events) ?? [])
     }
@@ -320,6 +328,22 @@ public actor FakeCore {
             let turn = runsUsed["\tundo", default: 0]
             runsUsed["\tundo"] = turn + 1
             return .success(scenario.undo[min(turn, scenario.undo.count - 1)])
+        case Contract.Methods.ViewSearch.name, Contract.Methods.SubmitForm.name, Contract.Methods.ResolveForm.name:
+            let viewId = params["viewId"]?.stringValue ?? ""
+            let said = params["query"]?.stringValue ?? params["text"]?.stringValue
+            let keys = [said.map { "\(request.method) \(viewId) \($0)" }, "\(request.method) \(viewId)", request.method]
+            guard let use = keys.compactMap({ $0 }).first(where: { scenario.views[$0] != nil }),
+                  let answers = scenario.views[use], !answers.isEmpty
+            else {
+                switch request.method {
+                case Contract.Methods.ViewSearch.name: return .success([])
+                case Contract.Methods.ResolveForm.name: return .success(.object([:]))
+                default: return .success(["kind": "done", "hide": true])
+                }
+            }
+            let turn = runsUsed["\t\(use)", default: 0]
+            runsUsed["\t\(use)"] = turn + 1
+            return .success(answers[min(turn, answers.count - 1)])
         case LauncherAnswers.dragMethod:
             let id = params["itemId"]?.stringValue ?? ""
             return .success(scenario.drags[id] ?? ["kind": "done", "hide": false])

@@ -1,0 +1,272 @@
+import Foundation
+import Testing
+
+@testable import LauncherKit
+
+/// The views the core opens over the search: kept, searched, sent and
+/// patched as the core says, through a fake core in memory.
+@MainActor
+@Suite struct ViewsTests {
+    /// A view from one of the fixtures (`fixtures/<name>.json`'s `pushView`).
+    static func pushed(_ name: String) throws -> Contract.PushView {
+        let data = try Data(contentsOf: Repo.root.appendingPathComponent("fixtures/\(name).json"))
+        let object = try JSONDecoder().decode(JSONValue.self, from: data)
+        return try #require(object.objectValue?["pushView"]).decode()
+    }
+
+    static func items(_ ids: [String]) -> JSONValue {
+        .array(ids.map { ["id": .string($0), "source": "snippet", "title": .string($0), "actions": []] })
+    }
+
+    @MainActor
+    final class Rig {
+        let core: FakeCore
+        let session: CoreSession
+        let views: ViewDriver
+        var runs: [(String, Bool, String)] = []
+        var formResults: [Contract.RunResult] = []
+        var errors: [String] = []
+
+        init(_ scenario: FakeScenario = FakeScenario(name: "views")) async {
+            core = FakeCore(scenario: scenario)
+            session = CoreSession(channel: await core.connectInMemory())
+            await session.start()
+            views = ViewDriver(core: session)
+            views.onRun = { [weak self] in self?.runs.append(($0, $1, $2)) }
+            views.onFormResult = { [weak self] in self?.formResults.append($0) }
+            views.onError = { [weak self] in self?.errors.append("\($0)") }
+        }
+
+        func open(_ name: String) throws {
+            let push = try ViewsTests.pushed(name)
+            views.push(viewId: push.viewId, view: push.view)
+        }
+
+        var titles: [String] { views.top?.shown.rows.map(\.title) ?? [] }
+
+        func requests(_ method: String) async -> [JSONObject] {
+            await core.received.compactMap { message in
+                if case .request(let r) = message, r.method == method { return r.params?.objectValue ?? [:] }
+                return nil
+            }
+        }
+
+        func until(_ what: String, _ condition: () async -> Bool) async {
+            let deadline = Date().addingTimeInterval(5)
+            while Date() < deadline {
+                if await condition() { return }
+                try? await Task.sleep(for: .milliseconds(5))
+            }
+            Issue.record("timed out waiting for \(what)")
+        }
+
+        func close() async { await session.close() }
+    }
+
+    @Test func aListViewShowsItsRowsUnderItsSections() async throws {
+        let rig = await Rig()
+        try rig.open("19-list-view")
+        let shown = try #require(rig.views.top?.shown)
+        #expect(shown.sections.map(\.heading) == ["Snippets"])
+        #expect(rig.titles == ["Email signature", "Address", "Meeting link", "Shrug"])
+        #expect(shown.selected == 0)
+        #expect(shown.rows.first?.alias == ";sig")
+        #expect(shown.rows.first?.detail?.metadata?.first?.value == ";sig")
+        await rig.close()
+    }
+
+    @Test func aSectionWithoutATitleIsHeadedWithTheViews() {
+        var stack = ViewStack()
+        let list = Contract.ListView(title: "Snippets", sections: [
+            Contract.ViewSection(items: [Contract.LauncherItem(id: "a", source: .snippet, title: "A", actions: [])]),
+        ], type: "list")
+        stack.push(viewId: "v", view: .list(list))
+        #expect(stack.top?.shown.sections.map(\.heading) == ["Snippets"])
+    }
+
+    @Test func arrowsMoveTheSelectionRoundAndReturnRunsIt() async throws {
+        let rig = await Rig()
+        try rig.open("19-list-view")
+        rig.views.move(-1)
+        #expect(rig.views.top?.selectedItem?.title == "Shrug")
+        rig.views.move(1)
+        rig.views.move(1)
+        #expect(rig.views.top?.selected == 1)
+        rig.views.enter()
+        rig.views.enter(secondary: true)
+        #expect(rig.runs.map(\.0) == ["snippet:00000000000000000000000000000002", "snippet:00000000000000000000000000000002"])
+        #expect(rig.runs.map(\.1) == [false, true])
+        rig.views.clicked("snippet:00000000000000000000000000000004")
+        #expect(rig.views.top?.selected == 3)
+        #expect(rig.runs.last?.0 == "snippet:00000000000000000000000000000004")
+        await rig.close()
+    }
+
+    @Test func whatIsTypedIsSearchedByTheCore() async throws {
+        let found: JSONValue = [["title": "Found", "items": Self.items(["snippet:2"])]]
+        let rig = await Rig(FakeScenario(name: "views", views: ["launcher.viewSearch v1 add": [found]]))
+        try rig.open("19-list-view")
+        rig.views.typed("add")
+        #expect(rig.views.top?.query == "add")
+        await rig.until("the core's rows") { rig.titles == ["snippet:2"] }
+        #expect(rig.views.top?.shown.sections.map(\.heading) == ["Found"])
+        let asked = await rig.requests("launcher.viewSearch")
+        #expect(asked.first?["viewId"]?.stringValue == "v1")
+        #expect(asked.first?["query"]?.stringValue == "add")
+        // Nothing typed: the view's own rows, without asking.
+        rig.views.typed("")
+        #expect(rig.titles.count == 4)
+        #expect(await rig.requests("launcher.viewSearch").count == 1)
+        await rig.close()
+    }
+
+    @Test func whatTheCoreFindsNothingForSaysSo() async throws {
+        let rig = await Rig()
+        try rig.open("19-list-view")
+        rig.views.typed("zzz")
+        await rig.until("no rows") { rig.views.top?.searched != nil }
+        #expect(rig.views.top?.shown.rows.isEmpty == true)
+        #expect(rig.views.top?.shown.notes == [ResultsShown.Note(text: "No Results", kind: .empty)])
+        await rig.close()
+    }
+
+    @Test func theFilterIsSearchedByTheCore() async throws {
+        let links: JSONValue = [["title": "Today", "items": Self.items(["clip:2"])]]
+        let rig = await Rig(FakeScenario(name: "views", views: ["launcher.viewSearch v2": [links]]))
+        try rig.open("20-list-detail")
+        #expect(rig.views.top?.chosenFilter == "all")
+        rig.views.choose(filter: "link")
+        await rig.until("the links") { rig.titles == ["clip:2"] }
+        let asked = await rig.requests("launcher.viewSearch")
+        #expect(asked.first?["filter"]?.stringValue == "link")
+        // Back to the first filter: the view's own rows.
+        rig.views.choose(filter: "all")
+        #expect(rig.titles.count == 4)
+        await rig.close()
+    }
+
+    @Test func backGoesOneViewAndHidingClosesThemAll() async throws {
+        let rig = await Rig()
+        try rig.open("19-list-view")
+        try rig.open("21-detail")
+        #expect(rig.views.stack.views.map(\.viewId) == ["v1", "v3"])
+        #expect(rig.views.back())
+        #expect(rig.views.top?.viewId == "v1")
+        try rig.open("22-form")
+        rig.views.clear()
+        #expect(!rig.views.isOpen)
+        #expect(!rig.views.back())
+        await rig.close()
+    }
+
+    @Test func theCoresEventsPushAndPatchViews() async throws {
+        let rig = await Rig()
+        let detail = try JSONValue(encoding: Self.pushed("21-detail"))
+        #expect(rig.views.event("launcher.pushView", payload: detail))
+        #expect(rig.views.top?.viewId == "v3")
+        rig.views.event("launcher.viewPatch", payload: ["viewId": "v3", "op": "append-markdown", "payload": "\n\nMore."])
+        rig.views.event("launcher.viewPatch", payload: ["viewId": "v3", "op": "append-text", "payload": "log"])
+        guard case .detail(let page)? = rig.views.top?.view else { Issue.record("not a detail view"); return }
+        #expect(page.markdown.hasSuffix("\n\nMore."))
+        #expect(page.text == "log")
+        // Another view's patch, or another event, isn't this one's.
+        #expect(!rig.views.event("launcher.results", payload: [:]))
+        try rig.open("19-list-view")
+        rig.views.event("launcher.viewPatch", payload: ["viewId": "v1", "op": "set-items", "payload": [["items": Self.items(["x"])]]])
+        #expect(rig.titles == ["x"])
+        await rig.close()
+    }
+
+    @Test func aFormStartsWithItsValuesAndKeepsWhatIsFilledIn() async throws {
+        let rig = await Rig()
+        try rig.open("22-form")
+        let values = try #require(rig.views.top?.formValues)
+        #expect(values["link"] == .string("https://github.com/search?q={query}"))
+        #expect(values["private"] == .bool(false))
+        #expect(values["hotkey"] == .string("Control+Alt+G"))
+        var edited = values
+        edited["name"] = .string("GitHub")
+        rig.views.edited(edited)
+        #expect(rig.views.top?.formValues["name"] == .string("GitHub"))
+        await rig.close()
+    }
+
+    @Test func whatIsWrongComesBackByFieldAndGoesAsItIsFixed() async throws {
+        let wrong: JSONValue = ["kind": "errors", "errors": ["name": "A quicklink needs a name."]]
+        let done: JSONValue = ["kind": "done", "hide": true]
+        let rig = await Rig(FakeScenario(name: "views", views: ["launcher.submitForm v4": [wrong, done]]))
+        try rig.open("22-form")
+        rig.views.submit()
+        await rig.until("the error") { rig.views.top?.errors.isEmpty == false }
+        #expect(rig.views.top?.errors == ["name": "A quicklink needs a name."])
+        var values = try #require(rig.views.top?.formValues)
+        values["notes"] = .string("Changed")
+        rig.views.edited(values)
+        #expect(rig.views.top?.errors.count == 1)
+        values["name"] = .string("GitHub")
+        rig.views.edited(values)
+        #expect(rig.views.top?.errors.isEmpty == true)
+        await rig.until("sent again") { !rig.views.sending }
+        rig.views.submit()
+        await rig.until("done") { !rig.formResults.isEmpty }
+        guard case .done(let answer)? = rig.formResults.first else { Issue.record("not done"); return }
+        #expect(answer.hide)
+        let sent = await rig.requests("launcher.submitForm")
+        #expect(sent.last?["values"]?.objectValue?["name"]?.stringValue == "GitHub")
+        #expect(sent.last?["viewId"]?.stringValue == "v4")
+        await rig.close()
+    }
+
+    @Test func whatFollowsFromAFieldIsAskedOfTheCore() async throws {
+        let safari: JSONValue = ["open": ["value": "default", "label": "Default Browser", "note": "Safari"]]
+        let rig = await Rig(FakeScenario(name: "views", views: ["launcher.resolveForm": [safari]]))
+        var push = try Self.pushed("22-form")
+        guard case .form(var form) = push.view else { Issue.record("not a form"); return }
+        form.resolvesFrom = "link"
+        push.view = .form(form)
+        rig.views.push(viewId: push.viewId, view: push.view)
+        await rig.until("resolved") { rig.views.resolved["v4"] != nil }
+        let asked = await rig.requests("launcher.resolveForm")
+        #expect(asked.first?["text"]?.stringValue == "https://github.com/search?q={query}")
+        let fields = rig.views.top?.fields(resolved: rig.views.resolved["v4"] ?? [:]) ?? []
+        let open = fields.compactMap { field -> Contract.FormFieldDropdown? in
+            if case .dropdown(let d) = field { return d }
+            return nil
+        }.first
+        #expect(open?.options.first?.note == "Safari")
+        #expect(open?.options.count == 4)
+        // The same link: not asked again.
+        rig.views.edited(rig.views.top?.formValues ?? [:])
+        try await Task.sleep(for: .milliseconds(30))
+        #expect(await rig.requests("launcher.resolveForm").count == 1)
+        await rig.close()
+    }
+
+    @Test func aRowOfAViewRunsThroughThePanelsDriver() async throws {
+        let pushed: JSONValue = try ["kind": "push", "viewId": "v9", "view": JSONValue(encoding: Self.pushed("21-detail").view)]
+        let rig = await DriverRig(FakeScenario(name: "views", runs: ["snippet:1": [pushed]]))
+        rig.driver.runFromView(itemId: "snippet:1", secondary: true, query: "sig")
+        await rig.until("the answer") { !rig.results.isEmpty }
+        let asked = await rig.requests(LauncherAnswers.runMethod)
+        #expect(asked.first?.objectValue?["query"]?.stringValue == "sig")
+        #expect(asked.first?.objectValue?["secondary"]?.boolValue == true)
+        guard case .push(let push)? = rig.results.first else { Issue.record("not a view"); return }
+        #expect(push.viewId == "v9")
+        rig.driver.settleForm(.done(Contract.RunDone(hide: true, kind: "done")))
+        await rig.until("the form's answer") { rig.results.count == 2 }
+        await rig.close()
+    }
+
+    @Test func aKeyPressMakesTheReferencesAccelerator() {
+        #expect(HotkeyCombo.accelerator(keyCode: 0x05, command: false, control: true, option: true, shift: false) == "Control+Alt+G")
+        #expect(HotkeyCombo.accelerator(keyCode: 0x31, command: true, control: false, option: false, shift: true) == "Command+Shift+Space")
+        // Shift alone takes a capital from every app; a function key may stand alone.
+        #expect(HotkeyCombo.accelerator(keyCode: 0x05, command: false, control: false, option: false, shift: true) == nil)
+        #expect(HotkeyCombo.accelerator(keyCode: 0x7A, command: false, control: false, option: false, shift: false) == "F1")
+        #expect(HotkeyCombo.accelerator(keyCode: 0x3B, command: true, control: false, option: false, shift: false) == nil)
+        for text in ["Control+Alt+G", "Command+Shift+Space", "Alt+F12"] {
+            let combo = HotkeyCombo(accelerator: text)
+            #expect(combo != nil)
+        }
+    }
+}

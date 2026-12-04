@@ -247,6 +247,30 @@ public final class PanelDriver {
         run(item.id, action: nil, secondary: false)
     }
 
+    /// A row of a view the core opened is to run (↵, ⌘↵ or a click there),
+    /// with what is typed in that view: its answer is carried out as a
+    /// search row's is.
+    public func runFromView(itemId: String, secondary: Bool, query: String) {
+        let params = LauncherAnswers.RunParams(
+            itemId: itemId, secondary: secondary ? true : nil,
+            query: query.isEmpty ? nil : query,
+            context: LauncherAnswers.RunContext(frontApp: frontApp))
+        ask(params, action: secondary ? "secondary" : "primary")
+    }
+
+    /// A form's answer that is a run's (done, or another view): shown and
+    /// carried out as a run's.
+    public func settleForm(_ result: Contract.RunResult) {
+        let turn = showTurn
+        let frontApp = frontApp
+        Task { @MainActor [weak self] in
+            await self?.settle(result, action: "primary", turn: turn, frontApp: frontApp)
+        }
+    }
+
+    /// What is typed in the search field.
+    public var query: String { presentation.query }
+
     /// What is typed in the ⌘K panel's field changed: its list is asked for
     /// again.
     public func actionsFilter(_ filter: String) {
