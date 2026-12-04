@@ -74,9 +74,11 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
         }
     }
 
-    /// Cleared from outside (on hide): the next text is new.
+    /// Cleared from outside (on hide): the next text is new. The text
+    /// system setting the text it already reported (as marked text is
+    /// committed) isn't new.
     override var stringValue: String {
-        didSet { reported = nil }
+        didSet { if stringValue != reported?.text { reported = nil } }
     }
 }
 

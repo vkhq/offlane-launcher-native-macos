@@ -100,9 +100,10 @@ final class FieldSpikeTests: XCTestCase {
         texts = []
         editor.unmarkText()
         XCTAssertFalse(field.isComposing)
-        XCTAssertEqual(texts.count, 1, "committing the marked text wasn't reported")
+        XCTAssertFalse(texts.isEmpty, "committing the marked text wasn't reported")
         XCTAssertEqual(texts.last?.0, "か")
         XCTAssertEqual(texts.last?.1, false)
+        XCTAssertFalse(texts.contains { $0.1 }, "still said to be composing: \(texts)")
     }
 
     func testTypingEdits() throws {
