@@ -1,19 +1,23 @@
 import Foundation
 
 /// What the launcher says first on every connection, once the server has
-/// been found to be the core: who it is and its version. Against a
-/// development core (unsigned, so its peer can't be told by signature) it
-/// also gives the development secret, which it never writes anywhere.
+/// been found to be the core: `hello` as core release 1.4.0's schema has it
+/// (`Contract.Hello`): the wire versions it speaks, who it is (`launcher`),
+/// its version and build. Against a development core (unsigned, so its peer
+/// can't be told by signature) it also gives the development secret, which
+/// it never writes anywhere, and says it is a development build.
 ///
-/// The core's wire names `hello` but doesn't yet give its params; this is
-/// the shape the launcher asks for, kept in this one place.
+/// The core sends a challenge first; a launcher would answer it with a
+/// proof once the core's launcher principal (core plan L3) says what proves
+/// it. Release 1.4.0 has none: its peer check places no program as a
+/// launcher, so it lets none in yet.
 public struct CoreHello: Sendable, Equatable {
-    public static let method = "hello"
+    public static let method = Contract.Connection.helloMethod
     /// The principal the launcher asks to be.
     public static let client = "launcher"
 
     public let version: String
-    /// The development secret, for a development core only.
+    /// The development secret, as hex, for a development core only.
     public let developmentSecret: String?
 
     public init(version: String = LauncherKit.version, developmentSecret: String? = nil) {
@@ -21,13 +25,15 @@ public struct CoreHello: Sendable, Equatable {
         self.developmentSecret = developmentSecret
     }
 
-    /// `{ client: 'launcher', version }`, with `dev: secret` added for a
-    /// development core.
-    public var params: JSONValue {
-        var pairs: [(String, JSONValue)] = [("client", .string(Self.client)), ("version", .string(version))]
-        if let developmentSecret { pairs.append(("dev", .string(developmentSecret))) }
-        return .object(JSONObject(pairs))
+    /// `hello`'s params.
+    public var hello: Contract.Hello {
+        Contract.Hello(
+            protocol: [Contract.protocolRange.lowerBound, Contract.protocolRange.upperBound],
+            client: Self.client, version: version,
+            build: developmentSecret == nil ? .packaged : .development, dev: developmentSecret)
     }
+
+    public var params: JSONValue { (try? JSONValue(encoding: hello)) ?? .null }
 }
 
 /// Who the core must be: the code requirement the server at the socket is

@@ -41,10 +41,10 @@ public final class LatestCall<Answer: Sendable> {
     }
 }
 
-/// The search loop: each edit of the field asks the core
-/// (`launcher.search { text, seq, tools: false }`), cancelling the search
-/// before; rows the core finds later come as `launcher.results` events with
-/// the same `seq`. What is handed on is always an answer for the latest
+/// The search loop: each edit of the field asks the core (the provisional
+/// `launcher.native.search { text, seq }`), cancelling the search before;
+/// rows the core finds later come on `launcher:native-results` with the
+/// same `seq`. What is handed on is always an answer for the latest
 /// text, each part later than the last: an answer for older text, or an
 /// older part, is dropped. The rows are drawn as the core orders them; the
 /// launcher merges and ranks nothing. Until the new answer comes, the last
@@ -90,8 +90,8 @@ public final class SearchLoop {
         }
     }
 
-    /// What to show before anything is typed, from `launcher.shown`'s
-    /// answer: taken as the answer to a search for no text.
+    /// What to show before anything is typed, as the panel shows: taken as
+    /// the answer to a search for no text.
     public func showing(_ found: LauncherAnswers.Search) {
         call.stop()
         seq += 1
@@ -104,12 +104,10 @@ public final class SearchLoop {
 
     /// An event from the core: a later part of a search's answer, if it is
     /// one for the latest search.
-    public func take(event name: String, payload: JSONValue) {
-        guard name == LauncherAnswers.resultsEvent else { return }
-        guard payload.objectValue?["seq"] != nil, let found = try? payload.decode(LauncherAnswers.Search.self) else {
-            // Today's chunk (files for the page to merge) has no seq: the
-            // native launcher draws only whole answers.
-            ContractLog.note("\(name) without a whole answer, left alone")
+    public func take(event topic: String, data: JSONValue) {
+        guard topic == LauncherAnswers.resultsTopic else { return }
+        guard let found = try? data.decode(LauncherAnswers.Search.self) else {
+            ContractLog.note("\(topic) without a whole answer, left alone")
             return
         }
         take(found, seq: found.seq)

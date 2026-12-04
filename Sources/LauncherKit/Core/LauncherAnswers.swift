@@ -1,61 +1,49 @@
 import Foundation
 
-/// The answers the native launcher asks of the core where today's contract
-/// (generated from the Electron launcher's preload) has no shape for them:
-/// search answered with ordered sections (and later parts of the same
-/// answer sent as events), ⌘K's list answered as the panel draws it, and
-/// the panel's showing and hiding told to the core. The fake core serves
-/// these; the real core's own contract replaces them when it has them.
+/// What the native launcher asks of the core that core release 1.4.0 (the
+/// schema at `CORE_PIN`) doesn't have: each is a request for the core (the
+/// plan's Native findings, batch 17), served by the fake core meanwhile, and
+/// named apart from every method and topic in the schema, so the two can't
+/// be confused.
+///
+/// - **The search, answered as the panel draws it.** v1.4.0's
+///   `launcher.search` answers scored items for the page to rank, group and
+///   merge with its own frecency (`launcher.state`); the native launcher
+///   ranks and groups nothing, so it asks for the sections in order, the
+///   notes under them, the aliases and footers of the rows, and what ⌘↵ runs
+///   on each (`secondary`: the page decides that with a table of its own).
+///   Later parts of the answer (files) come on `launcher:native-results`,
+///   unasked, as `lagged` does.
+///
+/// Everything else the launcher says and hears is v1.4.0's own
+/// (`Contract.Methods`, `Contract.Topic`).
 public enum LauncherAnswers {
-    /// `launcher.search { text, seq, tools: false }`.
-    public static let searchMethod = "launcher.search"
-    /// `launcher.actions { itemId, filter }`.
-    public static let actionsMethod = "launcher.actions"
-    /// `launcher.run { itemId, action?, secondary?, context }`: answered as
-    /// today's `RunResult`.
-    public static let runMethod = "launcher.run"
-    /// `launcher.shown { frontApp }`: answered with what to show before
-    /// anything is typed (`Shown`).
-    public static let shownMethod = "launcher.shown"
-    /// `launcher.hidden`, a notice: the panel hid, everything it showed is
-    /// done with.
-    public static let hiddenMethod = "launcher.hidden"
-    /// The event that brings a later part of a search's answer (rows that
-    /// take the core a while, as files): the whole answer again, in order,
-    /// with its `seq` and a higher `part`.
-    public static let resultsEvent = "launcher.results"
-    /// `launcher.drag { itemId }`: the pointer is dragging a row out of the
-    /// panel; answered as a run's answer, whose `dragOut` effect names the
-    /// files that go with it (none: nothing is dragged).
-    public static let dragMethod = "launcher.drag"
-    /// `launcher.permission { accessibility }`, a notice: whether macOS lets
-    /// this launcher read and post keys in other apps, for Settings'
-    /// Permissions rows (it is the launcher's own, not the core's).
-    public static let permissionMethod = "launcher.permission"
-    /// `launcher.clipboardHold { on }`, a notice: the launcher is about to
-    /// press ⌘C in the app in front to read what is selected, and puts the
-    /// clipboard back after; what is copied meanwhile isn't for clipboard
-    /// history (the core's watcher).
-    public static let clipboardHoldMethod = "launcher.clipboardHold"
+    /// `launcher.native.search { text, seq }`.
+    public static let searchMethod = "launcher.native.search"
+    /// The topic that brings a later part of a search's answer: the whole
+    /// answer again, in order, with its `seq` and a higher `part`.
+    public static let resultsTopic = "launcher:native-results"
+
+    /// Every provisional method and topic, for `SchemaCheck`.
+    public static let methods: Set<String> = [searchMethod]
+    public static let topics: Set<String> = [resultsTopic]
 
     public struct SearchParams: Codable, Sendable, Equatable {
         public var text: String
         public var seq: Int
-        public var tools: Bool
 
-        public init(text: String, seq: Int, tools: Bool = false) {
+        public init(text: String, seq: Int) {
             self.text = text
             self.seq = seq
-            self.tools = tools
         }
     }
 
     /// What the core found for what is typed: the sections in its order,
-    /// the notes under them, the person's aliases for the rows, and for each
-    /// row the footer's labels (what ↵, ⌘↵ and ⌘K do to it).
+    /// the notes under them, the person's aliases for the rows, for each row
+    /// the footer's labels (what ↵, ⌘↵ and ⌘K do to it), and what ⌘↵ runs.
     ///
-    /// The answer to `launcher.search` is part 0; rows that come later (files)
-    /// come as `launcher.results` events, each the whole answer again with a
+    /// The answer to the search is part 0; rows that come later (files) come
+    /// on `launcher:native-results`, each the whole answer again with a
     /// higher `part`, until one says `done`. The launcher draws each as it
     /// comes, and merges nothing.
     public struct Search: Codable, Sendable, Equatable {
@@ -69,11 +57,14 @@ public enum LauncherAnswers {
         public var notes: [ResultsShown.Note]
         public var aliases: [String: String]
         public var footers: [String: [FooterShown.Entry]]
+        /// What ⌘↵ runs, by row id (an `ActionId`); a row without one has
+        /// nothing for ⌘↵. ↵ runs the first of the row's own `actions`.
+        public var secondary: [String: String]
 
         public init(
             seq: Int = 0, part: Int = 0, done: Bool = true, sections: [ResultSection] = [],
             notes: [ResultsShown.Note] = [], aliases: [String: String] = [:],
-            footers: [String: [FooterShown.Entry]] = [:]
+            footers: [String: [FooterShown.Entry]] = [:], secondary: [String: String] = [:]
         ) {
             self.seq = seq
             self.part = part
@@ -82,9 +73,10 @@ public enum LauncherAnswers {
             self.notes = notes
             self.aliases = aliases
             self.footers = footers
+            self.secondary = secondary
         }
 
-        private enum CodingKeys: String, CodingKey { case seq, part, done, sections, notes, aliases, footers }
+        private enum CodingKeys: String, CodingKey { case seq, part, done, sections, notes, aliases, footers, secondary }
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -95,199 +87,36 @@ public enum LauncherAnswers {
             notes = try c.decodeIfPresent([ResultsShown.Note].self, forKey: .notes) ?? []
             aliases = try c.decodeIfPresent([String: String].self, forKey: .aliases) ?? [:]
             footers = try c.decodeIfPresent([String: [FooterShown.Entry]].self, forKey: .footers) ?? [:]
-        }
-    }
-
-    /// The app in front as the panel showed: what the core may offer for it
-    /// (a context row) and what a run may act on.
-    public struct FrontApp: Codable, Sendable, Equatable {
-        public var name: String
-        public var bundleId: String?
-        public var pid: Int
-        /// The display its front window is on, as macOS numbers displays.
-        public var display: Int?
-
-        public init(name: String, bundleId: String? = nil, pid: Int, display: Int? = nil) {
-            self.name = name
-            self.bundleId = bundleId
-            self.pid = pid
-            self.display = display
-        }
-    }
-
-    public struct ShownParams: Codable, Sendable, Equatable {
-        public var frontApp: FrontApp?
-
-        public init(frontApp: FrontApp?) { self.frontApp = frontApp }
-    }
-
-    /// What the panel shows before anything is typed, as it shows: the
-    /// core's sections (and any row for the front app) as a search's answer
-    /// for no text, the searches kept for ↑ (newest first), and how long the
-    /// second ↵ of a destructive action may take.
-    public struct Shown: Codable, Sendable, Equatable {
-        public var search: Search
-        public var past: [String]
-        public var confirmMs: Int
-
-        public init(search: Search = Search(), past: [String] = [], confirmMs: Int = ConfirmWindow.defaultMs) {
-            self.search = search
-            self.past = past
-            self.confirmMs = confirmMs
+            secondary = try c.decodeIfPresent([String: String].self, forKey: .secondary) ?? [:]
         }
 
-        private enum CodingKeys: String, CodingKey { case search, past, confirmMs }
-
-        public init(from decoder: Decoder) throws {
-            let c = try decoder.container(keyedBy: CodingKeys.self)
-            search = try c.decodeIfPresent(Search.self, forKey: .search) ?? Search()
-            past = try c.decodeIfPresent([String].self, forKey: .past) ?? []
-            confirmMs = try c.decodeIfPresent(Int.self, forKey: .confirmMs) ?? ConfirmWindow.defaultMs
-        }
-    }
-
-    /// What a run is done in: the app that was in front, and, once an
-    /// effect asked for it (`readSelection`), what was selected there (nil:
-    /// nothing, or it couldn't be told).
-    public struct RunContext: Codable, Sendable, Equatable {
-        public var frontApp: FrontApp?
-        public var selection: String?
-
-        public init(frontApp: FrontApp? = nil, selection: String? = nil) {
-            self.frontApp = frontApp
-            self.selection = selection
-        }
-    }
-
-    /// What the person chose when an effect asked (`chooseApp`,
-    /// `chooseFolder`), sent with the run the effect said comes next.
-    public struct Chosen: Codable, Sendable, Equatable {
-        public struct App: Codable, Sendable, Equatable {
-            public var path: String
-            public var bundleId: String?
-            public var name: String
-
-            public init(path: String, bundleId: String? = nil, name: String) {
-                self.path = path
-                self.bundleId = bundleId
-                self.name = name
-            }
-        }
-
-        public var app: App?
-        public var folder: String?
-
-        public init(app: App? = nil, folder: String? = nil) {
-            self.app = app
-            self.folder = folder
-        }
-    }
-
-    public struct DragParams: Codable, Sendable, Equatable {
-        public var itemId: String
-
-        public init(itemId: String) { self.itemId = itemId }
-    }
-
-    public struct PermissionParams: Codable, Sendable, Equatable {
-        public var accessibility: Bool
-
-        public init(accessibility: Bool) { self.accessibility = accessibility }
-    }
-
-    public struct ClipboardHoldParams: Codable, Sendable, Equatable {
-        public var on: Bool
-
-        public init(on: Bool) { self.on = on }
-    }
-
-    public struct ActionsParams: Codable, Sendable, Equatable {
-        public var itemId: String
-        public var filter: String
-
-        public init(itemId: String, filter: String = "") {
-            self.itemId = itemId
-            self.filter = filter
-        }
-    }
-
-    /// ⌘K's list for a row and what is typed in the panel's field.
-    public struct Actions: Codable, Sendable, Equatable {
-        public var title: String
-        public var sections: [ActionsShown.Section]
-        public var more: Int
-
-        public init(title: String = "", sections: [ActionsShown.Section] = [], more: Int = 0) {
-            self.title = title
-            self.sections = sections
-            self.more = more
-        }
-    }
-
-    /// Which of a row's actions to do: `action` by its id (from ⌘K or a
-    /// key the row carries), what ↵ does (neither), or what ⌘↵ does
-    /// (`secondary`): which action that is, is the core's to say.
-    public struct RunParams: Codable, Sendable, Equatable {
-        public var itemId: String
-        public var action: String?
-        public var secondary: Bool?
-        /// What was typed to find it.
-        public var query: String?
-        /// For a run an effect said comes next: the token it gave, echoed.
-        public var token: String?
-        /// For a run after a choice: what was chosen.
-        public var chosen: Chosen?
-        public var context: RunContext?
-        /// Run by its own hotkey, the panel not up: a view it opens shows
-        /// the panel; a note is said in a small notice of its own.
-        public var hotkey: Bool?
-
-        public init(
-            itemId: String, action: String? = nil, secondary: Bool? = nil, query: String? = nil,
-            token: String? = nil, chosen: Chosen? = nil, context: RunContext? = nil, hotkey: Bool? = nil
-        ) {
-            self.itemId = itemId
-            self.action = action
-            self.secondary = secondary
-            self.query = query
-            self.token = token
-            self.chosen = chosen
-            self.context = context
-            self.hotkey = hotkey
+        /// A row of this answer, by id.
+        public func item(_ id: String) -> Item? {
+            for section in sections { if let item = section.items.first(where: { $0.id == id }) { return item } }
+            return nil
         }
     }
 }
 
 extension CoreCaller {
+    /// The provisional search, as the panel draws it.
     public func search(_ text: String, seq: Int) async throws -> LauncherAnswers.Search {
         try await typed(LauncherAnswers.searchMethod, LauncherAnswers.SearchParams(text: text, seq: seq))
     }
 
-    public func actions(for itemId: String, filter: String) async throws -> LauncherAnswers.Actions {
-        try await typed(LauncherAnswers.actionsMethod, LauncherAnswers.ActionsParams(itemId: itemId, filter: filter))
+    /// ⌘K's list for a row: the core's `launcher.actions`, grouped as it
+    /// lists them.
+    public func actions(for item: Item) async throws -> ActionsShown {
+        let list = try await call(Contract.Methods.Actions.self, Contract.ActionsParams(itemId: item.id))
+        return ActionsShown(title: item.title, descriptors: list)
     }
 
-    public func run(_ itemId: String, action: String? = nil) async throws -> Contract.RunResult {
-        try await typed(LauncherAnswers.runMethod, LauncherAnswers.RunParams(itemId: itemId, action: action))
-    }
-
-    public func run(_ params: LauncherAnswers.RunParams) async throws -> Contract.RunResult {
-        try await typed(LauncherAnswers.runMethod, params)
-    }
-
-    /// The pointer is dragging a row: which files go is the core's answer.
-    public func drag(_ itemId: String) async throws -> Contract.RunResult {
-        try await typed(LauncherAnswers.dragMethod, LauncherAnswers.DragParams(itemId: itemId))
-    }
-
-    /// The panel showed, over `frontApp`.
-    public func shown(frontApp: LauncherAnswers.FrontApp?) async throws -> LauncherAnswers.Shown {
-        try await typed(LauncherAnswers.shownMethod, LauncherAnswers.ShownParams(frontApp: frontApp))
-    }
-
-    /// The panel hid.
-    public func hidden() async throws {
-        try await notify(LauncherAnswers.hiddenMethod, .object([:]))
+    /// Runs one of a row's actions; the core's answer and the effects to
+    /// carry out.
+    public func run(_ itemId: String, action: String, query: String = "") async throws -> Contract.RunAnswer {
+        try await call(
+            Contract.Methods.Run.self,
+            Contract.RunRequest(itemId: itemId, action: Contract.ActionId(rawValue: action), query: query))
     }
 
     func typed<P: Encodable, R: Decodable>(_ method: String, _ params: P) async throws -> R {
@@ -297,5 +126,36 @@ extension CoreCaller {
         } catch {
             throw CoreCallError.badAnswer("\(method): \(error)")
         }
+    }
+}
+
+extension ActionsShown {
+    /// The headings of the core's action groups (the reference page's own
+    /// words); the main group has none.
+    public static let groupHeadings: [String: String] = ["file": "File", "tools": "Tools", "danger": ""]
+
+    /// ⌘K's list from the core's descriptors: each run of the same group a
+    /// section, in the core's order.
+    public init(title: String, descriptors: [Contract.ActionDescriptor]) {
+        var sections: [Section] = []
+        var group: String?
+        var actions: [Action] = []
+        func close() {
+            guard !actions.isEmpty else { return }
+            let heading = group.flatMap { Self.groupHeadings[$0] }.flatMap { $0.isEmpty ? nil : $0 }
+            sections.append(Section(heading: heading, actions: actions))
+            actions = []
+        }
+        for descriptor in descriptors {
+            if descriptor.group.rawValue != group {
+                close()
+                group = descriptor.group.rawValue
+            }
+            actions.append(Action(
+                id: descriptor.id.rawValue, title: descriptor.title, shortcut: descriptor.shortcut,
+                destructive: descriptor.destructive))
+        }
+        close()
+        self.init(title: title, sections: sections)
     }
 }

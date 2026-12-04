@@ -56,11 +56,6 @@ extension CoreCaller {
             throw CoreCallError.badAnswer("\(M.name): \(error)")
         }
     }
-
-    /// One of the contract's notices.
-    public func notify<N: ContractNotice>(_: N.Type, _ params: N.Params) async throws {
-        try await notify(N.name, try Contract.params(params))
-    }
 }
 
 /// One connection to the core, as a client: requests with ids and their

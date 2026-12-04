@@ -64,11 +64,27 @@ extension FakeScenario {
         searches[shown.query] = LauncherAnswers.Search(
             sections: sections, notes: shown.notes, aliases: shown.aliases, footers: footers)
         if let selected, let said {
-            runs[selected.id] = [["kind": "done", "hide": false, "toast": .string(said)]]
+            runs[selected.id] = [(try? JSONValue(encoding: Contract.RunAnswer.done(hide: false, toast: said))) ?? .null]
         }
         if let selected, let panel = shown.actions {
-            actions[FakeScenario.actionsKey(selected.id, panel.filter)] = LauncherAnswers.Actions(
-                title: panel.title, sections: panel.sections, more: panel.more)
+            actions[selected.id] = Self.descriptors(panel.sections)
+        }
+    }
+
+    /// ⌘K's sections as the core's descriptors: each section a group whose
+    /// heading is that section's.
+    static func descriptors(_ sections: [ActionsShown.Section]) -> [Contract.ActionDescriptor] {
+        var last = ""
+        return sections.flatMap { section -> [Contract.ActionDescriptor] in
+            let named = ActionsShown.groupHeadings.first { $0.value == section.heading && !$0.value.isEmpty }?.key
+            // Two sections in a row without a heading: the main group, then the danger one.
+            let group = named ?? (last == "main" ? "danger" : "main")
+            last = group
+            return section.actions.map {
+                Contract.ActionDescriptor(
+                    id: Contract.ActionId(rawValue: $0.id), title: $0.title, group: Contract.ActionGroup(rawValue: group),
+                    shortcut: $0.shortcut, destructive: $0.destructive)
+            }
         }
     }
 }
@@ -94,16 +110,19 @@ public enum RecordedState {
         if recorded.footer != nil {
             var footer = FooterShown(entries: found.footers[selected.id] ?? [])
             if let said = recorded.footer?.said, !(away && said == CoreAway.note),
-               case .done(let done) = try await core.run(selected.id) {
+               let action = selected.actions.first,
+               case .done(let done) = try await core.run(selected.id, action: action, query: recorded.query).value {
                 footer.said = done.toast
             }
             shown.footer = footer
         }
         if let panel = recorded.actions {
-            let list = try await core.actions(for: selected.id, filter: panel.filter)
-            shown.actions = ActionsShown(
-                title: list.title, filter: panel.filter, sections: list.sections, more: list.more,
-                selected: panel.selected, confirming: panel.confirming, scrollTop: panel.scrollTop)
+            var list = try await core.actions(for: selected)
+            list.filter = panel.filter
+            list.selected = panel.selected
+            list.confirming = panel.confirming
+            list.scrollTop = panel.scrollTop
+            shown.actions = list
         }
         return shown
     }

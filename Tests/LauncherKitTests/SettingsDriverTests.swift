@@ -8,11 +8,16 @@ import Testing
 /// wrong said.
 @MainActor
 @Suite struct SettingsDriverTests {
+    /// The settings driver beside the screen, the fake core's own: the
+    /// core asks the screen to choose and to hold hotkeys.
     @MainActor
     final class Rig {
         let core: FakeCore
         let session: CoreSession
         let driver: SettingsDriver
+        let mac = HotkeyMac()
+        let screen: ScreenDriver
+        let host = RecordingHost()
         var states: [Contract.LauncherSettingsState] = []
         private var pumping: Task<Void, Never>?
 
@@ -21,14 +26,25 @@ import Testing
             session = CoreSession(channel: await core.connectInMemory())
             await session.start()
             driver = SettingsDriver(core: session)
+            screen = ScreenDriver(core: session, hotkeys: HotkeyBook(registrar: mac.registrar), panel: nil)
             driver.onState = { [weak self] in self?.states.append($0) }
+            driver.effects = { [host] effects in
+                host.did += effects.map { "effect \($0.kind)" }
+                return true
+            }
+            screen.host = host
             let notifications = session.notifications
             let driver = driver
+            let screen = screen
             pumping = Task { @MainActor in
                 for await notification in notifications {
-                    if case .event(let name, let payload) = CoreNotice(notification) { driver.event(name, payload: payload) }
+                    guard case .event(let topic, let data) = CoreNotice(notification) else { continue }
+                    if !screen.event(topic, data: data) { driver.event(topic, data: data) }
                 }
             }
+            _ = try? await session.call(CoreHello.method, CoreHello(version: "test").params)
+            _ = try? await session.call("subscribe", ["topics": .array(Contract.Topic.names.map { .string($0) })])
+            _ = try? await session.call(Contract.Methods.Attach.self, Contract.Nothing())
         }
 
         var state: Contract.LauncherSettingsState { driver.state! }
@@ -36,6 +52,8 @@ import Testing
         func methods() async -> [String] { await core.methods }
 
         func close() async {
+            let problems = await core.problems
+            #expect(problems.isEmpty, "\(problems)")
             pumping?.cancel()
             await session.close()
         }
@@ -46,14 +64,14 @@ import Testing
         rig.driver.load()
         await rig.driver.settled()
         #expect(rig.state.hotkey == "Alt+Space")
-        rig.driver.set(Contract.LauncherSettingsPatch(showInMenuBar: false))
-        rig.driver.set(Contract.LauncherSettingsPatch(clipboardHistory: .init(retentionDays: 7)))
-        rig.driver.set(Contract.LauncherSettingsPatch(confirmSeconds: 5))
+        rig.driver.set(Contract.SettingsSetParams(showInMenuBar: false))
+        rig.driver.set(Contract.SettingsSetParams(clipboardHistory: .init(retentionDays: 7)))
+        rig.driver.set(Contract.SettingsSetParams(confirmSeconds: 5))
         await rig.driver.settled()
         #expect(!rig.state.showInMenuBar)
         #expect(rig.state.clipboardHistory.retentionDays == 7)
         #expect(rig.state.confirmSeconds == 5)
-        #expect(rig.states.count == 4)
+        #expect(rig.states.count >= 4)
         #expect(rig.driver.error == nil)
         let sets = await rig.core.received.compactMap { message -> JSONValue? in
             if case .request(let r) = message, r.method == Contract.Methods.SettingsSet.name { return r.params }
@@ -71,9 +89,13 @@ import Testing
         rig.driver.removeBinding("app:te")
         rig.driver.removePin("pin:app:/System/Applications/Calendar.app")
         rig.driver.removeExcludedApp("com.apple.keychainaccess")
-        rig.driver.addExcludedApp(path: "/Applications/1Password.app")
-        rig.driver.chooseScriptsFolder(path: "/Users/alex/Scripts")
+        rig.host.chosen = .app("/Applications/1Password.app")
+        rig.driver.addExcludedApp()
         await rig.driver.settled()
+        rig.host.chosen = .paths(["/Users/alex/Scripts"])
+        rig.driver.chooseScriptsFolder()
+        await rig.driver.settled()
+        #expect(rig.host.did.filter { $0.hasPrefix("choose") } == ["choose app", "choose scripts-folder"])
         #expect(rig.state.bindings.isEmpty)
         #expect(rig.state.pins.map(\.title) == ["Empty Trash"])
         #expect(rig.state.clipboardHistory.excludedApps.map(\.name) == ["1Password"])
@@ -87,9 +109,10 @@ import Testing
         await rig.driver.settled()
         #expect(rig.state.scriptsFolder != nil)
         let methods = await rig.methods()
-        #expect(methods.contains(Contract.Methods.SettingsRequestPermission.name))
+        #expect(methods.contains(Contract.Methods.PermissionsRequest.name))
         #expect(methods.contains(Contract.Methods.SettingsResetDatabase.name))
-        #expect(methods.contains(LauncherAnswers.addExcludedAppMethod))
+        #expect(methods.contains(Contract.Methods.ExcludedAppsAdd.name))
+        #expect(methods.contains(Contract.Methods.Chosen.name))
         await rig.close()
     }
 
@@ -100,17 +123,17 @@ import Testing
         await rig.driver.settled()
         #expect(rig.driver.note == SettingsText.learningReset)
         // The next change clears it.
-        rig.driver.set(Contract.LauncherSettingsPatch(justNow: false))
+        rig.driver.set(Contract.SettingsSetParams(justNow: false))
         await rig.driver.settled()
         #expect(rig.driver.note == nil)
         await rig.close()
     }
 
-    /// A hotkey macOS won't give isn't sent: the one before stays, and
-    /// that is said. One it gives is sent.
-    @Test func aHotkeyIsTriedBeforeItIsSent() async throws {
+    /// A new hotkey is the core's to try: it asks the screen to hold it,
+    /// and one macOS won't give leaves the one before, which is said.
+    @Test func aHotkeyIsTriedByTheCore() async throws {
         let rig = await Rig()
-        rig.driver.tryHotkey = { $0 == "Command+Shift+F" ? .taken : .held }
+        rig.mac.othersHold = [HotkeyCombo(accelerator: "Command+Shift+F")!]
         rig.driver.load()
         await rig.driver.settled()
         rig.driver.setHotkey("Command+Shift+F")
@@ -118,11 +141,16 @@ import Testing
         #expect(rig.state.hotkey == "Alt+Space")
         #expect(rig.driver.error == SettingsText.hotkeyRejected("Command+Shift+F", kept: "Alt+Space"))
         #expect(rig.driver.error?.hasPrefix("⇧⌘F couldn’t be set") == true)
-        #expect(await !rig.methods().contains(Contract.Methods.SettingsSet.name))
+        let results = await rig.core.received.compactMap { message -> JSONValue? in
+            if case .request(let r) = message, r.method == Contract.Methods.HotkeyResult.name { return r.params?.objectValue?["ok"] }
+            return nil
+        }
+        #expect(results.last == .bool(false))
         rig.driver.setHotkey("Control+Alt+Space")
         await rig.driver.settled()
         #expect(rig.state.hotkey == "Control+Alt+Space")
         #expect(rig.driver.error == nil)
+        #expect(rig.mac.holding.contains("Control+Alt+Space"))
         await rig.close()
     }
 
@@ -136,7 +164,7 @@ import Testing
         let deadline = Date().addingTimeInterval(5)
         while rig.driver.state?.bindings.isEmpty != false, Date() < deadline { try await Task.sleep(for: .milliseconds(5)) }
         #expect(rig.state.bindings.map(\.title) == ["TextEdit"])
-        #expect(!rig.driver.event("launcher.results", payload: .null))
+        #expect(!rig.driver.event("launcher:results", data: .null))
         await rig.close()
     }
 
@@ -173,7 +201,7 @@ import Testing
             .command("Open Launcher", .openLauncher, hotkey: "Alt+Space"),
             .separator,
             .heading("Timers"),
-            .timer("Tea — 4:12 left", cancel: .cancelTimer(itemId: "timer:tea")),
+            .timer("Tea — ends at 14:05", cancel: .cancelTimer(id: "timer:tea")),
             .separator,
             .command("Pause Clipboard History for 5 Minutes", .pauseClipboard),
             .separator,
@@ -184,7 +212,7 @@ import Testing
     }
 
     @Test func saysWhatIsWrongAndOffersResume() {
-        let menu = LauncherAnswers.Menu(clipboard: .init(paused: true, until: "until 14:05"))
+        let menu = Contract.LauncherMenu(outputs: [], downloads: [], timers: [], clipboard: .paused)
         let entries = MenuBarMenu.entries(menu: menu, hotkey: "Alt+Space", hotkeyHeld: false, away: "Offlane isn’t running")
         #expect(Array(entries.prefix(4)) == [
             .line("Offlane isn’t running"),
@@ -192,7 +220,7 @@ import Testing
             .separator,
             .command("Open Launcher", .openLauncher, hotkey: nil),
         ])
-        #expect(entries.contains(.command("Resume Clipboard History (Paused until 14:05)", .resumeClipboard)))
+        #expect(entries.contains(.command("Resume Clipboard History", .resumeClipboard)))
         // No answer from the core: the launcher's own entries only.
         let alone = MenuBarMenu.entries(menu: nil, hotkey: nil, hotkeyHeld: true, away: nil)
         #expect(alone.count == 5)
@@ -202,10 +230,16 @@ import Testing
         let core = FakeCore(scenario: FakeScenario(name: "menu", menu: FakeScenario.sampleMenu))
         let session = CoreSession(channel: await core.connectInMemory())
         await session.start()
-        #expect(try await session.menu() == FakeScenario.sampleMenu)
-        let paused = try await session.pauseClipboard(minutes: MenuBarMenu.pauseMinutes)
-        #expect(paused.clipboard?.paused == true)
-        #expect(try await session.pauseClipboard(minutes: 0).clipboard?.paused == false)
+        _ = try await session.call(CoreHello.method, CoreHello(version: "test").params)
+        let asked = try await session.call(Contract.Methods.Menu.self, Contract.MenuParams(hotkey: "Alt+Space"))
+        #expect(asked == FakeScenario.sampleMenu)
+        _ = try await session.call(Contract.Methods.PauseClipboard.self, Contract.Nothing())
+        #expect(await core.menu?.clipboard == .paused)
+        _ = try await session.call(Contract.Methods.ResumeClipboard.self, Contract.Nothing())
+        #expect(await core.menu?.clipboard == .on)
+        _ = try await session.call(Contract.Methods.CancelTimer.self, Contract.CancelTimerParams(id: "timer:tea"))
+        #expect(await core.menu?.timers == [])
+        #expect(await core.problems == [])
         await session.close()
     }
 }

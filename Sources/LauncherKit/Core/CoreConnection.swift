@@ -22,28 +22,35 @@ public struct Backoff: Sendable, Equatable {
     public mutating func reset() { next = first }
 }
 
-/// What the core sends unasked: an event by name, or word that this
-/// connection fell behind and missed some (`lagged`), so what is shown must
-/// be fetched again. The core's wire names `event` notifications without
-/// giving their params yet: `{ name, payload }` is the shape asked for.
+/// What the core sends unasked: the challenge it opens a connection with,
+/// an event on a topic (`event { topic, data }`), or word that this
+/// connection fell behind and missed some (the `lagged` topic), so what is
+/// shown must be fetched again.
 public enum CoreNotice: Sendable, Equatable {
-    case event(name: String, payload: JSONValue)
+    case challenge(Contract.Connection.Challenge)
+    case event(topic: String, data: JSONValue)
     case lagged
     /// A notification this launcher doesn't know, left alone.
     case unknown(WireNotification)
 
-    public static let eventMethod = "event"
-    public static let laggedName = "lagged"
+    public static let laggedTopic = "lagged"
 
     public init(_ notification: WireNotification) {
-        guard notification.method == Self.eventMethod,
-              let params = notification.params?.objectValue,
-              let name = params["name"]?.stringValue
-        else {
-            self = notification.method == Self.laggedName ? .lagged : .unknown(notification)
-            return
+        switch notification.method {
+        case Contract.Connection.challengeMethod:
+            if let challenge = try? (notification.params ?? .null).decode(Contract.Connection.Challenge.self) {
+                self = .challenge(challenge)
+                return
+            }
+        case Contract.Connection.eventMethod:
+            if let params = notification.params?.objectValue, let topic = params["topic"]?.stringValue {
+                self = topic == Self.laggedTopic ? .lagged : .event(topic: topic, data: params["data"] ?? .null)
+                return
+            }
+        default:
+            break
         }
-        self = name == Self.laggedName ? .lagged : .event(name: name, payload: params["payload"] ?? .null)
+        self = .unknown(notification)
     }
 }
 
@@ -77,7 +84,7 @@ public actor CoreConnection: CoreCaller {
 
     public enum Update: Sendable, Equatable {
         case status(Status)
-        case event(name: String, payload: JSONValue)
+        case event(topic: String, data: JSONValue)
         case refetch(Refetch)
     }
 
@@ -93,20 +100,28 @@ public actor CoreConnection: CoreCaller {
     public struct Options: Sendable {
         public var helloTimeout: Duration
         public var backoff: Backoff
-        /// The events to subscribe to after `hello` (none: no `subscribe`).
-        public var events: [String]
+        /// The topics to follow after `hello` (none: no `subscribe`).
+        public var topics: [String]
+        /// Whether this connection is the launcher's screen
+        /// (`launcher.attach`): the core then asks it to hold hotkeys, show
+        /// dialogs and carry out effects (`launcher:screen`).
+        public var attach: Bool
 
-        public init(helloTimeout: Duration = .seconds(2), backoff: Backoff = Backoff(), events: [String] = Contract.Event.names) {
+        public init(
+            helloTimeout: Duration = .seconds(2), backoff: Backoff = Backoff(), topics: [String] = Contract.Topic.names,
+            attach: Bool = true
+        ) {
             self.helloTimeout = helloTimeout
             self.backoff = backoff
-            self.events = events
+            self.topics = topics
+            self.attach = attach
         }
     }
 
     public typealias Connect = @Sendable () async throws -> any ByteChannel
     public typealias StartCore = @Sendable () async -> Void
 
-    public static let subscribeMethod = "subscribe"
+    public static let subscribeMethod = Contract.Connection.subscribeMethod
 
     private let connect: Connect
     private let hello: CoreHello
@@ -119,7 +134,9 @@ public actor CoreConnection: CoreCaller {
     private var stopped = false
     public private(set) var status: Status = .connecting
     /// What the core answered to `hello` on the current connection.
-    public private(set) var welcome: JSONValue?
+    public private(set) var welcome: Contract.Connection.Welcome?
+    /// The challenge the core opened the current connection with.
+    public private(set) var challenge: Contract.Connection.Challenge?
     private let updateSink: AsyncStream<Update>.Continuation
 
     /// Status changes, events and refetches, in order.
@@ -224,13 +241,15 @@ public actor CoreConnection: CoreCaller {
                 everConnected = true
                 for await notification in session.notifications {
                     switch CoreNotice(notification) {
-                    case .event(let name, let payload): updateSink.yield(.event(name: name, payload: payload))
+                    case .challenge(let said): challenge = said
+                    case .event(let topic, let data): updateSink.yield(.event(topic: topic, data: data))
                     case .lagged: updateSink.yield(.refetch(.lagged))
                     case .unknown(let n): ContractLog.unknown("notification", "method", n.method)
                     }
                 }
                 current = nil
                 welcome = nil
+                challenge = nil
             } catch ConnectFailure.nothingListening {
                 if !startedCore, let startCore {
                     startedCore = true
@@ -255,9 +274,9 @@ public actor CoreConnection: CoreCaller {
         }
     }
 
-    /// `hello` within its time, then `subscribe` (a core that doesn't know
-    /// it is fine).
-    private func greet(_ session: CoreSession) async throws -> JSONValue {
+    /// `hello` within its time, then `subscribe` to the topics, then
+    /// `launcher.attach` (a core that doesn't know either is fine).
+    private func greet(_ session: CoreSession) async throws -> Contract.Connection.Welcome? {
         let params = hello.params
         let timeout = options.helloTimeout
         let answer = try await withThrowingTaskGroup(of: CoreAnswer?.self) { group in
@@ -270,13 +289,23 @@ public actor CoreConnection: CoreCaller {
             guard let first = try await group.next(), let answer = first else { throw CoreCallError.timedOut }
             return answer
         }
-        if !options.events.isEmpty {
+        if !options.topics.isEmpty {
             do {
-                _ = try await session.call(Self.subscribeMethod, ["events": .array(options.events.map { .string($0) })])
-            } catch CoreCallError.core(let error) where error.code == ErrorCode.noMethod {
-                ContractLog.note("the core has no \(Self.subscribeMethod); events come unasked or not at all")
+                let topics = Contract.Connection.Topics(topics: options.topics)
+                _ = try await session.call(Self.subscribeMethod, try JSONValue(encoding: topics))
+            } catch CoreCallError.core(let error) where error.code == ErrorCode.noMethod || error.code == ErrorCode.badParams {
+                ContractLog.note("the core didn't take subscribe (\(error.message)); events come unasked or not at all")
             }
         }
-        return answer.result
+        if options.attach {
+            do {
+                _ = try await session.call(Contract.Methods.Attach.name, nil)
+            } catch CoreCallError.core(let error) where error.code != ErrorCode.unauthenticated {
+                ContractLog.note("the core didn't take this launcher as its screen: \(error.message)")
+            }
+        }
+        let welcome = try? answer.result.decode(Contract.Connection.Welcome.self)
+        if welcome == nil { ContractLog.note("the core's welcome didn't fit the schema") }
+        return welcome
     }
 }

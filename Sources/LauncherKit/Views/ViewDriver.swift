@@ -20,8 +20,10 @@ public final class ViewDriver {
 
     /// The views changed.
     public var onChange: (ViewStack) -> Void = { _ in }
-    /// A row of the view on top is to run: its id, ⌘↵ or not, what was typed.
-    public var onRun: (_ itemId: String, _ secondary: Bool, _ query: String) -> Void = { _, _, _ in }
+    /// A row of the view on top is to run: its id, the action (the first of
+    /// its own for ↵ or a click; none for ⌘↵, which the core gives views no
+    /// word for), what was typed.
+    public var onRun: (_ itemId: String, _ action: String?, _ query: String) -> Void = { _, _, _ in }
     /// A form's answer that is a run's (done, or another view).
     public var onFormResult: (Contract.RunResult) -> Void = { _ in }
     /// A call to the core failed.
@@ -59,12 +61,13 @@ public final class ViewDriver {
         changed()
     }
 
-    /// The core's events about views; true if it was one.
+    /// The core's events about views (`launcher:push-view`,
+    /// `launcher:view-patch`); true if it was one.
     @discardableResult
-    public func event(_ name: String, payload: JSONValue) -> Bool {
-        guard Self.events.contains(name) else { return false }
+    public func event(_ topic: String, data: JSONValue) -> Bool {
+        guard Self.topics.contains(topic) else { return false }
         do {
-            switch try Contract.Event(name: name, payload: payload) {
+            switch try Contract.Topic(topic: topic, data: data) {
             case .pushView(let push):
                 self.push(viewId: push.viewId, view: push.view)
             case .viewPatch(let patch):
@@ -79,8 +82,8 @@ public final class ViewDriver {
         return true
     }
 
-    /// The events about views.
-    static let events: Set<String> = ["launcher.pushView", "launcher.viewPatch"]
+    /// The topics about views.
+    static let topics: Set<String> = ["launcher:push-view", "launcher:view-patch"]
 
     // MARK: From the person
 
@@ -141,15 +144,15 @@ public final class ViewDriver {
     /// ↵ (or ⌘↵) in the list view on top: its selected row runs.
     public func enter(secondary: Bool = false) {
         guard let top = stack.top, let item = top.selectedItem else { return }
-        onRun(item.id, secondary, top.query)
+        onRun(item.id, secondary ? nil : item.actions.first?.rawValue, top.query)
     }
 
     /// A row was clicked: it runs.
     public func clicked(_ itemId: String) {
-        guard let top = stack.top, top.rows.contains(where: { $0.id == itemId }) else { return }
+        guard let top = stack.top, let item = top.rows.first(where: { $0.id == itemId }) else { return }
         stack.select(itemId)
         changed()
-        onRun(itemId, false, top.query)
+        onRun(itemId, item.actions.first?.rawValue, top.query)
     }
 
     /// The form on top was edited: kept, the changed field's error cleared,

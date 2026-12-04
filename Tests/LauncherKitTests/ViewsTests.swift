@@ -8,7 +8,7 @@ import Testing
 @MainActor
 @Suite struct ViewsTests {
     /// A view from one of the fixtures (`fixtures/<name>.json`'s `pushView`).
-    static func pushed(_ name: String) throws -> Contract.PushView {
+    static func pushed(_ name: String) throws -> Contract.PushViewData {
         let data = try Data(contentsOf: Repo.root.appendingPathComponent("fixtures/\(name).json"))
         let object = try JSONDecoder().decode(JSONValue.self, from: data)
         return try #require(object.objectValue?["pushView"]).decode()
@@ -23,7 +23,7 @@ import Testing
         let core: FakeCore
         let session: CoreSession
         let views: ViewDriver
-        var runs: [(String, Bool, String)] = []
+        var runs: [(String, String?, String)] = []
         var formResults: [Contract.RunResult] = []
         var errors: [String] = []
 
@@ -35,6 +35,7 @@ import Testing
             views.onRun = { [weak self] in self?.runs.append(($0, $1, $2)) }
             views.onFormResult = { [weak self] in self?.formResults.append($0) }
             views.onError = { [weak self] in self?.errors.append("\($0)") }
+            _ = try? await session.call(CoreHello.method, CoreHello(version: "test").params)
         }
 
         func open(_ name: String) throws {
@@ -95,7 +96,8 @@ import Testing
         rig.views.enter()
         rig.views.enter(secondary: true)
         #expect(rig.runs.map(\.0) == ["snippet:00000000000000000000000000000002", "snippet:00000000000000000000000000000002"])
-        #expect(rig.runs.map(\.1) == [false, true])
+        // ↵ runs the row's first action; ⌘↵ the core gives views no word for.
+        #expect(rig.runs.map(\.1) == [rig.views.top?.selectedItem?.actions.first?.rawValue, nil])
         rig.views.clicked("snippet:00000000000000000000000000000004")
         #expect(rig.views.top?.selected == 3)
         #expect(rig.runs.last?.0 == "snippet:00000000000000000000000000000004")
@@ -162,17 +164,17 @@ import Testing
     @Test func theCoresEventsPushAndPatchViews() async throws {
         let rig = await Rig()
         let detail = try JSONValue(encoding: Self.pushed("21-detail"))
-        #expect(rig.views.event("launcher.pushView", payload: detail))
+        #expect(rig.views.event("launcher:push-view", data: detail))
         #expect(rig.views.top?.viewId == "v3")
-        rig.views.event("launcher.viewPatch", payload: ["viewId": "v3", "op": "append-markdown", "payload": "\n\nMore."])
-        rig.views.event("launcher.viewPatch", payload: ["viewId": "v3", "op": "append-text", "payload": "log"])
+        rig.views.event("launcher:view-patch", data: ["viewId": "v3", "op": "append-markdown", "payload": "\n\nMore."])
+        rig.views.event("launcher:view-patch", data: ["viewId": "v3", "op": "append-text", "payload": "log"])
         guard case .detail(let page)? = rig.views.top?.view else { Issue.record("not a detail view"); return }
         #expect(page.markdown.hasSuffix("\n\nMore."))
         #expect(page.text == "log")
         // Another view's patch, or another event, isn't this one's.
-        #expect(!rig.views.event("launcher.results", payload: [:]))
+        #expect(!rig.views.event("launcher:results", data: [:]))
         try rig.open("19-list-view")
-        rig.views.event("launcher.viewPatch", payload: ["viewId": "v1", "op": "set-items", "payload": [["items": Self.items(["x"])]]])
+        rig.views.event("launcher:view-patch", data: ["viewId": "v1", "op": "set-items", "payload": [["items": Self.items(["x"])]]])
         #expect(rig.titles == ["x"])
         await rig.close()
     }
@@ -245,11 +247,13 @@ import Testing
     @Test func aRowOfAViewRunsThroughThePanelsDriver() async throws {
         let pushed: JSONValue = try ["kind": "push", "viewId": "v9", "view": JSONValue(encoding: Self.pushed("21-detail").view)]
         let rig = await DriverRig(FakeScenario(name: "views", runs: ["snippet:1": [pushed]]))
-        rig.driver.runFromView(itemId: "snippet:1", secondary: true, query: "sig")
+        rig.driver.runFromView(itemId: "snippet:1", action: "insert-snippet", query: "sig")
         await rig.until("the answer") { !rig.results.isEmpty }
-        let asked = await rig.requests(LauncherAnswers.runMethod)
+        let asked = await rig.requests(Contract.Methods.Run.name)
         #expect(asked.first?.objectValue?["query"]?.stringValue == "sig")
-        #expect(asked.first?.objectValue?["secondary"]?.boolValue == true)
+        #expect(asked.first?.objectValue?["action"]?.stringValue == "insert-snippet")
+        // ⌘↵ in a view: nothing to run, nothing asked.
+        rig.driver.runFromView(itemId: "snippet:1", action: nil, query: "sig")
         guard case .push(let push)? = rig.results.first else { Issue.record("not a view"); return }
         #expect(push.viewId == "v9")
         rig.driver.settleForm(.done(Contract.RunDone(hide: true, kind: "done")))

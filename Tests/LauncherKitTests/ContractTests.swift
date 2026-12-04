@@ -94,7 +94,7 @@ private func roundTrip<T: Codable & Equatable>(_ type: T.Type, _ json: JSONValue
                 }
             }
             if let pushed = fixture["pushView"] {
-                let event = try roundTrip(Contract.PushView.self, pushed, "\(name) pushView")
+                let event = try roundTrip(Contract.PushViewData.self, pushed, "\(name) pushView")
                 if case .unknown = event.view { Issue.record("\(name): the view read as unknown") }
                 if case .form(let form) = event.view {
                     for field in form.fields {
@@ -239,24 +239,37 @@ private func roundTrip<T: Codable & Equatable>(_ type: T.Type, _ json: JSONValue
         #expect(!item.source.isKnown)
     }
 
-    @Test func eventsAreReadByNameAndUnknownOnesNoted() throws {
+    @Test func topicsAreReadByNameAndUnknownOnesNoted() throws {
         let chunk: JSONValue = ["requestId": 4, "source": "file", "items": [], "done": true, "note": "Nothing found"]
-        let event = try Contract.Event(name: "launcher.results", payload: chunk)
+        let event = try Contract.Topic(topic: "launcher:results", data: chunk)
         guard case .results(let results) = event else {
             Issue.record("not results")
             return
         }
         #expect(results.requestId == 4)
         #expect(results.done)
-        let other = try Contract.Event(name: "launcher.northernLights", payload: [:])
-        #expect(other == .unknown(name: "launcher.northernLights", payload: [:]))
-        #expect(NotedLines.shared.any(containing: "launcher.northernLights"))
+        #expect(try event.data == chunk)
+        let other = try Contract.Topic(topic: "launcher:northern-lights", data: [:])
+        #expect(other == .unknown(topic: "launcher:northern-lights", data: [:]))
+        #expect(NotedLines.shared.any(containing: "launcher:northern-lights"))
+    }
+
+    /// The types are the schema's: every method, topic and shape of the
+    /// release at `CORE_PIN`, and the schema itself, as generated.
+    @Test func theTypesAreTheSchemas() throws {
+        let schema = SchemaCheck.core.root
+        #expect(schema["version"]?.stringValue == Contract.coreVersion)
+        let methods = schema["methods"]?.objectValue ?? [:]
+        let launchers = methods.filter { $0.value.objectValue?["scope"] == "launcher" }.map(\.key).sorted()
+        #expect(Contract.Methods.names == launchers)
+        let topics = (schema["topics"]?.objectValue ?? [:]).keys.filter { $0.hasPrefix("launcher:") }.sorted()
+        #expect(Contract.Topic.names == topics)
     }
 }
 
 @Suite struct ContractWireTests {
     @Test func everyNameIsOneTheWireCarries() {
-        for name in Contract.Methods.names + Contract.Event.names + [Contract.Notices.Searched.name] {
+        for name in Contract.Methods.names + [Contract.Connection.helloMethod, Contract.Connection.subscribeMethod] {
             #expect(Wire.isMethodName(name), "\(name)")
         }
         #expect(Set(Contract.Methods.names).count == Contract.Methods.names.count)

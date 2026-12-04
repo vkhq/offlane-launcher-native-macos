@@ -3,121 +3,57 @@ import Testing
 
 @testable import LauncherKit
 
-/// Carries out nothing: notes what it was asked, in order, and answers as
-/// told.
-@MainActor
-final class RecordingHost: EffectHost {
-    var did: [String] = []
-    var pastes = true
-    var app: LauncherAnswers.Chosen.App?
-    var folder: String?
-    var selection: String?
-    var openFails: String?
-    var onHide: () -> Void = {}
-
-    func hidePanel() {
-        did.append("hide")
-        onHide()
-    }
-
-    func open(_ open: Effect.Open) async throws {
-        if let openFails { throw EffectError(openFails) }
-        let what = open.url ?? open.path ?? open.app?.path ?? open.app?.bundleId ?? "?"
-        did.append("open \(what)" + (open.with.map { " with \($0.path ?? $0.bundleId ?? "?")" } ?? ""))
-    }
-
-    func reveal(_ paths: [String]) async throws { did.append("reveal \(paths.joined(separator: ","))") }
-
-    func copy(_ copy: Effect.Copy) throws {
-        did.append("copy " + (copy.text ?? copy.files?.joined(separator: ",") ?? "png"))
-    }
-
-    func paste(_ paste: Effect.Paste) async -> Bool {
-        did.append("paste \(paste.text ?? "png")" + (pastes ? "" : " refused"))
-        return pastes
-    }
-
-    func quickLook(_ path: String) throws { did.append("quickLook \(path)") }
-
-    func chooseApp(_ choose: Effect.Choose) async -> LauncherAnswers.Chosen.App? {
-        did.append("chooseApp \(choose.prompt ?? "") \(choose.from ?? "")")
-        return app
-    }
-
-    func chooseFolder(_ choose: Effect.Choose) async -> String? {
-        did.append("chooseFolder")
-        return folder
-    }
-
-    func selectedText() async -> String? {
-        did.append("selectedText")
-        return selection
-    }
-
-    func dragOut(_ paths: [String]) -> Bool {
-        did.append("dragOut \(paths.joined(separator: ","))")
-        return true
-    }
-}
-
 private let app = "/System/Applications/TextEdit.app"
 private let file = "/System/Library/CoreServices/SystemVersion.plist"
-private let front = LauncherAnswers.FrontApp(name: "Notes", bundleId: "com.apple.Notes", pid: 41, display: 1)
 
-/// The effects as the core is asked to send them: read and written back as
-/// they came, one this launcher doesn't know kept.
+/// The effects as core release 1.4.0 names them: read and written back as
+/// they came, each as the schema has it, one this launcher doesn't know
+/// kept.
 @Suite struct EffectContractTests {
-    @Test func everyEffectRoundTrips() throws {
+    @Test func everyEffectRoundTripsAndFitsTheSchema() throws {
         let effects: [Effect] = [
-            .hide,
-            .toast(Effect.Toast(text: "Copied")),
-            .open(Effect.Open(url: "https://example.com")),
-            .open(Effect.Open(path: file, with: Effect.AppRef(bundleId: "com.apple.TextEdit"))),
-            .open(Effect.Open(app: Effect.AppRef(bundleId: "com.apple.Safari", path: "/Applications/Safari.app"))),
-            .reveal(Effect.Reveal(paths: [file, app])),
-            .copy(Effect.Copy(text: "hi", transient: true)),
-            .copy(Effect.Copy(files: [file])),
-            .copy(Effect.Copy(png: "iVBORw0KGgo=")),
-            .paste(Effect.Paste(text: "Dear , hi", cursorBack: 5, otherwise: [.copy(Effect.Copy(text: "Dear , hi"))])),
-            .quickLook(Effect.QuickLook(path: file)),
-            .chooseApp(Effect.Choose(then: Effect.Then(itemId: "x", action: "open-with", token: "t"), prompt: "Open")),
-            .chooseFolder(Effect.Choose(then: Effect.Then(itemId: "y"), from: "/Users")),
-            .readSelection(Effect.Choose(then: Effect.Then(itemId: "q", action: "open"))),
-            .dragOut(Effect.DragOut(paths: [file])),
+            .hide(.init()),
+            .show(.init()),
+            .keepOpen(.init()),
+            .toast(Contract.EffectToast(text: "Copied")),
+            .open(Contract.EffectOpen(url: "https://example.com")),
+            .open(Contract.EffectOpen(app: "com.apple.TextEdit", path: file)),
+            .open(Contract.EffectOpen(path: "/Applications/Safari.app")),
+            .reveal(Contract.EffectReveal(paths: [file, app])),
+            .copy(Contract.EffectCopy(text: "hi")),
+            .copy(Contract.EffectCopy(files: [file])),
+            .paste(Contract.EffectPaste(content: Contract.PasteContent(text: "Dear , hi"), cursorBack: 5)),
+            .quickLook(Contract.EffectQuickLook(path: file)),
+            .dragOut(Contract.EffectDragOut(files: [file])),
+            .beep(.init()),
+            .menuBarNote(Contract.EffectMenuBarNote(text: "Tea is ready")),
         ]
         for effect in effects {
-            let text = JSONText.string(effect.json)
+            let json = try JSONValue(encoding: effect)
+            let text = JSONText.string(json)
             let back = Effect(try JSONText.parse(text))
             #expect(back == effect, "\(text)")
-            #expect(back.json == effect.json)
-            #expect(effect.json.objectValue?["type"]?.stringValue == effect.type)
+            #expect(json.objectValue?["kind"]?.stringValue == effect.kind)
+            #expect(SchemaCheck.core.validate(["$ref": "#/$defs/Effect"], json).isEmpty, "\(text)")
         }
     }
 
     @Test func unknownAndMisshapenAreKept() throws {
-        let newer: JSONValue = ["type": "shake", "times": 3]
-        let misshapen: JSONValue = ["type": "reveal", "paths": "not a list"]
+        let newer: JSONValue = ["kind": "shake", "times": 3]
+        let misshapen: JSONValue = ["kind": "reveal", "paths": "not a list"]
         #expect(Effect(newer) == .unknown(newer))
         #expect(Effect(misshapen) == .unknown(misshapen))
-        #expect(Effect(newer).json == newer)
+        #expect(try JSONValue(encoding: Effect(newer)) == newer)
     }
 
-    /// A run's answer carries them as `effects`, which today's generated
-    /// type keeps as a field it doesn't know: read, and written back as
-    /// they came.
+    /// A run's answer is `{ value, effects }`.
     @Test func runAnswerCarriesThem() throws {
-        let text = #"{"kind":"done","hide":true,"effects":[{"type":"hide"},{"type":"open","path":"/a b.txt"}],"toast":"x"}"#
-        let result: Contract.RunResult = try JSONText.parse(text).decode()
-        #expect(result.effects == [.hide, .open(Effect.Open(path: "/a b.txt"))])
-        #expect(result.hides)
-        let back = JSONText.string(try JSONValue(encoding: result))
+        let text = #"{"value":{"kind":"done","hide":true,"toast":"x"},"effects":[{"kind":"hide"},{"kind":"open","path":"/a b.txt"}]}"#
+        let answer: Contract.RunAnswer = try JSONText.parse(text).decode()
+        #expect(answer.effects == [.hide(.init()), .open(Contract.EffectOpen(path: "/a b.txt"))])
+        #expect(answer.value.hides)
+        let back = JSONText.string(try JSONValue(encoding: answer))
         #expect(try JSONText.parse(back) == JSONText.parse(text))
-        var done = Contract.RunDone(hide: false)
-        #expect(done.effects.isEmpty)
-        done.effects = [.hide]
-        #expect(done.unknownFields["effects"] == .array([["type": "hide"]]))
-        done.effects = []
-        #expect(done.unknownFields["effects"] == nil)
     }
 }
 
@@ -183,22 +119,29 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
 }
 
 /// The driver carries out what the core answers, in order, through the
-/// host, and asks the core what comes after a choice: over the fake core's
-/// tour of every effect.
+/// host; what needs the person or the app in front (a dialog, the
+/// selection) the core asks of the screen, which answers it: over the fake
+/// core's tour of every effect.
 @MainActor
 @Suite struct EffectRunTests {
     private func rig() async -> (DriverRig, RecordingHost) {
         let rig = await DriverRig(.effectsTour)
-        let host = RecordingHost()
-        rig.driver.host = host
-        host.onHide = { [weak rig] in rig?.driver.hidden() }
-        rig.driver.showing(frontApp: front)
+        rig.driver.showing()
         await rig.until("the tour's rows") { rig.titles.count == 5 }
-        return (rig, host)
+        // What attaching asked of the screen isn't what these look at.
+        await rig.until("turned on") { rig.host.did.contains("turnOn") }
+        rig.host.did = []
+        return (rig, rig.host)
     }
 
     private func select(_ rig: DriverRig, _ index: Int) {
         for _ in 0..<index { rig.driver.key(.move(1)) }
+    }
+
+    private func openActions(_ rig: DriverRig) async {
+        let before = rig.actions.count
+        rig.driver.key(.command("k", shift: false))
+        await rig.until("⌘K's list") { rig.actions.count > before }
     }
 
     @Test func openHidesFirst() async {
@@ -206,11 +149,9 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
         rig.driver.key(.enter(command: false))
         await rig.until("opened") { host.did.count == 2 }
         #expect(host.did == ["hide", "open \(app)"])
-        // Hidden by its effect: nothing of the answer is for a later show.
-        try? await Task.sleep(for: .milliseconds(50))
-        #expect(rig.results.isEmpty)
-        let runs = await rig.requests(LauncherAnswers.runMethod)
-        #expect(runs.first?.objectValue?["context"]?.objectValue?["frontApp"]?.objectValue?["pid"] == 41)
+        let runs = await rig.requests(Contract.Methods.Run.name)
+        #expect(runs.first?.objectValue?["action"] == "open")
+        #expect(runs.first?.objectValue?["query"] == "")
         await rig.close()
     }
 
@@ -220,6 +161,8 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
         rig.driver.key(.enter(command: true))
         await rig.until("shown in Finder") { host.did.count == 2 }
         #expect(host.did == ["hide", "reveal \(file)"])
+        let runs = await rig.requests(Contract.Methods.Run.name)
+        #expect(runs.last?.objectValue?["action"] == "reveal")
         await rig.close()
     }
 
@@ -228,11 +171,10 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
     @Test func copyThenTheNoteHides() async {
         let (rig, host) = await rig()
         rig.driver.runAction(ActionsShown.Action(id: "copy-path", title: "Copy Path"))
-        // ⌘K wasn't open: as from a row's key, run on the selected row.
+        // ⌘K wasn't open: nothing runs.
         try? await Task.sleep(for: .milliseconds(50))
         #expect(host.did.isEmpty)
-        rig.driver.key(.command("k", shift: false))
-        await rig.until("⌘K's list") { !rig.actions.isEmpty }
+        await openActions(rig)
         rig.driver.runAction(ActionsShown.Action(id: "copy-path", title: "Copy Path"))
         await rig.until("copied") { host.did == ["copy \(app)"] }
         await rig.until("the note") { rig.last.footer?.said == "Copied to Clipboard" }
@@ -241,8 +183,9 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
         await rig.until("hidden after the note", seconds: 3) { rig.hides == 1 }
 
         // Again, and a key in between calls the hiding off.
-        rig.driver.key(.command("k", shift: false))
-        await rig.until("⌘K's list again") { rig.actions.count >= 3 }
+        rig.driver.showing()
+        await rig.until("the rows again") { rig.titles.count == 5 }
+        await openActions(rig)
         rig.driver.runAction(ActionsShown.Action(id: "copy-path", title: "Copy Path"))
         await rig.until("copied again") { host.did.count == 2 }
         await rig.until("the note again") { rig.last.footer?.said == "Copied to Clipboard" }
@@ -254,8 +197,7 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
 
     @Test func pointerMovingKeepsTheNote() async {
         let (rig, host) = await rig()
-        rig.driver.key(.command("k", shift: false))
-        await rig.until("⌘K's list") { !rig.actions.isEmpty }
+        await openActions(rig)
         rig.driver.runAction(ActionsShown.Action(id: "copy-path", title: "Copy Path"))
         await rig.until("copied") { host.did.count == 1 }
         await rig.until("the note") { rig.last.footer?.said == "Copied to Clipboard" }
@@ -266,82 +208,73 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
         await rig.close()
     }
 
-    /// Open With: the person chooses an app, and the core is asked what
-    /// comes next with it (and the token it gave); nothing chosen, nothing
-    /// more is asked.
-    @Test func chooseAppThenAsksTheCore() async {
+    /// Open With: the core asks the screen to have an app chosen, then has
+    /// it open the file with that app; nothing chosen, nothing more.
+    @Test func chooseAppForTheCore() async {
         let (rig, host) = await rig()
-        rig.driver.key(.command("k", shift: false))
-        await rig.until("⌘K's list") { !rig.actions.isEmpty }
-        rig.driver.runAction(ActionsShown.Action(id: "open-with", title: "Open With…"))
+        await openActions(rig)
+        rig.driver.runAction(ActionsShown.Action(id: "do", title: "Open With…"))
         await rig.until("asked to choose") { host.did.count == 1 }
-        #expect(host.did == ["chooseApp Open /Applications"])
+        #expect(host.did == ["choose app"])
+        await rig.until("told the core") { !(await rig.requests(Contract.Methods.Chosen.name)).isEmpty }
+        #expect(await rig.requests(Contract.Methods.Chosen.name).last?.objectValue?["cancelled"] == .bool(true))
         try? await Task.sleep(for: .milliseconds(50))
-        #expect(await rig.requests(LauncherAnswers.runMethod).count == 1)
+        #expect(host.did.count == 1)
 
-        host.app = LauncherAnswers.Chosen.App(path: "/Applications/Xcode.app", bundleId: "com.apple.dt.Xcode", name: "Xcode")
-        rig.driver.key(.command("k", shift: false))
-        await rig.until("⌘K's list again") { rig.driver.presentation.panel }
-        rig.driver.runAction(ActionsShown.Action(id: "open-with", title: "Open With…"))
+        host.chosen = .app("/Applications/Xcode.app")
+        await openActions(rig)
+        rig.driver.runAction(ActionsShown.Action(id: "do", title: "Open With…"))
         await rig.until("opened with it") { host.did.count == 4 }
         #expect(Array(host.did.suffix(2)) == ["hide", "open \(file) with /Applications/Xcode.app"])
-        let runs = await rig.requests(LauncherAnswers.runMethod)
-        let then = runs.last?.objectValue
-        #expect(then?["itemId"] == .string("app:\(app)"))
-        #expect(then?["action"] == "open-with")
-        #expect(then?["token"] == "tour")
-        #expect(then?["chosen"]?.objectValue?["app"]?.objectValue?["bundleId"] == "com.apple.dt.Xcode")
-        #expect(then?["context"]?.objectValue?["frontApp"]?.objectValue?["name"] == "Notes")
+        #expect(await rig.requests(Contract.Methods.Chosen.name).last?.objectValue?["app"] == "/Applications/Xcode.app")
+        await rig.until("said it was carried out") {
+            (await rig.requests(Contract.Methods.CarriedOut.name)).last?.objectValue?["ok"] == .bool(true)
+        }
         await rig.close()
     }
 
-    @Test func chooseFolderThenAsksTheCore() async {
+    @Test func chooseAFolderForTheCore() async {
         let (rig, host) = await rig()
-        host.folder = "/Users/you/Projects"
+        host.chosen = .paths(["/Users/you/Projects"])
         select(rig, 4)
         rig.driver.key(.enter(command: false))
         await rig.until("the core's note") { rig.last.footer?.said == "Chose /Users/you/Projects" }
-        #expect(host.did == ["chooseFolder"])
-        let runs = await rig.requests(LauncherAnswers.runMethod)
-        #expect(runs.last?.objectValue?["chosen"]?.objectValue?["folder"] == "/Users/you/Projects")
+        #expect(host.did == ["choose file-or-folder"])
+        #expect(await rig.requests(Contract.Methods.Chosen.name).last?.objectValue?["paths"] == ["/Users/you/Projects"])
         await rig.close()
     }
 
-    /// A quicklink with what is selected: the panel hides, the selection is
-    /// read, and the core makes the address of it.
-    @Test func readSelectionThenAsksTheCore() async {
+    /// A quicklink with what is selected: the core asks the screen for the
+    /// selection, and makes the address of it.
+    @Test func selectionForTheCore() async {
         let (rig, host) = await rig()
         host.selection = "fish & chips"
         select(rig, 3)
         rig.driver.key(.enter(command: false))
         await rig.until("opened") { host.did.count == 3 }
-        #expect(host.did == ["hide", "selectedText", "open https://duckduckgo.com/?q=fish%20%26%20chips"])
-        let runs = await rig.requests(LauncherAnswers.runMethod)
-        let context = runs.last?.objectValue?["context"]?.objectValue
-        #expect(context?["selection"] == "fish & chips")
-        // The front app as it was when the run began, though the panel hid.
-        #expect(context?["frontApp"]?.objectValue?["bundleId"] == "com.apple.Notes")
+        #expect(host.did == ["selectedText", "hide", "open https://duckduckgo.com/?q=fish%20%26%20chips"])
+        let told = await rig.requests(Contract.Methods.Context.name)
+        #expect(told.contains { $0.objectValue?["selection"]?.objectValue?["text"] == "fish & chips" })
         await rig.close()
     }
 
-    /// Paste where it can't be done: what the core said to do otherwise
-    /// (copy, and a note saying so).
-    @Test func pasteOrOtherwise() async {
+    /// Paste where it can't be done: the launcher says so (1.4.0 has no
+    /// word for what to do otherwise).
+    @Test func pasteOrSaySo() async {
         let (rig, host) = await rig()
         select(rig, 2)
         rig.driver.key(.enter(command: false))
-        await rig.until("pasted") { host.did.count == 1 }
-        #expect(host.did == ["paste Hello from the fake core"])
+        await rig.until("pasted") { host.did.count == 2 }
+        #expect(host.did == ["hide", "paste Hello from the fake core"])
 
         let (refused, refusing) = await self.rig()
         refusing.pastes = false
+        refusing.onHide = {}
         select(refused, 2)
         refused.driver.key(.enter(command: false))
-        await refused.until("copied instead") { refusing.did.count == 2 }
-        #expect(refusing.did == ["paste Hello from the fake core refused", "copy Hello from the fake core"])
-        await refused.until("the note") {
-            refused.last.footer?.said == "Copied: Offlane Launcher can’t paste without Accessibility"
-        }
+        await refused.until("refused") { refusing.did.count == 2 }
+        #expect(refusing.did == ["hide", "paste Hello from the fake core refused"])
+        await refused.until("the note") { refused.last.footer?.said == PanelDriver.couldNotPaste }
         await rig.close()
         await refused.close()
     }
@@ -349,8 +282,7 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
     @Test func quickLookKeepsThePanel() async {
         let (rig, host) = await rig()
         select(rig, 1)
-        rig.driver.key(.command("k", shift: false))
-        await rig.until("⌘K's list") { !rig.actions.isEmpty }
+        await openActions(rig)
         rig.driver.runAction(ActionsShown.Action(id: "quick-look", title: "Quick Look"))
         await rig.until("previewed") { host.did.count == 1 }
         #expect(host.did == ["quickLook \(file)"])
@@ -363,8 +295,7 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
     @Test func copyFileAndDragOut() async {
         let (rig, host) = await rig()
         select(rig, 1)
-        rig.driver.key(.command("k", shift: false))
-        await rig.until("⌘K's list") { !rig.actions.isEmpty }
+        await openActions(rig)
         rig.driver.runAction(ActionsShown.Action(id: "copy-file", title: "Copy File"))
         await rig.until("copied") { host.did == ["copy \(file)"] }
         rig.driver.drag(rig.last.rows[1])
@@ -374,7 +305,7 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
         rig.driver.drag(rig.last.rows[0])
         try? await Task.sleep(for: .milliseconds(80))
         #expect(host.did.count == 2)
-        #expect(await rig.requests(LauncherAnswers.dragMethod).count == 2)
+        #expect(await rig.requests(Contract.Methods.DragOut.name).count == 2)
         await rig.close()
     }
 
@@ -397,8 +328,7 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
     @Test func trashTwiceThenUndo() async {
         let (rig, host) = await rig()
         select(rig, 1)
-        rig.driver.key(.command("k", shift: false))
-        await rig.until("⌘K's list") { !rig.actions.isEmpty }
+        await openActions(rig)
         let trash = ActionsShown.Action(id: "trash", title: "Move to Trash", destructive: true)
         rig.driver.runAction(trash)
         await rig.until("the second ↵ asked for") { rig.actions.last == .confirming("trash") }
@@ -414,11 +344,28 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
         await rig.close()
     }
 
+    /// An item's hotkey: the screen holds it as the core asks, tells the
+    /// core when it is pressed, and carries out what the core then asks,
+    /// with no panel up.
+    @Test func anItemsHotkeyIsTheCores() async {
+        let rig = await DriverRig(.effectsTour)
+        await rig.until("held") { rig.mac.holding == ["Alt+Space", "Control+Alt+T"] }
+        rig.mac.press("Control+Alt+T")
+        await rig.until("opened") { rig.host.did.contains("open \(app)") }
+        #expect(await rig.requests(Contract.Methods.HotkeyPressed.name) == [["accelerator": "Control+Alt+T"]])
+        await rig.until("said it was carried out") {
+            !(await rig.requests(Contract.Methods.CarriedOut.name)).isEmpty
+        }
+        rig.mac.press("Alt+Space")
+        #expect(rig.launcherPresses == 1)
+        await rig.close()
+    }
+
     /// Without a host (headless, before one is set) effects are left with a
     /// line logged, and the rest of the answer still taken.
     @Test func withoutAHost() async {
-        let rig = await DriverRig(.effectsTour)
-        rig.driver.showing(frontApp: nil)
+        let rig = await DriverRig(.effectsTour, withHost: false)
+        rig.driver.showing()
         await rig.until("the tour's rows") { rig.titles.count == 5 }
         rig.driver.key(.enter(command: false))
         await rig.until("answered") { rig.results.count == 1 }

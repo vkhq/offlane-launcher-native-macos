@@ -1,131 +1,47 @@
 #!/usr/bin/env node
-// Generates the launcher's contract with the core as Swift Codable types:
-//   Sources/LauncherKit/Contract/ContractTypes.swift
-// Until the core publishes its launcher contract, it is read from what the
-// Electron launcher's page and main process share today, which the core's
-// contract mirrors (reference/offlane-app at APP_PIN):
-//   - src/preload/launcher.ts: the methods the page calls and the events it
-//     listens for (each member below is either in the contract or left out,
-//     with why; a member this list doesn't name stops the generator);
-//   - src/shared/launcher/types.ts: LauncherSettingsApi, for Settings;
-//   - every type they name, through the TypeScript checker.
+// Generates the launcher's wire types from the core's published API schema:
+//   reference/offlane-core/dist/core-api.schema.json (the release at CORE_PIN,
+//   copied by scripts/update-core-reference.sh)
+//   -> Sources/LauncherKit/Contract/ContractTypes.swift
+//   -> Sources/LauncherKit/Contract/ContractSchema.swift (the schema itself,
+//      for the fake core and the tests to hold every message to)
+// Nothing is copied by hand: every method with the `launcher` scope, every
+// topic a launcher may follow (and `lagged`), the connection's own messages
+// (the challenge, `hello` and its answer, `subscribe`, `cancel`, `event`) and
+// every type they name are written from the schema.
 // What it writes:
-//   - a struct per object type, its fields as TypeScript has them, and any
-//     field it doesn't name kept as it came (unknownFields) and written back;
-//   - an enum per union told apart by a field (kind, type, op), with an
-//     `unknown` case for a kind this launcher doesn't know, noted once with a
-//     log line (ContractLog) and otherwise left alone;
+//   - a struct per object, its fields as the schema has them, and any field it
+//     doesn't name kept as it came (unknownFields) and written back;
+//   - an enum per union told apart by a field holding a constant word (kind,
+//     type, op, request), with an `unknown` case for one this launcher doesn't
+//     know, noted once with a log line (ContractLog) and otherwise left alone;
+//     variants with the same word are one case whose fields are the union of
+//     theirs (`open` by url or by path);
+//   - a union of shapes not told apart by a word as one struct of every field
+//     (each optional unless all have it);
 //   - a struct per set of words (ActionId…) that keeps words it doesn't know;
-//   - Contract.Methods (name, params, result), Contract.Notices, Contract.Event.
+//   - Contract.Methods (name, params, result), Contract.Topic (each topic's
+//     payload), Contract.Connection (the connection's own messages).
 // Run: npm run gen:contract.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import ts from 'typescript';
-
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const refRoot = join(root, 'reference/offlane-app');
+const schemaFile = join(root, 'reference/offlane-core/dist/core-api.schema.json');
 const outFile = join(root, 'Sources/LauncherKit/Contract/ContractTypes.swift');
-const preloadFile = join(refRoot, 'src/preload/launcher.ts');
-const typesFile = join(refRoot, 'src/shared/launcher/types.ts');
+const schemaOutFile = join(root, 'Sources/LauncherKit/Contract/ContractSchema.swift');
+const schema = JSON.parse(readFileSync(schemaFile, 'utf8'));
+const defs = schema.$defs;
 
-// --- What is in the contract, and what isn't.
-
-/** The page's calls the core answers: preload member → wire method. */
-const METHODS = {
-  run: 'launcher.run',
-  actions: 'launcher.actions',
-  search: 'launcher.search',
-  undo: 'launcher.undo',
-  viewSearch: 'launcher.viewSearch',
-  resolveForm: 'launcher.resolveForm',
-  formTool: 'launcher.formTool',
-  submitForm: 'launcher.submitForm',
-  state: 'launcher.state',
-};
-/** Sent without an answer. */
-const NOTICES = { searched: 'launcher.searched' };
-/** Events from the core: preload listener → event name. */
-const EVENTS = {
-  onResults: 'launcher.results',
-  onViewPatch: 'launcher.viewPatch',
-  onPushView: 'launcher.pushView',
-  onContext: 'launcher.context',
-};
-const LAUNCHERS_OWN = 'the panel itself, which the launcher keeps';
-const TOOLS = 'tools, which the native launcher leaves out for now';
-/** Preload members that aren't the core's to answer, and why. */
-const LEFT_OUT = {
-  hide: LAUNCHERS_OWN,
-  ready: LAUNCHERS_OWN,
-  painted: LAUNCHERS_OWN,
-  menuHeight: LAUNCHERS_OWN,
-  menuReady: LAUNCHERS_OWN,
-  recordHotkey: LAUNCHERS_OWN,
-  keepOpen: LAUNCHERS_OWN,
-  onKeptOpen: LAUNCHERS_OWN,
-  onShown: LAUNCHERS_OWN,
-  onWillHide: LAUNCHERS_OWN,
-  dragOut: LAUNCHERS_OWN,
-  filesHere: LAUNCHERS_OWN,
-  icons: 'icons, which the launcher draws from paths',
-  cancel: 'cancelling a search, which the wire does for any call',
-  typed: TOOLS,
-  onJobs: TOOLS,
-  onFinished: TOOLS,
-  jobAction: TOOLS,
-  holdItems: TOOLS,
-  holdFiles: TOOLS,
-  holdLink: TOOLS,
-  paste: TOOLS,
-  choose: TOOLS,
-  release: TOOLS,
-  onHeld: TOOLS,
-  onPill: TOOLS,
-};
-/** Settings › Launcher's calls: LauncherSettingsApi member → wire method. */
-const SETTINGS = {
-  get: 'launcher.settings.get',
-  set: 'launcher.settings.set',
-  removeBinding: 'launcher.settings.removeBinding',
-  resetLearning: 'launcher.settings.resetLearning',
-  resetDatabase: 'launcher.settings.resetDatabase',
-  removeExcludedApp: 'launcher.settings.removeExcludedApp',
-  requestPermission: 'launcher.settings.requestPermission',
-  openScriptsFolder: 'launcher.settings.openScriptsFolder',
-  turnOffScripts: 'launcher.settings.turnOffScripts',
-  removePin: 'launcher.settings.removePin',
-};
-const SETTINGS_LEFT_OUT = {
-  startRecording: 'the hotkey recorder, which the launcher keeps',
-  stopRecording: 'the hotkey recorder, which the launcher keeps',
-  openLoginItems: 'Open at Login, which is the launcher’s own',
-  addExcludedApp: 'a dialog the launcher shows; the core is to take the chosen app',
-  chooseScriptsFolder: 'a dialog the launcher shows; the core is to take the chosen folder',
-};
+/** The scope every method and topic written here needs. */
+const SCOPE = 'launcher';
+/** Names for shapes several unions share, by where they are first met. */
+const SHARED_NAMES = { 'FormToolResult.push': 'PushedView' };
 /** Numbers that are whole, by field name: written as Int. */
-const WHOLE = new Set(['requestId', 'index', 'confirmMs', 'confirmSeconds', 'maxLength', 'count', 'retentionDays']);
+const WHOLE = new Set(['requestId', 'index', 'confirmMs', 'confirmSeconds', 'maxLength', 'count', 'retentionDays', 'id', 'dropped', 'cursorBack', 'protocol']);
 
-// --- The checker.
-
-const program = ts.createProgram([preloadFile, typesFile], {
-  strict: true,
-  target: ts.ScriptTarget.ES2022,
-  module: ts.ModuleKind.ESNext,
-  moduleResolution: ts.ModuleResolutionKind.Bundler,
-  noEmit: true,
-  skipLibCheck: true,
-  types: [],
-  lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'],
-});
-const checker = program.getTypeChecker();
-const F = ts.TypeFlags;
-const refDir = refRoot + '/';
-const isOurs = (symbol) => symbol?.declarations?.some((d) => d.getSourceFile().fileName.startsWith(refDir)) ?? false;
-const warnings = [];
-
-const pascal = (s) => s.replace(/(^|[-_ .:])([a-zA-Z0-9])/g, (_, __, c) => c.toUpperCase());
+const pascal = (s) => s.replace(/(^|[-_ .:/])([a-zA-Z0-9])/g, (_, __, c) => c.toUpperCase());
 const camel = (s) => {
   const p = pascal(s);
   return p[0].toLowerCase() + p.slice(1);
@@ -134,268 +50,240 @@ const KEYWORDS = new Set(['associatedtype', 'class', 'deinit', 'enum', 'extensio
   'inout', 'internal', 'let', 'open', 'operator', 'private', 'protocol', 'public', 'rethrows', 'static', 'struct',
   'subscript', 'typealias', 'var', 'break', 'case', 'continue', 'default', 'defer', 'do', 'else', 'fallthrough', 'for',
   'guard', 'if', 'in', 'repeat', 'return', 'switch', 'where', 'while', 'as', 'catch', 'false', 'is', 'nil', 'super',
-  'self', 'Self', 'throw', 'throws', 'true', 'try', 'Type', 'Protocol']);
+  'self', 'Self', 'throw', 'throws', 'true', 'try', 'Type', 'Protocol', 'Any']);
 const ident = (s) => (KEYWORDS.has(s) ? `\`${s}\`` : s);
-
-const docOf = (symbol) => (symbol ? ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim() : '');
+const warnings = [];
 
 // --- Declarations to write, in the order first met.
 
 /** name → { kind: 'struct' | 'words' | 'union' | 'alias', ... } */
 const decls = new Map();
-const byType = new Map(); // ts.Type → name
-const unionByMembers = new Map(); // sorted member ids → name
+const refName = (r) => r.replace('#/$defs/', '');
+const resolve = (s) => (s && s.$ref ? defs[refName(s.$ref)] : s);
+const isNull = (s) => s && (s.type === 'null' || s.const === null);
+const isNever = (s) => s && s.not && Object.keys(s.not).length === 0;
 
-function claim(name, owner) {
+function claim(name) {
   let unique = name;
-  for (let i = 2; decls.has(unique) && decls.get(unique).owner !== owner; i += 1) unique = `${name}${i}`;
+  for (let i = 2; decls.has(unique); i += 1) unique = `${name}${i}`;
   return unique;
 }
 
-function localName(type) {
-  if (type.aliasSymbol && isOurs(type.aliasSymbol) && !type.aliasTypeArguments) return type.aliasSymbol.name;
-  const symbol = type.getSymbol();
-  if (symbol && isOurs(symbol) && (symbol.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.Class))) return symbol.name;
-  return null;
-}
-
-const isNullish = (t) => (t.flags & (F.Null | F.Undefined | F.Void)) !== 0;
-
-/** A TypeScript type as a Swift type, and whether it may be null. */
-function ref(type, hint) {
-  if (type.isUnion()) {
-    const parts = type.types.filter((t) => !isNullish(t));
-    const nullable = parts.length !== type.types.length;
-    if (parts.length === 0) return { swift: 'Nothing', nullable: true };
-    if (parts.every((t) => t.flags & F.BooleanLiteral)) return { swift: 'Bool', nullable };
-    if (parts.length === 1) return { swift: single(parts[0], hint), nullable };
-    return { swift: union(type, parts, hint), nullable };
-  }
-  if (isNullish(type)) return { swift: 'Nothing', nullable: true };
-  return { swift: single(type, hint), nullable: false };
-}
-
-function single(type, hint) {
-  if (type.flags & (F.Any | F.Unknown)) return 'JSONValue';
-  if (type.flags & (F.String | F.StringLiteral | F.TemplateLiteral)) return 'String';
-  if (type.flags & (F.Number | F.NumberLiteral)) return 'Double';
-  if (type.flags & (F.Boolean | F.BooleanLiteral)) return 'Bool';
-  if (checker.isArrayType(type)) {
-    return alias(type, `[${ref(checker.getTypeArguments(type)[0], hint).swift}]`);
-  }
-  if (checker.isTupleType(type)) {
-    const elements = checker.getTypeArguments(type).map((t, i) => ref(t, `${hint}${i}`).swift);
-    return alias(type, new Set(elements).size === 1 ? `[${elements[0]}]` : '[JSONValue]');
-  }
-  if (type.flags & (F.Object | F.Intersection)) {
-    if (type.getCallSignatures().length > 0) {
-      warnings.push(`${hint}: a function, kept as JSON`);
-      return 'JSONValue';
+/** A def by name, written once. */
+function named(name) {
+  if (!decls.has(name)) {
+    const def = defs[name];
+    if (!def) throw new Error(`no $defs/${name} in the schema`);
+    const placeholder = { kind: 'pending', name };
+    decls.set(name, placeholder);
+    const swift = type(def, name, { top: name });
+    if (decls.get(name) === placeholder) {
+      // Not itself a struct, words or union: an alias of what it is.
+      decls.set(name, { kind: 'alias', name, swift: swift.nullable ? `${swift.swift}?` : swift.swift, doc: def.description ?? '' });
     }
-    const props = checker.getPropertiesOfType(type);
-    const index = checker.getIndexInfoOfType(type, ts.IndexKind.String);
-    if (props.length === 0 && index) return alias(type, `[String: ${ref(index.type, `${hint}Value`).swift}]`);
-    return struct(type, hint);
-  }
-  warnings.push(`${hint}: ${checker.typeToString(type)} kept as JSON`);
-  return 'JSONValue';
-}
-
-/** A Swift type for a type alias of ours that is a list or a table. */
-function alias(type, swift) {
-  const name = type.aliasSymbol && isOurs(type.aliasSymbol) ? type.aliasSymbol.name : null;
-  if (!name) return swift;
-  const n = claim(name, type);
-  if (!decls.has(n)) decls.set(n, { kind: 'alias', owner: type, name: n, swift, doc: docOf(type.aliasSymbol) });
-  return n;
-}
-
-function propType(prop) {
-  const decl = prop.valueDeclaration;
-  if (decl && decl.type) {
-    const declared = checker.getTypeFromTypeNode(decl.type);
-    if (!(declared.flags & F.TypeParameter)) return declared;
-  }
-  return checker.getTypeOfSymbol(prop);
-}
-
-/** The name a field's declared type goes by, where it names an alias or
- *  interface of ours (`name: Permission`, `openAtLogin: OpenAtLogin | null`):
- *  the checker can lose it on a union it builds again. */
-function nodeName(node) {
-  if (!node) return null;
-  if (ts.isTypeReferenceNode(node)) {
-    const symbol = checker.getSymbolAtLocation(node.typeName);
-    return symbol && isOurs(symbol) && !node.typeArguments ? symbol.name : null;
-  }
-  if (ts.isUnionTypeNode(node)) {
-    const rest = node.types.filter(
-      (t) => !(ts.isLiteralTypeNode(t) && t.literal.kind === ts.SyntaxKind.NullKeyword) && t.kind !== ts.SyntaxKind.UndefinedKeyword,
-    );
-    return rest.length === 1 ? nodeName(rest[0]) : null;
-  }
-  if (ts.isParenthesizedTypeNode(node)) return nodeName(node.type);
-  return null;
-}
-
-function struct(type, hint, extra = {}) {
-  if (byType.has(type)) return byType.get(type);
-  const name = claim(localName(type) ?? hint, type);
-  byType.set(type, name);
-  const doc = docOf(type.aliasSymbol && isOurs(type.aliasSymbol) ? type.aliasSymbol : type.getSymbol()) || extra.doc || '';
-  const decl = { kind: 'struct', owner: type, name, doc, fields: [] };
-  decls.set(name, decl);
-  for (const prop of checker.getPropertiesOfType(type)) {
-    const pt = propType(prop);
-    if (pt.getCallSignatures?.().length > 0) continue;
-    const optional = (prop.flags & ts.SymbolFlags.Optional) !== 0;
-    const r = ref(pt, nodeName(prop.valueDeclaration?.type) ?? name + pascal(prop.name));
-    let swift = r.swift;
-    if (WHOLE.has(prop.name) && swift === 'Double') swift = 'Int';
-    const nonNull = pt.isUnion() ? pt.types.filter((t) => !isNullish(t)) : [pt];
-    const literal = nonNull.length === 1 && nonNull[0].flags & F.StringLiteral ? nonNull[0].value : null;
-    decl.fields.push({ name: prop.name, swift, optional, nullable: r.nullable && !optional, literal, doc: docOf(prop) });
   }
   return name;
 }
 
-function union(type, parts, hint) {
-  const key = parts.map((t) => t.id).sort((a, b) => a - b).join(',');
-  if (unionByMembers.has(key)) return unionByMembers.get(key);
-  const own = localName(type);
-  if (parts.every((t) => t.flags & F.StringLiteral)) {
-    const name = claim(own ?? hint, type);
-    unionByMembers.set(key, name);
-    decls.set(name, { kind: 'words', owner: type, name, words: parts.map((t) => t.value), doc: own ? docOf(type.aliasSymbol) : '' });
+/** A schema as a Swift type, and whether it may be null. `hint` names an
+ *  inline object; `top` is set when the schema is a def of that name. */
+function type(s, hint, { top = null, field = null } = {}) {
+  if (s.$ref) return { swift: named(refName(s.$ref)), nullable: false };
+  if (s.anyOf) {
+    const parts = s.anyOf.filter((p) => !isNull(p));
+    const nullable = parts.length !== s.anyOf.length;
+    if (parts.length === 0) return { swift: 'Nothing', nullable: true };
+    if (parts.length === 1) return { swift: type(parts[0], hint, { top, field }).swift, nullable };
+    return { swift: union(parts, hint, top, field), nullable };
+  }
+  if (s.enum) return { swift: words(s.enum, hint, top, field), nullable: s.enum.includes(null) };
+  if ('const' in s) {
+    if (typeof s.const === 'string') return { swift: 'String', nullable: false };
+    if (typeof s.const === 'boolean') return { swift: 'Bool', nullable: false };
+    if (typeof s.const === 'number') return { swift: number(field, [s.const]), nullable: false };
+  }
+  switch (s.type) {
+    case 'string': return { swift: 'String', nullable: false };
+    case 'boolean': return { swift: 'Bool', nullable: false };
+    case 'integer': return { swift: 'Int', nullable: false };
+    case 'number': return { swift: number(field, []), nullable: false };
+    case 'null': return { swift: 'Nothing', nullable: true };
+    case 'array': {
+      if (s.prefixItems) {
+        const elements = s.prefixItems.map((p, i) => type(p, `${hint}${i}`, { field }).swift);
+        return { swift: alias(top, new Set(elements).size === 1 ? `[${elements[0]}]` : '[JSONValue]', s), nullable: false };
+      }
+      const items = !s.items || Object.keys(s.items).length === 0 ? { swift: 'JSONValue' } : type(s.items, hint, { field });
+      return { swift: alias(top, `[${items.swift}]`, s), nullable: false };
+    }
+    case 'object': {
+      if (!s.properties && s.additionalProperties && typeof s.additionalProperties === 'object') {
+        const value = Object.keys(s.additionalProperties).length === 0
+          ? { swift: 'JSONValue' } : type(s.additionalProperties, `${hint}Value`, { field });
+        return { swift: alias(top, `[String: ${value.nullable ? `${value.swift}?` : value.swift}]`, s), nullable: false };
+      }
+      if (!s.properties) return { swift: alias(top, 'JSONObject', s), nullable: false };
+      if (top) return { swift: struct(s, top), nullable: false };
+      // The same shape inline in several places is one type.
+      const key = JSON.stringify(s);
+      if (!inlineStructs.has(key)) inlineStructs.set(key, struct(s, hint));
+      return { swift: inlineStructs.get(key), nullable: false };
+    }
+    default:
+      if (Object.keys(s).length === 0 || (Object.keys(s).length === 1 && s.description)) return { swift: 'JSONValue', nullable: false };
+      warnings.push(`${hint}: ${JSON.stringify(s).slice(0, 80)} kept as JSON`);
+      return { swift: 'JSONValue', nullable: false };
+  }
+}
+
+const number = (field, values) =>
+  (field && WHOLE.has(field)) || (values.length > 0 && values.every((v) => Number.isInteger(v))) ? 'Int' : 'Double';
+
+/** A def that is a list or a table: an alias of that name. */
+function alias(top, swift, s) {
+  if (!top) return swift;
+  decls.set(top, { kind: 'alias', name: top, swift, doc: s.description ?? '' });
+  return top;
+}
+
+function words(values, hint, top, field) {
+  const strings = values.filter((v) => v !== null);
+  if (strings.every((v) => typeof v === 'number')) return number(field, strings);
+  if (!strings.every((v) => typeof v === 'string')) {
+    warnings.push(`${hint}: mixed words kept as JSON`);
+    return 'JSONValue';
+  }
+  // The same words inline in several places are one type, named where
+  // first met.
+  const key = JSON.stringify(strings);
+  if (!top && inlineWords.has(key)) return inlineWords.get(key);
+  const name = top ?? claim(hint);
+  decls.set(name, { kind: 'words', name, words: strings, doc: '' });
+  if (!top) inlineWords.set(key, name);
+  return name;
+}
+const inlineWords = new Map();
+const inlineStructs = new Map();
+
+/** An object's fields: `fields` from several variants are merged, a field
+ *  required only where every variant requires it. */
+function fieldsOf(variants, name) {
+  const fields = new Map();
+  for (const v of variants) {
+    for (const [key, prop] of Object.entries(v.properties ?? {})) {
+      if (isNever(prop)) continue; // never sent in JSON (bytes go in binary frames)
+      if (!fields.has(key)) fields.set(key, { name: key, schemas: [], required: true, inAll: 0 });
+      const f = fields.get(key);
+      f.schemas.push(prop);
+      f.inAll += 1;
+      if (!(v.required ?? []).includes(key)) f.required = false;
+    }
+  }
+  const out = [];
+  for (const f of fields.values()) {
+    const required = f.required && f.inAll === variants.length;
+    const s = f.schemas[0];
+    let r;
+    // Constants that differ by variant (`held: true` and `held: false`).
+    if (f.schemas.every((p) => 'const' in p && typeof p.const === 'boolean')) r = { swift: 'Bool', nullable: false };
+    else r = type(s, `${name}${pascal(f.name)}`, { field: f.name });
+    const literal = typeof s.const === 'string' && f.schemas.every((p) => p.const === s.const) ? s.const : null;
+    const doc = s.description ?? '';
+    out.push({ name: f.name, swift: r.swift, optional: !required, nullable: r.nullable && required, literal, doc });
+  }
+  return out;
+}
+
+function struct(s, name, variants = [s]) {
+  if (decls.has(name) && decls.get(name).kind !== 'pending') name = claim(name);
+  const decl = { kind: 'struct', name, doc: s.description ?? '', fields: [] };
+  decls.set(name, decl);
+  decl.fields = fieldsOf(variants, name);
+  return name;
+}
+
+/** The field every variant holds a constant word in, each its own or shared. */
+function discriminant(variants) {
+  const names = Object.keys(variants[0].properties ?? {});
+  const ordered = ['kind', 'type', 'op', 'request', ...names.filter((n) => !['kind', 'type', 'op', 'request'].includes(n))];
+  for (const key of ordered) {
+    const values = variants.map((v) => v.properties?.[key]?.const);
+    if (values.every((v) => typeof v === 'string')) return key;
+  }
+  return null;
+}
+
+function union(parts, hint, top, field) {
+  const resolved = parts.map(resolve);
+  if (resolved.every((p) => 'const' in p && typeof p.const === 'string')) return words(resolved.map((p) => p.const), hint, top, field);
+  const kinds = new Set(resolved.map((p) => p.type ?? (p.properties ? 'object' : 'other')));
+  if (kinds.size === 2 && kinds.has('string') && kinds.has('boolean')) return 'StringOrBool';
+  if (!resolved.every((p) => p.type === 'object')) {
+    warnings.push(`${hint}: a union of ${[...kinds].join(', ')} kept as JSON`);
+    return 'JSONValue';
+  }
+  const name = top ?? claim(hint);
+  const tag = discriminant(resolved);
+  if (!tag) {
+    // Told apart by which fields they have: one struct of them all.
+    struct({ description: '' }, name, resolved);
+    decls.get(name).doc = 'One of several shapes, told apart by which fields are set.';
     return name;
   }
-  if (parts.every((t) => t.flags & F.NumberLiteral)) return 'Double';
-  if (parts.every((t) => t.flags & (F.Object | F.Intersection))) {
-    const tag = discriminant(parts);
-    if (tag) {
-      const name = claim(own ?? hint, type);
-      unionByMembers.set(key, name);
-      const decl = { kind: 'union', owner: type, name, tag, cases: [], doc: own ? docOf(type.aliasSymbol) : '' };
-      decls.set(name, decl);
-      for (const part of parts) {
-        const value = checker.getTypeOfSymbol(checker.getPropertyOfType(part, tag)).value;
-        decl.cases.push({ value, swift: struct(part, name + pascal(value)) });
-      }
-      return name;
-    }
-  }
-  const kinds = new Set(parts.map((t) => (t.flags & (F.String | F.StringLiteral) ? 'String' : t.flags & F.BooleanLike ? 'Bool' : 'other')));
-  if (kinds.size === 2 && kinds.has('String') && kinds.has('Bool')) return 'StringOrBool';
-  warnings.push(`${hint}: ${checker.typeToString(type)} kept as JSON`);
-  return 'JSONValue';
-}
-
-function discriminant(parts) {
-  const literalTag = (part, name) => {
-    const p = checker.getPropertyOfType(part, name);
-    return p && checker.getTypeOfSymbol(p).flags & F.StringLiteral ? checker.getTypeOfSymbol(p).value : null;
-  };
-  const names = checker.getPropertiesOfType(parts[0]).map((p) => p.name);
-  const ordered = ['kind', 'type', 'op', ...names.filter((n) => !['kind', 'type', 'op'].includes(n))];
-  for (const name of ordered) {
-    const values = parts.map((p) => literalTag(p, name));
-    if (values.every((v) => v !== null) && new Set(values).size === values.length) return name;
-  }
-  return null;
-}
-
-// --- The surface: methods, notices, events.
-
-function findDecl(file, test) {
-  let found = null;
-  const visit = (node) => {
-    if (!found && test(node)) found = node;
-    else ts.forEachChild(node, visit);
-  };
-  visit(program.getSourceFile(file));
-  if (!found) throw new Error(`not found in ${file}`);
-  return found;
-}
-
-const unwrapPromise = (t) => {
-  const symbol = t.getSymbol();
-  return symbol?.name === 'Promise' ? checker.getTypeArguments(t)[0] ?? checker.getAwaitedType(t) : t;
-};
-
-/** A call's params: one object as it is, otherwise a struct of the named
- *  arguments, or Nothing. */
-function paramsOf(signature, hint) {
-  const params = signature.getParameters();
-  if (params.length === 0) return 'Nothing';
-  const types = params.map((p) => checker.getTypeOfSymbol(p));
-  const first = ref(types[0], nodeName(params[0].valueDeclaration?.type) ?? `${hint}Params`);
-  if (params.length === 1 && !first.nullable && decls.get(first.swift)?.kind === 'struct') return first.swift;
-  const name = claim(`${hint}Params`, hint);
-  decls.set(name, {
-    kind: 'struct',
-    owner: hint,
-    name,
-    doc: 'What the call takes, by name.',
-    fields: params.map((p, i) => {
-      const decl = p.valueDeclaration;
-      const optional = !!(decl && (decl.questionToken || decl.initializer));
-      const r = ref(types[i], `${name}${pascal(p.name)}`);
-      return { name: p.name, swift: WHOLE.has(p.name) && r.swift === 'Double' ? 'Int' : r.swift, optional: optional || r.nullable, nullable: false, literal: null, doc: '' };
-    }),
+  const decl = { kind: 'union', name, tag, cases: [], doc: '' };
+  decls.set(name, decl);
+  const groups = new Map();
+  parts.forEach((p, i) => {
+    const value = resolved[i].properties[tag].const;
+    if (!groups.has(value)) groups.set(value, []);
+    groups.get(value).push({ part: p, schema: resolved[i] });
   });
+  for (const [value, members] of groups) {
+    let swift;
+    if (members.length === 1 && members[0].part.$ref) swift = named(refName(members[0].part.$ref));
+    else {
+      // The same shape in several unions (a pushed view) is one type.
+      const key = JSON.stringify(members.map((m) => m.schema));
+      const own = SHARED_NAMES[`${name}.${value}`] ?? `${name}${pascal(value)}`;
+      if (!inlineStructs.has(key)) inlineStructs.set(key, struct({ description: '' }, own, members.map((m) => m.schema)));
+      swift = inlineStructs.get(key);
+    }
+    decl.cases.push({ value, swift });
+  }
   return name;
 }
 
-function resultOf(signature, hint) {
-  const r = ref(unwrapPromise(signature.getReturnType()), `${hint}Result`);
-  if (r.swift === 'Nothing') return 'Nothing';
+// --- The surface: methods, topics, the connection.
+
+const methods = [];
+for (const [wire, m] of Object.entries(schema.methods)) {
+  if (m.scope !== SCOPE) continue;
+  const swiftName = pascal(wire.replace(/^launcher\./, ''));
+  const params = m.params ? paramsType(m.params, `${swiftName}Params`) : 'Nothing';
+  const r = type(m.result, `${swiftName}Answer`, { top: m.result.$ref || m.result.anyOf || m.result.type !== 'object' || !m.result.properties ? null : `${swiftName}Answer` });
+  const result = r.swift === 'Nothing' ? 'Nothing' : r.nullable ? `${r.swift}?` : r.swift;
+  methods.push({ swift: swiftName, wire, params, result, doc: m.description ?? '' });
+}
+
+function paramsType(s, name) {
+  if (s.$ref) return named(refName(s.$ref));
+  if (s.type === 'object' && s.properties) return struct(s, name);
+  const r = type(s, name);
   return r.nullable ? `${r.swift}?` : r.swift;
 }
 
-const methods = [];
-const notices = [];
-const events = [];
-
-const launcherDecl = findDecl(preloadFile, (n) => ts.isVariableDeclaration(n) && n.name.getText() === 'launcher');
-const launcherType = checker.getTypeAtLocation(launcherDecl);
-const seen = new Set();
-for (const member of checker.getPropertiesOfType(launcherType)) {
-  const name = member.name;
-  seen.add(name);
-  const signature = checker.getTypeOfSymbol(member).getCallSignatures()[0];
-  const doc = docOf(member);
-  if (METHODS[name]) {
-    const hint = pascal(name);
-    methods.push({ swift: hint, wire: METHODS[name], params: paramsOf(signature, hint), result: resultOf(signature, hint), doc });
-  } else if (NOTICES[name]) {
-    const hint = pascal(name);
-    notices.push({ swift: hint, wire: NOTICES[name], params: paramsOf(signature, hint), doc });
-  } else if (EVENTS[name]) {
-    const callback = checker.getTypeOfSymbol(signature.getParameters()[0]).getCallSignatures()[0];
-    const caseName = camel(name.replace(/^on/, ''));
-    const payload = callback.getParameters()[0];
-    const r = payload ? ref(checker.getTypeOfSymbol(payload), pascal(caseName)) : { swift: 'Nothing', nullable: false };
-    events.push({ swift: caseName, wire: EVENTS[name], payload: r.nullable ? `${r.swift}?` : r.swift, doc });
-  } else if (!LEFT_OUT[name]) {
-    throw new Error(`preload member "${name}" is neither in the contract nor left out: decide in gen-contract.mjs`);
-  }
-}
-for (const name of [...Object.keys(METHODS), ...Object.keys(NOTICES), ...Object.keys(EVENTS), ...Object.keys(LEFT_OUT)]) {
-  if (!seen.has(name)) throw new Error(`preload member "${name}" is gone: update gen-contract.mjs`);
+const topics = [];
+for (const [wire, t] of Object.entries(schema.topics)) {
+  if (t.scope !== SCOPE && wire !== 'lagged') continue;
+  const caseName = camel(wire.replace(/^launcher:/, ''));
+  const r = type(t.data, `${pascal(caseName)}Data`, { top: t.data.type === 'object' && t.data.properties ? `${pascal(caseName)}Data` : null });
+  topics.push({ swift: caseName, wire, kind: t.kind, payload: r.swift === 'Nothing' ? null : r.nullable ? `${r.swift}?` : r.swift });
 }
 
-const settingsDecl = findDecl(typesFile, (n) => ts.isInterfaceDeclaration(n) && n.name.text === 'LauncherSettingsApi');
-const settingsType = checker.getTypeAtLocation(settingsDecl);
-for (const member of checker.getPropertiesOfType(settingsType)) {
-  const name = member.name;
-  const signature = checker.getTypeOfSymbol(member).getCallSignatures()[0];
-  if (SETTINGS[name]) {
-    const hint = `Settings${pascal(name)}`;
-    methods.push({ swift: hint, wire: SETTINGS[name], params: paramsOf(signature, hint), result: resultOf(signature, hint), doc: docOf(member) });
-  } else if (!SETTINGS_LEFT_OUT[name]) {
-    throw new Error(`LauncherSettingsApi member "${name}" is neither in the contract nor left out`);
-  }
-}
+const connection = schema.connection;
+const challenge = named(refName(connection.challenge.$ref));
+const hello = named(refName(connection.hello.params.$ref));
+const welcome = named(refName(connection.hello.result.$ref));
 
 // --- Swift.
 
@@ -406,20 +294,19 @@ const docLines = (doc, indent) => {
   for (const line of doc.split('\n')) out(`${indent}///${line ? ' ' + line : ''}`);
 };
 
-out('// Generated by scripts/gen-contract.mjs from reference/offlane-app (src/preload/launcher.ts,');
-out('// src/shared/launcher). Do not edit: change the generator or the reference and run');
-out('// `npm run gen:contract`.');
-out('//');
-out('// Left out of the contract:');
-for (const [name, why] of Object.entries(LEFT_OUT)) out(`//   ${name}: ${why}`);
-for (const [name, why] of Object.entries(SETTINGS_LEFT_OUT)) out(`//   settings ${name}: ${why}`);
+out(`// Generated by scripts/gen-contract.mjs from reference/offlane-core/dist/core-api.schema.json`);
+out(`// (${schema.title}, version ${schema.version}). Do not edit: change the generator or CORE_PIN`);
+out('// (scripts/update-core-reference.sh) and run `npm run gen:contract`.');
 out('');
 out('import Foundation');
 out('');
 out('extension Contract {');
+out(`    /// The core release these types are made from.`);
+out(`    public static let coreVersion = ${JSON.stringify(schema.version)}`);
+out(`    /// The wire versions that release speaks, lowest and highest.`);
+out(`    public static let protocolRange: ClosedRange<Int> = ${schema.protocol.lowest}...${schema.protocol.highest}`);
 
-const sorted = [...decls.values()];
-for (const decl of sorted) {
+for (const decl of decls.values()) {
   out();
   docLines(decl.doc, '    ');
   if (decl.kind === 'alias') {
@@ -493,7 +380,7 @@ for (const decl of sorted) {
   const required = args.filter((a) => !a.includes(' = '));
   const defaulted = args.filter((a) => a.includes(' = '));
   out(`        public init(${[...required, ...defaulted].join(', ')}) {`);
-  for (const f of fields) out(`            self.${f.name.replace(/^`|`$/g, '')} = ${ident(f.name)}`);
+  for (const f of fields) out(`            self.${f.name} = ${ident(f.name)}`);
   out('        }');
   out();
   out(`        static let knownFields: Set<String> = [${fields.map((f) => JSON.stringify(f.name)).join(', ')}]`);
@@ -518,59 +405,118 @@ for (const decl of sorted) {
   out('    }');
 }
 
+/** Names of generated types written as Contract.Name, where a method's own
+ *  name (Methods.WindowActions) would hide the type of that name. */
+const qualify = (swift) => swift.replace(/\b[A-Z][A-Za-z0-9]*\b/g, (w) => (decls.has(w) || w === 'Nothing' ? `Contract.${w}` : w));
 out();
-out('    /// The core’s launcher methods.');
+out('    /// The core’s methods a launcher may call (scope `launcher`).');
 out('    public enum Methods {');
 for (const m of methods) {
   docLines(m.doc, '        ');
   out(`        public enum ${m.swift}: ContractMethod {`);
-  out(`            public typealias Params = ${m.params}`);
-  out(`            public typealias Result = ${m.result}`);
+  out(`            public typealias Params = ${qualify(m.params)}`);
+  out(`            public typealias Result = ${qualify(m.result)}`);
   out(`            public static let name = ${JSON.stringify(m.wire)}`);
   out('        }');
 }
 out(`        public static let names: [String] = [${methods.map((m) => JSON.stringify(m.wire)).join(', ')}]`);
 out('    }');
 out();
-out('    /// What the launcher tells the core without waiting for an answer.');
-out('    public enum Notices {');
-for (const n of notices) {
-  docLines(n.doc, '        ');
-  out(`        public enum ${n.swift}: ContractNotice {`);
-  out(`            public typealias Params = ${n.params}`);
-  out(`            public static let name = ${JSON.stringify(n.wire)}`);
-  out('        }');
+out('    /// What the core tells a launcher without being asked, by topic, as');
+out('    /// `event { topic, data }`.');
+out('    public enum Topic: Sendable, Hashable {');
+for (const t of topics) {
+  out(`        /// \`${t.wire}\` (${t.kind}).`);
+  out(`        case ${t.swift}${t.payload ? `(${t.payload})` : ''}`);
 }
+out('        /// A topic this launcher doesn’t know, left alone.');
+out('        case unknown(topic: String, data: JSONValue)');
+out();
+out('        /// Every topic a launcher may follow (`lagged` comes unasked).');
+out(`        public static let names: [String] = [${topics.filter((t) => t.wire !== 'lagged').map((t) => JSON.stringify(t.wire)).join(', ')}]`);
+out();
+out('        /// Its topic, as the core names it.');
+out('        public var name: String {');
+out('            switch self {');
+for (const t of topics) out(`            case .${t.swift}: ${JSON.stringify(t.wire)}`);
+out('            case .unknown(let topic, _): topic');
+out('            }');
+out('        }');
+out();
+out('        /// An event by its topic and data; one this launcher doesn’t know is noted and kept.');
+out('        public init(topic: String, data: JSONValue) throws {');
+out('            switch topic {');
+for (const t of topics) {
+  out(`            case ${JSON.stringify(t.wire)}: self = .${t.swift}${t.payload ? '(try data.decode())' : ''}`);
+}
+out('            default:');
+out('                ContractLog.unknown("event", "topic", topic)');
+out('                self = .unknown(topic: topic, data: data)');
+out('            }');
+out('        }');
+out();
+out('        /// Its data, as the core writes it.');
+out('        public var data: JSONValue {');
+out('            get throws {');
+out('                switch self {');
+for (const t of topics) {
+  out(t.payload ? `                case .${t.swift}(let data): try JSONValue(encoding: data)` : `                case .${t.swift}: .null`);
+}
+out('                case .unknown(_, let data): data');
+out('                }');
+out('            }');
+out('        }');
 out('    }');
 out();
-out('    /// Events from the core.');
-out('    public enum Event: Sendable, Hashable {');
-for (const e of events) {
-  docLines(e.doc, '        ');
-  out(`        case ${e.swift}(${e.payload})`);
-}
-out('        /// An event this launcher doesn’t know, left alone.');
-out('        case unknown(name: String, payload: JSONValue)');
-out();
-out(`        public static let names: [String] = [${events.map((e) => JSON.stringify(e.wire)).join(', ')}]`);
-out();
-out('        /// An event by its name and payload; one this launcher doesn’t know is noted and kept.');
-out('        public init(name: String, payload: JSONValue) throws {');
-out('            switch name {');
-for (const e of events) out(`            case ${JSON.stringify(e.wire)}: self = .${e.swift}(try payload.decode())`);
-out('            default:');
-out('                ContractLog.unknown("event", "name", name)');
-out('                self = .unknown(name: name, payload: payload)');
-out('            }');
+out('    /// The connection’s own messages, before and around the methods.');
+out('    public enum Connection {');
+out('        /// The core’s first message on a connection, a notification.');
+out('        public static let challengeMethod = "challenge"');
+out(`        public typealias Challenge = Contract.${challenge}`);
+out('        /// The client’s first call, answered with `Welcome` or refused.');
+out('        public static let helloMethod = "hello"');
+out(`        public typealias Hello = Contract.${hello}`);
+out(`        public typealias Welcome = Contract.${welcome}`);
+out('        public static let subscribeMethod = "subscribe"');
+out('        public static let unsubscribeMethod = "unsubscribe"');
+out('        /// `{ topics }`, answered with the topics now followed.');
+out('        public struct Topics: Codable, Sendable, Hashable {');
+out('            public var topics: [String]');
+out('            public init(topics: [String]) { self.topics = topics }');
+out('        }');
+out('        /// A notification: stop the call of this id.');
+out('        public static let cancelMethod = "cancel"');
+out('        /// A notification from the core: `{ topic, data }`.');
+out('        public static let eventMethod = "event"');
+out(`        /// The error codes, by name.`);
+out('        public enum Errors {');
+for (const [name, code] of Object.entries(schema.errors)) out(`            public static let ${ident(name)} = ${code}`);
 out('        }');
 out('    }');
 out('}');
 
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, lines.join('\n') + '\n');
+// The schema as it came, for SchemaCheck.
+const text = JSON.stringify(schema);
+let hashes = '#';
+while (text.includes(`"${hashes}`)) hashes += '#';
+writeFileSync(
+  schemaOutFile,
+  [
+    '// Generated by scripts/gen-contract.mjs from reference/offlane-core/dist/core-api.schema.json.',
+    '// Do not edit: change CORE_PIN and run `npm run gen:contract`.',
+    '',
+    'extension Contract {',
+    `    /// The core's API schema (version ${schema.version}), as JSON text, for \`SchemaCheck\`.`,
+    `    public static let schemaJSON = ${hashes}"${text}"${hashes}`,
+    '}',
+    '',
+  ].join('\n'),
+);
 const count = (k) => [...decls.values()].filter((d) => d.kind === k).length;
 console.log(
-  `contract: ${count('struct')} structs, ${count('union')} unions, ${count('words')} word sets, ${count('alias')} aliases, ` +
-    `${methods.length} methods, ${notices.length} notices, ${events.length} events -> ${outFile}`,
+  `contract (core ${schema.version}): ${count('struct')} structs, ${count('union')} unions, ${count('words')} word sets, ` +
+    `${count('alias')} aliases, ${methods.length} methods, ${topics.length} topics -> ${outFile}`,
 );
 for (const w of warnings) console.log(`  note: ${w}`);

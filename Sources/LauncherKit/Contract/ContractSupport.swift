@@ -14,12 +14,6 @@ public protocol ContractMethod {
     static var name: String { get }
 }
 
-/// One of the messages the launcher sends without waiting for an answer.
-public protocol ContractNotice {
-    associatedtype Params: Codable & Sendable
-    static var name: String { get }
-}
-
 extension Contract {
     /// What a method that takes nothing takes, or one that answers nothing
     /// answers: written as nothing (the params are left out), read from

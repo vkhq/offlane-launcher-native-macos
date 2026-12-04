@@ -7,11 +7,9 @@ private func row(_ id: String, _ source: String = "app", actions: [String] = ["o
     Item(id: id, source: source, title: id, actions: actions)
 }
 
-private let front = LauncherAnswers.FrontApp(name: "Mail", bundleId: "com.apple.mail", pid: 77, display: 2)
-
 @MainActor
 struct PanelDriverTests {
-    /// Showing tells the core which app is in front and draws its answer;
+    /// Showing tells the core and draws what it finds for nothing typed;
     /// ↑ in the empty field steps through the searches it keeps, each
     /// searched and put in the field.
     @Test func showingAndRecall() async {
@@ -21,9 +19,10 @@ struct PanelDriverTests {
             shown: .init(
                 search: .init(sections: [ResultSection(heading: "Suggestions", items: [row("Finder"), row("Mail")])]),
                 past: ["saf", "rep"], confirmMs: 5000)))
-        rig.driver.showing(frontApp: front)
+        rig.driver.showing()
         await rig.until("the suggestions") { rig.titles == ["Finder", "Mail"] }
-        #expect(await rig.requests(LauncherAnswers.shownMethod) == [["frontApp": try! JSONValue(encoding: front)]])
+        #expect(await rig.requests(Contract.Methods.Shown.name).count == 1)
+        #expect(await rig.requests(Contract.Methods.State.name).count == 1)
         #expect(rig.driver.presentation.confirm.ms == 5000)
         rig.driver.key(.move(-1))
         #expect(rig.texts == ["saf"])
@@ -49,7 +48,7 @@ struct PanelDriverTests {
             searches: ["re": .init(sections: [apps]), "rep": .init(sections: [apps])],
             chunks: ["rep": [.init(afterMs: 150, search: .init(sections: [files, apps]))]],
             searchDelays: ["r": 200, "re": 200]))
-        rig.driver.showing(frontApp: nil)
+        rig.driver.showing()
         rig.type("rep")
         await rig.until("rep's apps") { rig.titles == ["Preview", "Reporter"] }
         rig.driver.key(.move(1))
@@ -63,7 +62,7 @@ struct PanelDriverTests {
         await rig.close()
     }
 
-    /// ↵ runs the selected row in the context it showed over, keeps what was
+    /// ↵ runs the selected row's first action with what was typed, keeps what was
     /// typed for ↑, and a note the run leaves shows in the footer under the
     /// row's labels.
     @Test func runningARow() async {
@@ -72,10 +71,11 @@ struct PanelDriverTests {
             name: "run",
             searches: ["saf": .init(
                 sections: [ResultSection(heading: "Applications", items: [safari])],
-                footers: ["Safari": [.init(label: "Open Application", keys: ["↵"])]])],
-            runs: ["Safari": [["kind": "done", "hide": false, "toast": "Opened"]],
-                   "Safari secondary": [["kind": "done", "hide": true]]]))
-        rig.driver.showing(frontApp: front)
+                footers: ["Safari": [.init(label: "Open Application", keys: ["↵"])]],
+                secondary: ["Safari": "reveal"])],
+            runs: ["Safari open": [["kind": "done", "hide": false, "toast": "Opened"]],
+                   "Safari reveal": [["kind": "done", "hide": true]]]))
+        rig.driver.showing()
         rig.type("saf")
         await rig.until("saf's rows") { rig.titles == ["Safari"] }
         #expect(rig.last.footer == FooterShown(entries: [.init(label: "Open Application", keys: ["↵"])]))
@@ -83,17 +83,21 @@ struct PanelDriverTests {
         rig.driver.key(.enter(command: false))
         await rig.until("the note") { rig.last.footer?.said == "Opened" }
         #expect(rig.last.footer?.entries.first?.label == "Open Application")
-        let runs = await rig.requests(LauncherAnswers.runMethod)
-        #expect(runs == [["itemId": "Safari", "query": "saf", "context": ["frontApp": try! JSONValue(encoding: front)]]])
+        let runs = await rig.requests(Contract.Methods.Run.name)
+        #expect(runs.count == 1)
+        #expect(runs.first?.objectValue?["itemId"] == "Safari")
+        #expect(runs.first?.objectValue?["action"] == "open")
+        #expect(runs.first?.objectValue?["query"] == "saf")
         #expect(await rig.requests("launcher.searched") == [["text": "saf"]])
+        // ⌘↵ runs what the core said for it.
         rig.driver.key(.enter(command: true))
         await rig.until("the second answer") { rig.results.count == 2 }
-        #expect((await rig.requests(LauncherAnswers.runMethod)).last?.objectValue?["secondary"] == true)
+        #expect((await rig.requests(Contract.Methods.Run.name)).last?.objectValue?["action"] == "reveal")
         await rig.close()
     }
 
     /// ⌘K asks the core for the row's list and opens with it; typing in its
-    /// field asks again; an action the core asks twice for shows "Press ↵
+    /// field is the menu's own (nothing asked); an action the core asks twice for shows "Press ↵
     /// Again" until its time runs out; Esc closes it.
     @Test func actionPanel() async {
         let trash = ActionsShown.Action(id: "trash", title: "Move to Trash", destructive: true)
@@ -102,11 +106,13 @@ struct PanelDriverTests {
             name: "actions",
             searches: ["rep": .init(sections: [ResultSection(heading: "Files", items: [row("report.pdf", "file")])])],
             actions: [
-                FakeScenario.actionsKey("report.pdf", ""): .init(title: "report.pdf", sections: [.init(actions: [open, trash])]),
-                FakeScenario.actionsKey("report.pdf", "tr"): .init(title: "report.pdf", sections: [.init(actions: [trash])]),
+                "report.pdf": [
+                    .init(id: "open", title: open.title, group: "main"),
+                    .init(id: "trash", title: trash.title, group: "danger", destructive: true),
+                ],
             ],
             runs: ["report.pdf trash": [["kind": "done", "hide": false, "confirm": true, "toast": "Press ↵ again"]]]))
-        rig.driver.showing(frontApp: nil)
+        rig.driver.showing()
         rig.type("rep")
         await rig.until("rep's rows") { rig.titles == ["report.pdf"] }
         #expect(rig.driver.takes(.command("k", shift: false)))
@@ -118,14 +124,11 @@ struct PanelDriverTests {
         }
         #expect(list.rows.map(\.id) == ["open", "trash"])
         #expect(rig.driver.presentation.panel)
+        #expect(list.sections.count == 2)
         rig.driver.actionsFilter("tr")
-        await rig.until("the filtered list") { rig.actions.count == 2 }
-        guard case .list(let filtered) = rig.actions.last else {
-            Issue.record("no list: \(rig.actions)")
-            return
-        }
-        #expect(filtered.rows.map(\.id) == ["trash"])
-        #expect(filtered.filter == "tr")
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(rig.actions.count == 1)
+        #expect(await rig.requests(Contract.Methods.Actions.name) == [["itemId": "report.pdf"]])
         rig.driver.runAction(trash)
         await rig.until("the second ↵ asked for") { rig.actions.last == .confirming("trash") }
         #expect(rig.driver.presentation.confirming(at: rig.driver.now()) == "trash")
@@ -145,7 +148,7 @@ struct PanelDriverTests {
             searches: ["a": .init(sections: [ResultSection(heading: "A", items: [row("A")])]),
                        "ab": .init(sections: [ResultSection(heading: "B", items: [row("B")])])],
             searchDelays: ["ab": 150]))
-        rig.driver.showing(frontApp: front)
+        rig.driver.showing()
         rig.type("a")
         await rig.until("a's rows") { rig.titles == ["A"] }
         rig.driver.key(.escape)
@@ -158,11 +161,11 @@ struct PanelDriverTests {
         #expect(rig.last == ResultsShown())
         try? await Task.sleep(for: .milliseconds(300))
         #expect(rig.last == ResultsShown())
-        #expect(rig.driver.frontApp == nil)
+        #expect(!rig.driver.isShown)
         await rig.until("hidden told") { !rig.drawn.isEmpty }
-        let hiddenSent = await rig.requests(LauncherAnswers.hiddenMethod)
+        let hiddenSent = await rig.requests(Contract.Methods.Hidden.name)
         #expect(hiddenSent.count == 1)
-        rig.driver.showing(frontApp: nil)
+        rig.driver.showing()
         #expect(rig.driver.presentation.query.isEmpty)
         #expect(!rig.driver.presentation.selection.pressed)
         await rig.close()
@@ -173,7 +176,7 @@ struct PanelDriverTests {
         let rig = await DriverRig(FakeScenario(
             name: "numbers",
             shown: .init(search: .init(sections: [ResultSection(heading: "S", items: [row("A"), row("B")])]))))
-        rig.driver.showing(frontApp: nil)
+        rig.driver.showing()
         await rig.until("the rows") { rig.titles == ["A", "B"] }
         rig.driver.key(.commandAlone)
         #expect(!rig.last.numbers)
@@ -181,7 +184,7 @@ struct PanelDriverTests {
         rig.driver.key(.command("2", shift: false))
         #expect(!rig.last.numbers)
         await rig.until("the run") { !rig.results.isEmpty }
-        #expect((await rig.requests(LauncherAnswers.runMethod)).first?.objectValue?["itemId"] == "B")
+        #expect((await rig.requests(Contract.Methods.Run.name)).first?.objectValue?["itemId"] == "B")
         // ⌘C and ⌘V are the field's.
         #expect(!rig.driver.takes(.command("c", shift: false)))
         #expect(!rig.driver.takes(.command("z", shift: false)) || rig.driver.presentation.query.isEmpty)
@@ -219,7 +222,7 @@ struct DrivenStateTests {
                 }
             }
             let rig = await DriverRig(scenario)
-            rig.driver.showing(frontApp: nil)
+            rig.driver.showing()
             rig.type(recorded.query)
             let target = recorded.sections.map(\.heading)
             await rig.until("\(name)'s sections") { rig.last.sections.map(\.heading) == target }
@@ -239,39 +242,30 @@ struct DrivenStateTests {
         var scenario = FakeScenario(recorded: recorded, name: name)
         scenario.shown = .init(search: scenario.searches[""]!)
         let rig = await DriverRig(scenario)
-        rig.driver.showing(frontApp: front)
+        rig.driver.showing()
         await rig.until("the empty state") { !rig.last.rows.isEmpty }
         #expect(rig.last == recorded)
         await rig.close()
     }
 
-    /// An item's hotkey runs it with the panel not up: the core is told so,
-    /// what it says (its note, a failed effect) goes to the notice, and a
-    /// view it opens is the panel's.
-    @Test func anItemsHotkeyRunsWithoutThePanel() async {
-        let rig = await DriverRig(FakeScenario(
-            name: "hotkey",
-            runs: [
-                "app:te": [["kind": "done", "hide": true, "toast": "Opened TextEdit"]],
-                "quicklink:q": [["kind": "done", "hide": false, "effects": [["type": "toast", "text": "Searched"]]]],
-                "command:list": [["kind": "push", "viewId": "v1", "view": ["kind": "page", "title": "Page", "markdown": "Hi"]]],
-            ]))
+    /// Effects the core starts itself (an item's hotkey, a timer) with
+    /// the panel not up: carried out, their notes going to the notice, and
+    /// whether they were said back.
+    @Test func theCoresOwnEffectsWithoutThePanel() async {
+        let rig = await DriverRig(FakeScenario(name: "hotkey"))
         var notices: [String] = []
-        let host = RecordingHost()
-        rig.driver.host = host
         rig.driver.onNotice = { notices.append($0) }
-        rig.driver.hotkeyPressed("app:te", frontApp: front)
-        await rig.until("the note") { notices == ["Opened TextEdit"] }
-        let asked = await rig.requests(LauncherAnswers.runMethod)
-        #expect(asked.first?.objectValue?["hotkey"] == true)
-        #expect(asked.first?.objectValue?["itemId"] == "app:te")
+        let ok = await rig.driver.carryOutForCore([
+            .open(Contract.EffectOpen(path: "/System/Applications/TextEdit.app")), .toast(Contract.EffectToast(text: "Opened TextEdit")),
+        ])
+        #expect(ok)
+        #expect(rig.host.did.contains("open /System/Applications/TextEdit.app"))
+        #expect(notices == ["Opened TextEdit"])
         #expect(rig.drawn.isEmpty)
-        rig.driver.hotkeyPressed("quicklink:q", frontApp: nil)
-        await rig.until("the effect's note") { notices.last == "Searched" }
-        rig.driver.hotkeyPressed("command:list", frontApp: nil)
-        await rig.until("the view") { rig.results.count == 3 }
-        if case .push(let push) = rig.results.last { #expect(push.viewId == "v1") } else { Issue.record("no view") }
-        #expect(rig.drawn.isEmpty)
+        rig.host.pastes = false
+        let pasted = await rig.driver.carryOutForCore([.paste(Contract.EffectPaste(content: Contract.PasteContent(text: "x")))])
+        #expect(!pasted)
+        #expect(notices.last == PanelDriver.couldNotPaste)
         await rig.close()
     }
 }

@@ -5,12 +5,14 @@ import Foundation
 /// 5 Minutes (or Resume), Launcher Settings…, and Quit (this app only; the
 /// core keeps running). Above them, a line when something is wrong: the
 /// core can't be reached, or the hotkey is taken. What the core lists
-/// (timers, the pause) is the core's answer to `launcher.menu`.
+/// (timers, clipboard history's pause) is the core's answer to
+/// `launcher.menu`, and again on `launcher:menu` when it changes.
 public enum MenuBarMenu {
     /// What an entry does.
     public enum Command: Hashable, Sendable {
         case openLauncher
-        case cancelTimer(itemId: String)
+        /// `launcher.cancelTimer { id }`.
+        case cancelTimer(id: String)
         case pauseClipboard
         case resumeClipboard
         case settings
@@ -29,7 +31,8 @@ public enum MenuBarMenu {
         case separator
     }
 
-    /// How long Pause Clipboard History lasts.
+    /// How long Pause Clipboard History lasts: the core's pause (the
+    /// reference's `PAUSE_MS`), named in the entry.
     public static let pauseMinutes = 5
 
     public static let productName = "Offlane Launcher"
@@ -38,7 +41,7 @@ public enum MenuBarMenu {
     /// the launcher's hotkey and whether it is held, and what to say of the
     /// connection when it isn't made.
     public static func entries(
-        menu: LauncherAnswers.Menu?, hotkey: String?, hotkeyHeld: Bool, away: String?
+        menu: Contract.LauncherMenu?, hotkey: String?, hotkeyHeld: Bool, away: String?
     ) -> [Entry] {
         var entries: [Entry] = []
         if let away { entries.append(.line(away)) }
@@ -49,24 +52,35 @@ public enum MenuBarMenu {
             entries.append(.separator)
             entries.append(.heading("Timers"))
             for timer in menu.timers {
-                let title = timer.left.map { "\(timer.title) — \($0)" } ?? timer.title
-                entries.append(.timer(title, cancel: .cancelTimer(itemId: timer.itemId)))
+                let title = timer.ends.isEmpty ? timer.name : "\(timer.name) — ends at \(timer.ends)"
+                entries.append(.timer(title, cancel: .cancelTimer(id: timer.id)))
             }
         }
-        if let clipboard = menu?.clipboard {
+        switch menu?.clipboard {
+        case .paused?:
             entries.append(.separator)
-            if clipboard.paused {
-                let until = clipboard.until.map { " (Paused \($0))" } ?? ""
-                entries.append(.command("Resume Clipboard History\(until)", .resumeClipboard))
-            } else {
-                entries.append(.command("Pause Clipboard History for \(pauseMinutes) Minutes", .pauseClipboard))
-            }
+            entries.append(.command("Resume Clipboard History", .resumeClipboard))
+        case .on?:
+            entries.append(.separator)
+            entries.append(.command("Pause Clipboard History for \(pauseMinutes) Minutes", .pauseClipboard))
+        default:
+            // Off, or not said: nothing to pause.
+            break
         }
         entries.append(.separator)
         entries.append(.command("Launcher Settings…", .settings))
         entries.append(.separator)
         entries.append(.command("Quit \(productName)", .quit))
         return entries
+    }
+}
+
+extension Contract.LauncherMenu {
+    /// The menu as `launcher:menu` tells it (with when the next timer ends).
+    public init(_ state: Contract.LauncherMenuState) {
+        self.init(
+            outputs: state.outputs, downloads: state.downloads, timers: state.timers, clipboard: state.clipboard,
+            hotkey: state.hotkey, runs: state.runs, background: state.background)
     }
 }
 

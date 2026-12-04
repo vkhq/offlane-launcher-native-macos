@@ -47,7 +47,7 @@ private actor Collected {
         updates.compactMap { if case .refetch(let r) = $0 { return r } else { return nil } }
     }
     var events: [String] {
-        updates.compactMap { if case .event(let name, _) = $0 { return name } else { return nil } }
+        updates.compactMap { if case .event(let topic, _) = $0 { return topic } else { return nil } }
     }
 }
 
@@ -70,6 +70,7 @@ struct CoreSessionTests {
         let core = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf]))
         let session = CoreSession(channel: await core.connectInMemory())
         await session.start()
+        _ = try await session.call(CoreHello.method, CoreHello(version: "t").params)
         async let a = session.search("saf", seq: 7)
         async let b = session.search("nothing", seq: 8)
         let (found, none) = try await (a, b)
@@ -81,6 +82,7 @@ struct CoreSessionTests {
         let core = FakeCore(scenario: FakeScenario(name: "t"))
         let session = CoreSession(channel: await core.connectInMemory())
         await session.start()
+        _ = try await session.call(CoreHello.method, CoreHello(version: "t").params)
         await #expect(throws: CoreCallError.self) { try await session.call("launcher.nothing", nil) }
         do {
             _ = try await session.call("launcher.nothing", nil)
@@ -93,6 +95,7 @@ struct CoreSessionTests {
         let core = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], delays: [LauncherAnswers.searchMethod: 400]))
         let session = CoreSession(channel: await core.connectInMemory())
         await session.start()
+        _ = try await session.call(CoreHello.method, CoreHello(version: "t").params)
         let call = Task { try await session.search("saf", seq: 1) }
         try await eventually("the search to reach the core") { await core.methods.contains(LauncherAnswers.searchMethod) }
         let started = Date()
@@ -101,7 +104,7 @@ struct CoreSessionTests {
         #expect(Date().timeIntervalSince(started) < 0.3)
         try await eventually("cancel to reach the core") { await core.methods.contains("cancel") }
         let cancel = await core.received.last
-        #expect(cancel == .notification(WireNotification(method: "cancel", params: ["id": 1])))
+        #expect(cancel == .notification(WireNotification(method: "cancel", params: ["id": 2])))
         // The core sends no answer for it, and the session still works.
         let next = try await session.search("saf", seq: 2)
         #expect(next.seq == 2)
@@ -111,6 +114,7 @@ struct CoreSessionTests {
         let core = FakeCore(scenario: FakeScenario(name: "t", delays: [LauncherAnswers.searchMethod: 5_000]))
         let session = CoreSession(channel: await core.connectInMemory())
         await session.start()
+        _ = try await session.call(CoreHello.method, CoreHello(version: "t").params)
         let call = Task { try await session.search("saf", seq: 1) }
         try await eventually("the search to reach the core") { await core.methods.contains(LauncherAnswers.searchMethod) }
         await core.dropAll()
@@ -152,13 +156,14 @@ struct CoreSessionTests {
     }
 
     @Test func notificationsAreReadAsTheCoresNotices() {
-        #expect(CoreNotice(WireNotification(method: "event", params: ["name": "launcher.results", "payload": [1]]))
-            == .event(name: "launcher.results", payload: [1]))
-        #expect(CoreNotice(WireNotification(method: "event", params: ["name": "lagged"])) == .lagged)
-        #expect(CoreNotice(WireNotification(method: "lagged")) == .lagged)
+        #expect(CoreNotice(WireNotification(method: "event", params: ["topic": "launcher:results", "data": [1]]))
+            == .event(topic: "launcher:results", data: [1]))
+        #expect(CoreNotice(WireNotification(method: "event", params: ["topic": "lagged", "data": ["dropped": 3]])) == .lagged)
+        #expect(CoreNotice(WireNotification(method: "challenge", params: ["nonce": "ab", "connection": "c1"]))
+            == .challenge(Contract.Challenge(nonce: "ab", connection: "c1")))
         let odd = WireNotification(method: "launcher.somethingNew", params: nil)
         #expect(CoreNotice(odd) == .unknown(odd))
-        #expect(CoreNotice(WireNotification(method: "event", params: ["payload": 1])) == .unknown(WireNotification(method: "event", params: ["payload": 1])))
+        #expect(CoreNotice(WireNotification(method: "event", params: ["data": 1])) == .unknown(WireNotification(method: "event", params: ["data": 1])))
     }
 }
 
@@ -172,10 +177,12 @@ struct CoreConnectionTests {
     }
 
     @Test func helloIsTheLaunchersOwn() {
-        #expect(CoreHello(version: "1.2.3").params == ["client": "launcher", "version": "1.2.3"])
-        #expect(CoreHello(version: "1", developmentSecret: "s3").params == ["client": "launcher", "version": "1", "dev": "s3"])
-        let written = String(decoding: try! JSONText.write(CoreHello(version: "1").params), as: UTF8.self)
-        #expect(written == #"{"client":"launcher","version":"1"}"#)
+        #expect(CoreHello(version: "1.2.3").params
+            == ["protocol": [1, 1], "client": "launcher", "version": "1.2.3", "build": "packaged"])
+        #expect(CoreHello(version: "1", developmentSecret: "s3").params
+            == ["protocol": [1, 1], "client": "launcher", "version": "1", "build": "development", "dev": "s3"])
+        let hello = SchemaCheck.core.root["connection"]?.objectValue?["hello"]?.objectValue?["params"]
+        #expect(SchemaCheck.core.validate(hello, CoreHello(version: "1").params).isEmpty)
     }
 
     @Test func helloThenSubscribeThenCalls() async throws {
@@ -189,10 +196,13 @@ struct CoreConnectionTests {
         #expect(found.sections == saf.sections)
         #expect(await connection.status == .connected)
         let received = await core.received
-        #expect(received.first == .request(WireRequest(id: 1, method: "hello", params: ["client": "launcher", "version": "9"])))
+        #expect(received.first == .request(WireRequest(id: 1, method: "hello", params: CoreHello(version: "9").params)))
         #expect(received.dropFirst().first == .request(WireRequest(
-            id: 2, method: "subscribe", params: ["events": .array(Contract.Event.names.map { .string($0) })])))
-        #expect(await connection.welcome?.objectValue?["core"] == "fake")
+            id: 2, method: "subscribe", params: ["topics": .array(Contract.Topic.names.map { .string($0) })])))
+        #expect(received.dropFirst(2).first == .request(WireRequest(id: 3, method: "launcher.attach", params: nil)))
+        #expect(await connection.welcome?.core == Contract.coreVersion)
+        #expect(await core.hasScreen)
+        #expect(await core.problems == [])
         try await eventually("connected") { await seen.statuses == [.connected] }
         await connection.stop()
     }
@@ -250,7 +260,7 @@ struct CoreConnectionTests {
         #expect(await connection.status == .connecting)
         let found = try await connection.search("saf", seq: 1)
         #expect(found.sections == saf.sections)
-        #expect(await late.methods == ["hello", "subscribe", LauncherAnswers.searchMethod])
+        #expect(await late.methods == ["hello", "subscribe", "launcher.attach", LauncherAnswers.searchMethod])
         await connection.stop()
 
         let silent = FakeCore(scenario: FakeScenario(name: "t", delays: ["hello": 60_000]))
@@ -318,41 +328,89 @@ struct CoreConnectionTests {
 
     @Test func eventsAndLagged() async throws {
         let core = FakeCore(scenario: FakeScenario(
-            name: "t", events: [.init(name: "launcher.context", payload: ["note": "hi"]), .init(name: "lagged", afterMs: 20)]))
+            name: "t", events: [
+                .init(topic: "launcher:held", data: .null), .init(topic: "lagged", data: ["dropped": 2], afterMs: 20),
+            ]))
         let slot = CoreSlot()
         await slot.put(core)
         let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(), options: quick)
         let seen = watch(connection)
         await connection.start()
-        try await eventually("the event") { await seen.events == ["launcher.context"] }
+        try await eventually("the event") { await seen.events == ["launcher:held"] }
         try await eventually("lagged") { await seen.refetches == [.lagged] }
-        await core.send(event: "launcher.results", payload: ["requestId": 1, "items": []])
-        try await eventually("a later event") { await seen.events == ["launcher.context", "launcher.results"] }
+        await core.send(topic: "launcher:finished", data: [])
+        try await eventually("a later event") { await seen.events == ["launcher:held", "launcher:finished"] }
+        #expect(await core.problems == [])
         await connection.stop()
         #expect(await connection.status == .stopped)
     }
 }
 
 struct FakeCoreTests {
+    private func greeted(_ core: FakeCore) async throws -> CoreSession {
+        let session = CoreSession(channel: await core.connectInMemory())
+        await session.start()
+        _ = try await session.call(CoreHello.method, CoreHello(version: "test").params)
+        return session
+    }
+
     @Test func runAnswersAreUsedInTurn() async throws {
         let core = FakeCore(scenario: FakeScenario(name: "t", runs: [
             "a open": [["kind": "done", "hide": false, "toast": "one"], ["kind": "done", "hide": false, "toast": "two"]],
         ]))
-        let session = CoreSession(channel: await core.connectInMemory())
-        await session.start()
+        let session = try await greeted(core)
         var toasts: [String?] = []
         for _ in 0..<3 {
-            if case .done(let done) = try await session.run("a", action: "open") { toasts.append(done.toast) }
+            if case .done(let done) = try await session.run("a", action: "open").value { toasts.append(done.toast) }
         }
         #expect(toasts == ["one", "two", "two"])
-        if case .done(let done) = try await session.run("b") { #expect(done.hide) } else { Issue.record("not done") }
+        if case .done(let done) = try await session.run("b", action: "open").value {
+            #expect(done.hide)
+        } else {
+            Issue.record("not done")
+        }
+        #expect(await core.problems == [])
     }
 
-    @Test func scenariosAreReadFromJSON() throws {
-        let text = #"{"name":"x","refuseHello":false,"searches":{"a":{"seq":0,"sections":[],"notes":[],"aliases":{},"footers":{}}},"actions":{},"runs":{},"delays":{"hello":5},"events":[]}"#
-        let scenario = try JSONDecoder().decode(FakeScenario.self, from: Data(text.utf8))
-        #expect(scenario.delays["hello"] == 5)
-        #expect(scenario.searches["a"] == LauncherAnswers.Search())
+    /// Like the core: the challenge first, nothing before `hello`, a topic
+    /// not the launcher's refused, and events only on what is followed.
+    @Test func itGreetsAsTheCoreDoes() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t"))
+        let session = CoreSession(channel: await core.connectInMemory())
+        let notices = session.notifications
+        await session.start()
+        var iterator = notices.makeAsyncIterator()
+        guard case .challenge(let challenge)? = (await iterator.next()).map(CoreNotice.init) else {
+            Issue.record("no challenge")
+            return
+        }
+        #expect(challenge.nonce.count == 64)
+        await #expect(throws: CoreCallError.self) { _ = try await session.call(Contract.Methods.Undo.self, Contract.Nothing()) }
+        let welcome = try await session.call(CoreHello.method, CoreHello(version: "t").params).result
+            .decode(Contract.Welcome.self)
+        #expect(welcome.connection == challenge.connection)
+        await #expect(throws: CoreCallError.self) {
+            _ = try await session.call("subscribe", ["topics": ["tools:job-updated"]])
+        }
+        await core.send(topic: "launcher:finished", data: [])
+        _ = try await session.call("subscribe", ["topics": ["launcher:held"]])
+        await core.send(topic: "launcher:held", data: .null)
+        guard case .event(let topic, _)? = (await iterator.next()).map(CoreNotice.init) else {
+            Issue.record("no event")
+            return
+        }
+        #expect(topic == "launcher:held")
+        #expect(await core.problems == [])
+    }
+
+    /// What doesn't fit the schema is found, either way.
+    @Test func whatDoesNotFitIsFound() async throws {
+        let core = FakeCore(scenario: FakeScenario(name: "t", runs: ["a": [["kind": "done"]]]))
+        let session = try await greeted(core)
+        _ = try? await session.call("launcher.run", ["itemId": "a"])
+        let problems = await core.problems
+        #expect(problems.contains { $0.hasPrefix("launcher: launcher.run") && $0.contains("needs action") })
+        #expect(problems.contains { $0.hasPrefix("core: launcher.run.value") })
     }
 
     @Test func coreIdentityIsInTheCoresForm() {
@@ -397,9 +455,11 @@ struct RecordedStateTests {
             let core = FakeCore(scenario: FakeScenario(recorded: shown, name: name, away: away))
             let session = CoreSession(channel: await core.connectInMemory())
             await session.start()
+            _ = try await session.call(CoreHello.method, CoreHello(version: "t").params)
             var played = try await RecordedState.replay(shown, through: session, away: away)
             if away { played = played.whileAway() }
             #expect(played == shown, "\(name)")
+            #expect(await core.problems == [], "\(name)")
 
             await session.close()
         }

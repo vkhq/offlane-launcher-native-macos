@@ -2,18 +2,20 @@ import Foundation
 
 /// The hotkeys the launcher holds: its own, which shows and hides the
 /// panel, and each item's the person gave one (Settings › Aliases and
-/// Hotkeys), from the core's settings. It registers what the settings ask
-/// for, lets go of what they no longer do, lets go of all of them while a
-/// hotkey field records (so the keys pressed reach the field), and says
-/// which it holds. Registering is the app's (`Registrar`); this keeps the
-/// book, so it is the same on any Mac and in the tests.
+/// Hotkeys), as the core asks on `launcher:screen` (`holdHotkey`,
+/// `registerHotkey`, `unregisterHotkey`, `turnOff`; each answered
+/// `launcher.hotkeyResult`). It lets go of all of them while a hotkey field
+/// records (so the keys pressed reach the field) and takes them back after.
+/// Registering is the app's (`Registrar`); this keeps the book, so it is the
+/// same on any Mac and in the tests.
 @MainActor
 public final class HotkeyBook {
     /// What a hotkey is for.
     public enum Target: Hashable, Sendable, Comparable {
         /// The launcher's own: shows and hides the panel.
         case launcher
-        /// An item's: runs it (`launcher.run` with `hotkey`).
+        /// An item's, by its accelerator: the core is told it was pressed
+        /// (`launcher.hotkeyPressed`) and runs the item.
         case item(String)
     }
 
@@ -49,7 +51,7 @@ public final class HotkeyBook {
     }
 
     private let registrar: Registrar
-    /// What the settings ask for, by target: accelerator text.
+    /// What the core asked for, by target: accelerator text.
     public private(set) var wanted: [Target: String] = [:]
     /// What is held now.
     private var held: [Target: Held] = [:]
@@ -60,27 +62,11 @@ public final class HotkeyBook {
 
     /// A hotkey was pressed.
     public var onPress: (Target) -> Void = { _ in }
-    /// What is held changed: for the core (`launcher.hotkeys`).
-    public var onReport: (LauncherAnswers.HotkeysParams) -> Void = { _ in }
+    /// What is held changed (for the menu bar and Settings).
+    public var onChange: () -> Void = {}
 
     public init(registrar: Registrar) {
         self.registrar = registrar
-    }
-
-    /// What the settings ask to be held: the launcher's hotkey while it is
-    /// on, and every item's that has one.
-    public static func wanted(from settings: Contract.LauncherSettingsState) -> [Target: String] {
-        guard settings.enabled else { return [:] }
-        var wanted: [Target: String] = [.launcher: settings.hotkey]
-        for binding in settings.bindings {
-            if let hotkey = binding.hotkey, !hotkey.isEmpty { wanted[.item(binding.itemId)] = hotkey }
-        }
-        return wanted
-    }
-
-    /// Holds what the settings ask for now.
-    public func apply(_ settings: Contract.LauncherSettingsState) {
-        want(Self.wanted(from: settings))
     }
 
     /// Holds exactly these: what changed is let go of and registered again,
@@ -88,10 +74,39 @@ public final class HotkeyBook {
     public func want(_ new: [Target: String]) {
         wanted = new
         outcomes = outcomes.filter { new[$0.key] != nil }
-        // While paused, it is tried (and said) as recording ends.
+        // While paused, it is tried as recording ends.
         guard !isPaused else { return }
         sync()
-        onReport(report)
+        onChange()
+    }
+
+    /// `registerHotkey`: an item's hotkey. While a field records it is
+    /// counted as held, and taken as recording ends.
+    @discardableResult
+    public func register(item accelerator: String) -> Outcome {
+        let target = Target.item(accelerator)
+        wanted[target] = accelerator
+        guard !isPaused else {
+            outcomes[target] = .held
+            return .held
+        }
+        sync()
+        onChange()
+        return outcomes[target] ?? .unreadable
+    }
+
+    /// `unregisterHotkey`: lets go of an item's hotkey.
+    public func unregister(item accelerator: String) {
+        let target = Target.item(accelerator)
+        wanted[target] = nil
+        outcomes[target] = nil
+        letGo(target)
+        onChange()
+    }
+
+    /// `turnOff`: the launcher is off; every hotkey goes.
+    public func clear() {
+        want([:])
     }
 
     /// A hotkey field is recording: nothing is held until `resume`.
@@ -106,14 +121,13 @@ public final class HotkeyBook {
         guard isPaused else { return }
         isPaused = false
         sync()
-        onReport(report)
+        onChange()
     }
 
-    /// Tries `accelerator` as the launcher's hotkey before it is saved: if
-    /// macOS gives it, it is held in place of the one before (the settings
-    /// then name it); otherwise the one before stays. Recording pauses
-    /// every hotkey, so this resumes them first.
-    public func tryLauncher(_ accelerator: String) -> Outcome {
+    /// `holdHotkey`: `accelerator` as the launcher's hotkey: if macOS gives
+    /// it, it is held in place of the one before; otherwise the one before
+    /// stays. Recording pauses every hotkey, so this resumes them first.
+    public func holdLauncher(_ accelerator: String) -> Outcome {
         resume()
         if held[.launcher]?.accelerator == accelerator { return .held }
         guard let combo = HotkeyCombo(accelerator: accelerator) else { return .unreadable }
@@ -123,7 +137,7 @@ public final class HotkeyBook {
         held[.launcher] = Held(accelerator: accelerator, token: token)
         wanted[.launcher] = accelerator
         outcomes[.launcher] = .held
-        onReport(report)
+        onChange()
         return .held
     }
 
@@ -132,29 +146,6 @@ public final class HotkeyBook {
     public var launcherOK: Bool {
         guard wanted[.launcher] != nil else { return true }
         return outcomes[.launcher] == .held
-    }
-
-    /// The settings as the person should see them: whether each hotkey is
-    /// held is the launcher's word, as it holds them.
-    public func shown(_ settings: Contract.LauncherSettingsState) -> Contract.LauncherSettingsState {
-        var shown = settings
-        // Only once this book has tried what the settings ask for.
-        guard Self.wanted(from: settings) == wanted else { return settings }
-        shown.hotkeyOk = launcherOK
-        for index in shown.bindings.indices {
-            let id = shown.bindings[index].itemId
-            if let outcome = outcomes[.item(id)] { shown.bindings[index].hotkeyOk = outcome == .held }
-        }
-        return shown
-    }
-
-    /// For the core: what is held.
-    public var report: LauncherAnswers.HotkeysParams {
-        let items = wanted.keys.compactMap { target -> LauncherAnswers.HotkeysParams.ItemHotkey? in
-            guard case .item(let id) = target else { return nil }
-            return .init(itemId: id, ok: outcomes[target] == .held)
-        }
-        return LauncherAnswers.HotkeysParams(launcher: launcherOK, items: items.sorted { $0.itemId < $1.itemId })
     }
 
     /// Lets go of what isn't wanted (or is wanted with other keys), then

@@ -29,13 +29,14 @@ private final class Rig {
         core = FakeCore(scenario: scenario)
         session = CoreSession(channel: await core.connectInMemory())
         await session.start()
+        _ = try? await session.call(CoreHello.method, CoreHello(version: "test").params)
         loop = SearchLoop(core: session)
         loop.onAnswer = { [weak self] in self?.answers.append($0) }
         let notifications = session.notifications
         pumping = Task { @MainActor [weak self] in
             for await notification in notifications {
-                if case .event(let name, let payload) = CoreNotice(notification) {
-                    self?.loop.take(event: name, payload: payload)
+                if case .event(let topic, let data) = CoreNotice(notification) {
+                    self?.loop.take(event: topic, data: data)
                 }
             }
         }
@@ -152,12 +153,12 @@ struct SearchLoopTests {
         let seq = rig.loop.seq
         let two = LauncherAnswers.Search(seq: seq, part: 2, done: true, sections: [ResultSection(heading: "B", items: [app("B")])])
         let one = LauncherAnswers.Search(seq: seq, part: 1, done: false, sections: [ResultSection(heading: "A", items: [app("A")])])
-        rig.loop.take(event: LauncherAnswers.resultsEvent, payload: try! JSONValue(encoding: two))
-        rig.loop.take(event: LauncherAnswers.resultsEvent, payload: try! JSONValue(encoding: one))
+        rig.loop.take(event: LauncherAnswers.resultsTopic, data: try! JSONValue(encoding: two))
+        rig.loop.take(event: LauncherAnswers.resultsTopic, data: try! JSONValue(encoding: one))
         // Another seq, and today's chunk shape (no seq), are left alone.
-        rig.loop.take(event: LauncherAnswers.resultsEvent, payload: try! JSONValue(encoding: LauncherAnswers.Search(seq: seq + 5, part: 3)))
-        rig.loop.take(event: LauncherAnswers.resultsEvent, payload: ["requestId": 1, "items": [], "done": true])
-        rig.loop.take(event: "launcher.context", payload: try! JSONValue(encoding: two))
+        rig.loop.take(event: LauncherAnswers.resultsTopic, data: try! JSONValue(encoding: LauncherAnswers.Search(seq: seq + 5, part: 3)))
+        rig.loop.take(event: LauncherAnswers.resultsTopic, data: ["requestId": 1, "items": [], "done": true])
+        rig.loop.take(event: "launcher:context", data: try! JSONValue(encoding: two))
         #expect(rig.answers.map(\.search.part) == [0, 2])
         #expect(rig.titles == ["B"])
         await rig.close()
@@ -184,34 +185,11 @@ struct SearchLoopTests {
         await rig.close()
     }
 
-    /// What `launcher.shown` answers is drawn as the search for no text,
-    /// with the searches kept for ↑ and the confirm time.
-    @Test func shownIsTheEmptySearch() async throws {
-        let empty = found([ResultSection(heading: "Suggestions", items: [app("Finder")])])
-        let rig = await Rig(FakeScenario(
-            name: "shown", shown: LauncherAnswers.Shown(search: empty, past: ["saf", "rep"], confirmMs: 5000)))
-        let front = LauncherAnswers.FrontApp(name: "Safari", bundleId: "com.apple.Safari", pid: 42, display: 1)
-        let shown = try await rig.session.shown(frontApp: front)
-        #expect(shown.past == ["saf", "rep"])
-        #expect(shown.confirmMs == 5000)
-        rig.loop.showing(shown.search)
-        #expect(rig.titles == ["Finder"])
-        #expect(rig.answers.last?.text == "")
-        let sent = await rig.core.received.compactMap { message -> JSONValue? in
-            guard case .request(let r) = message, r.method == LauncherAnswers.shownMethod else { return nil }
-            return r.params
-        }
-        #expect(sent == [["frontApp": ["name": "Safari", "bundleId": "com.apple.Safari", "pid": 42, "display": 1]]])
-        await rig.close()
-    }
-
-    /// The search asked for carries its seq and leaves tools out.
+    /// The provisional search asked for carries its text and seq.
     @Test func searchParams() throws {
         let params = try JSONValue(encoding: LauncherAnswers.SearchParams(text: "saf", seq: 7))
-        #expect(params == ["text": "saf", "seq": 7, "tools": false])
-        let run = try JSONValue(encoding: LauncherAnswers.RunParams(
-            itemId: "a", secondary: true, query: "saf",
-            context: .init(frontApp: .init(name: "Mail", pid: 3))))
-        #expect(run == ["itemId": "a", "secondary": true, "query": "saf", "context": ["frontApp": ["name": "Mail", "pid": 3]]])
+        #expect(params == ["text": "saf", "seq": 7])
+        #expect(SchemaCheck.core.method(LauncherAnswers.searchMethod) == nil)
+        #expect(!Contract.Topic.names.contains(LauncherAnswers.resultsTopic))
     }
 }

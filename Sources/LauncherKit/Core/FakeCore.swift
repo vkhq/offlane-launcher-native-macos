@@ -3,22 +3,24 @@ import Foundation
 /// What a fake core answers: scripted per query, per row's ⌘K list and per
 /// action, with events and delays. Made from a recorded reference state
 /// (`FakeScenario(recorded:)`) or written by hand for a test.
-public struct FakeScenario: Codable, Sendable, Equatable {
-    public struct Event: Codable, Sendable, Equatable {
-        public var name: String
-        public var payload: JSONValue
+public struct FakeScenario: Sendable, Equatable {
+    /// An event sent once its topic is followed (or unasked, for `lagged`
+    /// and the provisional results topic).
+    public struct Event: Sendable, Equatable {
+        public var topic: String
+        public var data: JSONValue
         /// After `subscribe` is answered, wait this long (ms) first.
         public var afterMs: Int
 
-        public init(name: String, payload: JSONValue = .null, afterMs: Int = 0) {
-            self.name = name
-            self.payload = payload
+        public init(topic: String, data: JSONValue = .null, afterMs: Int = 0) {
+            self.topic = topic
+            self.data = data
             self.afterMs = afterMs
         }
     }
 
     /// A later part of a search's answer, sent as an event after the answer.
-    public struct Chunk: Codable, Sendable, Equatable {
+    public struct Chunk: Sendable, Equatable {
         /// After the answer is sent, wait this long (ms) first.
         public var afterMs: Int
         /// The whole answer as it is then (its seq and part are set when sent).
@@ -30,9 +32,43 @@ public struct FakeScenario: Codable, Sendable, Equatable {
         }
     }
 
+    /// What showing the panel finds: the search for no text, and what
+    /// `launcher.state` says of the panel (what was typed before, how long
+    /// a destructive action waits for its second press).
+    public struct Shown: Sendable, Equatable {
+        public var search: LauncherAnswers.Search
+        public var past: [String]
+        public var confirmMs: Int
+
+        public init(search: LauncherAnswers.Search = LauncherAnswers.Search(), past: [String] = [], confirmMs: Int = 2000) {
+            self.search = search
+            self.past = past
+            self.confirmMs = confirmMs
+        }
+    }
+
+    /// What the core does after a run's answer, as the core does for a row
+    /// that needs the person or the app in front: asks the screen to choose
+    /// or for the selection, then has it carry out effects made with what
+    /// came back (`{chosen}`: the app or first path chosen; `{selection}`,
+    /// and `{selection:url}` encoded for a URL's query).
+    public struct Follow: Sendable, Equatable {
+        public enum Ask: Sendable, Equatable {
+            case choose(Contract.LauncherChoice)
+            case selection
+        }
+
+        public var ask: Ask
+        /// The effects, as JSON so their strings can hold what came back.
+        public var then: [JSONValue]
+
+        public init(ask: Ask, then: [Contract.Effect]) {
+            self.ask = ask
+            self.then = then.map { (try? JSONValue(encoding: $0)) ?? .null }
+        }
+    }
+
     public var name: String
-    /// What `hello` answers; nil: `{ core: "fake", version }`.
-    public var hello: JSONValue?
     /// `hello` is answered "unauthenticated" instead.
     public var refuseHello: Bool
     /// Search answers by what is typed; anything else finds nothing.
@@ -42,24 +78,20 @@ public struct FakeScenario: Codable, Sendable, Equatable {
     /// Before answering a search for this text, wait this long (ms): in
     /// place of the method's delay.
     public var searchDelays: [String: Int]
-    /// What `launcher.shown` answers; nil: the search for no text.
-    public var shown: LauncherAnswers.Shown?
-    /// ⌘K's lists by `"<item id>\t<filter>"`.
-    public var actions: [String: LauncherAnswers.Actions]
-    /// Run answers by `"<item id> <action>"`, `"<item id> secondary"` (⌘↵)
-    /// or `"<item id>"`, used in turn, the last then repeated; otherwise done
-    /// and hide. A run an effect said comes next (with what was chosen or
-    /// selected) is first looked for as `"<item id> <action> then"`, and
-    /// `{chosen.app.path}`, `{chosen.app.name}`, `{chosen.folder}` and
-    /// `{selection}` (`{selection:url}` encoded for a URL's query) in its
-    /// strings are what came with it.
+    /// What showing finds; nil: the search for no text, nothing typed before.
+    public var shown: Shown?
+    /// `launcher.actions`, by item id.
+    public var actions: [String: [Contract.ActionDescriptor]]
+    /// What `launcher.run` answers, by `"<item id> <action>"` or
+    /// `"<item id>"`, used in turn, the last then repeated; otherwise done
+    /// and hide. Each is a `RunAnswer` (`{ value, effects }`) or a bare
+    /// `RunResult`, answered with no effects.
     public var runs: [String: [JSONValue]]
-    /// What `launcher.drag` answers, by item id (a run's answer, its
-    /// `dragOut` effect naming the files); otherwise nothing is dragged.
-    public var drags: [String: JSONValue]
+    /// What `launcher.dragOut` drags, by item id; otherwise nothing.
+    public var drags: [String: [String]]
     /// What `launcher.undo` answers (the note it says), in turn, the last
-    /// then repeated; none: null, nothing to undo.
-    public var undo: [JSONValue]
+    /// then repeated; none: "", nothing to undo.
+    public var undo: [String]
     /// What the methods of the core's views answer (`launcher.viewSearch`,
     /// `launcher.submitForm`, `launcher.resolveForm`), by
     /// `"<method> <view id> <query or text>"`, `"<method> <view id>"` or
@@ -68,26 +100,37 @@ public struct FakeScenario: Codable, Sendable, Equatable {
     public var views: [String: [JSONValue]]
     /// Before answering a method, wait this long (ms).
     public var delays: [String: Int]
-    /// Sent once events are subscribed to.
+    /// Sent once their topics are followed.
     public var events: [Event]
     /// What `launcher.settings.get` answers at first; the fake core then
-    /// keeps them, changed as asked. Nil: the settings methods fail.
+    /// keeps them, changed as asked. Nil: the settings methods fail, and
+    /// attaching asks nothing of the screen.
     public var settings: Contract.LauncherSettingsState?
-    /// What `launcher.menu` answers at first; pausing clipboard history
-    /// changes it.
-    public var menu: LauncherAnswers.Menu?
+    /// What `launcher.menu` answers at first; pausing clipboard history and
+    /// cancelling timers change it.
+    public var menu: Contract.LauncherMenu?
+    /// What the core carries out when an item's hotkey is pressed
+    /// (`launcher.hotkeyPressed`), by accelerator: the effects it asks the
+    /// screen for.
+    public var hotkeys: [String: [Contract.Effect]]
+    /// What `launcher.pillOf` answers, by run id, in turn, the last then
+    /// repeated; none: null, the run has gone.
+    public var pills: [String: [Contract.PillView?]]
+    /// What follows a run's answer, by the key its answer was found by.
+    public var follows: [String: Follow]
 
     public init(
-        name: String, hello: JSONValue? = nil, refuseHello: Bool = false,
+        name: String, refuseHello: Bool = false,
         searches: [String: LauncherAnswers.Search] = [:], chunks: [String: [Chunk]] = [:],
-        searchDelays: [String: Int] = [:], shown: LauncherAnswers.Shown? = nil,
-        actions: [String: LauncherAnswers.Actions] = [:],
-        runs: [String: [JSONValue]] = [:], drags: [String: JSONValue] = [:], undo: [JSONValue] = [], views: [String: [JSONValue]] = [:],
-        delays: [String: Int] = [:], events: [Event] = [],
-        settings: Contract.LauncherSettingsState? = nil, menu: LauncherAnswers.Menu? = nil
+        searchDelays: [String: Int] = [:], shown: Shown? = nil,
+        actions: [String: [Contract.ActionDescriptor]] = [:],
+        runs: [String: [JSONValue]] = [:], drags: [String: [String]] = [:], undo: [String] = [],
+        views: [String: [JSONValue]] = [:], delays: [String: Int] = [:], events: [Event] = [],
+        settings: Contract.LauncherSettingsState? = nil, menu: Contract.LauncherMenu? = nil,
+        hotkeys: [String: [Contract.Effect]] = [:], pills: [String: [Contract.PillView?]] = [:],
+        follows: [String: Follow] = [:]
     ) {
         self.name = name
-        self.hello = hello
         self.refuseHello = refuseHello
         self.searches = searches
         self.chunks = chunks
@@ -102,52 +145,54 @@ public struct FakeScenario: Codable, Sendable, Equatable {
         self.events = events
         self.settings = settings
         self.menu = menu
-    }
-
-    public static func actionsKey(_ itemId: String, _ filter: String) -> String { "\(itemId)\t\(filter)" }
-
-    private enum CodingKeys: String, CodingKey {
-        case name, hello, refuseHello, searches, chunks, searchDelays, shown, actions, runs, drags, undo, views, delays, events
-        case settings, menu
-    }
-
-    public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(
-            name: try c.decode(String.self, forKey: .name),
-            hello: try c.decodeIfPresent(JSONValue.self, forKey: .hello),
-            refuseHello: try c.decodeIfPresent(Bool.self, forKey: .refuseHello) ?? false,
-            searches: try c.decodeIfPresent([String: LauncherAnswers.Search].self, forKey: .searches) ?? [:],
-            chunks: try c.decodeIfPresent([String: [Chunk]].self, forKey: .chunks) ?? [:],
-            searchDelays: try c.decodeIfPresent([String: Int].self, forKey: .searchDelays) ?? [:],
-            shown: try c.decodeIfPresent(LauncherAnswers.Shown.self, forKey: .shown),
-            actions: try c.decodeIfPresent([String: LauncherAnswers.Actions].self, forKey: .actions) ?? [:],
-            runs: try c.decodeIfPresent([String: [JSONValue]].self, forKey: .runs) ?? [:],
-            drags: try c.decodeIfPresent([String: JSONValue].self, forKey: .drags) ?? [:],
-            undo: try c.decodeIfPresent([JSONValue].self, forKey: .undo) ?? [],
-            views: try c.decodeIfPresent([String: [JSONValue]].self, forKey: .views) ?? [:],
-            delays: try c.decodeIfPresent([String: Int].self, forKey: .delays) ?? [:],
-            events: try c.decodeIfPresent([Event].self, forKey: .events) ?? [],
-            settings: try c.decodeIfPresent(Contract.LauncherSettingsState.self, forKey: .settings),
-            menu: try c.decodeIfPresent(LauncherAnswers.Menu.self, forKey: .menu))
+        self.hotkeys = hotkeys
+        self.pills = pills
+        self.follows = follows
     }
 }
 
-/// A stand-in for the core that speaks its protocol: frames, JSON-RPC,
-/// `hello`, `subscribe`, `cancel`, events, and the launcher's methods
-/// answered from a scenario. Served in process over a memory channel (unit
-/// tests, fixture mode) or over a Unix socket (the app's tests).
+/// A stand-in for the core that speaks exactly its schema (core release
+/// 1.4.0, `Contract.schemaJSON`): frames, JSON-RPC, the `challenge`,
+/// `hello`, `subscribe` and `cancel`, events by topic, the launcher's
+/// methods answered from a scenario, and the screen (`launcher.attach`,
+/// `launcher:screen` and the screen's answers). Every message it reads and
+/// writes is held to the schema; what doesn't fit is kept in `problems`.
+/// The launcher's provisional search (`LauncherAnswers`) is served too.
+/// Served in process over a memory channel (unit tests, fixture mode) or
+/// over a Unix socket (the app's tests).
 public actor FakeCore {
     public let scenario: FakeScenario
-    private var connections: [ObjectIdentifier: any ByteChannel] = [:]
-    private var runsUsed: [String: Int] = [:]
+
+    private struct Peer {
+        let channel: any ByteChannel
+        let connection: String
+        var greeted = false
+        var topics: Set<String> = []
+        var seen = SchemaCheck.Conversation()
+    }
+
+    private var peers: [ObjectIdentifier: Peer] = [:]
+    /// The connection that is the screen, if any.
+    private var screen: ObjectIdentifier?
+    private var connectionCount = 0
+    private var turns: [String: Int] = [:]
+    private var cancelled: Set<Int> = []
+    private var asking: [String: CheckedContinuation<JSONValue?, Never>] = [:]
+    private var askCount = 0
+    private var following: [Int: FakeScenario.Follow] = [:]
+
     /// Every request and notification the launcher sent, in order.
     public private(set) var received: [WireMessage] = []
-    private var cancelled: Set<Int> = []
+    /// What didn't fit the schema, of what was read or written.
+    public private(set) var problems: [String] = []
     /// The settings as the launcher changed them.
     public private(set) var settings: Contract.LauncherSettingsState?
-    /// The menu as pausing clipboard history changed it.
-    public private(set) var menu: LauncherAnswers.Menu?
+    /// The menu as pausing clipboard history and cancelling timers changed it.
+    public private(set) var menu: Contract.LauncherMenu?
+    /// What the screen told with `launcher.context`, merged.
+    public private(set) var context = Contract.LauncherScreenContext()
+    /// How long a screen's answer is waited for.
+    public var answerWait: Duration = .seconds(5)
 
     public init(scenario: FakeScenario) {
         self.scenario = scenario
@@ -156,12 +201,12 @@ public actor FakeCore {
     }
 
     /// Changes the settings as something else would (⌘K's Set Hotkey, the
-    /// other window), and says so to every connection.
+    /// other window), and says so on `launcher:settings`.
     public func changeSettings(_ change: @Sendable (inout Contract.LauncherSettingsState) -> Void) {
         guard var now = settings else { return }
         change(&now)
         settings = now
-        if let payload = try? JSONValue(encoding: now) { send(event: LauncherAnswers.settingsEvent, payload: payload) }
+        publish(.settings(now))
     }
 
     /// A connection to this fake core in memory: the launcher's end.
@@ -174,8 +219,17 @@ public actor FakeCore {
     /// Serves one connection until it closes.
     public func serve(_ channel: any ByteChannel) async {
         let key = ObjectIdentifier(channel)
-        connections[key] = channel
-        defer { connections[key] = nil }
+        connectionCount += 1
+        let connection = "fake-\(connectionCount)"
+        peers[key] = Peer(channel: channel, connection: connection)
+        defer {
+            peers[key] = nil
+            if screen == key { screen = nil }
+        }
+        let nonce = (UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").lowercased()
+        write(.notification(WireNotification(
+            method: Contract.Connection.challengeMethod,
+            params: encodedValue(Contract.Challenge(nonce: nonce, connection: connection)))), to: key)
         var reader = MessageReader(side: .core)
         do {
             for try await chunk in channel.incoming {
@@ -186,25 +240,72 @@ public actor FakeCore {
                     channel.close()
                     return
                 }
-                for message in incoming { take(message, on: channel) }
+                for message in incoming { take(message, from: key) }
             }
         } catch {}
         channel.close()
     }
 
     /// How many connections are open now.
-    public var openConnections: Int { connections.count }
+    public var openConnections: Int { peers.count }
+
+    /// Whether a connection is the screen now.
+    public var hasScreen: Bool { screen != nil }
 
     /// Closes every connection, as a core that stopped would.
     public func dropAll() {
-        for channel in connections.values { channel.close() }
-        connections = [:]
+        for peer in peers.values { peer.channel.close() }
+        peers = [:]
+        screen = nil
     }
 
-    /// Sends an event to every open connection.
-    public func send(event name: String, payload: JSONValue = .null) {
-        let params: JSONValue = ["name": .string(name), "payload": payload]
-        for channel in connections.values { sendNotification(CoreNotice.eventMethod, params, on: channel) }
+    /// Sends an event to every connection that follows its topic (`lagged`
+    /// and the provisional results topic go to every connection).
+    public func send(topic: String, data: JSONValue = .null) {
+        for key in peers.keys { send(topic: topic, data: data, to: key) }
+    }
+
+    /// Sends one of the schema's topics.
+    public func publish(_ topic: Contract.Topic) {
+        send(topic: topic.name, data: (try? topic.data) ?? .null)
+    }
+
+    /// Asks the screen something on `launcher:screen` and waits for its
+    /// answer (the params of `launcher.hotkeyResult`, `launcher.chosen`,
+    /// `launcher.context` or `launcher.carriedOut` naming the request's id);
+    /// nil if there is no screen, the request needs no answer, or none came
+    /// in time.
+    @discardableResult
+    public func ask(_ request: Contract.LauncherScreenRequest) async -> JSONValue? {
+        guard let screen else { return nil }
+        let id: String?
+        switch request {
+        case .holdHotkey(let r): id = r.id
+        case .registerHotkey(let r): id = r.id
+        case .choose(let r): id = r.id
+        case .selection(let r): id = r.id
+        case .effects(let r): id = r.id
+        default: id = nil
+        }
+        guard let id else {
+            send(topic: "launcher:screen", data: (try? Contract.Topic.screen(request).data) ?? .null, to: screen)
+            return nil
+        }
+        let wait = answerWait
+        return await withCheckedContinuation { (continuation: CheckedContinuation<JSONValue?, Never>) in
+            asking[id] = continuation
+            send(topic: "launcher:screen", data: (try? Contract.Topic.screen(request).data) ?? .null, to: screen)
+            Task {
+                try? await Task.sleep(for: wait)
+                self.answered(id, nil)
+            }
+        }
+    }
+
+    /// A new id for a request to the screen.
+    public func nextAskId() -> String {
+        askCount += 1
+        return "ask-\(askCount)"
     }
 
     /// Methods the launcher called, in order.
@@ -216,62 +317,97 @@ public actor FakeCore {
         }
     }
 
-    private func take(_ incoming: Incoming, on channel: any ByteChannel) {
+    // MARK: - Reading and writing
+
+    private func take(_ incoming: Incoming, from key: ObjectIdentifier) {
+        let message: WireMessage
         switch incoming {
+        case .request(let request): message = .request(request)
+        case .notification(let notification): message = .notification(notification)
+        case .response(let response): message = .response(response)
+        case .binary: return
+        }
+        check(message, fromClient: true, on: key)
+        switch message {
         case .request(let request):
-            received.append(.request(request))
+            received.append(message)
             var delay = scenario.delays[request.method] ?? 0
             if request.method == LauncherAnswers.searchMethod,
                let text = request.params?.objectValue?["text"]?.stringValue,
                let own = scenario.searchDelays[text] {
                 delay = own
             }
-            if delay == 0 {
-                answer(request, on: channel)
-            } else {
-                Task {
-                    try? await Task.sleep(for: .milliseconds(delay))
-                    self.answer(request, on: channel)
-                }
+            Task {
+                if delay > 0 { try? await Task.sleep(for: .milliseconds(delay)) }
+                await self.answer(request, from: key)
             }
         case .notification(let notification):
-            received.append(.notification(notification))
-            if notification.method == "cancel", let id = notification.params?.objectValue?["id"]?.safeInteger {
+            received.append(message)
+            if notification.method == Contract.Connection.cancelMethod,
+               let id = notification.params?.objectValue?["id"]?.safeInteger {
                 cancelled.insert(id)
             }
-        case .response, .binary:
+        default:
             break
         }
     }
 
-    private func answer(_ request: WireRequest, on channel: any ByteChannel) {
+    private func check(_ message: WireMessage, fromClient: Bool, on key: ObjectIdentifier) {
+        guard var peer = peers[key] else { return }
+        let found = SchemaCheck.core.problems(message, fromClient: fromClient, seen: &peer.seen)
+        peers[key] = peer
+        problems += found.map { "\(fromClient ? "launcher" : "core"): \($0)" }
+    }
+
+    private func write(_ message: WireMessage, to key: ObjectIdentifier) {
+        guard let peer = peers[key] else { return }
+        check(message, fromClient: false, on: key)
+        guard let bytes = try? WireCodec.encode(message) else { return }
+        try? peer.channel.send(bytes)
+    }
+
+    private func send(topic: String, data: JSONValue, to key: ObjectIdentifier) {
+        guard let peer = peers[key] else { return }
+        let unasked = topic == "lagged" || LauncherAnswers.topics.contains(topic)
+        guard unasked || peer.topics.contains(topic) else { return }
+        write(.notification(WireNotification(
+            method: Contract.Connection.eventMethod, params: ["topic": .string(topic), "data": data])), to: key)
+    }
+
+    private func answer(_ request: WireRequest, from key: ObjectIdentifier) async {
+        let outcome = await result(for: request, from: key)
         if cancelled.contains(request.id) { return }
-        let outcome: Result<JSONValue, CoreError> = result(for: request)
         let response: WireResponse
         switch outcome {
         case .success(let value): response = WireResponse(id: request.id, result: value)
         case .failure(let error): response = WireResponse(id: request.id, error: error)
         }
-        guard let bytes = try? WireCodec.encode(.response(response)) else { return }
-        try? channel.send(bytes)
-        if request.method == LauncherAnswers.searchMethod, case .success = outcome {
-            sendChunks(for: request, on: channel)
-        }
-        if request.method == CoreConnection.subscribeMethod, case .success = outcome {
+        write(.response(response), to: key)
+        guard case .success = outcome else { return }
+        switch request.method {
+        case LauncherAnswers.searchMethod:
+            sendChunks(for: request, to: key)
+        case Contract.Connection.subscribeMethod:
             for event in scenario.events {
                 Task {
                     if event.afterMs > 0 { try? await Task.sleep(for: .milliseconds(event.afterMs)) }
-                    self.sendNotification(
-                        CoreNotice.eventMethod, ["name": .string(event.name), "payload": event.payload], on: channel
-                    )
+                    await self.send(topic: event.topic, data: event.data, to: key)
                 }
             }
+        case Contract.Methods.Attach.name:
+            Task { await self.attached() }
+        case Contract.Methods.Run.name:
+            if let follow = following.removeValue(forKey: request.id) {
+                Task { await self.carryOut(follow) }
+            }
+        default:
+            break
         }
     }
 
     /// A search's later parts, each after its pause, unless the search is
     /// cancelled meanwhile.
-    private func sendChunks(for request: WireRequest, on channel: any ByteChannel) {
+    private func sendChunks(for request: WireRequest, to key: ObjectIdentifier) {
         let params = request.params?.objectValue ?? [:]
         let text = params["text"]?.stringValue ?? ""
         let seq = params["seq"]?.safeInteger ?? 0
@@ -281,116 +417,239 @@ public actor FakeCore {
             for (index, chunk) in chunks.enumerated() {
                 if chunk.afterMs > 0 { try? await Task.sleep(for: .milliseconds(chunk.afterMs)) }
                 guard await self.sendChunk(
-                    chunk.search, seq: seq, part: index + 1, done: index == chunks.count - 1, request: id, on: channel) else { return }
+                    chunk.search, seq: seq, part: index + 1, done: index == chunks.count - 1, request: id, to: key)
+                else { return }
             }
         }
     }
 
     private func sendChunk(
-        _ search: LauncherAnswers.Search, seq: Int, part: Int, done: Bool, request id: Int,
-        on channel: any ByteChannel
+        _ search: LauncherAnswers.Search, seq: Int, part: Int, done: Bool, request id: Int, to key: ObjectIdentifier
     ) -> Bool {
         if cancelled.contains(id) { return false }
         var search = search
         search.seq = seq
         search.part = part
         search.done = done
-        guard let payload = try? JSONValue(encoding: search) else { return false }
-        sendNotification(
-            CoreNotice.eventMethod, ["name": .string(LauncherAnswers.resultsEvent), "payload": payload], on: channel)
+        send(topic: LauncherAnswers.resultsTopic, data: encodedValue(search), to: key)
         return true
     }
 
-    private func sendNotification(_ method: String, _ params: JSONValue, on channel: any ByteChannel) {
-        guard let bytes = try? WireCodec.encode(.notification(WireNotification(method: method, params: params))) else {
-            return
+    /// The connection became the screen: as the core does, it is told the
+    /// settings and asked to turn on and hold the hotkeys.
+    private func attached() async {
+        guard let now = settings else { return }
+        publish(.settings(now))
+        await ask(now.enabled ? .turnOn(.init()) : .turnOff(.init()))
+        guard now.enabled else { return }
+        let held = await ask(.holdHotkey(.init(id: nextAskId(), accelerator: now.hotkey)))
+        if let ok = held?.objectValue?["ok"]?.boolValue, ok != settings?.hotkeyOk {
+            settings?.hotkeyOk = ok
+            if let changed = settings { publish(.settings(changed)) }
         }
-        try? channel.send(bytes)
+        for binding in now.bindings {
+            guard let hotkey = binding.hotkey, !hotkey.isEmpty else { continue }
+            await ask(.registerHotkey(.init(id: nextAskId(), accelerator: hotkey)))
+        }
     }
 
-    private func result(for request: WireRequest) -> Result<JSONValue, CoreError> {
+    /// What follows a run: the screen asked, then the effects made with
+    /// its answer.
+    private func carryOut(_ follow: FakeScenario.Follow) async {
+        var values: [String: String] = [:]
+        switch follow.ask {
+        case .choose(let choice):
+            let chosen = await ask(.choose(.init(id: nextAskId(), choice: choice)))?.objectValue ?? [:]
+            guard chosen["cancelled"]?.boolValue != true else { return }
+            values["{chosen}"] = chosen["app"]?.stringValue ?? chosen["paths"]?.arrayValue?.first?.stringValue ?? ""
+        case .selection:
+            let said = await ask(.selection(.init(id: nextAskId())))
+            let text = said?.objectValue?["selection"]?.objectValue?["text"]?.stringValue ?? ""
+            var query = CharacterSet.urlQueryAllowed
+            query.remove(charactersIn: "&=+?#")
+            values["{selection:url}"] = text.addingPercentEncoding(withAllowedCharacters: query) ?? ""
+            values["{selection}"] = text
+        }
+        func fill(_ value: JSONValue) -> JSONValue {
+            switch value {
+            case .string(var text):
+                for (name, said) in values { text = text.replacingOccurrences(of: name, with: said) }
+                return .string(text)
+            case .array(let items): return .array(items.map(fill))
+            case .object(let object): return .object(JSONObject(object.map { ($0.key, fill($0.value)) }))
+            default: return value
+            }
+        }
+        let effects = follow.then.map { Contract.Effect(fill($0)) }
+        await ask(.effects(.init(id: nextAskId(), effects: effects)))
+    }
+
+    private func answered(_ id: String, _ params: JSONValue?) {
+        asking.removeValue(forKey: id)?.resume(returning: params)
+    }
+
+    // MARK: - Answers
+
+    private func result(for request: WireRequest, from key: ObjectIdentifier) async -> Result<JSONValue, CoreError> {
         let params = request.params?.objectValue ?? [:]
-        switch request.method {
-        case CoreHello.method:
+        let text = { (name: String) in params[name]?.stringValue ?? "" }
+        if request.method == Contract.Connection.helloMethod {
             if scenario.refuseHello {
                 return .failure(CoreError(code: ErrorCode.unauthenticated, message: "This launcher wasn't recognised."))
             }
-            return .success(scenario.hello ?? ["core": "fake", "version": .string(LauncherKit.version)])
-        case CoreConnection.subscribeMethod:
-            return .success(.object([:]))
+            peers[key]?.greeted = true
+            return encoded(Contract.Welcome(
+                protocol: Contract.protocolRange.upperBound, core: Contract.coreVersion,
+                principal: Contract.PrincipalInfo(kind: .launcher, name: "Offlane"),
+                scopes: [.launcher], connection: peers[key]?.connection ?? ""))
+        }
+        guard peers[key]?.greeted == true else {
+            return .failure(CoreError(code: ErrorCode.unauthenticated, message: "Say hello first."))
+        }
+        switch request.method {
+        case Contract.Connection.subscribeMethod, Contract.Connection.unsubscribeMethod:
+            let topics = params["topics"]?.arrayValue?.compactMap(\.stringValue) ?? []
+            if let refused = topics.first(where: { !Contract.Topic.names.contains($0) }) {
+                return .failure(CoreError(code: ErrorCode.forbidden, message: "This connection may not follow \(refused)."))
+            }
+            if request.method == Contract.Connection.subscribeMethod {
+                peers[key]?.topics.formUnion(topics)
+            } else {
+                peers[key]?.topics.subtract(topics)
+            }
+            return encoded(Contract.Connection.Topics(topics: (peers[key]?.topics ?? []).sorted()))
         case LauncherAnswers.searchMethod:
-            let text = params["text"]?.stringValue ?? params["query"]?.stringValue ?? ""
-            // Nothing typed finds what showing answers, unless said otherwise.
-            var found = scenario.searches[text]
-                ?? (text.isEmpty ? scenario.shown?.search : nil) ?? LauncherAnswers.Search()
+            // Nothing typed finds what showing finds, unless said otherwise.
+            let typed = text("text")
+            var found = scenario.searches[typed]
+                ?? (typed.isEmpty ? scenario.shown?.search : nil) ?? LauncherAnswers.Search()
             found.seq = params["seq"]?.safeInteger ?? 0
             found.part = 0
-            if let chunks = scenario.chunks[text], !chunks.isEmpty { found.done = false }
+            if let chunks = scenario.chunks[typed], !chunks.isEmpty { found.done = false }
             return encoded(found)
-        case LauncherAnswers.shownMethod:
-            var shown = scenario.shown ?? LauncherAnswers.Shown(search: scenario.searches[""] ?? LauncherAnswers.Search())
-            shown.search.seq = 0
-            shown.search.part = 0
-            return encoded(shown)
-        case LauncherAnswers.actionsMethod:
-            let id = params["itemId"]?.stringValue ?? ""
-            let filter = params["filter"]?.stringValue ?? ""
-            return encoded(scenario.actions[FakeScenario.actionsKey(id, filter)] ?? LauncherAnswers.Actions())
-        case LauncherAnswers.runMethod:
-            let id = params["itemId"]?.stringValue ?? ""
-            let action = params["action"]?.stringValue
-                ?? (params["secondary"]?.boolValue == true ? "secondary" : nil)
-            let key = action.map { "\(id) \($0)" }
-            let context = params["context"]?.objectValue ?? [:]
-            let continued = params["chosen"] != nil || context["selection"] != nil || params["token"] != nil
-            let then = continued ? "\(key ?? id) then" : nil
-            guard let use = [then, key, id].compactMap({ $0 }).first(where: { scenario.runs[$0] != nil }),
-                  let answers = scenario.runs[use], !answers.isEmpty
-            else { return .success(["kind": "done", "hide": true]) }
-            let turn = runsUsed[use, default: 0]
-            runsUsed[use] = turn + 1
-            return .success(Self.filled(answers[min(turn, answers.count - 1)], from: params))
+        case Contract.Methods.Attach.name:
+            if let screen, screen != key { send(topic: "launcher:detached", data: .null, to: screen) }
+            screen = key
+            return .success(.null)
+        case Contract.Methods.State.name:
+            let shown = scenario.shown ?? FakeScenario.Shown()
+            return encoded(Contract.LauncherState(
+                enabledExternal: [], ready: [], cantRun: [:], frecency: [:], affinity: [:], aliases: [:],
+                quicklinks: [], locale: "en", clipboardHistory: settings?.clipboardHistory.enabled ?? false,
+                pins: Contract.PinState(pinned: [], hidden: []),
+                returnOnFile: settings?.returnOnFile ?? .open, confirmMs: shown.confirmMs, past: shown.past,
+                hints: []))
+        case Contract.Methods.Actions.name:
+            return encoded(scenario.actions[text("itemId")] ?? [])
+        case Contract.Methods.Run.name:
+            let id = text("itemId")
+            let keys = ["\(id) \(text("action"))", id]
+            if let use = keys.first(where: { scenario.runs[$0]?.isEmpty == false }), let follow = scenario.follows[use] {
+                following[request.id] = follow
+            }
+            guard let answer = next(from: scenario.runs, keys: keys) else {
+                return encoded(Contract.RunAnswer(value: .done(Contract.RunDone(hide: true)), effects: []))
+            }
+            return .success(answer.objectValue?["value"] != nil ? answer : ["value": answer, "effects": []])
+        case Contract.Methods.DragOut.name:
+            let files = scenario.drags[text("id")] ?? []
+            let effects: [Contract.Effect] = files.isEmpty ? [] : [.dragOut(Contract.EffectDragOut(files: files))]
+            return encoded(Contract.DragOutAnswer(effects: effects))
         case Contract.Methods.Undo.name:
-            guard !scenario.undo.isEmpty else { return .success(.null) }
-            let turn = runsUsed["\tundo", default: 0]
-            runsUsed["\tundo"] = turn + 1
-            return .success(scenario.undo[min(turn, scenario.undo.count - 1)])
+            guard !scenario.undo.isEmpty else { return .success("") }
+            let turn = turns["\tundo", default: 0]
+            turns["\tundo"] = turn + 1
+            return .success(.string(scenario.undo[min(turn, scenario.undo.count - 1)]))
         case Contract.Methods.ViewSearch.name, Contract.Methods.SubmitForm.name, Contract.Methods.ResolveForm.name:
-            let viewId = params["viewId"]?.stringValue ?? ""
+            let viewId = text("viewId")
             let said = params["query"]?.stringValue ?? params["text"]?.stringValue
             let keys = [said.map { "\(request.method) \(viewId) \($0)" }, "\(request.method) \(viewId)", request.method]
-            guard let use = keys.compactMap({ $0 }).first(where: { scenario.views[$0] != nil }),
-                  let answers = scenario.views[use], !answers.isEmpty
-            else {
-                switch request.method {
-                case Contract.Methods.ViewSearch.name: return .success([])
-                case Contract.Methods.ResolveForm.name: return .success(.object([:]))
-                default: return .success(["kind": "done", "hide": true])
+            if let answer = next(from: scenario.views, keys: keys.compactMap { $0 }) { return .success(answer) }
+            switch request.method {
+            case Contract.Methods.ViewSearch.name: return .success([])
+            case Contract.Methods.ResolveForm.name: return .success(.object([:]))
+            default: return encoded(Contract.RunDone(hide: true))
+            }
+        case Contract.Methods.PillOf.name:
+            let runId = text("runId")
+            guard let pills = scenario.pills[runId], !pills.isEmpty else { return .success(.null) }
+            let turn = turns["\tpill \(runId)", default: 0]
+            turns["\tpill \(runId)"] = turn + 1
+            return encoded(pills[min(turn, pills.count - 1)])
+        case Contract.Methods.Menu.name:
+            return encoded(menu ?? Self.emptyMenu)
+        case Contract.Methods.NextTimer.name:
+            return .success(.null)
+        case Contract.Methods.PauseClipboard.name, Contract.Methods.ResumeClipboard.name:
+            if menu != nil {
+                menu?.clipboard = request.method == Contract.Methods.PauseClipboard.name ? .paused : .on
+            }
+            publishMenu()
+            return .success(.null)
+        case Contract.Methods.CancelTimer.name:
+            menu?.timers.removeAll { $0.id == text("id") }
+            publishMenu()
+            return .success(.null)
+        case Contract.Methods.HotkeyPressed.name:
+            if let effects = scenario.hotkeys[text("accelerator")] {
+                let id = nextAskId()
+                Task { await self.ask(.effects(.init(id: id, effects: effects))) }
+            }
+            return .success(.null)
+        case Contract.Methods.HotkeyResult.name, Contract.Methods.Chosen.name, Contract.Methods.CarriedOut.name:
+            answered(text("id"), request.params)
+            return .success(.null)
+        case Contract.Methods.Context.name:
+            if let change = try? (request.params ?? .object([:])).decode(Contract.LauncherScreenContext.self) {
+                merge(change)
+                if let selection = change.selection {
+                    answered(selection.id, request.params)
                 }
             }
-            let turn = runsUsed["\t\(use)", default: 0]
-            runsUsed["\t\(use)"] = turn + 1
-            return .success(answers[min(turn, answers.count - 1)])
-        case LauncherAnswers.menuMethod:
-            return encoded(menu ?? LauncherAnswers.Menu())
-        case LauncherAnswers.clipboardPauseMethod:
-            let minutes = params["minutes"]?.safeInteger ?? 0
-            if menu?.clipboard != nil {
-                menu?.clipboard = LauncherAnswers.Menu.Clipboard(paused: minutes > 0, until: minutes > 0 ? "for \(minutes) min" : nil)
-            }
-            return encoded(menu ?? LauncherAnswers.Menu())
-        case let method where method.hasPrefix("launcher.settings."):
-            return settingsAnswer(method, params)
-        case LauncherAnswers.dragMethod:
-            let id = params["itemId"]?.stringValue ?? ""
-            return .success(scenario.drags[id] ?? ["kind": "done", "hide": false])
+            return .success(.null)
+        case Contract.Methods.Shown.name, Contract.Methods.Hidden.name, Contract.Methods.Searched.name,
+             Contract.Methods.HoldHistory.name, Contract.Methods.Say.name, Contract.Methods.SettingsResetLearning.name:
+            return .success(.null)
+        case let method where method.hasPrefix("launcher.settings.") || method.hasPrefix("launcher.bindings.")
+            || method.hasPrefix("launcher.pins.") || method.hasPrefix("launcher.excludedApps.")
+            || method.hasPrefix("launcher.scripts.") || method.hasPrefix("launcher.permissions."):
+            return await settingsAnswer(method, params)
         default:
             return .failure(CoreError(code: ErrorCode.noMethod, message: "The fake core has no \(request.method)."))
         }
     }
 
+    private static let emptyMenu = Contract.LauncherMenu(outputs: [], downloads: [], timers: [], clipboard: .off)
+
+    private func publishMenu() {
+        let now = menu ?? Self.emptyMenu
+        publish(.menu(Contract.LauncherMenuState(
+            outputs: now.outputs, downloads: now.downloads, timers: now.timers, clipboard: now.clipboard,
+            hotkey: now.hotkey, runs: now.runs, background: now.background, nextTimer: nil)))
+    }
+
+    private func merge(_ change: Contract.LauncherScreenContext) {
+        if let value = change.visible { context.visible = value }
+        if let value = change.canPaste { context.canPaste = value }
+        if let value = change.pasteReady { context.pasteReady = value }
+        if let value = change.trusted { context.trusted = value }
+        if let value = change.openAtLogin { context.openAtLogin = value }
+        if let value = change.menuBar { context.menuBar = value }
+        if let value = change.firstPaint { context.firstPaint = value }
+    }
+
+    /// The next of a scripted list of answers, by the first key that has one.
+    private func next(from answers: [String: [JSONValue]], keys: [String]) -> JSONValue? {
+        guard let use = keys.first(where: { answers[$0]?.isEmpty == false }), let list = answers[use] else {
+            return nil
+        }
+        let turn = turns[use, default: 0]
+        turns[use] = turn + 1
+        return list[min(turn, list.count - 1)]
+    }
+
     /// The settings methods, on the settings this fake core keeps.
-    private func settingsAnswer(_ method: String, _ params: JSONObject) -> Result<JSONValue, CoreError> {
+    private func settingsAnswer(_ method: String, _ params: JSONObject) async -> Result<JSONValue, CoreError> {
         guard var now = settings else {
             return .failure(CoreError(code: ErrorCode.noMethod, message: "The fake core has no settings."))
         }
@@ -400,40 +659,58 @@ public actor FakeCore {
         case Contract.Methods.SettingsGet.name:
             break
         case Contract.Methods.SettingsSet.name:
-            guard let patch = try? JSONValue.object(params).decode(Contract.LauncherSettingsPatch.self) else {
+            guard let patch = try? JSONValue.object(params).decode(Contract.SettingsSetParams.self) else {
                 return .failure(CoreError(code: ErrorCode.badParams, message: "Not a settings patch."))
             }
+            if let hotkey = patch.hotkey, hotkey != now.hotkey, screen != nil {
+                let held = await ask(.holdHotkey(.init(id: nextAskId(), accelerator: hotkey)))
+                if held?.objectValue?["ok"]?.boolValue != true {
+                    now.rejected = hotkey
+                    var rest = patch
+                    rest.hotkey = nil
+                    Self.apply(rest, to: &now)
+                    break
+                }
+                now.hotkeyOk = true
+            }
             Self.apply(patch, to: &now)
-        case Contract.Methods.SettingsRemoveBinding.name:
+        case Contract.Methods.BindingsRemove.name:
             now.bindings.removeAll { $0.itemId == text("itemId") }
-        case Contract.Methods.SettingsRemovePin.name:
+        case Contract.Methods.PinsRemove.name:
             now.pins.removeAll { $0.id == text("id") }
-        case Contract.Methods.SettingsRemoveExcludedApp.name:
+        case Contract.Methods.ExcludedAppsRemove.name:
             now.clipboardHistory.excludedApps.removeAll { $0.bundleId == text("bundleId") }
-        case LauncherAnswers.addExcludedAppMethod:
-            let path = text("path")
-            let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
-            now.clipboardHistory.excludedApps.append(Contract.ExcludedApp(bundleId: "fake.\(name)", name: name))
-        case LauncherAnswers.chooseScriptsFolderMethod:
-            now.scriptsFolder = text("path")
-        case Contract.Methods.SettingsOpenScriptsFolder.name:
+        case Contract.Methods.ExcludedAppsAdd.name:
+            let chosen = await ask(.choose(.init(id: nextAskId(), choice: .app)))
+            if let path = chosen?.objectValue?["app"]?.stringValue {
+                let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+                now.clipboardHistory.excludedApps.append(Contract.ExcludedApp(bundleId: "fake.\(name)", name: name))
+            }
+        case Contract.Methods.ScriptsChooseFolder.name:
+            let chosen = await ask(.choose(.init(id: nextAskId(), choice: .scriptsFolder)))
+            if let path = chosen?.objectValue?["paths"]?.arrayValue?.first?.stringValue { now.scriptsFolder = path }
+        case Contract.Methods.ScriptsOpenFolder.name:
             if now.scriptsFolder == nil { now.scriptsFolder = "~/Library/Application Support/Offlane/Scripts" }
-        case Contract.Methods.SettingsTurnOffScripts.name:
+            settings = now
+            publish(.settings(now))
+            return encoded(Contract.ScriptsOpenFolderAnswer(value: now, effects: []))
+        case Contract.Methods.ScriptsTurnOff.name:
             now.scriptsFolder = nil
             now.scripts.count = 0
         case Contract.Methods.SettingsResetDatabase.name:
             now.databaseProblem = nil
-        case Contract.Methods.SettingsResetLearning.name, Contract.Methods.SettingsRequestPermission.name:
-            return .success(.null)
+        case Contract.Methods.PermissionsRequest.name:
+            return encoded(Contract.PermissionsRequestAnswer(effects: []))
         default:
             return .failure(CoreError(code: ErrorCode.noMethod, message: "The fake core has no \(method)."))
         }
         settings = now
+        if method != Contract.Methods.SettingsGet.name { publish(.settings(now)) }
         return encoded(now)
     }
 
     /// A patch's fields set on the settings, as the core sets them.
-    static func apply(_ patch: Contract.LauncherSettingsPatch, to state: inout Contract.LauncherSettingsState) {
+    static func apply(_ patch: Contract.SettingsSetParams, to state: inout Contract.LauncherSettingsState) {
         if let value = patch.hotkey { state.hotkey = value }
         if let value = patch.returnOnFile { state.returnOnFile = value }
         if let value = patch.enabled { state.enabled = value }
@@ -449,31 +726,8 @@ public actor FakeCore {
         if let value = patch.clipboardHistory?.retentionDays { state.clipboardHistory.retentionDays = value }
     }
 
-    /// What came with a run put into its answer's strings.
-    static func filled(_ answer: JSONValue, from params: JSONObject) -> JSONValue {
-        let chosen = params["chosen"]?.objectValue
-        let app = chosen?["app"]?.objectValue
-        let selection = params["context"]?.objectValue?["selection"]?.stringValue ?? ""
-        var query = CharacterSet.urlQueryAllowed
-        query.remove(charactersIn: "&=+?#")
-        let values = [
-            "{chosen.app.path}": app?["path"]?.stringValue ?? "",
-            "{chosen.app.name}": app?["name"]?.stringValue ?? "",
-            "{chosen.folder}": chosen?["folder"]?.stringValue ?? "",
-            "{selection:url}": selection.addingPercentEncoding(withAllowedCharacters: query) ?? "",
-            "{selection}": selection,
-        ]
-        func fill(_ value: JSONValue) -> JSONValue {
-            switch value {
-            case .string(var text):
-                for (name, said) in values { text = text.replacingOccurrences(of: name, with: said) }
-                return .string(text)
-            case .array(let items): return .array(items.map(fill))
-            case .object(let object): return .object(JSONObject(object.map { ($0.key, fill($0.value)) }))
-            default: return value
-            }
-        }
-        return fill(answer)
+    private func encodedValue(_ value: some Encodable) -> JSONValue {
+        (try? JSONValue(encoding: value)) ?? .null
     }
 
     private func encoded(_ value: some Encodable) -> Result<JSONValue, CoreError> {

@@ -2,13 +2,15 @@ import Foundation
 
 /// The Settings window's side of the core: the settings as the core keeps
 /// them (`launcher.settings.get`), each change sent as it is made
-/// (`.set` and the other `launcher.settings.*` methods) and the state the
-/// core answers shown, the core's own changes taken as they come
-/// (`launcher.settings` events) and asked for again on a new connection.
-/// What is wrong is said once, under the panes, until the next change.
+/// (`launcher.settings.set`, `launcher.bindings.remove`, `launcher.pins.remove`,
+/// `launcher.excludedApps.*`, `launcher.scripts.*`,
+/// `launcher.permissions.request`) and the state the core answers shown, the
+/// core's own changes taken as they come (`launcher:settings`) and asked for
+/// again on a new connection. What is wrong is said once, under the panes,
+/// until the next change.
 ///
-/// The launcher's own hotkey is tried here before it is sent (`tryHotkey`):
-/// macOS gives hotkeys to the app that registers them, which is this one.
+/// A new hotkey for the launcher is the core's to try: it asks this app to
+/// hold it (`holdHotkey`) and says in `rejected` if macOS wouldn't give it.
 @MainActor
 public final class SettingsDriver {
     private let core: any CoreCaller
@@ -22,9 +24,6 @@ public final class SettingsDriver {
     public var onChange: () -> Void = {}
     /// New settings from the core (for the hotkeys and the menu bar icon).
     public var onState: (Contract.LauncherSettingsState) -> Void = { _ in }
-    /// Tries a hotkey for the launcher before it is saved; nil: the core
-    /// tries it (no hotkeys here, as in the tests of the panes alone).
-    public var tryHotkey: ((String) -> HotkeyBook.Outcome)?
     /// Each change waits for the one before, so answers come in order.
     private var queue: Task<Void, Never>?
 
@@ -39,57 +38,57 @@ public final class SettingsDriver {
     }
 
     /// One change, as the panes make them.
-    public func set(_ patch: Contract.LauncherSettingsPatch) {
+    public func set(_ patch: Contract.SettingsSetParams) {
         perform { core in try await core.call(Contract.Methods.SettingsSet.self, patch) }
     }
 
-    /// A new hotkey for the launcher, as recorded: tried first; if macOS
-    /// won't give it, the one before stays and that is said.
+    /// A new hotkey for the launcher, as recorded: the core tries it (it
+    /// asks this app to hold it); if macOS won't give it, the one before
+    /// stays and the core says so (`rejected`).
     public func setHotkey(_ accelerator: String) {
-        if let tryHotkey, tryHotkey(accelerator) != .held {
-            clear()
-            error = SettingsText.hotkeyRejected(accelerator, kept: state?.hotkey)
-            return onChange()
-        }
-        set(Contract.LauncherSettingsPatch(hotkey: accelerator))
+        set(Contract.SettingsSetParams(hotkey: accelerator))
     }
 
     public func removeBinding(_ itemId: String) {
         perform { core in
-            try await core.call(Contract.Methods.SettingsRemoveBinding.self, Contract.SettingsRemoveBindingParams(itemId: itemId))
+            try await core.call(Contract.Methods.BindingsRemove.self, Contract.BindingsRemoveParams(itemId: itemId))
         }
     }
 
     public func removePin(_ id: String) {
-        perform { core in try await core.call(Contract.Methods.SettingsRemovePin.self, Contract.SettingsRemovePinParams(id: id)) }
+        perform { core in try await core.call(Contract.Methods.PinsRemove.self, Contract.PinsRemoveParams(id: id)) }
     }
 
     public func removeExcludedApp(_ bundleId: String) {
         perform { core in
-            try await core.call(Contract.Methods.SettingsRemoveExcludedApp.self, Contract.SettingsRemoveExcludedAppParams(bundleId: bundleId))
+            try await core.call(Contract.Methods.ExcludedAppsRemove.self, Contract.ExcludedAppsRemoveParams(bundleId: bundleId))
         }
     }
 
-    /// An app chosen in the launcher's open panel, by its path.
-    public func addExcludedApp(path: String) {
-        perform { core in
-            try await core.typed(LauncherAnswers.addExcludedAppMethod, LauncherAnswers.PathParams(path: path))
-        }
+    /// Add App…: the core asks this app to have the person choose one
+    /// (`choose` `app` on `launcher:screen`), and answers with the settings.
+    public func addExcludedApp() {
+        perform { core in try await core.call(Contract.Methods.ExcludedAppsAdd.self, Contract.Nothing()) }
     }
 
-    /// A folder chosen in the launcher's open panel.
-    public func chooseScriptsFolder(path: String) {
-        perform { core in
-            try await core.typed(LauncherAnswers.chooseScriptsFolderMethod, LauncherAnswers.PathParams(path: path))
-        }
+    /// Choose…: the core asks this app to have the person choose the folder
+    /// (`choose` `scripts-folder`), and checks it.
+    public func chooseScriptsFolder() {
+        perform { core in try await core.call(Contract.Methods.ScriptsChooseFolder.self, Contract.Nothing()) }
     }
 
+    /// Opens the scripts folder (made first if there is none): the core's
+    /// effects carried out, the settings shown.
     public func openScriptsFolder() {
-        perform { core in try await core.call(Contract.Methods.SettingsOpenScriptsFolder.self, Contract.Nothing()) }
+        perform { [weak self] core in
+            let answer = try await core.call(Contract.Methods.ScriptsOpenFolder.self, Contract.Nothing())
+            await self?.carryOut(answer.effects)
+            return answer.value
+        }
     }
 
     public func turnOffScripts() {
-        perform { core in try await core.call(Contract.Methods.SettingsTurnOffScripts.self, Contract.Nothing()) }
+        perform { core in try await core.call(Contract.Methods.ScriptsTurnOff.self, Contract.Nothing()) }
     }
 
     public func resetDatabase() {
@@ -106,30 +105,41 @@ public final class SettingsDriver {
         }
     }
 
-    /// One of the core's permissions: macOS asks, or System Settings opens.
-    public func requestPermission(_ name: Contract.Permission) {
+    /// One of the core's permissions: macOS asks, or System Settings opens
+    /// (the core's effects, carried out).
+    public func requestPermission(_ name: Contract.PermissionRowName) {
         let core = core
-        queued {
-            _ = try await core.call(
-                Contract.Methods.SettingsRequestPermission.self, Contract.SettingsRequestPermissionParams(name: name))
+        queued { [weak self] in
+            let answer = try await core.call(
+                Contract.Methods.PermissionsRequest.self, Contract.PermissionsRequestParams(name: name))
+            await self?.carryOut(answer.effects)
             return nil
         }
     }
 
+    /// Carries out effects a settings method answered with (opening a
+    /// folder, System Settings); nil: they are left alone with a log line.
+    public var effects: (@MainActor ([Effect]) async -> Bool)?
+
+    private func carryOut(_ list: [Effect]) async {
+        guard !list.isEmpty else { return }
+        if let effects { _ = await effects(list) } else { ContractLog.note("no host for the settings' effects") }
+    }
+
     /// An event from the core; true if it was the settings'.
     @discardableResult
-    public func event(_ name: String, payload: JSONValue) -> Bool {
-        guard name == LauncherAnswers.settingsEvent else { return false }
+    public func event(_ topic: String, data: JSONValue) -> Bool {
+        guard topic == "launcher:settings" else { return false }
         do {
-            take(try payload.decode(Contract.LauncherSettingsState.self), said: false)
+            take(try data.decode(Contract.LauncherSettingsState.self), said: false)
         } catch {
-            ContractLog.note("\(name): \(error)")
+            ContractLog.note("\(topic): \(error)")
         }
         return true
     }
 
     /// A change that answers with the settings.
-    private func perform(_ call: @escaping @Sendable (any CoreCaller) async throws -> Contract.LauncherSettingsState) {
+    private func perform(_ call: @escaping @MainActor @Sendable (any CoreCaller) async throws -> Contract.LauncherSettingsState) {
         let core = core
         enqueue { [weak self] in
             do {
@@ -142,7 +152,7 @@ public final class SettingsDriver {
     }
 
     /// A change that answers with nothing shown in the settings: its note.
-    private func queued(_ call: @escaping @Sendable () async throws -> String?) {
+    private func queued(_ call: @escaping @MainActor @Sendable () async throws -> String?) {
         enqueue { [weak self] in
             do {
                 let note = try await call()
@@ -222,7 +232,7 @@ public enum SettingsText {
     }
 
     /// What a permission is for.
-    public static func permissionLabel(_ name: Contract.Permission) -> (label: String, note: String) {
+    public static func permissionLabel(_ name: Contract.PermissionRowName) -> (label: String, note: String) {
         switch name {
         case .accessibility:
             ("Accessibility", "Lets the launcher paste into the app in front and read what is selected there.")

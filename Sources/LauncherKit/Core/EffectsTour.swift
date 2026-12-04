@@ -7,13 +7,14 @@ extension FakeScenario {
     /// A fake core that answers with every effect the launcher carries out,
     /// on things every Mac has: an app (open, show in Finder, copy its path,
     /// open with another app chosen), a file (open, show in Finder, Quick
-    /// Look, copy the file, drag it out), a clipboard copy (paste, or copy
-    /// with a note where pasting can't be done), a quicklink that reads what
-    /// is selected, a command that has a folder chosen, and Move to Trash
-    /// asked for twice, then ⌘Z. Its settings give TextEdit a hotkey
-    /// (⌃⌥T), and its menu has a timer to cancel. Each answer is what the core is asked to
-    /// send for such a row; the fake core decides nothing either, it plays
-    /// them back.
+    /// Look, copy the file, drag it out), a clipboard copy (paste, or copy),
+    /// a quicklink that reads what is selected, a command that has a file or
+    /// folder chosen, and Move to Trash asked for twice, then ⌘Z. Choosing
+    /// and reading the selection are the core's requests to the screen, as
+    /// in core release 1.4.0. Its settings give TextEdit a hotkey (⌃⌥T),
+    /// carried out by the core when pressed, and its menu has a timer to
+    /// cancel. Each answer is what the core is asked to send for such a row;
+    /// the fake core decides nothing either, it plays them back.
     public static var effectsTour: FakeScenario {
         let app = "/System/Applications/TextEdit.app"
         let file = "/System/Library/CoreServices/SystemVersion.plist"
@@ -24,7 +25,7 @@ extension FakeScenario {
         let rows = [
             Item(
                 id: ids.app, source: "app", title: "TextEdit", icon: Item.Icon(key: app),
-                actions: ["open", "reveal", "copy-path", "open-with"]),
+                actions: ["open", "reveal", "copy-path", "do"]),
             Item(
                 id: ids.file, source: "file", title: "SystemVersion.plist", subtitle: "/System/Library/CoreServices",
                 kind: "file", icon: Item.Icon(key: file),
@@ -53,96 +54,93 @@ extension FakeScenario {
                 ids.clip: footer("Paste to App", "Copy to Clipboard"),
                 ids.search: footer("Open Quicklink", nil),
                 ids.folder: footer("Run Command", nil),
-            ])
+            ],
+            secondary: [ids.app: "reveal", ids.file: "reveal", ids.clip: "copy-clip"])
 
         func done(_ effects: [Effect], hide: Bool, toast: String? = nil, thenHide: Bool = false) -> JSONValue {
-            var answer = Contract.RunDone.with(effects, hide: hide, toast: toast)
-            if thenHide { answer.thenHide = true }
+            var answer = Contract.RunAnswer.done(effects, hide: hide, toast: toast)
+            if thenHide, case .done(var value) = answer.value {
+                value.thenHide = true
+                answer.value = .done(value)
+            }
             return (try? JSONValue(encoding: answer)) ?? .null
         }
-        func confirm() -> JSONValue { (try? JSONValue(encoding: Contract.RunDone(hide: false, confirm: true))) ?? .null }
+        func confirm() -> JSONValue {
+            (try? JSONValue(encoding: Contract.RunAnswer(value: .done(Contract.RunDone(hide: false, confirm: true)), effects: [])))
+                ?? .null
+        }
         let copied = "Copied to Clipboard"
-        let openApp = done([.hide, .open(Effect.Open(app: Effect.AppRef(bundleId: "com.apple.TextEdit", path: app)))], hide: true)
-        let revealApp = done([.hide, .reveal(Effect.Reveal(paths: [app]))], hide: true)
-        let openFile = done([.hide, .open(Effect.Open(path: file))], hide: true)
-        let revealFile = done([.hide, .reveal(Effect.Reveal(paths: [file]))], hide: true)
-        let pasted = Effect.Paste(
-            text: "Hello from the fake core",
-            otherwise: [
-                .copy(Effect.Copy(text: "Hello from the fake core")),
-                .toast(Effect.Toast(text: "Copied: Offlane Launcher can’t paste without Accessibility")),
-            ])
-        let actionsFor: [String: LauncherAnswers.Actions] = [
-            FakeScenario.actionsKey(ids.app, ""): LauncherAnswers.Actions(title: "TextEdit", sections: [
-                ActionsShown.Section(actions: [
-                    ActionsShown.Action(id: "open", title: "Open Application", shortcut: "↵"),
-                    ActionsShown.Action(id: "reveal", title: "Show in Finder", shortcut: "⌘↵"),
-                    ActionsShown.Action(id: "open-with", title: "Open With…"),
-                ]),
-                ActionsShown.Section(heading: "File", actions: [ActionsShown.Action(id: "copy-path", title: "Copy Path")]),
-            ]),
-            FakeScenario.actionsKey(ids.file, ""): LauncherAnswers.Actions(title: "SystemVersion.plist", sections: [
-                ActionsShown.Section(actions: [
-                    ActionsShown.Action(id: "open", title: "Open", shortcut: "↵"),
-                    ActionsShown.Action(id: "reveal", title: "Show in Finder", shortcut: "⌘↵"),
-                    ActionsShown.Action(id: "quick-look", title: "Quick Look", shortcut: "⌘Y"),
-                ]),
-                ActionsShown.Section(heading: "File", actions: [
-                    ActionsShown.Action(id: "copy-file", title: "Copy File", shortcut: "⌘⇧C"),
-                    ActionsShown.Action(id: "copy-path", title: "Copy Path"),
-                    ActionsShown.Action(id: "trash", title: "Move to Trash", shortcut: "⌃X", destructive: true),
-                ]),
-            ]),
+        let openApp = done([.hide(.init()), .open(Contract.EffectOpen(path: app))], hide: true)
+        let revealApp = done([.hide(.init()), .reveal(Contract.EffectReveal(paths: [app]))], hide: true)
+        let openFile = done([.hide(.init()), .open(Contract.EffectOpen(path: file))], hide: true)
+        let revealFile = done([.hide(.init()), .reveal(Contract.EffectReveal(paths: [file]))], hide: true)
+        let hello = "Hello from the fake core"
+        func action(_ id: String, _ title: String, _ group: Contract.ActionGroup = "main", shortcut: String? = nil,
+                    destructive: Bool? = nil) -> Contract.ActionDescriptor {
+            Contract.ActionDescriptor(
+                id: Contract.ActionId(rawValue: id), title: title, group: group, shortcut: shortcut, destructive: destructive)
+        }
+        let actionsFor: [String: [Contract.ActionDescriptor]] = [
+            ids.app: [
+                action("open", "Open Application", shortcut: "↵"),
+                action("reveal", "Show in Finder", shortcut: "⌘↵"),
+                action("do", "Open With…"),
+                action("copy-path", "Copy Path", "file"),
+            ],
+            ids.file: [
+                action("open", "Open", shortcut: "↵"),
+                action("reveal", "Show in Finder", shortcut: "⌘↵"),
+                action("quick-look", "Quick Look", shortcut: "⌘Y"),
+                action("copy-file", "Copy File", "file", shortcut: "⌘⇧C"),
+                action("copy-path", "Copy Path", "file"),
+                action("trash", "Move to Trash", "file", shortcut: "⌃X", destructive: true),
+            ],
         ]
         return FakeScenario(
             name: effectsTourName,
             searches: ["": found],
-            shown: LauncherAnswers.Shown(search: found),
+            shown: Shown(search: found),
             actions: actionsFor,
             runs: [
                 ids.app: [openApp],
                 "\(ids.app) open": [openApp],
-                "\(ids.app) secondary": [revealApp],
                 "\(ids.app) reveal": [revealApp],
-                "\(ids.app) copy-path": [done([.copy(Effect.Copy(text: app))], hide: false, toast: copied, thenHide: true)],
-                "\(ids.app) open-with": [done([
-                    .chooseApp(Effect.Choose(
-                        then: Effect.Then(itemId: ids.app, action: "open-with", token: "tour"), prompt: "Open",
-                        from: "/Applications")),
-                ], hide: false)],
-                "\(ids.app) open-with then": [done([
-                    .hide, .open(Effect.Open(path: file, with: Effect.AppRef(path: "{chosen.app.path}"))),
-                ], hide: true)],
+                "\(ids.app) copy-path": [done([.copy(Contract.EffectCopy(text: app))], hide: false, toast: copied, thenHide: true)],
+                "\(ids.app) do": [done([], hide: false)],
                 ids.file: [openFile],
                 "\(ids.file) open": [openFile],
-                "\(ids.file) secondary": [revealFile],
                 "\(ids.file) reveal": [revealFile],
-                "\(ids.file) quick-look": [done([.quickLook(Effect.QuickLook(path: file))], hide: false)],
-                "\(ids.file) copy-file": [done([.copy(Effect.Copy(files: [file]))], hide: false, toast: copied, thenHide: true)],
-                "\(ids.file) copy-path": [done([.copy(Effect.Copy(text: file))], hide: false, toast: copied, thenHide: true)],
+                "\(ids.file) quick-look": [done([.quickLook(Contract.EffectQuickLook(path: file))], hide: false)],
+                "\(ids.file) copy-file": [done([.copy(Contract.EffectCopy(files: [file]))], hide: false, toast: copied, thenHide: true)],
+                "\(ids.file) copy-path": [done([.copy(Contract.EffectCopy(text: file))], hide: false, toast: copied, thenHide: true)],
                 // Asked for twice; the fake core moves nothing.
                 "\(ids.file) trash": [confirm(), done([], hide: false, toast: "Moved to Trash (not really: a fixture)")],
-                ids.clip: [done([.paste(pasted)], hide: true)],
-                "\(ids.clip) secondary": [done([.copy(Effect.Copy(text: "Hello from the fake core"))], hide: false,
-                                               toast: copied, thenHide: true)],
-                ids.search: [done([.readSelection(Effect.Choose(then: Effect.Then(itemId: ids.search, action: "open")))],
-                                  hide: false)],
-                "\(ids.search) open then": [done([
-                    .open(Effect.Open(url: "https://duckduckgo.com/?q={selection:url}")),
-                ], hide: true)],
-                ids.folder: [done([
-                    .chooseFolder(Effect.Choose(then: Effect.Then(itemId: ids.folder, action: "run"), prompt: "Choose")),
-                ], hide: false)],
-                "\(ids.folder) run then": [done([], hide: false, toast: "Chose {chosen.folder}", thenHide: true)],
-                // The menu bar's timer.
-                "timer:tea cancel-timer": [done([], hide: false, toast: "Tea cancelled (not really: a fixture)")],
+                ids.clip: [done([.hide(.init()), .paste(Contract.EffectPaste(content: Contract.PasteContent(text: hello)))], hide: true)],
+                "\(ids.clip) paste-clip": [done([.hide(.init()), .paste(Contract.EffectPaste(content: Contract.PasteContent(text: hello)))], hide: true)],
+                "\(ids.clip) copy-clip": [done([.copy(Contract.EffectCopy(text: hello))], hide: false, toast: copied, thenHide: true)],
+                ids.search: [done([], hide: false)],
+                ids.folder: [done([], hide: false)],
             ],
-            drags: [ids.file: done([.dragOut(Effect.DragOut(paths: [file]))], hide: false)],
+            drags: [ids.file: [file]],
             undo: ["Put SystemVersion.plist back (not really: a fixture)"],
             // ⌃⌥T opens TextEdit from any app, as an item's hotkey.
             settings: sampleSettings(bindings: [
                 Contract.BindingRow(itemId: ids.app, title: "TextEdit", alias: "te", hotkey: "Control+Alt+T"),
             ]),
-            menu: sampleMenu)
+            menu: sampleMenu,
+            hotkeys: ["Control+Alt+T": [.open(Contract.EffectOpen(path: app))]],
+            follows: [
+                // Open With…: the core has the person choose an app, then opens the file with it.
+                "\(ids.app) do": Follow(ask: .choose(.app), then: [
+                    .hide(.init()), .open(Contract.EffectOpen(app: "{chosen}", path: file)),
+                ]),
+                // The quicklink reads what is selected in the app in front.
+                ids.search: Follow(ask: .selection, then: [
+                    .hide(.init()), .open(Contract.EffectOpen(url: "https://duckduckgo.com/?q={selection:url}")),
+                ]),
+                ids.folder: Follow(ask: .choose(.fileOrFolder), then: [
+                    .toast(Contract.EffectToast(text: "Chose {chosen}")),
+                ]),
+            ])
     }
 }

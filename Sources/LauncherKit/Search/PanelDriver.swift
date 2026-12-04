@@ -24,15 +24,15 @@ public final class PanelDriver {
     public private(set) var presentation = Presentation()
     private let core: any CoreCaller
     public let search: SearchLoop
-    private let actionsCall = LatestCall<LauncherAnswers.Actions>()
+    private let actionsCall = LatestCall<ActionsShown>()
     /// The latest answer for what is typed.
     private var answer: LauncherAnswers.Search?
     /// The row the ⌘K panel is open for, and what is typed in its field.
     private var actionsFor: (itemId: String, filter: String)?
     /// A note in the footer, and when it goes.
     private var note: (text: String, until: Double)?
-    /// The app in front as the panel showed.
-    public private(set) var frontApp: LauncherAnswers.FrontApp?
+    /// Whether the panel is up (between `showing` and `hidden`).
+    public private(set) var isShown = false
     private var timer: Task<Void, Never>?
     private var showTurn = 0
     /// The panel hides by itself once a note has been seen.
@@ -53,12 +53,13 @@ public final class PanelDriver {
     public var onBack: () -> Void = {}
     /// A run's answer, for the panel to carry out what is left (hiding,
     /// views): called after the driver has taken what it shows (a note, the
-    /// second ↵) and carried out its effects.
+    /// second ↵) and carried out its effects; a `pushView` effect comes as
+    /// a pushed view.
     public var onRunResult: (Contract.RunResult) -> Void = { _ in }
     /// A call to the core failed.
     public var onError: (any Error) -> Void = { _ in }
-    /// What a run whose panel isn't up says (an item's hotkey): its note,
-    /// for a small notice of its own.
+    /// What effects the core starts itself say while the panel isn't up
+    /// (an item's hotkey, a timer): a note, for a small notice of its own.
     public var onNotice: (String) -> Void = { _ in }
 
     public init(core: any CoreCaller) {
@@ -94,20 +95,25 @@ public final class PanelDriver {
 
     // MARK: Showing and hiding
 
-    /// The panel shows over `frontApp`: the core is told, and answers with
-    /// what to show before anything is typed.
-    public func showing(frontApp: LauncherAnswers.FrontApp?) {
-        self.frontApp = frontApp
+    /// The panel shows: the core is told (`launcher.shown`), and asked for
+    /// what it keeps for the panel (`launcher.state`: the searches kept for
+    /// ↑, how long the second ↵ may take) and what to show before anything
+    /// is typed (the search for no text).
+    public func showing() {
+        isShown = true
         showTurn += 1
         let turn = showTurn
         let core = core
         Task { @MainActor [weak self] in
             do {
-                let shown = try await core.shown(frontApp: frontApp)
+                _ = try await core.call(Contract.Methods.Shown.self, Contract.Nothing())
+                async let state = core.call(Contract.Methods.State.self, Contract.Nothing())
+                async let found = core.search("", seq: 0)
+                let (kept, first) = try await (state, found)
                 guard let self, turn == self.showTurn else { return }
-                self.presentation.shown(past: shown.past, confirmMs: shown.confirmMs)
+                self.presentation.shown(past: kept.past, confirmMs: kept.confirmMs)
                 // Typed meanwhile: that search's rows are drawn instead.
-                if self.presentation.query.isEmpty { self.search.showing(shown.search) }
+                if self.presentation.query.isEmpty { self.search.showing(first) }
             } catch {
                 self?.onError(error)
             }
@@ -126,9 +132,9 @@ public final class PanelDriver {
         answer = nil
         actionsFor = nil
         note = nil
-        frontApp = nil
+        isShown = false
         let core = core
-        Task { try? await core.hidden() }
+        Task { _ = try? await core.call(Contract.Methods.Hidden.self, Contract.Nothing()) }
         onChange(shown)
     }
 
@@ -148,9 +154,9 @@ public final class PanelDriver {
 
     // MARK: From the core
 
-    /// An event from the core.
-    public func event(_ name: String, payload: JSONValue) {
-        search.take(event: name, payload: payload)
+    /// An event from the core, by topic.
+    public func event(_ topic: String, data: JSONValue) {
+        search.take(event: topic, data: data)
     }
 
     /// The connection came back, or fell behind: what is shown is asked for
@@ -166,11 +172,11 @@ public final class PanelDriver {
         changed()
     }
 
-    private func take(_ list: LauncherAnswers.Actions) {
+    private func take(_ list: ActionsShown) {
         guard let actionsFor else { return }
-        let shown = ActionsShown(
-            title: list.title, filter: actionsFor.filter, sections: list.sections, more: list.more,
-            confirming: presentation.confirming(at: now()))
+        var shown = list
+        shown.filter = actionsFor.filter
+        shown.confirming = presentation.confirming(at: now())
         if presentation.panel {
             onActions(.list(shown))
         } else {
@@ -224,15 +230,14 @@ public final class PanelDriver {
     }
 
     /// The pointer is dragging a row out of the panel: the core says which
-    /// files go with it (a `dragOut` effect), if any.
+    /// files go with it (`launcher.dragOut`'s `dragOut` effect), if any.
     public func drag(_ item: Item) {
         let core = core
         let turn = showTurn
-        let frontApp = frontApp
         Task { @MainActor [weak self] in
             do {
-                let result = try await core.drag(item.id)
-                await self?.carryOut(result.effects, frontApp: frontApp, turn: turn)
+                let answer = try await core.call(Contract.Methods.DragOut.self, Contract.DragOutParams(id: item.id))
+                _ = await self?.carryOut(answer.effects, turn: turn)
             } catch {
                 self?.onError(error)
             }
@@ -250,55 +255,38 @@ public final class PanelDriver {
         run(item.id, action: nil, secondary: false)
     }
 
-    /// A row of a view the core opened is to run (↵, ⌘↵ or a click there),
-    /// with what is typed in that view: its answer is carried out as a
-    /// search row's is.
-    public func runFromView(itemId: String, secondary: Bool, query: String) {
-        let params = LauncherAnswers.RunParams(
-            itemId: itemId, secondary: secondary ? true : nil,
-            query: query.isEmpty ? nil : query,
-            context: LauncherAnswers.RunContext(frontApp: frontApp))
-        ask(params, action: secondary ? "secondary" : "primary")
+    /// What ↵ runs on a row: the first of its actions, as the core lists
+    /// them; ⌘↵ runs what the core said for it (the provisional search's
+    /// `secondary`). Nil: the row has nothing for that key.
+    public func action(for itemId: String, secondary: Bool) -> String? {
+        if secondary { return answer?.secondary[itemId] }
+        return (answer?.item(itemId) ?? presentation.rows.first { $0.id == itemId })?.actions.first
+    }
+
+    /// A row of a view the core opened is to run (↵ or a click there:
+    /// `action`, the first of its actions; nil, as for ⌘↵, which the core
+    /// gives views no word for, runs nothing), with what is typed in that
+    /// view: its answer is carried out as a search row's is.
+    public func runFromView(itemId: String, action: String?, query: String) {
+        guard let action else { return }
+        ask(itemId: itemId, action: action, query: query)
     }
 
     /// A form's answer that is a run's (done, or another view): shown and
     /// carried out as a run's.
     public func settleForm(_ result: Contract.RunResult) {
         let turn = showTurn
-        let frontApp = frontApp
         Task { @MainActor [weak self] in
-            await self?.settle(result, action: "primary", turn: turn, frontApp: frontApp)
+            await self?.settle(result, effects: [], action: "primary", turn: turn)
         }
     }
 
-    /// An item's hotkey was pressed: it runs with the panel not up, its
-    /// effects carried out and what it says given to `onNotice`; a view it
-    /// opens is the panel's (`onRunResult`), which shows for it.
-    public func hotkeyPressed(_ itemId: String, frontApp: LauncherAnswers.FrontApp?) {
-        runWithoutPanel(itemId, frontApp: frontApp, hotkey: true)
-    }
-
-    /// Runs an item's action with the panel not up (the menu bar's Cancel
-    /// on a timer, an item's hotkey), as `hotkeyPressed` says.
-    public func runWithoutPanel(
-        _ itemId: String, action: String? = nil, frontApp: LauncherAnswers.FrontApp? = nil, hotkey: Bool = false
-    ) {
-        let params = LauncherAnswers.RunParams(
-            itemId: itemId, action: action, context: LauncherAnswers.RunContext(frontApp: frontApp),
-            hotkey: hotkey ? true : nil)
-        let core = core
-        Task { @MainActor [weak self] in
-            do {
-                let result = try await core.run(params)
-                guard let self else { return }
-                if case .done(let done) = result, let toast = done.toast { self.onNotice(toast) }
-                await self.carryOut(result.effects, frontApp: frontApp, turn: Self.unshown)
-                self.onRunResult(result)
-            } catch {
-                self?.onNotice(error is CoreCallError ? "\(error)" : error.localizedDescription)
-                self?.onError(error)
-            }
-        }
+    /// Effects the core started itself (an item's hotkey, a timer, the
+    /// menu bar), from a `launcher:screen` request: carried out as a run's,
+    /// their notes said in the panel if it is up, else in a notice; whether
+    /// all were carried out (false for a paste that couldn't be made).
+    public func carryOutForCore(_ effects: [Effect]) async -> Bool {
+        await carryOut(effects, turn: isShown ? showTurn : Self.unshown)
     }
 
     /// The turn of a run with no panel up.
@@ -307,12 +295,11 @@ public final class PanelDriver {
     /// What is typed in the search field.
     public var query: String { presentation.query }
 
-    /// What is typed in the ⌘K panel's field changed: its list is asked for
-    /// again.
+    /// What is typed in the ⌘K panel's field changed: kept (the menu's own
+    /// type select finds the action; the core's list is the same).
     public func actionsFilter(_ filter: String) {
         guard let current = actionsFor, current.filter != filter else { return }
         actionsFor = (current.itemId, filter)
-        askActions()
     }
 
     /// An action was chosen in the ⌘K panel.
@@ -342,7 +329,7 @@ public final class PanelDriver {
                 run(itemId, action: action, secondary: secondary)
             case .searched(let text):
                 let core = core
-                Task { try? await core.notify(Contract.Notices.Searched.self, Contract.SearchedParams(text: text)) }
+                Task { _ = try? await core.call(Contract.Methods.Searched.self, Contract.SearchedParams(text: text)) }
             case .openActions(let itemId):
                 actionsFor = (itemId, "")
                 askActions()
@@ -357,7 +344,7 @@ public final class PanelDriver {
                 Task { @MainActor [weak self] in
                     do {
                         let said = try await core.call(Contract.Methods.Undo.self, Contract.Nothing())
-                        self?.say(said)
+                        self?.say(said.isEmpty ? nil : said)
                     } catch {
                         self?.onError(error)
                     }
@@ -369,27 +356,32 @@ public final class PanelDriver {
     private func askActions() {
         guard let actionsFor else { return }
         let core = core
-        let (itemId, filter) = actionsFor
-        actionsCall.ask { try await core.actions(for: itemId, filter: filter) }
+        let item = answer?.item(actionsFor.itemId) ?? presentation.rows.first { $0.id == actionsFor.itemId }
+            ?? Item(id: actionsFor.itemId, source: "", title: "")
+        actionsCall.ask { try await core.actions(for: item) }
     }
 
     private func run(_ itemId: String, action: String?, secondary: Bool) {
-        let params = LauncherAnswers.RunParams(
-            itemId: itemId, action: action, secondary: secondary ? true : nil,
-            query: presentation.query.isEmpty ? nil : presentation.query,
-            context: LauncherAnswers.RunContext(frontApp: frontApp))
-        ask(params, action: action ?? (secondary ? "secondary" : "primary"))
+        let label = action ?? (secondary ? "secondary" : "primary")
+        guard let chosen = action ?? self.action(for: itemId, secondary: secondary) else {
+            // Nothing for that key on this row.
+            presentation.runAnswered(action: label, confirm: false, at: now())
+            return changed()
+        }
+        ask(itemId: itemId, action: chosen, query: presentation.query, label: label)
     }
 
-    /// Asks the core to run, then shows and carries out its answer; what is
-    /// drawn only while the panel is still up for the show it was asked in.
-    private func ask(_ params: LauncherAnswers.RunParams, action: String) {
+    /// Asks the core to run (`launcher.run`), then shows and carries out its
+    /// answer; what is drawn only while the panel is still up for the show
+    /// it was asked in.
+    private func ask(itemId: String, action: String, query: String, label: String? = nil) {
         let core = core
         let turn = showTurn
+        let label = label ?? action
         Task { @MainActor [weak self] in
             do {
-                let result = try await core.run(params)
-                await self?.settle(result, action: action, turn: turn, frontApp: params.context?.frontApp)
+                let answer = try await core.run(itemId, action: action, query: query)
+                await self?.settle(answer.value, effects: answer.effects, action: label, turn: turn)
             } catch {
                 guard let self else { return }
                 if turn == self.showTurn {
@@ -404,9 +396,7 @@ public final class PanelDriver {
     /// What a run's answer shows here (the second ↵ it waits for, a note,
     /// a note that then hides the panel), then its effects, carried out in
     /// order; the rest (hiding, views) is for the panel.
-    private func settle(
-        _ result: Contract.RunResult, action: String, turn: Int, frontApp: LauncherAnswers.FrontApp?
-    ) async {
+    private func settle(_ result: Contract.RunResult, effects: [Effect], action: String, turn: Int) async {
         if turn == showTurn {
             switch result {
             case .done(let done):
@@ -427,29 +417,33 @@ public final class PanelDriver {
                 break
             }
         }
-        await carryOut(result.effects, frontApp: frontApp, turn: turn)
+        _ = await carryOut(effects, turn: turn)
         // Hidden meanwhile (an effect hid it, or the person did): nothing of
         // it is for a later show.
         if turn == showTurn { onRunResult(result) }
     }
 
-    /// Carries out effects in order, until one fails (said as the note) or
-    /// a choice isn't made. A choice (an app, a folder, what is selected)
-    /// ends the list: the core is asked what comes next, with it, and its
-    /// answer is carried out in turn.
-    private func carryOut(_ effects: [Effect], frontApp: LauncherAnswers.FrontApp?, turn: Int) async {
-        guard !effects.isEmpty else { return }
+    /// Carries out effects in order, until one fails (said as the note);
+    /// whether all were carried out.
+    private func carryOut(_ effects: [Effect], turn: Int) async -> Bool {
+        guard !effects.isEmpty else { return true }
         guard let host else {
-            ContractLog.note("no host to carry out \(effects.map(\.type).joined(separator: ", "))")
-            return
+            ContractLog.note("no host to carry out \(effects.map(\.kind).joined(separator: ", "))")
+            return false
         }
         for effect in effects {
             do {
                 switch effect {
                 case .hide:
                     host.hidePanel()
+                case .show:
+                    host.showPanel()
+                case .keepOpen:
+                    host.keepOpen()
                 case .toast(let toast):
-                    if turn == showTurn { say(toast.text) } else if turn == Self.unshown { onNotice(toast.text) }
+                    tell(toast.text, turn: turn)
+                case .pushView(let push):
+                    onRunResult(.push(Contract.PushedView(viewId: push.viewId, view: push.view)))
                 case .open(let open):
                     try await host.open(open)
                 case .reveal(let reveal):
@@ -458,45 +452,40 @@ public final class PanelDriver {
                     try host.copy(copy)
                 case .paste(let paste):
                     if await !host.paste(paste) {
-                        await carryOut(paste.otherwise ?? [], frontApp: frontApp, turn: turn)
-                        return
+                        tell(Self.couldNotPaste, turn: turn)
+                        return false
                     }
                 case .quickLook(let look):
                     try host.quickLook(look.path)
-                case .chooseApp(let choose):
-                    guard let app = await host.chooseApp(choose) else { return }
-                    return then(choose.then, chosen: LauncherAnswers.Chosen(app: app), frontApp: frontApp)
-                case .chooseFolder(let choose):
-                    guard let folder = await host.chooseFolder(choose) else { return }
-                    return then(choose.then, chosen: LauncherAnswers.Chosen(folder: folder), frontApp: frontApp)
-                case .readSelection(let choose):
-                    host.hidePanel()
-                    let selection = await host.selectedText()
-                    return then(choose.then, selection: selection, frontApp: frontApp)
+                case .openPage(let page):
+                    try await host.openPage(page.request)
                 case .dragOut(let drag):
-                    _ = host.dragOut(drag.paths)
+                    _ = host.dragOut(drag.files)
+                case .beep:
+                    host.beep()
+                case .menuBarNote(let note):
+                    host.menuBarNote(note.text)
                 case .unknown:
                     // Noted as it was read.
                     continue
                 }
             } catch {
-                let said = error is EffectError ? "\(error)" : error.localizedDescription
-                if turn == showTurn { say(said) } else if turn == Self.unshown { onNotice(said) }
+                tell(error is EffectError ? "\(error)" : error.localizedDescription, turn: turn)
                 onError(error)
-                return
+                return false
             }
         }
+        return true
     }
 
-    /// The run an effect said comes after a choice.
-    private func then(
-        _ then: Effect.Then, chosen: LauncherAnswers.Chosen? = nil, selection: String? = nil,
-        frontApp: LauncherAnswers.FrontApp?
-    ) {
-        let params = LauncherAnswers.RunParams(
-            itemId: then.itemId, action: then.action, token: then.token, chosen: chosen,
-            context: LauncherAnswers.RunContext(frontApp: frontApp, selection: selection))
-        ask(params, action: then.action ?? "primary")
+    /// Said when a paste couldn't be made (no Accessibility, a password
+    /// field has the keys, the app went); the clipboard is as it was.
+    public static let couldNotPaste = "Couldn’t paste into the app in front"
+
+    /// A note: in the footer for the show it belongs to, in a notice when
+    /// no panel is up.
+    private func tell(_ text: String, turn: Int) {
+        if turn == showTurn && isShown { say(text) } else if turn == Self.unshown { onNotice(text) }
     }
 
     private func closeActions() {
