@@ -975,6 +975,8 @@ switched on with `CORE_PIN` v1.5.0, which has the launcher principal (L3)
 and the test server (L5); the five end-to-end tests pass on the Mac (run
 47320650985; that run is red only for the speed budgets on slow runners:
 see Batch 17b in Native findings). Written in batch 17, waiting then for L3 and L5.
+Batch 17c: `CORE_PIN` v1.5.1, whose server trusts its clients by the
+development secret alone, so it runs under the runner's own signed `node`.
 
 - Build: `mac.yml` fetches the release in `CORE_PIN` and starts its
   `launcher-test-server` (plain Node, development mode, fixture apps and
@@ -1072,6 +1074,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 16 ✅ | N6.1–N6.4, N7.1, N7.2 (see Batch 16 in Native findings). **You check the launcher in fixture mode end to end** | — |
 | 17 ✅ | `CORE_PIN` v1.4.0 and the wire types generated from its schema; the launcher and its fake core on v1.4.0's own methods, events and shapes (L8, the launcher's screen); N8.3; N8.1 written and waiting (see Batch 17 in Native findings) | Core release v1.4.0 |
 | 17b ✅ | `CORE_PIN` v1.5.0 and the wire types regenerated from it; the native search, its results topic, `secondary` and ⌘K's filter taken from the core's types (nothing provisional left); the codec checked against the release's golden frames and recorded session; N8.1 switched on (see Batch 17b in Native findings) | Core release v1.5.0 (L3, L5) |
+| 17c ✅ | `CORE_PIN` v1.5.1 and the wire types regenerated; the test server under the runner's own `node` (the ad hoc re-signing gone); a view's list draws its bar from the core's `footers`; the codec checked against the new golden frames and session (see Batch 17c in Native findings) | Core release v1.5.1 |
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
 | 18 ✅ | N9.1, N9.2 (see Batch 18 in Native findings). **You do the VoiceOver session and M2** (section 9, Batch 18) | — |
 | 19 | N10.1. Then N10.2 with you | Core plan L6 and C8.4 |
@@ -1408,6 +1411,12 @@ for a failing Mac run.
   run the speed budgets and `scripts/idle-budget.sh` on your Mac, since
   today's runners were three to four times slower than batch 17's and
   missed them.
+- **Batch 17c (core v1.5.1):** in Clipboard History and Search Snippets
+  (development core or `scripts/core-test-server.sh`), the bar under the
+  list shows the selected row's ↵ and ⌘↵ as the core names them, and
+  clicking each does what the key does; ⌘K there does nothing yet (the
+  next step for views). `scripts/idle-budget.sh` on your Mac, since the
+  runner missed idle CPU by 10 ms.
 - **N8.2 (real data, development core):**
   - apps, files and the calculator;
   - quicklinks with `{selection}`;
@@ -3131,7 +3140,7 @@ What the batches learned, newest last.
 - **End to end runs even after a failed test step** (`!cancelled()`), so a
   missed budget on a slow runner doesn't hide it.
 - **Requests for the core** (left from batch 17, and new):
-  - **The test server on macOS under a signed node.** A development core
+  - ✅ (v1.5.1) **The test server on macOS under a signed node.** A development core
     still checks peers' signatures when its own binary is signed, so the
     test server's own setup connection is refused as a launcher. Either
     let any peer claim any client in development, or make the setup
@@ -3153,10 +3162,10 @@ What the batches learned, newest last.
   - `rejected` in the settings state: taken as "the hotkey asked for
     wasn't held", the hotkey before kept; confirm.
   - `followRun` and `pillOf`: stored, nothing drawn yet.
-  - A view's rows have no footer entries (the search's rows have
+  - ✅ (v1.5.1) A view's rows have no footer entries (the search's rows have
     `footers`): the bar under a list view shows none, only a note.
-  - `seq` and `part` could be `integer` in the schema.
-  - The recorded session's welcome says `core: "1.4.1"` (recorded before
+  - ✅ (v1.5.1) `seq` and `part` could be `integer` in the schema.
+  - ✅ (v1.5.1) The recorded session's welcome says `core: "1.4.1"` (recorded before
     the version moved); the server itself says 1.5.0.
 - **Verified.** Linux (session): LauncherKit's 257 tests (new: the codec
   and schema against the release's recorded session and golden frames,
@@ -3187,6 +3196,74 @@ What the batches learned, newest last.
   before: 47315737118 (budgets; the end-to-end steps then skipped after
   them), 47317721701 (the server's own setup refused as a peer),
   47319630817 (the quicklink form's `pop`).
+
+**Batch 17c (core v1.5.1: the test server under a signed node, a view's footers), 4 Dec 2026**
+
+- **`CORE_PIN` is v1.5.1.** `scripts/update-core-reference.sh v1.5.1`:
+  the schema, `frames.json` and `messages.json` changed (the session
+  recorded again, its welcome saying `core: "1.5.1"`); the wire files and
+  `world.json` didn't. `npm run gen:contract`: `ViewSection` has
+  `footers` (`[String: [NativeFooterEntry]]`, by item id, as the search's
+  answer has them); `seq` and `part` are `integer` in the schema, so the
+  generator's list of whole-number names no longer needs them (the
+  generated file is the same with them out of it).
+- **The test server runs under the runner's own `node`.** The ad hoc
+  copy of `node` is out of `scripts/core-test-server.sh`; v1.5.1's
+  server checks a client by the development secret alone. Run here on
+  Linux and on the Mac: the five end-to-end tests pass under the
+  runner's signed `node`.
+- **The bar under a view's list is the core's.** `OpenView.footer(note:)`
+  (LauncherKit) gives the bar for the view on top: a form's ⌘↵ button as
+  before; for a list, the selected row's entries from its section's
+  `footers`, and the note a run left. Clicking ↵ runs the row's first
+  action and ⌘↵ its section's `secondary`, as the keys do
+  (`ViewsModel.entry`). **⌘K's entry is left out** of a view's bar: the
+  core sends "Actions ⌘K" for a view's rows and answers
+  `launcher.actions` for a clipboard row, but the launcher's ⌘K menu is
+  the search's (its driver and presentation), and ⌘K in a view does
+  nothing yet, so the bar doesn't offer what the key can't do. Opening
+  ⌘K's menu for a view's row (asked of the core as for the search's, the
+  chosen action run through the view's `launcher.run`) is the next step
+  for views; then the entry goes back in.
+- **Fixtures.** `19-list-view` and `20-list-detail` carry `secondary` and
+  `footers` for their sections as the core makes them (Paste Snippet ↵,
+  Copy to Clipboard ⌘↵; Paste into Notes ↵ for a clip with Notes in
+  front). With `secondary` there, ⌘↵ on a snippet now runs
+  `copy-snippet` (`ViewsTests`).
+- **Tests.** LauncherKit (262, five new): the codec against v1.5.1's golden
+  frames byte for byte and its recorded session (read back in order,
+  fits the schema both ways, every answer and event read as its type);
+  a recorded Clipboard History draws its bar as "Copy to Clipboard ↵"
+  from the core's footers; the session's welcome names this release; a
+  view's bar from its section, with only a note, and a form's. App: a
+  list view's bar shows the core's entries and clicking them runs the row
+  (↵ and ⌘↵). Goldens: `19-list-view` and `20-list-detail`, dark and
+  light, recorded in run 47335927749 and looked at (the bar's pill with
+  the row's two entries; nothing else changed in the 80 renders).
+- **Verified.** Linux (session): LauncherKit's tests; `npm run gen`
+  reproduces every generated file (the SVG path golden's Chromium
+  version aside, not committed); `--check` matches v1.5.1; the test
+  server started by the script and stopped (socket gone). Mac: run
+  [47337270749](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47337270749)
+  on the last code commit: build, every app test, the speed budgets
+  (report-only, all met this time), **the five end-to-end tests against
+  v1.5.1's server under the runner's own `node`, run and passed**, the
+  app build and Starts. Its Idle budgets step missed idle CPU by 10 ms
+  (0.04 s of CPU over 30 s, at most 0.03 s; memory 20 MB): nothing in
+  this batch touches the idle app, and that step isn't report-only, so
+  it failed the run's first attempt; **its re-run (failed jobs, same
+  commit) is green**, idle CPU 0.03 s and memory 21 MB, the end-to-end
+  tests passing again. The idle CPU budget sits at its limit on shared
+  runners; it is left as it is. Runs before: 47334847235 (the
+  view goldens, expected to change; the new app test's run answered
+  "done, hide", which closed the view before its second click: fixed by
+  answering it without hiding), 47335927749 (goldens recorded).
+- **Requests for the core:** answered by v1.5.1: the test server under a
+  signed node, a view's rows' footers, `seq` and `part` as integers, the
+  session's version (ticked under Batch 17b). Still open: a packaged
+  launcher's proof (N10.2), ⌘K's group headings and "5 Minutes", `ActionId`
+  without `open-with`, failed screen effects of a run, pasting a
+  picture, `openPage`, `rejected`, `followRun` and `pillOf`.
 
 ## 10. Risks
 
