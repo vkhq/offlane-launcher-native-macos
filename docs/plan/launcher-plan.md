@@ -2857,7 +2857,38 @@ What the batches learned, newest last.
   - idle memory and CPU: `scripts/idle-budget.sh` on the built app with
     `--fixture idle`, after 10 s, physical footprint under 40 MB and at
     most 0.03 s of CPU time over 30 s.
-- **Verified.** VERIFIED_PLACEHOLDER
+- **A fix on the way.** Opening Settings put the keys in the hotkey field,
+  which started recording and let go of every hotkey (⌥Space dead while
+  Settings was open). The window now opens with no field focused; a click
+  or Tab starts recording.
+- **Verified.** Linux (session): LauncherKit's 247 tests (new: the wire
+  types against the schema, the fake core's schema checks both ways, the
+  screen driver per request, hotkeys held as the core asks); `npm run gen`
+  reproduces every generated file; the core copy matches v1.4.0
+  (`--check`). Mac: run
+  [47283148914](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47283148914)
+  (tests on) green, on the last code commit: every app test (new: the hub
+  joined before the fake core attaches, as the app is: hotkeys held and
+  answered as the core asks, a taken ⌥Space, an item's hotkey run by the
+  core and its effects carried out, the menu's calls, Add App… as the
+  core's `choose`, the context and Open at Login; effects in v1.4.0's
+  shapes; views on `launcher:push-view`), the speed budgets, the core
+  test server step saying it waits, and the idle budgets. The snapshot
+  tests passed against the committed goldens (the look didn't change;
+  nothing recorded); the Settings renders looked at.
+- **The budgets as measured** (run 47283148914, a GitHub macOS runner):
+  - hotkey to visible: median 7.0 ms (90th 45 ms, max 86 ms: the first
+    shows are cold);
+  - keystroke to first chunk drawn: median 4.8 ms (max 13 ms);
+  - scrolling 500 rows: median frame 1.2 ms, max 3.6 ms, none over
+    8.3 ms;
+  - idle memory: 20.0 MB physical footprint;
+  - idle CPU: 0.03 s over 30 s, at the limit: watch it (something wakes
+    now and then; Instruments on your Mac would say what).
+- Runs before it: a test's optional chaining (compile), the hub tests
+  joining after the fake core had attached, the show's own search going
+  after what was typed, the sample settings already excluding an app, and
+  the Settings recording bug above, all fixed.
 
 ## 10. Risks
 
