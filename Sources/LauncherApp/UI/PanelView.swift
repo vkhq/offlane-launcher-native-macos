@@ -55,6 +55,8 @@ struct PanelBody: View {
                         .frame(maxHeight: .infinity)
                 }
             }
+            // VoiceOver reads the field and the rows, then the bar over them.
+            .accessibilitySortPriority(1)
             if state.notice == nil {
                 BottomFade()
                 if let open {
@@ -71,6 +73,7 @@ struct PanelBody: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .contain)
         .background(shape.fill(ink.fill))
         .clipShape(shape)
         .overlay(shape.strokeBorder(ink.border, lineWidth: Design.Size.panelBorder).allowsHitTesting(false))

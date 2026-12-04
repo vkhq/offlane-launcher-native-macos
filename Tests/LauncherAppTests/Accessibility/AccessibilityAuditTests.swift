@@ -261,6 +261,12 @@ final class AccessibilityAuditTests: XCTestCase {
                     failures.append("\(name): the bar's “\(entry.label)” isn't said with “\(entry.spoken)”")
                 }
             }
+            // Read in order: the field, the rows, then the bar.
+            if let firstRow = nodes.firstIndex(where: { PanelControl(identifier: $0.identifier) == .row }),
+               let firstAction = nodes.firstIndex(where: { PanelControl(identifier: $0.identifier) == .action }),
+               firstAction < firstRow {
+                failures.append("\(name): VoiceOver reaches the bar before the rows")
+            }
             if state.keptOpen, !nodes.contains(where: { $0.identifier == PanelControl.pin.identifier() }) {
                 failures.append("\(name): the pin isn't there")
             }

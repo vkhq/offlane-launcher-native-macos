@@ -139,6 +139,8 @@ struct LauncherPane: View {
             Toggle(isOn: toggle(state.enabled) { .init(enabled: $0) }) {
                 RowLabel(title: "Enable Launcher", note: "Off: no hotkey and no panel.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Enable Launcher")
             LabeledContent {
                 HotkeyRecorder(
                     value: state.hotkey, label: "Launcher hotkey", style: .settings,
@@ -175,12 +177,18 @@ struct LauncherPane: View {
             } label: {
                 RowLabel(title: "Show On")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Show On")
             Toggle(isOn: toggle(state.showInMenuBar) { .init(showInMenuBar: $0) }) {
                 RowLabel(title: "Show in Menu Bar", note: "Its icon, with Open Launcher, timers and Settings.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Show in Menu Bar")
             Toggle(isOn: toggle(state.notifyRuns) { .init(notifyRuns: $0) }) {
                 RowLabel(title: "Notify When Done", note: "A notification says a run has ended, while the launcher is hidden.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Notify When Done")
             LoginRow(model: model)
         }
         Section("Finder") {
@@ -189,6 +197,8 @@ struct LauncherPane: View {
                     title: "Use Finder Selection",
                     note: "Opened from Finder, the launcher starts with the files selected there and lists the tools that take them.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Use Finder Selection")
         }
         Section("Files and Results") {
             Picker(selection: Binding(get: { state.returnOnFile }, set: { model.set(.init(returnOnFile: $0)) })) {
@@ -197,20 +207,28 @@ struct LauncherPane: View {
             } label: {
                 RowLabel(title: "Return on a File", note: "What ↵ does on a file the launcher finds. ⇥ always shows what can be done with it.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Return on a File")
             Picker(selection: Binding(get: { state.saveResults }, set: { model.set(.init(saveResults: $0)) })) {
                 Text("In the Save Folder").tag(Contract.LauncherSettingsStateSaveResults.folder)
                 Text("Beside the Original").tag(Contract.LauncherSettingsStateSaveResults.beside)
             } label: {
                 RowLabel(title: "Save Results", note: "For every tool, from the launcher or a page.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Save Results")
             Toggle(isOn: toggle(state.justNow) { .init(justNow: $0) }) {
                 RowLabel(title: "Just Now", note: "As the launcher opens, offer a screenshot or download made in the last two minutes, one ⇥ away.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Just Now")
             Picker(selection: Binding(get: { state.confirmSeconds }, set: { model.set(.init(confirmSeconds: $0)) })) {
                 ForEach(SettingsText.confirmChoices(state.confirmSeconds), id: \.self) { Text(SettingsText.seconds($0)).tag($0) }
             } label: {
                 RowLabel(title: "Time to Confirm", note: "How long you have to press ↵ again for something that asks twice.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Time to Confirm")
         }
     }
 }
@@ -298,6 +316,8 @@ struct ClipboardPane: View {
                     title: "Keep Clipboard History",
                     note: "Keeps the text, links, colours and pictures you copy, on this Mac only, encrypted with a key in your Keychain. Copies password managers mark as secret are skipped. In the launcher, type c and a space to search them.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Keep Clipboard History")
             Picker(selection: Binding(
                 get: { history.retentionDays },
                 set: { model.set(.init(clipboardHistory: .init(retentionDays: $0))) })
@@ -306,6 +326,8 @@ struct ClipboardPane: View {
             } label: {
                 RowLabel(title: "Keep Items For", note: "Older copies are deleted every hour. Pinned items are kept until you delete them.")
             }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Keep Items For")
             .disabled(!history.enabled)
         }
         Section {

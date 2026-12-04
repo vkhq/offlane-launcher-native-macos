@@ -117,7 +117,11 @@ struct MetadataList: View {
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .accessibilityElement(children: .combine)
+                // One fact: its label, then its value, as text.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(entry.label)
+                .accessibilityValue(entry.value)
+                .accessibilityAddTraits(.isStaticText)
             }
         }
     }
