@@ -16,6 +16,8 @@ struct AXNode {
     var identifier: String
     var size: CGSize
     var depth: Int
+    /// The object's class, for reading the dump.
+    var kind = ""
     /// The roles of the elements it is inside, nearest last.
     var within: [String]
 
@@ -26,6 +28,7 @@ struct AXNode {
         if !named.isEmpty { parts.append("“\(named)”") }
         if !value.isEmpty { parts.append("value “\(value)”") }
         if !identifier.isEmpty { parts.append("#\(identifier)") }
+        if !kind.isEmpty { parts.append("[\(kind)]") }
         return String(repeating: "  ", count: depth) + parts.joined(separator: " ")
     }
 }
@@ -98,7 +101,8 @@ enum AccessibilityAudit {
                 let read = read(element)
                 found.append(AXNode(
                     role: read.role, subrole: read.subrole, label: read.label, title: read.title, value: read.value,
-                    identifier: read.identifier, size: read.size, depth: depth, within: within))
+                    identifier: read.identifier, size: read.size, depth: depth,
+                    kind: String(describing: type(of: element)), within: within))
                 depth += 1
                 within.append(read.role)
             }
@@ -154,6 +158,14 @@ enum AccessibilityAudit {
         return problems
     }
 
+    /// Tells AppKit and SwiftUI an assistive app is here, as VoiceOver
+    /// does on connecting: SwiftUI only builds its elements for one.
+    static func switchOn() {
+        for name in ["AXEnhancedUserInterface", "AXManualAccessibility"] {
+            NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: name))
+        }
+    }
+
     /// The view's tree drawn in a window as the snapshots are, written to
     /// the snapshots artifact (`a11y/<name>.txt`), and its problems.
     static func audit<V: View>(
@@ -163,10 +175,16 @@ enum AccessibilityAudit {
         host.frame = CGRect(origin: .zero, size: size)
         let window = SnapshotWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = host
+        switchOn()
+        window.orderFrontRegardless()
         host.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
         host.layoutSubtreeIfNeeded()
+        // Asked once, the elements are made; asked again, they're there.
+        _ = nodes(of: host)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
         let nodes = nodes(of: host)
+        defer { window.orderOut(nil) }
         let problems = problems(nodes, panel: panel)
         let out = Snapshot.outFolder.appendingPathComponent("a11y")
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
