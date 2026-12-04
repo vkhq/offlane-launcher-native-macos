@@ -4,12 +4,12 @@
 # (the rule every client works the path out by) from offlane-core at the
 # release tag in CORE_PIN, and the release's API schema
 # (dist/core-api.schema.json, from the tarball the release attaches, checked
-# against its SHA-256), which scripts/gen-contract.mjs makes the launcher's
+# against its SHA-256) and the launcher fixtures packed with it, which scripts/gen-contract.mjs makes the launcher's
 # wire types from. The goldens (scripts/gen-golden-wire.mjs,
 # scripts/gen-golden-socket.mjs) run this copy's own code. Change CORE_PIN,
 # run this, then `npm run gen`.
 #   scripts/update-core-reference.sh            copy at CORE_PIN
-#   scripts/update-core-reference.sh <tag>      write <tag> (v1.4.0) to CORE_PIN first
+#   scripts/update-core-reference.sh <tag>      write <tag> (v1.5.0) to CORE_PIN first
 #   scripts/update-core-reference.sh --check    only check that the copy is
 #                                               what CORE_PIN's release has
 set -euo pipefail
@@ -48,10 +48,22 @@ curl -fsSL -o "$tmp/$tarball" "$repo/releases/download/$pin/$tarball"
 curl -fsSL -o "$tmp/$tarball.sha256" "$repo/releases/download/$pin/$tarball.sha256"
 (cd "$tmp" && sha256sum -c --quiet "$tarball.sha256" 2>/dev/null || shasum -a 256 -c "$tarball.sha256")
 mkdir -p "$tmp/pkg"
-tar -xzf "$tmp/$tarball" -C "$tmp/pkg" package/dist/core-api.schema.json
-mkdir -p "$tmp/dist"
-cp "$tmp/pkg/package/dist/core-api.schema.json" "$tmp/dist/core-api.schema.json"
-paths+=(dist/core-api.schema.json)
+# The schema, and the launcher's fixtures: a recorded session with the
+# launcher test server (messages.json), each of its messages as the core's
+# encoder frames it (frames.json), and what the server's world holds
+# (world.json), which the wire and end-to-end tests are checked against.
+packed=(
+  dist/core-api.schema.json
+  tests/fixtures/launcher/messages.json
+  tests/fixtures/launcher/frames.json
+  tests/fixtures/launcher/world.json
+)
+tar -xzf "$tmp/$tarball" -C "$tmp/pkg" "${packed[@]/#/package/}"
+for p in "${packed[@]}"; do
+  mkdir -p "$tmp/$(dirname "$p")"
+  cp "$tmp/pkg/package/$p" "$tmp/$p"
+done
+paths+=("${packed[@]}")
 schema_version="$(node -p "require('$tmp/dist/core-api.schema.json').version")"
 if [ "v$schema_version" != "$pin" ]; then
   echo "The schema in $tarball is version $schema_version, not $pin." >&2
@@ -79,7 +91,7 @@ for p in "${paths[@]}"; do
 done
 cat >"$dest/PIN.md" <<NOTE
 Read-only copy of files from $repo at \`$pin\` (commit \`$commit\`),
-and \`dist/core-api.schema.json\` from that release's tarball (\`$tarball\`,
+and \`dist/core-api.schema.json\` and \`tests/fixtures/launcher/\` from that release's tarball (\`$tarball\`,
 SHA-256 \`$(cut -d' ' -f1 "$tmp/$tarball.sha256")\`), made by \`scripts/update-core-reference.sh\`. Do not edit: change \`CORE_PIN\`
 and run the script again. The files keep offlane-core's licence (LICENSE here).
 NOTE
