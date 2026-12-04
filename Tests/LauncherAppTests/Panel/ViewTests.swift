@@ -9,7 +9,8 @@ import XCTest
 /// a run that answers with a list opens it over the search, typing there is
 /// searched by the core, the arrows and Esc are the view's; the core's own
 /// events open a page and a form; Esc, ⌘[ and Back go back; ⌘↵ sends the
-/// form and what is wrong is shown; hiding closes them all.
+/// form and what is wrong is shown; the bar under a list is the core's;
+/// hiding closes them all.
 extension PanelCoreTests {
     static func pushed(_ name: String) throws -> Contract.PushViewData {
         let data = try Data(contentsOf: Snapshot.repo.appendingPathComponent("fixtures/\(name).json"))
@@ -71,6 +72,27 @@ extension PanelCoreTests {
         XCTAssertEqual(run?["itemId"]?.stringValue, "snippet:2")
         XCTAssertEqual(run?["query"]?.stringValue, "add")
         XCTAssertEqual(run?["action"]?.stringValue, "insert-snippet")
+    }
+
+    /// The bar under a list view shows the selected row's entries as the
+    /// core sent them, and clicking one does what its keys do there.
+    func testAListViewsBarIsTheCoresAndItsEntriesRunTheRow() async throws {
+        let core = try await start(FakeScenario(name: "views"))
+        controller.show()
+        await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("19-list-view")))
+        try await eventually("the list") { self.controller.views.top?.viewId == "v1" }
+        try command(#selector(NSResponder.moveDown(_:)))
+        let top = try XCTUnwrap(controller.views.top)
+        let bar = top.footer(note: nil)
+        XCTAssertEqual(bar.entries.map(\.label), ["Paste Snippet", "Copy to Clipboard"])
+
+        controller.views.entry(bar.entries[1])
+        try await eventually("⌘↵'s run") { await self.requests(core, Contract.Methods.Run.name).count == 1 }
+        controller.views.entry(bar.entries[0])
+        try await eventually("↵'s run") { await self.requests(core, Contract.Methods.Run.name).count == 2 }
+        let runs = await requests(core, Contract.Methods.Run.name).map { $0.objectValue ?? [:] }
+        XCTAssertEqual(runs.map { $0["itemId"]?.stringValue }, Array(repeating: "snippet:00000000000000000000000000000002", count: 2))
+        XCTAssertEqual(runs.map { $0["action"]?.stringValue }, ["copy-snippet", "insert-snippet"])
     }
 
     func testEscAndCommandBracketGoBackAndTheSearchComesBackAsItWas() async throws {
