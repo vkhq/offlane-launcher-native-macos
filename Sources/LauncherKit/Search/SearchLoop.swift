@@ -41,8 +41,8 @@ public final class LatestCall<Answer: Sendable> {
     }
 }
 
-/// The search loop: each edit of the field asks the core (the provisional
-/// `launcher.native.search { text, seq }`), cancelling the search before;
+/// The search loop: each edit of the field asks the core
+/// (`launcher.native.search { text, seq }`), cancelling the search before;
 /// rows the core finds later come on `launcher:native-results` with the
 /// same `seq`. What is handed on is always an answer for the latest
 /// text, each part later than the last: an answer for older text, or an
@@ -54,11 +54,11 @@ public final class SearchLoop {
     public struct Answer: Sendable, Equatable {
         /// What was typed, as asked.
         public let text: String
-        public let search: LauncherAnswers.Search
+        public let search: SearchAnswer
     }
 
     private let core: any CoreCaller
-    private let call = LatestCall<LauncherAnswers.Search>()
+    private let call = LatestCall<SearchAnswer>()
     /// The seq of the latest search asked.
     public private(set) var seq = 0
     /// What the latest search was for.
@@ -92,7 +92,7 @@ public final class SearchLoop {
 
     /// What to show before anything is typed, as the panel shows: taken as
     /// the answer to a search for no text.
-    public func showing(_ found: LauncherAnswers.Search) {
+    public func showing(_ found: SearchAnswer) {
         call.stop()
         seq += 1
         part = -1
@@ -105,8 +105,8 @@ public final class SearchLoop {
     /// An event from the core: a later part of a search's answer, if it is
     /// one for the latest search.
     public func take(event topic: String, data: JSONValue) {
-        guard topic == LauncherAnswers.resultsTopic else { return }
-        guard let found = try? data.decode(LauncherAnswers.Search.self) else {
+        guard topic == SearchAnswer.topic else { return }
+        guard let found = try? data.decode(SearchAnswer.self) else {
             ContractLog.note("\(topic) without a whole answer, left alone")
             return
         }
@@ -128,7 +128,7 @@ public final class SearchLoop {
         text = ""
     }
 
-    private func take(_ found: LauncherAnswers.Search, seq: Int) {
+    private func take(_ found: SearchAnswer, seq: Int) {
         guard seq == self.seq, found.part > part else { return }
         part = found.part
         onAnswer(Answer(text: text, search: found))

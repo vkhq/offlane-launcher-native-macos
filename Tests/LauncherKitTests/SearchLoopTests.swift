@@ -11,8 +11,8 @@ private func file(_ name: String) -> Item {
     Item(id: "file:/Users/a/\(name)", source: "file", title: name, actions: ["open", "reveal"])
 }
 
-private func found(_ sections: [ResultSection]) -> LauncherAnswers.Search {
-    LauncherAnswers.Search(sections: sections)
+private func found(_ sections: [ResultSection]) -> SearchAnswer {
+    SearchAnswer(sections: sections)
 }
 
 /// A search loop over a session to a fake core in memory, the session's
@@ -30,6 +30,8 @@ private final class Rig {
         session = CoreSession(channel: await core.connectInMemory())
         await session.start()
         _ = try? await session.call(CoreHello.method, CoreHello(version: "test").params)
+        // Later parts come only to a connection that follows their topic.
+        _ = try? await session.call(Contract.Connection.subscribeMethod, ["topics": [.string(SearchAnswer.topic)]])
         loop = SearchLoop(core: session)
         loop.onAnswer = { [weak self] in self?.answers.append($0) }
         let notifications = session.notifications
@@ -57,7 +59,7 @@ private final class Rig {
 
     func searchesSent() async -> [String] {
         await core.received.compactMap { message in
-            guard case .request(let r) = message, r.method == LauncherAnswers.searchMethod else { return nil }
+            guard case .request(let r) = message, r.method == Contract.Methods.NativeSearch.name else { return nil }
             return r.params?.objectValue?["text"]?.stringValue
         }
     }
@@ -151,13 +153,13 @@ struct SearchLoopTests {
         rig.loop.search("x")
         await rig.until("the answer") { rig.answers.count == 1 }
         let seq = rig.loop.seq
-        let two = LauncherAnswers.Search(seq: seq, part: 2, done: true, sections: [ResultSection(heading: "B", items: [app("B")])])
-        let one = LauncherAnswers.Search(seq: seq, part: 1, done: false, sections: [ResultSection(heading: "A", items: [app("A")])])
-        rig.loop.take(event: LauncherAnswers.resultsTopic, data: try! JSONValue(encoding: two))
-        rig.loop.take(event: LauncherAnswers.resultsTopic, data: try! JSONValue(encoding: one))
+        let two = SearchAnswer(seq: seq, part: 2, done: true, sections: [ResultSection(heading: "B", items: [app("B")])])
+        let one = SearchAnswer(seq: seq, part: 1, done: false, sections: [ResultSection(heading: "A", items: [app("A")])])
+        rig.loop.take(event: SearchAnswer.topic, data: try! JSONValue(encoding: two))
+        rig.loop.take(event: SearchAnswer.topic, data: try! JSONValue(encoding: one))
         // Another seq, and today's chunk shape (no seq), are left alone.
-        rig.loop.take(event: LauncherAnswers.resultsTopic, data: try! JSONValue(encoding: LauncherAnswers.Search(seq: seq + 5, part: 3)))
-        rig.loop.take(event: LauncherAnswers.resultsTopic, data: ["requestId": 1, "items": [], "done": true])
+        rig.loop.take(event: SearchAnswer.topic, data: try! JSONValue(encoding: SearchAnswer(seq: seq + 5, part: 3)))
+        rig.loop.take(event: SearchAnswer.topic, data: ["requestId": 1, "items": [], "done": true])
         rig.loop.take(event: "launcher:context", data: try! JSONValue(encoding: two))
         #expect(rig.answers.map(\.search.part) == [0, 2])
         #expect(rig.titles == ["B"])
@@ -185,11 +187,12 @@ struct SearchLoopTests {
         await rig.close()
     }
 
-    /// The provisional search asked for carries its text and seq.
+    /// The search asked for carries its text and seq, and is the core's
+    /// own: the method and its results topic are the schema's.
     @Test func searchParams() throws {
-        let params = try JSONValue(encoding: LauncherAnswers.SearchParams(text: "saf", seq: 7))
+        let params = try JSONValue(encoding: Contract.NativeSearchParams(text: "saf", seq: 7))
         #expect(params == ["text": "saf", "seq": 7])
-        #expect(SchemaCheck.core.method(LauncherAnswers.searchMethod) == nil)
-        #expect(!Contract.Topic.names.contains(LauncherAnswers.resultsTopic))
+        #expect(SchemaCheck.core.method(Contract.Methods.NativeSearch.name) != nil)
+        #expect(Contract.Topic.names.contains(SearchAnswer.topic))
     }
 }

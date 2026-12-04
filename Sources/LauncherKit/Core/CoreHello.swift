@@ -1,16 +1,18 @@
 import Foundation
 
 /// What the launcher says first on every connection, once the server has
-/// been found to be the core: `hello` as core release 1.4.0's schema has it
+/// been found to be the core: `hello` as core release 1.5.0's schema has it
 /// (`Contract.Hello`): the wire versions it speaks, who it is (`launcher`),
 /// its version and build. Against a development core (unsigned, so its peer
 /// can't be told by signature) it also gives the development secret, which
 /// it never writes anywhere, and says it is a development build.
 ///
-/// The core sends a challenge first; a launcher would answer it with a
-/// proof once the core's launcher principal (core plan L3) says what proves
-/// it. Release 1.4.0 has none: its peer check places no program as a
-/// launcher, so it lets none in yet.
+/// The core sends a challenge first. Release 1.5.0 has the launcher
+/// principal (`client: "launcher"`, scopes `catalog.read` and `launcher`):
+/// a development core takes the development secret as proof; a packaged
+/// one wants the HMAC of the challenge under the app's secret, which the
+/// launcher has no way to read yet (a request for the core, with
+/// shipping).
 public struct CoreHello: Sendable, Equatable {
     public static let method = Contract.Connection.helloMethod
     /// The principal the launcher asks to be.

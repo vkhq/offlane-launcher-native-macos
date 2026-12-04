@@ -59,7 +59,7 @@ extension PanelCoreTests {
         try await eventually("the core's rows") { self.viewTitles == ["Address"] }
         let asked = await requests(core, Contract.Methods.ViewSearch.name)
         XCTAssertEqual(asked.last?.objectValue?["query"]?.stringValue, "add")
-        let searched = await requests(core, LauncherAnswers.searchMethod).compactMap { $0.objectValue?["text"]?.stringValue }
+        let searched = await requests(core, Contract.Methods.NativeSearch.name).compactMap { $0.objectValue?["text"]?.stringValue }
         XCTAssertFalse(searched.contains("snipadd"), "typed in the view, searched as the search")
 
         // ↵ runs the view's row with what is typed there.

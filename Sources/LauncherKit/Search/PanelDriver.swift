@@ -26,7 +26,7 @@ public final class PanelDriver {
     public let search: SearchLoop
     private let actionsCall = LatestCall<ActionsShown>()
     /// The latest answer for what is typed.
-    private var answer: LauncherAnswers.Search?
+    private var answer: SearchAnswer?
     /// The row the ⌘K panel is open for, and what is typed in its field.
     private var actionsFor: (itemId: String, filter: String)?
     /// A note in the footer, and when it goes.
@@ -140,7 +140,7 @@ public final class PanelDriver {
 
     /// Fixture mode: a recorded state taken over as drawn.
     public func adopt(_ recorded: ResultsShown, footers: [String: [FooterShown.Entry]] = [:]) {
-        answer = LauncherAnswers.Search(
+        answer = SearchAnswer(
             sections: recorded.sections, notes: recorded.notes, aliases: recorded.aliases, footers: footers)
         presentation.adopt(query: recorded.query, rows: recorded.rows, selected: recorded.selected)
     }
@@ -256,8 +256,7 @@ public final class PanelDriver {
     }
 
     /// What ↵ runs on a row: the first of its actions, as the core lists
-    /// them; ⌘↵ runs what the core said for it (the provisional search's
-    /// `secondary`). Nil: the row has nothing for that key.
+    /// them; ⌘↵ runs what the core said for it (the search's `secondary`). Nil: the row has nothing for that key.
     public func action(for itemId: String, secondary: Bool) -> String? {
         if secondary { return answer?.secondary[itemId] }
         return (answer?.item(itemId) ?? presentation.rows.first { $0.id == itemId })?.actions.first

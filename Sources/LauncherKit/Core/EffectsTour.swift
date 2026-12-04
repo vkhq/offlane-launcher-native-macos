@@ -42,7 +42,7 @@ extension FakeScenario {
             entries.append(FooterShown.Entry(label: "Actions", keys: ["⌘", "K"]))
             return entries
         }
-        let found = LauncherAnswers.Search(
+        let found = SearchAnswer(
             sections: [
                 ResultSection(heading: "Effects", items: Array(rows[0...1])),
                 ResultSection(heading: "Clipboard History", items: [rows[2]]),

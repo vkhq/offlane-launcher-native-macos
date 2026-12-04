@@ -5,10 +5,6 @@ import Foundation
 /// (`messageProblems` in its `scripts/api-schema.ts`) says it, in either
 /// direction. The fake core checks every message it receives and sends, so
 /// what it speaks is exactly the schema; the tests assert it found nothing.
-///
-/// The launcher's provisional methods and topics (`LauncherAnswers`), which
-/// the schema doesn't have, are let through: a method the core doesn't have
-/// is answered "no such method", and asking is allowed.
 public struct SchemaCheck: Sendable {
     /// The schema, read once.
     public static let core: SchemaCheck = {
@@ -26,10 +22,6 @@ public struct SchemaCheck: Sendable {
         root = schema.objectValue ?? [:]
         defs = root["$defs"]?.objectValue ?? [:]
     }
-
-    /// Topics and methods not in the schema that are still let through.
-    public var provisionalMethods: Set<String> = LauncherAnswers.methods
-    public var provisionalTopics: Set<String> = LauncherAnswers.topics
 
     /// A method's schema (`params`, `result`), or nil if the schema has none.
     public func method(_ name: String) -> JSONObject? {
@@ -142,7 +134,6 @@ public struct SchemaCheck: Sendable {
                 guard let topic = object["topic"]?.stringValue, let data = object["data"] else {
                     return ["event: needs topic and data"]
                 }
-                if provisionalTopics.contains(topic) { return [] }
                 guard let rule = root["topics"]?.objectValue?[topic]?.objectValue else {
                     return ["event: the schema has no topic \(topic)"]
                 }
@@ -164,7 +155,6 @@ public struct SchemaCheck: Sendable {
                 if ["hello", "subscribe", "unsubscribe"].contains(called) {
                     return validate(connection[called]?.objectValue?["result"], result, at: called)
                 }
-                if provisionalMethods.contains(called) { return [] }
                 guard let known = method(called) else {
                     return ["\(called): answered, but the schema has no such method"]
                 }

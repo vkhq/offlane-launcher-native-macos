@@ -115,7 +115,7 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertEqual(controller.results.shown.selected, 2)
         try await Task.sleep(for: .milliseconds(500))
         XCTAssertFalse(titles.contains("stale"))
-        let searched = await requests(core, LauncherAnswers.searchMethod).compactMap { $0.objectValue?["text"]?.stringValue }
+        let searched = await requests(core, Contract.Methods.NativeSearch.name).compactMap { $0.objectValue?["text"]?.stringValue }
         // The show's own search (no text) may go after what was typed.
         XCTAssertEqual(searched.filter { !$0.isEmpty }.last, "rep")
         XCTAssertEqual(controller.results.shown.query, "rep")

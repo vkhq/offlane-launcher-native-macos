@@ -141,10 +141,14 @@ public final class ViewDriver {
         changed()
     }
 
-    /// ↵ (or ⌘↵) in the list view on top: its selected row runs.
+    /// ↵ (or ⌘↵) in the list view on top: its selected row runs, ↵ its
+    /// first action, ⌘↵ what the core said for it (its section's
+    /// `secondary`), else nothing.
     public func enter(secondary: Bool = false) {
         guard let top = stack.top, let item = top.selectedItem else { return }
-        onRun(item.id, secondary ? nil : item.actions.first?.rawValue, top.query)
+        let action = secondary ? top.secondary(for: item.id) : item.actions.first
+        guard let action else { return }
+        onRun(item.id, action.rawValue, top.query)
     }
 
     /// A row was clicked: it runs.

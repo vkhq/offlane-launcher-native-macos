@@ -4,8 +4,7 @@ import Foundation
 /// action, with events and delays. Made from a recorded reference state
 /// (`FakeScenario(recorded:)`) or written by hand for a test.
 public struct FakeScenario: Sendable, Equatable {
-    /// An event sent once its topic is followed (or unasked, for `lagged`
-    /// and the provisional results topic).
+    /// An event sent once its topic is followed (or unasked, for `lagged`).
     public struct Event: Sendable, Equatable {
         public var topic: String
         public var data: JSONValue
@@ -24,9 +23,9 @@ public struct FakeScenario: Sendable, Equatable {
         /// After the answer is sent, wait this long (ms) first.
         public var afterMs: Int
         /// The whole answer as it is then (its seq and part are set when sent).
-        public var search: LauncherAnswers.Search
+        public var search: SearchAnswer
 
-        public init(afterMs: Int, search: LauncherAnswers.Search) {
+        public init(afterMs: Int, search: SearchAnswer) {
             self.afterMs = afterMs
             self.search = search
         }
@@ -36,11 +35,11 @@ public struct FakeScenario: Sendable, Equatable {
     /// `launcher.state` says of the panel (what was typed before, how long
     /// a destructive action waits for its second press).
     public struct Shown: Sendable, Equatable {
-        public var search: LauncherAnswers.Search
+        public var search: SearchAnswer
         public var past: [String]
         public var confirmMs: Int
 
-        public init(search: LauncherAnswers.Search = LauncherAnswers.Search(), past: [String] = [], confirmMs: Int = 2000) {
+        public init(search: SearchAnswer = SearchAnswer(), past: [String] = [], confirmMs: Int = 2000) {
             self.search = search
             self.past = past
             self.confirmMs = confirmMs
@@ -72,7 +71,7 @@ public struct FakeScenario: Sendable, Equatable {
     /// `hello` is answered "unauthenticated" instead.
     public var refuseHello: Bool
     /// Search answers by what is typed; anything else finds nothing.
-    public var searches: [String: LauncherAnswers.Search]
+    public var searches: [String: SearchAnswer]
     /// Later parts of a search's answer, by what is typed, in order.
     public var chunks: [String: [Chunk]]
     /// Before answering a search for this text, wait this long (ms): in
@@ -121,7 +120,7 @@ public struct FakeScenario: Sendable, Equatable {
 
     public init(
         name: String, refuseHello: Bool = false,
-        searches: [String: LauncherAnswers.Search] = [:], chunks: [String: [Chunk]] = [:],
+        searches: [String: SearchAnswer] = [:], chunks: [String: [Chunk]] = [:],
         searchDelays: [String: Int] = [:], shown: Shown? = nil,
         actions: [String: [Contract.ActionDescriptor]] = [:],
         runs: [String: [JSONValue]] = [:], drags: [String: [String]] = [:], undo: [String] = [],
@@ -152,12 +151,11 @@ public struct FakeScenario: Sendable, Equatable {
 }
 
 /// A stand-in for the core that speaks exactly its schema (core release
-/// 1.4.0, `Contract.schemaJSON`): frames, JSON-RPC, the `challenge`,
+/// 1.5.0, `Contract.schemaJSON`): frames, JSON-RPC, the `challenge`,
 /// `hello`, `subscribe` and `cancel`, events by topic, the launcher's
 /// methods answered from a scenario, and the screen (`launcher.attach`,
 /// `launcher:screen` and the screen's answers). Every message it reads and
 /// writes is held to the schema; what doesn't fit is kept in `problems`.
-/// The launcher's provisional search (`LauncherAnswers`) is served too.
 /// Served in process over a memory channel (unit tests, fixture mode) or
 /// over a Unix socket (the app's tests).
 public actor FakeCore {
@@ -260,7 +258,7 @@ public actor FakeCore {
     }
 
     /// Sends an event to every connection that follows its topic (`lagged`
-    /// and the provisional results topic go to every connection).
+    /// goes to every connection).
     public func send(topic: String, data: JSONValue = .null) {
         for key in peers.keys { send(topic: topic, data: data, to: key) }
     }
@@ -332,7 +330,7 @@ public actor FakeCore {
         case .request(let request):
             received.append(message)
             var delay = scenario.delays[request.method] ?? 0
-            if request.method == LauncherAnswers.searchMethod,
+            if request.method == Contract.Methods.NativeSearch.name,
                let text = request.params?.objectValue?["text"]?.stringValue,
                let own = scenario.searchDelays[text] {
                 delay = own
@@ -368,8 +366,7 @@ public actor FakeCore {
 
     private func send(topic: String, data: JSONValue, to key: ObjectIdentifier) {
         guard let peer = peers[key] else { return }
-        let unasked = topic == "lagged" || LauncherAnswers.topics.contains(topic)
-        guard unasked || peer.topics.contains(topic) else { return }
+        guard topic == "lagged" || peer.topics.contains(topic) else { return }
         write(.notification(WireNotification(
             method: Contract.Connection.eventMethod, params: ["topic": .string(topic), "data": data])), to: key)
     }
@@ -385,7 +382,7 @@ public actor FakeCore {
         write(.response(response), to: key)
         guard case .success = outcome else { return }
         switch request.method {
-        case LauncherAnswers.searchMethod:
+        case Contract.Methods.NativeSearch.name:
             sendChunks(for: request, to: key)
         case Contract.Connection.subscribeMethod:
             for event in scenario.events {
@@ -424,14 +421,14 @@ public actor FakeCore {
     }
 
     private func sendChunk(
-        _ search: LauncherAnswers.Search, seq: Int, part: Int, done: Bool, request id: Int, to key: ObjectIdentifier
+        _ search: SearchAnswer, seq: Int, part: Int, done: Bool, request id: Int, to key: ObjectIdentifier
     ) -> Bool {
         if cancelled.contains(id) { return false }
         var search = search
         search.seq = seq
         search.part = part
         search.done = done
-        send(topic: LauncherAnswers.resultsTopic, data: encodedValue(search), to: key)
+        send(topic: SearchAnswer.topic, data: encodedValue(search), to: key)
         return true
     }
 
@@ -518,11 +515,11 @@ public actor FakeCore {
                 peers[key]?.topics.subtract(topics)
             }
             return encoded(Contract.Connection.Topics(topics: (peers[key]?.topics ?? []).sorted()))
-        case LauncherAnswers.searchMethod:
+        case Contract.Methods.NativeSearch.name:
             // Nothing typed finds what showing finds, unless said otherwise.
             let typed = text("text")
             var found = scenario.searches[typed]
-                ?? (typed.isEmpty ? scenario.shown?.search : nil) ?? LauncherAnswers.Search()
+                ?? (typed.isEmpty ? scenario.shown?.search : nil) ?? SearchAnswer()
             found.seq = params["seq"]?.safeInteger ?? 0
             found.part = 0
             if let chunks = scenario.chunks[typed], !chunks.isEmpty { found.done = false }

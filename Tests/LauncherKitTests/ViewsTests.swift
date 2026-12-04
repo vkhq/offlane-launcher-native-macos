@@ -95,9 +95,10 @@ import Testing
         #expect(rig.views.top?.selected == 1)
         rig.views.enter()
         rig.views.enter(secondary: true)
-        #expect(rig.runs.map(\.0) == ["snippet:00000000000000000000000000000002", "snippet:00000000000000000000000000000002"])
-        // ↵ runs the row's first action; ⌘↵ the core gives views no word for.
-        #expect(rig.runs.map(\.1) == [rig.views.top?.selectedItem?.actions.first?.rawValue, nil])
+        // ↵ runs the row's first action; ⌘↵ nothing, its section having no
+        // `secondary` for it.
+        #expect(rig.runs.map(\.0) == ["snippet:00000000000000000000000000000002"])
+        #expect(rig.runs.map(\.1) == [rig.views.top?.selectedItem?.actions.first?.rawValue])
         rig.views.clicked("snippet:00000000000000000000000000000004")
         #expect(rig.views.top?.selected == 3)
         #expect(rig.runs.last?.0 == "snippet:00000000000000000000000000000004")

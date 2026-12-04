@@ -97,7 +97,7 @@ extension PanelCoreTests {
     func testBudgetKeystrokeToFirstChunk() async throws {
         try budgetsOnly()
         let typed = Array("abcdefghijklmnopqrstuvwxyzabcd")
-        var searches: [String: LauncherAnswers.Search] = [:]
+        var searches: [String: SearchAnswer] = [:]
         for end in 1...typed.count {
             let text = String(typed[0..<end])
             searches[text] = .init(sections: [ResultSection(heading: "Found", items: [Self.row("row \(text)"), Self.row("more \(text)")])])

@@ -22,7 +22,7 @@ final class CoreSocketTests: XCTestCase {
     static let quick = CoreConnection.Options(
         helloTimeout: .milliseconds(500), backoff: Backoff(first: .milliseconds(20), limit: .milliseconds(100)))
 
-    static let saf = LauncherAnswers.Search(sections: [
+    static let saf = SearchAnswer(sections: [
         ResultSection(heading: "Applications", items: [Item(id: "app:/Applications/Safari.app", source: "app", title: "Safari")]),
     ])
 
@@ -47,7 +47,7 @@ final class CoreSocketTests: XCTestCase {
         XCTAssertEqual(found.seq, 4)
         let methods = await core.methods
         XCTAssertEqual(methods.first, "hello")
-        XCTAssertEqual(Set(methods), ["hello", "subscribe", Contract.Methods.Attach.name, LauncherAnswers.searchMethod])
+        XCTAssertEqual(Set(methods), ["hello", "subscribe", Contract.Methods.Attach.name, Contract.Methods.NativeSearch.name])
         await connection.stop()
     }
 
@@ -57,7 +57,7 @@ final class CoreSocketTests: XCTestCase {
     func testKillAndRestart() async throws {
         let path = FakeCoreServer.temporaryPath()
         let first = FakeCore(scenario: FakeScenario(
-            name: "t", searches: ["saf": Self.saf], delays: [LauncherAnswers.searchMethod: 10_000]))
+            name: "t", searches: ["saf": Self.saf], delays: [Contract.Methods.NativeSearch.name: 10_000]))
         var server = try FakeCoreServer(path: path, core: first)
         let link = CoreLink(CoreConnector.connection(trust: try Self.ownTrust(), hello: CoreHello(), path: { path }, options: Self.quick))
         let results = ResultsModel()
@@ -69,7 +69,7 @@ final class CoreSocketTests: XCTestCase {
         try await eventually("connected") { link.status == .connected }
 
         let call = Task { try await link.connection.search("saf", seq: 1) }
-        try await eventually("the search to reach the core") { await first.methods.contains(LauncherAnswers.searchMethod) }
+        try await eventually("the search to reach the core") { await first.methods.contains(Contract.Methods.NativeSearch.name) }
         await server.stopAndWait()
         do {
             _ = try await call.value

@@ -62,7 +62,7 @@ private func watch(_ connection: CoreConnection) -> Collected {
 private let quick = CoreConnection.Options(
     helloTimeout: .milliseconds(300), backoff: Backoff(first: .milliseconds(10), limit: .milliseconds(40)))
 
-private let saf = LauncherAnswers.Search(
+private let saf = SearchAnswer(
     sections: [ResultSection(heading: "Applications", items: [Item(id: "app:/Applications/Safari.app", source: "app", title: "Safari")])])
 
 struct CoreSessionTests {
@@ -92,12 +92,12 @@ struct CoreSessionTests {
     }
 
     @Test func aCancelledCallFailsAtOnceAndTheCoreIsTold() async throws {
-        let core = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], delays: [LauncherAnswers.searchMethod: 400]))
+        let core = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], delays: [Contract.Methods.NativeSearch.name: 400]))
         let session = CoreSession(channel: await core.connectInMemory())
         await session.start()
         _ = try await session.call(CoreHello.method, CoreHello(version: "t").params)
         let call = Task { try await session.search("saf", seq: 1) }
-        try await eventually("the search to reach the core") { await core.methods.contains(LauncherAnswers.searchMethod) }
+        try await eventually("the search to reach the core") { await core.methods.contains(Contract.Methods.NativeSearch.name) }
         let started = Date()
         call.cancel()
         await #expect(throws: CancellationError.self) { try await call.value }
@@ -111,12 +111,12 @@ struct CoreSessionTests {
     }
 
     @Test func callsInFlightFailWhenTheConnectionEnds() async throws {
-        let core = FakeCore(scenario: FakeScenario(name: "t", delays: [LauncherAnswers.searchMethod: 5_000]))
+        let core = FakeCore(scenario: FakeScenario(name: "t", delays: [Contract.Methods.NativeSearch.name: 5_000]))
         let session = CoreSession(channel: await core.connectInMemory())
         await session.start()
         _ = try await session.call(CoreHello.method, CoreHello(version: "t").params)
         let call = Task { try await session.search("saf", seq: 1) }
-        try await eventually("the search to reach the core") { await core.methods.contains(LauncherAnswers.searchMethod) }
+        try await eventually("the search to reach the core") { await core.methods.contains(Contract.Methods.NativeSearch.name) }
         await core.dropAll()
         await #expect(throws: CoreCallError.lost) { try await call.value }
         #expect(await session.untilEnded() == .lost)
@@ -219,7 +219,7 @@ struct CoreConnectionTests {
     /// The core goes away mid-call and comes back: the call fails, the rows
     /// are to be dimmed, then fetched again once it is back.
     @Test func killAndRestart() async throws {
-        let first = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], delays: [LauncherAnswers.searchMethod: 5_000]))
+        let first = FakeCore(scenario: FakeScenario(name: "t", searches: ["saf": saf], delays: [Contract.Methods.NativeSearch.name: 5_000]))
         let slot = CoreSlot()
         await slot.put(first)
         let connection = CoreConnection(connect: { try await slot.connect() }, hello: CoreHello(), options: quick)
@@ -227,7 +227,7 @@ struct CoreConnectionTests {
         await connection.start()
         try await eventually("connected") { await connection.status == .connected }
         let call = Task { try await connection.search("saf", seq: 1) }
-        try await eventually("the search to reach the core") { await first.methods.contains(LauncherAnswers.searchMethod) }
+        try await eventually("the search to reach the core") { await first.methods.contains(Contract.Methods.NativeSearch.name) }
 
         await slot.put(nil)
         await first.dropAll()
@@ -260,7 +260,7 @@ struct CoreConnectionTests {
         #expect(await connection.status == .connecting)
         let found = try await connection.search("saf", seq: 1)
         #expect(found.sections == saf.sections)
-        #expect(await late.methods == ["hello", "subscribe", "launcher.attach", LauncherAnswers.searchMethod])
+        #expect(await late.methods == ["hello", "subscribe", "launcher.attach", Contract.Methods.NativeSearch.name])
         await connection.stop()
 
         let silent = FakeCore(scenario: FakeScenario(name: "t", delays: ["hello": 60_000]))

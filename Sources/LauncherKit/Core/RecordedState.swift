@@ -61,7 +61,7 @@ extension FakeScenario {
         let selected = rows.indices.contains(shown.selected) ? rows[shown.selected] : nil
         var footers: [String: [FooterShown.Entry]] = [:]
         if let selected, let entries = shown.footer?.entries, !entries.isEmpty { footers[selected.id] = entries }
-        searches[shown.query] = LauncherAnswers.Search(
+        searches[shown.query] = SearchAnswer(
             sections: sections, notes: shown.notes, aliases: shown.aliases, footers: footers)
         if let selected, let said {
             runs[selected.id] = [(try? JSONValue(encoding: Contract.RunAnswer.done(hide: false, toast: said))) ?? .null]

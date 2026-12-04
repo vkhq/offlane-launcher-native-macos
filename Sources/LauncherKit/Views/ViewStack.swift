@@ -56,6 +56,12 @@ public struct OpenView: Sendable, Equatable {
         return rows.indices.contains(selected) ? rows[selected] : nil
     }
 
+    /// What ⌘↵ runs on a row: what its section's `secondary` says; nil,
+    /// nothing.
+    public func secondary(for itemId: String) -> Contract.ActionId? {
+        sections.first { $0.items.contains { $0.id == itemId } }?.secondary?[itemId]
+    }
+
     /// A list's rows as the result list draws them: each section headed by
     /// its title, else the view's (as the reference heads them), the
     /// selected row, and words in place of rows when there are none.

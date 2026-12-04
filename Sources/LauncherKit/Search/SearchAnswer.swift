@@ -1,0 +1,91 @@
+import Foundation
+
+/// What the core found for what is typed, as the panel draws it: the
+/// core's `launcher.native.search` answer (`Contract.NativeSearchAnswer`),
+/// its rows read as `Item`s. The sections come in the core's order, with
+/// the notes under them, the person's aliases for the rows, each row's
+/// footer (what ↵, ⌘↵ and ⌘K do to it), and what ⌘↵ runs.
+///
+/// The answer to the search is part 0; rows that come later (files) come
+/// on `launcher:native-results`, each the whole answer again with a higher
+/// `part`, until one says `done`. The launcher draws each as it comes, and
+/// merges nothing.
+///
+/// Read from and written as the core's own type, so what goes over the
+/// wire is always the schema's shape.
+public struct SearchAnswer: Codable, Sendable, Equatable {
+    /// The topic later parts come on (one of `Contract.Topic`).
+    public static let topic = "launcher:native-results"
+
+    public var seq: Int
+    /// Which part of the answer this is: a lower one arriving after a
+    /// higher one is dropped.
+    public var part: Int
+    /// Whether more parts may come.
+    public var done: Bool
+    public var sections: [ResultSection]
+    public var notes: [ResultsShown.Note]
+    public var aliases: [String: String]
+    public var footers: [String: [FooterShown.Entry]]
+    /// What ⌘↵ runs, by row id (an `ActionId`); a row without one has
+    /// nothing for ⌘↵. ↵ runs the first of the row's own `actions`.
+    public var secondary: [String: String]
+
+    public init(
+        seq: Int = 0, part: Int = 0, done: Bool = true, sections: [ResultSection] = [],
+        notes: [ResultsShown.Note] = [], aliases: [String: String] = [:],
+        footers: [String: [FooterShown.Entry]] = [:], secondary: [String: String] = [:]
+    ) {
+        self.seq = seq
+        self.part = part
+        self.done = done
+        self.sections = sections
+        self.notes = notes
+        self.aliases = aliases
+        self.footers = footers
+        self.secondary = secondary
+    }
+
+    /// The core's answer, as the panel draws it. A note of a kind this
+    /// launcher doesn't know is drawn as a note.
+    public init(_ answer: Contract.NativeSearchAnswer) {
+        self.init(
+            seq: answer.seq, part: answer.part, done: answer.done,
+            sections: answer.sections.map { ResultSection(heading: $0.heading, items: $0.items.map(Item.init)) },
+            notes: answer.notes.map { ResultsShown.Note(text: $0.text, kind: $0.kind == .empty ? .empty : .note) },
+            aliases: answer.aliases,
+            footers: answer.footers.mapValues { $0.map { FooterShown.Entry(label: $0.label, keys: $0.keys) } },
+            secondary: answer.secondary.mapValues(\.rawValue))
+    }
+
+    /// As the core sends it (the fake core's answers).
+    public var wire: Contract.NativeSearchAnswer {
+        get throws {
+            Contract.NativeSearchAnswer(
+                seq: seq, part: part, done: done,
+                sections: try sections.map { section in
+                    Contract.NativeSection(
+                        heading: section.heading,
+                        items: try section.items.map { try JSONValue(encoding: $0).decode(Contract.LauncherItem.self) })
+                },
+                notes: notes.map { Contract.NativeNote(text: $0.text, kind: Contract.NativeNoteKind(rawValue: $0.kind.rawValue)) },
+                aliases: aliases,
+                footers: footers.mapValues { $0.map { Contract.NativeFooterEntry(label: $0.label, keys: $0.keys) } },
+                secondary: secondary.mapValues { Contract.ActionId(rawValue: $0) })
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        self.init(try Contract.NativeSearchAnswer(from: decoder))
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        try wire.encode(to: encoder)
+    }
+
+    /// A row of this answer, by id.
+    public func item(_ id: String) -> Item? {
+        for section in sections { if let item = section.items.first(where: { $0.id == id }) { return item } }
+        return nil
+    }
+}
