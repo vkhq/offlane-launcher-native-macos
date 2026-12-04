@@ -157,6 +157,10 @@ jobs:
         if: ${{ inputs.tests }}
         run: scripts/idle-budget.sh "${{ steps.app.outputs.app }}" build/snapshots/budgets.txt
 
+      # The release's zip and SHA-256 as a tag makes them (release.yml).
+      - name: Release zip
+        run: scripts/release-zip.sh "${{ steps.app.outputs.app }}"
+
       - name: Zip
         run: |
           ditto -c -k --keepParent "${{ steps.app.outputs.app }}" offlane-launcher-native-macos.zip

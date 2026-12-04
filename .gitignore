@@ -8,3 +8,4 @@ node_modules/
 .claude/settings.local.json
 reference/harness/build/
 .e2e/
+dist/

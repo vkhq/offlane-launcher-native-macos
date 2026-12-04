@@ -1,0 +1,108 @@
+# The release artifact: a tag v<version> builds "Offlane Launcher.app" on a
+# GitHub-hosted Mac, zips it, and attaches the zip and its SHA-256 to the
+# tag's GitHub release. The app is not signed with a Developer ID (an ad hoc
+# signature only, as macOS needs to run it): Offlane's packaging embeds it as
+# Offlane.app/Contents/Library/LoginItems/Offlane Launcher.app, signs it with
+# Offlane's team and pins the zip by its SHA-256.
+#   git tag v0.1.0 && git push origin v0.1.0     (the owner)
+#   gh workflow run release.yml --ref <branch>   (a dry run: the same build,
+#                                                 kept as an artifact, no release)
+# The tag must be the version in Sources/LauncherKit/LauncherKit.swift.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: xcode-27  # macOS 27 with Xcode 27.1 and Swift 6.4
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the build number counts commits
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bootstrap (node tools)
+        run: scripts/bootstrap.sh
+
+      - name: Version
+        id: version
+        run: |
+          version="$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' Sources/LauncherKit/LauncherKit.swift)"
+          test -n "$version"
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            if [ "${GITHUB_REF_NAME}" != "v$version" ]; then
+              echo "The tag ${GITHUB_REF_NAME} isn't v$version, the version in LauncherKit.swift." >&2
+              exit 1
+            fi
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "zip=Offlane-Launcher-$version.zip" >> "$GITHUB_OUTPUT"
+
+      # What is released is what the generators and the core's pin say.
+      - name: Core reference matches CORE_PIN
+        run: scripts/update-core-reference.sh --check
+
+      - name: Generated files are current
+        run: |
+          npm run gen:tokens
+          npm run gen:art -- --no-golden
+          npm run gen:wire
+          npm run gen:keys
+          npm run gen:contract
+          git diff --exit-code -- Sources Tests
+          test -z "$(git status --porcelain -- Sources Tests)"
+
+      - name: Build the app
+        id: app
+        run: |
+          app="$(scripts/make-app.sh | tail -1)"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+
+      - name: Zip and SHA-256
+        id: zip
+        run: |
+          zip="$(scripts/release-zip.sh "${{ steps.app.outputs.app }}" | tail -1)"
+          test "$(basename "$zip")" = "${{ steps.version.outputs.zip }}"
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offlane-launcher-release
+          path: dist/
+          retention-days: 30
+
+      - name: GitHub release
+        if: ${{ steps.version.outputs.release == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          zip="${{ steps.zip.outputs.zip }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$zip" "$zip.sha256" --clobber
+          else
+            gh release create "$tag" "$zip" "$zip.sha256" --verify-tag \
+              --title "Offlane Launcher ${{ steps.version.outputs.version }}" \
+              --notes "Offlane Launcher.app, not signed with a Developer ID, for Offlane's packaging to embed and sign. SHA-256: $(cut -d' ' -f1 "$zip.sha256")"
+          fi
