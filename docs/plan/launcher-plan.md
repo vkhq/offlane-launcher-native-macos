@@ -970,9 +970,10 @@ panes, `Form`s with standard controls), not a copy of
 
 ### Phase N8: With the real core
 
-**N8.1 CI against the launcher test server.** ⏳ Waiting (written in batch
-17, 4 Dec 2026): core release v1.4.0 has the launcher's screen (L8) but not
-the launcher principal (L3) or the test server (L5).
+**N8.1 CI against the launcher test server.** ✅ Batch 17b (4 Dec 2026):
+switched on with `CORE_PIN` v1.5.0, which has the launcher principal (L3)
+and the test server (L5); green on the Mac (see Batch 17b in Native
+findings). Written in batch 17, waiting then for L3 and L5.
 
 - Build: `mac.yml` fetches the release in `CORE_PIN` and starts its
   `launcher-test-server` (plain Node, development mode, fixture apps and
@@ -984,12 +985,18 @@ the launcher principal (L3) or the test server (L5).
   - open a quicklink form, submit it, and see it listed;
   - a timer reaches the menu;
   - copy text and see a clipboard row.
-- Written and compiled; skipped while the pinned release has no test server
-  (the script says "Waiting" and the step is left out). Moving `CORE_PIN` to
-  a release with L3 and L5 switches them on; then check the script's
-  assumptions (the bin's name, `--socket`, `OFFLANE_DEV_SECRET`) and the
-  fixtures' names in `EndToEnd` against the server.
-- Needs core: L3 and L5, in a release after v1.4.0.
+- The script's assumptions checked against v1.5.0's server (run here on
+  Linux too): the bin is `launcher-test-server`, `--socket <absolute
+  path>`, `OFFLANE_DEV_SECRET` is 32 bytes as 64 hex digits (the script
+  made 16: fixed), the socket is a link to the core's own made once the
+  fixture world is in place, and goes on SIGTERM. The fixtures' names
+  are the release's `tests/fixtures/launcher/world.json` and recorded
+  session: the quicklink form's fields are `template` and `alias` (the
+  tests had `link` and `name`: fixed), and a quicklink is listed by its
+  alias.
+- The End to end step sets `OFFLANE_E2E_REQUIRED`: a missing server fails
+  the tests, and a skipped one fails the step; the server's log is shown
+  after.
 - Done when: green. `[mac]`
 
 **N8.2 On your Mac with a development core.** `npm start` in offlane-app
@@ -1063,7 +1070,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 15 ✅ | The panel built to `design/launcher-spec.md`; N5.1–N5.3 with standard controls (see Batch 15 in Native findings). **You compare the design frame with `design/launcher.svg`** | — |
 | 16 ✅ | N6.1–N6.4, N7.1, N7.2 (see Batch 16 in Native findings). **You check the launcher in fixture mode end to end** | — |
 | 17 ✅ | `CORE_PIN` v1.4.0 and the wire types generated from its schema; the launcher and its fake core on v1.4.0's own methods, events and shapes (L8, the launcher's screen); N8.3; N8.1 written and waiting (see Batch 17 in Native findings) | Core release v1.4.0 |
-| — | N8.1 switched on: move `CORE_PIN` | A core release with L3 (the launcher principal) and L5 (the test server) |
+| 17b ✅ | `CORE_PIN` v1.5.0 and the wire types regenerated from it; the native search, its results topic, `secondary` and ⌘K's filter taken from the core's types (nothing provisional left); the codec checked against the release's golden frames and recorded session; N8.1 switched on (see Batch 17b in Native findings) | Core release v1.5.0 (L3, L5) |
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
 | 18 ✅ | N9.1, N9.2 (see Batch 18 in Native findings). **You do the VoiceOver session and M2** (section 9, Batch 18) | — |
 | 19 | N10.1. Then N10.2 with you | Core plan L6 and C8.4 |
@@ -3050,6 +3057,80 @@ What the batches learned, newest last.
   there, then the findings above, all fixed. One run had two panel
   behaviour tests time out once (focus settling under load); they passed
   on every run after.
+
+**Batch 17b (core v1.5.0: the native search is the core's; N8.1 on), 4 Dec 2026**
+
+- **`CORE_PIN` is v1.5.0.** `scripts/update-core-reference.sh` also copies
+  the launcher fixtures packed in the release's tarball
+  (`tests/fixtures/launcher/`: `messages.json`, a launcher's session with
+  the test server recorded from the socket; `frames.json`, each message as
+  the core's encoder frames it, and a binary frame; `world.json`, the
+  server's apps, files, quicklinks, snippets and timer), checked by
+  `--check` with the rest. The wire files at the tag are unchanged from
+  v1.4.0. `npm run gen:contract` makes the new methods and shapes:
+  `launcher.native.search` (`NativeSearchParams`, `NativeSearchAnswer`,
+  `NativeSection`, `NativeNote`, `NativeFooterEntry`), the
+  `launcher:native-results` topic, `secondary` on a view's sections and
+  `filter` on `launcher.actions`; `seq` and `part` are whole numbers
+  (`Int`) by the generator's list, the schema saying only `number`.
+- **Nothing provisional is left.** `LauncherAnswers` is gone: the search is
+  `Contract.Methods.NativeSearch`, read as `SearchAnswer`
+  (`Search/SearchAnswer.swift`: the panel's rows made from
+  `Contract.NativeSearchAnswer`, and written back as it, so the fake core
+  speaks the schema's shape); the calls the panel makes most are in
+  `Core/CoreCalls.swift`. `SchemaCheck` lets nothing past the schema now.
+  The core sends `launcher:native-results` only to a connection that
+  follows it (the launcher follows every topic it knows, so it does); the
+  fake core does the same.
+- **⌘↵ in a view's list** runs what its section's `secondary` says, else
+  nothing (it ran nothing useful before: a run with no action).
+- **⌘K's filter.** `actions(for:filter:)` sends the core's `filter`; ⌘K
+  stays the native menu (batch 14, the HIG review in 18), whose type
+  select finds an item by its first letters, so the panel doesn't send a
+  filter yet. A filter field at the top of the menu (as the Help menu's
+  search) would be the place to use it, if you want one.
+- **The codec against the release** (`CoreFixturesTests`, LauncherKit):
+  every message of the recorded session written by the launcher's encoder
+  is the core's frame byte for byte, and the binary frame too; each side's
+  frames, read as one stream cut at odd places, are its messages in
+  order; the whole session fits the schema both ways; every native search
+  answer and every event is read as its generated type and written back
+  unchanged; and "saf" draws Safari first, with its footer, and the late
+  files come as part 1 on their topic.
+- **N8.1 on.** The Core test server step runs `scripts/core-test-server.sh`
+  (the release's tarball, checked against its SHA-256, `npm install` of
+  its dependencies, the server on `/tmp/ofl-e2e-<pid>.sock`), then the End
+  to end step runs `EndToEnd` against it, which must run (a skip fails the
+  step). What the real core showed up, fixed: the development secret is
+  32 bytes (the script made 16); the quicklink form's fields are
+  `template` and `alias`, and a quicklink is listed by its alias;
+  Clipboard History shows what the core had read when it opened, and the
+  core reads the pasteboard in its own time, so the test opens it again
+  until the copy is there.
+- **Requests for the core** (left from batch 17, and new):
+  - **A packaged launcher's proof.** The launcher principal wants `proof`
+    from a packaged launcher: the HMAC of the challenge under the app's
+    secret (as the app proves itself). How the launcher reads that secret
+    (a shared keychain item, or the app handing it over when it starts
+    the launcher) is for the core and the app to say; needed for N10.2.
+  - The words of ⌘K's group headings (`file` → File, `tools` → Tools) and
+    the menu's "5 Minutes" are still the reference page's, written in the
+    launcher; the core could send them.
+  - `ActionId` is closed and has no `open-with`: the tour uses `do`.
+  - A run's effects that fail on the screen (a paste refused) have no
+    report back from a run (`carriedOut` is only for the core's own
+    `effects` request); the launcher says "Couldn't paste…" itself.
+  - Paste of a picture: `paste` carries text only.
+  - `openPage` for the native launcher: which page shows is Offlane's.
+  - `rejected` in the settings state: taken as "the hotkey asked for
+    wasn't held", the hotkey before kept; confirm.
+  - `followRun` and `pillOf`: stored, nothing drawn yet.
+  - A view's rows have no footer entries (the search's rows have
+    `footers`): the bar under a list view shows none, only a note.
+  - `seq` and `part` could be `integer` in the schema.
+  - The recorded session's welcome says `core: "1.4.1"` (recorded before
+    the version moved); the server itself says 1.5.0.
+- **Verified.** VERIFIED
 
 ## 10. Risks
 
