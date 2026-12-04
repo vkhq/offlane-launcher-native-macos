@@ -19,14 +19,16 @@ final class PanelFade {
         endGhost()
         guard animated else {
             panel.alphaValue = 1
+            panel.shade?.alphaValue = 1
             return
         }
         panel.alphaValue = 0
+        // Its shadow with it.
+        panel.shade?.alphaValue = 0
         NSAnimationContext.runAnimationGroup { context in
             context.duration = PanelMotion.fadeIn
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
             panel.animator().alphaValue = 1
-            // Its shadow with it (set to 0 with the panel, just above).
             panel.shade?.animator().alphaValue = 1
         }
     }

@@ -99,8 +99,7 @@ final class LauncherPanel: NSPanel {
     private var placingShade = false
 
     /// Puts the shadow where the panel is: behind it while it shows;
-    /// gone while it doesn't. (Its alpha follows the panel's as that is
-    /// set, and fades with it in `PanelFade`.)
+    /// gone while it doesn't. (It fades in with the panel in `PanelFade`.)
     func placeShade() {
         guard let shade, !placingShade else { return }
         // Adding or taking away a child window may order this one again.
@@ -144,10 +143,6 @@ final class LauncherPanel: NSPanel {
     override func setFrame(_ frameRect: NSRect, display flag: Bool) {
         super.setFrame(frameRect, display: flag)
         placeShade()
-    }
-
-    override var alphaValue: CGFloat {
-        didSet { shade?.alphaValue = alphaValue }
     }
 
     /// What is drawn over the material, once set.

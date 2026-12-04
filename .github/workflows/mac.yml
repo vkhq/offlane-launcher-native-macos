@@ -77,6 +77,16 @@ jobs:
           SNAPSHOT_RECORD: ${{ inputs.record && '1' || '' }}
         run: swift test --parallel 2>&1 | tee test-log.txt
 
+      # A test that crashed says where in macOS's crash report.
+      - name: Crash reports
+        if: ${{ failure() && inputs.tests }}
+        run: |
+          for f in ~/Library/Logs/DiagnosticReports/*.ips; do
+            [ -f "$f" ] || continue
+            echo "== $f"
+            head -c 60000 "$f"
+          done
+
       - name: Build the app
         id: app
         run: |
