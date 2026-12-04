@@ -70,6 +70,12 @@ public struct FakeScenario: Codable, Sendable, Equatable {
     public var delays: [String: Int]
     /// Sent once events are subscribed to.
     public var events: [Event]
+    /// What `launcher.settings.get` answers at first; the fake core then
+    /// keeps them, changed as asked. Nil: the settings methods fail.
+    public var settings: Contract.LauncherSettingsState?
+    /// What `launcher.menu` answers at first; pausing clipboard history
+    /// changes it.
+    public var menu: LauncherAnswers.Menu?
 
     public init(
         name: String, hello: JSONValue? = nil, refuseHello: Bool = false,
@@ -77,7 +83,8 @@ public struct FakeScenario: Codable, Sendable, Equatable {
         searchDelays: [String: Int] = [:], shown: LauncherAnswers.Shown? = nil,
         actions: [String: LauncherAnswers.Actions] = [:],
         runs: [String: [JSONValue]] = [:], drags: [String: JSONValue] = [:], undo: [JSONValue] = [], views: [String: [JSONValue]] = [:],
-        delays: [String: Int] = [:], events: [Event] = []
+        delays: [String: Int] = [:], events: [Event] = [],
+        settings: Contract.LauncherSettingsState? = nil, menu: LauncherAnswers.Menu? = nil
     ) {
         self.name = name
         self.hello = hello
@@ -93,12 +100,15 @@ public struct FakeScenario: Codable, Sendable, Equatable {
         self.views = views
         self.delays = delays
         self.events = events
+        self.settings = settings
+        self.menu = menu
     }
 
     public static func actionsKey(_ itemId: String, _ filter: String) -> String { "\(itemId)\t\(filter)" }
 
     private enum CodingKeys: String, CodingKey {
         case name, hello, refuseHello, searches, chunks, searchDelays, shown, actions, runs, drags, undo, views, delays, events
+        case settings, menu
     }
 
     public init(from decoder: Decoder) throws {
@@ -117,7 +127,9 @@ public struct FakeScenario: Codable, Sendable, Equatable {
             undo: try c.decodeIfPresent([JSONValue].self, forKey: .undo) ?? [],
             views: try c.decodeIfPresent([String: [JSONValue]].self, forKey: .views) ?? [:],
             delays: try c.decodeIfPresent([String: Int].self, forKey: .delays) ?? [:],
-            events: try c.decodeIfPresent([Event].self, forKey: .events) ?? [])
+            events: try c.decodeIfPresent([Event].self, forKey: .events) ?? [],
+            settings: try c.decodeIfPresent(Contract.LauncherSettingsState.self, forKey: .settings),
+            menu: try c.decodeIfPresent(LauncherAnswers.Menu.self, forKey: .menu))
     }
 }
 
@@ -132,9 +144,24 @@ public actor FakeCore {
     /// Every request and notification the launcher sent, in order.
     public private(set) var received: [WireMessage] = []
     private var cancelled: Set<Int> = []
+    /// The settings as the launcher changed them.
+    public private(set) var settings: Contract.LauncherSettingsState?
+    /// The menu as pausing clipboard history changed it.
+    public private(set) var menu: LauncherAnswers.Menu?
 
     public init(scenario: FakeScenario) {
         self.scenario = scenario
+        settings = scenario.settings
+        menu = scenario.menu
+    }
+
+    /// Changes the settings as something else would (⌘K's Set Hotkey, the
+    /// other window), and says so to every connection.
+    public func changeSettings(_ change: @Sendable (inout Contract.LauncherSettingsState) -> Void) {
+        guard var now = settings else { return }
+        change(&now)
+        settings = now
+        if let payload = try? JSONValue(encoding: now) { send(event: LauncherAnswers.settingsEvent, payload: payload) }
     }
 
     /// A connection to this fake core in memory: the launcher's end.
@@ -344,12 +371,82 @@ public actor FakeCore {
             let turn = runsUsed["\t\(use)", default: 0]
             runsUsed["\t\(use)"] = turn + 1
             return .success(answers[min(turn, answers.count - 1)])
+        case LauncherAnswers.menuMethod:
+            return encoded(menu ?? LauncherAnswers.Menu())
+        case LauncherAnswers.clipboardPauseMethod:
+            let minutes = params["minutes"]?.safeInteger ?? 0
+            if menu?.clipboard != nil {
+                menu?.clipboard = LauncherAnswers.Menu.Clipboard(paused: minutes > 0, until: minutes > 0 ? "for \(minutes) min" : nil)
+            }
+            return encoded(menu ?? LauncherAnswers.Menu())
+        case let method where method.hasPrefix("launcher.settings."):
+            return settingsAnswer(method, params)
         case LauncherAnswers.dragMethod:
             let id = params["itemId"]?.stringValue ?? ""
             return .success(scenario.drags[id] ?? ["kind": "done", "hide": false])
         default:
             return .failure(CoreError(code: ErrorCode.noMethod, message: "The fake core has no \(request.method)."))
         }
+    }
+
+    /// The settings methods, on the settings this fake core keeps.
+    private func settingsAnswer(_ method: String, _ params: JSONObject) -> Result<JSONValue, CoreError> {
+        guard var now = settings else {
+            return .failure(CoreError(code: ErrorCode.noMethod, message: "The fake core has no settings."))
+        }
+        now.rejected = nil
+        let text = { (key: String) in params[key]?.stringValue ?? "" }
+        switch method {
+        case Contract.Methods.SettingsGet.name:
+            break
+        case Contract.Methods.SettingsSet.name:
+            guard let patch = try? JSONValue.object(params).decode(Contract.LauncherSettingsPatch.self) else {
+                return .failure(CoreError(code: ErrorCode.badParams, message: "Not a settings patch."))
+            }
+            Self.apply(patch, to: &now)
+        case Contract.Methods.SettingsRemoveBinding.name:
+            now.bindings.removeAll { $0.itemId == text("itemId") }
+        case Contract.Methods.SettingsRemovePin.name:
+            now.pins.removeAll { $0.id == text("id") }
+        case Contract.Methods.SettingsRemoveExcludedApp.name:
+            now.clipboardHistory.excludedApps.removeAll { $0.bundleId == text("bundleId") }
+        case LauncherAnswers.addExcludedAppMethod:
+            let path = text("path")
+            let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+            now.clipboardHistory.excludedApps.append(Contract.ExcludedApp(bundleId: "fake.\(name)", name: name))
+        case LauncherAnswers.chooseScriptsFolderMethod:
+            now.scriptsFolder = text("path")
+        case Contract.Methods.SettingsOpenScriptsFolder.name:
+            if now.scriptsFolder == nil { now.scriptsFolder = "~/Library/Application Support/Offlane/Scripts" }
+        case Contract.Methods.SettingsTurnOffScripts.name:
+            now.scriptsFolder = nil
+            now.scripts.count = 0
+        case Contract.Methods.SettingsResetDatabase.name:
+            now.databaseProblem = nil
+        case Contract.Methods.SettingsResetLearning.name, Contract.Methods.SettingsRequestPermission.name:
+            return .success(.null)
+        default:
+            return .failure(CoreError(code: ErrorCode.noMethod, message: "The fake core has no \(method)."))
+        }
+        settings = now
+        return encoded(now)
+    }
+
+    /// A patch's fields set on the settings, as the core sets them.
+    static func apply(_ patch: Contract.LauncherSettingsPatch, to state: inout Contract.LauncherSettingsState) {
+        if let value = patch.hotkey { state.hotkey = value }
+        if let value = patch.returnOnFile { state.returnOnFile = value }
+        if let value = patch.enabled { state.enabled = value }
+        if let value = patch.useFinderSelection { state.useFinderSelection = value }
+        if let value = patch.showInMenuBar { state.showInMenuBar = value }
+        if let value = patch.showOn { state.showOn = value }
+        if let value = patch.notifyRuns { state.notifyRuns = value }
+        if let value = patch.saveResults { state.saveResults = value }
+        if let value = patch.confirmSeconds { state.confirmSeconds = value }
+        if let value = patch.justNow { state.justNow = value }
+        if let value = patch.openAtLogin { state.openAtLogin = value ? .on : .off }
+        if let value = patch.clipboardHistory?.enabled { state.clipboardHistory.enabled = value }
+        if let value = patch.clipboardHistory?.retentionDays { state.clipboardHistory.retentionDays = value }
     }
 
     /// What came with a run put into its answer's strings.

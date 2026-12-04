@@ -46,7 +46,7 @@ extension FakeScenario {
     /// With `away`, the state was recorded while the core was away: its rows
     /// are served without the dimming and note the launcher adds itself.
     public init(recorded shown: ResultsShown, name: String, away: Bool = false) {
-        self.init(name: name)
+        self.init(name: name, settings: Self.sampleSettings(), menu: Self.sampleMenu)
         var sections = shown.sections
         var said = shown.footer?.said
         if away {

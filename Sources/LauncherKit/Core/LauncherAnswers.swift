@@ -238,10 +238,13 @@ public enum LauncherAnswers {
         /// For a run after a choice: what was chosen.
         public var chosen: Chosen?
         public var context: RunContext?
+        /// Run by its own hotkey, the panel not up: a view it opens shows
+        /// the panel; a note is said in a small notice of its own.
+        public var hotkey: Bool?
 
         public init(
             itemId: String, action: String? = nil, secondary: Bool? = nil, query: String? = nil,
-            token: String? = nil, chosen: Chosen? = nil, context: RunContext? = nil
+            token: String? = nil, chosen: Chosen? = nil, context: RunContext? = nil, hotkey: Bool? = nil
         ) {
             self.itemId = itemId
             self.action = action
@@ -250,6 +253,7 @@ public enum LauncherAnswers {
             self.token = token
             self.chosen = chosen
             self.context = context
+            self.hotkey = hotkey
         }
     }
 }

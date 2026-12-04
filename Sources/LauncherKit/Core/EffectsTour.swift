@@ -10,7 +10,8 @@ extension FakeScenario {
     /// Look, copy the file, drag it out), a clipboard copy (paste, or copy
     /// with a note where pasting can't be done), a quicklink that reads what
     /// is selected, a command that has a folder chosen, and Move to Trash
-    /// asked for twice, then ⌘Z. Each answer is what the core is asked to
+    /// asked for twice, then ⌘Z. Its settings give TextEdit a hotkey
+    /// (⌃⌥T), and its menu has a timer to cancel. Each answer is what the core is asked to
     /// send for such a row; the fake core decides nothing either, it plays
     /// them back.
     public static var effectsTour: FakeScenario {
@@ -133,8 +134,15 @@ extension FakeScenario {
                     .chooseFolder(Effect.Choose(then: Effect.Then(itemId: ids.folder, action: "run"), prompt: "Choose")),
                 ], hide: false)],
                 "\(ids.folder) run then": [done([], hide: false, toast: "Chose {chosen.folder}", thenHide: true)],
+                // The menu bar's timer.
+                "timer:tea cancel-timer": [done([], hide: false, toast: "Tea cancelled (not really: a fixture)")],
             ],
             drags: [ids.file: done([.dragOut(Effect.DragOut(paths: [file]))], hide: false)],
-            undo: ["Put SystemVersion.plist back (not really: a fixture)"])
+            undo: ["Put SystemVersion.plist back (not really: a fixture)"],
+            // ⌃⌥T opens TextEdit from any app, as an item's hotkey.
+            settings: sampleSettings(bindings: [
+                Contract.BindingRow(itemId: ids.app, title: "TextEdit", alias: "te", hotkey: "Control+Alt+T"),
+            ]),
+            menu: sampleMenu)
     }
 }

@@ -244,4 +244,34 @@ struct DrivenStateTests {
         #expect(rig.last == recorded)
         await rig.close()
     }
+
+    /// An item's hotkey runs it with the panel not up: the core is told so,
+    /// what it says (its note, a failed effect) goes to the notice, and a
+    /// view it opens is the panel's.
+    @Test func anItemsHotkeyRunsWithoutThePanel() async {
+        let rig = await DriverRig(FakeScenario(
+            name: "hotkey",
+            runs: [
+                "app:te": [["kind": "done", "hide": true, "toast": "Opened TextEdit"]],
+                "quicklink:q": [["kind": "done", "hide": false, "effects": [["type": "toast", "text": "Searched"]]]],
+                "command:list": [["kind": "push", "viewId": "v1", "view": ["kind": "page", "title": "Page", "markdown": "Hi"]]],
+            ]))
+        var notices: [String] = []
+        let host = RecordingHost()
+        rig.driver.host = host
+        rig.driver.onNotice = { notices.append($0) }
+        rig.driver.hotkeyPressed("app:te", frontApp: front)
+        await rig.until("the note") { notices == ["Opened TextEdit"] }
+        let asked = await rig.requests(LauncherAnswers.runMethod)
+        #expect(asked.first?.objectValue?["hotkey"] == true)
+        #expect(asked.first?.objectValue?["itemId"] == "app:te")
+        #expect(rig.drawn.isEmpty)
+        rig.driver.hotkeyPressed("quicklink:q", frontApp: nil)
+        await rig.until("the effect's note") { notices.last == "Searched" }
+        rig.driver.hotkeyPressed("command:list", frontApp: nil)
+        await rig.until("the view") { rig.results.count == 3 }
+        if case .push(let push) = rig.results.last { #expect(push.viewId == "v1") } else { Issue.record("no view") }
+        #expect(rig.drawn.isEmpty)
+        await rig.close()
+    }
 }

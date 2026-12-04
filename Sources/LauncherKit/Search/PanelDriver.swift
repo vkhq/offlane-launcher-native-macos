@@ -57,6 +57,9 @@ public final class PanelDriver {
     public var onRunResult: (Contract.RunResult) -> Void = { _ in }
     /// A call to the core failed.
     public var onError: (any Error) -> Void = { _ in }
+    /// What a run whose panel isn't up says (an item's hotkey): its note,
+    /// for a small notice of its own.
+    public var onNotice: (String) -> Void = { _ in }
 
     public init(core: any CoreCaller) {
         self.core = core
@@ -268,6 +271,30 @@ public final class PanelDriver {
         }
     }
 
+    /// An item's hotkey was pressed: it runs with the panel not up, its
+    /// effects carried out and what it says given to `onNotice`; a view it
+    /// opens is the panel's (`onRunResult`), which shows for it.
+    public func hotkeyPressed(_ itemId: String, frontApp: LauncherAnswers.FrontApp?) {
+        let params = LauncherAnswers.RunParams(
+            itemId: itemId, context: LauncherAnswers.RunContext(frontApp: frontApp), hotkey: true)
+        let core = core
+        Task { @MainActor [weak self] in
+            do {
+                let result = try await core.run(params)
+                guard let self else { return }
+                if case .done(let done) = result, let toast = done.toast { self.onNotice(toast) }
+                await self.carryOut(result.effects, frontApp: frontApp, turn: Self.unshown)
+                self.onRunResult(result)
+            } catch {
+                self?.onNotice(error is CoreCallError ? "\(error)" : error.localizedDescription)
+                self?.onError(error)
+            }
+        }
+    }
+
+    /// The turn of a run with no panel up.
+    static let unshown = -1
+
     /// What is typed in the search field.
     public var query: String { presentation.query }
 
@@ -413,7 +440,7 @@ public final class PanelDriver {
                 case .hide:
                     host.hidePanel()
                 case .toast(let toast):
-                    if turn == showTurn { say(toast.text) }
+                    if turn == showTurn { say(toast.text) } else if turn == Self.unshown { onNotice(toast.text) }
                 case .open(let open):
                     try await host.open(open)
                 case .reveal(let reveal):
@@ -444,7 +471,8 @@ public final class PanelDriver {
                     continue
                 }
             } catch {
-                if turn == showTurn { say(error is EffectError ? "\(error)" : error.localizedDescription) }
+                let said = error is EffectError ? "\(error)" : error.localizedDescription
+                if turn == showTurn { say(said) } else if turn == Self.unshown { onNotice(said) }
                 onError(error)
                 return
             }
