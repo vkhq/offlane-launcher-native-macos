@@ -874,7 +874,7 @@ them. `[kit][mac]`
 Revised in batch 11: the views use system components; the reference's
 `views/*` say what each shows, not how it looks.
 
-**N5.1 View stack and list view.**
+**N5.1 View stack and list view.** ✅ Batch 15 (4 Dec 2026).
 
 - Build:
   - push and pop from `pushView` effects and `viewPatch` events;
@@ -888,14 +888,16 @@ Revised in batch 11: the views use system components; the reference's
 - Done when: behaviour tests (push, pop, Esc, search, filter) pass and states
   19 and 20 have reviewed goldens. `[mac]`
 
-**N5.2 Detail view.** Build: the core's markdown through
+**N5.2 Detail view.** ✅ Batch 15 (4 Dec 2026). Build: the core's markdown through
 `AttributedString(markdown:)` with the system's text styles (headings,
 lists, quotes, inline and block code in the monospaced system font),
 selectable text, and the metadata column as label/value pairs. Done when:
 state 21 has a reviewed golden and its text is selectable and readable by
 VoiceOver. `[mac]`
 
-**N5.3 Form view.**
+**N5.3 Form view.** ✅ Batch 15 (4 Dec 2026); state 23 is the system's
+pop-up menu now (no golden), and `launcher.checkHotkey` is a request for
+the core (see Batch 15 in Native findings).
 
 - Build: a SwiftUI `Form` (`.formStyle(.grouped)` or columns, by eye) with
   standard controls: `TextField`, `TextEditor` for multiline, `Toggle` for
@@ -1044,7 +1046,7 @@ copy of the launcher is refused; every row of section 9. `[owner]`
 | 12 ✅ | NR.1 (system text), NR.2 (system colours, appearance, material) (see Batch 12 in Native findings) | — |
 | 13 ✅ | NR.3 (native list), NR.6 (footer and notes), NR.7 (motion), NR.8 (see Batch 13 in Native findings) | — |
 | 14 ✅ | NR.4 (VoiceOver, keyboard access), NR.5 (⌘K as a menu) (see Batch 14 in Native findings). **You check the reworked panel in fixture mode, light and dark** | — |
-| 15 | N5.1–N5.3 with standard controls | — |
+| 15 ✅ | The panel built to `design/launcher-spec.md`; N5.1–N5.3 with standard controls (see Batch 15 in Native findings). **You compare the design frame with `design/launcher.svg`** | — |
 | 16 | N6.1–N6.4, N7.1, N7.2. **You check the launcher in fixture mode end to end** | — |
 | 17 | N8.1, N8.3 | **Core release `1.3.0`** (core plan wave 14) |
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
@@ -1317,6 +1319,25 @@ for a failing Mac run.
   - rows and selection;
   - ⌘K;
   - Reduce Transparency on.
+- **The design (batch 15):** in the Mac build's `snapshots` artifact,
+  `design-frame-dark.png` beside `design/launcher.svg`: fill, border,
+  corners, shadow, the search bar, rows and headers, the fade, the pills
+  and keycaps. Then in fixture mode, light and dark (the panel stays
+  dark), with Increase Contrast and with Reduce Transparency: the shadow
+  round the panel on a light and a dark desktop, and that it goes at once
+  as the panel fades out.
+- **N5 (fixture mode or the real core):**
+  - a list view (snippets): typing (searched by the core), ↑↓, ↵ and ⌘↵,
+    Back, Esc and ⌘[; the filter pill's menu (clipboard history), the
+    detail pane following the selection;
+  - a page (About): the text selectable and copied with ⌘C, VoiceOver
+    reading it, links opening;
+  - a form (Create Quicklink): ⇥ through every field, ↵ in a one-line
+    field and ⌘↵ send it, an error under its field going as it is fixed,
+    the dropdown, the icon pop-up, the checkbox; the hotkey field taking
+    ⌃⌥G and ⌫ clearing it, with ⌥Space pressed while it records (today
+    the launcher's own hotkey still fires then: see Batch 15 in Native
+    findings).
 - **N4:**
   - paste into Notes, a browser, VS Code and Mail;
   - nothing posted in a password field;
@@ -2457,6 +2478,139 @@ What the batches learned, newest last.
   test helper the Mac's compiler refused, two tests asserting before the
   system's next turn, one test process without the shared application (a
   menu sends its actions through it), and the icon above, all fixed.
+
+**Batch 15 (the panel to the owner's design; N5.1, N5.2, N5.3), 4 Dec 2026**
+
+- **The design's numbers are tokens.** `design/launcher-tokens.json`
+  transcribes `design/launcher-spec.md` (28 colours, 64 sizes, 14 fonts,
+  2 shadows, the bottom fade); `scripts/gen-design.mjs` checks every value
+  not marked "ours" against the spec's text and writes
+  `Sources/LauncherKit/Design/Design.swift` (`npm run gen:tokens` runs it;
+  the Mac build checks it is current). Entries marked "ours" fill what the
+  spec doesn't give (the answer row, notes, a view's text, form fields,
+  the error colour, the detail pane's width). The layout (`PanelLayout`,
+  `ListGeometry`) and the panel's frame (`PanelFrame`, `PanelPlacement`)
+  follow them: 750 × 474, 60 pt search bar, 38 pt rows, 33 pt headers, the
+  list running to the bottom under a 70 pt fade with the footer floating
+  in it.
+- **How the design is drawn natively.**
+  - SF Pro through `NSFont.systemFont(ofSize:weight:)`; the spec's
+    numeric weights (510, 590) mapped onto `NSFont.Weight` between its
+    named weights (`DesignFont.systemWeight`). No font smoothing changes.
+  - Dark in either appearance: the panel, its material, the field's box,
+    the list's scroll view and the menus it opens are `darkAqua`, and the
+    SwiftUI content gets `.colorScheme(.dark)`. Light-mode goldens are
+    therefore the same as dark ones.
+  - Increase Contrast and Reduce Transparency on top (`PanelInk`): a
+    stronger border, selection, keycap lines and secondary text; with
+    Reduce Transparency the fill (and the fade's end) is opaque.
+  - The background blur (40) can't be given to `NSVisualEffectView`: the
+    system's HUD material blurs under the 97% fill, which shows little of
+    it, as in the design.
+  - The shadow (y 24, blur 64, black 55%) can't be given to the window
+    server's shadow: it is drawn in a click-through child window behind
+    the panel (`PanelShadowWindow`, 88 pt beyond it), the panel's shape cut
+    out of it. It comes and goes with the panel and fades in with it; the
+    fading picture as the panel hides has none of its own, so the shadow
+    goes at once (owner check). The panel's own system shadow is off.
+  - Corners are circular (the design tool's), not continuous: with
+    `.continuous` the pills (radius = half the height) drew straight
+    marks at their ends.
+  - The caret is the design's: the brand colour, 2 pt, at most 22 pt tall,
+    rounded (`KeyFieldEditor.drawInsertionPoint`).
+  - Tiles are one solid colour (the middle of their gradient), 22 pt
+    rounded 6 with a 14 pt glyph at 1.28 pt, as the frame draws them.
+  - The footer: the filter's round pill at the left (a system pull-down
+    menu, its glyph drawn as an image since a menu's label shows only text
+    and images), and the action pill at the right, as wide as its entries,
+    with SF Pro keycaps.
+  - The selection looks the same whether or not the panel has the keys
+    (the design has one look).
+- **Design frame snapshot.** `DesignFrameTests` draws a fixture shaped
+  like `design/launcher.svg` on its 878 × 602 canvas with the shadow, as
+  `design-frame-dark.png` / `-light.png` in the `snapshots` artifact, for
+  the owner to compare by eye. Differences that are the core's to send:
+  the frame's "Quick AI ⇥" hint, the accessory words ("Changelog",
+  "Draft") and the draft's green; the apps' icons in CI are the runner's
+  (VS Code and Claude aren't installed there).
+- **Fixed on the way:** the fade test crashed the test process (signal
+  11) once the panel copied its alpha to the shadow window in an
+  `alphaValue` override that AppKit's animator also drives; the shadow is
+  now faded beside the panel instead. The Mac build prints macOS's crash
+  reports when a test run fails.
+- **N5.1 view stack and list view.** `ViewStack` / `OpenView` (LauncherKit)
+  keep what the person did in each view (query, filter, selection, a
+  form's values and errors), the reference's `stackReducer` without its
+  own row matching; `ViewDriver` takes `pushView` (a run's answer or the
+  core's event) and `viewPatch` (replace, append-markdown, append-text,
+  set-items), asks `launcher.viewSearch` once something is typed or the
+  filter changed (as the reference asks; the view's own rows otherwise),
+  and runs a row through `PanelDriver.runFromView`, whose answer is
+  carried out as a search row's is. In the panel the search bar keeps
+  its field: Back (`chevron.backward`, borderless) in the magnifier's
+  place, the list's placeholder and VoiceOver label in the field; the
+  field's ↑↓ ↵ Esc are the view's; ⌘↵ is the row's second action; ⌘[ and
+  Esc (not while composing) go back; hiding closes every view and the
+  search comes back as it was. The list is the search's list (same rows,
+  headers, scroll view); a section without a title is headed with the
+  view's (as the reference); "No Results" / "Nothing Here Yet" when there
+  are none. The filter is the footer's round pill with a system menu. The
+  side detail pane (300 pt, ours) shows the selected row's picture or
+  colour, its text in the monospaced system font, and its facts as
+  label over value, selectable.
+- **N5.2 detail view.** The core's markdown through
+  `AttributedString(markdown:)` (full syntax), its blocks styled
+  (`MarkdownPage`): headings at 20/17/15 pt semibold (ours), list items
+  marked and indented, quotes indented in the secondary colour, inline
+  and block code in the monospaced system font on the field tint, links
+  that open; the view's `text` under it, never read as markdown. Shown in
+  a read-only, selectable `NSTextView`, so ⌘C, Services and VoiceOver
+  work as in any text view; its facts in a column at the right.
+- **N5.3 form view.** One row per field, its label in a column at the
+  left (160 pt, ours): `TextField` (↵ sends), `TextEditor` for multiline
+  and link fields, a pop-up `Picker` for dropdowns (an option the core
+  resolved from `resolvesFrom` merged in, as the reference merges it), a
+  pop-up of the art's quicklink icons for the icon field, a checkbox
+  `Toggle`, and a small hotkey field of our own (`HotkeyRecorderView`: it
+  takes the next key with ⌘, ⌃ or ⌥, or a function key, as the
+  reference's accelerator text, `HotkeyCombo.accelerator`; ⌫ clears it;
+  ⌘↵ still sends; while it records, the panel's own ⌘ keys stand aside).
+  What is wrong comes back from `launcher.submitForm` by field and is said
+  under it in the error colour (the field's line too), and goes as that
+  field is changed. The footer's pill is the form's submit, ⌘↵. The first
+  text field takes the keys as the form opens. Tags are a plain text
+  field holding the core's comma-separated text (not `NSTokenField`: the
+  value's form is the core's, and a token field would split and join it
+  by its own rule).
+- **What isn't there yet, by choice:**
+  - ⌘K on a view's rows, and the footer's words for them: the core sends
+    neither for views (it sends `footers` and ⌘K lists for the search's
+    rows only).
+  - ⌘P for the filter: the pill's menu opens with a click (or VoiceOver);
+    a SwiftUI menu can't be opened from a key.
+  - Dragging a view's rows out.
+  - The launcher's own hotkey isn't paused while the hotkey field records
+    (the reference asks main to pause it); for N6, with the hotkeys.
+  - The form's "Choose a file" for link fields (`launcher.formTool`).
+- **Requests for the core:**
+  - `launcher.viewSearch` for every list view, not only those with
+    `search: "main"`: the native launcher doesn't match rows itself, so a
+    view without it can't be searched here (today typing in one asks the
+    core, which may not answer).
+  - Footers and ⌘K lists for a view's rows, as for the search's.
+  - `launcher.checkHotkey` (in N5.3's plan) isn't in the contract: the
+    hotkey field takes what is pressed and the core says what is wrong
+    when the form is sent.
+  - A row's accessory word and tone ("Changelog", the draft's green "Draft"
+    in the design) and the search bar's ⇥ hint ("Quick AI"): the panel can
+    draw them (`PanelState.tabHint`), but which rows have one and what it
+    says is the core's.
+- **Verified.** Linux (session): LauncherKit's 220 tests (new: the design's
+  tokens against the spec and the layout, the view stack and driver
+  through the fake core: list rows and headings, search by query and by
+  filter, back and clear, the core's view events, a form's values,
+  errors, submit and resolve, a row run from a view, a key press's
+  accelerator). Mac: RUNS_HERE
 
 ## 10. Risks
 
