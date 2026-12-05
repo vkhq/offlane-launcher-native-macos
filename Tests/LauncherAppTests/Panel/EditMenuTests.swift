@@ -103,10 +103,13 @@ extension PanelCoreTests {
         try send("k", keyCode: 40)
         try await eventually("⌘K's panel") { self.controller.actions.isOpen }
         XCTAssertTrue(controller.actions.isOpen)
-        // The keys stayed in the search field: ⌘K again closes it.
-        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
+        // The keys are in ⌘K's own filter, as the menu's search field: ⌘K
+        // again closes it, and the search field has them back.
+        let filter = try XCTUnwrap(controller.actions.view?.filter)
+        XCTAssertTrue(controller.panel.firstResponder === filter.currentEditor())
         try send("k", keyCode: 40)
         try await eventually("⌘K closed") { !self.controller.actions.isOpen }
+        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
     }
 }
 #endif

@@ -19,11 +19,13 @@ final class ResultsModelTests: XCTestCase {
         let model = ResultsModel()
         model.show(Self.rows(30))
         XCTAssertEqual(model.shown.scrollTop, 0)
-        // The 22nd row: its bottom at the fade's top (the list's 414 points
-        // under the search bar, the fade's 70 over its bottom).
-        XCTAssertEqual(model.viewport, 474 - 60)
+        // The 22nd row: its bottom kept the scroll-pb-14 over the list's
+        // bottom (the list is all of the panel under the search row).
+        let heading = PanelLayout.heading, row = PanelLayout.row
+        let viewport = PanelLayout.viewport(panelHeight: Double(Look.panelHeight))
+        XCTAssertEqual(Double(model.viewport), viewport)
         model.select(21)
-        XCTAssertEqual(model.shown.scrollTop, 4 + 33 + 22 * 38 - (414 - 70))
+        XCTAssertEqual(model.shown.scrollTop, heading + 22 * row - (viewport - PanelLayout.covered))
         let asked = model.scrollAsk
         XCTAssertEqual(asked.top, model.shown.scrollTop)
         // The person scrolls: the model follows, the scroll view not asked.
@@ -32,7 +34,7 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertEqual(model.scrollAsk, asked)
         XCTAssertEqual(model.row(atListY: 0)?.id, "clip:5", "the row at 200 points down")
         model.select(0)
-        XCTAssertEqual(model.shown.scrollTop, 37)
+        XCTAssertEqual(model.shown.scrollTop, heading)
         model.select(99)
         XCTAssertEqual(model.shown.selected, 0, "no such row")
     }
@@ -66,8 +68,11 @@ final class ResultsModelTests: XCTestCase {
         model.scroll(by: -50)
         XCTAssertEqual(model.shown.scrollTop, 0)
         model.scroll(by: 10_000)
-        // 4 + 33 + 30 × 38 + the fade's 70, less what shows.
-        XCTAssertEqual(model.shown.scrollTop, 4 + 33 + 30 * 38 + 70 - 414)
+        // The heading, 30 rows and the room under them, less what shows.
+        XCTAssertEqual(
+            model.shown.scrollTop,
+            PanelLayout.heading + 30 * PanelLayout.row + PanelLayout.listBottom
+                - PanelLayout.viewport(panelHeight: Double(Look.panelHeight)))
         // A short list doesn't scroll.
         model.show(Self.rows(3))
         model.scroll(by: 100)

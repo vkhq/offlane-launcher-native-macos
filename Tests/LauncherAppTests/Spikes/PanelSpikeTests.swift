@@ -1,5 +1,6 @@
 #if canImport(AppKit)
 import AppKit
+import LauncherKit
 import XCTest
 
 @testable import LauncherApp
@@ -14,7 +15,7 @@ final class PanelSpikeTests: XCTestCase {
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
         // Borderless, rounding itself to the design's corners.
         XCTAssertFalse(panel.styleMask.contains(.titled))
-        XCTAssertEqual(panel.corners, .radius(14))
+        XCTAssertEqual(panel.corners, .radius(Double(Look.panelRadius)))
         XCTAssertFalse(panel.styleMask.contains(.resizable))
         XCTAssertEqual(panel.level, .popUpMenu)
         XCTAssertTrue(panel.collectionBehavior.contains(.canJoinAllSpaces))
@@ -89,7 +90,7 @@ final class PanelControllerTests: XCTestCase {
         XCTAssertTrue(controller.isShown)
         XCTAssertEqual(controller.panel.frame.width, 750)
         XCTAssertLessThanOrEqual(controller.panel.frame.height, 475)
-        XCTAssertEqual(controller.field.font?.pointSize, 18)
+        XCTAssertEqual(controller.field.font?.pointSize, Look.Font.field.size)
 
         let panel = controller.panel
         panel.sendEvent(try XCTUnwrap(KeyEvents.key("s", keyCode: 1, window: panel)))
