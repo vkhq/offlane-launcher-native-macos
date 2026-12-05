@@ -9957,7 +9957,24 @@
   "aliases": {},
   "notes": [],
   "scrollTop": 0,
-  "footer": null,
+  "footer": {
+   "said": null,
+   "entries": [
+    {
+     "label": "Run Command",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
+  },
   "actions": null
  },
  "problems": []

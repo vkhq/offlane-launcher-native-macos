@@ -127,7 +127,7 @@ function shown() {
    *  Finder" ⌘↵, "Actions" ⌘K). */
   function footer() {
     const said = document.querySelector('span[role=status] > span')?.textContent ?? null;
-    const pill = document.querySelector('div.absolute.bottom-0 > div.rounded-full');
+    const pill = document.querySelector('div.absolute.bottom-0 > div.rounded-launcher-pill-css');
     if (!said && !pill) return null;
     const entries = [];
     for (const child of pill?.children ?? []) {
@@ -142,11 +142,14 @@ function shown() {
    *  group's heading), which is selected and which awaits a second ↵. */
   function actions() {
     const given = window.__actions;
-    const dialog = document.querySelector('[role=dialog][aria-label^="Actions for"]');
-    if (!given || !dialog) return null;
-    const filter = dialog.querySelector('input')?.value ?? '';
+    const menu = document.querySelector('[role=menu][aria-label^="Actions for"]');
+    const panel = menu?.parentElement;
+    if (!given || !menu || !panel) return null;
+    const input = panel.querySelector('input');
+    const filter = input?.value ?? '';
     const { sections, more } = window.__panelList(given.actions, filter);
-    const options = [...dialog.querySelectorAll('[role=option]')];
+    // The field names the selected row (aria-activedescendant).
+    const active = input?.getAttribute('aria-activedescendant') ?? '';
     return {
       title: given.title,
       filter,
@@ -160,9 +163,9 @@ function shown() {
         })),
       })),
       more,
-      selected: Math.max(0, options.findIndex((o) => o.getAttribute('aria-selected') === 'true')),
+      selected: Number(active.match(/(\d+)$/)?.[1] ?? 0),
       confirming: given.confirming ?? null,
-      scrollTop: dialog.querySelector('[role=listbox]')?.scrollTop ?? 0,
+      scrollTop: menu.scrollTop ?? 0,
     };
   }
 }

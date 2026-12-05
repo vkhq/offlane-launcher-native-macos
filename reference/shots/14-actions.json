@@ -4069,8 +4069,91 @@
   "aliases": {},
   "notes": [],
   "scrollTop": 0,
-  "footer": null,
-  "actions": null
+  "footer": {
+   "said": null,
+   "entries": [
+    {
+     "label": "Open Application",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Reveal in Finder",
+     "keys": [
+      "⌘",
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
+  },
+  "actions": {
+   "title": "Safari",
+   "filter": "",
+   "sections": [
+    {
+     "heading": null,
+     "actions": [
+      {
+       "id": "open",
+       "title": "Open Application",
+       "shortcut": "↵"
+      },
+      {
+       "id": "reveal",
+       "title": "Reveal in Finder",
+       "shortcut": "⌘↵"
+      },
+      {
+       "id": "set-alias",
+       "title": "Set Alias…"
+      },
+      {
+       "id": "set-hotkey",
+       "title": "Set Hotkey…"
+      },
+      {
+       "id": "pin",
+       "title": "Pin",
+       "shortcut": "⌘⇧P"
+      },
+      {
+       "id": "unpin",
+       "title": "Unpin",
+       "shortcut": "⌘⇧P"
+      },
+      {
+       "id": "hide-item",
+       "title": "Hide from Launcher"
+      },
+      {
+       "id": "reset-ranking",
+       "title": "Reset Ranking"
+      }
+     ]
+    },
+    {
+     "heading": "File",
+     "actions": [
+      {
+       "id": "copy-path",
+       "title": "Copy Path"
+      }
+     ]
+    }
+   ],
+   "more": 0,
+   "selected": 0,
+   "confirming": null,
+   "scrollTop": 0
+  }
  },
  "problems": []
 }

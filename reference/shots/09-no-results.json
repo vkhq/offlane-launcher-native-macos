@@ -2145,7 +2145,24 @@
   "aliases": {},
   "notes": [],
   "scrollTop": 0,
-  "footer": null,
+  "footer": {
+   "said": null,
+   "entries": [
+    {
+     "label": "Open",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
+  },
   "actions": null
  },
  "problems": []

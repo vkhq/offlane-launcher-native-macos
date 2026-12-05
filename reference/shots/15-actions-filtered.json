@@ -3228,8 +3228,50 @@
   "aliases": {},
   "notes": [],
   "scrollTop": 0,
-  "footer": null,
-  "actions": null
+  "footer": {
+   "said": null,
+   "entries": [
+    {
+     "label": "Open Application",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Reveal in Finder",
+     "keys": [
+      "⌘",
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
+  },
+  "actions": {
+   "title": "Safari",
+   "filter": "cop",
+   "sections": [
+    {
+     "heading": null,
+     "actions": [
+      {
+       "id": "copy-path",
+       "title": "Copy Path"
+      }
+     ]
+    }
+   ],
+   "more": 0,
+   "selected": 0,
+   "confirming": null,
+   "scrollTop": 0
+  }
  },
  "problems": []
 }

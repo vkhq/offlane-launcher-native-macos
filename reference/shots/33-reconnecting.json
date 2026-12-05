@@ -3108,7 +3108,28 @@
   "scrollTop": 0,
   "footer": {
    "said": "Reconnecting to Offlane…",
-   "entries": []
+   "entries": [
+    {
+     "label": "Open Application",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Reveal in Finder",
+     "keys": [
+      "⌘",
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
   },
   "actions": null
  },

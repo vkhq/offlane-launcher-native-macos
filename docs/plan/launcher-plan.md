@@ -952,7 +952,7 @@ Replaces the panel's earlier design spec (`design/`) and the visual half of
 Electron launcher's CSS, pinned by `APP_PIN`, is the design; the native
 launcher looks the same and is equally accessible.
 
-**NP.1 Tokens from the CSS, for everything.** `APP_PIN` to the offlane-app
+**NP.1 Tokens from the CSS, for everything.** ✅ Batch 21 (5 Dec 2026). `APP_PIN` to the offlane-app
 commit that adds the launcher's radius tokens and squircle utility.
 `gen-tokens.mjs` widened from spacing to every visual value: colours
 (`--color-launcher-*`), Inter and its sizes and weights, radii, shadows,
@@ -961,23 +961,23 @@ values (rows, headers, footer, keycaps, ⌘K panel, form controls).
 `Design.swift`, `gen-design.mjs`, `design/` and the tests that read them go;
 Inter is bundled again (AppKit's text rendering kept). `[kit]`
 
-**NP.2 Material and corners.** `NSVisualEffectView(.hudWindow)` with the
+**NP.2 Material and corners.** ✅ Batch 21 (5 Dec 2026). `NSVisualEffectView(.hudWindow)` with the
 tint layer, as the Electron window. Every rounded layer:
 `cornerCurve = .continuous` with its token's radius; the panel 26.5 pt, the
 selected row 11 pt, pills fully round (owner's measured radii; the rest
 from the CSS until measured). No custom corner paths. `[mac]`
 
-**NP.3 ⌘K from the ⌘K panel's CSS.** A popover drawn to it (width, fill,
+**NP.3 ⌘K from the ⌘K panel's CSS.** ✅ Batch 21 (5 Dec 2026). A popover drawn to it (width, fill,
 border, shadow, row height, keycaps, filter field), replacing the
 `NSMenu`; VoiceOver menu and menu item roles, type-to-select, ↑↓ ↵ Esc and
 the filter kept, as NR.5 had them. `[kit][mac]`
 
-**NP.4 Forms from the form's CSS.** Real `NSTextField`s inside bezels drawn
+**NP.4 Forms from the form's CSS.** ✅ Batch 21 (5 Dec 2026). Real `NSTextField`s inside bezels drawn
 to it (border, fill, radius, focus ring, error text); dropdowns as the
 CSS's popover; checkbox and date drawn to it. Labels and errors read by
 VoiceOver with their field. `[mac]`
 
-**NP.5 Side by side.** `reference/harness` renders the pinned Electron page
+**NP.5 Side by side.** ✅ Batch 21 (5 Dec 2026). `reference/harness` renders the pinned Electron page
 for the same recorded states the snapshots use; the `snapshots` artifact
 gets a sheet per state (Electron | native | difference) with probes:
 radii ±0.5 pt, colours ΔE < 2, sizes and positions ±1 pt; text rendering may
@@ -985,7 +985,7 @@ differ. Any probe out of tolerance fails the run. States: empty, typed, ⌘K
 on an app and a file, every form control at rest, focused and in error, a
 list view, a detail view, a note. `[mac]`
 
-**NP.6 Accessibility again.** N9.1's audit redone for ⌘K and forms;
+**NP.6 Accessibility again.** ✅ Batch 21 (5 Dec 2026). N9.1's audit redone for ⌘K and forms;
 nothing batch 18 passed may regress. Version 0.2.0. `[mac]`
 
 ### Phase N5: Views inside the panel (standard controls)
@@ -1219,7 +1219,7 @@ every row of section 9. `[owner]`
 | 18 ✅ | N9.1, N9.2 (see Batch 18 in Native findings). **You do the VoiceOver session and M2** (section 9, Batch 18) | — |
 | 19 ✅ | `CORE_PIN` v1.6.0; the packaged launcher's proof from its keychain item (N10.0); N10.1's release workflow (see Batch 19 in Native findings) | Core release v1.6.0 |
 | 20 ✅ | NR.9 (rows as the panel shows: measured, kept across hides, one round trip; version 0.1.3; see Batch 20 in Native findings). **You check ⌥Space with the native launcher on** (section 9, NR.9) | — |
-| 21 | NP.1–NP.6 (one look with the Electron launcher, from its pinned CSS; version 0.2.0). **You compare both launchers side by side, VoiceOver in both** (section 9, NP) | offlane-app's launcher radius tokens and squircle utility merged, `APP_PIN` moved to it |
+| 21 ✅ | NP.1–NP.6 (one look with the Electron launcher, from its pinned CSS; version 0.2.0; see Batch 21 in Native findings). **You compare both launchers side by side, VoiceOver in both** (section 9, NP) | offlane-app's launcher radius tokens and squircle utility merged, `APP_PIN` moved to it |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1653,7 +1653,11 @@ for a failing Mac run.
   typed, ⌘K on an app and a file, a form with every control focused and in
   error, a list view, a detail view, a note). Radii and their squircle
   shape, colours, font, sizes and spacing look the same; VoiceOver reads
-  both the same way.
+  both the same way. Also from batch 21: ⌘K's shadow falls downward as
+  Electron's does; a form's dropdown opens its list under the field and
+  closes back to it on Esc; the checkbox looks the same checked and
+  unchecked; Inter is the panel's font (not SF Pro) with Increase Contrast
+  and Reduce Transparency on as well as off.
 
 ---
 

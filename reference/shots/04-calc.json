@@ -2550,7 +2550,31 @@
   "aliases": {},
   "notes": [],
   "scrollTop": 0,
-  "footer": null,
+  "footer": {
+   "said": null,
+   "entries": [
+    {
+     "label": "Copy Answer",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Copy Calculation",
+     "keys": [
+      "⌘",
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
+  },
   "actions": null
  },
  "problems": []
