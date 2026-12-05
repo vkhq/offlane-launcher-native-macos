@@ -101,7 +101,7 @@ extension PanelCoreTests {
         XCTAssertEqual(editor?.string ?? "", "")
         try command(#selector(NSResponder.moveDown(_:)))
         try send("k", keyCode: 40)
-        try await eventually("⌘K's menu") { self.menus.count == 1 }
+        try await eventually("⌘K's panel") { self.controller.actions.isOpen }
         XCTAssertTrue(controller.actions.isOpen)
         // The keys stayed in the search field: ⌘K again closes it.
         XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
