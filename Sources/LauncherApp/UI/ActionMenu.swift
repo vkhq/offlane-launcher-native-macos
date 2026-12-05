@@ -423,7 +423,8 @@ final class ActionItemElement: NSAccessibilityElement {
     }
 
     override func accessibilityFrame() -> NSRect {
-        MainActor.assumeIsolated {
+        let list = self.list, top = self.top, height = self.height
+        return MainActor.assumeIsolated {
             guard let list, let window = list.window else { return .zero }
             let local = CGRect(x: 0, y: top, width: list.bounds.width, height: height)
             return window.convertToScreen(list.convert(local, to: nil))
@@ -431,7 +432,8 @@ final class ActionItemElement: NSAccessibilityElement {
     }
 
     override func accessibilityPerformPress() -> Bool {
-        MainActor.assumeIsolated {
+        let list = self.list, index = self.index
+        return MainActor.assumeIsolated {
             guard let index, let list else { return false }
             list.model.clicked(index)
             return true

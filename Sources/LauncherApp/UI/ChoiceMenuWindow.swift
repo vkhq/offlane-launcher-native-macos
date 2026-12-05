@@ -285,7 +285,8 @@ final class ChoiceOptionElement: NSAccessibilityElement {
     }
 
     override func accessibilityFrame() -> NSRect {
-        MainActor.assumeIsolated {
+        let list = self.list, top = self.top, height = self.height
+        return MainActor.assumeIsolated {
             guard let list, let window = list.window else { return .zero }
             let local = CGRect(x: 0, y: top, width: list.bounds.width, height: height)
             return window.convertToScreen(list.convert(local, to: nil))
@@ -293,7 +294,8 @@ final class ChoiceOptionElement: NSAccessibilityElement {
     }
 
     override func accessibilityPerformPress() -> Bool {
-        MainActor.assumeIsolated {
+        let list = self.list, value = self.value
+        return MainActor.assumeIsolated {
             guard let list else { return false }
             list.menuWindow?.take(value)
             return true
