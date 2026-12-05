@@ -68,6 +68,11 @@ public final class PanelDriver {
     public var onRunResult: (Contract.RunResult) -> Void = { _ in }
     /// A call to the core failed.
     public var onError: (any Error) -> Void = { _ in }
+    /// What the core holds changed (files or a link, for the chip in the
+    /// search row); nil, nothing.
+    public var onHeld: (Contract.HeldState?) -> Void = { _ in }
+    /// What the core says is held (`launcher:held`, or a hold's answer).
+    public private(set) var held: Contract.HeldState?
     /// What effects the core starts itself say while the panel isn't up
     /// (an item's hotkey, a timer): a note, for a small notice of its own.
     public var onNotice: (String) -> Void = { _ in }
@@ -208,6 +213,10 @@ public final class PanelDriver {
     /// rows there are for no text (pins, hidden items), so the kept ones go.
     public func event(_ topic: String, data: JSONValue) {
         if topic == "launcher:settings" { forgetResting() }
+        if topic == "launcher:held" {
+            if let state = try? data.decode(Contract.HeldState?.self) { hold(state) }
+            return
+        }
         search.take(event: topic, data: data)
     }
 
@@ -251,6 +260,84 @@ public final class PanelDriver {
             presentation.actionsShown(true)
             onActions(.open(shown))
         }
+    }
+
+    // MARK: Held
+
+    /// What is held is now `state`: shown, and what is shown for it asked
+    /// again (the core's search answers for what is held).
+    private func hold(_ state: Contract.HeldState?) {
+        guard state != held else { return }
+        held = state
+        onHeld(state)
+        forgetResting()
+        if isShown { search.refetch() }
+    }
+
+    /// Something was dropped on the panel (`LauncherApp.tsx`'s `takeDrop`):
+    /// text goes in the field; files (`paths`, added to what is held with
+    /// ⌥) and a link are held by the core, the field emptied; a file not
+    /// yet written is said to be so.
+    public func drop(_ dropped: Dropped, paths: [String] = [], add: Bool = false) {
+        switch dropped {
+        case .nothing: return
+        case .promise:
+            if presentation.panel { closeActions() }
+            return say(Dropped.promiseNote)
+        case .text(let text):
+            if presentation.panel { closeActions() }
+            onSetText(text)
+            edited(text)
+            return
+        case .files, .link:
+            if presentation.panel { closeActions() }
+            if !presentation.query.isEmpty {
+                onSetText("")
+                edited("")
+            }
+        }
+        let core = core
+        Task { @MainActor [weak self] in
+            do {
+                if case .link(let url) = dropped {
+                    _ = try await core.call(Contract.Methods.HoldLink.self, Contract.HoldLinkParams(url: url))
+                } else {
+                    let state = try await core.call(
+                        Contract.Methods.HoldFiles.self, Contract.HoldFilesParams(paths: paths, add: add, via: .drop))
+                    if let state { self?.hold(state) }
+                }
+            } catch {
+                guard let self else { return }
+                self.say(error is CoreCallError ? "\(error)" : error.localizedDescription)
+                self.onError(error)
+            }
+        }
+    }
+
+    /// Lets go of what is held (✕, Esc), or with `last`, of the file added
+    /// last (⌫ with nothing typed): the core says what is held after.
+    public func release(last: Bool = false) {
+        guard let held else { return }
+        if !last || held.count <= 1 { hold(nil) }
+        let core = core
+        Task { @MainActor [weak self] in
+            do {
+                _ = try await core.call(Contract.Methods.Release.self, Contract.ReleaseParams(last: last ? true : nil))
+            } catch {
+                self?.say(error is CoreCallError ? "\(error)" : error.localizedDescription)
+                self?.onError(error)
+            }
+        }
+    }
+
+    /// Quick Look on what is held (its chip clicked, ⌘Y): its row that
+    /// previews it, run as the core says (`HeldChip`'s `onPreview`); false
+    /// if it has none.
+    @discardableResult
+    public func previewHeld() -> Bool {
+        guard let row = held?.rows.first(where: { $0.file == .quickLook }) else { return false }
+        ask(itemId: row.id, action: Contract.ActionId.`do`.rawValue, query: presentation.query)
+        return true
     }
 
     // MARK: From the person

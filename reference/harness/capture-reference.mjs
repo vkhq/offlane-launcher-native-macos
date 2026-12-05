@@ -66,11 +66,10 @@ const names = readdirSync(fixturesDir)
 /**
  * Decision D4: every word as the reference has it, except words that name a
  * feature the native launcher leaves out (tools, plan 2.4). Made in the DOM
- * before the shot, so the layout reflows as the native one should.
+ * before the shot, so the layout reflows as the native one should. The
+ * search's placeholder is the reference's own: dropping a file works in both.
  */
 function applyD4() {
-  const field = document.querySelector('input[aria-label="Search Offlane"]');
-  if (field?.placeholder === 'Search, or drop a file…') field.placeholder = 'Search…';
   // Settings › Launcher: the rows for tools and for what the native launcher
   // leaves out (plan 2.4), and the Finder section, which is only Use Finder
   // Selection.

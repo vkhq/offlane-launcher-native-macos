@@ -49,6 +49,28 @@ final class ViewSnapshotTests: XCTestCase {
         }
     }
 
+    /// What the core holds after a drop, as its chip before the field
+    /// (HeldChip.tsx), the field asking what to do with it; a link's with
+    /// its icon.
+    func testWhatIsHeld() throws {
+        let file = Contract.HeldState(
+            id: "h1", what: .files, origin: .drop, label: "Quarterly report final draft.pdf", kind: .pdf, count: 1, rows: [])
+        let link = Contract.HeldState(
+            id: "h2", what: .link, origin: .drop, label: "example.com", kind: .file, count: 1, rows: [])
+        for (name, held) in [("24-held", file), ("24-held-link", link)] {
+            for look in Snapshot.Look.allCases {
+                let field = KeyField.search()
+                field.setPlaceholder(KeyField.heldPlaceholder, label: KeyField.searchLabel)
+                let state = PanelState()
+                state.isKey = true
+                state.held = held
+                try Snapshot.check(name, PanelView(field: field, state: state, results: ResultsModel(), views: ViewsModel()), look: look)
+            }
+        }
+        XCTAssertEqual(HeldChip.icon(file), "FilePdf")
+        XCTAssertEqual(HeldChip.icon(link), "Link2")
+    }
+
     func testAListView() throws {
         try view("19-list-view")
     }

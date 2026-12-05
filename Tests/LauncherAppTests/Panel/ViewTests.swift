@@ -109,6 +109,30 @@ extension PanelCoreTests {
         XCTAssertEqual(runs.map { $0["action"]?.stringValue }, ["copy-snippet", "insert-snippet"])
     }
 
+    /// Files let go of on the panel are held by the core (a view over the
+    /// search closes for them): its chip shows, the field asks what to do
+    /// with them, and Esc with nothing typed lets go.
+    func testADropIsHeldAndEscLetsGo() async throws {
+        let held = Contract.HeldState(
+            id: "h1", what: .files, origin: .drop, label: "notes.txt", kind: .file, count: 1, rows: [])
+        let core = try await start(FakeScenario(name: "drop", held: held))
+        controller.show()
+        await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("19-list-view")))
+        try await eventually("the list") { self.controller.views.top?.viewId == "v1" }
+        let drop = try XCTUnwrap((controller.panel.contentView as? PanelRootView)?.drop)
+        drop.onDrop(.files, ["/tmp/notes.txt"], false)
+        try await eventually("held") { self.controller.state.held == held }
+        XCTAssertNil(controller.views.top, "the view closed for the drop")
+        XCTAssertEqual(controller.field.placeholderText?.string, KeyField.heldPlaceholder)
+        let asked = await requests(core, Contract.Methods.HoldFiles.name)
+        XCTAssertEqual(asked.last?.objectValue?["via"]?.stringValue, "drop")
+        try command(#selector(NSResponder.cancelOperation(_:)))
+        XCTAssertNil(controller.state.held)
+        try await eventually("let go") { await !self.requests(core, Contract.Methods.Release.name).isEmpty }
+        XCTAssertEqual(controller.field.placeholderText?.string, KeyField.searchPlaceholder)
+        XCTAssertTrue(controller.isShown, "Esc let go; the panel stays")
+    }
+
     func testEscAndCommandBracketGoBackAndTheSearchComesBackAsItWas() async throws {
         let core = try await start(FakeScenario(
             name: "views",

@@ -31,6 +31,19 @@ public enum Look {
     public static let chipRadius = L.Radius.chip
     /// `<MapPin size={14}>`, `<ChevronLeft size={14}>`: 3.5 steps.
     public static let chipIcon = S.s3_5
+    /// What is held, before the field (HeldChip.tsx): h-launcher-chip
+    /// rounded-launcher-chip, a line, the bar's grey; its preview pl-1
+    /// pr-1.5 gap-1.5, a picture size-4.5 rounded-launcher-thumb or its
+    /// kind's `size={14}` icon ml-0.5; its ✕ px-1 `<X size={12}>`.
+    public static let heldLeading = S.s1
+    public static let heldTrailing = S.s1_5
+    public static let heldGap = S.s1_5
+    public static let heldPicture = S.s4_5
+    public static let heldPictureRadius = L.Radius.thumb
+    public static let heldIcon = S.s3_5
+    public static let heldIconInset = S.s0_5
+    public static let heldRemoveSide = S.s1
+    public static let heldRemove = S.s3
     /// A plain Back (a form's): `<ChevronLeft size={20}>`, 5 steps.
     public static let plainBackIcon = S.s5
     /// Back's box: rounded-launcher-button.

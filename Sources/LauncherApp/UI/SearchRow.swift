@@ -18,6 +18,9 @@ struct SearchRow: View {
     var onUnpin: () -> Void = {}
     /// The Back button was clicked.
     var onBack: () -> Void = {}
+    /// What is held: its chip clicked (Quick Look), its ✕ clicked.
+    var onPreviewHeld: () -> Void = {}
+    var onReleaseHeld: () -> Void = {}
     @Environment(\.panelInk) private var ink
 
     var body: some View {
@@ -31,6 +34,9 @@ struct SearchRow: View {
                 LineIcon(name: "Search", size: Look.searchIcon, color: Tokens.Launcher.Color.ink)
                     .opacity(Look.searchIconOpacity)
                     .accessibilityHidden(true)
+            }
+            if let held = state.held, view == nil {
+                HeldChip(held: held, onPreview: onPreviewHeld, onRelease: onReleaseHeld)
             }
             ZStack(alignment: .leading) {
                 // The field stays in place (it keeps the search's text and
@@ -164,6 +170,77 @@ struct AsideText: View {
         .focusable(false)
         .onHover { hovered = $0 }
         .accessibilityLabel(text)
+    }
+}
+
+/// What the core holds, before the field (HeldChip.tsx): a picture of it,
+/// or its kind's icon, and its short name, which preview it (⌘Y); then ✕,
+/// which lets go of it (Esc and ⌫ too). Neither takes the keys from the
+/// field.
+struct HeldChip: View {
+    let held: Contract.HeldState
+    let onPreview: () -> Void
+    let onRelease: () -> Void
+    @State private var overPreview = false
+    @State private var overRemove = false
+    @Environment(\.panelInk) private var ink
+
+    /// Its kind's icon (ResultList.tsx's `fileIcons`), a link's for a link.
+    static func icon(_ held: Contract.HeldState) -> String {
+        if held.what == .link { return "Link2" }
+        switch held.kind {
+        case .video: return "Film"
+        case .audio: return "Music"
+        case .image: return "FileImage"
+        case .pdf: return "FilePdf"
+        default: return "File"
+        }
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Look.chipRadius, style: .continuous)
+        HStack(spacing: 0) {
+            Button(action: onPreview) {
+                HStack(spacing: Look.heldGap) {
+                    if let thumbnail = held.thumbnail, let picture = DataURL.image(thumbnail) {
+                        Image(nsImage: picture).resizable().aspectRatio(contentMode: .fill)
+                            .frame(width: Look.heldPicture, height: Look.heldPicture)
+                            .clipShape(RoundedRectangle(cornerRadius: Look.heldPictureRadius, style: .continuous))
+                    } else {
+                        LineIcon(name: Self.icon(held), size: Look.heldIcon, color: ink.token("soft"))
+                            .padding(.leading, Look.heldIconInset)
+                    }
+                    Text(held.shortLabel).launcherText(Look.Font.smallMedium, ink.ink).fixedSize()
+                }
+                .padding(.leading, Look.heldLeading)
+                .padding(.trailing, Look.heldTrailing)
+                .frame(maxHeight: .infinity)
+                .background(overPreview ? ink.line : .clear)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .focusable(false)
+            .onHover { overPreview = $0 }
+            .help(held.label)
+            .accessibilityLabel("Preview \(held.label)")
+            Button(action: onRelease) {
+                LineIcon(name: "X", size: Look.heldRemove, color: overRemove ? ink.token("ink") : ink.token("soft"))
+                    .padding(.horizontal, Look.heldRemoveSide)
+                    .frame(maxHeight: .infinity)
+                    .background(overRemove ? ink.line : .clear)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .focusable(false)
+            .onHover { overRemove = $0 }
+            .help("Let Go")
+            .accessibilityLabel("Let Go of \(held.label)")
+        }
+        .frame(height: Look.chip)
+        .clipShape(shape)
+        .background(shape.fill(ink.bar))
+        .overlay(shape.strokeBorder(ink.line, lineWidth: Look.line))
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 

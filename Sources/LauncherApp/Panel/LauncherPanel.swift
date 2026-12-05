@@ -75,7 +75,7 @@ final class LauncherPanel: NSPanel {
     /// continuous corner, with `content` over it. The window server's shadow
     /// follows that shape, as the Electron window's does.
     func setContent(_ content: NSView) {
-        let root = NSView(frame: CGRect(origin: .zero, size: frame.size))
+        let root = PanelRootView(frame: CGRect(origin: .zero, size: frame.size))
         root.wantsLayer = true
         let material = PanelMaterial.make(frame: root.bounds, corners: corners)
         root.addSubview(material)

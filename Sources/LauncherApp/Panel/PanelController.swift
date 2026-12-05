@@ -16,6 +16,11 @@ final class PanelState {
     var isKey = false
     /// Open Offlane was chosen (its button, or ↵ while it is offered).
     @ObservationIgnored var onOpenOfflane: () -> Void = {}
+    /// What the core holds (files dropped, a link), shown before the field.
+    var held: Contract.HeldState?
+    /// Its chip clicked: Quick Look on it; its ✕: let go of it.
+    @ObservationIgnored var onPreviewHeld: () -> Void = {}
+    @ObservationIgnored var onReleaseHeld: () -> Void = {}
 }
 
 /// Shows, places and hides the panel, as the reference's `window.ts` does:
@@ -197,7 +202,7 @@ final class PanelController {
 
     /// Gives the panel the keys, in its field. Laid out first, so the rows
     /// it holds (kept from the last show) are in its first frame.
-    private func focus() {
+    func focus() {
         if field.window !== panel || !panel.isVisible { panel.contentView?.layoutSubtreeIfNeeded() }
         panel.makeKeyAndOrderFront(nil)
         if panel.attachedSheet == nil { panel.makeFirstResponder(field) }

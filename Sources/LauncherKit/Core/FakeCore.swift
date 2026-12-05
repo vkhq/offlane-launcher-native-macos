@@ -121,6 +121,10 @@ public struct FakeScenario: Sendable, Equatable {
     public var pills: [String: [Contract.PillView?]]
     /// What follows a run's answer, by the key its answer was found by.
     public var follows: [String: Follow]
+    /// What `launcher.holdFiles` and `launcher.holdLink` hold, said on
+    /// `launcher:held` too (a hold's answer has it); nil: nothing is.
+    /// `launcher.release` lets go of it.
+    public var held: Contract.HeldState?
 
     public init(
         name: String, refuseHello: Bool = false,
@@ -131,7 +135,7 @@ public struct FakeScenario: Sendable, Equatable {
         views: [String: [JSONValue]] = [:], delays: [String: Int] = [:], events: [Event] = [],
         settings: Contract.LauncherSettingsState? = nil, menu: Contract.LauncherMenu? = nil,
         hotkeys: [String: [Contract.Effect]] = [:], pills: [String: [Contract.PillView?]] = [:],
-        follows: [String: Follow] = [:], launcherSecret: [UInt8]? = nil
+        follows: [String: Follow] = [:], held: Contract.HeldState? = nil, launcherSecret: [UInt8]? = nil
     ) {
         self.name = name
         self.refuseHello = refuseHello
@@ -152,6 +156,7 @@ public struct FakeScenario: Sendable, Equatable {
         self.hotkeys = hotkeys
         self.pills = pills
         self.follows = follows
+        self.held = held
     }
 }
 
@@ -568,6 +573,13 @@ public actor FakeCore {
                 return encoded(Contract.RunAnswer(value: .done(Contract.RunDone(hide: true)), effects: []))
             }
             return .success(answer.objectValue?["value"] != nil ? answer : ["value": answer, "effects": []])
+        case Contract.Methods.HoldFiles.name, Contract.Methods.HoldLink.name:
+            let held = scenario.held
+            publish(.held(held))
+            return request.method == Contract.Methods.HoldFiles.name ? encoded(held) : .success(.null)
+        case Contract.Methods.Release.name:
+            publish(.held(nil))
+            return .success(.null)
         case Contract.Methods.DragOut.name:
             let files = scenario.drags[text("id")] ?? []
             let effects: [Contract.Effect] = files.isEmpty ? [] : [.dragOut(Contract.EffectDragOut(files: files))]

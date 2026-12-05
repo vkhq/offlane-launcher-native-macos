@@ -59,7 +59,7 @@
      "color": "rgb(255, 255, 255)"
     },
     "value": "mus",
-    "placeholder": "Search…",
+    "placeholder": "Search, or drop a file…",
     "role": "combobox",
     "aria-label": "Search Offlane"
    },
@@ -904,7 +904,7 @@
      "color": "rgb(255, 255, 255)"
     },
     "value": "mus",
-    "placeholder": "Search…",
+    "placeholder": "Search, or drop a file…",
     "role": "combobox",
     "aria-label": "Search Offlane"
    },

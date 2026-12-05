@@ -186,8 +186,8 @@ private enum Recorded {
     }
 
     /// Clipboard History, as the core's server opens it with a copy in
-    /// it, draws its bar from the core's footers for the row (⌘K's left
-    /// out, a view's rows having no ⌘K menu yet).
+    /// it, draws its bar from the core's footers for the row, ⌘K's with
+    /// them (the row has actions).
     @Test func aRecordedListViewDrawsItsBarFromTheCoresFooters() throws {
         var bars: [FooterShown] = []
         for (fromClient, json) in Recorded.messages where !fromClient {
@@ -201,7 +201,10 @@ private enum Recorded {
             bars.append(open.footer(note: nil))
         }
         let bar = try #require(bars.last)
-        #expect(bar.entries == [FooterShown.Entry(label: "Copy to Clipboard", keys: ["↵"])])
+        #expect(bar.entries == [
+            FooterShown.Entry(label: "Copy to Clipboard", keys: ["↵"]),
+            FooterShown.Entry(label: "Actions", keys: ["⌘", "K"]),
+        ])
     }
 
     /// The session's welcome names the release it was recorded with.

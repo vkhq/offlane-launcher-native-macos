@@ -145,7 +145,9 @@ extension KeyField {
     }
 
     /// The search's placeholder.
-    static let searchPlaceholder = "Search for apps and commands…"
+    static let searchPlaceholder = "Search, or drop a file…"
+    /// While something is held.
+    static let heldPlaceholder = "What do you want to do?"
     /// What VoiceOver calls the search field.
     static let searchLabel = "Search Offlane"
 
@@ -237,6 +239,32 @@ final class KeyFieldEditor: NSTextView {
     override func unmarkText() {
         super.unmarkText()
         keyField?.report(self)
+    }
+
+    // A drag let go of on the field is the panel's, as anywhere on it
+    // (what it carries isn't typed in), unless a form is open.
+
+    private var panelDrop: PanelDrop? {
+        guard let drop = (window?.contentView as? PanelRootView)?.drop, !drop.refuses() else { return nil }
+        return drop
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        panelDrop?.operation(sender) ?? super.draggingEntered(sender)
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        panelDrop?.operation(sender) ?? super.draggingUpdated(sender)
+    }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        if let drop = panelDrop { return drop.operation(sender) == .copy }
+        return super.prepareForDragOperation(sender)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        if let drop = panelDrop { return drop.perform(sender) }
+        return super.performDragOperation(sender)
     }
 }
 #endif

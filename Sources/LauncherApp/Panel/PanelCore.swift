@@ -85,6 +85,7 @@ final class PanelCore {
         }
         driver.onError = { error in NSLog("Offlane Launcher: \(error)") }
         wireViews()
+        wireDrop()
 
         panel.field.onText = { text, _ in
             if views.top?.list != nil { views.typed(text) } else if !views.isOpen { driver.edited(text) }
@@ -187,6 +188,47 @@ final class PanelCore {
         panel.views.onActions = { [weak self] in self?.panel.onActionsKey?() }
     }
 
+    /// Dropping on the panel, and what the core then holds: its chip
+    /// before the field, which previews it and lets go of it; the field
+    /// asking what to do with it.
+    private func wireDrop() {
+        let driver = driver
+        let drop = PanelDrop()
+        drop.refuses = { [weak self] in
+            if case .form? = self?.viewDriver.top?.view { return true }
+            return false
+        }
+        drop.onDrop = { [weak self] dropped, paths, add in self?.dropped(dropped, paths: paths, add: add) }
+        (panel.panel.contentView as? PanelRootView)?.drop = drop
+        driver.onHeld = { [weak self] held in self?.heldChanged(held) }
+        panel.state.onPreviewHeld = { driver.previewHeld() }
+        panel.state.onReleaseHeld = { [weak self] in
+            driver.release()
+            if let self { panel.panel.makeFirstResponder(panel.field) }
+        }
+    }
+
+    /// Something was let go of on the panel: a view or ⌘K over the search
+    /// closes for it, the panel takes the keys, and the driver takes it.
+    private func dropped(_ dropped: Dropped, paths: [String], add: Bool) {
+        if panel.actions.isOpen { panel.actions.close() }
+        viewDriver.clear()
+        panel.focus()
+        driver.drop(dropped, paths: paths, add: add)
+    }
+
+    private func heldChanged(_ held: Contract.HeldState?) {
+        panel.state.held = held
+        guard !viewDriver.isOpen else { return }
+        panel.field.setPlaceholder(Self.placeholder(held: held), label: KeyField.searchLabel)
+    }
+
+    /// The search field's words: what to do with what is held, else the
+    /// search's (LauncherApp.tsx).
+    static func placeholder(held: Contract.HeldState?) -> String {
+        held == nil ? KeyField.searchPlaceholder : KeyField.heldPlaceholder
+    }
+
     /// The views changed: drawn; another one on top (or none) puts its
     /// text in the field, or hides the field for a page or a form.
     private func viewsChanged(_ stack: ViewStack) {
@@ -209,7 +251,7 @@ final class PanelCore {
             panel.panel.makeFirstResponder(nil)
         } else {
             field.isHidden = false
-            field.setPlaceholder(KeyField.searchPlaceholder, label: KeyField.searchLabel)
+            field.setPlaceholder(Self.placeholder(held: driver.held), label: KeyField.searchLabel)
             field.setText(driver.query)
             panel.panel.makeFirstResponder(field)
         }
@@ -315,6 +357,18 @@ final class PanelCore {
         // Only a key event can say whether it repeats.
         let event = NSApp.currentEvent
         let isRepeat = event?.type == .keyDown ? event?.isARepeat ?? false : false
+        // With nothing typed, Esc lets go of what is held, and ⌫ of the
+        // file added last (not while held down to clear the text).
+        if driver.held != nil, driver.query.isEmpty, !panel.actions.isOpen {
+            if command == .escape {
+                driver.release()
+                return true
+            }
+            if command == .backspace {
+                if !isRepeat { driver.release(last: true) }
+                return true
+            }
+        }
         let key: Presentation.Key
         switch command {
         case .up: key = .move(-1)
@@ -343,6 +397,11 @@ final class PanelCore {
         // ⌘Y in ⌘K: its Quick Look, if it has one (as ActionPanel.tsx).
         if panel.actions.isOpen, Self.isQuickLook(event, flags: flags) {
             if !event.isARepeat { panel.actions.quickLook() }
+            return true
+        }
+        // ⌘Y: Quick Look on what is held.
+        if !viewDriver.isOpen, driver.held != nil, Self.isQuickLook(event, flags: flags) {
+            if !event.isARepeat { driver.previewHeld() }
             return true
         }
         if viewDriver.isOpen {

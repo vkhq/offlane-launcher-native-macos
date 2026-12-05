@@ -43,7 +43,9 @@ struct PanelBody: View {
         let open = state.notice == nil ? views.top : nil
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
-                SearchRow(field: field, state: state, view: open, views: views, onUnpin: onUnpin, onBack: { views.onBack() })
+                SearchRow(
+                    field: field, state: state, view: open, views: views, onUnpin: onUnpin, onBack: { views.onBack() },
+                    onPreviewHeld: { state.onPreviewHeld() }, onReleaseHeld: { state.onReleaseHeld() })
                 if let notice = state.notice {
                     AwayNoticeView(notice: notice, onOpen: state.onOpenOfflane)
                 } else if let open {
