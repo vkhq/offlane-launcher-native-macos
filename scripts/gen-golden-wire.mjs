@@ -81,7 +81,7 @@ function read(side, stream, pieces) {
 
 // --- Messages, as the core writes them.
 const messages = {
-  'hello request': { jsonrpc: '2.0', id: 1, method: 'hello', params: { client: 'launcher', version: '0.1.2' } },
+  'hello request': { jsonrpc: '2.0', id: 1, method: 'hello', params: { client: 'launcher', version: '0.1.3' } },
   'request without params': { jsonrpc: '2.0', id: 2, method: 'launcher.state' },
   'request with list params': { jsonrpc: '2.0', id: 3, method: 'launcher.viewSearch', params: ['v1', 'sig', null] },
   'id zero': { jsonrpc: '2.0', id: 0, method: 'hello' },
