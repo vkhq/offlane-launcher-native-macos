@@ -223,6 +223,7 @@ struct HeldChip: View {
             .onHover { overPreview = $0 }
             .help(held.label)
             .accessibilityLabel("Preview \(held.label)")
+            .accessibilityIdentifier(PanelControl.held.identifier(0))
             Button(action: onRelease) {
                 LineIcon(name: "X", size: Look.heldRemove, color: overRemove ? ink.token("ink") : ink.token("soft"))
                     .padding(.horizontal, Look.heldRemoveSide)
@@ -235,6 +236,7 @@ struct HeldChip: View {
             .onHover { overRemove = $0 }
             .help("Let Go")
             .accessibilityLabel("Let Go of \(held.label)")
+            .accessibilityIdentifier(PanelControl.held.identifier(1))
         }
         .frame(height: Look.chip)
         .clipShape(shape)

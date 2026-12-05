@@ -404,7 +404,7 @@ struct BoxButton: View {
         .help(label)
         .accessibilityLabel(label)
         // Its own, not the box's it sits in.
-        .accessibilityIdentifier("panel.form-button." + icon)
+        .accessibilityIdentifier(PanelControl.formButton.rawValue + "." + icon)
     }
 }
 

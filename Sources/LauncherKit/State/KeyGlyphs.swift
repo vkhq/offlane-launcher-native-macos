@@ -79,6 +79,10 @@ public enum PanelControl: String, CaseIterable, Sendable {
     /// A form's choice menu, and its filter, which has the keys.
     case choiceMenu = "panel.choice-menu"
     case choiceFilter = "panel.choice-filter"
+    /// A tall box's Insert Placeholder and Choose File buttons.
+    case formButton = "panel.form-button"
+    /// What is held, before the search field: its chip and its ✕.
+    case held = "panel.held"
 
     /// The keys that reach it, as the keyboard map (plan, Appendix B) has them.
     public var keys: String {
@@ -95,6 +99,8 @@ public enum PanelControl: String, CaseIterable, Sendable {
         case .actionsFilter: "Typing (it has the keys while ⌘K is open); ⎋ or ⌘K closes it"
         case .choiceMenu: "↩, Space, ↑ or ↓ on its field, then ↑ ↓ and ↩ from its filter"
         case .choiceFilter: "Typing (it has the keys while the menu is open); ⎋ closes it"
+        case .formButton: "The pointer, as the Electron form's; the box keeps the keys and ⇥ passes them"
+        case .held: "⌘Y previews it; ⎋ lets go of it, ⌫ of the file added last (with nothing typed)"
         }
     }
 

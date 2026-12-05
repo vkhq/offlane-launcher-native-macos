@@ -3876,11 +3876,12 @@ menu #2e2e2e; tint rgb(12,12,12,.6); brand #e5432a; red-400. Tile gradients:
 | ↵ | The first action | ⌘K: run; a destructive one needs a second ↵ within 2 or 5 s |
 | ⌘↵ | The secondary action | Form: submit |
 | ⌘1…⌘9 | Run row N; holding ⌘ shows the numbers | |
-| ⌘K | Toggle the action panel | |
+| ⌘K | Toggle the action panel | A list view: the same, for its row |
 | ⇥ | Fill a quicklink's argument | Form: next field |
-| Esc | Panel, then view, then text, then hide | Menu: close |
+| Esc | Panel, then view, then text, then what is held, then hide | Menu: close |
+| ⌫ (empty field, not held down) | Let go of the file added last, while files are held | |
 | ⌘C | Copy the file (no text selected) | |
-| ⌘Y, space in Quick Look | Quick Look | |
+| ⌘Y, space in Quick Look | Quick Look; what is held, while something is | ⌘K: its Quick Look action |
 | ⌘Z (empty field, not just after typing) | Undo (core) | |
 | ⌘, | Launcher Settings | |
 | ⌘⇧L | Keep open, or stop | |
