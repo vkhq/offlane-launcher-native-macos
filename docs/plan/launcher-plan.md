@@ -3782,6 +3782,60 @@ What the batches learned, newest last.
     21): it keeps the system's look until the Electron launcher has one.
 - **Kept.** Version 0.2.0. Linux: LauncherKit's 284 tests.
 
+**Batch 21c (the Batch 21b gaps closed), 5 Dec 2026**
+
+- **Rounds.** 47533228971 (batch start, green, ⌘K's glyphs still missing:
+  the test never loaded the art), 47535505280 (recording; one audit
+  failure: a tall box's buttons said as its field), 47536384593
+  (recording; the audit's keyboard map didn't name those buttons; every
+  side-by-side probe within tolerance), 47536981475 (comparing the
+  committed goldens).
+- **⌘K's icons.** `ActionGlyph.tsx`'s glyphs, keyed by action id, in
+  `art.json` (`gen-art.mjs`), stroked as the page strokes them. ⌘Y in ⌘K
+  runs its Quick Look action, as ActionPanel.tsx.
+- **Forms.** A tall box has Insert Placeholder (the placeholders from
+  TextField.tsx, inserted where the cursor is) and, for a link, Choose
+  File or Folder (`launcher.formTool` "file"); tags are chips with ✕ and
+  ⌫; a dropdown's options and its field show their pictures; the aside
+  is a button (`launcher.formTool` "aside"). Notes keep CSS line boxes,
+  so rows no longer drift a point each: the label and box tops are
+  exact, and 16 measured ink checks in 22-form pass.
+- **Views' bars.** A list view's row with actions shows Actions ⌘K; ⌘K
+  or a click opens the core's list for that row (`launcher.actions`), and
+  its actions run with what is typed in the view.
+- **The search text.** Chromium lays an input's line with the font's
+  ascent and descent each rounded to a whole pixel and the half-leading
+  rounded down (measured here in Chromium: baseline 37.25 in the 64 pt
+  row for Inter 17/25.5; CoreText's centring gave 38.2). The field's cell
+  now places its line that way and draws its own text on it, so typed
+  text, the placeholder and the editor share one line. The left offset
+  came from the cell's 2 pt inset. Measured: ink top and left equal to
+  Electron's (0.0 pt) in every captured state.
+- **Measured probes.** The sheets now measure where each part's text lands
+  in both renders (ink top and left of the field, each form label and
+  box), tolerance 0.5 pt; `sheets/summary.txt` lists every state. 23
+  states, none outside tolerance; pixel differences as batch 21b.
+- **Dropping.** Files and links dragged onto the panel or its field are
+  held through the core (`launcher.holdFiles` with `via: drop` and ⌥ to
+  add, `launcher.holdLink`); text goes in the field and is searched; a
+  file not yet written is said to be so; a form refuses; a view or ⌘K
+  closes for it. What is held (`launcher:held`) shows as HeldChip.tsx's
+  chip (its picture or kind's icon, its short name, ✕), the field asks
+  "What do you want to do?"; Esc lets go, ⌫ with nothing typed lets go
+  of the file added last, a click or ⌘Y previews it (its `quick-look`
+  row, run with `do`). The search placeholder is the Electron launcher's
+  "Search, or drop a file…", and the capture harness no longer changes
+  it (D4's exception for it is gone; the shots were captured again).
+- **Requests for the core.** (1) While something is held, the native
+  search should answer with what can be done with it (the held rows,
+  their sections and their ranking for typed text, as `heldSections`
+  does in the Electron page); the launcher asks the search again when
+  what is held changes and draws whatever it answers, and ranks nothing.
+  (2) Adding to what is held by searching (the chip's + and ⌘⇧O) needs
+  that search too; the chip has no + until then.
+- **Left as asked.** Settings and a date control have no Electron design.
+- **Kept.** Version 0.2.1. Linux: LauncherKit's 294 tests.
+
 ## 10. Risks
 
 | Risk | Effect | Mitigation |
