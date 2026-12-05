@@ -92,6 +92,43 @@ extension PanelCoreTests {
         XCTAssertLessThan(Self.percentile(times, 0.5), 30, "hotkey to visible over budget: \(Self.say(times))")
     }
 
+    /// The launcher's hotkey to the panel's first row drawn, through the
+    /// fake core over the socket: the first show after connecting, and
+    /// later shows (each after a show and a hide). Also counted: shows
+    /// whose rows were there as the panel came up, before any answer.
+    func testBudgetHotkeyToFirstRow() async throws {
+        try budgetsOnly()
+        var scenario = Self.hubScenario
+        scenario.shown = .init(search: .init(sections: [
+            ResultSection(heading: "Suggestions", items: (1...8).map { Self.row("Row \($0)") }),
+        ]))
+        var firsts: [Double] = []
+        var laters: [Double] = []
+        var inFirstFrame = 0
+        for _ in 0..<6 {
+            let mac = TestHotkeys()
+            _ = try await startHub(scenario, mac)
+            try await eventually("held") { mac.holds("Alt+Space") }
+            for show in 0..<4 {
+                let start = ContinuousClock.now
+                mac.press("Alt+Space")
+                if show > 0, controller.panel.isVisible, !titles.isEmpty { inFirstFrame += 1 }
+                let drawn = await millis(from: start) { self.controller.panel.isVisible && !self.titles.isEmpty }
+                let time = try XCTUnwrap(drawn, "no first row")
+                if show == 0 { firsts.append(time) } else { laters.append(time) }
+                mac.press("Alt+Space")
+                try await eventually("hidden") { !self.controller.panel.isVisible }
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            controller.hide()
+            await link.stop()
+            server?.stop()
+            server = nil
+        }
+        Self.record("hotkey to first row, first show: \(Self.say(firsts))")
+        Self.record("hotkey to first row, later shows: \(Self.say(laters)); \(inFirstFrame) of \(laters.count) with rows as the panel came up")
+    }
+
     /// A keystroke in the field to the core's first rows for it drawn, over
     /// the socket: under 12 ms at the median.
     func testBudgetKeystrokeToFirstChunk() async throws {
