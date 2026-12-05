@@ -8,6 +8,10 @@ import XCTest
 
 @testable import LauncherApp
 
+/// The kit's panel look, named apart from `Snapshot.Look` (an appearance),
+/// which shadows it inside `Snapshot`.
+typealias KitLook = Look
+
 /// Snapshot tests of the app's own look: a view drawn offscreen (@2x, in an
 /// appearance, over the window background colour that appearance has, which
 /// stands for the panel's material) and compared with its golden, an
@@ -149,7 +153,7 @@ enum Snapshot {
     /// off, or when there is no golden yet (unless recording).
     static func check<V: View>(
         _ state: String, _ view: V, look: Look = .dark,
-        size: CGSize = CGSize(width: LauncherKit.Look.panelWidth, height: LauncherKit.Look.panelHeight),
+        size: CGSize = CGSize(width: KitLook.panelWidth, height: KitLook.panelHeight),
         file: StaticString = #filePath, line: UInt = #line
     ) throws {
         try compare(state, try render(view, size: size, look: look), look: look, file: file, line: line)
