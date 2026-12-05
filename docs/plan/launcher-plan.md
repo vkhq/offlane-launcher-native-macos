@@ -3789,7 +3789,8 @@ What the batches learned, newest last.
   failure: a tall box's buttons said as its field), 47536384593
   (recording; the audit's keyboard map didn't name those buttons; every
   side-by-side probe within tolerance), 47536981475 (comparing the
-  committed goldens).
+  committed goldens; a tags field said by each chip), then **green:
+  47537714908**, comparing the committed goldens.
 - **⌘K's icons.** `ActionGlyph.tsx`'s glyphs, keyed by action id, in
   `art.json` (`gen-art.mjs`), stroked as the page strokes them. ⌘Y in ⌘K
   runs its Quick Look action, as ActionPanel.tsx.
@@ -3814,7 +3815,12 @@ What the batches learned, newest last.
 - **Measured probes.** The sheets now measure where each part's text lands
   in both renders (ink top and left of the field, each form label and
   box), tolerance 0.5 pt; `sheets/summary.txt` lists every state. 23
-  states, none outside tolerance; pixel differences as batch 21b.
+  states, 2,134 checks, none outside tolerance; pixel differences as
+  batch 21b (0.2–4.5%; 21-detail 9.7%, 24-tiles 11.3%).
+- **VoiceOver.** A tall box's buttons and a tag's ✕ are buttons of their
+  own (in the keyboard map as `panel.form-button`); a tags field is said
+  once, its tags as its value. The held chip's two buttons are
+  `panel.held`.
 - **Dropping.** Files and links dragged onto the panel or its field are
   held through the core (`launcher.holdFiles` with `via: drop` and ⌥ to
   add, `launcher.holdLink`); text goes in the field and is searched; a
