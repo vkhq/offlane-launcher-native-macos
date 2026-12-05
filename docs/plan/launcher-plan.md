@@ -890,6 +890,59 @@ stop saying "as the reference drew it". The reference-only probes
 (`.probe`, `Probe.swift`) and `ReferenceShot` geometry go once no test reads
 them. `[kit][mac]`
 
+**NR.9 Rows as the panel shows.** Batch 20. Now (0.1.2): `hidden()` sets
+`answer = nil`, so the list is empty while hidden; `show()` orders the panel
+front and only then calls `showing()`, which awaits `launcher.shown` alone
+and then `launcher.state` with `launcher.native.search("")`, drawing rows
+only when both answer. Two round trips in series pass between the panel
+appearing and its first row, so the panel is seen empty. Becomes:
+
+1. **Measure first.** A speed budget beside N8.3's: hotkey to the first row
+   drawn, through the fake core over the socket, for a first show and for a
+   second show (after a show and a hide). Record the 0.1.2 numbers in
+   Native findings before changing anything. `[mac]`
+2. **Keep the empty query's rows across hides.** `hidden()` resets the
+   query, selection, ⌘K, notes and views as now, but keeps the last answer
+   for the empty text (a separate resting answer; an answer for typed text
+   is dropped as now). With no text, the list draws the resting answer
+   until a newer answer for the empty text comes, the selection on its
+   first row. The hidden panel then already holds its rows, laid out before
+   `makeKeyAndOrderFront`, so a second show has them in its first frame.
+   The fresh answer replaces them; a row may move (the front app changed, a
+   pin), which is accepted, but the selection keeps its row if that row is
+   still there. The resting answer is dropped when it can be wrong: the
+   connection drops or comes back (`refetch`), a settings change to pins or
+   hidden items, Reset Ranking. Typed text is never kept. `[kit]`
+3. **One round trip, not two.** `showing()` sends `launcher.shown`,
+   `launcher.state` and `launcher.native.search("")` without awaiting
+   `shown` first, and draws the search answer as soon as it comes
+   (`state`'s past searches and confirm time apply when `state` answers).
+   Check first that the core handles one connection's requests in the order
+   sent, so the search sees the new show (it reads what `launcher.shown`
+   resets): read the core's transport and prove it with an end-to-end test
+   against the test server (N8.1). If the order isn't guaranteed, keep
+   `shown` first and send the other two together. `[kit]`
+4. **Warm the first show (optional).** When the core connects, and after
+   each hide, ask `launcher.native.search("")` once, so a resting answer is
+   there before the first ⌥Space. Only if a search while hidden has no side
+   effects in the core (nothing recorded as searched); if it has, skip this
+   and write down why. `[kit]`
+5. **Tests.** `PanelDriverTests`: hide then show draws the kept rows before
+   any answer; a fresh answer replaces them; the selection rule; dropped on
+   reconnect and on a pins or settings change; typed text never kept. The
+   fake core with a delayed search answer, to show the kept rows during the
+   wait. Budgets: a second show's first row in the panel's first frame,
+   within hotkey to visible (under 30 ms); a first show after connect under
+   30 ms plus one socket round trip. A golden of a second show's first
+   frame, with rows. `[kit][mac]`
+6. **Release 0.1.3.** Bump `LauncherKit.version`, `gen-golden-wire.mjs` and
+   the golden `wire.json` hex; the owner's side tags `v0.1.3` after merge
+   and pins it in Offlane.
+
+No core change. Out of scope: what the core returns or ranks, and drawing
+the panel off screen (revisit only if step 1's numbers still miss the
+budget with the resting answer).
+
 ### Phase N5: Views inside the panel (standard controls)
 
 Revised in batch 11: the views use system components; the reference's
@@ -1120,6 +1173,7 @@ every row of section 9. `[owner]`
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
 | 18 ✅ | N9.1, N9.2 (see Batch 18 in Native findings). **You do the VoiceOver session and M2** (section 9, Batch 18) | — |
 | 19 ✅ | `CORE_PIN` v1.6.0; the packaged launcher's proof from its keychain item (N10.0); N10.1's release workflow (see Batch 19 in Native findings) | Core release v1.6.0 |
+| 20 | NR.9 (rows as the panel shows: measured, kept across hides, one round trip; version 0.1.3). **You check ⌥Space with the native launcher on** (section 9, NR.9) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1543,6 +1597,11 @@ for a failing Mac run.
   out of Offlane.app or re-signed ad hoc says "Can't connect to Offlane"
   with no dialog; after Offlane › erase data, the launcher connects again
   by itself; every row of section 9.
+- **NR.9** (after 0.1.3 is pinned in Offlane and installed): with the
+  native launcher on, press ⌥Space twenty times over a few minutes,
+  switching apps in between. The rows are there as the panel appears; none
+  flicker or jump under the pointer; the first press after Offlane restarts
+  is no slower than the classic launcher's.
 
 ---
 
