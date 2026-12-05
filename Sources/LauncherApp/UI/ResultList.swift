@@ -103,20 +103,33 @@ struct ResultScroller: NSViewRepresentable {
     }
 }
 
-/// The scroll view itself: no background of its own (the material shows),
-/// a vertical scroller that comes and goes as the system's do, no sideways
-/// scrolling.
-final class ResultScrollView: NSScrollView {
-    let host: NSHostingView<ResultRows>
-    var isKey = false
-    /// A scroller style kept whatever the system says later (AppKit sets
-    /// the person's preferred one again as it changes); nil, the person's.
+/// A scroll view whose scroller style, if given, is kept whatever the
+/// system says later (AppKit sets the person's preferred one again as it
+/// changes); nil, the person's.
+class PinnedScrollView: NSScrollView {
     private let pinnedStyle: NSScroller.Style?
+
+    init(scrollerStyle style: NSScroller.Style?) {
+        pinnedStyle = style
+        super.init(frame: .zero)
+        if let style { scrollerStyle = style }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("not from a nib") }
 
     override var scrollerStyle: NSScroller.Style {
         get { super.scrollerStyle }
         set { super.scrollerStyle = pinnedStyle ?? newValue }
     }
+}
+
+/// The scroll view itself: no background of its own (the material shows),
+/// a vertical scroller that comes and goes as the system's do, no sideways
+/// scrolling.
+final class ResultScrollView: PinnedScrollView {
+    let host: NSHostingView<ResultRows>
+    var isKey = false
     /// The person scrolled (or the view was scrolled as asked): the top of
     /// what shows, in the rows' own coordinates.
     var onScroll: (Double) -> Void = { _ in }
@@ -127,9 +140,7 @@ final class ResultScrollView: NSScrollView {
     init(rows: ResultRows, scrollerStyle style: NSScroller.Style? = nil) {
         host = NSHostingView(rootView: rows)
         host.sizingOptions = []
-        pinnedStyle = style
-        super.init(frame: .zero)
-        if let style { scrollerStyle = style }
+        super.init(scrollerStyle: style)
         drawsBackground = false
         borderType = .noBorder
         // Dark, as the panel is, whatever the appearance: a light knob.

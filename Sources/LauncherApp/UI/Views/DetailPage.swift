@@ -39,7 +39,17 @@ struct PageText: NSViewRepresentable {
     let label: String
 
     func makeNSView(context: Context) -> NSScrollView {
-        let scroll = NSTextView.scrollableTextView()
+        // TextKit 1: only it draws text blocks (a quote's line, a code
+        // block's fill); TextKit 2 leaves them out without a word.
+        let scroll = NSScrollView()
+        let made = NSTextView(usingTextLayoutManager: false)
+        made.minSize = .zero
+        made.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        made.isVerticallyResizable = true
+        made.isHorizontallyResizable = false
+        made.autoresizingMask = [.width]
+        made.textContainer?.widthTracksTextView = true
+        scroll.documentView = made
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
@@ -89,6 +99,12 @@ enum MarkdownPage {
         let parsed = (try? AttributedString(markdown: markdown, options: options)) ?? AttributedString(markdown)
         var block: Int?
         var listItem: Int?
+        // Margins between blocks collapse, as the page's do: the room
+        // between two is the larger of the one's bottom and the next's top,
+        // not both. `lastAfter` is the block before's bottom; `blockBefore`
+        // the room over the block being written.
+        var lastAfter: CGFloat = 0
+        var blockBefore: CGFloat = 0
         let ink = Tokens.Launcher.Color.self
         for run in parsed.runs {
             var piece = String(parsed[run.range].characters)
@@ -127,6 +143,9 @@ enum MarkdownPage {
             // A new block: on a line of its own, marked if it starts a list item.
             let identity = kinds.first?.identity
             if identity != block {
+                let top = out.length > 0 ? before : face == Look.Font.heading1 ? Look.heading1Top : 0
+                blockBefore = out.length > 0 ? max(top - lastAfter, 0) : top
+                lastAfter = after
                 if out.length > 0 { out.append(NSAttributedString(string: "\n", attributes: [.font: face.nsFont])) }
                 block = identity
                 if let item, item.identity != listItem {
@@ -145,7 +164,7 @@ enum MarkdownPage {
             let line = code ? Look.Font.pageCode.lineHeight : face.lineHeight
             style.minimumLineHeight = line
             style.maximumLineHeight = line
-            style.paragraphSpacingBefore = out.length > 0 ? before : face == Look.Font.heading1 ? Look.heading1Top : 0
+            style.paragraphSpacingBefore = blockBefore
             style.paragraphSpacing = after
             style.firstLineHeadIndent = item == nil ? indent : indent - Look.listIndent
             style.headIndent = indent
@@ -185,7 +204,7 @@ enum MarkdownPage {
             let style = NSMutableParagraphStyle()
             style.minimumLineHeight = Look.Font.pageCode.lineHeight
             style.maximumLineHeight = Look.Font.pageCode.lineHeight
-            style.paragraphSpacingBefore = Look.paragraphGap
+            style.paragraphSpacingBefore = out.length > 0 ? max(Look.paragraphGap - lastAfter, 0) : 0
             let box = NSTextBlock()
             box.backgroundColor = ink.active.nsColor
             box.setWidth(Look.codePadding, type: .absoluteValueType, for: .padding)

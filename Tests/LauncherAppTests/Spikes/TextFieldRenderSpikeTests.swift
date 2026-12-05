@@ -23,6 +23,13 @@ final class TextFieldRenderSpikeTests: XCTestCase {
         label.textColor = Tokens.Launcher.Color.soft.nsColor
         label.frame = CGRect(x: 10, y: 10, width: 180, height: 20)
         root.addSubview(label)
+        // The same ink drawn by a plain view, and as a field's placeholder.
+        let drawn = InkView(frame: CGRect(x: 10, y: 10, width: 180, height: 20))
+        let placeholder = KeyField.plain(font: Look.Font.body, placeholder: "HHHHHHHH", label: "Probe")
+        placeholder.placeholderAttributedString = NSAttributedString(string: "HHHHHHHH", attributes: [
+            .font: Look.Font.body.nsFont, .foregroundColor: Tokens.Launcher.Color.soft.nsColor,
+        ])
+        placeholder.frame = CGRect(x: 10, y: 10, width: 180, height: 20)
         let window = SnapshotWindow(contentRect: root.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.colorSpace = .sRGB
         window.appearance = NSAppearance(named: .darkAqua)
@@ -43,6 +50,15 @@ final class TextFieldRenderSpikeTests: XCTestCase {
             let image = try Snapshot.flatten(try XCTUnwrap(rep.cgImage), width: wide, height: high)
             return stride(from: 0, to: image.pixels.count, by: 4).map { Int(image.pixels[$0]) }.max() ?? 0
         }
+        func cachedPeak(of view: NSView) throws -> Int {
+            for sub in root.subviews { sub.removeFromSuperview() }
+            root.addSubview(view)
+            root.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+            let rep = try bitmap()
+            root.cacheDisplay(in: root.bounds, to: rep)
+            return try peak(rep)
+        }
         let cached = try bitmap()
         root.cacheDisplay(in: root.bounds, to: cached)
         let layered = try bitmap()
@@ -50,6 +66,8 @@ final class TextFieldRenderSpikeTests: XCTestCase {
         context.cgContext.scaleBy(x: 2, y: 2)
         try XCTUnwrap(root.layer).render(in: context.cgContext)
         context.flushGraphics()
+        let drawnPeak = try cachedPeak(of: drawn)
+        let placeholderPeak = try cachedPeak(of: placeholder)
 
         let ground = Tokens.Launcher.Color.menu.sRGB.red * 255
         let once = Int((ground + Tokens.Launcher.Color.soft.sRGB.alpha * (255 - ground)).rounded())
@@ -60,12 +78,23 @@ final class TextFieldRenderSpikeTests: XCTestCase {
             A soft label's ink over the menu grey: drawn once \(once), twice \(twice).
             cacheDisplay: \(cachedPeak)
             layer render: \(layeredPeak)
+            a plain view drawing the string: \(drawnPeak)
+            a field's placeholder: \(placeholderPeak)
 
             """
         SpikeLog.note(report)
         let out = Snapshot.outFolder
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         try report.write(to: out.appendingPathComponent("text-field-render.txt"), atomically: true, encoding: .utf8)
+    }
+}
+
+/// Draws the soft ink's string itself, as a view's own drawing would.
+private final class InkView: NSView {
+    override func draw(_ dirtyRect: NSRect) {
+        NSAttributedString(string: "HHHHHHHH", attributes: [
+            .font: Look.Font.body.nsFont, .foregroundColor: Tokens.Launcher.Color.soft.nsColor,
+        ]).draw(at: .zero)
     }
 }
 #endif

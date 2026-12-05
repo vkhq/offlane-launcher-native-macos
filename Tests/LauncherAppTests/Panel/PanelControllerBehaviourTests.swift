@@ -114,6 +114,7 @@ final class PanelControllerBehaviourTests: XCTestCase {
         menu.makeKeyAndOrderFront(nil)
         spin()
         elsewhere()
+        spin(until: { !controller.isShown && !menu.isVisible })
         XCTAssertFalse(controller.isShown)
         XCTAssertFalse(menu.isVisible, "its own windows go with it")
         XCTAssertTrue(controller.companions.isEmpty)

@@ -148,7 +148,9 @@ final class ActionPanelView: NSView {
     /// title, the list, then the rule and the filter at the bottom.
     let box = FlippedView()
     private let title = NSTextField(labelWithString: "")
-    let scroller = NSScrollView()
+    /// The person's scroller style, as the result list's (the snapshots
+    /// pin theirs).
+    let scroller = PinnedScrollView(scrollerStyle: ResultScroller.scrollerStyle)
     let list: ActionListView
     let filter: KeyField
     private let rule = NSView()
@@ -200,7 +202,6 @@ final class ActionPanelView: NSView {
         scroller.drawsBackground = false
         scroller.hasVerticalScroller = true
         scroller.autohidesScrollers = true
-        scroller.scrollerStyle = .overlay
         scroller.scrollerKnobStyle = .light
         scroller.documentView = list
         box.addSubview(scroller)
@@ -261,7 +262,11 @@ final class ActionPanelView: NSView {
             width: inner.width - 2 * Look.menuTitleSide, height: lineHeight)
         let listHeight = CGFloat(ActionPanelLayout.list(model.entries))
         scroller.frame = CGRect(x: inner.minX, y: inner.minY + titleHeight, width: inner.width, height: listHeight)
-        list.frame = CGRect(x: 0, y: 0, width: inner.width, height: CGFloat(ActionPanelLayout.content(model.entries)))
+        // As wide as the clip leaves it (a scroller that takes room takes it
+        // from the list, as the page's does).
+        scroller.tile()
+        list.frame = CGRect(
+            x: 0, y: 0, width: scroller.contentSize.width, height: CGFloat(ActionPanelLayout.content(model.entries)))
         let filterTop = scroller.frame.maxY
         rule.frame = CGRect(x: inner.minX, y: filterTop, width: inner.width, height: Look.line)
         let fieldHeight = ceil(filter.intrinsicContentSize.height)

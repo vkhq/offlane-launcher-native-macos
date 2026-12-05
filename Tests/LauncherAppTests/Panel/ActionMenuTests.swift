@@ -18,6 +18,8 @@ final class ActionMenuTests: XCTestCase {
 
     override func setUp() async throws {
         NSApplication.shared.setActivationPolicy(.accessory)
+        // The snapshots' scroller, whatever the runner's setting.
+        ResultScroller.scrollerStyle = .overlay
     }
 
     static func actions(_ name: String) throws -> ActionsShown {
