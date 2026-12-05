@@ -7,7 +7,29 @@ action does). This app shows what the core sends and carries out the effects it
 returns. All coding happens in Claude Code cloud sessions; the owner tests the
 .app built by CI.
 
-## Native first (owner, 3 Dec 2026): this overrides any parity rule below
+## One look in both launchers (owner, 5 Dec 2026): overrides "Native first" on looks
+
+Every launcher surface must look the same in this app and in Offlane's
+Electron launcher: the panel, rows, footer, the ⌘K menu, forms and their
+controls, list and detail views, notes. Radii, colours, font sizes, spacing,
+shadows and materials come from one shared spec (`design/launcher-spec.md`),
+never from the platform's defaults where those differ from it. A system
+component whose look can't be made to match the spec (`NSMenu`, unstyled
+AppKit bezels) is replaced or styled; keep its behaviour (VoiceOver roles,
+keyboard access, text editing, input methods).
+
+- **Spec first.** A new or changed look starts as a section of the spec. If
+  the spec has nothing for a surface, stop and ask for it rather than
+  choosing a look.
+- **Both launchers together.** A launcher UI step is not done until the
+  Electron launcher's matching step is planned; record any difference left
+  in "Native findings" as a parity gap.
+- "Native first" below still holds for behaviour (keys, editing, menus'
+  key equivalents, accessibility, every state showing something); its
+  points on system rendering, `NSMenu` and the reference page being only a
+  guide yield to this section where they conflict.
+
+## Native first (owner, 3 Dec 2026): behaviour; looks yield to the section above
 
 Build it the way a good Mac app is built, following Apple's Human Interface
 Guidelines and AppKit/SwiftUI conventions. **Don't imitate the Electron page's
