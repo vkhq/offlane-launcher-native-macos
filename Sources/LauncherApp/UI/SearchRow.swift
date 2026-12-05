@@ -166,8 +166,8 @@ struct SearchField: NSViewRepresentable {
     func updateNSView(_ view: FieldBox, context: Context) {}
 }
 
-/// Holds a field across its box, centred down it at the field's own
-/// height. Dark, as the panel is, whatever the appearance.
+/// Holds a field across its box, its text placed as the page's input
+/// places it (`KeyField.textFrame(in:)`). Dark, as the panel is, whatever the appearance.
 final class FieldBox: NSView {
     let field: KeyField
 
@@ -193,10 +193,7 @@ final class FieldBox: NSView {
     }
 
     private func place() {
-        let height = ceil(field.intrinsicContentSize.height)
-        field.frame = CGRect(
-            x: 0, y: ((bounds.height - height) / 2).rounded(), width: bounds.width, height: height
-        )
+        field.frame = field.textFrame(in: bounds)
     }
 }
 

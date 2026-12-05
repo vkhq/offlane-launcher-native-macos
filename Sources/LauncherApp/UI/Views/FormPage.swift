@@ -298,6 +298,8 @@ struct ChoiceField: View {
             }
             .padding(.horizontal, Look.fieldSide)
             .allowsHitTesting(false)
+            // The pop-up button under it says the choice to VoiceOver.
+            .accessibilityHidden(true)
         }
         .modifier(FieldBezel(wrong: wrong, focused: focused || isOpen))
     }
@@ -337,6 +339,7 @@ struct IconChoice: View {
             }
             .padding(.horizontal, Look.iconPickerSide)
             .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
         .fixedSize(horizontal: true, vertical: false)
         .frame(minWidth: Look.iconTile + Look.iconPickerGap + Look.iconGlyph + 2 * Look.iconPickerSide)

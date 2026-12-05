@@ -49,12 +49,54 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
         report(notification.userInfo?["NSFieldEditor"] as? NSTextView)
     }
 
+    // MARK: The placeholder, drawn by the field
+
+    /// What the field says while empty. Drawn here, not by the cell: a text
+    /// field draws its own placeholder (and labels) in a see-through ink
+    /// about twice as strong as the ink says (white at 0.4 comes out as
+    /// 0.64), where a view drawing the same string gets it right.
+    private(set) var placeholderText: NSAttributedString? {
+        didSet { needsDisplay = true }
+    }
+
+    /// Whether the placeholder shows: nothing typed or being composed.
+    var showsPlaceholder: Bool {
+        let editor = currentEditor() as? NSTextView
+        if editor?.hasMarkedText() == true { return false }
+        return (editor?.string ?? stringValue).isEmpty
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard let placeholderText, showsPlaceholder else { return }
+        let rect = cell?.drawingRect(forBounds: bounds) ?? bounds
+        placeholderText.draw(with: rect, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+    }
+
+    // MARK: Placed as the page places its input
+
+    /// Where the field goes in `band` (in a flipped view) for its text to
+    /// sit where the page's input puts it: the baseline where CSS's centred
+    /// line box has it (the band's middle, plus half the ascender less the
+    /// descender) and the text's left edge, not the cell's, at the band's
+    /// left.
+    func textFrame(in band: CGRect) -> CGRect {
+        let height = ceil(intrinsicContentSize.height)
+        let size = CGSize(width: band.width, height: height)
+        let inset = cell?.drawingRect(forBounds: CGRect(origin: .zero, size: size)).minX ?? 0
+        let font = self.font ?? Look.Font.field.nsFont
+        let baseline = band.midY + (font.ascender + font.descender) / 2
+        let top = baseline - firstBaselineOffsetFromTop
+        return CGRect(x: band.minX - inset, y: (top * 2).rounded() / 2, width: band.width + inset, height: height)
+    }
+
     /// The last text reported, so a change seen twice is reported once.
     private var reported: (text: String, composing: Bool)?
 
     /// Reports the editor's own text: asking the field would end the editing.
     func report(_ editor: NSTextView?) {
         let now = (text: editor?.string ?? stringValue, composing: editor?.hasMarkedText() ?? false)
+        needsDisplay = true
         if let reported, reported == now { return }
         reported = now
         onText?(now.text, now.composing)
@@ -68,6 +110,7 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
             editor.string = text
             editor.setSelectedRange(NSRange(location: (text as NSString).length, length: 0))
             reported = (text, false)
+            needsDisplay = true
         } else {
             stringValue = text
             reported = (text, false)
@@ -78,7 +121,10 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     /// system setting the text it already reported (as marked text is
     /// committed) isn't new.
     override var stringValue: String {
-        didSet { if stringValue != reported?.text { reported = nil } }
+        didSet {
+            if stringValue != reported?.text { reported = nil }
+            needsDisplay = true
+        }
     }
 }
 
@@ -97,9 +143,11 @@ extension KeyField {
     /// search's, or a list view's.
     func setPlaceholder(_ placeholder: String, label: String) {
         let font = font ?? Look.Font.field.nsFont
-        placeholderAttributedString = NSAttributedString(
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = .byTruncatingTail
+        placeholderText = NSAttributedString(
             string: placeholder,
-            attributes: [.font: font, .foregroundColor: Tokens.Launcher.Color.faint.nsColor])
+            attributes: [.font: font, .foregroundColor: Tokens.Launcher.Color.faint.nsColor, .paragraphStyle: style])
         setAccessibilityPlaceholderValue(placeholder)
         setAccessibilityLabel(label)
         // A text field answers assistive apps through its cell too.

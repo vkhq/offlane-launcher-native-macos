@@ -46,7 +46,7 @@ extension PanelCoreTests {
         try await eventually("the list view") { self.controller.views.top?.viewId == "v1" }
         XCTAssertTrue(controller.isShown)
         XCTAssertEqual(viewTitles, ["Email signature", "Address", "Meeting link", "Shrug"])
-        XCTAssertEqual(controller.field.placeholderAttributedString?.string, "Search snippets…")
+        XCTAssertEqual(controller.field.placeholderText?.string, "Search snippets…")
         XCTAssertEqual(controller.field.accessibilityLabel(), "Search Snippets")
         XCTAssertEqual(editor?.string, "")
 
@@ -117,7 +117,7 @@ extension PanelCoreTests {
         XCTAssertEqual(controller.panel.onKeyDown?(try key("\u{1b}", keyCode: 53)), true)
         XCTAssertNil(controller.views.top)
         XCTAssertEqual(controller.field.stringValue, "saf")
-        XCTAssertEqual(controller.field.placeholderAttributedString?.string, KeyField.searchPlaceholder)
+        XCTAssertEqual(controller.field.placeholderText?.string, KeyField.searchPlaceholder)
         XCTAssertEqual(titles, ["Safari"])
         XCTAssertTrue(controller.isShown)
         // With no view, Esc is the search's again.

@@ -147,7 +147,7 @@ final class ActionPanelView: NSView {
     /// Flipped like the panel, so its parts are laid out from the top: the
     /// title, the list, then the rule and the filter at the bottom.
     let box = FlippedView()
-    private let title = NSTextField(labelWithString: "")
+    private let title = InkLabel(font: Look.Font.caption, ink: Tokens.Launcher.Color.soft)
     /// The person's scroller style, as the result list's (the snapshots
     /// pin theirs).
     let scroller = PinnedScrollView(scrollerStyle: ResultScroller.scrollerStyle)
@@ -193,9 +193,6 @@ final class ActionPanelView: NSView {
         box.layer?.borderColor = Tokens.Launcher.Color.line.cgColor
         addSubview(box)
 
-        title.font = Look.Font.caption.nsFont
-        title.textColor = Tokens.Launcher.Color.soft.nsColor
-        title.lineBreakMode = .byTruncatingTail
         title.setAccessibilityElement(false)
         box.addSubview(title)
 
@@ -236,7 +233,7 @@ final class ActionPanelView: NSView {
 
     /// Draws what the model holds now.
     func update() {
-        title.stringValue = model.shown?.title ?? ""
+        title.text = model.shown?.title ?? ""
         list.update()
         setFrameSize(size)
         needsLayout = true
@@ -269,11 +266,10 @@ final class ActionPanelView: NSView {
             x: 0, y: 0, width: scroller.contentSize.width, height: CGFloat(ActionPanelLayout.content(model.entries)))
         let filterTop = scroller.frame.maxY
         rule.frame = CGRect(x: inner.minX, y: filterTop, width: inner.width, height: Look.line)
-        let fieldHeight = ceil(filter.intrinsicContentSize.height)
         let band = Look.menuFilter - Look.line
-        filter.frame = CGRect(
-            x: inner.minX + Look.menuFilterSide, y: filterTop + Look.line + ((band - fieldHeight) / 2).rounded(),
-            width: inner.width - 2 * Look.menuFilterSide, height: fieldHeight)
+        filter.frame = filter.textFrame(in: CGRect(
+            x: inner.minX + Look.menuFilterSide, y: filterTop + Look.line,
+            width: inner.width - 2 * Look.menuFilterSide, height: band))
     }
 
     // Clicks inside it are its own, not the rows' under it.
@@ -506,6 +502,36 @@ struct ActionEntriesView: View {
                 .padding(.horizontal, Look.menuNoteSide)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
+    }
+}
+/// A line of text in one of the launcher's fonts and inks, drawn by the
+/// view itself, truncated at its end. (A text field's label draws a
+/// see-through ink about twice as strong as it is.)
+final class InkLabel: NSView {
+    let font: LauncherFont
+    let ink: TokenColor
+    var text = "" { didSet { if text != oldValue { needsDisplay = true } } }
+
+    init(font: LauncherFont, ink: TokenColor) {
+        self.font = font
+        self.ink = ink
+        super.init(frame: .zero)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("not from a nib") }
+
+    override var isFlipped: Bool { true }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let face = font.nsFont
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = .byTruncatingTail
+        // Half the line's leading over the text, as a CSS line box has it.
+        let leading = (bounds.height - (face.ascender - face.descender)) / 2
+        NSAttributedString(string: text, attributes: [
+            .font: face, .foregroundColor: ink.nsColor, .paragraphStyle: style,
+        ]).draw(with: bounds.offsetBy(dx: 0, dy: leading), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
     }
 }
 #endif

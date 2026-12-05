@@ -303,6 +303,12 @@ final class AccessibilityAuditTests: XCTestCase {
             if case .form(let form) = open.view {
                 let fields = nodes.filter { PanelControl(identifier: $0.identifier) == .formField }
                 if fields.isEmpty { failures.append("\(name): no form field named") }
+                // Each field said once: what is drawn over a control is
+                // the control's to say.
+                for (identifier, said) in Dictionary(grouping: fields, by: \.identifier) where said.count > 1 {
+                    failures.append("\(name): \(identifier) is said \(said.count) times: "
+                        + said.map(\.line).joined(separator: "; "))
+                }
                 if !nodes.contains(where: { $0.named == form.submit }) {
                     failures.append("\(name): no “\(form.submit)” button")
                 }
