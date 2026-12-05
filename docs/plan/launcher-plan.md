@@ -3852,6 +3852,11 @@ What the batches learned, newest last.
 
 **Batch 21d (the caret on the placeholder's line), 5 Dec 2026**
 
+- **Rounds.** 47557686659 (recording; the editor 3–4 pt right of the
+  line's start, AppKit's clip-view offset not yet counted, and typed text
+  measured by its line's top), 47558562816 (recording, green; the caret
+  goldens looked at), then **green: 47559534224**, comparing the
+  committed goldens.
 - **The bug.** In the installed app the search field's caret sat at the
   top of the field, above "Search, or drop a file…". Measured on the Mac:
   AppKit doesn't frame the field editor from `drawingRect(forBounds:)`
