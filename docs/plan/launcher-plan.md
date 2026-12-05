@@ -1221,6 +1221,7 @@ every row of section 9. `[owner]`
 | 20 ✅ | NR.9 (rows as the panel shows: measured, kept across hides, one round trip; version 0.1.3; see Batch 20 in Native findings). **You check ⌥Space with the native launcher on** (section 9, NR.9) | — |
 | 21 ✅ | NP.1–NP.6 (one look with the Electron launcher, from its pinned CSS; version 0.2.0; see Batch 21 in Native findings). **You compare both launchers side by side, VoiceOver in both** (section 9, NP) | offlane-app's launcher radius tokens and squircle utility merged, `APP_PIN` moved to it |
 | 21b ✅ | Batch 21 green on the Mac: its tests compiled and fixed, ⌘K laid out from the top, fields' and ⌘K's soft inks as given, a detail page's blocks spaced as the page's, goldens recorded and committed (see Batch 21b in Native findings) | — |
+| 21c ✅ | The Batch 21b gaps closed: ⌘K's action icons; a tall box's Insert Placeholder and Choose File, tag chips, dropdown option pictures, a pressable aside; views' bars offer Actions ⌘K; the search text on Chromium's baseline and the forms' drift gone (measured ink probes); dropping files and links on the panel, held through the core, with the held chip; the Electron placeholder; ⌘Y Quick Look in ⌘K; version 0.2.1 (see Batch 21c in Native findings) | Core requests below (held rows in the native search) |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1664,7 +1665,18 @@ for a failing Mac run.
   and typing goes to that filter; a detail page's quote shows its line
   and its code block its fill (the renders don't show them); with a mouse
   (scroll bars always shown), ⌘K's long list keeps its rows' right edge;
-  VoiceOver says a form's dropdown once.
+  VoiceOver says a form's dropdown once. From batch 21c: drag a file from
+  Finder onto the panel (and onto the search field), then a link from
+  Safari, then text: the file and the link show as the chip before the
+  field (⌥ adds a second file), the field says "What do you want to do?",
+  Esc and the chip's ✕ let go, ⌫ takes off the last file added; text goes
+  in the field and is searched; a drop while a form is open is refused;
+  what the panel lists while something is held (the core's rows); typed
+  text and the placeholder sit on the same line as in the Electron
+  launcher, while typing too (the renders only show it unedited); ⌘K in a
+  list view (Clipboard History, Snippets) lists the row's actions and runs
+  them; ⌘Y in ⌘K on a file previews it; a tall box's Insert Placeholder
+  menu and Choose File; the form's aside does what it says.
 
 ---
 
