@@ -890,7 +890,9 @@ stop saying "as the reference drew it". The reference-only probes
 (`.probe`, `Probe.swift`) and `ReferenceShot` geometry go once no test reads
 them. `[kit][mac]`
 
-**NR.9 Rows as the panel shows.** Batch 20. Now (0.1.2): `hidden()` sets
+**NR.9 Rows as the panel shows.** ✅ Batch 20 (5 Dec 2026): steps 1–3, 5
+and 6 done; step 4 (warming) skipped, as a search while hidden hands out
+ids the core forgets at each hide (see Batch 20 in Native findings). Was (0.1.2): `hidden()` sets
 `answer = nil`, so the list is empty while hidden; `show()` orders the panel
 front and only then calls `showing()`, which awaits `launcher.shown` alone
 and then `launcher.state` with `launcher.native.search("")`, drawing rows
@@ -1216,7 +1218,7 @@ every row of section 9. `[owner]`
 | — | N8.2 on your Mac | Core plan L6 (the classic/native switch) |
 | 18 ✅ | N9.1, N9.2 (see Batch 18 in Native findings). **You do the VoiceOver session and M2** (section 9, Batch 18) | — |
 | 19 ✅ | `CORE_PIN` v1.6.0; the packaged launcher's proof from its keychain item (N10.0); N10.1's release workflow (see Batch 19 in Native findings) | Core release v1.6.0 |
-| 20 | NR.9 (rows as the panel shows: measured, kept across hides, one round trip; version 0.1.3). **You check ⌥Space with the native launcher on** (section 9, NR.9) | — |
+| 20 ✅ | NR.9 (rows as the panel shows: measured, kept across hides, one round trip; version 0.1.3; see Batch 20 in Native findings). **You check ⌥Space with the native launcher on** (section 9, NR.9) | — |
 | 21 | NP.1–NP.6 (one look with the Electron launcher, from its pinned CSS; version 0.2.0). **You compare both launchers side by side, VoiceOver in both** (section 9, NP) | offlane-app's launcher radius tokens and squircle utility merged, `APP_PIN` moved to it |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
@@ -3549,6 +3551,77 @@ What the batches learned, newest last.
 - **Owner check:** with the new zip embedded in Offlane.app, switch to the
   native launcher: it connects with no "isn't Offlane's" line in its log;
   with Offlane quit, Open Offlane in the panel opens `/Applications/Offlane.app`.
+
+**Batch 20 (NR.9: rows as the panel shows), 5 Dec 2026**
+
+- **Measured first** (`testBudgetHotkeyToFirstRow`: the hotkey to the
+  first row drawn, through the fake core over the socket, 6 first shows
+  after connecting and 18 later shows). 0.1.2, Mac run
+  [47517459407](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47517459407):
+  first show median 42.1 ms (90th 175.7); later shows median 28.6 ms
+  (90th 56.2), **0 of 18** with rows as the panel came up. 0.1.3, run
+  [47521072306](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47521072306):
+  later shows median 11.7 ms (90th 22.8), **18 of 18** with their rows in
+  the first frame; first show median 56.1 ms (90th 231.8). The first
+  show is still one round trip after connecting, and six samples on a
+  shared runner are noisy (hotkey to visible itself was 13.0 ms in that
+  run against 7.2 ms in the one before); judged on the owner's Mac. The
+  budget now held: every later show has its rows as it comes up, under
+  30 ms at the median.
+- **Kept rows.** `PanelDriver` keeps the latest answer for no text
+  (`resting`) and, on `hidden()`, draws it at once, the selection on the
+  first row; typed text's answers are never kept. `PanelController.hide()`
+  already lays out and draws before `orderOut`, and `focus()` now lays out
+  before `makeKeyAndOrderFront` too, so the hidden panel holds the rows
+  and a second show has them in its first frame (the golden
+  `34-second-show` is pixel-identical to `01-empty`). The fresh answer
+  replaces them; the row selected keeps its selection if it is still
+  there. The kept rows go (`forgetResting`) on `refetch` (the connection
+  came back or fell behind), on any `launcher:settings` event (pins,
+  hidden items), and after Reset Learning or Reset Database
+  (`SettingsDriver.onReset`). While the panel is up what is drawn stays
+  until the next answer; while it is hidden, the list is cleared. A
+  refetch while hidden no longer searches (the next show asks anyway).
+- **VoiceOver while hidden.** Drawing the kept rows into the hidden
+  panel would have said "Settings, Command, 1 of 8" with no panel up.
+  `ResultsModel` is quiet from `reset()` (each hide) until `speak()`
+  (each show), which says the selected row as the panel comes up.
+- **One round trip.** Read in offlane-core v1.6.0: `transport/server.ts`
+  hands one connection's messages to the session one at a time, in order;
+  `Session.#call` calls `registry.call` at once, which runs the method's
+  `run` before its first `await`; `launcher.shown`, `launcher.hidden` and
+  `launcher.state` are synchronous, and `launcher.native.search` fills the
+  core's list of rows handed out (`appSearch.returned`) synchronously. So
+  a search sent right behind `shown` sees the new show. On this side,
+  `async let` doesn't fix which request is written first, so
+  `CoreCaller.send` writes a request at once and returns a `SentCall`
+  whose answer is awaited later (answers that come first are kept);
+  `showing()` sends `shown`, `state` and the search in that order, draws
+  the search's answer as it comes, and applies `state` (past searches,
+  confirm time) when it answers. Proved on the Mac against the core's
+  test server by `testEndToEndRequestsAreHandledInTheOrderSent`: a row
+  found before `launcher.hidden` has no actions after it ("Unknown
+  item"), while one found by a search sent unawaited right behind
+  `hidden` and `shown` has its actions, five rounds out of five.
+- **Warming skipped (step 4).** A search while hidden isn't free of side
+  effects in the core: it puts rows back into what the core has handed
+  out (`appSearch.returned`, cleared by `launcher.hidden` "so an old id
+  can't be run"), so ids would be runnable while no panel is up; and it
+  is answered without the show's context (`launcher.shown` sends the
+  front app and "just now" row first). **Request for the core:** a way to
+  ask for the empty search's rows while hidden that hands out no ids (a
+  `peek` flag on `launcher.native.search`, or the core pushing the rows
+  for no text on a topic after each hide), if the owner's Mac still shows
+  the first show slow.
+- **Version 0.1.3** (`LauncherKit.version`, `gen-golden-wire.mjs`, the
+  golden `wire.json`); the owner tags `v0.1.3` after merge and pins it in
+  Offlane.
+- **Verified.** Linux: LauncherKit's 279 tests (new: kept across hides,
+  the fresh answer and the selection, typed rows not kept, dropped when
+  they may be wrong, one round trip, sent calls in order, Reset Learning
+  told). Mac: run 47518212255 failed only for the new golden not yet
+  recorded; run 47521072306 (recording) green end to end: tests, speed
+  budgets, the core's test server and End to end.
 
 ## 10. Risks
 
