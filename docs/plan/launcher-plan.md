@@ -961,23 +961,23 @@ values (rows, headers, footer, keycaps, ⌘K panel, form controls).
 `Design.swift`, `gen-design.mjs`, `design/` and the tests that read them go;
 Inter is bundled again (AppKit's text rendering kept). `[kit]`
 
-**NP.2 Material and corners.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). `NSVisualEffectView(.hudWindow)` with the
+**NP.2 Material and corners.** ✅ Batch 21 (5 Dec 2026; green on the Mac in batch 21b, see Batches 21 and 21b in Native findings). `NSVisualEffectView(.hudWindow)` with the
 tint layer, as the Electron window. Every rounded layer:
 `cornerCurve = .continuous` with its token's radius; the panel 26.5 pt, the
 selected row 11 pt, pills fully round (owner's measured radii; the rest
 from the CSS until measured). No custom corner paths. `[mac]`
 
-**NP.3 ⌘K from the ⌘K panel's CSS.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). A popover drawn to it (width, fill,
+**NP.3 ⌘K from the ⌘K panel's CSS.** ✅ Batch 21 (5 Dec 2026; green on the Mac in batch 21b, see Batches 21 and 21b in Native findings). A popover drawn to it (width, fill,
 border, shadow, row height, keycaps, filter field), replacing the
 `NSMenu`; VoiceOver menu and menu item roles, type-to-select, ↑↓ ↵ Esc and
 the filter kept, as NR.5 had them. `[kit][mac]`
 
-**NP.4 Forms from the form's CSS.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). Real `NSTextField`s inside bezels drawn
+**NP.4 Forms from the form's CSS.** ✅ Batch 21 (5 Dec 2026; green on the Mac in batch 21b, see Batches 21 and 21b in Native findings). Real `NSTextField`s inside bezels drawn
 to it (border, fill, radius, focus ring, error text); dropdowns as the
 CSS's popover; checkbox and date drawn to it. Labels and errors read by
 VoiceOver with their field. `[mac]`
 
-**NP.5 Side by side.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). `reference/harness` renders the pinned Electron page
+**NP.5 Side by side.** ✅ Batch 21 (5 Dec 2026; green on the Mac in batch 21b, see Batches 21 and 21b in Native findings). `reference/harness` renders the pinned Electron page
 for the same recorded states the snapshots use; the `snapshots` artifact
 gets a sheet per state (Electron | native | difference) with probes:
 radii ±0.5 pt, colours ΔE < 2, sizes and positions ±1 pt; text rendering may
@@ -985,7 +985,7 @@ differ. Any probe out of tolerance fails the run. States: empty, typed, ⌘K
 on an app and a file, every form control at rest, focused and in error, a
 list view, a detail view, a note. `[mac]`
 
-**NP.6 Accessibility again.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). N9.1's audit redone for ⌘K and forms;
+**NP.6 Accessibility again.** ✅ Batch 21 (5 Dec 2026; green on the Mac in batch 21b, see Batches 21 and 21b in Native findings). N9.1's audit redone for ⌘K and forms;
 nothing batch 18 passed may regress. Version 0.2.0. `[mac]`
 
 ### Phase N5: Views inside the panel (standard controls)
@@ -1219,7 +1219,8 @@ every row of section 9. `[owner]`
 | 18 ✅ | N9.1, N9.2 (see Batch 18 in Native findings). **You do the VoiceOver session and M2** (section 9, Batch 18) | — |
 | 19 ✅ | `CORE_PIN` v1.6.0; the packaged launcher's proof from its keychain item (N10.0); N10.1's release workflow (see Batch 19 in Native findings) | Core release v1.6.0 |
 | 20 ✅ | NR.9 (rows as the panel shows: measured, kept across hides, one round trip; version 0.1.3; see Batch 20 in Native findings). **You check ⌥Space with the native launcher on** (section 9, NR.9) | — |
-| 21 (Mac open) | NP.1–NP.6 (one look with the Electron launcher, from its pinned CSS; version 0.2.0; see Batch 21 in Native findings). **You compare both launchers side by side, VoiceOver in both** (section 9, NP) | offlane-app's launcher radius tokens and squircle utility merged, `APP_PIN` moved to it |
+| 21 ✅ | NP.1–NP.6 (one look with the Electron launcher, from its pinned CSS; version 0.2.0; see Batch 21 in Native findings). **You compare both launchers side by side, VoiceOver in both** (section 9, NP) | offlane-app's launcher radius tokens and squircle utility merged, `APP_PIN` moved to it |
+| 21b ✅ | Batch 21 green on the Mac: its tests compiled and fixed, ⌘K laid out from the top, fields' and ⌘K's soft inks as given, a detail page's blocks spaced as the page's, goldens recorded and committed (see Batch 21b in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1657,7 +1658,13 @@ for a failing Mac run.
   Electron's does; a form's dropdown opens its list under the field and
   closes back to it on Esc; the checkbox looks the same checked and
   unchecked; Inter is the panel's font (not SF Pro) with Increase Contrast
-  and Reduce Transparency on as well as off.
+  and Reduce Transparency on as well as off. From batch 21b: the search
+  field's placeholder is as faint as Electron's and doesn't move when you
+  start typing; ⌘K reads title, actions, then its filter at the bottom,
+  and typing goes to that filter; a detail page's quote shows its line
+  and its code block its fill (the renders don't show them); with a mouse
+  (scroll bars always shown), ⌘K's long list keeps its rows' right edge;
+  VoiceOver says a form's dropdown once.
 
 ---
 
@@ -3693,14 +3700,75 @@ What the batches learned, newest last.
   AppKit name clashes in the choice window, a missing spacing token, and
   actor isolation in the ⌘K and choice accessibility elements. The step
   prompt's three rounds are used up.
-- **Left.**
-  1. Run `mac.yml -f tests=true` on this branch (the fixes are pushed).
-  2. Every look changed, so rerun with `-f record=true`. Look at each
-     render and its sheet, and commit the goldens. The design frame's
-     goldens are already removed.
-  3. Check the probes files in the artifact.
-  4. Fix whatever the ⌘K, choice and form tests and the accessibility
-     audit report on the Mac.
+- **Left.** Done in batch 21b (below).
+
+**Batch 21b (batch 21 on the Mac), 5 Dec 2026**
+
+- **Green.** Run 47532058207 on the goldens' commit (tests). Rounds to the
+  first green: 47526836995 and 47527293885 (a test still naming the
+  module's `LauncherKit.Look`, shadowed by the `LauncherKit` enum, then
+  `menus` from the old ⌘K menu; the second ran the old commit, as the
+  pre-commit hook had refused the fix for want of gitleaks), 47527577742
+  (tests ran: numbers from the old design spec, ⌘K's keys, goldens),
+  47528344430 (green, recording). Then 47529015696, 47529660701,
+  47530604562 and 47531277214 for the fixes below, each recording.
+- **Tests now from the tokens.** The field's place and size, the list's
+  viewport and scroll ends, the panel's corner and the field's font are
+  asserted through `Look` and `PanelLayout`, not the old spec's numbers.
+  ⌘K's own filter holds the keys while it is open (as ActionPanel.tsx);
+  ⌘K again gives them back to the search field.
+- **⌘K upside down, fixed.** The panel's parts sat in an unflipped box,
+  so the title was at the bottom and the filter at the top. The box is
+  flipped now: title, list, rule, filter, as the CSS. Its list follows the
+  person's scroller style (pinned for the snapshots, as the result list's)
+  and takes the clip's width, so a legacy scroller no longer cuts the
+  selected row.
+- **See-through text in AppKit fields came out twice as strong.** Measured
+  in the renders and confirmed by a probe test
+  (`TextFieldRenderSpikeTests`, `text-field-render.txt` in the artifact):
+  an `NSTextField` label or placeholder in white at 0.6 reads as 0.84 (at
+  0.4 as 0.64), in both `cacheDisplay` and the layer tree's own render, so
+  on screen too; SwiftUI text, a SwiftUI `TextField`'s prompt and a view
+  drawing the string itself are exact. The launcher's fields now draw
+  their placeholder through a copy of their own cell from their own
+  `draw` (exact: 130 for 130, and on the same pixel row as typed text);
+  ⌘K's title is drawn by a small view (`InkLabel`). The search
+  placeholder now matches Electron's ink (113 for 113). Left on
+  `NSTextField`: the hotkey recorder's text in forms and Settings (system
+  colours there).
+- **A detail page.** Blocks are spaced by collapsing margins, as the page
+  (they were adding up). The page's text view is TextKit 1, so text blocks
+  are supported, but the quote's line and the code block's fill still
+  don't show in the render; not yet understood. Lists also lack the
+  list's own `my-2` (about 2 pt short above a list).
+- **VoiceOver.** A form's dropdown said its choice twice (the drawn label
+  over the pop-up button); the drawn parts are hidden now, and the audit
+  fails a form field said more than once.
+- **Side by side.** 23 captured states, 2,072 probe checks, none outside
+  tolerance. Pixel differences 0.2–4.8% for the panel's states (text
+  rasterising, the runner's generic app icons for the harness's letter
+  tiles); 21-detail 9.7% (the blocks above); 24-tiles 11.3% (the harness
+  lists the tiles in another order: same tiles, not the same look gap).
+  20-list-detail is drawn as captured (first row) and its picture row
+  separately (`20-list-detail-image`).
+- **Gaps against the Electron launcher, still open.**
+  - The search text sits 2.5 pt higher and 1.5 pt further right than the
+    page's input (typed and placeholder alike, unchanged from batch 21);
+    AppKit's `firstBaselineOffsetFromTop` doesn't say where the cell
+    draws, so a fix needs the cell's own text origin.
+  - The search placeholder's words differ: the pin's page says
+    "Search, or drop a file…" (the harness's capture "Search…"); the
+    launcher says "Search for apps and commands…". Dropping a file isn't
+    a native feature, so the words were kept; a choice for the owner.
+  - A view's bar has no "Actions ⌘K": ⌘K is the search's alone so far
+    (`OpenView.acts(on:)`); the Electron views offer it.
+  - ⌘K's actions have no icons (no `toolId` on the wire), as batch 21.
+  - Form fields drift about 1 pt down per field against the page (within
+    the probes' tolerance); the tall boxes' two buttons and tag chips are
+    missing, as batch 21.
+  - Settings has no Electron counterpart in the launcher's CSS (as batch
+    21): it keeps the system's look until the Electron launcher has one.
+- **Kept.** Version 0.2.0. Linux: LauncherKit's 284 tests.
 
 ## 10. Risks
 
