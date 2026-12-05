@@ -31,8 +31,13 @@ struct FormPage: View {
                     if let id = field.fieldId, !field.isIcon {
                         let trailing = index + 1 < fields.count && fields[index + 1].isIcon ? fields[index + 1] : nil
                         FormRow(label: field.fieldLabel, hint: field.fieldHint, error: errors[id]) {
-                            control(field, id: id, wrong: errors[id] != nil, trailing: trailing)
-                                .accessibilityIdentifier(PanelControl.formField.rawValue + "." + id)
+                            if field.hasBoxButtons {
+                                // Its box names itself; its buttons are their own.
+                                control(field, id: id, wrong: errors[id] != nil, trailing: trailing)
+                            } else {
+                                control(field, id: id, wrong: errors[id] != nil, trailing: trailing)
+                                    .accessibilityIdentifier(PanelControl.formField.rawValue + "." + id)
+                            }
                         }
                     }
                 }
@@ -79,6 +84,7 @@ struct FormPage: View {
                     .focused($focus, equals: id)
                     .accessibilityLabel(label)
                     .accessibilityHint(note ?? "")
+                    .accessibilityIdentifier(PanelControl.formField.rawValue + "." + id)
                     .overlay(alignment: .bottomTrailing) {
                         // right-1.5 bottom-1.5 flex gap-1.5
                         HStack(spacing: Look.fieldButtonInset) {
@@ -397,6 +403,8 @@ struct BoxButton: View {
         })
         .help(label)
         .accessibilityLabel(label)
+        // Its own, not the box's it sits in.
+        .accessibilityIdentifier("panel.form-button." + icon)
     }
 }
 
@@ -894,6 +902,13 @@ final class HotkeyRecorderView: NSView {
         if style == .settings { done() }
         onChange(accelerator)
         return true
+    }
+}
+extension Contract.FormField {
+    /// A tall text box, with its Insert Placeholder (and Choose File) buttons.
+    var hasBoxButtons: Bool {
+        if case .text(let f) = self { return f.multiline == true || f.link == true }
+        return false
     }
 }
 #endif

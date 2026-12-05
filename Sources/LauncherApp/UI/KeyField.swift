@@ -123,6 +123,7 @@ extension KeyField {
     static func plain(font: LauncherFont, placeholder: String, label: String) -> KeyField {
         let field = KeyField(frame: .zero)
         field.font = font.nsFont
+        (field.cell as? KeyFieldCell)?.lineHeight = font.lineHeight
         field.textColor = Tokens.Launcher.Color.ink.nsColor
         field.setPlaceholder(placeholder, label: label)
         return field
@@ -175,6 +176,8 @@ final class KeyFieldCell: NSTextFieldCell {
     /// The text container's padding before the text, the editor's and the
     /// cell's own drawing's alike (`KeyFieldEditor` sets its own to this).
     static let padding: CGFloat = 2
+    /// The CSS line's height (its `line-height`); nil, the font's own.
+    var lineHeight: CGFloat?
 
     /// Where the text system's line goes for `bounds` (flipped, as a text
     /// field is): its baseline at the CSS's, its line as tall as the text
@@ -182,7 +185,7 @@ final class KeyFieldCell: NSTextFieldCell {
     func lineRect(forBounds bounds: NSRect) -> NSRect {
         guard let font else { return bounds }
         let metrics = Self.metrics(font)
-        let baseline = Self.baseline(in: bounds, font: font)
+        let baseline = Self.baseline(in: bounds, font: font, lineHeight: lineHeight)
         return NSRect(
             x: bounds.minX - Self.padding, y: baseline - metrics.baselineOffset,
             width: bounds.width + Self.padding, height: metrics.lineHeight)
@@ -195,10 +198,16 @@ final class KeyFieldCell: NSTextFieldCell {
         return NSRect(x: line.minX + Self.padding, y: line.minY, width: max(0, line.width - Self.padding), height: line.height)
     }
 
-    /// The CSS's baseline in a box: the font's ascent and descent centred
-    /// down it (y down).
-    static func baseline(in bounds: NSRect, font: NSFont) -> CGFloat {
-        bounds.midY + (font.ascender + font.descender) / 2
+    /// The CSS's baseline in a box (y down), as the Electron launcher's
+    /// Chromium lays an input's line: the line box centred down the box,
+    /// the font's ascent and descent each rounded to a whole point, and
+    /// the half-leading above them rounded down.
+    static func baseline(in bounds: NSRect, font: NSFont, lineHeight: CGFloat? = nil) -> CGFloat {
+        let ascent = font.ascender.rounded()
+        let descent = (-font.descender).rounded()
+        let line = lineHeight ?? ascent + descent
+        let top = bounds.midY - line / 2
+        return top + ((line - ascent - descent) / 2).rounded(.down) + ascent
     }
 
     /// How the text system lays a line of the font: its height and its
@@ -209,6 +218,15 @@ final class KeyFieldCell: NSTextFieldCell {
     }
 
     override func drawingRect(forBounds rect: NSRect) -> NSRect { lineRect(forBounds: rect) }
+
+    /// Its text drawn on the same line as the placeholder and the editor's
+    /// (AppKit's own drawing puts it higher); nothing while the editor has
+    /// it, or while it is empty (the field draws the placeholder).
+    override func drawInterior(withFrame cellFrame: NSRect, in controlView: NSView) {
+        if (controlView as? NSTextField)?.currentEditor() != nil || stringValue.isEmpty { return }
+        attributedStringValue.draw(
+            with: textLine(forBounds: cellFrame), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+    }
     override func titleRect(forBounds rect: NSRect) -> NSRect { lineRect(forBounds: rect) }
 }
 

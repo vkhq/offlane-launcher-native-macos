@@ -22,5 +22,15 @@ final class KeyFieldPlaceholderTests: XCTestCase {
         field.stringValue = ""
         XCTAssertTrue(field.showsPlaceholder)
     }
+
+    /// The search's baseline in the 64 pt row where the Electron launcher's
+    /// Chromium puts it (measured there: 37.25 for Inter 17/25.5).
+    func testTheBaselineIsChromiums() throws {
+        let field = KeyField.search()
+        let cell = try XCTUnwrap(field.cell as? KeyFieldCell)
+        let font = try XCTUnwrap(field.font)
+        let bounds = NSRect(x: 0, y: 0, width: 600, height: Look.searchHeight)
+        XCTAssertEqual(KeyFieldCell.baseline(in: bounds, font: font, lineHeight: cell.lineHeight), 37.25, accuracy: 0.01)
+    }
 }
 #endif
