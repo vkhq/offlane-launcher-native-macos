@@ -101,12 +101,14 @@ extension PanelCoreTests {
         XCTAssertEqual(editor?.string ?? "", "")
         try command(#selector(NSResponder.moveDown(_:)))
         try send("k", keyCode: 40)
-        try await eventually("⌘K's menu") { self.menus.count == 1 }
-        XCTAssertTrue(controller.actions.isOpen)
-        // The keys stayed in the search field: ⌘K again closes it.
-        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
+        try await eventually("⌘K's panel") { self.controller.actions.isOpen }
+        // The keys go to its filter, as in the launcher's page; ⌘K again
+        // closes it and gives them back to the search field.
+        let filter = try XCTUnwrap(controller.actions.view?.filter)
+        XCTAssertTrue(controller.panel.firstResponder === filter.currentEditor())
         try send("k", keyCode: 40)
         try await eventually("⌘K closed") { !self.controller.actions.isOpen }
+        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
     }
 }
 #endif
