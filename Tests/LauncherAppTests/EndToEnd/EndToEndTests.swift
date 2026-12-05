@@ -81,6 +81,41 @@ extension PanelCoreTests {
         try await search(EndToEnd.app.typed, for: EndToEnd.app.title)
     }
 
+    /// The core handles one connection's requests in the order sent, so
+    /// showing sends `launcher.shown`, `launcher.state` and its search
+    /// together. Proved by what the core forgets as the panel hides: a row
+    /// found before `launcher.hidden` has no actions after it, while one
+    /// found by a search sent right behind `hidden` and `shown`, none of
+    /// them awaited, has its actions listed.
+    func testEndToEndRequestsAreHandledInTheOrderSent() async throws {
+        _ = try await startEndToEnd()
+        let core = link.connection
+        func safari(_ found: SearchAnswer) throws -> Item {
+            try XCTUnwrap(found.sections.flatMap(\.items).first { $0.title == EndToEnd.app.title }, "no \(EndToEnd.app.title)")
+        }
+        let before = try safari(try await core.search(EndToEnd.app.typed, seq: 901))
+        _ = try await core.actions(for: before)
+        _ = try await core.call(Contract.Methods.Hidden.self, Contract.Nothing())
+        do {
+            _ = try await core.actions(for: before)
+            XCTFail("a row found before the hide still has its actions: this test can't tell the order")
+        } catch CoreCallError.core {}
+        for round in 0..<5 {
+            let hidden = try await core.send(Contract.Methods.Hidden.self, Contract.Nothing())
+            let shown = try await core.send(Contract.Methods.Shown.self, Contract.Nothing())
+            let state = try await core.send(Contract.Methods.State.self, Contract.Nothing())
+            let found = try await core.send(
+                Contract.Methods.NativeSearch.self,
+                Contract.NativeSearchParams(text: EndToEnd.app.typed, seq: 910 + round))
+            let item = try safari(SearchAnswer(try await found()))
+            _ = try await state()
+            _ = try await shown()
+            _ = try await hidden()
+            let actions = try await core.actions(for: item)
+            XCTAssertFalse(actions.sections.isEmpty, "round \(round): no actions for a row found after the hide")
+        }
+    }
+
     func testEndToEndRunACommand() async throws {
         _ = try await startEndToEnd()
         try await search(EndToEnd.command.typed, for: EndToEnd.command.title)

@@ -181,6 +181,13 @@ public actor CoreConnection: CoreCaller {
         try await session().notify(method, params)
     }
 
+    /// Sent on the current connection (see `CoreCaller.send`): requests
+    /// sent one after another go on the same connection in that order,
+    /// unless it ends between them, when the later ones fail.
+    public func send(_ method: String, _ params: JSONValue?) async throws -> SentCall {
+        try await session().send(method, params)
+    }
+
     private func session() async throws -> CoreSession {
         if let current { return current }
         if handshaking, let session = await withCheckedContinuation({ handshakeWaiters.append($0) }) {

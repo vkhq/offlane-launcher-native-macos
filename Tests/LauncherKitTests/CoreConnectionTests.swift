@@ -91,6 +91,36 @@ struct CoreSessionTests {
         #expect(none.seq == 8 && none.sections.isEmpty)
     }
 
+    /// Requests sent without waiting reach the core in the order sent;
+    /// each answer is kept until asked for, however late it is asked.
+    @Test func sentCallsGoInOrderAndKeepTheirAnswers() async throws {
+        let core = FakeCore(scenario: FakeScenario(
+            name: "t", searches: ["saf": saf], delays: [Contract.Methods.Shown.name: 200]))
+        let session = CoreSession(channel: await core.connectInMemory())
+        await session.start()
+        _ = try await session.call(CoreHello.method, CoreHello(version: "t").params)
+        let shown = try await session.send(Contract.Methods.Shown.self, Contract.Nothing())
+        let state = try await session.send(Contract.Methods.State.self, Contract.Nothing())
+        let found = try await session.send(
+            Contract.Methods.NativeSearch.self, Contract.NativeSearchParams(text: "saf", seq: 3))
+        let started = Date()
+        // The search is answered without waiting for the slow `shown`.
+        #expect(SearchAnswer(try await found()).sections == saf.sections)
+        #expect(Date().timeIntervalSince(started) < 0.15)
+        // Answered meanwhile, and kept.
+        try await Task.sleep(for: .milliseconds(250))
+        _ = try await state()
+        _ = try await shown()
+        let order = await core.methods.filter { $0 != CoreHello.method }
+        #expect(order == [Contract.Methods.Shown.name, Contract.Methods.State.name, Contract.Methods.NativeSearch.name])
+        // Sent before the connection ended, asked for after: it fails.
+        let late = try await session.send(Contract.Methods.Shown.self, Contract.Nothing())
+        await core.dropAll()
+        #expect(await session.untilEnded() == .lost)
+        await #expect(throws: CoreCallError.lost) { try await late() }
+        await #expect(throws: CoreCallError.lost) { try await session.send("launcher.state", nil) }
+    }
+
     @Test func coreErrorsComeBackAsTheyCame() async throws {
         let core = FakeCore(scenario: FakeScenario(name: "t"))
         let session = CoreSession(channel: await core.connectInMemory())

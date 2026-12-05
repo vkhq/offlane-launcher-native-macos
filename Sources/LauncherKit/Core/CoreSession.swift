@@ -44,6 +44,25 @@ public struct CoreAnswer: Sendable, Equatable {
 public protocol CoreCaller: Sendable {
     func call(_ method: String, _ params: JSONValue?) async throws -> CoreAnswer
     func notify(_ method: String, _ params: JSONValue?) async throws
+    /// Writes a request at once, without waiting for its answer: requests
+    /// sent one after another reach the core in that order, and the core
+    /// handles one connection's requests in the order they come. The
+    /// answer is awaited with `SentCall.answer()`, which must be called.
+    func send(_ method: String, _ params: JSONValue?) async throws -> SentCall
+}
+
+/// A request already written to the core, its answer still to come.
+public struct SentCall: Sendable {
+    private let wait: @Sendable () async throws -> CoreAnswer
+
+    public init(_ wait: @escaping @Sendable () async throws -> CoreAnswer) {
+        self.wait = wait
+    }
+
+    /// The core's answer (at once if it came already).
+    public func answer() async throws -> CoreAnswer {
+        try await wait()
+    }
 }
 
 extension CoreCaller {
@@ -54,6 +73,22 @@ extension CoreCaller {
             return try answer.result.decode(M.Result.self)
         } catch {
             throw CoreCallError.badAnswer("\(M.name): \(error)")
+        }
+    }
+
+    /// A method of the contract sent at once (see `send(_:_:)`); its typed
+    /// answer awaited with the closure returned, which must be called.
+    public func send<M: ContractMethod>(
+        _: M.Type, _ params: M.Params
+    ) async throws -> @Sendable () async throws -> M.Result {
+        let sent = try await send(M.name, try Contract.params(params))
+        return {
+            let answer = try await sent.answer()
+            do {
+                return try answer.result.decode(M.Result.self)
+            } catch {
+                throw CoreCallError.badAnswer("\(M.name): \(error)")
+            }
         }
     }
 }
@@ -67,6 +102,10 @@ public actor CoreSession: CoreCaller {
     private var reader = MessageReader(side: .client)
     private var nextId = 1
     private var waiting: [Int: CheckedContinuation<CoreAnswer, any Error>] = [:]
+    /// Requests written whose answers no one waits for yet.
+    private var unclaimed: Set<Int> = []
+    /// Answers that came for those before they were waited for.
+    private var early: [Int: Result<CoreAnswer, any Error>] = [:]
     /// Answers that announced a binary frame, until it comes.
     private var announced: [Int: JSONValue] = [:]
     private var ended: CoreCallError?
@@ -102,8 +141,19 @@ public actor CoreSession: CoreCaller {
     }
 
     public func call(_ method: String, _ params: JSONValue? = nil) async throws -> CoreAnswer {
-        if let ended { throw ended }
         try Task.checkCancellation()
+        let id = try write(method, params)
+        return try await answer(to: id)
+    }
+
+    public func send(_ method: String, _ params: JSONValue? = nil) async throws -> SentCall {
+        let id = try write(method, params)
+        return SentCall { try await self.answer(to: id) }
+    }
+
+    /// Writes a request; its id, its answer unclaimed until `answer(to:)`.
+    private func write(_ method: String, _ params: JSONValue?) throws -> Int {
+        if let ended { throw ended }
         let id = nextId
         nextId += 1
         let bytes: [UInt8]
@@ -112,18 +162,39 @@ public actor CoreSession: CoreCaller {
         } catch {
             throw CoreCallError.wire(error)
         }
+        do {
+            try channel.send(bytes)
+        } catch {
+            throw CoreCallError.lost
+        }
+        unclaimed.insert(id)
+        return id
+    }
+
+    /// Waits for the answer to a request written; a cancelled wait tells
+    /// the core, as a cancelled call does.
+    private func answer(to id: Int) async throws -> CoreAnswer {
+        if let came = early.removeValue(forKey: id) { return try came.get() }
+        guard unclaimed.remove(id) != nil else { throw CoreCallError.lost }
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<CoreAnswer, any Error>) in
-                waiting[id] = continuation
-                do {
-                    try channel.send(bytes)
-                } catch {
-                    waiting[id] = nil
-                    continuation.resume(throwing: CoreCallError.lost)
+                if let ended {
+                    continuation.resume(throwing: ended)
+                } else {
+                    waiting[id] = continuation
                 }
             }
         } onCancel: {
             Task { await self.cancelled(id) }
+        }
+    }
+
+    /// An answer, to whoever waits for it or kept until they do.
+    private func resolve(_ id: Int, _ outcome: Result<CoreAnswer, any Error>) {
+        if let continuation = waiting.removeValue(forKey: id) {
+            continuation.resume(with: outcome)
+        } else if unclaimed.remove(id) != nil {
+            early[id] = outcome
         }
     }
 
@@ -186,14 +257,14 @@ public actor CoreSession: CoreCaller {
                 if response.announcesBinary {
                     announced[response.id] = result
                 } else {
-                    waiting.removeValue(forKey: response.id)?.resume(returning: CoreAnswer(result: result))
+                    resolve(response.id, .success(CoreAnswer(result: result)))
                 }
             case .error(let error):
-                waiting.removeValue(forKey: response.id)?.resume(throwing: CoreCallError.core(error))
+                resolve(response.id, .failure(CoreCallError.core(error)))
             }
         case .binary(let id, let bytes):
             guard let result = announced.removeValue(forKey: id) else { return }
-            waiting.removeValue(forKey: id)?.resume(returning: CoreAnswer(result: result, binary: bytes))
+            resolve(id, .success(CoreAnswer(result: result, binary: bytes)))
         case .request:
             // A client's reader never hands one on.
             break
@@ -208,6 +279,8 @@ public actor CoreSession: CoreCaller {
         waiting = [:]
         announced = [:]
         for (_, continuation) in calls { continuation.resume(throwing: why) }
+        for id in unclaimed { early[id] = .failure(why) }
+        unclaimed = []
         noticeSink.finish()
         for waiter in endWaiters { waiter.resume(returning: why) }
         endWaiters = []
