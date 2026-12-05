@@ -25,6 +25,37 @@ enum KeyFieldLine {
         return editor.convert(fragment, to: field)
     }
 
+    /// The baseline of the editor's first line, in the field's coordinates:
+    /// its first glyph's, or with nothing typed the empty line's.
+    static func baseline(of field: KeyField) throws -> CGFloat {
+        let editor = try XCTUnwrap(field.currentEditor() as? NSTextView, "the field isn't being edited")
+        let layout = try XCTUnwrap(editor.layoutManager)
+        let container = try XCTUnwrap(editor.textContainer)
+        layout.ensureLayout(for: container)
+        let y: CGFloat
+        if layout.numberOfGlyphs == 0 {
+            let font = try XCTUnwrap(editor.typingAttributes[.font] as? NSFont ?? field.font)
+            y = layout.extraLineFragmentRect.minY + layout.defaultBaselineOffset(for: font)
+        } else {
+            y = layout.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil).minY + layout.location(forGlyphAt: 0).y
+        }
+        return editor.convert(NSPoint(x: 0, y: editor.textContainerOrigin.y + y), to: field).y
+    }
+
+    /// What the text system has of the typed text, for the log.
+    static func describe(_ field: KeyField) -> String {
+        guard let editor = field.currentEditor() as? NSTextView, let storage = editor.textStorage else { return "-" }
+        func name(_ font: NSFont?) -> String { font.map { "\($0.fontName) \($0.pointSize)" } ?? "-" }
+        var text = "typing font \(name(editor.typingAttributes[.font] as? NSFont))"
+        if storage.length > 0 {
+            let style = storage.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+            text += ", text's font \(name(storage.attribute(.font, at: 0, effectiveRange: nil) as? NSFont))"
+            text += ", line heights " + (style.map { "\($0.minimumLineHeight)–\($0.maximumLineHeight) ×\($0.lineHeightMultiple)" } ?? "-")
+            if let layout = editor.layoutManager { text += ", glyph at \(layout.location(forGlyphAt: 0))" }
+        }
+        return text
+    }
+
     /// The caret as an input method is told where it is.
     static func caret(of field: KeyField) throws -> NSRect {
         let editor = try XCTUnwrap(field.currentEditor() as? NSTextView, "the field isn't being edited")
@@ -68,24 +99,32 @@ final class KeyFieldEditorLineTests: XCTestCase {
         return (window, root)
     }
 
-    /// The editor's line and caret on the cell's line for the field's
-    /// bounds now (and, with nothing typed, at its start).
+    /// The editor on the cell's line for the field's bounds now: its
+    /// baseline the cell's, its line starting where the cell's does (with
+    /// nothing typed, its whole line box the cell's), the caret inside the
+    /// cell's line (with nothing typed, at its start).
     func assertOnItsLine(_ field: KeyField, _ what: String, file: StaticString = #filePath, line: UInt = #line) throws {
         let cell = try XCTUnwrap(field.cell as? KeyFieldCell)
+        let font = try XCTUnwrap(field.font)
         let target = cell.textLine(forBounds: field.bounds)
+        let targetBaseline = KeyFieldCell.baseline(in: field.bounds, font: font, lineHeight: cell.lineHeight)
         let editorLine = try KeyFieldLine.line(of: field)
+        let baseline = try KeyFieldLine.baseline(of: field)
         let caret = try KeyFieldLine.caret(of: field)
-        let note = "\(what): line \(editorLine), caret \(caret), cell's line \(target), field \(field.bounds)"
-            + ", AppKit put the editor at \(cell.editorFrameFromAppKit.map { "\($0)" } ?? "?")"
+        let appKit = cell.editorFrameFromAppKit.map { "\($0)" } ?? "?"
+        let note = "\(what): line \(editorLine), baseline \(baseline), caret \(caret), cell's line \(target)"
+            + ", cell's baseline \(targetBaseline), field \(field.bounds), AppKit put the editor at \(appKit)"
+            + ", \(KeyFieldLine.describe(field))"
         SpikeLog.note(note)
         let t = Self.tolerance
-        XCTAssertEqual(editorLine.minY, target.minY, accuracy: t, "top: \(note)", file: file, line: line)
-        XCTAssertEqual(editorLine.height, target.height, accuracy: t, "height: \(note)", file: file, line: line)
+        XCTAssertEqual(baseline, targetBaseline, accuracy: t, "baseline: \(note)", file: file, line: line)
         XCTAssertEqual(editorLine.minX, target.minX, accuracy: t, "start: \(note)", file: file, line: line)
         XCTAssertGreaterThan(caret.height, 0, "caret: \(note)", file: file, line: line)
         XCTAssertGreaterThanOrEqual(caret.minY, target.minY - t, "caret above the line: \(note)", file: file, line: line)
         XCTAssertLessThanOrEqual(caret.maxY, target.maxY + t, "caret below the line: \(note)", file: file, line: line)
         if field.showsPlaceholder {
+            XCTAssertEqual(editorLine.minY, target.minY, accuracy: t, "top: \(note)", file: file, line: line)
+            XCTAssertEqual(editorLine.height, target.height, accuracy: t, "height: \(note)", file: file, line: line)
             XCTAssertEqual(caret.minX, target.minX, accuracy: t, "caret's start: \(note)", file: file, line: line)
         }
     }
@@ -131,8 +170,8 @@ final class KeyFieldEditorLineTests: XCTestCase {
         }
     }
 
-    /// Its frame changed while it has the keys, typed text in it, and the
-    /// keys taken away and given back.
+    /// Its frame changed while it has the keys, typed text in it (and
+    /// typed away again), and the keys taken away and given back.
     func testFollowsItsFrameTextAndFocus() throws {
         let (window, root) = Self.window(launcher: true)
         defer { window.orderOut(nil) }
@@ -149,7 +188,11 @@ final class KeyFieldEditorLineTests: XCTestCase {
         spin(0.02)
         XCTAssertFalse(field.showsPlaceholder)
         try assertOnItsLine(field, "typed")
-        field.setText("")
+        editor.selectAll(nil)
+        editor.deleteBackward(nil)
+        spin(0.02)
+        XCTAssertTrue(field.showsPlaceholder)
+        try assertOnItsLine(field, "typed away")
         // The keys elsewhere, then back, its frame changed in between.
         let other = KeyField.search()
         other.frame = CGRect(x: 0, y: 120, width: 200, height: 40)

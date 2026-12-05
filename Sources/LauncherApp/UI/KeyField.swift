@@ -80,22 +80,28 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     }
 
     /// Puts the field editor's line where the cell lays out its own text and
-    /// the placeholder (`KeyFieldCell.textLine(forBounds:)`): its clip view
-    /// moved so the editor's first line starts there, whatever padding and
-    /// inset the editor has. Scrolled sideways text stays scrolled.
+    /// the placeholder: its clip view moved so the editor's first line
+    /// starts at `KeyFieldCell.textLine(forBounds:)`'s start and its
+    /// baseline is the cell's, whatever padding, inset and offsets the
+    /// editor has. (Its line box can be shorter once text is typed than
+    /// while empty, so the baseline is what is lined up.) Text scrolled
+    /// sideways stays scrolled.
     func alignEditor() {
-        guard let editor = currentEditor() as? NSTextView, let cell = cell as? KeyFieldCell,
+        guard let editor = currentEditor() as? NSTextView, let cell = cell as? KeyFieldCell, let font,
               let clip = editor.superview, clip !== self, clip.superview === self,
-              let start = Self.lineStart(of: editor) else { return }
+              let start = Self.baselineStart(of: editor, font: font) else { return }
         let target = cell.textLine(forBounds: bounds)
-        // The line's start in the clip view: across as if unscrolled, down
-        // as it shows.
-        let x = editor.frame.minX + start.x
+        let baseline = KeyFieldCell.baseline(in: bounds, font: font, lineHeight: cell.lineHeight)
+        // The line's start in the clip view's frame: as it shows (AppKit
+        // offsets the clip's bounds), except that text scrolled along stays
+        // where it was scrolled to.
+        let x = editor.frame.minX - min(clip.bounds.minX, 0) + start.x
         let y = editor.frame.minY - clip.bounds.minY + start.y
-        let origin = NSPoint(x: target.minX - x, y: target.minY - y)
-        // Tall enough for the line below any inset, and no taller.
+        let origin = NSPoint(x: target.minX - x, y: baseline - y)
+        // From the clip's top to the line's bottom, and no taller.
+        let bottom = max(target.maxY, baseline + (-font.descender).rounded(.up))
         let frame = NSRect(
-            x: origin.x, y: origin.y, width: max(0, bounds.maxX - origin.x), height: max(0, y) + target.height)
+            x: origin.x, y: origin.y, width: max(0, bounds.maxX - origin.x), height: max(0, bottom - origin.y))
         let old = clip.frame
         if abs(old.minX - frame.minX) > 0.01 || abs(old.minY - frame.minY) > 0.01
             || abs(old.width - frame.width) > 0.01 || abs(old.height - frame.height) > 0.01 {
@@ -104,19 +110,23 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
         }
     }
 
-    /// Where an editor's first line starts in its own coordinates: its
-    /// first line fragment (the empty line's while nothing is typed) after
-    /// the padding, from the text container's origin.
-    static func lineStart(of editor: NSTextView) -> NSPoint? {
+    /// Where an editor's first line starts, and its baseline, in the
+    /// editor's own coordinates: its first glyph's (with nothing typed, the
+    /// empty line's, laid in the typing font), after the padding, from the
+    /// text container's origin.
+    static func baselineStart(of editor: NSTextView, font: NSFont) -> NSPoint? {
         guard let layout = editor.layoutManager, let container = editor.textContainer else { return nil }
         layout.ensureLayout(for: container)
-        let fragment = layout.numberOfGlyphs == 0
-            ? layout.extraLineFragmentRect
-            : layout.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil)
         let origin = editor.textContainerOrigin
-        return NSPoint(
-            x: origin.x + fragment.minX + container.lineFragmentPadding,
-            y: origin.y + fragment.minY)
+        let x = origin.x + container.lineFragmentPadding
+        if layout.numberOfGlyphs == 0 {
+            let line = layout.extraLineFragmentRect
+            let typing = editor.typingAttributes[.font] as? NSFont ?? font
+            return NSPoint(x: x + line.minX, y: origin.y + line.minY + layout.defaultBaselineOffset(for: typing))
+        }
+        let line = layout.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil)
+        let glyph = layout.location(forGlyphAt: 0)
+        return NSPoint(x: x + line.minX, y: origin.y + line.minY + glyph.y)
     }
 
     // MARK: The placeholder, drawn by the field
