@@ -493,6 +493,7 @@ struct TagsBox: View {
             .accessibilityLabel(label)
             .accessibilityValue(tags.joined(separator: ", "))
             .accessibilityHint(note ?? "")
+            .accessibilityIdentifier(PanelControl.formField.rawValue + "." + id)
         }
         .padding(.horizontal, Look.tagsSide)
         .padding(.vertical, Look.tagsTop)
@@ -513,7 +514,8 @@ struct TagChip: View {
 
     var body: some View {
         HStack(spacing: Look.tagGap) {
-            Text(tag).launcherText(Look.Font.smallMedium, ink.ink).fixedSize()
+            // Said as the field's value.
+            Text(tag).launcherText(Look.Font.smallMedium, ink.ink).fixedSize().accessibilityHidden(true)
             Button(action: remove) {
                 LineIcon(name: "X", size: Look.tagRemove, color: ink.token(hovered ? "ink" : "soft"))
                     .contentShape(Rectangle())
@@ -522,6 +524,7 @@ struct TagChip: View {
             .focusable(false)
             .onHover { hovered = $0 }
             .accessibilityLabel("Remove \(tag)")
+            .accessibilityIdentifier(PanelControl.formButton.rawValue + ".remove." + tag)
         }
         .padding(.leading, Look.tagLeading)
         .padding(.trailing, Look.tagTrailing)
@@ -905,10 +908,14 @@ final class HotkeyRecorderView: NSView {
     }
 }
 extension Contract.FormField {
-    /// A tall text box, with its Insert Placeholder (and Choose File) buttons.
+    /// A field with buttons of its own (a tall text box's Insert
+    /// Placeholder and Choose File, tags' ✕): it names its own box.
     var hasBoxButtons: Bool {
-        if case .text(let f) = self { return f.multiline == true || f.link == true }
-        return false
+        switch self {
+        case .text(let f): return f.multiline == true || f.link == true
+        case .tags: return true
+        default: return false
+        }
     }
 }
 #endif
