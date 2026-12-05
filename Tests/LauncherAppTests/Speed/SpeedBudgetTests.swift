@@ -125,8 +125,10 @@ extension PanelCoreTests {
             server?.stop()
             server = nil
         }
-        Self.record("hotkey to first row, first show: \(Self.say(firsts))")
-        Self.record("hotkey to first row, later shows: \(Self.say(laters)); \(inFirstFrame) of \(laters.count) with rows as the panel came up")
+        Self.record("hotkey to first row, first show: \(Self.say(firsts)) (budget: hotkey to visible plus one round trip)")
+        Self.record("hotkey to first row, later shows: \(Self.say(laters)); \(inFirstFrame) of \(laters.count) with rows as the panel came up (budget: all, under 30 ms)")
+        XCTAssertEqual(inFirstFrame, laters.count, "a later show came up without its rows")
+        XCTAssertLessThan(Self.percentile(laters, 0.5), 30, "hotkey to first row over budget: \(Self.say(laters))")
     }
 
     /// A keystroke in the field to the core's first rows for it drawn, over
