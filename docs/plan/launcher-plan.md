@@ -1222,6 +1222,7 @@ every row of section 9. `[owner]`
 | 21 ✅ | NP.1–NP.6 (one look with the Electron launcher, from its pinned CSS; version 0.2.0; see Batch 21 in Native findings). **You compare both launchers side by side, VoiceOver in both** (section 9, NP) | offlane-app's launcher radius tokens and squircle utility merged, `APP_PIN` moved to it |
 | 21b ✅ | Batch 21 green on the Mac: its tests compiled and fixed, ⌘K laid out from the top, fields' and ⌘K's soft inks as given, a detail page's blocks spaced as the page's, goldens recorded and committed (see Batch 21b in Native findings) | — |
 | 21c ✅ | The Batch 21b gaps closed: ⌘K's action icons; a tall box's Insert Placeholder and Choose File, tag chips, dropdown option pictures, a pressable aside; views' bars offer Actions ⌘K; the search text on Chromium's baseline and the forms' drift gone (measured ink probes); dropping files and links on the panel, held through the core, with the held chip; the Electron placeholder; ⌘Y Quick Look in ⌘K; version 0.2.1 (see Batch 21c in Native findings) | Core requests below (held rows in the native search) |
+| 21d ✅ | The caret on the placeholder's line: the field editor put on each launcher field's line (search, ⌘K's and choice menus' filters) whatever order its frame and the keys come in, on every show and after ⌘K; editor-line tests in a real window; a golden of the focused empty search with its caret; version 0.2.2 (see Batch 21d in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1676,7 +1677,14 @@ for a failing Mac run.
   launcher, while typing too (the renders only show it unedited); ⌘K in a
   list view (Clipboard History, Snippets) lists the row's actions and runs
   them; ⌘Y in ⌘K on a file previews it; a tall box's Insert Placeholder
-  menu and Choose File; the form's aside does what it says.
+  menu and Choose File; the form's aside does what it says. From batch
+  21d: show the panel with ⌥Space and look at the caret: it blinks at the
+  start of "Search, or drop a file…", on its line, not above it; type and
+  delete a few letters (the text stays on that line); show it again, open
+  and close ⌘K, open a list view's filter menu, and look again each time;
+  click into a form's text field and check its caret is on its text's
+  line too (form fields are SwiftUI's, not the launcher's field, and the
+  batch didn't change them).
 
 ---
 
@@ -3841,6 +3849,53 @@ What the batches learned, newest last.
   that search too; the chip has no + until then.
 - **Left as asked.** Settings and a date control have no Electron design.
 - **Kept.** Version 0.2.1. Linux: LauncherKit's 294 tests.
+
+**Batch 21d (the caret on the placeholder's line), 5 Dec 2026**
+
+- **The bug.** In the installed app the search field's caret sat at the
+  top of the field, above "Search, or drop a file…". Measured on the Mac:
+  AppKit doesn't frame the field editor from `drawingRect(forBounds:)`
+  (nor `titleRect`). When editing begins it gives the editor's clip view
+  the field's bounds outset by 4 × 3 pt (the 17 pt search) or 3 × 2 pt
+  (13 pt filters), with the clip's bounds offset to match, and lays the
+  text at the top of that. So the caret was at the top whatever order
+  the frame and the keys came in. It never moves the editor again when
+  the field is given a new frame.
+- **The fix.** `KeyFieldCell.select(withFrame:)` and `edit(withFrame:)`
+  hand AppKit the frame unchanged (so no offset is applied twice), then
+  the field moves the editor's clip view onto its line
+  (`KeyField.alignEditor`): the editor's first glyph (with nothing typed,
+  its empty line) starts at `textLine(forBounds:)`'s start, with the
+  cell's baseline (Chromium's, 37.25 in the 64 pt row). It does this again
+  whenever the field's size changes, it becomes first responder, or its
+  text changes. Text scrolled sideways keeps its scroll.
+- **Lined up by baseline.** Once text is typed, the text system's line
+  for Inter Medium 17 is 16 pt tall (glyph baseline 13 pt down), while
+  the empty line is 20 pt tall (the cell's line). So the editor is placed
+  by its baseline, not its line's top: typed text, the placeholder and
+  the cell's own drawing share one baseline. The caret is 20 pt tall
+  while the field is empty and 16 pt once typing starts; that is the
+  text system's own caret.
+- **Measured (run 47558562816, `spikes.txt`).** Every check is within
+  0.5 pt. AppKit puts the clip view on whole points, so the editor's
+  baseline is 37.0 against the cell's 37.25 (filters: 18.0 against
+  18.25, ⌘K's 24.0 against 23.75). Line start 0.0 in every case. Checked
+  in a launcher panel (its `KeyFieldEditor`) and in an ordinary window
+  (the system's field editor, as a choice menu has); focused before and
+  after the frame; at 30, 64 and 90 pt tall; typed and deleted again;
+  focus taken away and given back; and in a real `PanelController` on the
+  first and second show, in ⌘K's filter, after ⌘K, in a choice menu's
+  filter, and after it closes.
+- **Golden.** `01-empty-caret` (dark and light): the empty search with the
+  keys and the caret drawn as a 1 pt mark in the editor's caret ink, over
+  the rect `firstRect(forCharacterRange:)` gives. A view's cached drawing
+  doesn't include the blinking caret, so the harness draws that mark.
+  Looked at: the caret is at the placeholder's start, on its line. No
+  other golden changed.
+- **Not covered.** Form text fields are SwiftUI `TextField`s with AppKit's
+  own cell and editor, not `KeyField`s; this batch didn't change them.
+  Added to Owner checks.
+- **Kept.** Version 0.2.2. Linux: LauncherKit's 294 tests.
 
 ## 10. Risks
 
