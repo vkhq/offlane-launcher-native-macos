@@ -201,7 +201,7 @@ enum AccessibilityAudit {
 /// field, every control labelled and reached by the keys.
 @MainActor
 final class AccessibilityAuditTests: XCTestCase {
-    static let panelSize = CGSize(width: LauncherKit.Look.panelWidth, height: LauncherKit.Look.panelHeight)
+    static let panelSize = CGSize(width: KitLook.panelWidth, height: KitLook.panelHeight)
 
     override func setUp() async throws {
         if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
@@ -376,7 +376,7 @@ extension PanelCoreTests {
         XCTAssertTrue(menu.firstResponder === menu.filter.currentEditor())
         XCTAssertEqual(menu.filter.accessibilityLabel(), "Search Type")
         XCTAssertEqual(menu.list.accessibilityLabel(), "Type")
-        XCTAssertEqual(menu.frame.width, LauncherKit.Look.choiceNarrow)
+        XCTAssertEqual(menu.frame.width, KitLook.choiceNarrow)
         let options = (menu.list.accessibilityChildren() ?? []).compactMap { $0 as? ChoiceOptionElement }
         XCTAssertEqual(options.first?.accessibilityLabel(), "All Types")
         XCTAssertEqual(options.first?.active, true)
