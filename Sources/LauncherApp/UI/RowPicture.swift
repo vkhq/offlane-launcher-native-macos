@@ -322,24 +322,33 @@ enum CSSColour {
 }
 
 /// One of the ⌘K panel's glyphs (art.json's `glyphs`): 16 pt lines on a
-/// 16-unit grid.
+/// 16-unit grid, stroked 1.5 with round ends and joins in the colour of the
+/// words beside it, as ActionGlyph.tsx draws them. A stroked shape, not a
+/// `Canvas`: inside ⌘K's own hosting view (in its scroll view) a canvas
+/// drew nothing in the panel's renders, while shapes draw with the text.
 struct ActionGlyph: View {
     let id: String
     var color: Color = .primary
 
     var body: some View {
         let glyphs = ArtStore.shared?.glyphs
-        let path = glyphs?.paths[id].map { ArtStore.path($0) }
-        let grid = glyphs?.viewBox[2] ?? 16
-        let width = glyphs?.lineWidth ?? 1.5
-        let paint = color
-        Canvas { context, size in
-            guard let path else { return }
-            context.scaleBy(x: size.width / grid, y: size.height / grid)
-            context.stroke(path, with: .color(paint), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
-        }
-        .frame(width: glyphs?.size ?? 16, height: glyphs?.size ?? 16)
-        .accessibilityHidden(true)
+        let side = glyphs?.size ?? 16
+        GlyphShape(path: glyphs?.paths[id].map { ArtStore.path($0) } ?? Path(), grid: glyphs?.viewBox[2] ?? 16)
+            .stroke(color, style: StrokeStyle(lineWidth: glyphs?.lineWidth ?? 1.5, lineCap: .round, lineJoin: .round))
+            .frame(width: side, height: side)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A glyph's lines on its grid, scaled to the space given (the line width
+/// stays in points: the glyph is drawn at its own size).
+struct GlyphShape: Shape {
+    let path: Path
+    let grid: Double
+
+    func path(in rect: CGRect) -> Path {
+        path.applying(CGAffineTransform(translationX: rect.minX, y: rect.minY)
+            .scaledBy(x: rect.width / grid, y: rect.height / grid))
     }
 }
 #endif

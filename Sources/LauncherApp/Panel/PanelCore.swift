@@ -329,6 +329,11 @@ final class PanelCore {
             if !event.isARepeat { effects.previews.close() }
             return true
         }
+        // ⌘Y in ⌘K: its Quick Look, if it has one (as ActionPanel.tsx).
+        if panel.actions.isOpen, Self.isQuickLook(event, flags: flags) {
+            if !event.isARepeat { panel.actions.quickLook() }
+            return true
+        }
         if viewDriver.isOpen {
             // The search's own keys (⌘1–⌘9, ⌘Z, the numbers) aren't the view's.
             return viewKey(event, flags: flags)
@@ -383,6 +388,12 @@ final class PanelCore {
         let character = event.charactersIgnoringModifiers?.lowercased()
         if others.isEmpty { return event.keyCode == 49 || event.keyCode == 53 }
         return others == .command && character == "y"
+    }
+
+    /// ⌘Y alone.
+    static func isQuickLook(_ event: NSEvent, flags: NSEvent.ModifierFlags) -> Bool {
+        flags.subtracting([.numericPad, .function, .capsLock]) == .command
+            && event.charactersIgnoringModifiers?.lowercased() == "y"
     }
 
     /// ↵ or the keypad's enter.

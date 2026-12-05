@@ -76,6 +76,23 @@ final class ActionMenuTests: XCTestCase {
         XCTAssertEqual(reveal.accessibilityHelp(), "Command Return")
     }
 
+    /// ⌘Y runs the list's Quick Look, as ActionPanel.tsx; a list without
+    /// one runs nothing.
+    func testCommandYRunsQuickLook() throws {
+        let model = ActionMenuModel()
+        var ran: [String] = []
+        model.onRun = { ran.append($0.id) }
+        model.show(ActionsShown(title: "notes.txt", sections: [.init(actions: [
+            .init(id: "open", title: "Open", shortcut: "↵"),
+            .init(id: "quick-look", title: "Quick Look", shortcut: "⌘Y"),
+        ])]))
+        XCTAssertTrue(model.quickLook())
+        XCTAssertEqual(ran, ["quick-look"])
+        model.show(try Self.actions("14-actions"))
+        XCTAssertFalse(model.quickLook())
+        XCTAssertEqual(ran, ["quick-look"])
+    }
+
     /// The filter's keys: ↓ ↑ go round, ↵ runs the selected one, a click
     /// runs one; Esc closes it.
     func testTheKeysAndClicks() throws {

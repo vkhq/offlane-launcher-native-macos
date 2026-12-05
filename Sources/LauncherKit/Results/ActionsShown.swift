@@ -59,6 +59,9 @@ public struct ActionsShown: Codable, Sendable, Equatable {
         self.scrollTop = scrollTop
     }
 
+    /// The action ⌘Y runs while ⌘K is open (ActionPanel.tsx).
+    public static let quickLookId = "quick-look"
+
     /// Every action, in order across sections.
     public var rows: [Action] { sections.flatMap(\.actions) }
 }

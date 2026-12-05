@@ -113,6 +113,14 @@ final class ActionMenuModel {
         return true
     }
 
+    /// ⌘Y: runs the list's Quick Look, if it has one; true if it did.
+    @discardableResult
+    func quickLook() -> Bool {
+        guard let action = shown?.rows.first(where: { $0.id == ActionsShown.quickLookId }) else { return false }
+        onRun(action)
+        return true
+    }
+
     /// Typed in the filter: the core lists for it.
     func typed(_ text: String) {
         onFilter(text)
