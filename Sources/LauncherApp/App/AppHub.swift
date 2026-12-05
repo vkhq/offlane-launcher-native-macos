@@ -62,6 +62,7 @@ final class AppHub: ScreenHost {
         panelCore.report = { change in screen.report(change) }
         settings.effects = { effects in await driver.carryOutForCore(effects) }
         settings.onState = { [weak self] state in self?.take(state) }
+        settings.onReset = { driver.forgetResting() }
         settingsModel.onRecording = { [weak self] on in self?.recording(on) }
         settingsModel.onLogin = { state in screen.report(Contract.LauncherScreenContext(openAtLogin: Self.login(state))) }
         panel.views.onRecording = { [weak self] on in self?.recording(on) }

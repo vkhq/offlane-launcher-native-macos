@@ -56,6 +56,9 @@ final class ResultsModel {
     @ObservationIgnored var announceRow: @MainActor (String) -> Void = { Speech.announce($0, priority: .medium) }
     /// The row last said, so the same row isn't said twice.
     @ObservationIgnored private var saidRow: String?
+    /// The selected row is said as it changes: not while the panel is
+    /// hidden (it holds the rows kept for its next show meanwhile).
+    @ObservationIgnored private(set) var speaking = true
     @ObservationIgnored private var pointer = PointerWatch()
 
     struct ScrollAsk: Equatable {
@@ -77,7 +80,7 @@ final class ResultsModel {
         set(new)
         if new.selected == 0 { offset = 0 }
         keepSelectedInView(force: new.selected == 0)
-        sayRow()
+        if speaking { sayRow() }
     }
 
     /// Exactly as given, scroll included: for drawing a recorded state.
@@ -86,12 +89,20 @@ final class ResultsModel {
         ask(new.scrollTop)
     }
 
-    /// Back to nothing, as every hide leaves it.
+    /// Back to nothing, as every hide leaves it; quiet until it shows.
     func reset() {
         set(ResultsShown())
         ask(0)
         pointer.reset()
         saidRow = nil
+        speaking = false
+    }
+
+    /// The panel shows: the selected row is said (the kept rows' first, or
+    /// the first answer's as it comes), and from then on as it changes.
+    func speak() {
+        speaking = true
+        sayRow()
     }
 
     /// The selected row, said once as it changes.

@@ -143,12 +143,21 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertEqual(editor?.string, "saf")
         try await eventually("saf's rows again") { self.titles == ["Safari"] }
 
+        // Hidden, nothing typed is left; the rows for no text are kept,
+        // drawn before it goes, and are there as it shows again.
         controller.hide()
-        XCTAssertEqual(controller.results.shown, ResultsShown())
-        XCTAssertEqual(joined.driver.presentation, Presentation().shownKeeping(joined.driver.presentation))
+        XCTAssertEqual(controller.results.shown.query, "")
+        XCTAssertEqual(titles, ["Finder"])
+        XCTAssertEqual(controller.results.shown.selected, 0)
+        var rested = Presentation().shownKeeping(joined.driver.presentation)
+        rested.rowsArrived([Self.row("Finder")])
+        XCTAssertEqual(joined.driver.presentation, rested)
         try await eventually("hidden told") { await self.requests(core, Contract.Methods.Hidden.name).count == 1 }
+        let asked = await requests(core, Contract.Methods.NativeSearch.name).count
         controller.show()
         XCTAssertEqual(controller.field.stringValue, "")
+        XCTAssertEqual(titles, ["Finder"], "the kept rows weren't there as it showed")
+        try await eventually("a fresh answer asked for") { await self.requests(core, Contract.Methods.NativeSearch.name).count == asked + 1 }
         try await eventually("the suggestions once more") { self.titles == ["Finder"] }
         XCTAssertEqual(controller.results.shown.query, "")
         let shows = await requests(core, Contract.Methods.Shown.name)

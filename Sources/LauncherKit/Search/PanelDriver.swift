@@ -27,6 +27,13 @@ public final class PanelDriver {
     private let actionsCall = LatestCall<ActionsShown>()
     /// The latest answer for what is typed.
     private var answer: SearchAnswer?
+    /// The latest answer for no text, kept across hides so the next show
+    /// has its rows from its first frame (typed text's answers are never
+    /// kept); dropped whenever it may be wrong.
+    private var resting: SearchAnswer?
+    /// What is drawn is the kept answer, not yet replaced by a fresh one
+    /// this show.
+    public private(set) var drawsResting = false
     /// The row the ⌘K panel is open for, and what is typed in its field.
     private var actionsFor: (itemId: String, filter: String)?
     /// A note in the footer, and when it goes.
@@ -98,29 +105,52 @@ public final class PanelDriver {
     /// The panel shows: the core is told (`launcher.shown`), and asked for
     /// what it keeps for the panel (`launcher.state`: the searches kept for
     /// ↑, how long the second ↵ may take) and what to show before anything
-    /// is typed (the search for no text).
+    /// is typed (the search for no text). The three are sent together, in
+    /// that order, without waiting between them: the core handles one
+    /// connection's requests in the order sent, so the search sees the new
+    /// show. Until the search answers, the rows kept from the last show
+    /// stay drawn (they were drawn as the panel hid).
     public func showing() {
         isShown = true
         showTurn += 1
         let turn = showTurn
         let core = core
         Task { @MainActor [weak self] in
+            let shown: @Sendable () async throws -> Contract.Nothing
+            let state: @Sendable () async throws -> Contract.LauncherState
+            let found: @Sendable () async throws -> Contract.NativeSearchAnswer
             do {
-                _ = try await core.call(Contract.Methods.Shown.self, Contract.Nothing())
-                async let state = core.call(Contract.Methods.State.self, Contract.Nothing())
-                async let found = core.search("", seq: 0)
-                let (kept, first) = try await (state, found)
-                guard let self, turn == self.showTurn else { return }
-                self.presentation.shown(past: kept.past, confirmMs: kept.confirmMs)
+                shown = try await core.send(Contract.Methods.Shown.self, Contract.Nothing())
+                state = try await core.send(Contract.Methods.State.self, Contract.Nothing())
+                found = try await core.send(
+                    Contract.Methods.NativeSearch.self, Contract.NativeSearchParams(text: "", seq: 0))
+            } catch {
+                self?.onError(error)
+                return
+            }
+            // Each answer taken as it comes; every one waited for.
+            do {
+                let first = SearchAnswer(try await found())
                 // Typed meanwhile: that search's rows are drawn instead.
-                if self.presentation.query.isEmpty { self.search.showing(first) }
+                if let self, turn == self.showTurn, self.presentation.query.isEmpty { self.search.showing(first) }
             } catch {
                 self?.onError(error)
             }
+            do {
+                let kept = try await state()
+                if let self, turn == self.showTurn {
+                    self.presentation.shown(past: kept.past, confirmMs: kept.confirmMs)
+                }
+            } catch {
+                self?.onError(error)
+            }
+            do { _ = try await shown() } catch { self?.onError(error) }
         }
     }
 
     /// The panel hid: everything stops and is reset, and the core is told.
+    /// The rows for no text are kept and drawn at once, so the hidden
+    /// panel holds them, laid out, for its next show.
     public func hidden() {
         showTurn += 1
         search.stop()
@@ -129,12 +159,28 @@ public final class PanelDriver {
         timer = nil
         laterHide.cancel()
         presentation.hidden()
-        answer = nil
+        answer = resting
+        drawsResting = resting != nil
+        if let resting { presentation.rowsArrived(resting.sections.flatMap(\.items)) }
         actionsFor = nil
         note = nil
         isShown = false
         let core = core
         Task { _ = try? await core.call(Contract.Methods.Hidden.self, Contract.Nothing()) }
+        onChange(shown)
+    }
+
+    /// The rows kept for no text may be wrong now (the connection dropped
+    /// or came back, pins or hidden items changed, the ranking was reset):
+    /// they go. While the panel is up what is drawn stays until the next
+    /// answer; while it is hidden, it is cleared.
+    public func forgetResting() {
+        resting = nil
+        guard drawsResting else { return }
+        drawsResting = false
+        guard !isShown else { return }
+        answer = nil
+        presentation.rowsArrived([])
         onChange(shown)
     }
 
@@ -154,21 +200,39 @@ public final class PanelDriver {
 
     // MARK: From the core
 
-    /// An event from the core, by topic.
+    /// An event from the core, by topic. New settings may change which
+    /// rows there are for no text (pins, hidden items), so the kept ones go.
     public func event(_ topic: String, data: JSONValue) {
+        if topic == "launcher:settings" { forgetResting() }
         search.take(event: topic, data: data)
     }
 
-    /// The connection came back, or fell behind: what is shown is asked for
-    /// again.
+    /// The connection came back, or fell behind: the rows kept for no text
+    /// go, and what is shown is asked for again (only while the panel is
+    /// up: the next show asks anyway).
     public func refetch() {
-        search.refetch()
+        forgetResting()
+        if isShown { search.refetch() }
     }
 
     private func take(_ found: SearchLoop.Answer) {
         guard found.text == presentation.query else { return }
+        let rows = found.search.sections.flatMap(\.items)
+        if found.text.isEmpty {
+            resting = found.search
+            // A fresh answer in place of the kept rows: the row selected
+            // stays selected if it is still there.
+            if drawsResting, let kept = presentation.selectedItem, let at = rows.firstIndex(where: { $0.id == kept.id }) {
+                presentation.rowsArrived(rows)
+                presentation.pointed(at: at)
+            } else {
+                presentation.rowsArrived(rows)
+            }
+        } else {
+            presentation.rowsArrived(rows)
+        }
+        drawsResting = false
         answer = found.search
-        presentation.rowsArrived(found.search.sections.flatMap(\.items))
         changed()
     }
 

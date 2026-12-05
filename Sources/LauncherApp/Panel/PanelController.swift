@@ -200,12 +200,14 @@ final class PanelController {
             panel.shade?.alphaValue = 1
         }
         focus()
+        results.speak()
         for call in onShow { call() }
     }
 
-    /// Gives the panel the keys, in its field.
+    /// Gives the panel the keys, in its field. Laid out first, so the rows
+    /// it holds (kept from the last show) are in its first frame.
     private func focus() {
-        if field.window !== panel { panel.contentView?.layoutSubtreeIfNeeded() }
+        if field.window !== panel || !panel.isVisible { panel.contentView?.layoutSubtreeIfNeeded() }
         panel.makeKeyAndOrderFront(nil)
         if panel.attachedSheet == nil { panel.makeFirstResponder(field) }
     }

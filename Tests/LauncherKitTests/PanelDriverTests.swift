@@ -171,6 +171,128 @@ struct PanelDriverTests {
         await rig.close()
     }
 
+    private nonisolated static func resting(_ ids: [String]) -> SearchAnswer {
+        .init(sections: [ResultSection(heading: "Suggestions", items: ids.map { row($0) })])
+    }
+
+    /// Shown once, its rows for no text answered, then hidden.
+    private func shownAndHidden(_ rig: DriverRig, _ titles: [String]) async {
+        rig.driver.showing()
+        await rig.until("the first show's rows") { rig.titles == titles && !rig.driver.drawsResting }
+        rig.driver.hidden()
+    }
+
+    /// Hidden, the rows for no text stay drawn; the next show has them
+    /// before any answer, while the core is slow; the fresh answer then
+    /// takes their place.
+    @Test func theRowsForNoTextAreKeptAcrossHides() async {
+        let rig = await DriverRig(FakeScenario(name: "rest", searchDelays: ["": 150], shown: .init(search: Self.resting(["A", "B"]))))
+        await shownAndHidden(rig, ["A", "B"])
+        #expect(rig.titles == ["A", "B"])
+        #expect(rig.last.query.isEmpty && rig.last.selected == 0)
+        #expect(rig.driver.drawsResting)
+        await rig.core.change { $0.shown?.search = Self.resting(["A", "B", "C"]) }
+        let drawn = rig.drawn.count
+        rig.driver.showing()
+        try? await Task.sleep(for: .milliseconds(60))
+        // Nothing new drawn meanwhile: the kept rows are what shows.
+        #expect(rig.drawn.count == drawn)
+        #expect(rig.titles == ["A", "B"])
+        await rig.until("the fresh answer") { rig.titles == ["A", "B", "C"] }
+        #expect(!rig.driver.drawsResting)
+        await rig.close()
+    }
+
+    /// The fresh answer may move rows: the row selected keeps its
+    /// selection if it is still there, else the first row is selected.
+    @Test func theFreshAnswerKeepsTheSelectedRow() async {
+        let rig = await DriverRig(FakeScenario(name: "moved", shown: .init(search: Self.resting(["A", "B", "C"]))))
+        await shownAndHidden(rig, ["A", "B", "C"])
+        await rig.core.change { $0.shown?.search = Self.resting(["C", "A", "B"]) }
+        rig.driver.showing()
+        await rig.until("the moved rows") { rig.titles == ["C", "A", "B"] }
+        #expect(rig.selectedId == "A")
+        // ↵ runs the row selected.
+        rig.driver.key(.enter(command: false))
+        await rig.until("the run") { !(await rig.requests(Contract.Methods.Run.name)).isEmpty }
+        #expect((await rig.requests(Contract.Methods.Run.name)).first?.objectValue?["itemId"] == "A")
+        rig.driver.hidden()
+        await rig.core.change { $0.shown?.search = Self.resting(["D", "E"]) }
+        rig.driver.showing()
+        await rig.until("the new rows") { rig.titles == ["D", "E"] }
+        #expect(rig.selectedId == "D")
+        await rig.close()
+    }
+
+    /// Typed text's rows are never kept: hidden after typing, what is kept
+    /// is the rows for no text.
+    @Test func typedRowsAreNeverKept() async {
+        let rig = await DriverRig(FakeScenario(
+            name: "typed",
+            searches: ["x": .init(sections: [ResultSection(heading: "X", items: [row("X")])])],
+            shown: .init(search: Self.resting(["A"]))))
+        rig.driver.showing()
+        await rig.until("the rows") { rig.titles == ["A"] }
+        rig.type("x")
+        await rig.until("x's rows") { rig.titles == ["X"] }
+        rig.driver.hidden()
+        #expect(rig.titles == ["A"])
+        #expect(rig.last.query.isEmpty)
+        await rig.close()
+    }
+
+    /// The kept rows go when they may be wrong: the connection came back,
+    /// new settings (pins, hidden items), the ranking reset. Hidden, the
+    /// list is then empty until the next show's answer.
+    @Test func theKeptRowsGoWhenTheyMayBeWrong() async {
+        let rig = await DriverRig(FakeScenario(name: "dropped", searchDelays: ["": 100], shown: .init(search: Self.resting(["A"]))))
+        await shownAndHidden(rig, ["A"])
+        rig.driver.refetch()
+        #expect(rig.titles.isEmpty)
+        #expect(!rig.driver.drawsResting)
+        // Hidden, the connection's return asks for nothing.
+        try? await Task.sleep(for: .milliseconds(150))
+        #expect(rig.titles.isEmpty)
+        let searches = await rig.requests(Contract.Methods.NativeSearch.name).count
+        #expect(searches == 1)
+
+        await shownAndHidden(rig, ["A"])
+        rig.driver.event("launcher:settings", data: .null)
+        #expect(rig.titles.isEmpty)
+
+        await shownAndHidden(rig, ["A"])
+        rig.driver.forgetResting()
+        #expect(rig.titles.isEmpty)
+        rig.driver.showing()
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(rig.titles.isEmpty)
+        await rig.until("the answer") { rig.titles == ["A"] }
+
+        // While shown, what is drawn stays; only the copy kept goes.
+        rig.driver.forgetResting()
+        #expect(rig.titles == ["A"])
+        await rig.close()
+    }
+
+    /// Showing sends `launcher.shown`, `launcher.state` and the search for
+    /// no text together, in that order: the rows are drawn without
+    /// waiting for `shown`'s answer.
+    @Test func showingIsOneRoundTrip() async {
+        let rig = await DriverRig(FakeScenario(
+            name: "one trip", shown: .init(search: Self.resting(["A"]), past: ["saf"]),
+            delays: [Contract.Methods.Shown.name: 300]))
+        let started = Date()
+        rig.driver.showing()
+        await rig.until("the rows") { rig.titles == ["A"] }
+        #expect(Date().timeIntervalSince(started) < 0.25)
+        let order = await rig.core.methods.filter {
+            [Contract.Methods.Shown.name, Contract.Methods.State.name, Contract.Methods.NativeSearch.name].contains($0)
+        }
+        #expect(order == [Contract.Methods.Shown.name, Contract.Methods.State.name, Contract.Methods.NativeSearch.name])
+        await rig.until("the past searches") { rig.driver.presentation.past == ["saf"] }
+        await rig.close()
+    }
+
     /// ⌘ held alone shows the numbers after its time; ⌘2 runs the second row.
     @Test func commandNumbers() async {
         let rig = await DriverRig(FakeScenario(

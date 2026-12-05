@@ -163,7 +163,7 @@ public struct FakeScenario: Sendable, Equatable {
 /// Served in process over a memory channel (unit tests, fixture mode) or
 /// over a Unix socket (the app's tests).
 public actor FakeCore {
-    public let scenario: FakeScenario
+    public private(set) var scenario: FakeScenario
 
     private struct Peer {
         let channel: any ByteChannel
@@ -201,6 +201,12 @@ public actor FakeCore {
         self.scenario = scenario
         settings = scenario.settings
         menu = scenario.menu
+    }
+
+    /// Changes what it answers from now on, as the core's answers change
+    /// (a pin, another app in front).
+    public func change(_ edit: @Sendable (inout FakeScenario) -> Void) {
+        edit(&scenario)
     }
 
     /// Changes the settings as something else would (⌘K's Set Hotkey, the

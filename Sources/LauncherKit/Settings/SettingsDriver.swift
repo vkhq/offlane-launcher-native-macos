@@ -24,6 +24,9 @@ public final class SettingsDriver {
     public var onChange: () -> Void = {}
     /// New settings from the core (for the hotkeys and the menu bar icon).
     public var onState: (Contract.LauncherSettingsState) -> Void = { _ in }
+    /// What the launcher learnt, or its whole database, was reset: rows
+    /// kept for the panel may be ranked as they no longer are.
+    public var onReset: () -> Void = {}
     /// Each change waits for the one before, so answers come in order.
     private var queue: Task<Void, Never>?
 
@@ -92,15 +95,20 @@ public final class SettingsDriver {
     }
 
     public func resetDatabase() {
-        perform { core in try await core.call(Contract.Methods.SettingsResetDatabase.self, Contract.Nothing()) }
+        perform { [weak self] core in
+            let state = try await core.call(Contract.Methods.SettingsResetDatabase.self, Contract.Nothing())
+            self?.onReset()
+            return state
+        }
     }
 
     /// Forgets what the launcher learnt; said as a note, as nothing shown
     /// changes.
     public func resetLearning() {
         let core = core
-        queued {
+        queued { [weak self] in
             _ = try await core.call(Contract.Methods.SettingsResetLearning.self, Contract.Nothing())
+            self?.onReset()
             return SettingsText.learningReset
         }
     }

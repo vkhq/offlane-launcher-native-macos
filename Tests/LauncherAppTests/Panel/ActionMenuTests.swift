@@ -168,9 +168,16 @@ final class ActionMenuTests: XCTestCase {
         model.move(1)
         model.select(1)
         XCTAssertEqual(spoken.items, ["Copy 1, Text, 1 of 3", "Copy 2, Text, 2 of 3"])
+        // Hidden, it holds the rows kept for the next show without a word;
+        // they are said as it shows.
         model.reset()
         model.update(ResultsModelTests.rows(3))
+        XCTAssertEqual(spoken.items.count, 2, "said while hidden")
+        model.speak()
         XCTAssertEqual(spoken.items.last, "Copy 1, Text, 1 of 3", "said again after a hide")
+        XCTAssertEqual(spoken.items.count, 3)
+        model.update(ResultsModelTests.rows(3))
+        XCTAssertEqual(spoken.items.count, 3)
     }
 
     func eventually(_ what: String, seconds: Double = 5, _ condition: () async -> Bool) async throws {

@@ -118,10 +118,14 @@ import Testing
 
     @Test func resettingLearningIsSaidAsANote() async throws {
         let rig = await Rig()
+        var resets = 0
+        rig.driver.onReset = { resets += 1 }
         rig.driver.load()
         rig.driver.resetLearning()
         await rig.driver.settled()
         #expect(rig.driver.note == SettingsText.learningReset)
+        // The panel is told, so rows ranked before it aren't kept.
+        #expect(resets == 1)
         // The next change clears it.
         rig.driver.set(Contract.SettingsSetParams(justNow: false))
         await rig.driver.settled()
