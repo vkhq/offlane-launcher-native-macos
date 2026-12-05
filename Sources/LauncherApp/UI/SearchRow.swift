@@ -3,15 +3,17 @@ import AppKit
 import LauncherKit
 import SwiftUI
 
-/// The search bar at the top of the panel (60 pt): the magnifier, the field
-/// and, at the right, the hint for ⇥ when there is one and, while the
-/// panel is kept open, the pin that lets it go.
+/// The row at the top of the panel, as LauncherApp.tsx and ViewHeader.tsx
+/// draw it (64 pt, 16 pt in from each side, its parts 12 pt apart): the
+/// magnifier, the field and, while the panel is kept open, the pin that
+/// lets it go. With a view open: Back in the magnifier's place, then the
+/// list's field and its filter, a page's title, or a form's aside.
 struct SearchRow: View {
     let field: KeyField
     let state: PanelState
-    /// The view the core opened over the search, if any: Back in the
-    /// magnifier's place, and its title in the field's unless it is a list.
+    /// The view the core opened over the search, if any.
     var view: OpenView?
+    var views: ViewsModel?
     /// The pin was clicked: no longer kept open.
     var onUnpin: () -> Void = {}
     /// The Back button was clicked.
@@ -19,104 +21,140 @@ struct SearchRow: View {
     @Environment(\.panelInk) private var ink
 
     var body: some View {
-        let titled = view.flatMap { $0.list == nil ? Self.title($0.view) : nil }
-        HStack(spacing: Design.Size.searchGap) {
+        let title = view.flatMap { Self.title($0.view) }
+        let form = Self.isForm(view)
+        let list = view?.list != nil
+        HStack(spacing: Look.searchGap) {
             if view != nil {
-                BackButton(action: onBack)
+                BackButton(plain: form, action: onBack)
             } else {
-                SearchGlyph()
-                    .frame(width: Design.Size.searchIcon, height: Design.Size.searchIcon)
+                LineIcon(name: "Search", size: Look.searchIcon, color: Tokens.Launcher.Color.ink)
+                    .opacity(Look.searchIconOpacity)
                     .accessibilityHidden(true)
             }
             ZStack(alignment: .leading) {
                 // The field stays in place (it keeps the search's text and
                 // editing), hidden while a page or form is up.
                 SearchField(field: field)
-                    .opacity(titled == nil ? 1 : 0)
-                    .allowsHitTesting(titled == nil)
-                if let titled {
-                    Text(titled)
-                        .designText(Design.Font.placeholder, ink.title)
+                    .opacity(view == nil || list ? 1 : 0)
+                    .allowsHitTesting(view == nil || list)
+                if let title {
+                    Text(title)
+                        .launcherText(Look.Font.title, ink.ink)
                         .truncationMode(.tail)
                         .accessibilityAddTraits(.isHeader)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if let hint = state.tabHint, view == nil {
-                HStack(spacing: Design.Size.primaryGap) {
-                    Text(hint).designText(Design.Font.quickAI, ink.placeholder)
-                    Keycap(glyph: "⇥")
-                }
-                .fixedSize()
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(hint), Tab")
+            if let filter = views?.filter, list {
+                FilterButton(choice: filter)
             }
-            if state.keptOpen {
+            if form, let aside = Self.aside(view) {
+                AsideText(text: aside)
+            }
+            if state.keptOpen && view == nil {
                 PinButton(action: onUnpin)
             }
         }
-        .padding(.leading, Design.Size.searchLeading)
-        .padding(.trailing, Design.Size.searchTrailing)
+        .padding(.horizontal, Look.searchSide)
         .frame(maxWidth: .infinity)
-        .frame(height: Design.Size.searchHeight)
+        .frame(height: Look.searchHeight)
     }
 }
 
 extension SearchRow {
-    /// A view's title, as its header says it.
+    /// A page's title, as its header says it (a list has its field, a form
+    /// its title in its bar).
     static func title(_ view: Contract.LauncherView) -> String? {
-        switch view {
-        case .list(let list): list.title
-        case .detail(let detail): detail.title
-        case .form(let form): form.untitled == true ? nil : form.title
-        case .unknown: nil
-        }
+        if case .detail(let detail) = view { return detail.title }
+        return nil
+    }
+
+    static func isForm(_ view: OpenView?) -> Bool {
+        if case .form? = view?.view { return true }
+        return false
+    }
+
+    /// A form's aside: a link at its top right.
+    static func aside(_ view: OpenView?) -> String? {
+        if case .form(let form)? = view?.view { return form.aside }
+        return nil
     }
 }
 
-/// Back, in the magnifier's place while a view is up: the system's chevron,
-/// as a borderless button (Esc and ⌘[ do the same).
+/// Back, in the magnifier's place while a view is up (ViewHeader.tsx): the
+/// chip's size, its button corner, on the bar's grey with a 14 pt chevron;
+/// a form's plain, with a 20 pt one. Esc and ⌘[ do the same.
 struct BackButton: View {
+    var plain = false
     let action: () -> Void
     @Environment(\.panelInk) private var ink
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "chevron.backward")
-                .font(Design.Font.placeholder.font)
-                .foregroundStyle(ink.secondary)
-                .frame(width: Design.Size.searchIcon, height: Design.Size.searchIcon)
+            LineIcon(name: "ChevronLeft", size: plain ? Look.plainBackIcon : Look.chipIcon, color: ink.token("ink"))
+                .frame(width: Look.chip, height: Look.chip)
+                .background {
+                    if !plain {
+                        RoundedRectangle(cornerRadius: Look.buttonRadius, style: .continuous).fill(ink.bar)
+                    }
+                }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.plain)
         .help("Back (⎋)")
         .accessibilityLabel("Back")
         .accessibilityIdentifier(PanelControl.back.identifier())
     }
 }
 
-/// The design's magnifier: a 13 pt circle and a 4 pt handle, stroked at
-/// 1.83 pt, in its 22 pt box.
-struct SearchGlyph: View {
+/// A list view's filter (ListView.tsx): what is chosen and a chevron, in a
+/// 28 pt box with the button corner, a line and the bar's grey. A click,
+/// or ⌘P, opens its choices.
+struct FilterButton: View {
+    let choice: FilterChoice
+    @Environment(\.panelInk) private var ink
+
     var body: some View {
-        let stroke = Design.Size.searchIconStroke
-        let circle = Design.Size.searchIconCircle
-        let handle = Design.Size.searchIconHandle
-        Canvas { context, size in
-            // The circle and handle together (from the circle's top left to
-            // the handle's end), centred in the box.
-            let reach = circle / 2 * (1 + 1 / 2.squareRoot()) + handle
-            let start = CGPoint(x: (size.width - reach) / 2, y: (size.height - reach) / 2)
-            let ring = CGRect(x: start.x, y: start.y, width: circle, height: circle)
-            var path = Path(ellipseIn: ring)
-            let edge = circle / 2 / 2.squareRoot()
-            let from = CGPoint(x: ring.midX + edge, y: ring.midY + edge)
-            path.move(to: from)
-            path.addLine(to: CGPoint(x: from.x + handle, y: from.y + handle))
-            context.stroke(
-                path, with: .color(Design.Color.searchIcon.color),
-                style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
+        Button(action: choice.open) {
+            HStack(spacing: Look.filterGap) {
+                Text(choice.chosenLabel).launcherText(Look.Font.smallMedium, ink.ink)
+                LineIcon(
+                    name: "ChevronDown", size: Look.filterChevron,
+                    lineWidth: Double(Look.filterChevronStroke),
+                    color: ink.token("ink"))
+            }
+            .padding(.horizontal, Look.filterSide)
+            .frame(height: Look.filterHeight)
+            .background(RoundedRectangle(cornerRadius: Look.buttonRadius, style: .continuous).fill(ink.bar))
+            .overlay(RoundedRectangle(cornerRadius: Look.buttonRadius, style: .continuous).strokeBorder(ink.line, lineWidth: Look.line))
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .background(GeometryReader { geometry in
+            let frame = geometry.frame(in: .global)
+            Color.clear
+                .onAppear { choice.place(frame) }
+                .onChange(of: frame) { _, now in choice.place(now) }
+        })
+        .help("\(choice.label) (⌘P)")
+        .accessibilityLabel(choice.label)
+        .accessibilityValue(choice.chosenLabel)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(PanelControl.filter.identifier())
+    }
+}
+
+/// A form's aside (FormView.tsx): small, soft, underlined. (The page asks
+/// its tool for it on a click; the core has no call for that yet, so here
+/// it is said, not pressed.)
+struct AsideText: View {
+    let text: String
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        Text(text).underline().launcherText(Look.Font.smallMedium, ink.soft).fixedSize()
     }
 }
 
@@ -162,20 +200,22 @@ final class FieldBox: NSView {
     }
 }
 
-/// The pin shown while the panel is kept open; clicking it lets go.
+/// The pin shown while the panel is kept open (LauncherApp.tsx): the chip,
+/// its corner, a line and the line's white, a 14 pt pin; clicking it lets go.
 struct PinButton: View {
     let action: () -> Void
     @Environment(\.panelInk) private var ink
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Look.chipRadius, style: .continuous)
         Button(action: action) {
-            Image(systemName: "pin.fill")
-                .font(Design.Font.subtitle.font)
-                .foregroundStyle(ink.secondary)
-                .frame(width: Design.Size.searchIcon, height: Design.Size.searchIcon)
-                .contentShape(Rectangle())
+            LineIcon(name: "MapPin", size: Look.chipIcon, color: ink.token("ink"))
+                .frame(width: Look.chip, height: Look.chip)
+                .background(shape.fill(ink.line))
+                .overlay(shape.strokeBorder(ink.line, lineWidth: Look.line))
+                .contentShape(shape)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.plain)
         // Says what a click does: the panel no longer stays open.
         .help("Stop Keeping Open (⇧⌘L)")
         .accessibilityIdentifier(PanelControl.pin.identifier())

@@ -31,7 +31,7 @@ final class NoticeWindow {
         let screen = NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen.main
         if let visible = screen?.visibleFrame {
             window.setFrame(
-                CGRect(x: visible.midX - size.width / 2, y: visible.minY + Design.Size.noticeLift, width: size.width, height: size.height),
+                CGRect(x: visible.midX - size.width / 2, y: visible.minY + NoticeLook.lift, width: size.width, height: size.height),
                 display: true)
         }
         window.alphaValue = 1
@@ -78,8 +78,8 @@ final class NoticeWindow {
     }
 }
 
-/// The notice: its text on the panel's fill and border, rounded as a pill,
-/// for the person's display settings.
+/// The notice: its text in the footer's said pill (Footer.tsx), for the
+/// person's display settings.
 struct NoticeView: View {
     let text: String
 
@@ -93,14 +93,10 @@ private struct NoticeBody: View {
     @Environment(\.panelInk) private var ink
 
     var body: some View {
-        let shape = Capsule(style: .circular)
         Text(text)
-            .designText(Design.Font.title, ink.title)
-            .lineLimit(2)
-            .padding(.horizontal, Design.Size.pageSide)
-            .frame(minHeight: Design.Size.rowHeight)
-            .background(shape.fill(ink.fill))
-            .overlay(shape.strokeBorder(ink.border, lineWidth: Design.Size.panelBorder))
+            .launcherText(Look.Font.small, ink.soft)
+            .padding(.horizontal, Look.saidSide)
+            .modifier(PillBackground())
             .fixedSize()
     }
 }

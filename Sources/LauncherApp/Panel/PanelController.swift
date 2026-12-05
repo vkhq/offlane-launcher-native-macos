@@ -14,11 +14,6 @@ final class PanelState {
     var notice: AwayNotice?
     /// The panel has the keys: its selection shows.
     var isKey = false
-    /// What ⇥ does from the field, said at the search bar's right with its
-    /// keycap; nil, nothing shown (the core says no such thing yet).
-    var tabHint: String?
-    /// The open view's filter, as the footer's round pill; nil, none.
-    var filter: FilterPill.Model?
     /// Open Offlane was chosen (its button, or ↵ while it is offered).
     @ObservationIgnored var onOpenOfflane: () -> Void = {}
 }
@@ -69,8 +64,6 @@ final class PanelController {
     private(set) var held = false
     /// Files are being dragged out of it: it stays until the drag ends.
     private(set) var draggingOut = false
-    /// ⌘K's menu is up: it stays while the menu tracks.
-    private(set) var menuUp = false
     private var dropping: Task<Void, Never>?
     /// The panel's own windows that may take the keys from it (a menu,
     /// Quick Look). They go when it hides.
@@ -130,13 +123,12 @@ final class PanelController {
             guard let self, panel.isVisible else { return }
             panel.makeFirstResponder(field)
         }
-        actions.present = { [weak self] menu in self?.popUp(menu) ?? false }
+        actions.present = { [weak self] view in self?.place(view) }
+        actions.dismiss = { view in view.removeFromSuperview() }
         views.onOpenFilter = { [weak self] in self?.openFilter() }
-        actions.presentSheet = { [weak self] alert, done in
-            guard let self else { return done(.cancel) }
-            self.sheet(alert, done: done)
+        views.onOpenChoices = { [weak self] options, value, label, anchor, wide, pick, back in
+            self?.openChoices(options: options, value: value, label: label, anchor: anchor, wide: wide, onPick: pick, back: back)
         }
-        actions.dismissSheet = { [weak self] alert in self?.endSheet(alert) }
         let center = NotificationCenter.default
         observers.append(center.addObserver(
             forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
@@ -197,7 +189,6 @@ final class PanelController {
         // No motion: it is there at once, its shadow with it.
         if !panel.isVisible {
             panel.alphaValue = 1
-            panel.shade?.alphaValue = 1
         }
         focus()
         results.speak()
@@ -219,69 +210,62 @@ final class PanelController {
         actions.show(list)
     }
 
-    /// Receives the filter menu's choice.
-    private let filterTarget = MenuTarget()
+    /// The ⌘K panel over the launcher's bottom right (right-2,
+    /// bottom-launcher-menu-bottom), the keys in its filter.
+    private func place(_ view: ActionPanelView) {
+        guard let root = panel.contentView else { return }
+        let size = view.size
+        // The root isn't flipped: y up from the panel's bottom.
+        view.frame = CGRect(
+            x: root.bounds.width - Look.menuRight - size.width, y: Look.menuBottom,
+            width: size.width, height: size.height)
+        view.autoresizingMask = [.minXMargin, .maxYMargin]
+        if view.superview !== root { root.addSubview(view, positioned: .above, relativeTo: nil) }
+        panel.makeFirstResponder(view.filter)
+    }
 
-    /// The open view's filter as a menu, popped up over the bar's left
-    /// end where its pill is (its pill clicked, or ⌘P); true if there is one.
+    /// The open choice menu, while one is.
+    private(set) var choiceMenu: ChoiceMenuWindow?
+
+    /// The open view's filter as its menu, under its button at the button's
+    /// right (its button clicked, or ⌘P); true if there is one.
     @discardableResult
     func openFilter() -> Bool {
-        guard let model = views.filter, panel.isVisible, let view = panel.contentView else { return false }
-        let menu = FilterMenu.menu(for: model, target: filterTarget)
-        filterTarget.chosen = { index in
-            guard model.options.indices.contains(index) else { return }
-            model.choose(model.options[index].value)
-        }
-        // Popped up once the key or click that asked is done with: the menu
-        // runs its own loop until it closes, the panel staying meanwhile.
-        Task { @MainActor [weak self] in
-            guard let self, self.panel.isVisible else { return }
-            self.menuUp = true
-            defer { self.menuUp = false }
-            self.presentFilter(menu, view)
-        }
+        guard let model = views.filter, panel.isVisible else { return false }
+        let inWindow = views.filterFrame
+            ?? CGRect(x: panel.frame.width - Look.searchSide - Look.choiceNarrow, y: (Look.searchHeight - Look.filterHeight) / 2,
+                      width: Look.choiceNarrow, height: Look.filterHeight)
+        openChoices(
+            options: model.options.map { ChoiceMenu.Option(value: $0.value, label: $0.label) },
+            value: model.chosen, label: model.label, anchor: inWindow, wide: false,
+            onPick: { model.choose($0) })
         return true
     }
 
-    /// Shows the filter's menu (tests keep it); by default it tracks until
-    /// closed, the panel staying meanwhile.
-    var presentFilter: (NSMenu, NSView) -> Void = { menu, view in
-        let chosen = menu.items.first { $0.state == .on }
-        let inWindow = CGPoint(x: Design.Size.footerLeading, y: Design.Size.footerBottom + Design.Size.pillHeight)
-        menu.popUp(positioning: chosen, at: view.convert(inWindow, from: nil), in: view)
-    }
-
-    /// Pops ⌘K's menu up under the bar's right end, where its Actions
-    /// button is, right-aligned with the bar's buttons; returns once it is
-    /// gone, with whether an item was chosen. The panel stays meanwhile.
-    private func popUp(_ menu: NSMenu) -> Bool {
-        guard panel.isVisible, let view = panel.contentView else { return false }
-        menuUp = true
-        defer { menuUp = false }
-        let right = panel.frame.width - Tokens.Spacing.s4
-        let inWindow = CGPoint(x: max(0, right - menu.size.width), y: 0)
-        return menu.popUp(positioning: nil, at: view.convert(inWindow, from: nil), in: view)
-    }
-
-    /// Puts a confirmation up as a sheet on the panel, which stays while
-    /// the sheet has the keys.
-    private func sheet(_ alert: NSAlert, done: @escaping (NSApplication.ModalResponse) -> Void) {
-        guard panel.isVisible else { return done(.cancel) }
-        addCompanion(alert.window) { [weak self] in self?.endSheet(alert) }
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            let response = await alert.beginSheetModal(for: self.panel)
-            self.removeCompanion(alert.window)
-            // Answered by the person (not taken down as the panel hides):
-            // the keys back in the field.
-            if response != .cancel, self.panel.isVisible { self.focus() }
-            done(response)
+    /// Opens a choice's menu under `anchor` (in the panel's window, y down
+    /// from its top). The panel stays while it has the keys; when it
+    /// closes the keys go back to the panel's field, or `back`.
+    func openChoices(
+        options: [ChoiceMenu.Option], value: String?, label: String, anchor: CGRect, wide: Bool,
+        onPick: @escaping (String) -> Void, back: (() -> Void)? = nil
+    ) {
+        choiceMenu?.finish(back: false)
+        let onScreen = CGRect(
+            x: panel.frame.minX + anchor.minX, y: panel.frame.maxY - anchor.maxY,
+            width: anchor.width, height: anchor.height)
+        let menu = ChoiceMenuWindow(options: options, value: value, label: label, anchor: onScreen, wide: wide)
+        menu.onPick = onPick
+        menu.onClose = { [weak self, weak menu] returning in
+            guard let self, let menu else { return }
+            if self.choiceMenu === menu { self.choiceMenu = nil }
+            self.removeCompanion(menu)
+            guard returning, self.panel.isVisible else { return }
+            self.panel.makeKey()
+            if let back { back() } else { self.panel.makeFirstResponder(self.field) }
         }
-    }
-
-    private func endSheet(_ alert: NSAlert) {
-        guard panel.attachedSheet === alert.window else { return }
-        panel.endSheet(alert.window, returnCode: .cancel)
+        choiceMenu = menu
+        addCompanion(menu) { [weak menu] in menu?.finish(back: false) }
+        menu.open(over: panel)
     }
 
     /// Hides and resets, so the next show is clean: what was typed, kept
@@ -381,7 +365,7 @@ final class PanelController {
     private func panelResignedKey() {
         for call in onResignKey { call() }
         let holds = PanelRules.Holds(
-            keptOpen: state.keptOpen, held: held, companion: !companions.isEmpty || menuUp, draggingOut: draggingOut
+            keptOpen: state.keptOpen, held: held, companion: !companions.isEmpty, draggingOut: draggingOut
         )
         switch PanelRules.resignKey(visible: isShown, holds: holds) {
         case .stay: break

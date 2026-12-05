@@ -43,7 +43,7 @@ final class ResultsModel {
     @ObservationIgnored private var sent = ResultsShown()
     /// The list's visible height: the panel's under the search bar (the
     /// fade and the footer float over its bottom).
-    var viewport: CGFloat = PanelLayout.viewport(panelHeight: Design.Size.panelHeight)
+    var viewport: CGFloat = PanelLayout.viewport(panelHeight: Look.panelHeight)
     /// A row was clicked to run (the core decides what that does).
     @ObservationIgnored var onRun: (Item) -> Void = { _ in }
     /// The pointer moved onto a row and selected it.

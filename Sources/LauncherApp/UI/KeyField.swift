@@ -83,12 +83,12 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
 }
 
 extension KeyField {
-    /// A field in one of the design's fonts, in its title colour, with its
-    /// placeholder colour.
-    static func plain(font: DesignFont, placeholder: String, label: String) -> KeyField {
+    /// A field in a launcher font, in the ink, with a faint placeholder
+    /// (text-launcher-ink, placeholder:text-launcher-faint).
+    static func plain(font: LauncherFont, placeholder: String, label: String) -> KeyField {
         let field = KeyField(frame: .zero)
         field.font = font.nsFont
-        field.textColor = Design.Color.title.nsColor
+        field.textColor = Tokens.Launcher.Color.ink.nsColor
         field.setPlaceholder(placeholder, label: label)
         return field
     }
@@ -96,10 +96,10 @@ extension KeyField {
     /// What the field says while empty, and what VoiceOver calls it: the
     /// search's, or a list view's.
     func setPlaceholder(_ placeholder: String, label: String) {
-        let font = font ?? Design.Font.placeholder.nsFont
+        let font = font ?? Look.Font.field.nsFont
         placeholderAttributedString = NSAttributedString(
             string: placeholder,
-            attributes: [.font: font, .foregroundColor: Design.Color.placeholder.nsColor])
+            attributes: [.font: font, .foregroundColor: Tokens.Launcher.Color.faint.nsColor])
         setAccessibilityPlaceholderValue(placeholder)
         setAccessibilityLabel(label)
         // A text field answers assistive apps through its cell too.
@@ -107,14 +107,14 @@ extension KeyField {
         cell?.setAccessibilityLabel(label)
     }
 
-    /// The design's placeholder.
+    /// The search's placeholder.
     static let searchPlaceholder = "Search for apps and commands…"
     /// What VoiceOver calls the search field.
     static let searchLabel = "Search Offlane"
 
-    /// The search field: SF Pro 18, as the design has it.
+    /// The search field: text-launcher-large, medium.
     static func search() -> KeyField {
-        let field = plain(font: Design.Font.placeholder, placeholder: searchPlaceholder, label: searchLabel)
+        let field = plain(font: Look.Font.field, placeholder: searchPlaceholder, label: searchLabel)
         // VoiceOver says "search text field", as for a search field.
         field.setAccessibilitySubrole(.searchField)
         field.setAccessibilityIdentifier(PanelControl.search.identifier())
@@ -128,31 +128,9 @@ extension KeyField {
 /// field editor, which also says when an input method changes the text it
 /// is composing (the text system posts no text change for that).
 final class KeyFieldEditor: NSTextView {
-    /// The design's caret: the brand colour, 2 pt wide, 22 tall at most,
-    /// rounded 1 pt.
-    func useDesignCaret() {
-        insertionPointColor = Design.Color.caret.nsColor
-    }
-
-    override func drawInsertionPoint(in rect: NSRect, color: NSColor, turnedOn flag: Bool) {
-        guard flag else {
-            super.drawInsertionPoint(in: rect, color: color, turnedOn: flag)
-            return
-        }
-        let height = min(rect.height, Design.Size.caretHeight)
-        let caret = NSRect(
-            x: rect.minX, y: rect.midY - height / 2, width: Design.Size.caretWidth, height: height)
-        color.setFill()
-        let radius = Design.Size.caretWidth / 2
-        NSBezierPath(roundedRect: caret, xRadius: radius, yRadius: radius).fill()
-    }
-
-    /// The caret is wider than AppKit's: what it covers is drawn again
-    /// when it blinks or moves.
-    override func setNeedsDisplay(_ rect: NSRect, avoidAdditionalLayout flag: Bool) {
-        var wider = rect
-        wider.size.width += Design.Size.caretWidth
-        super.setNeedsDisplay(wider, avoidAdditionalLayout: flag)
+    /// The caret in the ink (caret-launcher-ink); its shape the system's.
+    func useLauncherCaret() {
+        insertionPointColor = Tokens.Launcher.Color.ink.nsColor
     }
 
     /// The field being edited. AppKit makes the field the editor's

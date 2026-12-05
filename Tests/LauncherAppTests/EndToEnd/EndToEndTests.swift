@@ -47,11 +47,6 @@ extension PanelCoreTests {
             trust: .development, hello: CoreHello(version: "e2e", developmentSecret: EndToEnd.secret),
             path: { socket }, options: CoreSocketTests.quick))
         controller = PanelController()
-        menus = []
-        controller.actions.present = { [weak self] menu in
-            self?.menus.append(menu)
-            return true
-        }
         joined = PanelCore(panel: controller, link: link)
         let joinedHub = hub(TestHotkeys())
         link.start()

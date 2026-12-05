@@ -10,12 +10,13 @@ struct ResultList: View {
     let model: ResultsModel
     let isKey: Bool
     /// The panel's width, or less beside a view's detail pane.
-    var width: CGFloat = Design.Size.panelWidth
+    var width: CGFloat = Look.panelWidth
 
     var body: some View {
         ResultScroller(
             model: model, isKey: isKey, contentHeight: model.contentHeight, ask: model.scrollAsk)
             .frame(width: width)
+            .modifier(BottomFade())
             .accessibilityLabel("Results")
     }
 }
@@ -49,11 +50,10 @@ struct ResultRows: View {
                         }
                     }
                 }
-                // 4 pt over the first, 7 at the sides; the fade's room under
-                // the last, so it can be scrolled clear of the fade.
-                .padding(.top, Design.Size.listTop)
-                .padding(.horizontal, Design.Size.listSide)
-                .padding(.bottom, Design.Size.fadeHeight)
+                // 8 pt at the sides (px-2); room under the last row (pb-14,
+                // pb-1), so it can be scrolled out from under the footer.
+                .padding(.horizontal, Look.listSide)
+                .padding(.bottom, Look.listBottom)
                 // The rows as one group, in order, under their headings.
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Results")
@@ -180,7 +180,7 @@ final class ResultScrollView: NSScrollView {
     /// Sizes the rows to the view's width and their height, then scrolls as
     /// asked once there is room to.
     private func place() {
-        let width = contentView.bounds.width > 0 ? contentView.bounds.width : Design.Size.panelWidth
+        let width = contentView.bounds.width > 0 ? contentView.bounds.width : Look.panelWidth
         let size = CGSize(width: width, height: max(contentHeight, contentSize.height))
         if documentView?.frame.size != size {
             documentView?.frame = CGRect(origin: .zero, size: size)
@@ -198,24 +198,25 @@ final class FlippedView: NSView {
     override var isFlipped: Bool { true }
 }
 
-/// A section's header: SF Pro 12 at 510, secondary, 13 pt over it and
-/// 6 under, 8 in from the row's edge (33 pt in all).
+/// A section's heading (ResultList.tsx): the caption, medium, soft, at
+/// the foot of its 32 pt band, 8 pt in and 6 pt up.
 struct SectionHeading: View {
     let text: String
     @Environment(\.panelInk) private var ink
 
     var body: some View {
         Text(text)
-            .designText(Design.Font.header, ink.secondary)
-            .padding(.leading, Design.Size.headerLeading)
-            .padding(.bottom, Design.Size.headerBottom)
-            .frame(maxWidth: .infinity, minHeight: Design.Size.headerHeight, maxHeight: Design.Size.headerHeight, alignment: .bottomLeading)
+            .launcherText(Look.Font.caption, ink.soft)
+            .padding(.horizontal, Look.headerSide)
+            .padding(.bottom, Look.headerBottom)
+            .frame(maxWidth: .infinity, minHeight: Look.headerHeight, maxHeight: Look.headerHeight, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Words under the rows: a search's note, or the centred words for when
-/// nothing shows, in the panel's body text, secondary.
+/// Words under the rows (LauncherApp.tsx): a search's note (small, soft,
+/// px-4 pt-1 pb-3), or the centred words for when nothing shows (the
+/// body's size, medium, soft, pt-3 pb-6).
 struct NoteView: View {
     let note: ResultsShown.Note
     @Environment(\.panelInk) private var ink
@@ -223,10 +224,9 @@ struct NoteView: View {
     /// How tall a note is, for the list's scrolling.
     @MainActor
     static func height(_ kind: ResultsShown.Note.Kind) -> CGFloat {
-        let line = Design.Font.body.lineHeight
         switch kind {
-        case .note: return Design.Size.listTop + line + Design.Size.searchGap
-        case .empty: return Design.Size.searchGap + line + Design.Size.rowHeight
+        case .note: return Look.noteTop + Look.Font.small.lineHeight + Look.noteBottom
+        case .empty: return Look.emptyTop + Look.Font.row.lineHeight + Look.emptyBottom
         }
     }
 
@@ -234,25 +234,26 @@ struct NoteView: View {
         switch note.kind {
         case .note:
             Text(note.text)
-                .designText(Design.Font.body, ink.secondary)
-                .padding(.horizontal, Design.Size.listSide + Design.Size.rowLeading)
-                .padding(.top, Design.Size.listTop)
+                .launcherText(Look.Font.small, ink.soft)
+                .padding(.horizontal, Look.noteSide)
+                .padding(.top, Look.noteTop)
                 .frame(maxWidth: .infinity, minHeight: Self.height(.note), maxHeight: Self.height(.note), alignment: .topLeading)
         case .empty:
             Text(note.text)
-                .designText(Design.Font.title, ink.secondary)
-                .padding(.horizontal, Design.Size.listSide + Design.Size.rowLeading)
-                .padding(.top, Design.Size.searchGap)
+                .launcherText(Look.Font.row, ink.soft)
+                .padding(.top, Look.emptyTop)
                 .frame(maxWidth: .infinity, minHeight: Self.height(.empty), maxHeight: Self.height(.empty), alignment: .top)
         }
     }
 }
 
-/// One row, as the design draws it: 38 pt (56 for the calculator's
-/// answer), its picture, title (SF Pro 14 at 510) and subtitle (14,
-/// secondary, cut short at its end), then its kind at the right; the selected one on 8% white, rounded 8 pt; a dimmed one
-/// faded. A file's name keeps up to 70% of the row and its folder gives
-/// way; elsewhere too the subtitle gives way first.
+/// One row, as ResultList.tsx draws it: 38 pt (56 for the calculator's
+/// answer), 8 pt in, its parts 12 pt apart, all in the body's size and
+/// medium: its picture, its title in white (the answer large), its
+/// subtitle soft, an alias in a key's outline, then its kind, soft, at the
+/// right. The selected one on the active white with a continuous 11 pt
+/// corner; a dimmed one at 40%. A file's name keeps up to 70% of the row
+/// and its folder gives way; elsewhere too the subtitle gives way first.
 struct ResultRow: View {
     let item: Item
     let index: Int
@@ -264,9 +265,8 @@ struct ResultRow: View {
     @Environment(\.panelInk) private var ink
     @Environment(\.rowPictures) private var pictures
 
-    static let width = Design.Size.rowWidth
-    /// The most of the row a file's name takes.
-    static let titleShare: CGFloat = 0.7
+    /// The row's content box: the panel less the list's and the row's sides.
+    static let width = Look.panelWidth - 2 * Look.listSide - 2 * Look.rowSide
 
     var body: some View {
         let answer = RowLook.isAnswer(item)
@@ -277,13 +277,13 @@ struct ResultRow: View {
         let picture = pictures[item.id]
             ?? ArtStore.shared.map { RowLook.picture(for: item, art: $0) }
             ?? .lineIcon(name: "File", tile: "system")
-        HStack(spacing: Design.Size.rowGap) {
+        HStack(spacing: Look.rowGap) {
             RowPicture(picture: picture)
             title(answer: answer, leads: leads)
             if let subtitle = item.subtitle, !subtitle.isEmpty {
                 // The subtitle gives way first (a long link stays one line).
                 Text(subtitle)
-                    .designText(Design.Font.subtitle, ink.secondary)
+                    .launcherText(Look.Font.row, ink.soft)
                     .truncationMode(leads ? .middle : .tail)
                     .layoutPriority(0)
             }
@@ -293,43 +293,43 @@ struct ResultRow: View {
                     .layoutPriority(2)
             }
             Spacer(minLength: 0)
-            // The kind, or with ⌘ held its key, in the same place.
+            // The kind, or with ⌘ held its key, in the same place (pl-3).
             ZStack(alignment: .trailing) {
                 Text(label).opacity(shortcut == nil ? 1 : 0)
                 if let shortcut { Text(shortcut) }
             }
-            .font(Design.Font.subtitle.font)
-            .foregroundStyle(ink.secondary)
+            .font(Look.Font.row.font)
+            .foregroundStyle(ink.soft)
             .lineLimit(1)
             .fixedSize()
+            .padding(.leading, Look.kindLeading)
             .layoutPriority(2)
         }
-        .padding(.leading, Design.Size.rowLeading)
-        .padding(.trailing, Design.Size.rowTrailing)
+        .padding(.horizontal, Look.rowSide)
         .frame(
-            maxWidth: .infinity, minHeight: answer ? Design.Size.answerHeight : Design.Size.rowHeight,
-            maxHeight: answer ? Design.Size.answerHeight : Design.Size.rowHeight, alignment: .leading)
+            maxWidth: .infinity, minHeight: answer ? Look.answerHeight : Look.rowHeight,
+            maxHeight: answer ? Look.answerHeight : Look.rowHeight, alignment: .leading)
         .background {
             if active {
-                RoundedRectangle(cornerRadius: Design.Size.rowRadius, style: .circular)
-                    .fill(ink.selection)
+                RoundedRectangle(cornerRadius: Look.rowRadius, style: .continuous)
+                    .fill(ink.active)
             }
         }
-        .opacity(item.dimmed == nil ? 1 : Tokens.Opacity.o40)
+        .opacity(item.dimmed == nil ? 1 : Look.dimmed)
         .modifier(RowAccessibility(
             speech: RowSpeech(item: item, index: index, count: count, aliases: aliases), index: index, active: active))
     }
 
-    /// The title: SF Pro 14 at 510 (the answer's larger). A file's name is
+    /// The title: white (the answer in its own size). A file's name is
     /// held to its share of the row at most; others give way.
     @ViewBuilder
     private func title(answer: Bool, leads: Bool) -> some View {
         let text = Text(item.title)
-            .designText(answer ? Design.Font.answer : Design.Font.title, ink.title)
+            .launcherText(answer ? Look.Font.answer : Look.Font.row, ink.ink)
             .truncationMode(leads ? .middle : .tail)
         if leads {
             text
-                .frame(maxWidth: Self.width * Self.titleShare, alignment: .leading)
+                .frame(maxWidth: Self.width * Look.titleShare, alignment: .leading)
                 .fixedSize(horizontal: true, vertical: false)
                 .layoutPriority(1)
         } else {
@@ -338,21 +338,22 @@ struct ResultRow: View {
     }
 }
 
-/// An alias beside a row's title, in a keycap's outline and type.
+/// An alias beside a row's title: the caption, soft, 6 pt either side, in a
+/// key's outline.
 struct AliasCapsule: View {
     let text: String
     @Environment(\.panelInk) private var ink
 
     var body: some View {
         Text(text)
-            .font(Design.Font.keycap.font)
-            .foregroundStyle(ink.keycapGlyph)
+            .font(Look.Font.key.font)
+            .foregroundStyle(ink.soft)
             .lineLimit(1)
-            .padding(.horizontal, Design.Size.keycapPadding)
-            .frame(height: Design.Size.keycapHeight)
+            .padding(.horizontal, Look.aliasSide)
+            .frame(height: Look.Font.key.lineHeight + 2 * Look.line)
             .overlay(
-                RoundedRectangle(cornerRadius: Design.Size.keycapRadius, style: .circular)
-                    .strokeBorder(ink.keycapBorder, lineWidth: Design.Size.keycapBorder)
+                RoundedRectangle(cornerRadius: Look.keycapRadius, style: .continuous)
+                    .strokeBorder(ink.line, lineWidth: Look.line)
             )
     }
 }

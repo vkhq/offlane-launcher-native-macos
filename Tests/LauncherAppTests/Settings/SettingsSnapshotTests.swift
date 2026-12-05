@@ -44,7 +44,7 @@ final class SettingsSnapshotTests: XCTestCase {
         return model
     }
 
-    static let size = CGSize(width: Design.Size.settingsWidth, height: Design.Size.settingsHeight)
+    static let size = CGSize(width: SettingsLook.width, height: SettingsLook.height)
 
     func testEachPane() async throws {
         let model = try await model(Self.settings)

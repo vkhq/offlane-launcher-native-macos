@@ -73,7 +73,7 @@ struct SettingsPage<Content: View>: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(width: Design.Size.settingsWidth, height: Design.Size.settingsHeight)
+        .frame(width: SettingsLook.width, height: SettingsLook.height)
     }
 }
 
@@ -117,8 +117,8 @@ struct KeysCapsule: View {
     var body: some View {
         Text(text)
             .monospacedDigit()
-            .padding(.horizontal, Design.Size.fieldPadding)
-            .padding(.vertical, Design.Size.fieldPadding / 4)
+            .padding(.horizontal, SettingsLook.capsuleSide)
+            .padding(.vertical, SettingsLook.capsuleTop)
             .background(Capsule().fill(Color(nsColor: .quaternaryLabelColor)))
     }
 }
@@ -145,12 +145,12 @@ struct LauncherPane: View {
                 HotkeyRecorder(
                     value: state.hotkey, label: "Launcher hotkey", style: .settings,
                     onChange: { model.setHotkey($0) }, onRecording: { model.recording($0) })
-                    .frame(width: Design.Size.hotkeyFieldWidth, height: Design.Size.fieldHeight)
-                    .background(RoundedRectangle(cornerRadius: Design.Size.fieldRadius).fill(Color(nsColor: .controlBackgroundColor)))
+                    .frame(width: SettingsLook.hotkeyWidth, height: SettingsLook.hotkeyHeight)
+                    .background(RoundedRectangle(cornerRadius: SettingsLook.hotkeyRadius, style: .continuous).fill(Color(nsColor: .controlBackgroundColor)))
                     .overlay(
-                        RoundedRectangle(cornerRadius: Design.Size.fieldRadius)
+                        RoundedRectangle(cornerRadius: SettingsLook.hotkeyRadius, style: .continuous)
                             .strokeBorder(model.recording ? Color.accentColor : Color(nsColor: .separatorColor),
-                                          lineWidth: model.recording ? Design.Size.caretWidth : Design.Size.panelBorder))
+                                          lineWidth: model.recording ? SettingsLook.recordingEdge : SettingsLook.edge))
                     .disabled(!state.enabled)
             } label: {
                 RowLabel(

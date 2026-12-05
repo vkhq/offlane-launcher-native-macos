@@ -201,7 +201,7 @@ enum AccessibilityAudit {
 /// field, every control labelled and reached by the keys.
 @MainActor
 final class AccessibilityAuditTests: XCTestCase {
-    static let panelSize = CGSize(width: Design.Size.panelWidth, height: Design.Size.panelHeight)
+    static let panelSize = CGSize(width: LauncherKit.Look.panelWidth, height: LauncherKit.Look.panelHeight)
 
     override func setUp() async throws {
         if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
@@ -365,23 +365,31 @@ extension PanelCoreTests {
 
     func testTheFilterOpensWithCommandPAndChoosing() async throws {
         let core = try await start(FakeScenario(name: "views"))
-        var shown: [NSMenu] = []
-        controller.presentFilter = { menu, _ in shown.append(menu) }
         controller.show()
         await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("20-list-detail")))
         try await eventually("the list") { self.controller.views.top?.viewId == "v2" }
         XCTAssertEqual(controller.panel.onKeyDown?(try key("p", keyCode: 35, flags: .command)), true)
-        try await eventually("the filter's menu") { shown.count == 1 }
-        let menu = try XCTUnwrap(shown.first)
-        XCTAssertTrue(menu.items.first?.isSectionHeader ?? false)
-        XCTAssertEqual(menu.items.first?.title, "Type")
-        let choices = menu.items.dropFirst()
-        XCTAssertEqual(choices.first?.title, "All Types")
-        XCTAssertEqual(choices.first?.state, .on)
-        let links = try XCTUnwrap(menu.items.firstIndex { $0.title == "Links" })
-        menu.performActionForItem(at: links)
+        try await eventually("the filter's menu") { self.controller.choiceMenu?.isVisible == true }
+        let menu = try XCTUnwrap(controller.choiceMenu)
+        // A child of the panel, which stays; the keys in its filter.
+        XCTAssertTrue(menu.parent === controller.panel)
+        XCTAssertTrue(menu.firstResponder === menu.filter.currentEditor())
+        XCTAssertEqual(menu.filter.accessibilityLabel(), "Search Type")
+        XCTAssertEqual(menu.list.accessibilityLabel(), "Type")
+        XCTAssertEqual(menu.frame.width, LauncherKit.Look.choiceNarrow)
+        let options = (menu.list.accessibilityChildren() ?? []).compactMap { $0 as? ChoiceOptionElement }
+        XCTAssertEqual(options.first?.accessibilityLabel(), "All Types")
+        XCTAssertEqual(options.first?.active, true)
+        // Typed, narrowed as the launcher compares text; ↵ takes it.
+        menu.filter.stringValue = "lin"
+        menu.filter.onText?("lin", false)
+        XCTAssertEqual(menu.menu.shown.map(\.label), ["Links"])
+        XCTAssertEqual(menu.filter.onCommand?(.enter), true)
         try await eventually("chosen") { self.controller.views.top?.chosenFilter == "link" }
+        XCTAssertNil(controller.choiceMenu)
+        XCTAssertFalse(menu.isVisible)
         XCTAssertTrue(controller.isShown)
+        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
     }
 }
 #endif

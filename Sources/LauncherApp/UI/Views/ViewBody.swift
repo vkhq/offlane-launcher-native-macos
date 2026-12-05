@@ -28,8 +28,8 @@ struct ViewBody: View {
     }
 }
 
-/// A list view: its rows as the search's are drawn, and its selected row's
-/// detail at the side when it asks for that.
+/// A list view (ListView.tsx): its rows as the search's are drawn, and its
+/// selected row's detail at the side (w-64, border-l) when it asks.
 struct ViewList: View {
     let views: ViewsModel
     let list: Contract.ListView
@@ -41,59 +41,67 @@ struct ViewList: View {
         HStack(spacing: 0) {
             ResultList(
                 model: views.results, isKey: isKey,
-                width: side ? Design.Size.panelWidth - Design.Size.detailWidth : Design.Size.panelWidth)
+                width: side ? Look.panelWidth - Look.sideWidth : Look.panelWidth)
             if side {
-                Rectangle().fill(ink.border).frame(width: Design.Size.panelBorder)
+                Rectangle().fill(ink.line).frame(width: Look.line)
                     .accessibilityHidden(true)
                 DetailPane(item: views.top?.selectedItem)
-                    .frame(width: Design.Size.detailWidth - Design.Size.panelBorder)
+                    .frame(width: Look.sideWidth - Look.line)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
 }
 
-/// The selected row's detail, at the side: its picture or colour, its text,
-/// and facts about it; only what the core sent for it.
+/// The selected row's detail, at the side (ListView.tsx's DetailPane, px-4
+/// pb-14, the small text): its picture or colour (mt-3, a continuous code
+/// block corner and a line), its text as it is (mono, leading-relaxed),
+/// and its facts under a line (mt-3 border-t pt-1, each py-1.5); only
+/// what the core sent for it.
 struct DetailPane: View {
     let item: Contract.LauncherItem?
     @Environment(\.panelInk) private var ink
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Design.Size.paneGap) {
+            VStack(alignment: .leading, spacing: 0) {
                 if let detail = item?.detail {
+                    let shape = RoundedRectangle(cornerRadius: Look.sampleRadius, style: .continuous)
                     if let image = detail.image, let picture = DataURL.image(image) {
                         Image(nsImage: picture)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
-                            .frame(maxWidth: .infinity, maxHeight: Design.Size.detailWidth / 2)
-                            .clipShape(RoundedRectangle(cornerRadius: Design.Size.rowRadius, style: .circular))
+                            .frame(maxWidth: .infinity, maxHeight: Look.sampleHeight)
+                            .clipShape(shape)
+                            .overlay(shape.strokeBorder(ink.line, lineWidth: Look.line))
+                            .padding(.top, Look.sideGap)
                             .accessibilityLabel(item?.title ?? "")
                     } else if let colour = detail.colour, let swatch = CSSColour.parse(colour) {
-                        RoundedRectangle(cornerRadius: Design.Size.rowRadius, style: .circular)
-                            .fill(swatch)
-                            .frame(height: Design.Size.answerHeight)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: Design.Size.rowRadius, style: .circular)
-                                    .strokeBorder(ink.border, lineWidth: Design.Size.panelBorder))
+                        shape.fill(swatch)
+                            .frame(height: Look.swatchHeight)
+                            .overlay(shape.strokeBorder(ink.line, lineWidth: Look.line))
+                            .padding(.top, Look.sideGap)
                             .accessibilityLabel(colour)
                     }
                     if let text = detail.text {
                         Text(text)
-                            .font(Font(DesignText.monospaced as CTFont))
-                            .foregroundStyle(ink.title)
-                            .lineSpacing(Design.Font.body.lineHeight - Design.Font.body.size)
+                            .font(Font(PanelText.mono(Look.Font.sideText) as CTFont))
+                            .foregroundStyle(ink.ink)
+                            .lineSpacing(Look.Font.sideText.extraLeading(natural: PanelText.lineHeight(PanelText.mono(Look.Font.sideText))))
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, Look.sideGap)
                     }
-                    MetadataList(entries: detail.metadata.map { (label: $0.label, value: $0.value) })
+                    Rectangle().fill(ink.line).frame(height: Look.line)
+                        .padding(.top, Look.sideGap)
+                        .accessibilityHidden(true)
+                    MetadataList(entries: detail.metadata.map { (label: $0.label, value: $0.value) }, padding: Look.factPadding)
+                        .padding(.top, Look.menuGroupGap)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Design.Size.paneGap)
-            .padding(.top, Design.Size.paneGap)
-            .padding(.bottom, Design.Size.fadeHeight)
+            .padding(.horizontal, Look.sidePadding)
+            .padding(.bottom, Look.sideBottom)
         }
         .scrollIndicators(.automatic)
         .accessibilityElement(children: .contain)
@@ -101,22 +109,26 @@ struct DetailPane: View {
     }
 }
 
-/// Facts as label over value, each value selectable.
+/// Facts as label over value (a dl: dt soft, dd ink, the small text), each
+/// value selectable, each fact `padding` above and below.
 struct MetadataList: View {
     let entries: [(label: String, value: String)]
+    var padding = Look.factsGap
     @Environment(\.panelInk) private var ink
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Design.Size.paneGap) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
-                VStack(alignment: .leading, spacing: Design.Size.inputGap) {
-                    Text(entry.label).designText(Design.Font.body, ink.secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(entry.label).launcherText(Look.Font.small, ink.soft)
                     Text(entry.value)
-                        .font(Design.Font.body.font)
-                        .foregroundStyle(ink.title)
+                        .font(Look.Font.small.font)
+                        .foregroundStyle(ink.ink)
+                        .lineSpacing(Look.Font.small.extraLeading(natural: PanelText.lineHeight(Look.Font.small.nsFont)))
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(.vertical, padding)
                 // One fact: its label, then its value, as text.
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(entry.label)
@@ -125,13 +137,5 @@ struct MetadataList: View {
             }
         }
     }
-}
-
-/// Text faces a view uses beside the design's.
-@MainActor
-enum DesignText {
-    /// Code and text shown as it is: the system's monospaced face at the
-    /// body's size.
-    static let monospaced = NSFont.monospacedSystemFont(ofSize: Design.Font.body.size, weight: .regular)
 }
 #endif

@@ -3,6 +3,21 @@ import AppKit
 import LauncherKit
 import Observation
 
+/// A list view's filter: its name, its choices, the chosen one, and how
+/// to choose and to open its menu.
+struct FilterChoice {
+    let label: String
+    let options: [(value: String, label: String)]
+    let chosen: String
+    let choose: (String) -> Void
+    /// Opens the menu (the panel does, under the button).
+    var open: () -> Void = {}
+    /// Where the button is, in the panel's window (y down from its top).
+    var place: (CGRect) -> Void = { _ in }
+
+    var chosenLabel: String { options.first { $0.value == chosen }?.label ?? "" }
+}
+
 /// What the panel shows of the views the core opened over the search
 /// (`ViewDriver`): the one on top, its list's rows as the result list draws
 /// them, and what the core resolved for its form. What the person does in
@@ -27,8 +42,17 @@ final class ViewsModel {
     @ObservationIgnored var onBack: () -> Void = {}
     /// The list's filter was changed.
     @ObservationIgnored var onFilter: (String) -> Void = { _ in }
-    /// The filter's menu is to pop up (its pill clicked, or ⌘P).
+    /// The filter's menu is to open (its button clicked, or ⌘P).
     @ObservationIgnored var onOpenFilter: () -> Void = {}
+    /// Where the filter's button is, in the panel's window (y down from
+    /// its top), for its menu to open under.
+    @ObservationIgnored var filterFrame: CGRect?
+    /// A form's choice opens its menu: its options, what is chosen, its
+    /// label, the box it opens under (in the panel's window, y down), whether
+    /// it is as wide as that, what is picked, and what gives the keys back.
+    @ObservationIgnored var onOpenChoices: (
+        [ChoiceMenu.Option], String?, String, CGRect, Bool, @escaping (String) -> Void, @escaping () -> Void
+    ) -> Void = { _, _, _, _, _, _, _ in }
     /// The form was edited: all its values.
     @ObservationIgnored var onEdited: (Contract.FormValues) -> Void = { _ in }
     /// The form is to be sent.
@@ -52,17 +76,18 @@ final class ViewsModel {
         if fresh { results.show(top.shown) } else { results.update(top.shown) }
     }
 
-    /// The list's filter as the footer's pill; nil, none.
-    var filter: FilterPill.Model? {
+    /// The list's filter, as its header's button shows it; nil, none.
+    var filter: FilterChoice? {
         guard let top, let filter = top.list?.filter else { return nil }
         let choose = onFilter
         let open = onOpenFilter
-        return FilterPill.Model(
+        return FilterChoice(
             label: filter.label,
             options: filter.options.map { (value: $0.value, label: $0.label) },
             chosen: top.chosenFilter ?? filter.value,
             choose: { choose($0) },
-            open: { open() })
+            open: { open() },
+            place: { [weak self] in self?.filterFrame = $0 })
     }
 
     /// The form's fields, with what the core resolved.

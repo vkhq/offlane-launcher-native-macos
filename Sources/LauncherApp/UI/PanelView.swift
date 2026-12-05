@@ -2,12 +2,11 @@
 import LauncherKit
 import SwiftUI
 
-/// Everything drawn in the panel, as the owner's design lays it out
-/// (design/launcher-spec.md): the search bar at the top, the list under it
-/// to the bottom, and over the list's bottom the fade with the footer's
-/// pills in it; the panel's fill, 1 pt border and 14 pt corners round it
-/// all. Dark whatever the appearance; Increase Contrast and Reduce
-/// Transparency apply on top (`PanelInk`).
+/// Everything drawn in the panel, as the Electron launcher lays it out
+/// (LauncherApp.tsx): the search row at the top, the list under it to the
+/// bottom, its end faded out, and over it the footer's pills; the dark tint
+/// over the material, clipped to the panel's continuous corner. Dark
+/// whatever the appearance; Increase Contrast applies on top (`PanelInk`).
 struct PanelView: View {
     let field: KeyField
     let state: PanelState
@@ -40,11 +39,11 @@ struct PanelBody: View {
     @Environment(\.panelInk) private var ink
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Design.Size.panelRadius, style: .circular)
+        let shape = RoundedRectangle(cornerRadius: Look.panelRadius, style: .continuous)
         let open = state.notice == nil ? views.top : nil
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
-                SearchRow(field: field, state: state, view: open, onUnpin: onUnpin, onBack: { views.onBack() })
+                SearchRow(field: field, state: state, view: open, views: views, onUnpin: onUnpin, onBack: { views.onBack() })
                 if let notice = state.notice {
                     AwayNoticeView(notice: notice, onOpen: state.onOpenOfflane)
                 } else if let open {
@@ -58,43 +57,36 @@ struct PanelBody: View {
             // VoiceOver reads the field and the rows, then the bar over them.
             .accessibilitySortPriority(1)
             if state.notice == nil {
-                BottomFade()
                 if let open {
-                    FooterView(
-                        footer: open.footer(note: results.shown.footer?.said),
-                        onEntry: { views.entry($0) }, filter: views.filter)
-                    .padding(.bottom, Design.Size.footerBottom)
+                    if case .form = open.view {
+                        FormBar(views: views, open: open, note: results.shown.footer?.said)
+                    } else {
+                        FooterView(footer: open.footer(note: results.shown.footer?.said), onEntry: { views.entry($0) })
+                    }
                 } else {
-                    FooterView(
-                        footer: results.shown.footer ?? FooterShown(), onEntry: onFooterEntry, filter: state.filter
-                    )
-                    .padding(.bottom, Design.Size.footerBottom)
+                    FooterView(footer: results.shown.footer ?? FooterShown(), onEntry: onFooterEntry)
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .contain)
-        .background(shape.fill(ink.fill))
+        .background(shape.fill(ink.tint))
         .clipShape(shape)
-        .overlay(shape.strokeBorder(ink.border, lineWidth: Design.Size.panelBorder).allowsHitTesting(false))
     }
 }
 
-/// The fade over the list's bottom: the panel's fill from clear to 92% at
-/// 60% of the way down, to all of it at the bottom.
-struct BottomFade: View {
-    @Environment(\.panelInk) private var ink
-
-    var body: some View {
-        let stops = Design.Gradient.bottomFade.map { stop in
-            // With Reduce Transparency the panel is opaque: so is the fade's end.
-            Gradient.Stop(color: ink.opaque && stop.location == 1 ? ink.fill : stop.color.color, location: stop.location)
-        }
-        LinearGradient(gradient: Gradient(stops: stops), startPoint: .top, endPoint: .bottom)
-            .frame(height: Design.Size.fadeHeight)
-            .frame(maxWidth: .infinity)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+/// The list's end faded out (mask-b-from-85%): opaque down to 85% of its
+/// height, clear at its bottom, so the rows under the footer fade away.
+struct BottomFade: ViewModifier {
+    func body(content: Content) -> some View {
+        content.mask(
+            LinearGradient(
+                stops: [
+                    Gradient.Stop(color: .black, location: 0),
+                    Gradient.Stop(color: .black, location: Look.fadeFrom),
+                    Gradient.Stop(color: .clear, location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom))
     }
 }
 #endif

@@ -113,6 +113,7 @@ final class PanelCore {
         }
         panel.results.onPointed = { index in driver.pointed(at: index) }
         panel.actions.onRun = { action in driver.runAction(action) }
+        panel.actions.onFilter = { text in driver.actionsFilter(text) }
         let closed = panel.actions.onClose
         panel.actions.onClose = {
             closed()

@@ -3,56 +3,36 @@ import AppKit
 import LauncherKit
 import SwiftUI
 
-/// What sits at a row's left (`RowLook.Picture`), Offlane's own pictures
-/// of its kinds of row, as the design draws them: 22 pt, rounded 6 pt, a
-/// solid tile with a white 14 pt glyph; an app's or file's own icon at
-/// 22 pt.
+/// What sits at a row's left (`RowLook.Picture`), as the Electron
+/// launcher's ResultList draws it: Offlane's own pictures on their 22 pt
+/// tiles (RowIcon: the tile's gradient, a continuous 6 pt corner, lit along
+/// its top), a line icon white on its tile, an app's or file's own icon at
+/// 26 pt reaching 2 pt past the tile's box.
 struct RowPicture: View {
     let picture: RowLook.Picture
 
     var body: some View {
-        let tile = Design.Size.icon
+        let tile = Look.tile
         switch picture {
         case .appIcon(let key):
             AppIcon(key: key)
-                .frame(width: tile, height: tile)
+                .frame(width: Look.appIcon, height: Look.appIcon)
+                .padding(-Look.appIconOutset)
         case .clipSample(let image, let colour):
             ClipSample(image: image, colour: colour)
         case .tile(let group, let id):
             if let art = ArtStore.shared?.row(group, id) { TileView(art: art) } else { Color.clear.frame(width: tile, height: tile) }
         case .lineIcon(let name, let tile):
             TileBackground(tile: tile) {
-                LineIcon(name: name, size: Design.Size.iconGlyph, lineWidth: LineIcon.gridWidth(forStroke: Design.Size.iconGlyphStroke, size: Design.Size.iconGlyph))
+                LineIcon(name: name, size: Look.tileIcon, lineWidth: RowIconLine.width)
             }
-        case .design(let icon):
-            DesignIconView(icon: icon)
         }
     }
 }
 
-/// One of the design's command icons: its solid tile and white glyph,
-/// stroked at the design's 1.28 pt.
-struct DesignIconView: View {
-    let icon: DesignIcon
-
-    var body: some View {
-        let size = Design.Size.icon
-        let strokes = icon.strokes.map { ArtStore.path($0) }
-        let paint = Design.Color.glyph.color
-        let line = Design.Size.iconGlyphStroke
-        ZStack {
-            RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .circular)
-                .fill(icon.tile.color)
-            Canvas { context, canvas in
-                context.scaleBy(x: canvas.width / DesignIcon.grid, y: canvas.height / DesignIcon.grid)
-                for path in strokes {
-                    context.stroke(path, with: .color(paint), style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
-                }
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
+/// RowIcon's line icons: `strokeWidth={2.4}` on their 24-unit grid.
+enum RowIconLine {
+    static let width = Double(Tokens.BorderWidth.px2) * 1.2
 }
 
 /// A row picture from art.json on its tile: the tile's gradient, the marks
@@ -67,29 +47,66 @@ struct TileView: View {
     }
 }
 
-/// A tile: 22 pt, rounded 6 pt, in one solid colour (the design's): the
-/// tile's own fill, or the middle of its gradient; `none` is bare.
+/// A tile (RowIcon's tileClass): 22 pt, a continuous 6 pt corner, its
+/// gradient top to bottom (or its one fill), lit as an app's icon is
+/// (--shadow-launcher-tile: a line of light along its top and a faint
+/// ring inside); `none` is bare.
 struct TileBackground<Content: View>: View {
     let tile: String
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        let size = Design.Size.icon
-        let shape = RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .circular)
+        let size = Look.tile
+        let shape = RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
+        let style = ArtStore.shared?.tiles[tile]
         ZStack {
-            if let colour = Self.colour(ArtStore.shared?.tiles[tile]) {
-                shape.fill(colour.color)
+            if let fill = Self.fill(style) {
+                shape.fill(fill)
+                TileLight(shape: shape)
             }
             content()
         }
         .frame(width: size, height: size)
     }
 
-    /// A tile's one colour.
-    static func colour(_ style: Art.TileStyle?) -> TokenColor? {
-        if let fill = style?.fill { return fill }
-        guard let stops = style?.gradient?.stops, !stops.isEmpty else { return nil }
-        return stops[stops.count / 2].color
+    /// The tile's paint: its gradient, or its one fill.
+    static func fill(_ style: Art.TileStyle?) -> AnyShapeStyle? {
+        if let stops = style?.gradient?.stops, !stops.isEmpty {
+            return AnyShapeStyle(LinearGradient(
+                stops: stops.map { Gradient.Stop(color: $0.color.color, location: $0.location) },
+                startPoint: .top, endPoint: .bottom))
+        }
+        if let fill = style?.fill { return AnyShapeStyle(fill.color) }
+        return nil
+    }
+}
+
+/// --shadow-launcher-tile drawn inside a tile: each inset layer as a line
+/// along the edge it lights (a y offset lights the top; a spread rings it).
+struct TileLight<S: InsettableShape>: View {
+    let shape: S
+
+    var body: some View {
+        ZStack {
+            ForEach(Array(Tokens.Launcher.Shadow.tile.enumerated()), id: \.offset) { _, layer in
+                if layer.spread > 0 {
+                    shape.strokeBorder(layer.color.color, lineWidth: layer.spread)
+                } else if layer.y > 0 {
+                    // The light along the top: the shape's own edge, moved
+                    // down by the offset, showing only above the shape moved.
+                    shape.fill(layer.color.color)
+                        .mask(
+                            ZStack {
+                                shape.fill(Color.black)
+                                shape.fill(Color.black).offset(y: layer.y).blendMode(.destinationOut)
+                            }
+                            .compositingGroup()
+                        )
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -147,14 +164,15 @@ struct TileMarks: View {
 }
 
 /// A copied picture's thumbnail, or a colour's swatch, in a tile's place:
-/// rounded, with a line round it, the picture covering it.
+/// the tile's corner, a 1 pt line round it, the picture covering it.
 struct ClipSample: View {
     let image: String?
     let colour: String?
+    @Environment(\.panelInk) private var ink
 
     var body: some View {
-        let size = Design.Size.icon
-        let shape = RoundedRectangle(cornerRadius: Design.Size.iconRadius, style: .circular)
+        let size = Look.tile
+        let shape = RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
         ZStack {
             if let image, let picture = DataURL.image(image) {
                 Image(nsImage: picture).resizable().aspectRatio(contentMode: .fill)
@@ -164,7 +182,7 @@ struct ClipSample: View {
         }
         .frame(width: size, height: size)
         .clipShape(shape)
-        .overlay(shape.strokeBorder(Color(nsColor: .separatorColor), lineWidth: Tokens.BorderWidth.px1))
+        .overlay(shape.strokeBorder(ink.line, lineWidth: Look.line))
     }
 }
 

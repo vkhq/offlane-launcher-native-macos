@@ -6,18 +6,17 @@ import XCTest
 
 @testable import LauncherApp
 
-/// ⌘K as a menu: built from each recorded list as `ActionMenuEntry` lays it
-/// out (headers, separators, key equivalents, red for what can't be undone);
-/// choosing runs the action; a confirmation that outlasts the core's wait
-/// is asked once more without a second sheet. And what VoiceOver has of
-/// the panel: the search field, and the rows said as the selection moves.
+/// ⌘K as the Electron launcher's ActionPanel draws it: each recorded list
+/// laid out as `ActionPanelEntry` has it, a menu of menu items to
+/// VoiceOver; the keys in its filter (↑ ↓ round, ↵ runs, Esc closes),
+/// typing asking the core; the core's second ↵ said in its row. And what
+/// VoiceOver has of the panel: the search field, and the rows said as the
+/// selection moves.
 @MainActor
 final class ActionMenuTests: XCTestCase {
     static let states = ["14-actions", "15-actions-filtered", "16-actions-confirm", "17-actions-none"]
 
     override func setUp() async throws {
-        // A menu sends its items' actions through the shared application,
-        // which a test process run on its own hasn't made yet.
         NSApplication.shared.setActivationPolicy(.accessory)
     }
 
@@ -25,135 +24,135 @@ final class ActionMenuTests: XCTestCase {
         try XCTUnwrap(try SnapshotTests.shot(name).shown?.actions, "\(name): no ⌘K list recorded")
     }
 
-    /// Each recorded list's menu, item by item.
-    func testTheMenuIsTheList() throws {
+    static func items(_ view: ActionPanelView) -> [ActionItemElement] {
+        (view.list.accessibilityChildren() ?? []).compactMap { $0 as? ActionItemElement }
+    }
+
+    /// Each recorded list's panel: its size and corner, and its items as
+    /// VoiceOver has them; and a picture of it.
+    func testThePanelIsTheList() throws {
         for name in Self.states {
-            var list = try Self.actions(name)
-            list.confirming = nil
-            let menu = ActionMenuModel.menu(for: list, target: MenuTarget())
-            let entries = ActionMenuEntry.entries(for: list)
-            XCTAssertEqual(menu.items.count, entries.count, name)
-            for (item, entry) in zip(menu.items, entries) {
+            let list = try Self.actions(name)
+            let model = ActionMenuModel()
+            var shown: ActionPanelView?
+            model.present = { shown = $0 }
+            model.show(list)
+            let view = try XCTUnwrap(shown, name)
+            let entries = ActionPanelEntry.entries(for: list)
+            XCTAssertEqual(view.size.width, 320, name)
+            XCTAssertEqual(Double(view.size.height), ActionPanelLayout.height(entries), name)
+            XCTAssertEqual(view.box.layer?.cornerRadius, 12)
+            XCTAssertEqual(view.box.layer?.cornerCurve, .continuous)
+            XCTAssertEqual(view.list.accessibilityRole(), .menu)
+            XCTAssertEqual(view.list.accessibilityLabel(), "Actions for \(list.title)")
+            let items = Self.items(view)
+            var expected: [String] = []
+            for entry in entries {
                 switch entry {
-                case .header(let title):
-                    XCTAssertTrue(item.isSectionHeader, "\(name): \(title)")
-                    XCTAssertEqual(item.title, title)
-                case .separator:
-                    XCTAssertTrue(item.isSeparatorItem, name)
-                case .empty(let words):
-                    XCTAssertEqual(item.title, words)
-                    XCTAssertFalse(item.isEnabled)
-                case .action(let index, let title, let key, let destructive):
-                    XCTAssertEqual(item.title, title)
-                    XCTAssertEqual(item.tag, index)
-                    XCTAssertTrue(item.isEnabled)
-                    XCTAssertEqual(item.keyEquivalent, key?.key ?? "", "\(name): \(title)")
-                    XCTAssertEqual(item.keyEquivalentModifierMask, key.map(ActionMenuModel.modifiers) ?? [])
-                    let colour = item.attributedTitle?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
-                    XCTAssertEqual(colour, destructive ? NSColor.systemRed : nil, "\(name): \(title)")
+                case .action(_, let action):
+                    expected.append(list.confirming == action.id ? ActionPanelEntry.confirmTitle(action) : action.title)
+                case .more(let words), .empty(let words):
+                    expected.append(words)
+                case .rule, .heading:
+                    break
                 }
             }
+            XCTAssertEqual(items.map { $0.accessibilityLabel() }, expected, name)
+            XCTAssertTrue(items.allSatisfy { $0.accessibilityRole() == .menuItem }, name)
+            XCTAssertEqual(items.filter(\.selected).count, list.rows.isEmpty ? 0 : 1, name)
+            XCTAssertEqual(view.filter.accessibilityLabel(), "Filter Actions")
+            for look in Snapshot.Look.allCases {
+                try Snapshot.check(name, view, look: look, size: view.size)
+            }
         }
-        let app = ActionMenuModel.menu(for: try Self.actions("14-actions"), target: MenuTarget())
-        let reveal = try XCTUnwrap(app.items.first { $0.title == "Reveal in Finder" })
-        XCTAssertEqual(reveal.keyEquivalent, "\r")
-        XCTAssertEqual(reveal.keyEquivalentModifierMask, .command)
-        let pin = try XCTUnwrap(app.items.first { $0.title == "Pin" })
-        XCTAssertEqual(pin.keyEquivalent, "p")
-        XCTAssertEqual(pin.keyEquivalentModifierMask, [.command, .shift])
+        let app = try Self.actions("14-actions")
+        let model = ActionMenuModel()
+        var shown: ActionPanelView?
+        model.present = { shown = $0 }
+        model.show(app)
+        let reveal = try XCTUnwrap(Self.items(try XCTUnwrap(shown)).first { $0.accessibilityLabel() == "Reveal in Finder" })
+        XCTAssertEqual(reveal.accessibilityHelp(), "Command Return")
     }
 
-    /// Choosing an item runs its action; the menu closing with nothing
-    /// chosen closes ⌘K.
-    func testChoosingAndClosing() async throws {
+    /// The filter's keys: ↓ ↑ go round, ↵ runs the selected one, a click
+    /// runs one; Esc closes it.
+    func testTheKeysAndClicks() throws {
         let model = ActionMenuModel()
-        let menus = Asked<NSMenu>()
         let ran = Asked<String>()
         let closed = Asked<Bool>()
-        model.present = { menus.items.append($0); return true }
+        let dismissed = Asked<ActionPanelView>()
+        model.present = { _ in }
+        model.dismiss = { dismissed.items.append($0) }
         model.onRun = { ran.items.append($0.id) }
         model.onClose = { closed.items.append(true) }
-        model.show(try Self.actions("14-actions"))
-        try await eventually("the menu") { menus.items.count == 1 }
-        let menu = menus.items[0]
-        // The menu sends its item's action a moment later, as it does once
-        // it closes.
-        menu.performActionForItem(at: menu.indexOfItem(withTitle: "Copy Path"))
-        try await eventually("run") { ran.items == ["copy-path"] }
+        let list = try Self.actions("14-actions")
+        model.show(list)
+        let count = list.rows.count
+        XCTAssertEqual(model.selected, 0)
+        XCTAssertTrue(model.command(.up))
+        XCTAssertEqual(model.selected, count - 1)
+        XCTAssertTrue(model.command(.down))
+        XCTAssertEqual(model.selected, 0)
+        XCTAssertTrue(model.command(.down))
+        XCTAssertTrue(model.command(.enter))
+        XCTAssertEqual(ran.items, [list.rows[1].id])
         XCTAssertTrue(model.isOpen, "open until the core answers")
-        model.close()
+        let copy = try XCTUnwrap(list.rows.firstIndex { $0.id == "copy-path" })
+        model.clicked(copy)
+        XCTAssertEqual(ran.items.last, "copy-path")
+        XCTAssertTrue(model.command(.tab), "⇥ stays in it")
+        XCTAssertFalse(model.command(.backspace), "⌫ is the field's")
+        XCTAssertTrue(model.command(.escape))
+        XCTAssertFalse(model.isOpen)
         XCTAssertEqual(closed.items.count, 1)
-
-        model.present = { menus.items.append($0); return false }
-        model.show(try Self.actions("14-actions"))
-        try await eventually("closed") { !model.isOpen }
-        XCTAssertEqual(menus.items.count, 2)
-        XCTAssertEqual(closed.items.count, 2)
-        XCTAssertEqual(ran.items, ["copy-path"])
+        XCTAssertEqual(dismissed.items.count, 1)
     }
 
-    /// The person confirms after the core stopped waiting: the core asks
-    /// again, and is asked once more with no second sheet.
-    func testAConfirmationThatOutlastsTheCoresWait() throws {
+    /// Typing asks the core; its list for what is typed selects the first
+    /// whose name begins with it.
+    func testTypingAsksTheCore() throws {
         let model = ActionMenuModel()
-        let sheets = Asked<NSAlert>()
-        let answers = Asked<(NSApplication.ModalResponse) -> Void>()
+        let asked = Asked<String>()
+        var view: ActionPanelView?
+        model.present = { view = $0 }
+        model.onFilter = { asked.items.append($0) }
+        let list = try Self.actions("14-actions")
+        model.show(list)
+        let field = try XCTUnwrap(view?.filter)
+        field.stringValue = "co"
+        field.onText?("co", false)
+        field.onText?("cop", true)
+        XCTAssertEqual(asked.items, ["co"], "not while an input method composes")
+        model.list(try Self.actions("15-actions-filtered"))
+        let rows = try XCTUnwrap(model.shown?.rows)
+        XCTAssertEqual(model.selected, MenuKeyEffect.typeSelect(rows.map(\.title), typed: "co"))
+    }
+
+    /// The core waits for a second ↵: the row says so and is selected; ↵
+    /// asks again; held down, ↵ doesn't.
+    func testTheSecondPress() throws {
+        let model = ActionMenuModel()
         let ran = Asked<String>()
-        model.presentSheet = { alert, done in
-            sheets.items.append(alert)
-            answers.items.append(done)
-        }
+        var view: ActionPanelView?
+        model.present = { view = $0 }
         model.onRun = { ran.items.append($0.id) }
         var list = try Self.actions("16-actions-confirm")
+        let waiting = try XCTUnwrap(list.confirming)
         list.confirming = nil
-        model.present = { _ in true }
         model.show(list)
-        model.setConfirming("trash")
-        XCTAssertEqual(sheets.items.count, 1)
-        XCTAssertEqual(sheets.items.first?.messageText, "Move to Trash?")
-        XCTAssertEqual(sheets.items.first?.informativeText, "Report Q3.pdf")
-        // The core's wait ran out: the sheet stays, the person still decides.
-        model.setConfirming(nil)
-        XCTAssertNotNil(model.confirmation)
-        answers.items[0](.alertFirstButtonReturn)
-        XCTAssertEqual(ran.items, ["trash"])
-        model.setConfirming("trash")
-        XCTAssertEqual(ran.items, ["trash", "trash"])
-        XCTAssertEqual(sheets.items.count, 1, "no second sheet")
-    }
-
-    /// A recorded list that waits for confirmation opens as the sheet.
-    func testARecordedConfirmationOpensAsTheSheet() throws {
-        let model = ActionMenuModel()
-        let sheets = Asked<NSAlert>()
-        let presented = Asked<NSMenu>()
-        model.presentSheet = { alert, _ in sheets.items.append(alert) }
-        model.present = { presented.items.append($0); return true }
-        model.show(try Self.actions("16-actions-confirm"))
-        XCTAssertEqual(sheets.items.count, 1)
-        XCTAssertNil(model.menu)
-        XCTAssertTrue(presented.items.isEmpty)
-    }
-
-    /// The confirmation as a sheet: a picture of it, in dark and light.
-    func testTheConfirmationsLook() throws {
-        for look in Snapshot.Look.allCases {
-            var list = try Self.actions("16-actions-confirm")
-            list.confirming = nil
-            let row = try XCTUnwrap(list.rows.first)
-            let alert = ActionMenuModel.alert(for: ActionConfirmation(action: row, item: list.title))
-            // The icon is the app's; a test process's own is drawn
-            // differently as its state changes, so the picture has Offlane's
-            // mark in its place.
-            alert.icon = NSImage(contentsOf: Snapshot.repo.appendingPathComponent(
-                "reference/offlane-app/assets/brand/trayTemplate@2x.png"))
-            alert.window.appearance = look.appearance
-            alert.layout()
-            let content = try XCTUnwrap(alert.window.contentView)
-            let size = content.frame.size
-            alert.window.contentView = NSView()
-            try Snapshot.check("16-actions-confirm", content, look: look, size: size)
-        }
+        model.setConfirming(waiting)
+        let index = try XCTUnwrap(list.rows.firstIndex { $0.id == waiting })
+        XCTAssertEqual(model.selected, index)
+        let row = list.rows[index]
+        XCTAssertTrue(Self.items(try XCTUnwrap(view)).contains { $0.accessibilityLabel() == "Press ↵ Again to \(row.title)" })
+        XCTAssertTrue(model.command(.enter, isRepeat: row.isDestructive))
+        XCTAssertEqual(ran.items, row.isDestructive ? [] : [waiting])
+        XCTAssertTrue(model.command(.enter))
+        XCTAssertEqual(ran.items.last, waiting)
+        // A double click on one that can't be undone is one press.
+        let before = ran.items.count
+        model.clicked(index, clickCount: 2)
+        XCTAssertEqual(ran.items.count, before + (row.isDestructive ? 0 : 1))
     }
 
     /// The search field is a search field to VoiceOver; the selected row is
