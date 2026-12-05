@@ -88,6 +88,34 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertTrue(IconCache.icon("/System/Library/CoreServices/Finder.app") === icon, "kept by path")
     }
 
+    /// An app's key isn't a path: its icon is the core's, asked for once
+    /// for every row drawn together; a path is still drawn from the file.
+    func testAppIconsComeFromTheCore() async throws {
+        let store = IconStore.shared
+        let saved = store.fetch
+        defer {
+            store.fetch = saved
+            store.reset()
+        }
+        store.reset()
+        let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'><rect width='2' height='2' fill='red'/></svg>"
+        let url = "data:image/svg+xml;base64," + Data(svg.utf8).base64EncodedString()
+        final class Calls: @unchecked Sendable { var keys: [[String]] = [] }
+        let calls = Calls()
+        store.fetch = { keys in
+            await MainActor.run { calls.keys.append(keys) }
+            return ["com.apple.Safari-1": url]
+        }
+        XCTAssertNil(store.icon("com.apple.Safari-1"))
+        XCTAssertNil(store.icon("com.example.None-2"))
+        XCTAssertNotNil(store.icon("/System/Library/CoreServices/Finder.app"), "a path is drawn at once")
+        for _ in 0..<100 where store.icon("com.apple.Safari-1") == nil { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertNotNil(store.icon("com.apple.Safari-1"))
+        XCTAssertNil(store.icon("com.example.None-2"))
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(calls.keys, [["com.apple.Safari-1", "com.example.None-2"]], "one call, and none again for a key without an icon")
+    }
+
     func testCopiedPicturesAndColours() throws {
         let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='red'/></svg>"
         let url = "data:image/svg+xml;base64," + Data(svg.utf8).base64EncodedString()

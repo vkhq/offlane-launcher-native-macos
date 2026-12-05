@@ -127,7 +127,6 @@ extension PanelCoreTests {
         _ = try await start(FakeScenario(
             name: "scrolling",
             shown: .init(search: .init(sections: [ResultSection(heading: "Rows", items: rows)]))))
-        controller.reduceMotion = { true }
         controller.show()
         try await eventually("500 rows") { self.titles.count == 500 }
         drawNow()

@@ -70,6 +70,10 @@ final class AppHub: ScreenHost {
         panel.showAt = { [weak self] in
             self?.current?.showOn == .keyWindow ? FrontApp.frontWindowCentre() : nil
         }
+        // Apps' icons, from the core.
+        IconStore.shared.fetch = { keys in
+            try await connection.call(Contract.Methods.Icons.self, Contract.IconsParams(keys: keys))
+        }
         // Until the core says otherwise, the default hotkey.
         hotkeys.want([.launcher: Self.defaultHotkey])
 

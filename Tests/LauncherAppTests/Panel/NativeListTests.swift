@@ -6,19 +6,17 @@ import XCTest
 @testable import LauncherApp
 
 /// The list as a scroll view of the system's own, the bar's buttons, and
-/// the panel's fade.
+/// the panel showing and going at once.
 @MainActor
 final class NativeListTests: XCTestCase {
     var controller: PanelController!
 
     override func setUp() async throws {
         controller = PanelController()
-        controller.reduceMotion = { true }
     }
 
     override func tearDown() async throws {
         controller.hide()
-        controller.fade.endGhost()
         controller = nil
     }
 
@@ -105,38 +103,17 @@ final class NativeListTests: XCTestCase {
         XCTAssertEqual(said, ["Copied"])
     }
 
-    /// With motion: it fades in as it shows, and as it hides it is gone at
-    /// once while a picture of it, which never takes the keys, fades where
-    /// it was.
-    func testTheFade() async throws {
-        controller.reduceMotion = { false }
+    /// No motion: it is there, opaque, the moment it shows, and gone the
+    /// moment it hides, leaving nothing behind where it was.
+    func testShowsAndGoesAtOnce() {
         controller.show()
         XCTAssertTrue(controller.isShown)
-        try await eventually("faded in") { self.controller.panel.alphaValue == 1 }
-        controller.hide()
-        XCTAssertFalse(controller.isShown, "gone at once")
-        let ghost = try XCTUnwrap(controller.fade.ghost, "no picture fading out")
-        XCTAssertTrue(ghost.isVisible)
-        XCTAssertFalse(ghost.canBecomeKey)
-        XCTAssertTrue(ghost.ignoresMouseEvents)
-        XCTAssertEqual(ghost.frame, controller.panel.frame)
-        try await eventually("faded out") { self.controller.fade.ghost == nil }
-        XCTAssertFalse(ghost.isVisible)
-
-        // Shown again while the picture fades: it goes at once.
-        controller.show()
-        controller.hide()
-        XCTAssertNotNil(controller.fade.ghost)
-        controller.show()
-        XCTAssertNil(controller.fade.ghost)
-    }
-
-    /// With Reduce Motion: no fades at all.
-    func testNoFadeWithReduceMotion() {
-        controller.show()
         XCTAssertEqual(controller.panel.alphaValue, 1)
+        let frame = controller.panel.frame
         controller.hide()
-        XCTAssertNil(controller.fade.ghost)
+        XCTAssertFalse(controller.isShown)
+        let left = NSApp.windows.filter { $0.isVisible && $0.frame == frame }
+        XCTAssertTrue(left.isEmpty, "a window still where the panel was")
     }
 }
 #endif

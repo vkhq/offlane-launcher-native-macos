@@ -52,10 +52,6 @@ final class PanelController {
             dragCount: NSPasteboard(name: .drag).changeCount
         )
     }
-    /// Whether the person asked for less motion (no fades then).
-    var reduceMotion: () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
-    /// The fade in and out.
-    let fade = PanelFade()
     /// Milliseconds on a steady clock.
     var now: () -> Double = { ProcessInfo.processInfo.systemUptime * 1000 }
     /// Called as it shows, and after every hide (to reset what was shown).
@@ -198,7 +194,11 @@ final class PanelController {
             panel.setFrame(PanelPlacement.frame(in: screens[index].visibleFrame), display: false)
         }
         results.viewport = PanelLayout.viewport(panelHeight: panel.frame.height)
-        if !panel.isVisible { fade.fadeIn(panel, animated: PanelMotion.fades(reduceMotion: reduceMotion())) }
+        // No motion: it is there at once, its shadow with it.
+        if !panel.isVisible {
+            panel.alphaValue = 1
+            panel.shade?.alphaValue = 1
+        }
         focus()
         for call in onShow { call() }
     }
@@ -286,7 +286,6 @@ final class PanelController {
     /// open, held, its own windows, any watch under way.
     func hide() {
         guard panel.isVisible else { return }
-        fade.fadeOut(panel, animated: PanelMotion.fades(reduceMotion: reduceMotion()))
         endWatches()
         let going = companions
         companions.removeAll()

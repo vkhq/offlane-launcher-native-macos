@@ -17,8 +17,9 @@ public enum RowLook {
 
     /// What sits at a row's left.
     public enum Picture: Equatable, Sendable {
-        /// An app's or file's own icon, drawn from its path.
-        case appIcon(path: String)
+        /// An app's or file's own icon, by the core's key: a path is drawn
+        /// from the file, any other key is the core's to send.
+        case appIcon(key: String)
         /// A copied picture (a `data:` URL) or a colour, in place of a tile.
         case clipSample(image: String?, colour: String?)
         /// A picture from art.json's rows: group and id.
@@ -31,7 +32,7 @@ public enum RowLook {
 
     /// The picture for an item, from the art the launcher carries.
     public static func picture(for item: Item, art: Art) -> Picture {
-        if let icon = item.icon { return .appIcon(path: icon.key) }
+        if let icon = item.icon { return .appIcon(key: icon.key) }
         if item.detail?.image != nil || item.detail?.colour != nil {
             return .clipSample(image: item.detail?.image, colour: item.detail?.colour)
         }

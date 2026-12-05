@@ -215,13 +215,3 @@ import Testing
         #expect(DragOutRules.ended(at: CGPoint(x: 500, y: 675), panel: frame, keptOpen: false) == .hide)
     }
 }
-
-@Suite struct PanelMotionTests {
-    /// A short fade each way, none with Reduce Motion.
-    @Test func fadesUnlessReduceMotion() {
-        #expect(PanelMotion.fades(reduceMotion: false))
-        #expect(!PanelMotion.fades(reduceMotion: true))
-        #expect(PanelMotion.fadeIn > 0 && PanelMotion.fadeIn <= 0.15)
-        #expect(PanelMotion.fadeOut > 0 && PanelMotion.fadeOut <= 0.25)
-    }
-}

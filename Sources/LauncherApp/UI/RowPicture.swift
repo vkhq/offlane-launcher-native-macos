@@ -13,8 +13,8 @@ struct RowPicture: View {
     var body: some View {
         let tile = Design.Size.icon
         switch picture {
-        case .appIcon(let path):
-            AppIcon(path: path)
+        case .appIcon(let key):
+            AppIcon(key: key)
                 .frame(width: tile, height: tile)
         case .clipSample(let image, let colour):
             ClipSample(image: image, colour: colour)
@@ -168,12 +168,13 @@ struct ClipSample: View {
     }
 }
 
-/// An app's or file's own icon, from its path, as macOS draws it.
+/// An app's or file's own icon, as the core keys it (`IconStore`).
 struct AppIcon: View {
-    let path: String
+    let key: String
+    @ObservedObject private var store = IconStore.shared
 
     var body: some View {
-        if let icon = IconCache.icon(path) {
+        if let icon = store.icon(key) {
             Image(nsImage: icon).resizable().interpolation(.high)
         } else {
             // An empty square until it comes.
@@ -197,6 +198,80 @@ enum IconCache {
         let icon = NSWorkspace.shared.icon(forFile: path)
         icons[path] = Entry(modified: modified, icon: icon)
         return icon
+    }
+}
+
+/// Row icons by the core's key. A key that is a path (a file's) is drawn
+/// from the file, as macOS draws it. Any other key (an app's, which the
+/// core makes of its bundle id and when it changed) is the core's to send:
+/// `launcher.icons` answers `data:` URLs, asked for as rows show, at most
+/// 30 keys a call. A key the core has no icon for isn't asked again; one
+/// whose call failed is asked again when its row next draws.
+@MainActor
+final class IconStore: ObservableObject {
+    static let shared = IconStore()
+    /// The most keys one call may carry.
+    static let batch = 30
+
+    /// Asks the core for icons, by key (set once there is a core).
+    var fetch: (@Sendable ([String]) async throws -> [String: String])?
+    /// Bumped as icons come, to draw them.
+    @Published private(set) var version = 0
+    private var icons: [String: NSImage] = [:]
+    private var asked: Set<String> = []
+    private var none: Set<String> = []
+    private var wanted: [String] = []
+
+    /// The icon, or nil until it comes (and then asked for).
+    func icon(_ key: String) -> NSImage? {
+        if key.hasPrefix("/") { return IconCache.icon(key) }
+        if let icon = icons[key] { return icon }
+        want(key)
+        return nil
+    }
+
+    private func want(_ key: String) {
+        guard fetch != nil, !asked.contains(key), !none.contains(key) else { return }
+        asked.insert(key)
+        wanted.append(key)
+        // The rows drawn in this turn, asked for together after it.
+        if wanted.count == 1 { Task { @MainActor in self.send() } }
+    }
+
+    private func send() {
+        let keys = wanted
+        wanted.removeAll()
+        guard let fetch else {
+            asked.subtract(keys)
+            return
+        }
+        for start in stride(from: 0, to: keys.count, by: Self.batch) {
+            let batch = Array(keys[start..<min(start + Self.batch, keys.count)])
+            Task { @MainActor in
+                defer { self.asked.subtract(batch) }
+                do {
+                    let found = try await fetch(batch)
+                    for key in batch {
+                        if let url = found[key], let image = DataURL.image(url) {
+                            self.icons[key] = image
+                        } else {
+                            self.none.insert(key)
+                        }
+                    }
+                    self.version += 1
+                } catch {
+                    NSLog("Offlane Launcher: icons failed: \(error)")
+                }
+            }
+        }
+    }
+
+    /// Forgets every icon and answer (tests).
+    func reset() {
+        icons.removeAll()
+        asked.removeAll()
+        none.removeAll()
+        wanted.removeAll()
     }
 }
 

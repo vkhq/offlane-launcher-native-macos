@@ -48,8 +48,7 @@ final class LauncherPanel: NSPanel {
         isMovable = false
         isMovableByWindowBackground = false
         isReleasedWhenClosed = false
-        // AppKit's own window animations are off: the panel's fade is its
-        // own (PanelFade), so it can go at once and only its picture fade.
+        // No motion: the panel shows and goes at once.
         animationBehavior = .none
         hasShadow = PanelFrame.hasShadow
         isOpaque = false
@@ -99,7 +98,7 @@ final class LauncherPanel: NSPanel {
     private var placingShade = false
 
     /// Puts the shadow where the panel is: behind it while it shows;
-    /// gone while it doesn't. (It fades in with the panel in `PanelFade`.)
+    /// gone while it doesn't.
     func placeShade() {
         guard let shade, !placingShade else { return }
         // Adding or taking away a child window may order this one again.

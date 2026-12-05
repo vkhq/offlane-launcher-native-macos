@@ -879,7 +879,7 @@ system's keycap style (`NSMenuItem`-like "⌘K" text in secondary colour);
 notes in secondary text; the toast as a short announcement in the bar (and to
 VoiceOver). `[mac]`
 
-**NR.7 Motion.** ✅ Batch 13 (3 Dec 2026). Now: no motion anywhere (`animationBehavior = .none`).
+**NR.7 Motion.** ✅ Batch 13 (3 Dec 2026). **Reversed by the owner, 5 Dec 2026 (0.1.2):** the panel's fade is gone; it shows and goes at once, with or without Reduce Motion. Now: no motion anywhere (`animationBehavior = .none`).
 Becomes: the system's: a short fade in and out for the panel
 (`.utilityWindow` behaviour) unless Reduce Motion is on, list changes not
 animated (search results must not move under the pointer). `[mac]`

@@ -30,7 +30,7 @@ import Testing
         let art = try ArtTests.load()
         let shown = try #require(try Self.shot("03-rep").shown)
         let pictures = shown.rows.map { RowLook.picture(for: $0, art: art) }
-        #expect(pictures[0] == .appIcon(path: "/Applications/Replay.app"))
+        #expect(pictures[0] == .appIcon(key: "/Applications/Replay.app"))
         #expect(pictures[1] == .tile(group: "command", id: "command:create-snippet"))
         #expect(pictures[2] == .tile(group: "other", id: "setting"))
         #expect(pictures[3] == .tile(group: "file", id: "pdf"))

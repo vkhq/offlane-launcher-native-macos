@@ -13,6 +13,8 @@ final class NoticeWindow {
 
     /// How long it stays.
     static let seconds = 2.5
+    /// Seconds the notice takes to fade as it goes (none with Reduce Motion).
+    static let fadeOut = 0.15
 
     private var window: NSPanel?
     private var hiding: Task<Void, Never>?
@@ -54,7 +56,7 @@ final class NoticeWindow {
             return
         }
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = PanelMotion.fadeOut
+            context.duration = Self.fadeOut
             window.animator().alphaValue = 0
         } completionHandler: {
             MainActor.assumeIsolated { if self.text == nil { window.orderOut(nil) } }
