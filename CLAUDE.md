@@ -10,24 +10,34 @@ returns. All coding happens in Claude Code cloud sessions; the owner tests the
 ## One look in both launchers (owner, 5 Dec 2026): overrides "Native first" on looks
 
 Every launcher surface must look the same in this app and in Offlane's
-Electron launcher: the panel, rows, footer, the ⌘K menu, forms and their
-controls, list and detail views, notes. Radii, colours, font sizes, spacing,
-shadows and materials come from one shared spec (`design/launcher-spec.md`),
-never from the platform's defaults where those differ from it. A system
-component whose look can't be made to match the spec (`NSMenu`, unstyled
-AppKit bezels) is replaced or styled; keep its behaviour (VoiceOver roles,
-keyboard access, text editing, input methods).
+Electron launcher, and be equally accessible: the panel, rows, footer, the
+⌘K menu, forms and their controls, list and detail views, notes. Neither may
+be the weaker one; where one is better, the other is brought up to it.
 
-- **Spec first.** A new or changed look starts as a section of the spec. If
-  the spec has nothing for a surface, stop and ask for it rather than
-  choosing a look.
-- **Both launchers together.** A launcher UI step is not done until the
-  Electron launcher's matching step is planned; record any difference left
-  in "Native findings" as a parity gap.
-- "Native first" below still holds for behaviour (keys, editing, menus'
-  key equivalents, accessibility, every state showing something); its
-  points on system rendering, `NSMenu` and the reference page being only a
-  guide yield to this section where they conflict.
+- **The Electron launcher's CSS is the design.** Its `launcher.css` and
+  `theme.css` (tokens) and each component's classes, pinned by `APP_PIN` in
+  `reference/offlane-app`, set every colour, font (Inter), size, spacing,
+  radius, shadow and material. `scripts/gen-tokens.mjs` turns them into
+  `Tokens.swift`; take values from there, never by hand, never from a
+  platform default that differs. `design/` (the earlier design spec, its
+  tokens and `gen-design.mjs`) is superseded: don't build to it; batch 21
+  removes it with `Design.swift` and the tests that read it.
+- **Corners are squircles:** every rounded layer uses
+  `cornerCurve = .continuous` with its token's radius. No custom corner
+  paths.
+- **System components only where they can match.** `NSMenu` and unstyled
+  AppKit bezels can't, so ⌘K is a popover drawn from the ⌘K panel's CSS and
+  form controls are drawn from the form's CSS, around real `NSTextField`s.
+  Their behaviour stays native: VoiceOver roles, type-to-select, keyboard
+  access, text editing, input methods.
+- **No look is invented here.** A surface the CSS doesn't cover is made in
+  the Electron launcher first; stop and say so rather than choosing a look.
+- **Both launchers together.** A launcher UI step isn't done until the
+  Electron side exists and the side-by-side sheet (Electron | native) for
+  its states is within tolerance; record any gap in "Native findings".
+- "Native first" below still holds for behaviour; its points on system
+  rendering and fonts, `NSMenu`, the design spec and the reference page
+  being only a guide yield to this section.
 
 ## Native first (owner, 3 Dec 2026): behaviour; looks yield to the section above
 
