@@ -316,6 +316,7 @@ struct ChoiceRowsView: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, option in
                 HStack(spacing: Look.choiceRowGap) {
+                    if let picture = option.picture { OptionPicture(picture: picture) }
                     Text(option.label)
                         .launcherText(Look.Font.row, ink.ink)
                         .truncationMode(.tail)

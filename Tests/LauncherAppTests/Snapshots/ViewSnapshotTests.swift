@@ -67,5 +67,47 @@ final class ViewSnapshotTests: XCTestCase {
     func testAFormWithAnError() throws {
         try view("22-form")
     }
+
+    /// The same form's last fields, where the page has them after scrolling:
+    /// a choice whose options have pictures (the empty one's grid), the
+    /// tags as chips, the hotkey and the checkbox.
+    func testAFormsLowerFields() throws {
+        try view("22-form", variant: "lower") { open in
+            guard case .form(var form) = open.view else { return }
+            form.fields = form.fields.dropFirst(3).map { field in
+                guard case .dropdown(var choice) = field else { return field }
+                choice.value = ""
+                choice.options = Self.pictured
+                return .dropdown(choice)
+            }
+            open.view = .form(form)
+            open.values = nil
+            open.errors = [:]
+        }
+    }
+
+    /// Options with pictures: the empty one's grid, an app's icon by its
+    /// path, and one without (its room kept).
+    static let pictured = [
+        Contract.FormOption(value: "", label: "Default Browser"),
+        Contract.FormOption(value: "safari", label: "Safari", iconKey: "/Applications/Safari.app"),
+        Contract.FormOption(value: "other", label: "Other", note: "Not Installed"),
+    ]
+
+    /// A choice's menu with pictures before its options (Menu.tsx's rows).
+    func testAChoiceMenuWithPictures() throws {
+        var menu = ChoiceMenu(
+            options: Self.pictured.map {
+                ChoiceMenu.Option(
+                    value: $0.value, label: $0.label, note: $0.note,
+                    picture: ChoiceMenu.Picture.of($0, among: Self.pictured))
+            },
+            value: "safari")
+        menu.move(0)
+        let size = CGSize(width: KitLook.formField, height: 3 * KitLook.choiceRow + 2 * KitLook.choicePadding + 20)
+        for look in Snapshot.Look.allCases {
+            try Snapshot.check("23-choices-pictured", ChoiceRowsView(menu: menu).panelLook(), look: look, size: size)
+        }
+    }
 }
 #endif

@@ -57,6 +57,9 @@ final class ViewsModel {
     @ObservationIgnored var onEdited: (Contract.FormValues) -> Void = { _ in }
     /// The form is to be sent.
     @ObservationIgnored var onSubmit: () -> Void = {}
+    /// One of the form's buttons the core answers (its aside, a tall box's
+    /// Choose File), with what to do with the text it gives (a file's link).
+    @ObservationIgnored var onTool: (String, @escaping @MainActor (String?) -> Void) -> Void = { _, done in done(nil) }
     /// A list's selected row is to run: ↵ its first action, ⌘↵ (true) its
     /// second.
     @ObservationIgnored var onEnter: (_ secondary: Bool) -> Void = { _ in }

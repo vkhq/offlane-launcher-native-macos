@@ -20,6 +20,8 @@ final class ActionMenuTests: XCTestCase {
         NSApplication.shared.setActivationPolicy(.accessory)
         // The snapshots' scroller, whatever the runner's setting.
         ResultScroller.scrollerStyle = .overlay
+        // The actions' glyphs (the app has them from its bundle).
+        if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
     }
 
     static func actions(_ name: String) throws -> ActionsShown {

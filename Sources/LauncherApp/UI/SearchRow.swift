@@ -50,7 +50,7 @@ struct SearchRow: View {
                 FilterButton(choice: filter)
             }
             if form, let aside = Self.aside(view) {
-                AsideText(text: aside)
+                AsideText(text: aside) { views?.onTool(ViewDriver.FormTool.aside) { _ in } }
             }
             if state.keptOpen && view == nil {
                 PinButton(action: onUnpin)
@@ -146,15 +146,24 @@ struct FilterButton: View {
     }
 }
 
-/// A form's aside (FormView.tsx): small, soft, underlined. (The page asks
-/// its tool for it on a click; the core has no call for that yet, so here
-/// it is said, not pressed.)
+/// A form's aside (FormView.tsx): small, soft, underlined, the ink's when
+/// the pointer is on it; pressed, the core does what it says
+/// (`launcher.formTool` "aside"). It doesn't take the keys from the form.
 struct AsideText: View {
     let text: String
+    let action: () -> Void
+    @State private var hovered = false
     @Environment(\.panelInk) private var ink
 
     var body: some View {
-        Text(text).underline().launcherText(Look.Font.smallMedium, ink.soft).fixedSize()
+        Button(action: action) {
+            Text(text).underline().launcherText(Look.Font.smallMedium, hovered ? ink.ink : ink.soft).fixedSize()
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusable(false)
+        .onHover { hovered = $0 }
+        .accessibilityLabel(text)
     }
 }
 

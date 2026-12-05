@@ -323,9 +323,7 @@ enum CSSColour {
 
 /// One of the ⌘K panel's glyphs (art.json's `glyphs`): 16 pt lines on a
 /// 16-unit grid, stroked 1.5 with round ends and joins in the colour of the
-/// words beside it, as ActionGlyph.tsx draws them. A stroked shape, not a
-/// `Canvas`: inside ⌘K's own hosting view (in its scroll view) a canvas
-/// drew nothing in the panel's renders, while shapes draw with the text.
+/// words beside it, as ActionGlyph.tsx draws them, as a stroked shape.
 struct ActionGlyph: View {
     let id: String
     var color: Color = .primary

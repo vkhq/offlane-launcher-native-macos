@@ -79,18 +79,44 @@ struct FormPage: View {
                     .focused($focus, equals: id)
                     .accessibilityLabel(label)
                     .accessibilityHint(note ?? "")
+                    .overlay(alignment: .bottomTrailing) {
+                        // right-1.5 bottom-1.5 flex gap-1.5
+                        HStack(spacing: Look.fieldButtonInset) {
+                            BoxButton(label: "Insert Placeholder", icon: "InsertText") { anchor in
+                                placeholders(id, multiline: f.multiline == true, anchor: anchor)
+                            }
+                            if f.link == true {
+                                BoxButton(label: "Choose File or Folder", icon: "Folder") { _ in
+                                    views.onTool(ViewDriver.FormTool.file) { link in
+                                        if let link { views.set(id, .string(link)) }
+                                        focus = id
+                                    }
+                                }
+                            }
+                        }
+                        .padding(Look.fieldButtonInset)
+                    }
             } else {
                 line(id, placeholder: f.placeholder, label: label, note: note, wrong: wrong, trailing: trailing)
             }
         case .tags(let f):
-            line(id, placeholder: f.placeholder, label: label, note: note, wrong: wrong, trailing: nil)
+            TagsBox(
+                id: id, value: views.string(id), placeholder: f.placeholder, label: label, note: note,
+                focus: $focus, set: { views.set(id, .string($0)) }, submit: { views.onSubmit() })
+                .modifier(FieldBezel(wrong: wrong, focused: focus == id))
         case .dropdown(let f):
+            let chosen = f.options.first { $0.value == views.string(id) }
             ChoiceField(
                 label: label, note: note, wrong: wrong, identifier: PanelControl.formField.rawValue + "." + id,
-                chosen: f.options.first { $0.value == views.string(id) }?.label ?? "",
+                chosen: chosen?.label ?? "",
+                picture: chosen.flatMap { ChoiceMenu.Picture.of($0, among: f.options) },
                 open: { anchor, back in
                     views.onOpenChoices(
-                        f.options.map { ChoiceMenu.Option(value: $0.value, label: $0.label, note: $0.note) },
+                        f.options.map {
+                            ChoiceMenu.Option(
+                                value: $0.value, label: $0.label, note: $0.note,
+                                picture: ChoiceMenu.Picture.of($0, among: f.options))
+                        },
                         views.string(id), label, anchor, true, { views.set(id, .string($0)) }, back)
                 })
                 .frame(height: Look.field)
@@ -112,6 +138,33 @@ struct FormPage: View {
         case .unknown:
             EmptyView()
         }
+    }
+
+    /// A tall box's Insert Placeholder (TextField.tsx): its menu of what can
+    /// be put in a link or a text, under the button; the one picked goes
+    /// where the cursor was (at the end if the box hadn't the keys), and
+    /// the cursor after it, or between an argument's quotes.
+    private func placeholders(_ id: String, multiline: Bool, anchor: CGRect) {
+        let list = (multiline ? ArtStore.shared?.placeholders.text : ArtStore.shared?.placeholders.link) ?? []
+        let text = views.string(id) as NSString
+        // The box's own text view, if it has the keys.
+        let editor = focus == id ? NSApp.keyWindow?.firstResponder as? NSTextView : nil
+        let at = editor?.selectedRange() ?? NSRange(location: text.length, length: 0)
+        let start = min(at.location, text.length)
+        let end = min(NSMaxRange(at), text.length)
+        views.onOpenChoices(
+            list.map { ChoiceMenu.Option(value: $0.value, label: $0.label) }, nil, "Placeholders", anchor, false,
+            { placeholder in
+                let put = placeholder as NSString
+                views.set(id, .string(text.replacingCharacters(in: NSRange(location: start, length: end - start), with: placeholder)))
+                focus = id
+                let quotes = put.range(of: "\"\"")
+                let cursor = start + (quotes.location == NSNotFound ? put.length : quotes.location + 1)
+                Task { @MainActor in
+                    (NSApp.keyWindow?.firstResponder as? NSTextView)?.setSelectedRange(NSRange(location: cursor, length: 0))
+                }
+            },
+            { focus = id })
     }
 
     /// NSTextView's own inset before its text, taken off the box's px-3.
@@ -274,6 +327,8 @@ struct ChoiceField: View {
     let wrong: Bool
     let identifier: String
     let chosen: String
+    /// The chosen one's picture, when the options have pictures.
+    var picture: ChoiceMenu.Picture?
     /// Opens the menu under the box (in the panel's window, y down), with
     /// what gives the keys back to it.
     let open: (CGRect, @escaping () -> Void) -> Void
@@ -291,6 +346,7 @@ struct ChoiceField: View {
         }
         .overlay {
             HStack(spacing: Look.dropdownGap) {
+                if let picture { OptionPicture(picture: picture) }
                 Text(chosen).launcherText(Look.Font.row, ink.ink).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 LineIcon(name: "ChevronDown", size: Look.dropdownChevron, lineWidth: 3, color: ink.token("ink"))
@@ -302,6 +358,218 @@ struct ChoiceField: View {
             .accessibilityHidden(true)
         }
         .modifier(FieldBezel(wrong: wrong, focused: focused || isOpen))
+    }
+}
+
+/// A small button inside a field's box (form/parts.tsx's BoxButton): a
+/// 16 pt icon, soft, in a box of the field button's size; with the pointer
+/// on it, the ink on the active white with the button corner. It doesn't
+/// take the keys from the box; it says what it does as its label and help.
+/// Its action is given where it is (in the panel's window, y down), for a
+/// menu to open under.
+struct BoxButton: View {
+    let label: String
+    let icon: String
+    let action: (CGRect) -> Void
+    @State private var hovered = false
+    @State private var place = CGRect.zero
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        Button { action(place) } label: {
+            LineIcon(name: icon, size: Look.fieldButtonIcon, color: ink.token(hovered ? "ink" : "soft"))
+                .frame(width: Look.fieldButton, height: Look.fieldButton)
+                .background {
+                    if hovered {
+                        RoundedRectangle(cornerRadius: Look.buttonRadius, style: .continuous).fill(ink.active)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusable(false)
+        .onHover { hovered = $0 }
+        .background(GeometryReader { geometry in
+            let frame = geometry.frame(in: .global)
+            Color.clear
+                .onAppear { place = frame }
+                .onChange(of: frame) { _, now in place = now }
+        })
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+/// A choice's picture (Dropdown.tsx's AppPicture): an app's icon in an
+/// 18 pt square, the empty choice's soft grid, or the room for one.
+struct OptionPicture: View {
+    let picture: ChoiceMenu.Picture
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        Group {
+            switch picture {
+            case .key(let key):
+                AppIcon(key: key)
+            case .url(let url):
+                if let image = DataURL.image(url) ?? URL(string: url).flatMap({ NSImage(contentsOf: $0) }) {
+                    Image(nsImage: image).resizable().interpolation(.high)
+                } else {
+                    Color.clear
+                }
+            case .plain:
+                LineIcon(name: "LayoutGrid", size: Look.optionPlain, color: ink.token("soft"))
+            case .room:
+                Color.clear
+            }
+        }
+        .frame(width: Look.optionPicture, height: Look.optionPicture)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A tags field (TagsField.tsx): each tag a chip (h-launcher-tag, the chip
+/// corner, the bar's grey, small medium, pl-2 pr-1 gap-1, a soft ✕ that
+/// takes it off), then what is being typed, wrapping in a box at least a
+/// field tall (px-1.5 py-1 gap-1.5). ↵ or a comma ends a tag (↵ with
+/// nothing typed sends the form), ⌫ with nothing typed takes the last
+/// off; what is typed is in the value as it is typed, and becomes a tag
+/// to look at when the box loses the keys.
+struct TagsBox: View {
+    let id: String
+    let value: String
+    let placeholder: String?
+    let label: String
+    let note: String?
+    var focus: FocusState<String?>.Binding
+    let set: (String) -> Void
+    let submit: () -> Void
+    @State private var typed = ""
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        let tags = TagsText.chips(value, typed: typed)
+        TagsFlow(spacing: Look.tagsGap) {
+            ForEach(tags, id: \.self) { tag in
+                TagChip(tag: tag) { set(TagsText.value(tags.filter { $0 != tag }, typed: typed)) }
+            }
+            TextField(
+                text: Binding(
+                    get: { typed },
+                    set: { text in
+                        let next = TagsText.typed(text, after: tags)
+                        typed = next.typed
+                        set(TagsText.value(next.tags, typed: next.typed))
+                    }),
+                prompt: tags.isEmpty ? placeholder.map { Text($0).foregroundColor(ink.faint) } : nil
+            ) {
+                Text(label)
+            }
+            .textFieldStyle(.plain)
+            .font(Look.Font.body.font)
+            .foregroundStyle(ink.ink)
+            .padding(.horizontal, Look.tagsInputSide)
+            .frame(minWidth: Look.tagsInputMin, minHeight: Look.tagsInput)
+            .focused(focus, equals: id)
+            .onSubmit {
+                guard !typed.trimmingCharacters(in: .whitespaces).isEmpty else { return submit() }
+                let all = TagsText.split(TagsText.value(tags, typed: typed))
+                typed = ""
+                set(TagsText.value(all))
+            }
+            .onKeyPress(.delete) {
+                guard typed.isEmpty, !tags.isEmpty else { return .ignored }
+                set(TagsText.value(Array(tags.dropLast())))
+                return .handled
+            }
+            .accessibilityLabel(label)
+            .accessibilityValue(tags.joined(separator: ", "))
+            .accessibilityHint(note ?? "")
+        }
+        .padding(.horizontal, Look.tagsSide)
+        .padding(.vertical, Look.tagsTop)
+        .frame(maxWidth: .infinity, minHeight: Look.field, alignment: .leading)
+        .onChange(of: focus.wrappedValue) { _, now in
+            // Already in the value: it only becomes a tag to look at.
+            if now != id { typed = "" }
+        }
+    }
+}
+
+/// One tag, with the ✕ that takes it off.
+struct TagChip: View {
+    let tag: String
+    let remove: () -> Void
+    @State private var hovered = false
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        HStack(spacing: Look.tagGap) {
+            Text(tag).launcherText(Look.Font.smallMedium, ink.ink).fixedSize()
+            Button(action: remove) {
+                LineIcon(name: "X", size: Look.tagRemove, color: ink.token(hovered ? "ink" : "soft"))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .focusable(false)
+            .onHover { hovered = $0 }
+            .accessibilityLabel("Remove \(tag)")
+        }
+        .padding(.leading, Look.tagLeading)
+        .padding(.trailing, Look.tagTrailing)
+        .frame(height: Look.tag)
+        .background(RoundedRectangle(cornerRadius: Look.chipRadius, style: .continuous).fill(ink.bar))
+    }
+}
+
+/// Tags then the field, left to right, wrapping (flex-wrap items-center):
+/// the last one (what is typed) takes what is left of its line, or a line
+/// of its own when less than its least is left.
+struct TagsFlow: Layout {
+    let spacing: CGFloat
+
+    private func frames(_ width: CGFloat, _ subviews: Subviews) -> (frames: [CGRect], height: CGFloat) {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var tallest: CGFloat = 0
+        var line: [Int] = []
+        func close() {
+            for index in line { frames[index].origin.y = y + (tallest - frames[index].height) / 2 }
+            y += tallest
+            line = []
+        }
+        for (index, view) in subviews.enumerated() {
+            var size = view.sizeThatFits(.unspecified)
+            let last = index == subviews.count - 1
+            if !line.isEmpty, x + size.width > width {
+                close()
+                y += spacing
+                x = 0
+                tallest = 0
+            }
+            if last { size.width = max(size.width, width - x) }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            line.append(index)
+            x += size.width + spacing
+            tallest = max(tallest, size.height)
+        }
+        if !line.isEmpty { close() }
+        return (frames, y)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? Look.formField
+        return CGSize(width: width, height: frames(width, subviews).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let placed = frames(bounds.width, subviews).frames
+        for (view, frame) in zip(subviews, placed) {
+            view.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                proposal: ProposedViewSize(width: frame.width, height: frame.height))
+        }
     }
 }
 

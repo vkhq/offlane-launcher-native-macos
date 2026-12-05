@@ -206,6 +206,8 @@ public enum Look {
     /// A button in a field: size-launcher-field-button rounded-launcher-button, right-1.5 bottom-1.5 gap-1.5.
     public static let fieldButton = L.Size.fieldButton
     public static let fieldButtonInset = S.s1_5
+    /// Its icon: `<InsertText size={16}>`, `<Folder size={16}>`.
+    public static let fieldButtonIcon = S.s4
     /// A note under a field: px-0.5 pt-2, leading-launcher-note.
     public static let noteInset = S.s0_5
     public static let noteGap = S.s2
@@ -224,6 +226,18 @@ public enum Look {
     public static let tagGap = S.s1
     public static let tagsSide = S.s1_5
     public static let tagsTop = S.s1
+    public static let tagsGap = S.s1_5
+    /// What is being typed: h-6 min-w-20 flex-1 px-1.5.
+    public static let tagsInput = S.s6
+    public static let tagsInputMin = S.s20
+    public static let tagsInputSide = S.s1_5
+    /// A tag's ✕: `<X size={11}>`. The one size here with no token of the
+    /// same number (Tailwind has no 2.75 step), so given as the prop is.
+    public static let tagRemove: CGFloat = 11
+    /// A choice's picture (Dropdown.tsx's AppPicture): size-4.5; the empty
+    /// choice's grid `<LayoutGrid size={14}>`.
+    public static let optionPicture = S.s4_5
+    public static let optionPlain = S.s3_5
     /// A quicklink's icon in its field: border-l my-1.5 px-3 gap-2.5, a 18 pt tile.
     public static let iconPickerSide = S.s3
     public static let iconPickerGap = S.s2_5
