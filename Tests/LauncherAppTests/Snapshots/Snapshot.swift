@@ -215,10 +215,15 @@ extension Snapshot {
         let json = shots.appendingPathComponent("\(state).json")
         guard let data = try? Data(contentsOf: json) else { return }
         let shown = try? RecordedShot.load(json).shown
-        let probes = try ParityProbes(state: state, json: data, shown: shown)
-        var lines = ["\(state): \(probes.checks.count) checks, \(probes.failures.count) outside tolerance; "
+        let (form, errors) = Self.form(state)
+        let probes = try ParityProbes(state: state, json: data, shown: shown, form: form, errors: errors)
+        // Where the text lands, measured in both renders.
+        let ink = try ParityProbes.ink(electron: electron, native: native, json: data, scale: 2)
+        let checks = probes.checks + ink
+        let failures = checks.filter { !$0.passes }
+        var lines = ["\(state): \(checks.count) checks (\(ink.count) measured), \(failures.count) outside tolerance; "
             + String(format: "%.2f%% of pixels differ", diff.offFraction * 100)]
-        for check in probes.checks {
+        for check in checks {
             lines.append(String(
                 format: "%@ %@ %@: Electron %.2f, native %.2f, off %.2f (tolerance %.2f)",
                 check.passes ? "ok  " : "OFF ", check.probe, check.what, check.electron, check.native,
@@ -226,6 +231,25 @@ extension Snapshot {
         }
         try lines.joined(separator: "\n").appending("\n")
             .write(to: sheets.appendingPathComponent("\(state).probes.txt"), atomically: true, encoding: .utf8)
+        // Every state's first line, together.
+        let summary = sheets.appendingPathComponent("summary.txt")
+        let before = (try? String(contentsOf: summary, encoding: .utf8)) ?? ""
+        let kept = before.split(separator: "\n").filter { !$0.hasPrefix("\(state):") }.map(String.init)
+        try (kept + [lines[0]] + failures.map { "  OFF \($0.probe) \($0.what): off \(String(format: "%.2f", $0.difference))" })
+            .joined(separator: "\n").appending("\n").write(to: summary, atomically: true, encoding: .utf8)
+    }
+
+    /// A state's form and what its core said is wrong with it, from its
+    /// fixture, if it is a form's.
+    static func form(_ state: String) -> (Contract.FormView?, [String: String]) {
+        let url = repo.appendingPathComponent("fixtures/\(state).json")
+        guard let data = try? Data(contentsOf: url),
+              let object = (try? JSONDecoder().decode(JSONValue.self, from: data))?.objectValue,
+              let push: Contract.PushViewData = try? object["pushView"]?.decode(),
+              case .form(let form) = push.view else { return (nil, [:]) }
+        var errors: [String: String] = [:]
+        for (key, value) in object["submit"]?.objectValue?["errors"]?.objectValue ?? [:] { errors[key] = value.stringValue ?? "" }
+        return (form, errors)
     }
 }
 

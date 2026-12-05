@@ -9,6 +9,9 @@ public struct ParityProbes: Sendable {
     public struct Check: Sendable, Equatable, Codable {
         public enum Kind: String, Sendable, Codable {
             case position, size, radius, colour, type, opacity
+            /// Where the ink of a part's text lands, measured in both
+            /// renders.
+            case ink
         }
 
         public let probe: String
@@ -24,6 +27,7 @@ public struct ParityProbes: Sendable {
             case .colour: 2
             case .type: 0.01
             case .opacity: 0.01
+            case .ink: 0.5
             }
         }
 
@@ -66,6 +70,38 @@ public struct ParityProbes: Sendable {
         let viewport = root["viewport"] as? [String: Double]
         checks = Self.checks(named, shown: shown, height: viewport?["height"].map { CGFloat($0) } ?? Look.panelHeight)
             + Self.formRows(named, form: form, errors: errors)
+    }
+
+    /// The ink in each named part's box (the search field, a form's labels
+    /// and boxes) where Electron's render has it against the native one's:
+    /// its top and left, within half a point. Parts with no ink in either
+    /// (an empty field) are left out. `scale`: pixels per point.
+    public static func ink(electron: ParityImage, native: ParityImage, json: Data, scale: Double) throws -> [Check] {
+        let root = try JSONSerialization.jsonObject(with: json) as? [String: Any] ?? [:]
+        let named = ((root["probes"] as? [String: Any])?["named"] as? [String: [String: Any]]) ?? [:]
+        let parts = (["field"] + named.keys.filter { $0.hasPrefix("form-label-") || $0.hasPrefix("form-field-") }.sorted())
+            .compactMap { Probe($0, named[$0]) }
+        var out: [Check] = []
+        for part in parts {
+            let region = ParityRect(x: part.x, y: part.y, w: part.w, h: part.h)
+            guard let page = inkIn(electron, region, scale: scale), let drawn = inkIn(native, region, scale: scale) else { continue }
+            out.append(Check(probe: part.name, what: "ink top", kind: .ink, electron: page.y, native: drawn.y))
+            out.append(Check(probe: part.name, what: "ink left", kind: .ink, electron: page.x, native: drawn.x))
+        }
+        return out
+    }
+
+    /// The ink in `region`, against the colour just inside its top left
+    /// corner (the part's own fill).
+    static func inkIn(_ image: ParityImage, _ region: ParityRect, scale: Double) -> ParityRect? {
+        let x = Int((region.x * scale).rounded(.down)) + 1
+        let y = Int((region.y * scale).rounded(.down)) + 1
+        guard x >= 0, y >= 0, x < image.width, y < image.height else { return nil }
+        let i = (y * image.width + x) * 4
+        let fill = (image.pixels[i], image.pixels[i + 1], image.pixels[i + 2])
+        // Inside the part's edge, so its border isn't counted.
+        let inner = ParityRect(x: region.x + 2, y: region.y + 2, w: max(0, region.w - 4), h: max(0, region.h - 4))
+        return image.inkBounds(in: inner, scale: scale, background: fill, threshold: 48)
     }
 
     /// Each form row's label, and each box and checkbox the capture probed

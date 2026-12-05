@@ -84,3 +84,35 @@ import Testing
         #expect(sheet.pixel(x: 5, y: 1) == (0, 0, 0, 0))
     }
 }
+
+/// Where text lands, measured in both renders: a mark half a point off is
+/// within tolerance, a point and a half isn't.
+struct InkProbeTests {
+    static func image(markAt x: Int, _ y: Int) -> ParityImage {
+        var image = ParityImage(width: 200, height: 100, filledWith: (40, 40, 40, 255))
+        for row in y..<(y + 10) {
+            for column in x..<(x + 30) {
+                let i = (row * 200 + column) * 4
+                image.pixels[i] = 255; image.pixels[i + 1] = 255; image.pixels[i + 2] = 255
+            }
+        }
+        return image
+    }
+
+    @Test func theInkIsMeasuredInBoth() throws {
+        let json = Data(#"{"probes":{"named":{"field":{"rect":{"x":10,"y":5,"w":80,"h":40}}}}}"#.utf8)
+        let page = Self.image(markAt: 40, 30)
+        let near = try ParityProbes.ink(electron: page, native: Self.image(markAt: 41, 30), json: json, scale: 2)
+        #expect(near.map(\.what) == ["ink top", "ink left"])
+        let allPass = near.allSatisfy { $0.passes }
+        #expect(allPass)
+        #expect(near[1].difference == 0.5)
+        let off = try ParityProbes.ink(electron: page, native: Self.image(markAt: 40, 33), json: json, scale: 2)
+        #expect(off[0].difference == 1.5)
+        #expect(!off[0].passes)
+        // Nothing drawn in one of them: no check.
+        let empty = ParityImage(width: 200, height: 100, filledWith: (40, 40, 40, 255))
+        let none = try ParityProbes.ink(electron: page, native: empty, json: json, scale: 2)
+        #expect(none.isEmpty)
+    }
+}
