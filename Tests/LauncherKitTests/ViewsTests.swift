@@ -111,10 +111,12 @@ import Testing
         open.selectedId = "clip:3"
         let bar = open.footer(note: "Copied")
         #expect(bar.said == "Copied")
-        // The core's entries for the row, ⌘K's left out: a view's rows have
-        // no ⌘K menu yet.
-        #expect(bar.entries.map(\.label) == ["Paste into Notes", "Copy to Clipboard"])
-        #expect(bar.entries.map(\.keys) == [["↵"], ["⌘", "↵"]])
+        // The core's entries for the row, ⌘K's with them: the row has actions.
+        #expect(bar.entries.map(\.label) == ["Paste into Notes", "Copy to Clipboard", "Actions"])
+        #expect(bar.entries.map(\.keys) == [["↵"], ["⌘", "↵"], ["⌘", "K"]])
+        // A row without actions has no ⌘K entry.
+        #expect(OpenView.acts(on: .command("k", shift: false), actions: false) == false)
+        #expect(OpenView.acts(on: .enter(command: true), actions: false))
     }
 
     @Test func aRowWithNoFootersHasABarWithOnlyTheNote() {

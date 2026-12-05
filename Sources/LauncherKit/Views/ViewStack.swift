@@ -64,8 +64,9 @@ public struct OpenView: Sendable, Equatable {
 
     /// The bar under the view: a form's button that sends it (⌘↵); a
     /// list's selected row's entries as the core sends them for it (its
-    /// section's `footers`), those whose keys a view acts on (↵, ⌘↵); and
-    /// the note a run left.
+    /// section's `footers`), those whose keys a view acts on (↵, ⌘↵, and
+    /// ⌘K when the row has actions, as ListView.tsx's footer); and the note
+    /// a run left.
     public func footer(note: String?) -> FooterShown {
         if case .form(let form) = view {
             return FooterShown(said: note, entries: [FooterShown.Entry(label: form.submit, keys: ["⌘", "↵"])])
@@ -73,14 +74,17 @@ public struct OpenView: Sendable, Equatable {
         guard let item = selectedItem else { return FooterShown(said: note) }
         let section = sections.first { $0.items.contains { $0.id == item.id } }
         let entries = (section?.footers?[item.id] ?? []).map { FooterShown.Entry(label: $0.label, keys: $0.keys) }
-        return FooterShown(said: note, entries: entries.filter { Self.acts(on: $0.key) })
+        return FooterShown(said: note, entries: entries.filter { Self.acts(on: $0.key, actions: !item.actions.isEmpty) })
     }
 
-    /// Whether a view's list acts on a bar entry's key: ↵ and ⌘↵ (⌘K's
-    /// menu is the search's alone so far).
-    public static func acts(on key: Presentation.Key?) -> Bool {
-        if case .enter? = key { return true }
-        return false
+    /// Whether a view's list acts on a bar entry's key: ↵ and ⌘↵, and ⌘K
+    /// for a row with actions.
+    public static func acts(on key: Presentation.Key?, actions: Bool) -> Bool {
+        switch key {
+        case .enter?: return true
+        case .command("k", shift: false)?: return actions
+        default: return false
+        }
     }
 
     /// A list's rows as the result list draws them: each section headed by

@@ -79,14 +79,26 @@ extension PanelCoreTests {
     func testAListViewsBarIsTheCoresAndItsEntriesRunTheRow() async throws {
         // Each run is done with the panel left up, so the view stays.
         let row = "snippet:00000000000000000000000000000002"
-        let core = try await start(FakeScenario(name: "views", runs: [row: [["kind": "done", "hide": false]]]))
+        let core = try await start(FakeScenario(
+            name: "views",
+            actions: [row: [.init(id: "copy-snippet", title: "Copy to Clipboard", group: "main")]],
+            runs: [row: [["kind": "done", "hide": false]]]))
         controller.show()
         await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("19-list-view")))
         try await eventually("the list") { self.controller.views.top?.viewId == "v1" }
         try command(#selector(NSResponder.moveDown(_:)))
         let top = try XCTUnwrap(controller.views.top)
         let bar = top.footer(note: nil)
-        XCTAssertEqual(bar.entries.map(\.label), ["Paste Snippet", "Copy to Clipboard"])
+        XCTAssertEqual(bar.entries.map(\.label), ["Paste Snippet", "Copy to Clipboard", "Actions"])
+
+        // Actions ⌘K opens the core's list for the row, and closes it again.
+        controller.views.entry(bar.entries[2])
+        try await eventually("⌘K's list") { self.controller.actions.isOpen }
+        XCTAssertEqual(controller.actions.shown?.rows.map(\.id), ["copy-snippet"])
+        let asked = await requests(core, Contract.Methods.Actions.name)
+        XCTAssertEqual(asked.last?.objectValue?["itemId"]?.stringValue, row)
+        controller.views.entry(bar.entries[2])
+        XCTAssertFalse(controller.actions.isOpen)
 
         controller.views.entry(bar.entries[1])
         try await eventually("⌘↵'s run") { await self.requests(core, Contract.Methods.Run.name).count == 1 }

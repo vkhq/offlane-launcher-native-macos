@@ -93,8 +93,14 @@ final class PanelCore {
         panel.panel.onKeyDown = { [weak self] event in self?.keyDown(event) ?? false }
         panel.panel.onFlagsChanged = { [weak self] event in self?.flagsChanged(event) }
         panel.onActionsKey = { [weak self] in
-            // A view's rows have no ⌘K list yet (the core sends none for them).
-            guard self?.viewDriver.isOpen != true else { return }
+            guard let self else { return }
+            // In a view's list, its selected row's (ListView.tsx); a page
+            // or a form has none.
+            if let top = viewDriver.top {
+                guard top.list != nil else { return }
+                driver.toggleActions(forViewItem: top.selectedItem.map(Item.init), query: top.query)
+                return
+            }
             driver.key(.command("k", shift: false))
         }
         panel.onFooterKey = { key in
@@ -178,6 +184,7 @@ final class PanelCore {
         panel.views.onSubmit = { views.submit() }
         panel.views.onTool = { tool, done in views.tool(tool, done: done) }
         panel.views.onEnter = { views.enter(secondary: $0) }
+        panel.views.onActions = { [weak self] in self?.panel.onActionsKey?() }
     }
 
     /// The views changed: drawn; another one on top (or none) puts its
@@ -187,6 +194,8 @@ final class PanelCore {
         let top = stack.top
         panel.views.show(top, resolved: top.flatMap { viewDriver.resolved[$0.viewId] } ?? [:])
         guard top?.viewId != before else { return }
+        // ⌘K was for a row of the view that went.
+        if panel.actions.isOpen { panel.actions.close() }
         let field = panel.field
         if let top, let list = top.list {
             field.isHidden = false
@@ -211,7 +220,8 @@ final class PanelCore {
     /// ⌘[ go back, ⌘↵ runs a list's row's second action or sends a form.
     /// True if taken.
     private func viewKey(_ event: NSEvent, flags: NSEvent.ModifierFlags) -> Bool {
-        guard let top = viewDriver.top, !panel.views.recording else { return false }
+        // ⌘K over a view's list has the keys in its own filter.
+        guard let top = viewDriver.top, !panel.views.recording, !panel.actions.isOpen else { return false }
         let others = flags.subtracting([.numericPad, .function, .capsLock])
         if event.keyCode == 53, others.isEmpty {
             if panel.field.isComposing { return false }

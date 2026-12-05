@@ -64,8 +64,12 @@ final class ViewsModel {
     /// second.
     @ObservationIgnored var onEnter: (_ secondary: Bool) -> Void = { _ in }
 
+    /// ⌘K: the actions for a list's selected row (its bar's entry clicked).
+    @ObservationIgnored var onActions: () -> Void = {}
+
     /// One of the bar's entries was clicked: it does what its keys do.
     func entry(_ entry: FooterShown.Entry) {
+        if entry.key == .command("k", shift: false) { return onActions() }
         guard case .enter(let command)? = entry.key else { return }
         if case .form? = top?.view { onSubmit() } else { onEnter(command) }
     }

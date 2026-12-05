@@ -139,6 +139,41 @@ struct PanelDriverTests {
         await rig.close()
     }
 
+    /// ⌘K in a view's list (ListView.tsx): the core's list for its selected
+    /// row; an action chosen runs with what is typed in the view; ⌘K again
+    /// closes it. A row without actions opens nothing.
+    @Test func actionPanelForAViewsRow() async {
+        let rig = await DriverRig(FakeScenario(
+            name: "view-actions",
+            actions: ["clip:3": [.init(id: "copy-clip", title: "Copy to Clipboard", group: "main")]],
+            runs: ["clip:3 copy-clip": [["kind": "done", "hide": false, "toast": "Copied"]]]))
+        rig.driver.showing()
+        let clip = row("clip:3", "clip", actions: ["paste-clip", "copy-clip"])
+        rig.driver.toggleActions(forViewItem: clip, query: "img")
+        await rig.until("the list") { !rig.actions.isEmpty }
+        guard case .open(let list) = rig.actions.first else {
+            Issue.record("not opened: \(rig.actions)")
+            return
+        }
+        #expect(list.rows.map(\.id) == ["copy-clip"])
+        #expect(await rig.requests(Contract.Methods.Actions.name) == [["itemId": "clip:3"]])
+        rig.driver.toggleActions(forViewItem: clip, query: "img")
+        #expect(rig.actions.last == .close)
+        #expect(!rig.driver.presentation.panel)
+        rig.driver.toggleActions(forViewItem: clip, query: "img")
+        await rig.until("opened again") { rig.driver.presentation.panel }
+        rig.driver.runAction(list.rows[0])
+        await rig.until("the run, and the panel closed") { rig.actions.last == .close }
+        let runs = await rig.requests(Contract.Methods.Run.name)
+        #expect(runs.first?.objectValue?["action"] == "copy-clip")
+        #expect(runs.first?.objectValue?["query"] == "img")
+        let before = rig.actions.count
+        rig.driver.toggleActions(forViewItem: row("plain", actions: []), query: "")
+        rig.driver.toggleActions(forViewItem: nil, query: "")
+        #expect(rig.actions.count == before)
+        await rig.close()
+    }
+
     /// Esc clears what is typed (the field too), then asks to hide; hiding
     /// tells the core, drops an answer still coming, and the next show
     /// starts clean.

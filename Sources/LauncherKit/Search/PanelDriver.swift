@@ -36,6 +36,9 @@ public final class PanelDriver {
     public private(set) var drawsResting = false
     /// The row the ⌘K panel is open for, and what is typed in its field.
     private var actionsFor: (itemId: String, filter: String)?
+    /// When the ⌘K panel is open for a row of a view the core opened: that
+    /// row and what is typed in the view (its actions run as the view's).
+    private var actionsView: (item: Item, query: String)?
     /// A note in the footer, and when it goes.
     private var note: (text: String, until: Double)?
     /// Whether the panel is up (between `showing` and `hidden`).
@@ -163,6 +166,7 @@ public final class PanelDriver {
         drawsResting = resting != nil
         if let resting { presentation.rowsArrived(resting.sections.flatMap(\.items)) }
         actionsFor = nil
+        actionsView = nil
         note = nil
         isShown = false
         let core = core
@@ -365,10 +369,27 @@ public final class PanelDriver {
         actionsFor = (current.itemId, filter)
     }
 
-    /// An action was chosen in the ⌘K panel.
+    /// An action was chosen in the ⌘K panel: a view's row's runs with
+    /// what is typed in its view.
     public func runAction(_ action: ActionsShown.Action) {
         guard let itemId = actionsFor?.itemId else { return }
-        run(itemId, action: action.id, secondary: false)
+        if let view = actionsView, view.item.id == itemId {
+            ask(itemId: itemId, action: action.id, query: view.query)
+        } else {
+            run(itemId, action: action.id, secondary: false)
+        }
+    }
+
+    /// ⌘K in a view the core opened (ListView.tsx's `onActions`): the
+    /// panel for its selected row, `item`, asked of the core as a search
+    /// row's is; closed again if it is open. A row with no actions opens
+    /// nothing.
+    public func toggleActions(forViewItem item: Item?, query: String) {
+        if presentation.panel || actionsFor != nil { return closeActions() }
+        guard let item, !item.actions.isEmpty else { return }
+        actionsView = (item, query)
+        actionsFor = (item.id, "")
+        askActions()
     }
 
     /// The ⌘K panel closed (Esc in its field, ⌘K, a click outside it).
@@ -376,6 +397,7 @@ public final class PanelDriver {
         guard presentation.panel || actionsFor != nil else { return }
         actionsCall.stop()
         actionsFor = nil
+        actionsView = nil
         presentation.actionsShown(false)
         changed()
     }
@@ -394,11 +416,13 @@ public final class PanelDriver {
                 let core = core
                 Task { _ = try? await core.call(Contract.Methods.Searched.self, Contract.SearchedParams(text: text)) }
             case .openActions(let itemId):
+                actionsView = nil
                 actionsFor = (itemId, "")
                 askActions()
             case .closeActions:
                 actionsCall.stop()
                 actionsFor = nil
+                actionsView = nil
                 onActions(.close)
             case .back: onBack()
             case .hide: onHide()
@@ -419,7 +443,8 @@ public final class PanelDriver {
     private func askActions() {
         guard let actionsFor else { return }
         let core = core
-        let item = answer?.item(actionsFor.itemId) ?? presentation.rows.first { $0.id == actionsFor.itemId }
+        let viewItem = actionsView.flatMap { $0.item.id == actionsFor.itemId ? $0.item : nil }
+        let item = viewItem ?? answer?.item(actionsFor.itemId) ?? presentation.rows.first { $0.id == actionsFor.itemId }
             ?? Item(id: actionsFor.itemId, source: "", title: "")
         actionsCall.ask { try await core.actions(for: item) }
     }
@@ -554,6 +579,7 @@ public final class PanelDriver {
     private func closeActions() {
         actionsCall.stop()
         actionsFor = nil
+        actionsView = nil
         presentation.actionsShown(false)
         onActions(.close)
     }
