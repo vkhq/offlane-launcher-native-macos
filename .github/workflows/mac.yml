@@ -31,7 +31,7 @@ jobs:
       run:
         shell: bash  # with pipefail, so a failure in a pipe fails the step
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # the build number counts commits
 
@@ -41,15 +41,15 @@ jobs:
           swift --version
           sw_vers
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .build
           key: spm-${{ runner.os }}-${{ hashFiles('Package.swift') }}-${{ github.sha }}
           restore-keys: spm-${{ runner.os }}-${{ hashFiles('Package.swift') }}-
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
 
       - name: Bootstrap (node tools)
@@ -180,7 +180,7 @@ jobs:
           ditto -c -k --keepParent "${{ steps.app.outputs.app }}" offlane-launcher-native-macos.zip
           echo "${{ github.sha }}" > built-from.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: offlane-launcher-native-macos
           path: |
@@ -188,7 +188,7 @@ jobs:
             built-from.txt
           retention-days: 14
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ always() && inputs.tests }}
         continue-on-error: true
         with:
@@ -199,7 +199,7 @@ jobs:
 
       # The app's own renders, their goldens' diffs, and with record=true
       # the new goldens (goldens/) to review and commit.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ always() && inputs.tests }}
         continue-on-error: true
         with:

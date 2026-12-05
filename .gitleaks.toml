@@ -1,0 +1,8 @@
+# gitleaks' own rules, and the handshake proof's generated test vectors,
+# which aren't secrets.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated test vectors"
+paths = ['''^Tests/LauncherKitTests/Fixtures/golden/proof\.json$''']

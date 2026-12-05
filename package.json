@@ -9,7 +9,8 @@
     "gen": "node scripts/gen-tokens.mjs && node scripts/gen-design.mjs && node scripts/gen-art.mjs && node scripts/gen-golden-wire.mjs && node scripts/gen-golden-socket.mjs && node scripts/gen-golden-proof.mjs && node scripts/gen-golden-keys.mjs && node scripts/gen-contract.mjs",
     "gen:wire": "node scripts/gen-golden-wire.mjs && node scripts/gen-golden-socket.mjs && node scripts/gen-golden-proof.mjs",
     "gen:contract": "node scripts/gen-contract.mjs",
-    "gen:keys": "node scripts/gen-golden-keys.mjs"
+    "gen:keys": "node scripts/gen-golden-keys.mjs",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "5.3.0",
