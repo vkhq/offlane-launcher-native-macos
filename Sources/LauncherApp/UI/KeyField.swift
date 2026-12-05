@@ -10,6 +10,11 @@ import LauncherKit
 /// every input event. In a `LauncherPanel`, which gives it a
 /// `KeyFieldEditor`; elsewhere, composing text is reported once committed.
 final class KeyField: NSTextField, NSTextFieldDelegate {
+    override class var cellClass: AnyClass? {
+        get { KeyFieldCell.self }
+        set {}
+    }
+
     /// A command from the keys; true if the launcher took it.
     var onCommand: ((FieldCommand) -> Bool)?
     /// The text after each edit, and whether an input method is still
@@ -68,11 +73,10 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
-        guard let placeholderText, showsPlaceholder else { return }
-        // By a copy of the field's own cell, so it sits where typed text does.
-        guard let shown = cell?.copy() as? NSTextFieldCell else { return }
-        shown.attributedStringValue = placeholderText
-        shown.drawInterior(withFrame: bounds, in: self)
+        guard let placeholderText, showsPlaceholder, let cell = cell as? KeyFieldCell else { return }
+        // On the line typed text is laid out on (the cell's), from its start.
+        placeholderText.draw(
+            with: cell.textLine(forBounds: bounds), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
     }
 
     /// The last text reported, so a change seen twice is reported once.
@@ -157,6 +161,55 @@ extension KeyField {
     }
 }
 
+/// A `KeyField`'s cell: its text laid out where the Electron launcher's
+/// inputs have theirs. An input centres its line box, and the font's
+/// ascent and descent within it, down the input, and starts the text at
+/// its left edge; so here the font's ascent and descent are centred down
+/// the field and the text starts at its left edge, whatever the field's
+/// height. (AppKit's own cell puts the text near the top and 2 pt in.)
+/// The field editor is laid on the same line, so typed text, the caret
+/// and the placeholder agree.
+final class KeyFieldCell: NSTextFieldCell {
+    /// The text container's padding before the text, the editor's and the
+    /// cell's own drawing's alike (`KeyFieldEditor` sets its own to this).
+    static let padding: CGFloat = 2
+
+    /// Where the text system's line goes for `bounds` (flipped, as a text
+    /// field is): its baseline at the CSS's, its line as tall as the text
+    /// system makes it, starting the padding before the field's left edge.
+    func lineRect(forBounds bounds: NSRect) -> NSRect {
+        guard let font else { return bounds }
+        let metrics = Self.metrics(font)
+        let baseline = Self.baseline(in: bounds, font: font)
+        return NSRect(
+            x: bounds.minX - Self.padding, y: baseline - metrics.baselineOffset,
+            width: bounds.width + Self.padding, height: metrics.lineHeight)
+    }
+
+    /// The same line less the padding: where a string drawn from its line
+    /// fragment's origin sits as typed text does.
+    func textLine(forBounds bounds: NSRect) -> NSRect {
+        let line = lineRect(forBounds: bounds)
+        return NSRect(x: line.minX + Self.padding, y: line.minY, width: max(0, line.width - Self.padding), height: line.height)
+    }
+
+    /// The CSS's baseline in a box: the font's ascent and descent centred
+    /// down it (y down).
+    static func baseline(in bounds: NSRect, font: NSFont) -> CGFloat {
+        bounds.midY + (font.ascender + font.descender) / 2
+    }
+
+    /// How the text system lays a line of the font: its height and its
+    /// baseline from the line's top.
+    static func metrics(_ font: NSFont) -> (lineHeight: CGFloat, baselineOffset: CGFloat) {
+        let layout = NSLayoutManager()
+        return (layout.defaultLineHeight(for: font), layout.defaultBaselineOffset(for: font))
+    }
+
+    override func drawingRect(forBounds rect: NSRect) -> NSRect { lineRect(forBounds: rect) }
+    override func titleRect(forBounds rect: NSRect) -> NSRect { lineRect(forBounds: rect) }
+}
+
 /// The editor a `LauncherPanel` gives its `KeyField`s: the window's usual
 /// field editor, which also says when an input method changes the text it
 /// is composing (the text system posts no text change for that).
@@ -164,6 +217,9 @@ final class KeyFieldEditor: NSTextView {
     /// The caret in the ink (caret-launcher-ink); its shape the system's.
     func useLauncherCaret() {
         insertionPointColor = Tokens.Launcher.Color.ink.nsColor
+        // The padding the field's cell lays its line out for.
+        textContainer?.lineFragmentPadding = KeyFieldCell.padding
+        textContainerInset = .zero
     }
 
     /// The field being edited. AppKit makes the field the editor's

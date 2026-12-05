@@ -92,5 +92,11 @@ import Testing
         for id in ["open", "reveal", "copy-path", "trash", "pin", "set-alias"] {
             #expect(art.glyphs.paths[id] != nil, "\(id)")
         }
+        // A tall box's placeholders, as TextField.tsx lists them.
+        #expect(art.placeholders.link.first == .init(value: "{query}", label: "Query"))
+        #expect(art.placeholders.text.contains(.init(value: "{cursor}", label: "Cursor Position")))
+        for name in ["InsertText", "Folder", "LayoutGrid"] {
+            #expect(art.icons.set[name] != nil, "\(name)")
+        }
     }
 }

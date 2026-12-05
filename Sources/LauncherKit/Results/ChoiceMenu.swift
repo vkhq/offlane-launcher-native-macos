@@ -10,11 +10,33 @@ public struct ChoiceMenu: Equatable, Sendable {
         public let label: String
         /// Shown at the right, and ruled off from what follows.
         public let note: String?
+        /// Its picture (an app's icon) before its label, if the options have
+        /// pictures (Dropdown.tsx's AppPicture).
+        public let picture: Picture?
 
-        public init(value: String, label: String, note: String? = nil) {
+        public init(value: String, label: String, note: String? = nil, picture: Picture? = nil) {
             self.value = value
             self.label = label
             self.note = note
+            self.picture = picture
+        }
+    }
+
+    /// An option's picture: an icon the core keys (`launcher.icons`), one it
+    /// sent as a URL, the plain grid of the empty choice, or only its room.
+    public enum Picture: Equatable, Sendable {
+        case key(String)
+        case url(String)
+        case plain
+        case room
+
+        /// For a form's option, when any of its options has an icon (then
+        /// each has room for one); nil when none has.
+        public static func of(_ option: Contract.FormOption, among options: [Contract.FormOption]) -> Picture? {
+            guard options.contains(where: { $0.iconKey != nil || $0.iconUrl != nil }) else { return nil }
+            if let key = option.iconKey { return .key(key) }
+            if let url = option.iconUrl { return .url(url) }
+            return option.value.isEmpty ? .plain : .room
         }
     }
 

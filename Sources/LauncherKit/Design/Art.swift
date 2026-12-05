@@ -135,6 +135,20 @@ public struct Art: Sendable, Decodable {
         public let paths: [String: String]
     }
 
+    /// What a tall box's Insert Placeholder menu offers (form/TextField.tsx):
+    /// for a link, and for a text.
+    public struct Placeholders: Sendable, Decodable, Equatable {
+        public struct Placeholder: Sendable, Decodable, Equatable {
+            /// What is put in the box.
+            public let value: String
+            /// Its name in the menu.
+            public let label: String
+        }
+
+        public let link: [Placeholder]
+        public let text: [Placeholder]
+    }
+
     /// The offlane-app commit the art was made from.
     public let appPin: String
     public let tile: Tile
@@ -149,6 +163,7 @@ public struct Art: Sendable, Decodable {
     /// A quicklink's icon id → the name of its line icon.
     public let quicklinkIcons: [String: String]
     public let glyphs: Glyphs
+    public let placeholders: Placeholders
 
     public init(data: Data) throws {
         self = try JSONDecoder().decode(Art.self, from: data)

@@ -145,6 +145,14 @@ extension View {
             .frame(minHeight: font.lineHeight)
     }
 
+    /// Lines of text in CSS line boxes of `font`'s line height: as many
+    /// boxes as the text has lines, the font's own line centred in each
+    /// (the text system's line is taller than a tight CSS leading, which
+    /// otherwise adds itself to every note).
+    func cssLines(_ font: LauncherFont) -> some View {
+        CSSLineBoxes(lineHeight: font.lineHeight) { self }
+    }
+
     /// The panel's look over this view: dark, with the person's contrast
     /// and transparency settings.
     func panelLook() -> some View { modifier(PanelLook()) }
@@ -255,6 +263,36 @@ extension ShadowLayer {
     /// SwiftUI's shadow radius for a CSS blur (twice the Gaussian's
     /// deviation; SwiftUI's radius is about the deviation).
     var swiftUIRadius: CGFloat { blur / 2 }
+}
+
+/// Text in CSS line boxes: its height is its lines (its own height over
+/// its font's line, rounded) times the CSS line height, and the text is
+/// centred in that, as a line box centres its text.
+struct CSSLineBoxes: Layout {
+    let lineHeight: CGFloat
+
+    private func natural(_ subviews: Subviews, _ proposal: ProposedViewSize) -> CGSize {
+        subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+    }
+
+    /// The boxes for text this tall: one line of the text system's is at
+    /// least as tall as the CSS's, so whole lines are counted down.
+    private func lines(_ height: CGFloat) -> CGFloat {
+        max(1, (height / lineHeight).rounded(.down))
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = natural(subviews, proposal)
+        return CGSize(width: size.width, height: lines(size.height) * lineHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let size = natural(subviews, ProposedViewSize(width: bounds.width, height: nil))
+        let boxes = lines(size.height) * lineHeight
+        subviews.first?.place(
+            at: CGPoint(x: bounds.minX, y: bounds.minY + (boxes - size.height) / 2),
+            proposal: ProposedViewSize(width: bounds.width, height: size.height))
+    }
 }
 
 /// The panel's AppKit text.

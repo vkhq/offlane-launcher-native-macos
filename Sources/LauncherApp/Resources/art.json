@@ -5155,5 +5155,71 @@
    "undo": "M5.25 2.5 2 5.75 5.25 9M2.25 5.75h7.5a4 4 0 0 1 0 8H6",
    "repeat": "M13.25 2.5v3.25H10M13 5.5A5.75 5.75 0 1 0 13.6 9.5"
   }
+ },
+ "placeholders": {
+  "link": [
+   {
+    "value": "{query}",
+    "label": "Query"
+   },
+   {
+    "value": "{argument name=\"\"}",
+    "label": "Argument"
+   },
+   {
+    "value": "{clipboard}",
+    "label": "Copied Text"
+   },
+   {
+    "value": "{date}",
+    "label": "Date"
+   },
+   {
+    "value": "{time}",
+    "label": "Time"
+   },
+   {
+    "value": "{datetime}",
+    "label": "Date and Time"
+   },
+   {
+    "value": "{uuid}",
+    "label": "Unique ID"
+   }
+  ],
+  "text": [
+   {
+    "value": "{clipboard}",
+    "label": "Copied Text"
+   },
+   {
+    "value": "{selection}",
+    "label": "Selected Text"
+   },
+   {
+    "value": "{cursor}",
+    "label": "Cursor Position"
+   },
+   {
+    "value": "{argument name=\"\"}",
+    "label": "Argument"
+   },
+   {
+    "value": "{date}",
+    "label": "Date"
+   },
+   {
+    "value": "{time}",
+    "label": "Time"
+   },
+   {
+    "value": "{datetime}",
+    "label": "Date and Time"
+   },
+   {
+    "value": "{uuid}",
+    "label": "Unique ID"
+   }
+  ]
  }
 }

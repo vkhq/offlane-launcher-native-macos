@@ -189,6 +189,38 @@ public final class ViewDriver {
         }
     }
 
+    /// One of the form's buttons, which the core answers
+    /// (`launcher.formTool`): its aside (`"aside"`) or a tall box's Choose
+    /// File (`"file"`). Another view from it opens as a run's does; its text
+    /// (a file's link) goes to `done`, nil if none came.
+    public func tool(_ tool: String, done: @escaping @MainActor (String?) -> Void = { _ in }) {
+        guard let top = stack.top, case .form = top.view else { return done(nil) }
+        let core = core
+        let params = Contract.FormToolParams(viewId: top.viewId, tool: tool)
+        Task { @MainActor [weak self] in
+            do {
+                switch try await core.call(Contract.Methods.FormTool.self, params) {
+                case .push(let push):
+                    self?.onFormResult(.push(push))
+                    done(nil)
+                case .text(let text):
+                    done(text.text)
+                case .unknown:
+                    done(nil)
+                }
+            } catch {
+                self?.onError(error)
+                done(nil)
+            }
+        }
+    }
+
+    /// The form's tools, as FormView.tsx names them.
+    public enum FormTool {
+        public static let aside = "aside"
+        public static let file = "file"
+    }
+
     private func take(_ result: Contract.FormResult, viewId: String) {
         switch result {
         case .errors(let wrong):

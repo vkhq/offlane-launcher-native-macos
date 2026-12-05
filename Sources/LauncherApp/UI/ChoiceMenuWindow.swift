@@ -112,11 +112,11 @@ final class ChoiceMenuWindow: NSPanel {
         setFrame(frame, display: false)
         let bounds = CGRect(origin: .zero, size: frame.size)
         let search = Look.choiceSearch
-        let fieldHeight = ceil(filter.intrinsicContentSize.height)
-        // Not flipped: the filter at the top.
+        // Not flipped: the filter at the top, its box over its line (its
+        // cell centres its text in it).
         filter.frame = CGRect(
-            x: Look.choiceFilterSide, y: (bounds.maxY - (search - Look.line) / 2 - fieldHeight / 2).rounded(),
-            width: bounds.width - 2 * Look.choiceFilterSide, height: fieldHeight)
+            x: Look.choiceFilterSide, y: bounds.maxY - (search - Look.line),
+            width: bounds.width - 2 * Look.choiceFilterSide, height: search - Look.line)
         rule.frame = CGRect(x: 0, y: bounds.maxY - search, width: bounds.width, height: Look.line)
         scroller.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height - search)
         list.show(choices, width: bounds.width)

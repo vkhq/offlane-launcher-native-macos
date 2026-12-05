@@ -54,12 +54,47 @@ public struct ParityProbes: Sendable {
     /// native continuous corner of the plain token does.
     public static let squircleScale = Double(Tokens.Radius.launcherButtonCss / Tokens.Launcher.Radius.button)
 
-    public init(state: String, json: Data, shown: ResultsShown? = nil) throws {
+    /// With `form` (and what is wrong with its fields), a form's rows are
+    /// checked where they lie down the view too.
+    public init(
+        state: String, json: Data, shown: ResultsShown? = nil, form: Contract.FormView? = nil,
+        errors: [String: String] = [:]
+    ) throws {
         self.state = state
         let root = try JSONSerialization.jsonObject(with: json) as? [String: Any] ?? [:]
         let named = ((root["probes"] as? [String: Any])?["named"] as? [String: [String: Any]]) ?? [:]
         let viewport = root["viewport"] as? [String: Double]
         checks = Self.checks(named, shown: shown, height: viewport?["height"].map { CGFloat($0) } ?? Look.panelHeight)
+            + Self.formRows(named, form: form, errors: errors)
+    }
+
+    /// Each form row's label, and each box and checkbox the capture probed
+    /// (its text fields, tags and checkboxes, in order), at its row's top.
+    static func formRows(_ named: [String: [String: Any]], form: Contract.FormView?, errors: [String: String]) -> [Check] {
+        guard let form else { return [] }
+        let rows = FormLayout.rows(form.fields, errors: errors)
+        let header = Double(Look.searchHeight)
+        var out: [Check] = []
+        let labels = Array((0...).lazy.map { "form-label-\($0)" }.prefix { named[$0] != nil }.compactMap { Probe($0, named[$0]) })
+        for (label, row) in zip(labels, rows) {
+            out.append(Check(probe: label.name, what: "top", kind: .position, electron: label.y, native: header + row.top))
+        }
+        if labels.count != rows.count {
+            out.append(Check(probe: "form-label", what: "rows", kind: .size, electron: Double(labels.count), native: Double(rows.count)))
+        }
+        let boxed = rows.filter { row in
+            switch row.field {
+            case .text, .tags, .checkbox: true
+            default: false
+            }
+        }
+        let boxes = Array((0...).lazy.map { "form-field-\($0)" }.prefix { named[$0] != nil }.compactMap { Probe($0, named[$0]) })
+        for (box, row) in zip(boxes, boxed) {
+            var top = header + row.top
+            if case .checkbox = row.field { top += Double(Look.checkboxTop) }
+            out.append(Check(probe: box.name, what: "top", kind: .position, electron: box.y, native: top))
+        }
+        return out
     }
 
     // MARK: Reading a probe

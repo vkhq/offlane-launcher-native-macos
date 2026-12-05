@@ -8,7 +8,9 @@
 //       RowIcon.tsx itself;
 //     - icons: the parts of each line icon the launcher and its Settings use
 //       (components/icons.tsx), and quicklinks' icon names;
-//     - glyphs: the ⌘K panel's action glyphs (ActionGlyph.tsx).
+//     - glyphs: the ⌘K panel's action glyphs (ActionGlyph.tsx);
+//     - placeholders: what a tall box's Insert Placeholder menu offers, for a
+//       link and for a text (form/TextField.tsx).
 //   Tests/LauncherKitTests/Fixtures/golden/svg-paths.json (unless --no-golden)
 //     - every path's bounding box, length and points along it, measured by
 //       Chromium (Playwright), for the Swift path parser's tests.
@@ -53,6 +55,7 @@ export * as rowIcon from ${JSON.stringify(join(renderer, 'launcher/RowIcon.tsx')
 export * as icons from ${JSON.stringify(join(renderer, 'components/icons.tsx'))};
 export * as actionGlyph from ${JSON.stringify(join(renderer, 'launcher/ActionGlyph.tsx'))};
 export * as formParts from ${JSON.stringify(join(renderer, 'launcher/views/form/parts.tsx'))};
+export * as textField from ${JSON.stringify(join(renderer, 'launcher/views/form/TextField.tsx'))};
 export * as quicklinkIcons from ${JSON.stringify(appModule('shared/launcher/quicklinkIcons'))};
 `;
 const react = `
@@ -74,12 +77,17 @@ export default { Fragment, useId };
 const reveal = {
   'RowIcon.tsx': '\nexport const __tiles = tiles; export const __toneClasses = toneClasses;\n',
   'ActionGlyph.tsx': '\nexport const __glyphs = glyphs;\n',
+  'TextField.tsx': '\nexport const __placeholders = PLACEHOLDERS; export const __textPlaceholders = TEXT_PLACEHOLDERS;\n',
 };
 const plugin = {
   name: 'reference',
   setup(build) {
     build.onResolve({ filter: /^react(\/jsx-runtime)?$/ }, () => ({ path: 'react', namespace: 'stub' }));
-    build.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: react, loader: 'js' }));
+    build.onResolve({ filter: /^react-dom$/ }, () => ({ path: 'react-dom', namespace: 'stub' }));
+    build.onLoad({ filter: /.*/, namespace: 'stub' }, (args) => ({
+      contents: args.path === 'react-dom' ? 'export const createPortal = (node) => node; export const flushSync = (f) => f();' : react,
+      loader: 'js',
+    }));
     build.onLoad({ filter: /\.(ts|tsx)$/ }, (args) => {
       let contents = readFileSync(args.path, 'utf8');
       const name = args.path.split('/').pop();
@@ -297,6 +305,14 @@ const glyphs = {
   paths: mod.actionGlyph.__glyphs,
 };
 
+// What a tall box's Insert Placeholder offers: each placeholder and its name.
+const placeholderList = (list) => list.map(({ value, label }) => ({ value, label }));
+const placeholders = {
+  link: placeholderList(mod.textField.__placeholders),
+  text: placeholderList(mod.textField.__textPlaceholders),
+};
+if (placeholders.link.length === 0 || placeholders.text.length === 0) fail('no placeholders in TextField.tsx');
+
 // ---------------------------------------------------------------------------
 // 5. Write art.json.
 
@@ -314,6 +330,7 @@ const art = {
   icons,
   quicklinkIcons,
   glyphs,
+  placeholders,
 };
 const artPath = join(root, 'Sources/LauncherApp/Resources/art.json');
 mkdirSync(dirname(artPath), { recursive: true });

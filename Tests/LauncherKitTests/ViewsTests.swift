@@ -276,6 +276,27 @@ import Testing
         await rig.close()
     }
 
+    @Test func aFormsToolsAreTheCores() async throws {
+        let pushed: JSONValue = try ["kind": "push", "viewId": "v9", "view": JSONValue(encoding: Self.pushed("21-detail").view)]
+        let link: JSONValue = ["kind": "text", "text": "file:///Users/me/Notes"]
+        let rig = await Rig(FakeScenario(name: "views", views: [
+            "launcher.formTool v4 file": [link], "launcher.formTool v4 aside": [pushed],
+        ]))
+        try rig.open("22-form")
+        var chosen: [String?] = []
+        rig.views.tool(ViewDriver.FormTool.file) { chosen.append($0) }
+        await rig.until("the file's link") { !chosen.isEmpty }
+        #expect(chosen == ["file:///Users/me/Notes"])
+        rig.views.tool(ViewDriver.FormTool.aside)
+        await rig.until("the aside's view") { !rig.formResults.isEmpty }
+        guard case .push(let push)? = rig.formResults.first else { Issue.record("not a view"); return }
+        #expect(push.viewId == "v9")
+        let asked = await rig.requests(Contract.Methods.FormTool.name)
+        #expect(asked.map { $0["tool"]?.stringValue } == ["file", "aside"])
+        #expect(asked.allSatisfy { $0["viewId"]?.stringValue == "v4" })
+        await rig.close()
+    }
+
     @Test func aRowOfAViewRunsThroughThePanelsDriver() async throws {
         let pushed: JSONValue = try ["kind": "push", "viewId": "v9", "view": JSONValue(encoding: Self.pushed("21-detail").view)]
         let rig = await DriverRig(FakeScenario(name: "views", runs: ["snippet:1": [pushed]]))
@@ -304,5 +325,31 @@ import Testing
             let combo = HotkeyCombo(accelerator: text)
             #expect(combo != nil)
         }
+    }
+}
+
+/// A tags field's value read and made as TagsField.tsx does.
+@Suite struct TagsTextTests {
+    @Test func tagsAreTrimmedOnceEach() {
+        #expect(TagsText.split("code,  work ,,Code, deep   dive") == ["code", "work", "deep dive"])
+        #expect(TagsText.split("") == [])
+    }
+
+    @Test func whatIsTypedIsNotYetATag() {
+        #expect(TagsText.chips("code,work,ga", typed: "ga") == ["code", "work"])
+        #expect(TagsText.value(["code", "work"], typed: "ga") == "code,work,ga")
+        #expect(TagsText.value(["code"]) == "code,")
+        #expect(TagsText.typed("gam", after: ["code"]) == (["code"], "gam"))
+        let ended = TagsText.typed("games,", after: ["code"])
+        #expect(ended.tags == ["code", "games"] && ended.typed == "")
+    }
+
+    @Test func optionsHavePicturesOnlyWhenOneHas() {
+        let plain = [Contract.FormOption(value: "", label: "Default"), Contract.FormOption(value: "a", label: "A")]
+        #expect(ChoiceMenu.Picture.of(plain[0], among: plain) == nil)
+        let apps = plain + [Contract.FormOption(value: "s", label: "Safari", iconKey: "com.apple.Safari:1")]
+        #expect(ChoiceMenu.Picture.of(apps[0], among: apps) == .plain)
+        #expect(ChoiceMenu.Picture.of(apps[1], among: apps) == .room)
+        #expect(ChoiceMenu.Picture.of(apps[2], among: apps) == .key("com.apple.Safari:1"))
     }
 }

@@ -274,11 +274,10 @@ final class ActionPanelView: NSView {
             x: 0, y: 0, width: scroller.contentSize.width, height: CGFloat(ActionPanelLayout.content(model.entries)))
         let filterTop = scroller.frame.maxY
         rule.frame = CGRect(x: inner.minX, y: filterTop, width: inner.width, height: Look.line)
-        let fieldHeight = ceil(filter.intrinsicContentSize.height)
-        let band = Look.menuFilter - Look.line
+        // The input's box under its line (its cell centres its text in it).
         filter.frame = CGRect(
-            x: inner.minX + Look.menuFilterSide, y: filterTop + Look.line + ((band - fieldHeight) / 2).rounded(),
-            width: inner.width - 2 * Look.menuFilterSide, height: fieldHeight)
+            x: inner.minX + Look.menuFilterSide, y: filterTop + Look.line,
+            width: inner.width - 2 * Look.menuFilterSide, height: Look.menuFilter - Look.line)
     }
 
     // Clicks inside it are its own, not the rows' under it.

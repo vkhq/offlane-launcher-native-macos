@@ -17,7 +17,31 @@ import Testing
     static func probes(_ state: String) throws -> ParityProbes {
         let url = Repo.root.appendingPathComponent("reference/shots/\(state).json")
         let shot = try RecordedShot.load(url)
-        return try ParityProbes(state: state, json: Data(contentsOf: url), shown: shot.shown)
+        let form = try Self.form(state)
+        return try ParityProbes(state: state, json: Data(contentsOf: url), shown: shot.shown, form: form?.view, errors: form?.errors ?? [:])
+    }
+
+    /// The form a state's fixture opens, and what is wrong with it once sent.
+    static func form(_ state: String) throws -> (view: Contract.FormView, errors: [String: String])? {
+        let url = Repo.root.appendingPathComponent("fixtures/\(state).json")
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        let object = try JSONDecoder().decode(JSONValue.self, from: data)
+        guard let push = object.objectValue?["pushView"] else { return nil }
+        let pushed: Contract.PushViewData = try push.decode()
+        guard case .form(let form) = pushed.view else { return nil }
+        var errors: [String: String] = [:]
+        for key in object.objectValue?["submit"]?.objectValue?["errors"]?.objectValue?.keys ?? [] {
+            errors[key] = object.objectValue?["submit"]?.objectValue?["errors"]?.objectValue?[key]?.stringValue
+        }
+        return (form, errors)
+    }
+
+    /// A form's rows lie where the page's do.
+    @Test func aFormsRowsAreWhereThePagesAre() throws {
+        let probes = try Self.probes("22-form")
+        let tops = probes.checks.filter { $0.what == "top" }
+        #expect(tops.count == 12)
+        for check in tops { #expect(check.passes, "\(check.probe): Electron \(check.electron), native \(check.native)") }
     }
 
     @Test(arguments: states)
