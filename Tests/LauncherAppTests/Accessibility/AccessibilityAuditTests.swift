@@ -383,7 +383,7 @@ extension PanelCoreTests {
         // Typed, narrowed as the launcher compares text; ↵ takes it.
         menu.filter.stringValue = "lin"
         menu.filter.onText?("lin", false)
-        XCTAssertEqual(menu.menu.shown.map(\.label), ["Links"])
+        XCTAssertEqual(menu.choices.shown.map(\.label), ["Links"])
         XCTAssertEqual(menu.filter.onCommand?(.enter), true)
         try await eventually("chosen") { self.controller.views.top?.chosenFilter == "link" }
         XCTAssertNil(controller.choiceMenu)

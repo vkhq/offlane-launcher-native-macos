@@ -20,21 +20,21 @@ export const PROBES = [
   ['note', 'div.overflow-y-auto > p', true],
   // The footer.
   ['said', 'span[role=status] > span'],
-  ['footer-actions', 'div.absolute.bottom-0 > div.rounded-full'],
-  ['keycap', 'kbd.size-4\\.5', true],
+  ['footer-actions', 'div.absolute.bottom-0 > div.rounded-launcher-pill-css:not(:has(> span.truncate:only-child))'],
+  ['keycap', 'kbd.size-launcher-keycap', true],
   // The ⌘K panel.
-  ['action-panel', '[role=dialog][aria-label^="Actions for"]'],
-  ['action-title', '[role=dialog][aria-label^="Actions for"] > p'],
-  ['action-heading', '[role=dialog] [role=group] > p', true],
-  ['action-row', '[role=dialog] [role=option]', true],
-  ['action-filter', '[role=dialog] input'],
+  ['action-panel', 'div.w-launcher-menu:has([role=menu])'],
+  ['action-title', 'div.w-launcher-menu > p[aria-hidden]'],
+  ['action-heading', '[role=menu] [role=group] > p', true],
+  ['action-row', '[role=menu] [role=menuitem]:not([aria-disabled])', true],
+  ['action-filter', 'input[aria-label="Filter Actions"]'],
   // Views.
   ['view-header', 'div.h-16:has(> button[aria-label="Back"])'],
   ['back', 'button[aria-label="Back"]'],
   ['view-field', 'div.h-16 > input'],
   ['view-filter', 'button[aria-haspopup]'],
   ['form-label', 'label.text-right, form label', true],
-  ['form-field', 'form input, form textarea, form button[role=combobox]', true],
+  ['form-field', 'form div.bg-launcher-field, form input[type=checkbox]', true],
   // Contact sheets.
   ['cell', '[data-cell]', true],
   // Settings › Launcher.

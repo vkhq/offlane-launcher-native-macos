@@ -146,7 +146,7 @@ final class ActionPanelView: NSView {
     let model: ActionMenuModel
     let box = NSView()
     private let title = NSTextField(labelWithString: "")
-    let scroll = NSScrollView()
+    let scroller = NSScrollView()
     let list: ActionListView
     let filter: KeyField
     private let rule = NSView()
@@ -195,13 +195,13 @@ final class ActionPanelView: NSView {
         title.setAccessibilityElement(false)
         box.addSubview(title)
 
-        scroll.drawsBackground = false
-        scroll.hasVerticalScroller = true
-        scroll.autohidesScrollers = true
-        scroll.scrollerStyle = .overlay
-        scroll.scrollerKnobStyle = .light
-        scroll.documentView = list
-        box.addSubview(scroll)
+        scroller.drawsBackground = false
+        scroller.hasVerticalScroller = true
+        scroller.autohidesScrollers = true
+        scroller.scrollerStyle = .overlay
+        scroller.scrollerKnobStyle = .light
+        scroller.documentView = list
+        box.addSubview(scroller)
 
         rule.wantsLayer = true
         rule.layer?.backgroundColor = Tokens.Launcher.Color.line.cgColor
@@ -258,9 +258,9 @@ final class ActionPanelView: NSView {
             x: inner.minX + Look.menuTitleSide, y: inner.minY + Look.menuTitleTop,
             width: inner.width - 2 * Look.menuTitleSide, height: lineHeight)
         let listHeight = CGFloat(ActionPanelLayout.list(model.entries))
-        scroll.frame = CGRect(x: inner.minX, y: inner.minY + titleHeight, width: inner.width, height: listHeight)
+        scroller.frame = CGRect(x: inner.minX, y: inner.minY + titleHeight, width: inner.width, height: listHeight)
         list.frame = CGRect(x: 0, y: 0, width: inner.width, height: CGFloat(ActionPanelLayout.content(model.entries)))
-        let filterTop = scroll.frame.maxY
+        let filterTop = scroller.frame.maxY
         rule.frame = CGRect(x: inner.minX, y: filterTop, width: inner.width, height: Look.line)
         let fieldHeight = ceil(filter.intrinsicContentSize.height)
         let band = Look.menuFilter - Look.line

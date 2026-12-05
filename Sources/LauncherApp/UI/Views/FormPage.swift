@@ -188,7 +188,7 @@ struct FormRow<Control: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 control()
                 if let note = error ?? hint {
-                    Text(note)
+                    Self.note(note, hint: error == nil, ink: ink)
                         .font(Look.Font.note.font)
                         .foregroundStyle(error != nil ? ink.error : ink.soft)
                         .lineSpacing(Look.Font.note.extraLeading(natural: PanelText.lineHeight(Look.Font.note.nsFont)))
@@ -200,6 +200,20 @@ struct FormRow<Control: View>: View {
             }
             .frame(width: Look.formField, alignment: .leading)
         }
+    }
+}
+
+extension FormRow {
+    /// A note, a hint's parts in braces ("{query}") in the insert colour.
+    static func note(_ text: String, hint: Bool, ink: PanelInk) -> Text {
+        guard hint else { return Text(text) }
+        var out = Text("")
+        var rest = Substring(text)
+        while let open = rest.firstIndex(of: "{"), let close = rest[open...].firstIndex(of: "}") {
+            out = out + Text(rest[..<open]) + Text(rest[open...close]).foregroundColor(ink.insert)
+            rest = rest[rest.index(after: close)...]
+        }
+        return out + Text(rest)
     }
 }
 
@@ -346,7 +360,7 @@ struct ChoiceFieldKeys: NSViewRepresentable {
 
     func updateNSView(_ view: ChoiceFieldView, context: Context) {
         view.onOpen = open
-        view.onFocus = { on in DispatchQueue.main.async { focused = on } }
+        view.onFocus = { on in focused = on }
         view.setAccessibilityLabel(label)
         view.setAccessibilityValue(value)
         view.setAccessibilityHelp(note)

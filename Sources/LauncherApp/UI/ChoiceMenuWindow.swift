@@ -12,11 +12,11 @@ import SwiftUI
 /// and nothing else. VoiceOver has a list box of options.
 @MainActor
 final class ChoiceMenuWindow: NSPanel {
-    private(set) var menu: ChoiceMenu
+    private(set) var choices: ChoiceMenu
     let label: String
     let filter: KeyField
     let list: ChoiceListView
-    private let scroll = NSScrollView()
+    private let scroller = NSScrollView()
     private let rule = NSView()
     private let anchor: CGRect
     private let wide: Bool
@@ -27,7 +27,7 @@ final class ChoiceMenuWindow: NSPanel {
 
     /// `anchor`: what it opens from, on the screen.
     init(options: [ChoiceMenu.Option], value: String?, label: String, anchor: CGRect, wide: Bool) {
-        menu = ChoiceMenu(options: options, value: value)
+        choices = ChoiceMenu(options: options, value: value)
         self.label = label
         self.anchor = anchor
         self.wide = wide
@@ -66,26 +66,26 @@ final class ChoiceMenuWindow: NSPanel {
         filter.onCommand = { [weak self] command in self?.command(command) ?? false }
         filter.onText = { [weak self] text, composing in
             guard let self, !composing else { return }
-            menu.type(text)
-            update()
+            choices.type(text)
+            relayout()
         }
         root.addSubview(filter)
         rule.wantsLayer = true
         rule.layer?.backgroundColor = Tokens.Launcher.Color.line.cgColor
         root.addSubview(rule)
-        scroll.drawsBackground = false
-        scroll.hasVerticalScroller = true
-        scroll.autohidesScrollers = true
-        scroll.scrollerStyle = .overlay
-        scroll.scrollerKnobStyle = .light
-        scroll.documentView = list
-        root.addSubview(scroll)
+        scroller.drawsBackground = false
+        scroller.hasVerticalScroller = true
+        scroller.autohidesScrollers = true
+        scroller.scrollerStyle = .overlay
+        scroller.scrollerKnobStyle = .light
+        scroller.documentView = list
+        root.addSubview(scroller)
         contentView = root
         material.frame = root.bounds
 
         list.menuWindow = self
         list.setAccessibilityLabel(label)
-        update()
+        relayout()
     }
 
     override var canBecomeKey: Bool { true }
@@ -99,14 +99,14 @@ final class ChoiceMenuWindow: NSPanel {
     }
 
     /// Lays it out and sizes it for what is shown now.
-    func update() {
+    func relayout() {
         let screen = (NSScreen.screens.first { $0.frame.intersects(anchor) } ?? NSScreen.main)?.visibleFrame
             ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
         // In a space with y down from the screen's top, as the page has it.
         let top = screen.maxY
         let placed = ChoiceMenu.frame(
             anchor: (Double(anchor.minX), Double(top - anchor.maxY), Double(anchor.width), Double(anchor.height)),
-            wide: wide, wanted: menu.height, screenBottom: Double(top - screen.minY))
+            wide: wide, wanted: choices.height, screenBottom: Double(top - screen.minY))
         let frame = CGRect(
             x: placed.x, y: Double(top) - placed.y - placed.height, width: placed.width, height: placed.height)
         setFrame(frame, display: false)
@@ -118,18 +118,18 @@ final class ChoiceMenuWindow: NSPanel {
             x: Look.choiceFilterSide, y: (bounds.maxY - (search - Look.line) / 2 - fieldHeight / 2).rounded(),
             width: bounds.width - 2 * Look.choiceFilterSide, height: fieldHeight)
         rule.frame = CGRect(x: 0, y: bounds.maxY - search, width: bounds.width, height: Look.line)
-        scroll.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height - search)
-        list.show(menu, width: bounds.width)
+        scroller.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height - search)
+        list.show(choices, width: bounds.width)
         list.scrollToActive()
     }
 
     private func command(_ command: FieldCommand) -> Bool {
         switch command {
         case .up, .down:
-            menu.move(command == .down ? 1 : -1)
-            update()
+            choices.move(command == .down ? 1 : -1)
+            relayout()
         case .enter:
-            if let chosen = menu.chosen { take(chosen.value) }
+            if let chosen = choices.chosen { take(chosen.value) }
         case .escape:
             finish(back: true)
         case .tab, .backtab:
@@ -148,9 +148,9 @@ final class ChoiceMenuWindow: NSPanel {
 
     /// Activates the option at a place among those shown (the pointer).
     func activate(_ index: Int) {
-        guard index != menu.active else { return }
-        menu.activate(index)
-        list.show(menu, width: frame.width)
+        guard index != choices.active else { return }
+        choices.activate(index)
+        list.show(choices, width: frame.width)
     }
 
     func finish(back: Bool) {
@@ -174,7 +174,7 @@ final class ChoiceMenuWindow: NSPanel {
 final class ChoiceListView: NSView {
     weak var menuWindow: ChoiceMenuWindow?
     private let host = NSHostingView(rootView: AnyView(EmptyView()))
-    private var menu: ChoiceMenu?
+    private var choices: ChoiceMenu?
     private var tracking: NSTrackingArea?
     private var lastMouse: NSPoint?
 
@@ -193,7 +193,7 @@ final class ChoiceListView: NSView {
     override var isFlipped: Bool { true }
 
     func show(_ menu: ChoiceMenu, width: CGFloat) {
-        self.menu = menu
+        choices = menu
         let shown = menu.shown
         let height = menu.rowTop(shown.count) + Double(shown.isEmpty ? Look.choiceNone : 0) + Double(Look.choicePadding)
         frame = CGRect(x: 0, y: 0, width: width, height: max(height, Double(enclosingScrollView?.contentSize.height ?? 0)))
@@ -213,7 +213,7 @@ final class ChoiceListView: NSView {
     }
 
     func scrollToActive() {
-        guard let menu, let clip = enclosingScrollView?.contentView else { return }
+        guard let menu = choices, let clip = enclosingScrollView?.contentView else { return }
         let top = CGFloat(menu.rowTop(menu.active))
         let bottom = top + Look.choiceRow
         var y = clip.bounds.minY
@@ -226,7 +226,7 @@ final class ChoiceListView: NSView {
     }
 
     func index(at point: NSPoint) -> Int? {
-        guard let menu else { return nil }
+        guard let menu = choices else { return nil }
         for index in menu.shown.indices {
             let top = CGFloat(menu.rowTop(index))
             if point.y >= top && point.y < top + Look.choiceRow { return index }
@@ -252,7 +252,7 @@ final class ChoiceListView: NSView {
     override func mouseDown(with event: NSEvent) {}
 
     override func mouseUp(with event: NSEvent) {
-        guard let menu, let index = index(at: convert(event.locationInWindow, from: nil)) else { return }
+        guard let menu = choices, let index = index(at: convert(event.locationInWindow, from: nil)) else { return }
         menuWindow?.take(menu.shown[index].value)
     }
 

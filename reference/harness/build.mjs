@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 
 import * as esbuild from 'esbuild';
 
+import { appCorePlugin, appModule } from '../../scripts/appCore.mjs';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '../..');
 const renderer = join(root, 'reference/offlane-app/src/renderer');
@@ -31,6 +33,18 @@ const noTools = {
         '((..._ignored) => Object.assign(() => ({}), { keys: () => [] }))(',
       ),
       loader: 'ts',
+    }));
+  },
+};
+
+/** The harness's own imports of the reference's shared/launcher, which the
+ *  app has partly moved into the core package it imports: found wherever
+ *  each is now. */
+const movedShared = {
+  name: 'moved-shared',
+  setup(build) {
+    build.onResolve({ filter: /offlane-app\/src\/shared\/launcher\/[^/]+$/ }, (args) => ({
+      path: appModule(`shared/launcher/${args.path.split('/').pop()}`),
     }));
   },
 };
@@ -92,7 +106,7 @@ export async function build() {
     // The fonts are found from the harness, where node_modules is the repo's.
     nodePaths: [join(root, 'node_modules')],
     define: { 'process.env.NODE_ENV': '"production"' },
-    plugins: [noTools, recordList],
+    plugins: [noTools, recordList, movedShared, appCorePlugin],
     logLevel: 'warning',
   });
 

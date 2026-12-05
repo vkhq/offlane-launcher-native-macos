@@ -19,7 +19,7 @@
      "h": 369.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -35,7 +35,7 @@
      "h": 213.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -51,7 +51,7 @@
      "h": 172
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -67,7 +67,7 @@
      "h": 111.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -83,7 +83,7 @@
      "h": 264.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -99,7 +99,7 @@
      "h": 159.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -115,7 +115,7 @@
      "h": 172
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -131,7 +131,7 @@
      "h": 127.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -150,7 +150,7 @@
      "h": 800
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -168,7 +168,7 @@
      "h": 800
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -186,7 +186,7 @@
      "h": 800
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -204,7 +204,7 @@
      "h": 800
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -221,7 +221,7 @@
      "h": 369.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -238,7 +238,7 @@
      "h": 28
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -251,11 +251,11 @@
     "rect": {
      "x": 28,
      "y": 5,
-     "w": 54.78,
+     "w": 54.8,
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "600",
      "line-height": "18px",
@@ -273,7 +273,7 @@
      "h": 335.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -294,7 +294,7 @@
      "h": 317.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -311,7 +311,7 @@
      "h": 75.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -328,7 +328,7 @@
      "h": 51.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -345,7 +345,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -363,7 +363,7 @@
      "h": 32
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -381,7 +381,7 @@
      "h": 22
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -403,7 +403,7 @@
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -424,7 +424,7 @@
      "h": 60.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -443,7 +443,7 @@
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -460,7 +460,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -478,7 +478,7 @@
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -496,7 +496,7 @@
      "h": 27.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -518,7 +518,7 @@
      "h": 60.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -537,7 +537,7 @@
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -554,7 +554,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -572,7 +572,7 @@
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -590,7 +590,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -607,7 +607,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -625,7 +625,7 @@
      "h": 13
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -642,7 +642,7 @@
      "h": 3.25
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -659,7 +659,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "normal",
@@ -678,7 +678,7 @@
      "h": 60.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -697,7 +697,7 @@
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -714,7 +714,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -732,7 +732,7 @@
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -750,7 +750,7 @@
      "h": 22
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -772,7 +772,7 @@
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -793,7 +793,7 @@
      "h": 60.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -812,7 +812,7 @@
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -829,7 +829,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -847,7 +847,7 @@
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -865,7 +865,7 @@
      "h": 22
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -887,7 +887,7 @@
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -908,7 +908,7 @@
      "h": 213.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -925,7 +925,7 @@
      "h": 28
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -938,11 +938,11 @@
     "rect": {
      "x": 28,
      "y": 374.5,
-     "w": 116.83,
+     "w": 116.84,
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "600",
      "line-height": "18px",
@@ -960,7 +960,7 @@
      "h": 179.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -981,7 +981,7 @@
      "h": 161.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -998,7 +998,7 @@
      "h": 50
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1011,11 +1011,11 @@
     "rect": {
      "x": 49,
      "y": 427.75,
-     "w": 550.05,
+     "w": 550.59,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1028,11 +1028,11 @@
     "rect": {
      "x": 49,
      "y": 427.75,
-     "w": 550.05,
+     "w": 550.59,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -1044,13 +1044,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[2]/div[1]/div[1]/div[1]/span[1]",
     "tag": "span",
     "rect": {
-     "x": 615.05,
+     "x": 615.59,
      "y": 427.5,
      "w": 25.89,
      "h": 20
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -1064,13 +1064,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[2]/div[1]/div[1]/div[1]/span[2]",
     "tag": "span",
     "rect": {
-     "x": 656.94,
+     "x": 657.48,
      "y": 427.5,
-     "w": 44.81,
+     "w": 44.23,
      "h": 20
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -1084,13 +1084,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[2]/div[1]/div[1]/div[1]/button[1]",
     "tag": "button",
     "rect": {
-     "x": 717.75,
+     "x": 717.72,
      "y": 424.5,
-     "w": 53.25,
+     "w": 53.28,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -1111,7 +1111,7 @@
      "h": 60.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1126,11 +1126,11 @@
     "rect": {
      "x": 49,
      "y": 475.5,
-     "w": 590.73,
+     "w": 589.13,
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1143,11 +1143,11 @@
     "rect": {
      "x": 49,
      "y": 475.5,
-     "w": 590.73,
+     "w": 589.13,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -1161,11 +1161,11 @@
     "rect": {
      "x": 49,
      "y": 495,
-     "w": 590.73,
+     "w": 589.13,
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -1178,11 +1178,11 @@
     "rect": {
      "x": 49,
      "y": 494,
-     "w": 167.66,
+     "w": 169.25,
      "h": 17
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -1194,13 +1194,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[2]/div[1]/div[1]/div[2]/span[1]",
     "tag": "span",
     "rect": {
-     "x": 655.73,
+     "x": 654.13,
      "y": 483.25,
-     "w": 46.02,
+     "w": 47.59,
      "h": 20
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -1214,13 +1214,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[2]/div[1]/div[1]/div[2]/button[1]",
     "tag": "button",
     "rect": {
-     "x": 717.75,
+     "x": 717.72,
      "y": 480.25,
-     "w": 53.25,
+     "w": 53.28,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -1241,7 +1241,7 @@
      "h": 51
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1256,11 +1256,11 @@
     "rect": {
      "x": 49,
      "y": 539.25,
-     "w": 616.41,
+     "w": 616.38,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1273,11 +1273,11 @@
     "rect": {
      "x": 49,
      "y": 539.25,
-     "w": 616.41,
+     "w": 616.38,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -1289,13 +1289,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[2]/div[1]/div[1]/div[3]/span[1]",
     "tag": "span",
     "rect": {
-     "x": 681.41,
+     "x": 681.38,
      "y": 539,
      "w": 20.34,
      "h": 20
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -1309,13 +1309,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[2]/div[1]/div[1]/div[3]/button[1]",
     "tag": "button",
     "rect": {
-     "x": 717.75,
+     "x": 717.72,
      "y": 536,
-     "w": 53.25,
+     "w": 53.28,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -1336,7 +1336,7 @@
      "h": 172
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1353,7 +1353,7 @@
      "h": 28
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1366,11 +1366,11 @@
     "rect": {
      "x": 28,
      "y": 588,
-     "w": 111.19,
+     "w": 111.22,
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "600",
      "line-height": "18px",
@@ -1388,7 +1388,7 @@
      "h": 138
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1409,7 +1409,7 @@
      "h": 120
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1426,7 +1426,7 @@
      "h": 59.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1439,11 +1439,11 @@
     "rect": {
      "x": 49,
      "y": 638,
-     "w": 655.39,
+     "w": 655.41,
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1456,11 +1456,11 @@
     "rect": {
      "x": 49,
      "y": 638,
-     "w": 655.39,
+     "w": 655.41,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -1474,11 +1474,11 @@
     "rect": {
      "x": 49,
      "y": 657.5,
-     "w": 655.39,
+     "w": 655.41,
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -1490,13 +1490,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[3]/div[1]/div[1]/div[1]/button[1]",
     "tag": "button",
     "rect": {
-     "x": 720.39,
+     "x": 720.41,
      "y": 642.75,
-     "w": 50.61,
+     "w": 50.59,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -1517,7 +1517,7 @@
      "h": 60.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1536,7 +1536,7 @@
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1553,7 +1553,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -1571,7 +1571,7 @@
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -1589,7 +1589,7 @@
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -1610,7 +1610,7 @@
      "h": 111.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1627,7 +1627,7 @@
      "h": 28
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1640,11 +1640,11 @@
     "rect": {
      "x": 28,
      "y": 760,
-     "w": 97.09,
+     "w": 97.11,
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "600",
      "line-height": "18px",
@@ -1662,7 +1662,7 @@
      "h": 77.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1683,7 +1683,7 @@
      "h": 59.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1700,7 +1700,7 @@
      "h": 59.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1717,7 +1717,7 @@
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1734,7 +1734,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -1752,7 +1752,7 @@
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -1770,7 +1770,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1787,7 +1787,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1805,7 +1805,7 @@
      "h": 13
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1822,7 +1822,7 @@
      "h": 3.25
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1839,7 +1839,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "normal",
@@ -1858,7 +1858,7 @@
      "h": 264.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1875,7 +1875,7 @@
      "h": 28
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1888,11 +1888,11 @@
     "rect": {
      "x": 28,
      "y": 871.5,
-     "w": 101.97,
+     "w": 101.95,
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "600",
      "line-height": "18px",
@@ -1910,7 +1910,7 @@
      "h": 230.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1931,7 +1931,7 @@
      "h": 212.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1948,7 +1948,7 @@
      "h": 91.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1965,7 +1965,7 @@
      "h": 67.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -1982,7 +1982,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -2000,7 +2000,7 @@
      "h": 48
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -2018,7 +2018,7 @@
      "h": 22
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2040,7 +2040,7 @@
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2061,7 +2061,7 @@
      "h": 60.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2080,7 +2080,7 @@
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2097,7 +2097,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -2115,7 +2115,7 @@
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -2133,7 +2133,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2150,7 +2150,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2168,7 +2168,7 @@
      "h": 13
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2185,7 +2185,7 @@
      "h": 3.25
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2202,7 +2202,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "normal",
@@ -2221,7 +2221,7 @@
      "h": 60.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2236,11 +2236,11 @@
     "rect": {
      "x": 49,
      "y": 1074.5,
-     "w": 543.56,
+     "w": 543.55,
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2253,11 +2253,11 @@
     "rect": {
      "x": 49,
      "y": 1074.5,
-     "w": 543.56,
+     "w": 543.55,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -2271,11 +2271,11 @@
     "rect": {
      "x": 49,
      "y": 1094,
-     "w": 543.56,
+     "w": 543.55,
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -2287,13 +2287,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[5]/div[1]/div[1]/div[3]/label[1]",
     "tag": "label",
     "rect": {
-     "x": 608.56,
+     "x": 608.55,
      "y": 1082.5,
      "w": 72.13,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2304,13 +2304,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[5]/div[1]/div[1]/div[3]/label[1]/span[1]",
     "tag": "span",
     "rect": {
-     "x": 608.56,
+     "x": 608.55,
      "y": 1082.5,
      "w": 49.13,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2322,13 +2322,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[5]/div[1]/div[1]/div[3]/label[1]/svg[1]",
     "tag": "svg",
     "rect": {
-     "x": 663.69,
+     "x": 663.67,
      "y": 1085.75,
      "w": 13,
      "h": 13
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2339,13 +2339,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[5]/div[1]/div[1]/div[3]/label[1]/svg[1]/path[1]",
     "tag": "path",
     "rect": {
-     "x": 666.94,
+     "x": 666.92,
      "y": 1090.9,
      "w": 6.5,
      "h": 3.25
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2356,13 +2356,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[5]/div[1]/div[1]/div[3]/label[1]/select[1]",
     "tag": "select",
     "rect": {
-     "x": 608.56,
+     "x": 608.55,
      "y": 1082.5,
      "w": 72.13,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "normal",
@@ -2375,13 +2375,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[5]/div[1]/div[1]/div[3]/button[1]",
     "tag": "button",
     "rect": {
-     "x": 696.69,
+     "x": 696.67,
      "y": 1079.25,
-     "w": 74.31,
+     "w": 74.33,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -2401,7 +2401,7 @@
      "h": 159.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2418,7 +2418,7 @@
      "h": 28
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2431,11 +2431,11 @@
     "rect": {
      "x": 28,
      "y": 1136,
-     "w": 102.95,
+     "w": 102.94,
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "600",
      "line-height": "18px",
@@ -2453,7 +2453,7 @@
      "h": 125.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2474,7 +2474,7 @@
      "h": 107.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2491,7 +2491,7 @@
      "h": 107.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2508,7 +2508,7 @@
      "h": 83.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2525,7 +2525,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -2543,7 +2543,7 @@
      "h": 64
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -2557,11 +2557,11 @@
     "rect": {
      "x": 520.69,
      "y": 1214.75,
-     "w": 86.69,
+     "w": 86.7,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -2575,13 +2575,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[6]/div[1]/div[1]/div[1]/button[2]",
     "tag": "button",
     "rect": {
-     "x": 623.38,
+     "x": 623.39,
      "y": 1214.75,
      "w": 68.25,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -2595,13 +2595,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[6]/div[1]/div[1]/div[1]/button[3]",
     "tag": "button",
     "rect": {
-     "x": 707.63,
+     "x": 707.64,
      "y": 1214.75,
-     "w": 63.38,
+     "w": 63.36,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -2621,7 +2621,7 @@
      "h": 172
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2638,7 +2638,7 @@
      "h": 28
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2651,11 +2651,11 @@
     "rect": {
      "x": 28,
      "y": 1295.5,
-     "w": 70.77,
+     "w": 70.73,
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "600",
      "line-height": "18px",
@@ -2673,7 +2673,7 @@
      "h": 138
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2694,7 +2694,7 @@
      "h": 120
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2711,7 +2711,7 @@
      "h": 59.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2728,7 +2728,7 @@
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2745,7 +2745,7 @@
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -2763,7 +2763,7 @@
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -2781,7 +2781,7 @@
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -2799,7 +2799,7 @@
      "h": 60.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2814,11 +2814,11 @@
     "rect": {
      "x": 49,
      "y": 1406,
-     "w": 479.91,
+     "w": 479.86,
      "h": 35.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2831,11 +2831,11 @@
     "rect": {
      "x": 49,
      "y": 1406,
-     "w": 479.91,
+     "w": 479.86,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -2849,11 +2849,11 @@
     "rect": {
      "x": 49,
      "y": 1425.5,
-     "w": 479.91,
+     "w": 479.86,
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -2865,13 +2865,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[7]/div[1]/div[1]/div[2]/span[1]",
     "tag": "span",
     "rect": {
-     "x": 544.91,
+     "x": 544.86,
      "y": 1415.75,
      "w": 68.3,
      "h": 16
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -2883,13 +2883,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[7]/div[1]/div[1]/div[2]/button[1]",
     "tag": "button",
     "rect": {
-     "x": 629.2,
+     "x": 629.16,
      "y": 1410.75,
-     "w": 141.8,
+     "w": 141.84,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
@@ -2909,7 +2909,7 @@
      "h": 127.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2926,7 +2926,7 @@
      "h": 28
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2939,11 +2939,11 @@
     "rect": {
      "x": 28,
      "y": 1467.5,
-     "w": 52.02,
+     "w": 52.03,
      "h": 18
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "600",
      "line-height": "18px",
@@ -2961,7 +2961,7 @@
      "h": 93.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2982,7 +2982,7 @@
      "h": 75.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -2999,7 +2999,7 @@
      "h": 75.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -3012,11 +3012,11 @@
     "rect": {
      "x": 49,
      "y": 1517.5,
-     "w": 658.22,
+     "w": 658.2,
      "h": 51.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "400",
      "line-height": "19.5px",
@@ -3029,11 +3029,11 @@
     "rect": {
      "x": 49,
      "y": 1517.5,
-     "w": 658.22,
+     "w": 658.2,
      "h": 19.5
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "13px",
      "font-weight": "500",
      "line-height": "19.5px",
@@ -3047,11 +3047,11 @@
     "rect": {
      "x": 49,
      "y": 1537,
-     "w": 658.22,
+     "w": 658.2,
      "h": 32
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "400",
      "line-height": "16px",
@@ -3063,13 +3063,13 @@
     "path": "body/div[1]/div[1]/div[1]/section[8]/div[1]/div[1]/div[1]/button[1]",
     "tag": "button",
     "rect": {
-     "x": 723.22,
+     "x": 723.2,
      "y": 1530.25,
-     "w": 47.78,
+     "w": 47.8,
      "h": 26
     },
     "style": {
-     "font-family": "\"Noto Sans Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-family": "\"Noto Sans Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
      "font-size": "12px",
      "font-weight": "500",
      "line-height": "18px",
