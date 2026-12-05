@@ -4,20 +4,21 @@ import {
   isRetention,
   RETENTION_DAYS,
   type RetentionDays,
-} from '../../shared/launcher/clipboard';
+} from 'offlane-core/shared/launcher/clipboard';
 import {
   PERMISSION_TEXT,
   type PermissionRow,
-} from '../../shared/launcher/permissions';
+} from 'offlane-core/shared/launcher/permissions';
 import {
   acceleratorFromKey,
   FALLBACK_HOTKEY,
   formatAccelerator,
-} from '../../shared/launcher/hotkey';
+} from 'offlane-core/shared/launcher/hotkey';
 import type {
   LauncherSettingsPatch,
   LauncherSettingsState,
-} from '../../shared/launcher/types';
+} from 'offlane-core/shared/launcher/types';
+import type { LauncherKind, LauncherKindView } from '../../shared/launcherKind';
 import { ChevronRight } from './icons';
 import { LauncherChoices } from './LauncherChoices';
 import { LauncherPins } from './LauncherPins';
@@ -93,6 +94,7 @@ export function LauncherSettings() {
   return (
     <>
       <Section title="Launcher">
+        <LauncherKindRow />
         <Row
           label="Enable Launcher"
           note="Search apps, files and Offlane's tools from any app. It keeps running when Offlane's window is closed; ⌥⌘Q quits both."
@@ -507,6 +509,67 @@ export function LauncherSettings() {
           </button>
         </Row>
       </Section>
+      {error && (
+        <p role="alert" className="px-1 text-xs text-red-600">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
+const LAUNCHER_KINDS: readonly { value: LauncherKind; label: string }[] = [
+  { value: 'classic', label: 'Classic' },
+  { value: 'native', label: 'Native' },
+];
+
+/**
+ * Which launcher draws the launcher: Classic, the panel built into Offlane,
+ * or Native, the Mac app that comes inside it. Shown only where this copy
+ * of Offlane has the native one. Both show the same items and settings.
+ */
+function LauncherKindRow() {
+  const api = window.launcherKind;
+  const [view, setView] = useState<LauncherKindView | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    void api?.get().then(setView, (failure) => setError(errorText(failure)));
+  }, [api]);
+
+  if (!api || !view?.offered) return null;
+
+  const choose = async (value: string) => {
+    if (value !== 'classic' && value !== 'native') return;
+    setError('');
+    setBusy(true);
+    try {
+      setView(await api.set(value));
+    } catch (failure) {
+      setError(errorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Row
+        label="Launcher"
+        note={
+          busy
+            ? 'Switching…'
+            : 'Classic is built into Offlane. Native is a separate Mac app that keeps running when Offlane quits.'
+        }
+      >
+        <Select
+          label="Launcher"
+          value={view.kind}
+          options={LAUNCHER_KINDS}
+          onChange={(value) => void choose(value)}
+        />
+      </Row>
       {error && (
         <p role="alert" className="px-1 text-xs text-red-600">
           {error}

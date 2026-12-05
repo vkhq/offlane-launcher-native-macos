@@ -36,9 +36,8 @@ final class PanelFrameTests: XCTestCase {
         XCTAssertEqual(material.blendingMode, .behindWindow)
         XCTAssertEqual(material.state, .active)
         XCTAssertEqual(material.frame, content.bounds)
-        let mask = try XCTUnwrap(material.maskImage)
-        XCTAssertEqual(mask.capInsets.top, CGFloat(PanelFrame.materialRadius))
-        XCTAssertEqual(mask.resizingMode, .stretch)
+        XCTAssertEqual(material.layer?.cornerRadius, CGFloat(PanelFrame.materialRadius))
+        XCTAssertEqual(material.layer?.cornerCurve, .continuous)
         XCTAssertTrue(content.subviews.first === material, "the material is under the content")
 
         // What macOS gives a titled window here, for the M0 comparison.
@@ -61,36 +60,29 @@ final class PanelFrameTests: XCTestCase {
         XCTAssertTrue(panel.canBecomeKey)
         let layer = try XCTUnwrap(panel.contentView?.layer)
         XCTAssertEqual(layer.cornerRadius, 12)
+        XCTAssertEqual(layer.cornerCurve, .continuous)
         XCTAssertTrue(layer.masksToBounds)
-        XCTAssertEqual(panel.material?.maskImage?.capInsets.left, 12)
+        XCTAssertEqual(panel.material?.layer?.cornerRadius, 12)
+        XCTAssertEqual(panel.material?.layer?.cornerCurve, .continuous)
     }
 
-    /// The design's frame: its own 14 pt corners, dark whatever the
-    /// appearance, and its shadow in a click-through window behind it that
-    /// comes and goes with it.
-    func testTheDesignsCornersAndShadow() throws {
-        let frame = CGRect(x: 200, y: 200, width: 750, height: 474)
+    /// As the Electron window: a continuous 26.5 pt corner on the content
+    /// and the material, dark whatever the appearance, and the window
+    /// server's shadow (the fading picture casts none).
+    func testTheLaunchersCornersAndShadow() throws {
+        let frame = CGRect(x: 200, y: 200, width: 750, height: 475)
         let panel = LauncherPanel(contentRect: frame, corners: PanelFrame.corners)
         panel.setContent(NSView())
-        XCTAssertEqual(panel.contentView?.layer?.cornerRadius, 14)
-        XCTAssertFalse(panel.hasShadow)
+        let layer = try XCTUnwrap(panel.contentView?.layer)
+        XCTAssertEqual(layer.cornerRadius, 26.5)
+        XCTAssertEqual(layer.cornerCurve, .continuous)
+        XCTAssertEqual(panel.material?.layer?.cornerRadius, 26.5)
+        XCTAssertEqual(panel.material?.layer?.cornerCurve, .continuous)
+        XCTAssertTrue(panel.hasShadow)
         XCTAssertEqual(panel.appearance?.name, .darkAqua)
-        let shade = try XCTUnwrap(panel.shade)
-        XCTAssertTrue(shade.ignoresMouseEvents)
-        XCTAssertFalse(shade.canBecomeKey)
-        XCTAssertFalse(shade.isVisible)
-
-        panel.orderFront(nil)
-        defer { panel.orderOut(nil) }
-        XCTAssertTrue(shade.isVisible)
-        XCTAssertTrue(shade.parent === panel)
-        XCTAssertEqual(shade.frame, frame.insetBy(dx: -88, dy: -88))
-        panel.setFrame(frame.offsetBy(dx: 40, dy: 10), display: false)
-        XCTAssertEqual(shade.frame, frame.offsetBy(dx: 40, dy: 10).insetBy(dx: -88, dy: -88))
-        XCTAssertEqual(shade.alphaValue, 1)
-        panel.orderOut(nil)
-        XCTAssertFalse(shade.isVisible)
-        XCTAssertNil(shade.parent)
+        XCTAssertEqual(panel.childWindows?.count ?? 0, 0, "no window of its own for the shadow")
+        let picture = LauncherPanel(contentRect: frame, corners: PanelFrame.corners, castsShadow: false)
+        XCTAssertFalse(picture.hasShadow)
     }
 
     func testControllerUsesTheConfiguredFrame() throws {

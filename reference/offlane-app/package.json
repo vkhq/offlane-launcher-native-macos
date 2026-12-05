@@ -14,6 +14,7 @@
   "scripts": {
     "prestart": "scripts/stop-dev.sh",
     "start": "electron-forge start",
+    "dev": "node scripts/dev.mjs",
     "stop": "scripts/stop-dev.sh",
     "package": "electron-forge package",
     "make": "electron-forge make",
@@ -24,22 +25,23 @@
     "secrets": "gitleaks dir . --redact --no-banner --verbose",
     "secrets:history": "gitleaks git . --redact --no-banner --verbose",
     "fetch-binaries": "node scripts/fetch-binaries.mjs",
-    "publish-toolkits": "node scripts/publish-toolkits.mjs",
     "build:ffmpeg-mac": "scripts/build-ffmpeg-lgpl-mac.sh",
     "build:window-appearance": "scripts/build-window-appearance.sh",
     "build:quick-look": "scripts/build-quick-look.sh",
-    "build:launcher-native": "scripts/build-launcher-native.sh",
-    "build:helper": "scripts/build-helper.sh",
     "test:unit": "tsx --test \"src/tests/unit/**/*.test.ts\"",
-    "test:integration": "tsx src/tests/integration.ts",
     "test:e2e": "node src/tests/e2e/tabs.mjs",
     "test:download": "node src/tests/e2e/download.mjs",
     "test:download:online": "node src/tests/e2e/download.mjs --online",
     "new-tool": "node scripts/new-tool.mjs",
     "pdf-bench": "tsx scripts/pdf-bench/server.ts",
+    "start-time": "tsx scripts/start-time/run.ts",
     "banners": "node scripts/bake-banners.mjs",
     "icons": "node scripts/make-icons.mjs",
     "prepare": "git config core.hooksPath .githooks || exit 0"
+  },
+  "nativeLauncher": {
+    "version": "0.1.2",
+    "sha256": "9851dfa519d773d01e72e15c237128946db64fe70dd67633df07d608e5815447"
   },
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
@@ -87,6 +89,7 @@
     "fuzzysort": "4.0.2",
     "mathjs": "15.3.0",
     "mupdf": "1.28.6",
+    "offlane-core": "https://github.com/vkhq/offlane-core/releases/download/v1.6.7/offlane-core-1.6.7.tgz",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-markdown": "10.1.0",

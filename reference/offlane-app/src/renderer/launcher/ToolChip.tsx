@@ -1,4 +1,4 @@
-import type { LauncherItem } from '../../shared/launcher/types';
+import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 import { X } from '../components/icons';
 import { toolIcon } from './ResultList';
 
@@ -18,7 +18,7 @@ type ToolChipProps = {
 export function ToolChip({ tool, toolId, onBack }: ToolChipProps) {
   const Icon = toolIcon(toolId);
   return (
-    <span className="flex h-6.5 shrink-0 items-center rounded-md border border-launcher-line bg-launcher-bar text-[12px] font-medium text-white">
+    <span className="flex h-launcher-chip shrink-0 items-center rounded-launcher-chip-css squircle border border-launcher-line bg-launcher-bar text-launcher-small font-medium text-launcher-ink">
       <span className="flex h-full items-center gap-1.5 pr-1.5 pl-1">
         {Icon && (
           <Icon size={14} className="ml-0.5 shrink-0 text-launcher-soft" />
@@ -36,7 +36,7 @@ export function ToolChip({ tool, toolId, onBack }: ToolChipProps) {
           event.preventDefault();
           onBack();
         }}
-        className="flex h-full items-center rounded-r-md px-1 text-launcher-soft hover:bg-launcher-line hover:text-white"
+        className="flex h-full items-center rounded-r-launcher-chip-css squircle px-1 text-launcher-soft hover:bg-launcher-line hover:text-launcher-ink"
       >
         <X size={12} />
       </button>

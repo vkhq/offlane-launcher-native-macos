@@ -15,10 +15,17 @@ import {
   type Reading,
   readCalculation,
   separatorsOf,
-} from './nl';
-import { readTime } from './time';
-import type { CalcOutcome, Moment } from './types';
-import { EXTRA_UNITS, labelOfUnit, unitNames } from './units';
+} from 'offlane-core/shared/launcher/calc/nl';
+import { readTime } from 'offlane-core/shared/launcher/calc/time';
+import type {
+  CalcOutcome,
+  Moment,
+} from 'offlane-core/shared/launcher/calc/types';
+import {
+  EXTRA_UNITS,
+  labelOfUnit,
+  unitNames,
+} from 'offlane-core/shared/launcher/calc/units';
 
 const math = create(all);
 for (const [name, definition] of EXTRA_UNITS) math.createUnit(name, definition);

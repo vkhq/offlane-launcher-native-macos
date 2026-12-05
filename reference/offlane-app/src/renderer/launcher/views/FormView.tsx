@@ -1,13 +1,13 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
-import { automaticIcon } from '../../../shared/launcher/quicklinks';
+import { automaticIcon } from 'offlane-core/shared/launcher/quicklinks';
 import type {
   FormField,
   FormOption,
   FormToolResult,
   FormValues,
   FormView as Form,
-} from '../../../shared/launcher/views';
+} from 'offlane-core/shared/launcher/views';
 import { Kbd } from '../Footer';
 import { Dropdown } from './form/Dropdown';
 import { HotkeyField } from './form/HotkeyField';
@@ -128,7 +128,7 @@ export function FormView({
             tabIndex={-1}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => void onTool('aside')}
-            className="text-[12px] font-medium text-launcher-soft underline underline-offset-3 hover:text-white"
+            className="text-launcher-small font-medium text-launcher-soft underline underline-offset-3 hover:text-launcher-ink"
           >
             {view.aside}
           </button>
@@ -177,7 +177,7 @@ export function FormView({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 px-2 pb-2 *:pointer-events-auto">
         <span role="status" className="flex min-w-0">
           {label && (
-            <span className="flex h-9 min-w-0 items-center rounded-full border border-launcher-line bg-launcher-menu/90 px-3.5 text-[13px] font-medium text-launcher-soft backdrop-blur-xl">
+            <span className="flex h-launcher-bar min-w-0 items-center rounded-launcher-pill-css squircle border border-launcher-line bg-launcher-menu/90 px-3.5 text-launcher-body font-medium text-launcher-soft backdrop-blur-launcher-glass">
               <span className="truncate">{label}</span>
             </span>
           )}
@@ -188,7 +188,7 @@ export function FormView({
           disabled={busy}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => void submit()}
-          className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-launcher-line bg-launcher-menu/90 pr-2.5 pl-3.5 text-[13px] font-medium text-white backdrop-blur-xl"
+          className="flex h-launcher-bar shrink-0 items-center gap-1 rounded-launcher-pill-css squircle border border-launcher-line bg-launcher-menu/90 pr-2.5 pl-3.5 text-launcher-body font-medium text-launcher-ink backdrop-blur-launcher-glass"
         >
           <span className="mr-1">{view.submit}</span>
           <Kbd>⌘</Kbd>
@@ -253,17 +253,17 @@ function Field({
   const described = note ? `${id}-note` : undefined;
   const invalid = error !== '';
   return (
-    <div className="mb-5 grid last:mb-0 grid-cols-[178px_364px] gap-x-6">
+    <div className="mb-5 grid last:mb-0 grid-cols-[var(--spacing-launcher-form-label)_var(--spacing-launcher-form-field)] gap-x-launcher-form-gap">
       <label
         id={`${id}-label`}
         htmlFor={id}
-        className="pt-2 text-right text-[12px] font-medium text-launcher-soft"
+        className="pt-2 text-right text-launcher-small font-medium text-launcher-soft"
       >
         {field.label}
       </label>
       <div className="min-w-0">
         {field.kind === 'text' && trailing ? (
-          <div className={`${boxClass(invalid)} flex h-8.5`}>
+          <div className={`${boxClass(invalid)} flex h-launcher-field`}>
             <input
               id={id}
               data-field={field.id}
@@ -272,6 +272,7 @@ function Field({
               spellCheck={false}
               autoComplete="off"
               aria-invalid={invalid}
+              aria-required={field.required || undefined}
               aria-describedby={described}
               onChange={(event) => onChange(event.target.value)}
               className={`${inputClass} min-w-0 flex-1 px-3 select-text`}
@@ -316,7 +317,7 @@ function Field({
             checked={value === true}
             aria-describedby={described}
             onChange={(event) => onChange(event.target.checked)}
-            className="mt-2 size-4 accent-white"
+            className="mt-2 size-launcher-checkbox rounded-launcher-checkbox-css squircle accent-launcher-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-launcher-focus"
           />
         ) : (
           <Dropdown
@@ -331,7 +332,7 @@ function Field({
         {note && (
           <p
             id={described}
-            className={`px-0.5 pt-2 text-[12px] leading-[14px] font-medium ${error ? 'text-red-400' : 'text-launcher-soft'}`}
+            className={`px-0.5 pt-2 text-launcher-small leading-launcher-note font-medium ${error ? 'text-launcher-error' : 'text-launcher-soft'}`}
           >
             {error ||
               hintParts(field.hint ?? '', () => setPlaceholders((n) => n + 1))}
@@ -352,7 +353,7 @@ const hintParts = (hint: string, onOpen: () => void): ReactNode =>
         tabIndex={-1}
         onMouseDown={(event) => event.preventDefault()}
         onClick={onOpen}
-        className="text-purple-400 hover:text-purple-300"
+        className="text-launcher-insert hover:text-launcher-insert-hover"
       >
         {part}
       </button>

@@ -18,25 +18,59 @@ import Testing
         }
     }
 
-    /// Values the visual spec states, as the generator resolved them.
-    @Test func theSpecsNumbers() {
+    /// The launcher's own tokens (launcher.css @theme), as the generator
+    /// resolved them: the values the Electron launcher draws with.
+    @Test func theLaunchersTokens() {
+        typealias L = Tokens.Launcher
         #expect(Tokens.Panel.width == 750)
         #expect(Tokens.Panel.height == 475)
         #expect(Tokens.Panel.maxShare == 0.7)
-        #expect(Tokens.Spacing.s9_5 == 38)  // a row
-        #expect(Tokens.Spacing.s16 == 64)  // the search row
-        #expect(Tokens.Spacing.s80 == 320)  // the action panel
-        #expect(Tokens.Radius.px10 == 10)  // a row
-        #expect(Tokens.FontSize.px17.size == 17)  // the field
-        #expect(Tokens.FontSize.body.size == 13)
+        #expect(L.Size.header == 64)
+        #expect(L.Size.row == 38)
+        #expect(L.Size.menu == 320)
+        #expect(L.Size.keycap == 18)
+        #expect(L.Radius.panel == 26.5)
+        #expect(L.Radius.row == 11)
+        #expect(L.Radius.pill == 9999)
+        #expect(L.Radius.menu == 12)
+        #expect(L.Radius.keycap == 5)
+        #expect(L.Radius.field == 11)
+        #expect(L.Text.large == 17)
+        #expect(L.Text.body == 13)
+        #expect(L.Leading.note == 14)
+        #expect(Tokens.LineHeight.launcherNote.points(forFontSize: 12) == 14)
+        #expect(Tokens.LineHeight.base.points(forFontSize: 13) == 19.5)
         #expect(Tokens.Weight.medium == 500)
         #expect(Tokens.Opacity.fadeFrom == 0.85)
-        #expect(close(Tokens.Color.launcherTint.p3, RGBA(12.0 / 255, 12.0 / 255, 12.0 / 255, 0.6)))
-        #expect(Tokens.Color.launcherSoft.p3 == RGBA(1, 1, 1, 0.6))
-        #expect(close(Tokens.Color.launcherMenu.sRGB, RGBA(46.0 / 255, 46.0 / 255, 46.0 / 255, 1)))
-        #expect(Tokens.FontFamily.sans.first == "Inter Variable")
-        #expect(Tokens.Shadow.popup.count == 2)
-        #expect(Tokens.Shadow.popup[1].blur == 50)
+        #expect(close(L.Color.tint.p3, RGBA(12.0 / 255, 12.0 / 255, 12.0 / 255, 0.6)))
+        #expect(close(L.IncreaseContrast.tint.p3, RGBA(12.0 / 255, 12.0 / 255, 12.0 / 255, 0.85)))
+        #expect(L.Color.soft.p3 == RGBA(1, 1, 1, 0.6))
+        #expect(L.IncreaseContrast.soft.p3 == RGBA(1, 1, 1, 0.85))
+        #expect(L.IncreaseContrast.all.count == 10)
+        #expect(L.IncreaseContrast.all.keys.allSatisfy { L.Color.all[$0] != nil })
+        #expect(close(L.Color.menu.sRGB, RGBA(46.0 / 255, 46.0 / 255, 46.0 / 255, 1)))
+        #expect(L.Color.error == Tokens.Color.red400)
+        #expect(L.fontFamily.first == "Inter Variable")
+        #expect(L.Shadow.menu.count == 2)
+        #expect(L.Shadow.menu[0].spread == 0.5)
+        #expect(L.Shadow.menu[1].blur == 50)
+        #expect(L.Shadow.tile.allSatisfy { $0.isInset })
+        #expect(L.Blur.glass == 24)
+        #expect(L.squircleExponent == 1.585)
+    }
+
+    /// The parts' values (`Look`) are the tokens', as the components use them.
+    @Test func thePartsAreTheTokens() {
+        #expect(Look.searchHeight == 64)
+        #expect(Look.searchSide == 16)
+        #expect(Look.rowRadius == 11)
+        #expect(Look.menuRowRadius == 8)
+        #expect(Look.Font.field.size == 17 && Look.Font.field.weight == 500)
+        #expect(Look.Font.row.lineHeight == 19.5)
+        #expect(Look.Font.caption.lineHeight == 16.5)
+        #expect(Look.Font.note.lineHeight == 14)
+        #expect(Look.listBottom == 60)
+        #expect(Look.formLabel == 178 && Look.formField == 364 && Look.formGap == 24)
     }
 
     /// Tailwind's oklch palette lies partly outside sRGB, so those colours must

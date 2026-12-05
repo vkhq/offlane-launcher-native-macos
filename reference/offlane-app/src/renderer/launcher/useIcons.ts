@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import type { LauncherItem } from '../../shared/launcher/types';
+import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 
 /** The most keys one `launcher:icons` call may carry. */
 const BATCH = 30;

@@ -1,0 +1,344 @@
+import Foundation
+
+/// The launcher's parts as the Electron launcher's components draw them,
+/// each value one of the generated tokens (`Tokens`, from launcher.css and
+/// theme.css at `APP_PIN`), named for the part that uses it and citing the
+/// component's class. Nothing here is a value of its own: where a
+/// component gives a size only as an icon's `size` prop (not in the CSS),
+/// it is the token of the same number, and says so.
+public enum Look {
+    private typealias L = Tokens.Launcher
+    private typealias S = Tokens.Spacing
+
+    // MARK: The panel (size.ts, launcher.css, window.ts)
+
+    public static let panelWidth = CGFloat(Tokens.Panel.width)
+    public static let panelHeight = CGFloat(Tokens.Panel.height)
+    /// --radius-launcher-panel, a continuous corner.
+    public static let panelRadius = L.Radius.panel
+
+    // MARK: The search row (LauncherApp: label.flex.h-launcher-header.gap-3.px-4)
+
+    public static let searchHeight = L.Size.header
+    public static let searchGap = S.s3
+    public static let searchSide = S.s4
+    /// `<Search size={22}>`: the tile's size (22).
+    public static let searchIcon = L.Size.tile
+    /// `opacity-40` on the magnifier.
+    public static let searchIconOpacity = Tokens.Opacity.o40
+    /// The pin and a view's Back: size-launcher-chip.
+    public static let chip = L.Size.chip
+    public static let chipRadius = L.Radius.chip
+    /// `<MapPin size={14}>`, `<ChevronLeft size={14}>`: 3.5 steps.
+    public static let chipIcon = S.s3_5
+    /// A plain Back (a form's): `<ChevronLeft size={20}>`, 5 steps.
+    public static let plainBackIcon = S.s5
+    /// Back's box: rounded-launcher-button.
+    public static let buttonRadius = L.Radius.button
+
+    // MARK: A list view's filter (ListView: h-7 px-2.5 gap-1.5, rounded-launcher-button)
+
+    public static let filterHeight = S.s7
+    public static let filterSide = S.s2_5
+    public static let filterGap = S.s1_5
+    /// `<ChevronDown size={11} strokeWidth={3}>`: the caption's size.
+    public static let filterChevron = L.Text.caption
+    public static let filterChevronStroke = Tokens.BorderWidth.px2 + Tokens.BorderWidth.px1
+
+    // MARK: The list (ResultList: px-2 pb-1, in a scroller with pb-14 and mask-b-from-85%)
+
+    public static let listSide = S.s2
+    /// Room under the last row: the scroller's pb-14 and the list's pb-1.
+    public static let listBottom = S.s14 + S.s1
+    /// Where the list's bottom fade starts, as a share of its height.
+    public static let fadeFrom = Tokens.Opacity.fadeFrom
+    /// A section's heading: h-launcher-heading items-end px-2 pb-1.5.
+    public static let headerHeight = L.Size.heading
+    public static let headerSide = S.s2
+    public static let headerBottom = S.s1_5
+    /// A row: h-launcher-row (h-launcher-answer), gap-3, px-2, rounded-launcher-row.
+    public static let rowHeight = L.Size.row
+    public static let answerHeight = L.Size.answer
+    public static let rowGap = S.s3
+    public static let rowSide = S.s2
+    public static let rowRadius = L.Radius.row
+    /// A row's tile, and an app's icon (-m-0.5 size-launcher-app-icon).
+    public static let tile = L.Size.tile
+    public static let tileRadius = L.Radius.tile
+    public static let appIcon = L.Size.appIcon
+    public static let appIconOutset = S.s0_5
+    /// A tile's line icon: `<Icon size={16} strokeWidth={2.4}>` (RowIcon).
+    public static let tileIcon = S.s4
+    /// The kind at the right: ml-auto pl-3.
+    public static let kindLeading = S.s3
+    /// A file's name keeps at most this share of the row (max-w-[70%]).
+    public static let titleShare: CGFloat = 0.7
+    /// An alias beside a title: rounded-launcher-keycap, px-1.5.
+    public static let aliasSide = S.s1_5
+    /// Dimmed rows: opacity-40.
+    public static let dimmed = Tokens.Opacity.o40
+    /// A note under the rows: px-4 pt-1 pb-3; the empty words: pt-3 pb-6.
+    public static let noteSide = S.s4
+    public static let noteTop = S.s1
+    public static let noteBottom = S.s3
+    public static let emptyTop = S.s3
+    public static let emptyBottom = S.s6
+
+    // MARK: The footer (Footer: px-2 pb-2 gap-3; pills h-launcher-bar)
+
+    public static let footerSide = S.s2
+    public static let footerBottom = S.s2
+    public static let footerGap = S.s3
+    public static let barHeight = L.Size.bar
+    /// What is said at the left: px-3.5.
+    public static let saidSide = S.s3_5
+    /// The action pill: pl-3.5 pr-2.5 gap-1; labels mr-1, the later ones ml-3.
+    public static let pillLeading = S.s3_5
+    public static let pillTrailing = S.s2_5
+    public static let pillGap = S.s1
+    public static let labelAfter = S.s1
+    public static let labelBefore = S.s3
+    /// The first label at most max-w-60, a second at most max-w-44.
+    public static let firstLabelWidth = S.s60
+    public static let secondLabelWidth = S.s44
+    /// A key: size-launcher-keycap rounded-launcher-keycap.
+    public static let keycap = L.Size.keycap
+    public static let keycapRadius = L.Radius.keycap
+    /// Every line round a pill, key or field: border (1 px).
+    public static let line = Tokens.BorderWidth.px1
+
+    // MARK: A list view's detail at the side (ListView DetailPane: w-64 px-4 pb-14, mt-3, py-1.5)
+
+    public static let sideWidth = S.s64
+    public static let sidePadding = S.s4
+    public static let sideBottom = S.s14
+    public static let sideGap = S.s3
+    public static let factPadding = S.s1_5
+    /// Its picture: rounded-launcher-code-block, max-h-44; a colour h-20.
+    public static let sampleRadius = L.Radius.codeBlock
+    public static let sampleHeight = S.s44
+    public static let swatchHeight = S.s20
+
+    // MARK: A detail view (DetailView: px-5 pb-6, facts w-52 px-4 py-2)
+
+    public static let pageSide = S.s5
+    public static let pageBottom = S.s6
+    public static let factsWidth = S.s52
+    public static let factsSide = S.s4
+    public static let factsGap = S.s2
+    public static let factsBottom = S.s4
+    /// Headings' room: h1 mt-1 mb-2, h2 mt-4 mb-1.5, h3 mt-3 mb-1; p my-2.
+    public static let paragraphGap = S.s2
+    public static let heading1Top = S.s1
+    public static let heading2Top = S.s4
+    public static let heading2Bottom = S.s1_5
+    public static let heading3Top = S.s3
+    public static let heading3Bottom = S.s1
+    public static let itemGap = S.s1
+    public static let ruleGap = S.s4
+    /// Lists' indent (pl-5) and a quote's line (border-l-2, pl-3).
+    public static let listIndent = S.s5
+    public static let quoteIndent = S.s3
+    public static let quoteLine = Tokens.BorderWidth.px2
+    /// A block of code: p-3, rounded-launcher-code-block.
+    public static let codePadding = S.s3
+    public static let codeRadius = L.Radius.code
+    public static let codeBlockRadius = L.Radius.codeBlock
+
+    // MARK: The ⌘K panel (ActionPanel)
+
+    /// absolute right-2 bottom-launcher-menu-bottom w-launcher-menu
+    public static let menuWidth = L.Size.menu
+    public static let menuRight = S.s2
+    public static let menuBottom = L.Size.menuBottom
+    public static let menuRadius = L.Radius.menu
+    /// Its title: px-4 pt-2.5 pb-1.
+    public static let menuTitleSide = S.s4
+    public static let menuTitleTop = S.s2_5
+    public static let menuTitleBottom = S.s1
+    /// Its list: max-h-launcher-menu-list, px-1.5 pb-1.5.
+    public static let menuList = L.Size.menuList
+    public static let menuListSide = S.s1_5
+    public static let menuListBottom = S.s1_5
+    /// A later group: mt-1 border-t pt-1; its heading px-2.5 pt-1 pb-0.5.
+    public static let menuGroupGap = S.s1
+    public static let menuHeadingSide = S.s2_5
+    public static let menuHeadingTop = S.s1
+    public static let menuHeadingBottom = S.s0_5
+    /// A row: h-launcher-menu-row gap-2 px-2.5 rounded-launcher-menu-row.
+    public static let menuRow = L.Size.menuRow
+    public static let menuRowGap = S.s2
+    public static let menuRowSide = S.s2_5
+    public static let menuRowRadius = L.Radius.menuRow
+    /// An action's glyph: 16 on its 16-unit grid (ActionGlyph); a tool's
+    /// icon 18 (`size={18}`, -m-px).
+    public static let menuGlyph = S.s4
+    public static let menuToolIcon = S.s4_5
+    /// "N more" (py-1.5) and "No actions" (py-2): px-2.5.
+    public static let menuNoteSide = S.s2_5
+    public static let menuMoreTop = S.s1_5
+    public static let menuEmptyTop = S.s2
+    /// The filter: h-launcher-menu-filter border-t px-4.
+    public static let menuFilter = L.Size.menuFilter
+    public static let menuFilterSide = S.s4
+
+    // MARK: A form (FormView, form/parts.tsx)
+
+    /// The scroller: pt-1.5 pb-12; each field mb-5.
+    public static let formTop = S.s1_5
+    public static let formBottom = S.s12
+    public static let formRowGap = S.s5
+    /// The label's column, the field's, and the gap: grid-cols, gap-x-launcher-form-gap.
+    public static let formLabel = L.Size.formLabel
+    public static let formField = L.Size.formField
+    public static let formGap = L.Size.formGap
+    /// The label: pt-2, right-aligned.
+    public static let formLabelTop = S.s2
+    /// A field's box: rounded-launcher-field, border, bg-launcher-field;
+    /// focused: border-launcher-focus-edge and ring-1 ring-launcher-focus.
+    public static let field = L.Size.field
+    public static let fieldTall = L.Size.fieldTall
+    public static let textBox = L.Size.textBox
+    public static let fieldRadius = L.Radius.field
+    public static let fieldSide = S.s3
+    public static let fieldTextTop = S.s2
+    public static let ring = Tokens.BorderWidth.ring1
+    /// A button in a field: size-launcher-field-button rounded-launcher-button, right-1.5 bottom-1.5 gap-1.5.
+    public static let fieldButton = L.Size.fieldButton
+    public static let fieldButtonInset = S.s1_5
+    /// A note under a field: px-0.5 pt-2, leading-launcher-note.
+    public static let noteInset = S.s0_5
+    public static let noteGap = S.s2
+    public static let noteLeading = L.Leading.note
+    /// A checkbox: size-launcher-checkbox rounded-launcher-checkbox, mt-2.
+    public static let checkbox = L.Size.checkbox
+    public static let checkboxRadius = L.Radius.checkbox
+    public static let checkboxTop = S.s2
+    /// A dropdown's box: gap-2 px-3; its chevron `<ChevronDown size={14}>`.
+    public static let dropdownGap = S.s2
+    public static let dropdownChevron = S.s3_5
+    /// A tag: h-launcher-tag rounded-launcher-chip pr-1 pl-2 gap-1; the box px-1.5 py-1 gap-1.5.
+    public static let tag = L.Size.tag
+    public static let tagLeading = S.s2
+    public static let tagTrailing = S.s1
+    public static let tagGap = S.s1
+    public static let tagsSide = S.s1_5
+    public static let tagsTop = S.s1
+    /// A quicklink's icon in its field: border-l my-1.5 px-3 gap-2.5, a 18 pt tile.
+    public static let iconPickerSide = S.s3
+    public static let iconPickerGap = S.s2_5
+    public static let iconPickerInset = S.s1_5
+    public static let iconTile = L.Size.iconTile
+    public static let iconTileRadius = L.Radius.iconTile
+    /// The icon on it, and the picker's chevron: `size={12}`.
+    public static let iconGlyph = S.s3
+    /// The form's bar: as the footer's, its pills over frosted glass (bg-launcher-menu/90 backdrop-blur-launcher-glass).
+    public static let glassOpacity = 0.9
+    public static let glassBlur = L.Blur.glass
+
+    // MARK: A choice's menu (form/Menu.tsx)
+
+    /// Its filter: h-launcher-dropdown-filter border-b px-4.
+    public static let choiceFilter = L.Size.dropdownFilter
+    public static let choiceFilterSide = S.s4
+    /// Its list: p-2; each row h-launcher-dropdown-row gap-2 px-2 rounded-launcher-dropdown.
+    public static let choicePadding = S.s2
+    public static let choiceRow = L.Size.dropdownRow
+    public static let choiceRowGap = S.s2
+    public static let choiceRowSide = S.s2
+    public static let choiceRowRadius = L.Radius.dropdown
+    /// Between groups: mx-1 my-2 border-t; "No matches" px-2 py-1.5.
+    public static let choiceRuleSide = S.s1
+    public static let choiceRuleGap = S.s2
+    public static let choiceNoneTop = S.s1_5
+    /// Menu.tsx's own measures (its constants, not tokens): the filter with
+    /// its line, a row, a rule with its room, the list's padding, "No
+    /// results"; at most 280 tall (about six rows), 240 wide when not as
+    /// wide as what it opens from, 6 from it, at least 120 of room.
+    public static let choiceSearch = L.Size.dropdownFilter + Tokens.BorderWidth.px1
+    public static let choiceRule = 2 * S.s2 + Tokens.BorderWidth.px1
+    public static let choiceNone = 2 * S.s1_5 + L.Text.small * Tokens.LineHeight.base.value
+    public static let choiceMaxHeight: CGFloat = 280
+    public static let choiceNarrow: CGFloat = 240
+    public static let choiceGap: CGFloat = 6
+    public static let choiceMinRoom: CGFloat = 120
+
+    // MARK: Text (Inter; launcher.css --text-launcher-*)
+
+    /// Every line is 1.5 times its text (Tailwind's preflight on html,
+    /// which the launcher's text sizes don't change).
+    public static let lineFactor = Tokens.LineHeight.base.value
+    public static let medium = Double(Tokens.Weight.medium)
+    public static let semibold = Double(Tokens.Weight.semibold)
+    public static let regular = medium - 100
+    /// <strong> (preflight's `bolder` from the regular weight).
+    public static let bold = semibold + 100
+
+    public enum Font {
+        private static func f(_ size: CGFloat, _ weight: Double) -> LauncherFont {
+            LauncherFont(size: size, lineHeight: size * Look.lineFactor, weight: weight)
+        }
+
+        /// The search field: text-launcher-large font-medium.
+        public static let field = f(L.Text.large, Look.medium)
+        /// A view's title in its top row: text-launcher-title font-medium.
+        public static let title = f(L.Text.title, Look.medium)
+        /// Rows: text-launcher-body font-medium.
+        public static let row = f(L.Text.body, Look.medium)
+        /// The calculator's answer: text-launcher-answer.
+        public static let answer = f(L.Text.answer, Look.medium)
+        /// Headings, keys and aliases: text-launcher-caption (headings font-medium).
+        public static let caption = f(L.Text.caption, Look.medium)
+        public static let key = f(L.Text.caption, Look.regular)
+        /// Notes, labels and the footer: text-launcher-small (font-medium in pills and labels).
+        public static let small = f(L.Text.small, Look.regular)
+        public static let smallMedium = f(L.Text.small, Look.medium)
+        /// Body text not in a row (a field's text, ⌘K's filter): text-launcher-body.
+        public static let body = f(L.Text.body, Look.regular)
+        /// A form's bar: text-launcher-body font-medium.
+        public static let bodyMedium = f(L.Text.body, Look.medium)
+        /// A page's headings: h1 large, h2 heading, h3 body, font-semibold.
+        public static let heading1 = f(L.Text.large, Look.semibold)
+        public static let heading2 = f(L.Text.heading, Look.semibold)
+        public static let heading3 = f(L.Text.body, Look.semibold)
+        /// A page's text: text-launcher-body leading-relaxed.
+        public static let page = LauncherFont(
+            size: L.Text.body, lineHeight: L.Text.body * Tokens.LineHeight.relaxed.value, weight: Look.regular)
+        /// A field's note: text-launcher-small leading-launcher-note font-medium.
+        public static let note = LauncherFont(size: L.Text.small, lineHeight: L.Leading.note, weight: Look.medium)
+        /// Text as it is (font-mono: the system's monospaced face):
+        /// text-launcher-small, leading-relaxed at the side, leading-snug
+        /// on a page.
+        public static let sideText = LauncherFont(
+            size: L.Text.small, lineHeight: L.Text.small * Tokens.LineHeight.relaxed.value, weight: Look.regular)
+        public static let pageCode = LauncherFont(
+            size: L.Text.small, lineHeight: L.Text.small * Tokens.LineHeight.snug.value, weight: Look.regular)
+        /// A tall field's text: leading-snug.
+        public static let textBox = LauncherFont(
+            size: L.Text.body, lineHeight: L.Text.body * Tokens.LineHeight.snug.value, weight: Look.regular)
+    }
+}
+
+/// The Settings window's measures. It is a standard macOS Settings window
+/// (a grouped form in system controls), not a launcher surface, so the
+/// launcher's CSS doesn't cover it; these are its own.
+public enum SettingsLook {
+    public static let width: CGFloat = 620
+    public static let height: CGFloat = 460
+    /// The hotkey recorder's box.
+    public static let hotkeyWidth: CGFloat = 128
+    public static let hotkeyHeight: CGFloat = 28
+    public static let hotkeyRadius: CGFloat = 6
+    /// Its edge, and while recording.
+    public static let edge: CGFloat = 1
+    public static let recordingEdge: CGFloat = 2
+    /// A hotkey capsule's padding.
+    public static let capsuleSide: CGFloat = 8
+    public static let capsuleTop: CGFloat = 2
+}
+
+/// The notice shown while the panel isn't up: the footer's said pill,
+/// held this far over the bottom of the screen.
+public enum NoticeLook {
+    public static let lift: CGFloat = 140
+}

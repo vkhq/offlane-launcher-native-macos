@@ -1,5 +1,8 @@
-import { ACTION_KEYS } from '../../shared/launcher/commands';
-import type { ActionId, LauncherItem } from '../../shared/launcher/types';
+import { ACTION_KEYS } from 'offlane-core/shared/launcher/commands';
+import type {
+  ActionId,
+  LauncherItem,
+} from 'offlane-core/shared/launcher/types';
 
 /** How far a key moves the selection: ↑/↓, or Ctrl-P/Ctrl-N as in Emacs and
  *  macOS text fields. Wraps around at either end. */

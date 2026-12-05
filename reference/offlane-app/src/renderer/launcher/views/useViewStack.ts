@@ -5,7 +5,7 @@ import {
   type LauncherView,
   type OpenView,
   stackReducer,
-} from '../../../shared/launcher/views';
+} from 'offlane-core/shared/launcher/views';
 
 /** The views open over the search, kept up to date with main's patches. */
 export function useViewStack() {

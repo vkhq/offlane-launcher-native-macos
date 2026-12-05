@@ -1,8 +1,8 @@
 // What is dropped on the launcher: files, a link or text, and, while it is
 // still being dragged, what kinds of files they are. No Electron, Node or
 // React imports, so the page and the unit tests load it.
-import type { FileKind } from '../fileKinds';
-import { asWebLink } from './urls';
+import type { FileKind } from 'offlane-core/shared/fileKinds';
+import { asWebLink } from 'offlane-core/shared/launcher/urls';
 
 /** The longest text put in the search field: as long as a search may be. */
 export const MAX_FIELD_TEXT = 1000;

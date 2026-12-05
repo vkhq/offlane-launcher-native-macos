@@ -1,24 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
-import type { ExternalToolId } from '../../shared/externalTools';
+import type { ExternalToolId } from 'offlane-core/shared/externalTools';
 import {
   fallbackItems,
   SEARCH_FILES_ID,
-} from '../../shared/launcher/fallbacks';
-import { settingItems } from '../../shared/launcher/settingsPanes';
-import { CALC_ANSWER_ID } from '../../shared/launcher/calc/types';
-import { orderActions, secondaryOf } from '../../shared/launcher/commands';
-import { firstSelected } from '../../shared/launcher/finished';
-import { UNDO_KEY_MS } from '../../shared/launcher/undo';
-import { confirmTime, setConfirmTime } from '../../shared/launcher/confirm';
+} from 'offlane-core/shared/launcher/fallbacks';
+import { settingItems } from 'offlane-core/shared/launcher/settingsPanes';
+import { CALC_ANSWER_ID } from 'offlane-core/shared/launcher/calc/types';
+import {
+  orderActions,
+  secondaryOf,
+} from 'offlane-core/shared/launcher/commands';
+import { firstSelected } from 'offlane-core/shared/launcher/finished';
+import { UNDO_KEY_MS } from 'offlane-core/shared/launcher/undo';
+import {
+  confirmTime,
+  setConfirmTime,
+} from 'offlane-core/shared/launcher/confirm';
 import { enterHolds, SHOW_ACTIONS } from '../../shared/launcher/returnOnFile';
 import {
   type Dropped,
   fieldText,
   PROMISE_NOTE,
 } from '../../shared/launcher/dropped';
-import type { FinderContext } from '../../shared/launcher/finder';
+import type { FinderContext } from 'offlane-core/shared/launcher/finder';
 import {
   backspaceStep,
   escapeStep,
@@ -37,13 +43,13 @@ import {
   type HeldState,
   nothingMatches,
   takesHeld,
-} from '../../shared/launcher/held';
+} from 'offlane-core/shared/launcher/held';
 import {
   matchAlias,
   quicklinkIdOf,
   quicklinkItem,
   type QuicklinkSummary,
-} from '../../shared/launcher/quicklinks';
+} from 'offlane-core/shared/launcher/quicklinks';
 import type {
   ActionDescriptor,
   ActionId,
@@ -51,13 +57,13 @@ import type {
   LauncherItem,
   LauncherSettings,
   RunResult,
-} from '../../shared/launcher/types';
-import { isAlias } from '../../shared/launcher/rank';
+} from 'offlane-core/shared/launcher/types';
+import { isAlias } from 'offlane-core/shared/launcher/rank';
 import {
   type QuickJob,
   type QuickJobAction,
   runningSummary,
-} from '../../shared/launcher/quickJobs';
+} from 'offlane-core/shared/launcher/quickJobs';
 import { CommandHold, rowOfKey } from '../../shared/launcher/commandHold';
 import { hideDelay, LaterHide } from '../../shared/launcher/laterHide';
 import {
@@ -68,20 +74,20 @@ import {
   tickedInOrder,
   toggleTick,
 } from '../../shared/launcher/multiSelect';
-import { arrangePins, type PinState } from '../../shared/launcher/pins';
+import { arrangePins, type PinState } from 'offlane-core/shared/launcher/pins';
 import {
   type HintId,
   hintItems,
   showsHints,
-} from '../../shared/launcher/hints';
-import { parseScope } from '../../shared/launcher/query';
+} from 'offlane-core/shared/launcher/hints';
+import { parseScope } from 'offlane-core/shared/launcher/query';
 import {
   addSearch,
   type Recall,
   recallStep,
   startsRecall,
-} from '../../shared/launcher/pastSearches';
-import type { TypedAnswer } from '../../shared/launcher/params';
+} from 'offlane-core/shared/launcher/pastSearches';
+import type { TypedAnswer } from 'offlane-core/shared/launcher/params';
 import { toolsToSuggest } from '../../shared/launcher/suggestions';
 import {
   firstChoice,
@@ -89,16 +95,17 @@ import {
   type ToolFirst,
   toolFirstStep,
   toolFirstVerb,
-} from '../../shared/launcher/toolFirst';
+} from 'offlane-core/shared/launcher/toolFirst';
 import {
   PASTE_COPIED_ID,
   pasteCopiedItem,
-} from '../../shared/launcher/pasteRow';
-import type { FormValues } from '../../shared/launcher/views';
-import { AUTOMATION_REFUSED_ID } from '../../shared/launcher/systemCommands';
-import { newTimerItem, readTimer } from '../../shared/launcher/timers';
-import { copiedLinkItem, offersLink } from '../../shared/launcher/urls';
+} from 'offlane-core/shared/launcher/pasteRow';
+import type { FormValues } from 'offlane-core/shared/launcher/views';
+import { AUTOMATION_REFUSED_ID } from 'offlane-core/shared/launcher/systemCommands';
+import { newTimerItem, readTimer } from 'offlane-core/shared/launcher/timers';
+import { copiedLinkItem, offersLink } from 'offlane-core/shared/launcher/urls';
 import { MapPin, Search } from '../components/icons';
+import { useLauncherCoreAway } from '../coreState';
 import { ActionPanel } from './ActionPanel';
 import { Footer } from './Footer';
 import { HeldChip } from './HeldChip';
@@ -154,6 +161,9 @@ const afterPaint = (fn: () => void) =>
  */
 export function LauncherApp() {
   const [query, setQuery] = useState('');
+  /** While Offlane's core is away: the words said in place of a note, the
+   *  rows dimmed until it is back. */
+  const coreAway = useLauncherCoreAway();
   /** The selected row's item; null, or one no longer listed, is the first. */
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [enabledExternal, setEnabledExternal] = useState<ExternalToolId[]>([]);
@@ -439,20 +449,22 @@ export function LauncherApp() {
         { heading: 'Files', items: files.items.filter(fits) },
       ];
     }
-    const made = { heading: 'Recent Outputs', items: outputs };
-    if (scope === 'outputs') return [made];
+    if (scope === 'outputs') {
+      return [{ heading: 'Recent Outputs', items: outputs }];
+    }
     if (scope === 'files') return [found];
     if (scope === 'apps') return [{ heading: 'Apps', items: results }];
     if (scope === 'clipboard') {
       return [{ heading: 'Clipboard History', items: clips }];
     }
     // What goes by just what is typed comes before even a copied link.
-    const exact =
-      searching &&
-      list[0] &&
-      isAlias(query, learnt.aliases[list[0].id] ?? list[0].alias)
-        ? [list[0]]
-        : [];
+    // Looked for in the whole list: with the apps on top, it needn't be first.
+    const aliased = searching
+      ? list.find((item) =>
+          isAlias(query, learnt.aliases[item.id] ?? item.alias),
+        )
+      : undefined;
+    const exact = aliased ? [aliased] : [];
     const named = alias ? [quicklinkItem(alias.link, alias.text)] : exact;
     const allow: LauncherItem[] = refused
       ? [
@@ -502,7 +514,6 @@ export function LauncherApp() {
           },
           { heading: 'Finder Selection', items: finderItems(finder, query) },
           { heading: 'Suggestions', items: list },
-          made,
           {
             heading: 'Commands',
             items: [
@@ -1368,7 +1379,7 @@ export function LauncherApp() {
           filter={view.filter}
           selectedId={view.selectedId}
           inputRef={inputRef}
-          toast={toast}
+          toast={coreAway ?? toast}
           frontApp={frontApp}
           aliases={learnt.aliases}
           onQuery={views.setQuery}
@@ -1380,8 +1391,11 @@ export function LauncherApp() {
         />
       ) : (
         <>
-          <label className="flex h-16 shrink-0 items-center gap-3 px-4">
-            <Search size={22} className="shrink-0 text-white opacity-40" />
+          <label className="flex h-launcher-header shrink-0 items-center gap-3 px-4">
+            <Search
+              size={22}
+              className="shrink-0 text-launcher-ink opacity-40"
+            />
             {toolFirst && !attached && (
               <ToolChip
                 tool={toolFirst.item}
@@ -1741,7 +1755,7 @@ export function LauncherApp() {
                   else if (step === 'hide') void window.launcher.hide();
                 }
               }}
-              className="min-w-0 flex-1 bg-transparent text-[17px] font-medium text-white caret-white outline-none select-text placeholder:text-launcher-faint"
+              className="min-w-0 flex-1 bg-transparent text-launcher-large font-medium text-launcher-ink caret-launcher-ink outline-none select-text placeholder:text-launcher-faint"
             />
             {keptOpen && (
               <button
@@ -1757,7 +1771,7 @@ export function LauncherApp() {
                   window.launcher.keepOpen(false);
                   inputRef.current?.focus();
                 }}
-                className="flex size-6.5 shrink-0 items-center justify-center rounded-md border border-launcher-line bg-launcher-line text-white"
+                className="flex size-launcher-chip shrink-0 items-center justify-center rounded-launcher-chip-css squircle border border-launcher-line bg-launcher-line text-launcher-ink"
               >
                 <MapPin size={14} />
               </button>
@@ -1774,7 +1788,7 @@ export function LauncherApp() {
           stops clear of it. */}
           <div
             ref={listRef}
-            className={`min-h-0 flex-1 scroll-pb-14 overflow-y-auto overscroll-none mask-b-from-85% pb-14 ${dragging && dropItems.length === 0 ? 'opacity-40' : ''}`}
+            className={`min-h-0 flex-1 scroll-pb-14 overflow-y-auto overscroll-none mask-b-from-85% pb-14 ${dragging && dropItems.length === 0 ? 'opacity-40' : coreAway ? 'opacity-50' : ''}`}
           >
             <ResultList
               sections={
@@ -1796,29 +1810,29 @@ export function LauncherApp() {
               onRun={(item) => run(item)}
             />
             {files.note && (!attached || adding) && (
-              <p className="px-4 pt-1 pb-3 text-[12px] text-launcher-soft">
+              <p className="px-4 pt-1 pb-3 text-launcher-small text-launcher-soft">
                 {files.note}
               </p>
             )}
             {typedNow?.note && (
-              <p className="px-4 pt-1 pb-3 text-[12px] text-launcher-soft">
+              <p className="px-4 pt-1 pb-3 text-launcher-small text-launcher-soft">
                 {typedNow.note}
               </p>
             )}
             {attached?.note && !adding && (
-              <p className="px-4 pt-1 pb-3 text-[12px] text-launcher-soft">
+              <p className="px-4 pt-1 pb-3 text-launcher-small text-launcher-soft">
                 {attached.note}
               </p>
             )}
             {toolFirst && !attached && !searching && rows.length === 0 && (
-              <p className="pt-3 pb-6 text-center text-[13px] font-medium text-launcher-soft">
+              <p className="pt-3 pb-6 text-center text-launcher-body font-medium text-launcher-soft">
                 Type part of a file’s name
               </p>
             )}
             {searching &&
               rows.length === 0 &&
               ((attached && !adding) || (files.done && !files.note)) && (
-                <p className="pt-3 pb-6 text-center text-[13px] font-medium text-launcher-soft">
+                <p className="pt-3 pb-6 text-center text-launcher-body font-medium text-launcher-soft">
                   {attached && !adding
                     ? nothingMatches(query, attached)
                     : scope === 'files' && text.trim().length < 2
@@ -1835,7 +1849,7 @@ export function LauncherApp() {
           {!dragging && (
             <Footer
               item={rows[selected]}
-              toast={toast}
+              toast={coreAway ?? toast}
               frontApp={frontApp}
               ticked={tickedInOrder(ticks, rows).length}
               details={attached?.details ?? runningSummary(jobs) ?? undefined}
@@ -1865,9 +1879,9 @@ export function LauncherApp() {
       {dragging && (
         <div
           role="status"
-          className="pointer-events-none absolute inset-0 z-50 flex items-end justify-center rounded-xl border-2 border-brand pb-3"
+          className="pointer-events-none absolute inset-0 z-50 flex items-end justify-center rounded-launcher-panel-css squircle border-2 border-brand pb-3"
         >
-          <span className="flex h-9 items-center rounded-full bg-brand px-4 text-[12px] font-medium text-white">
+          <span className="flex h-launcher-bar items-center rounded-launcher-pill-css squircle bg-brand px-4 text-launcher-small font-medium text-launcher-ink">
             {dropNote}
           </span>
         </div>

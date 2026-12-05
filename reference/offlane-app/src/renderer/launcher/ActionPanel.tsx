@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { GROUP_HEADINGS, panelList } from '../../shared/launcher/actionPanel';
-import type { ActionDescriptor, ActionId } from '../../shared/launcher/types';
+import { menuKey, typeSelect } from '../../shared/launcher/menuKeys';
+import type {
+  ActionDescriptor,
+  ActionId,
+} from 'offlane-core/shared/launcher/types';
 import { ActionGlyph } from './ActionGlyph';
 import { toolEntries } from './providers/tools';
 import { toolIcon } from './ResultList';
@@ -17,8 +21,10 @@ type ActionPanelProps = {
   onClose: () => void;
 };
 
-/** An action's id in the list, for the field's aria-activedescendant. */
+/** An action's id in the menu, for the field's aria-activedescendant. */
 const rowId = (index: number) => `launcher-action-${index}`;
+
+export const ACTIONS_MENU_ID = 'launcher-actions';
 
 /** An action's icon, in the colour of its words: a tool's own, for what is
  *  done in that tool, or the action's. */
@@ -39,7 +45,10 @@ function ActionIcon({ action }: { action: ActionDescriptor }) {
  * the bottom right of the launcher, with its own filter. The actions are in
  * groups (the item, its file, tools, then what can't be undone), each with
  * its icon and its key; typing finds them as the launcher's own list does,
- * best first. ↑/↓ choose, ↵ runs, Esc closes it and goes back to the list.
+ * best first, and selects the first whose name begins with what is typed.
+ * ↑/↓ choose, ↵ runs, Esc closes it and goes back to the list. VoiceOver
+ * reads it as a menu: the keys stay in its filter field, which points at
+ * the selected item.
  */
 export function ActionPanel({
   title,
@@ -63,38 +72,39 @@ export function ActionPanel({
   }, [selected, filter]);
 
   // A tool's action is found by the tool's own words too.
-  const { sections, more } = useMemo(
+  const withKeywords = useMemo(
     () =>
-      panelList(
-        actions.map((action) =>
-          action.toolId && !action.keywords
-            ? {
-                ...action,
-                keywords: toolEntries.get(`tool:${action.toolId}`)?.item
-                  .keywords,
-              }
-            : action,
-        ),
-        filter,
+      actions.map((action) =>
+        action.toolId && !action.keywords
+          ? {
+              ...action,
+              keywords: toolEntries.get(`tool:${action.toolId}`)?.item.keywords,
+            }
+          : action,
       ),
-    [actions, filter],
+    [actions],
+  );
+  const { sections, more } = useMemo(
+    () => panelList(withKeywords, filter),
+    [withKeywords, filter],
   );
   const shown = sections.flatMap((section) => section.actions);
 
   let first = 0;
   return (
-    <div
-      role="dialog"
-      aria-label={`Actions for ${title}`}
-      className="absolute right-2 bottom-12 z-10 w-80 overflow-hidden rounded-xl border border-launcher-line bg-launcher-menu shadow-popup"
-    >
-      <p className="truncate px-4 pt-2.5 pb-1 text-[11px] font-medium text-launcher-soft">
+    <div className="absolute right-2 bottom-launcher-menu-bottom z-10 w-launcher-menu overflow-hidden rounded-launcher-menu-css squircle border border-launcher-line bg-launcher-menu shadow-launcher-menu">
+      {/* Said as the menu's own name, so not again on its own. */}
+      <p
+        aria-hidden
+        className="truncate px-4 pt-2.5 pb-1 text-launcher-caption font-medium text-launcher-soft"
+      >
         {title}
       </p>
       <div
-        role="listbox"
-        aria-label="Actions"
-        className="max-h-60 overflow-y-auto overscroll-none px-1.5 pb-1.5"
+        id={ACTIONS_MENU_ID}
+        role="menu"
+        aria-label={`Actions for ${title}`}
+        className="max-h-launcher-menu-list overflow-y-auto overscroll-none px-1.5 pb-1.5"
       >
         {sections.map((section, place) => {
           const start = first;
@@ -121,7 +131,9 @@ export function ActionPanel({
               {heading && (
                 <p
                   id={headingId}
-                  className="px-2.5 pt-1 pb-0.5 text-[11px] font-medium text-launcher-soft"
+                  // It names its group; it isn't an item to choose.
+                  role="presentation"
+                  className="px-2.5 pt-1 pb-0.5 text-launcher-caption font-medium text-launcher-soft"
                 >
                   {heading}
                 </p>
@@ -132,8 +144,7 @@ export function ActionPanel({
                   <div
                     key={`${action.id}:${action.toolId ?? ''}:${action.index ?? ''}`}
                     id={rowId(index)}
-                    role="option"
-                    aria-selected={index === selected}
+                    role="menuitem"
                     aria-keyshortcuts={keysOf(action.shortcut)}
                     // Only a pointer that really moves: not a list scrolled
                     // under it.
@@ -148,8 +159,10 @@ export function ActionPanel({
                         onRun(action);
                       }
                     }}
-                    className={`flex h-8.5 items-center gap-2 rounded-lg px-2.5 text-[13px] font-medium ${
-                      action.destructive ? 'text-red-400' : 'text-white'
+                    className={`flex h-launcher-menu-row items-center gap-2 rounded-launcher-menu-row-css squircle px-2.5 text-launcher-body font-medium ${
+                      action.destructive
+                        ? 'text-launcher-danger'
+                        : 'text-launcher-ink'
                     } ${index === selected ? 'bg-launcher-active' : ''}`}
                   >
                     <ActionIcon action={action} />
@@ -159,7 +172,7 @@ export function ActionPanel({
                         : action.title}
                     </span>
                     {action.shortcut && (
-                      <kbd className="font-sans text-[12px] text-launcher-soft">
+                      <kbd className="font-sans text-launcher-small text-launcher-soft">
                         {action.shortcut}
                       </kbd>
                     )}
@@ -167,7 +180,13 @@ export function ActionPanel({
                 );
               })}
               {section.group === 'tools' && more > 0 && (
-                <p className="px-2.5 py-1.5 text-[12px] text-launcher-soft">
+                // An item that can't be chosen, so VoiceOver reads it in
+                // its place among them.
+                <p
+                  role="menuitem"
+                  aria-disabled
+                  className="px-2.5 py-1.5 text-launcher-small text-launcher-soft"
+                >
                   {more} more: type to find {more === 1 ? 'it' : 'them'}
                 </p>
               )}
@@ -175,51 +194,59 @@ export function ActionPanel({
           );
         })}
         {shown.length === 0 && (
-          <p className="px-2.5 py-2 text-[12px] text-launcher-soft">
+          <p
+            role="menuitem"
+            aria-disabled
+            className="px-2.5 py-2 text-launcher-small text-launcher-soft"
+          >
             No actions
           </p>
         )}
       </div>
       <input
         ref={inputRef}
-        aria-label="Search actions"
-        role="combobox"
-        aria-expanded
+        aria-label="Filter Actions"
+        aria-controls={ACTIONS_MENU_ID}
         aria-activedescendant={shown.length > 0 ? rowId(selected) : undefined}
         placeholder="Search for actions…"
         value={filter}
         onChange={(event) => {
-          setFilter(event.target.value);
-          setSelected(0);
+          const typed = event.target.value;
+          setFilter(typed);
+          // The list for what is typed now, to select in.
+          const found = panelList(withKeywords, typed).sections.flatMap(
+            (section) => section.actions,
+          );
+          setSelected(
+            typeSelect(
+              found.map((action) => action.title),
+              typed,
+            ),
+          );
         }}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
-          const count = shown.length;
-          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            event.preventDefault();
-            if (count === 0) return;
-            const step = event.key === 'ArrowDown' ? 1 : -1;
-            setSelected((current) => (current + step + count) % count);
-          } else if (event.key === 'Enter') {
-            event.preventDefault();
-            const action = shown[selected];
-            // Held down, ↵ repeats: not a second press.
-            if (action && !(action.destructive && event.repeat)) onRun(action);
-          } else if (event.key === 'y' && event.metaKey) {
+          if (event.key === 'y' && event.metaKey) {
             event.preventDefault();
             const action = actions.find(({ id }) => id === 'quick-look');
             if (action) onRun(action);
-          } else if (
-            event.key === 'Escape' ||
-            (event.key === 'k' && event.metaKey)
-          ) {
+            return;
+          }
+          const effect = menuKey(event, selected, shown.length);
+          if (!effect) return;
+          event.preventDefault();
+          if (effect.kind === 'select') setSelected(effect.index);
+          else if (effect.kind === 'run') {
+            const action = shown[selected];
+            // Held down, ↵ repeats: not a second press.
+            if (action && !(action.destructive && event.repeat)) onRun(action);
+          } else if (effect.kind === 'close') {
             // Esc closes only this panel; ⌘K toggles it off, as it opened.
-            event.preventDefault();
             event.stopPropagation();
             onClose();
           }
         }}
-        className="h-10 w-full border-t border-launcher-line bg-transparent px-4 text-[13px] text-white caret-white outline-none select-text placeholder:text-launcher-faint"
+        className="h-launcher-menu-filter w-full border-t border-launcher-line bg-transparent px-4 text-launcher-body text-launcher-ink caret-launcher-ink outline-none select-text placeholder:text-launcher-faint"
       />
     </div>
   );

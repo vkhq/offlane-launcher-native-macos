@@ -1,38 +1,36 @@
 import Foundation
 
-/// The panel's parts, as the owner's design lays them out
-/// (design/launcher-spec.md): the search bar at the top, the list under it
-/// to the panel's bottom (a scroll view of its own), and over the list's
-/// bottom the fade and, in it, the footer's pills. Keeping a row in sight
-/// leaves the fade clear, and the list can scroll its last row out of it.
+/// The panel's parts, as the Electron launcher lays them out
+/// (LauncherApp.tsx): the search row at the top, the list under it to the
+/// panel's bottom (a scroll view of its own, its bottom faded out), and
+/// over the list's bottom the footer's pills. Keeping a row in sight
+/// leaves it clear of the footer (scroll-pb-14), and the list can scroll
+/// its last row out from under it (pb-14).
 public enum PanelLayout {
-    /// The search bar's height.
-    public static let searchRow = Double(Design.Size.searchHeight)
-    /// The fade over the list's bottom, and the footer in it: 36 pt pills,
-    /// 8 pt above the panel's bottom.
-    public static let fade = Double(Design.Size.fadeHeight)
-    public static let bar = Double(Design.Size.footerHeight)
-    public static let barBottom = Double(Design.Size.footerBottom)
-    /// A section's header band.
-    public static let heading = Double(Design.Size.headerHeight)
+    /// The search row's height.
+    public static let searchRow = Double(Look.searchHeight)
+    /// The footer's pills and the room under them.
+    public static let bar = Double(Look.barHeight)
+    public static let barBottom = Double(Look.footerBottom)
+    /// A section's heading.
+    public static let heading = Double(Look.headerHeight)
     /// A row, and the calculator's answer.
-    public static let row = Double(Design.Size.rowHeight)
-    public static let answerRow = Double(Design.Size.answerHeight)
-    /// Room over the first heading or row, inside the scroll view.
-    public static let listTop = Double(Design.Size.listTop)
-    /// Room under the last row, inside the scroll view: the fade's, so the
-    /// last row can be scrolled clear of it.
-    public static let listBottom = fade
+    public static let row = Double(Look.rowHeight)
+    public static let answerRow = Double(Look.answerHeight)
+    /// Room over the first heading or row, inside the scroll view: none.
+    public static let listTop = 0.0
+    /// Room under the last row, inside the scroll view (pb-14 and pb-1).
+    public static let listBottom = Double(Look.listBottom)
 
     /// The list's height in a panel this tall: all of it under the search
-    /// bar (the fade and the footer float over its bottom).
+    /// row (the footer floats over its bottom).
     public static func viewport(panelHeight: Double) -> Double {
         max(0, panelHeight - searchRow)
     }
 
-    /// How much of the list's bottom the fade covers: a selected row is
-    /// kept above it.
-    public static let covered = fade
+    /// How much of the list's bottom a selected row is kept above
+    /// (scroll-pb-14).
+    public static let covered = Double(Tokens.Spacing.s14)
 
     /// Where each row lies down the list.
     public static func geometry(_ sections: [ResultSection]) -> ListGeometry {

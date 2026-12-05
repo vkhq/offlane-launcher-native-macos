@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 
-import type { DetailView as Detail } from '../../../shared/launcher/views';
+import type { DetailView as Detail } from 'offlane-core/shared/launcher/views';
 import { ViewHeader } from './ViewHeader';
 
 /**
@@ -11,13 +11,15 @@ import { ViewHeader } from './ViewHeader';
  */
 const components: Components = {
   h1: ({ children }) => (
-    <h1 className="mt-1 mb-2 text-[17px] font-semibold">{children}</h1>
+    <h1 className="mt-1 mb-2 text-launcher-large font-semibold">{children}</h1>
   ),
   h2: ({ children }) => (
-    <h2 className="mt-4 mb-1.5 text-[14px] font-semibold">{children}</h2>
+    <h2 className="mt-4 mb-1.5 text-launcher-heading font-semibold">
+      {children}
+    </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="mt-3 mb-1 text-[13px] font-semibold">{children}</h3>
+    <h3 className="mt-3 mb-1 text-launcher-body font-semibold">{children}</h3>
   ),
   p: ({ children }) => <p className="my-2">{children}</p>,
   ul: ({ children }) => <ul className="my-2 list-disc pl-5">{children}</ul>,
@@ -29,12 +31,12 @@ const components: Components = {
     </span>
   ),
   code: ({ children }) => (
-    <code className="rounded bg-launcher-active px-1 py-0.5 font-mono text-[12px]">
+    <code className="rounded-launcher-code-css squircle bg-launcher-active px-1 py-0.5 font-mono text-launcher-small">
       {children}
     </code>
   ),
   pre: ({ children }) => (
-    <pre className="my-2 overflow-x-auto rounded-lg bg-launcher-active p-3">
+    <pre className="my-2 overflow-x-auto rounded-launcher-code-block-css squircle bg-launcher-active p-3">
       {children}
     </pre>
   ),
@@ -57,27 +59,29 @@ export function DetailView({ view, onBack }: DetailViewProps) {
   return (
     <>
       <ViewHeader onBack={onBack}>
-        <h1 className="truncate text-[15px] font-medium">{view.title}</h1>
+        <h1 className="truncate text-launcher-title font-medium">
+          {view.title}
+        </h1>
       </ViewHeader>
       <div className="flex min-h-0 flex-1">
         <div
           ref={scroller}
           tabIndex={0}
           aria-label={view.title}
-          className="min-w-0 flex-1 overflow-y-auto overscroll-none px-5 pb-6 text-[13px] leading-relaxed outline-none select-text"
+          className="min-w-0 flex-1 overflow-y-auto overscroll-none px-5 pb-6 text-launcher-body leading-relaxed outline-none select-text"
         >
           <Markdown components={components} disallowedElements={['img']}>
             {view.markdown}
           </Markdown>
           {/* As it is: React shows it as text, so nothing in it is markup. */}
           {view.text !== undefined && (
-            <pre className="my-2 overflow-x-auto rounded-lg bg-launcher-active p-3 font-mono text-[12px] leading-snug break-words whitespace-pre-wrap">
+            <pre className="my-2 overflow-x-auto rounded-launcher-code-block-css squircle bg-launcher-active p-3 font-mono text-launcher-small leading-snug break-words whitespace-pre-wrap">
               <code>{view.text}</code>
             </pre>
           )}
         </div>
         {view.metadata && view.metadata.length > 0 && (
-          <dl className="w-52 shrink-0 overflow-y-auto border-l border-launcher-line px-4 pb-4 text-[12px]">
+          <dl className="w-52 shrink-0 overflow-y-auto border-l border-launcher-line px-4 pb-4 text-launcher-small">
             {view.metadata.map(({ label, value }) => (
               <div key={label} className="py-2">
                 <dt className="text-launcher-soft">{label}</dt>

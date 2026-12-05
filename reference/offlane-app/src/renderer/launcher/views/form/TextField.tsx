@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { FormField } from '../../../../shared/launcher/views';
+import type { FormField } from 'offlane-core/shared/launcher/views';
 import { Folder, InsertText } from '../../../components/icons';
 import { Menu } from './Menu';
 import { BoxButton, boxClass, inputClass } from './parts';
@@ -74,7 +74,7 @@ export function TextField({
 
   if (!field.link && !field.multiline) {
     return (
-      <div className={`${boxClass(invalid)} h-8.5`}>
+      <div className={`${boxClass(invalid)} h-launcher-field`}>
         <input
           id={id}
           data-field={field.id}
@@ -83,6 +83,7 @@ export function TextField({
           spellCheck={false}
           autoComplete="off"
           aria-invalid={invalid}
+          aria-required={field.required || undefined}
           aria-describedby={described}
           onChange={(event) => onChange(event.target.value)}
           className={`${inputClass} size-full px-3 select-text`}
@@ -104,7 +105,7 @@ export function TextField({
   };
 
   return (
-    <div className={`${boxClass(invalid)} relative h-25.5`}>
+    <div className={`${boxClass(invalid)} relative h-launcher-field-tall`}>
       <textarea
         ref={ref}
         id={id}
@@ -114,6 +115,7 @@ export function TextField({
         spellCheck={false}
         autoComplete="off"
         aria-invalid={invalid}
+        aria-required={field.required || undefined}
         aria-describedby={described}
         maxLength={field.maxLength}
         // A link is one line, however long it looks; a text keeps its lines.
@@ -135,7 +137,7 @@ export function TextField({
             event.stopPropagation();
           }
         }}
-        className={`${inputClass} h-17 w-full resize-none px-3 pt-2 leading-snug select-text`}
+        className={`${inputClass} h-launcher-text-box w-full resize-none px-3 pt-2 leading-snug select-text`}
       />
       <div className="absolute right-1.5 bottom-1.5 flex gap-1.5">
         <div ref={insertRef}>

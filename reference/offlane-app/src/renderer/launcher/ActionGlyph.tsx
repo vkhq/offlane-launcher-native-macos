@@ -1,4 +1,4 @@
-import type { ActionId } from '../../shared/launcher/types';
+import type { ActionId } from 'offlane-core/shared/launcher/types';
 
 /**
  * The ⌘K panel's own glyphs: 16 pixels on a 16-unit grid, so that every line

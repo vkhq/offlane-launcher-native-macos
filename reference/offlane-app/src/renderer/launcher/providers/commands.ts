@@ -1,9 +1,12 @@
-import { APP_COMMANDS, ITEM_ACTIONS } from '../../../shared/launcher/commands';
-import { isSystemCommand } from '../../../shared/launcher/systemCommands';
-import type { LauncherItem } from '../../../shared/launcher/types';
+import {
+  APP_COMMANDS,
+  ITEM_ACTIONS,
+} from 'offlane-core/shared/launcher/commands';
+import { isSystemCommand } from 'offlane-core/shared/launcher/systemCommands';
+import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 
 // Offlane's app commands, as launcher items. The list itself is shared
-// (shared/launcher/commands.ts), so main knows exactly which ids it may run.
+// (offlane-core/shared/launcher/commands.ts), so main knows exactly which ids it may run.
 // How each looks is in rowArt.ts.
 
 /** The command ⌘, runs, which isn't listed. */

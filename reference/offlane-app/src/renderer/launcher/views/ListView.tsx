@@ -1,12 +1,15 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 
-import { SECONDARY_ACTION } from '../../../shared/launcher/commands';
-import type { ActionId, LauncherItem } from '../../../shared/launcher/types';
+import { SECONDARY_ACTION } from 'offlane-core/shared/launcher/commands';
+import type {
+  ActionId,
+  LauncherItem,
+} from 'offlane-core/shared/launcher/types';
 import {
   filterSections,
   type ListView as List,
   type ViewSection,
-} from '../../../shared/launcher/views';
+} from 'offlane-core/shared/launcher/views';
 import { ChevronDown } from '../../components/icons';
 import { Footer } from '../Footer';
 import { keyedAction, keyStep } from '../keys';
@@ -130,7 +133,7 @@ export function ListView({
               }
             }
           }}
-          className="min-w-0 flex-1 bg-transparent text-[17px] font-medium text-white caret-white outline-none select-text placeholder:text-launcher-faint"
+          className="min-w-0 flex-1 bg-transparent text-launcher-large font-medium text-launcher-ink caret-launcher-ink outline-none select-text placeholder:text-launcher-faint"
         />
         {view.filter && (
           <button
@@ -144,7 +147,7 @@ export function ListView({
             // The keys stay in the search field.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => setFiltering(true)}
-            className="flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-launcher-line bg-launcher-bar px-2.5 text-[12px] font-medium text-white hover:bg-launcher-line"
+            className="flex h-7 shrink-0 items-center gap-1.5 rounded-launcher-button-css squircle border border-launcher-line bg-launcher-bar px-2.5 text-launcher-small font-medium text-launcher-ink hover:bg-launcher-line"
           >
             {filterLabel}
             <ChevronDown size={11} strokeWidth={3} />
@@ -175,7 +178,7 @@ export function ListView({
             onRun={(row) => onRun(row)}
           />
           {rows.length === 0 && !pending && (
-            <p className="pt-3 pb-6 text-center text-[13px] font-medium text-launcher-soft">
+            <p className="pt-3 pb-6 text-center text-launcher-body font-medium text-launcher-soft">
               {query.trim() ? 'No results' : 'Nothing here yet'}
             </p>
           )}
@@ -194,20 +197,20 @@ function DetailPane({ item }: { item: LauncherItem | undefined }) {
   return (
     <aside
       aria-label="Detail"
-      className="w-64 shrink-0 overflow-y-auto overscroll-none border-l border-launcher-line px-4 pb-14 text-[12px]"
+      className="w-64 shrink-0 overflow-y-auto overscroll-none border-l border-launcher-line px-4 pb-14 text-launcher-small"
     >
       {item && detail && (
         <>
           {(detail.image || detail.colour) && (
             <ClipSample
               item={item}
-              className={`mt-3 w-full rounded-lg border border-launcher-line ${
+              className={`mt-3 w-full rounded-launcher-code-block-css squircle border border-launcher-line ${
                 detail.image ? 'max-h-44 object-contain' : 'h-20'
               }`}
             />
           )}
           {detail.text !== undefined && (
-            <p className="mt-3 font-mono text-[12px] leading-relaxed break-words whitespace-pre-wrap select-text">
+            <p className="mt-3 font-mono text-launcher-small leading-relaxed break-words whitespace-pre-wrap select-text">
               {detail.text}
             </p>
           )}

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 
-import type { FormField, FormOption } from '../../../../shared/launcher/views';
+import type { FormField, FormOption } from 'offlane-core/shared/launcher/views';
 import { ChevronDown } from '../../../components/icons';
 import { useIconKeys } from '../../useIcons';
 import { Menu } from './Menu';
@@ -61,8 +61,11 @@ export function Dropdown({
         id={id}
         type="button"
         data-field={field.id}
+        // Its name, then what is chosen: "Open With, Safari".
+        aria-labelledby={`${id}-label ${id}`}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-invalid={invalid}
         aria-describedby={described}
         onMouseDown={() => {
           closing.current = open;
@@ -79,10 +82,10 @@ export function Dropdown({
           event.preventDefault();
           setOpen(true);
         }}
-        className={`${boxClass(invalid)} flex h-8.5 w-full items-center gap-2 px-3 text-left text-[13px] font-medium text-white outline-none ${
+        className={`${boxClass(invalid)} flex h-launcher-field w-full items-center gap-2 px-3 text-left text-launcher-body font-medium text-launcher-ink outline-none ${
           open
-            ? 'border-white/50 ring-1 ring-white/40'
-            : 'focus:border-white/50 focus:ring-1 focus:ring-white/40'
+            ? 'border-launcher-focus-edge ring-1 ring-launcher-focus'
+            : 'focus:border-launcher-focus-edge focus:ring-1 focus:ring-launcher-focus'
         }`}
       >
         {pictured && chosen && picture(chosen)}

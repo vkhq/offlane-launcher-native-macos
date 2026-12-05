@@ -6,6 +6,10 @@
 export const PANEL_WIDTH = 750;
 export const PANEL_HEIGHT = 475;
 
+/** The panel's corner, in points: a continuous one, as macOS draws its own
+ *  panels. The same as --radius-launcher-panel in the launcher's CSS. */
+export const PANEL_RADIUS = 26.5;
+
 /** The tallest the panel is, as a share of the display's work area. */
 export const PANEL_MAX_SHARE = 0.7;
 

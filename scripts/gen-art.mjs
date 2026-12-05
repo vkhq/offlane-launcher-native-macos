@@ -20,6 +20,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import * as esbuild from 'esbuild';
 
+import { appCorePlugin, appModule } from './appCore.mjs';
+
 import { oklabStops, parseColor, encode } from './lib/color.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -51,7 +53,7 @@ export * as rowIcon from ${JSON.stringify(join(renderer, 'launcher/RowIcon.tsx')
 export * as icons from ${JSON.stringify(join(renderer, 'components/icons.tsx'))};
 export * as actionGlyph from ${JSON.stringify(join(renderer, 'launcher/ActionGlyph.tsx'))};
 export * as formParts from ${JSON.stringify(join(renderer, 'launcher/views/form/parts.tsx'))};
-export * as quicklinkIcons from ${JSON.stringify(join(ref, 'src/shared/launcher/quicklinkIcons.ts'))};
+export * as quicklinkIcons from ${JSON.stringify(appModule('shared/launcher/quicklinkIcons'))};
 `;
 const react = `
 export const Fragment = Symbol.for('fragment');
@@ -101,7 +103,7 @@ const built = await esbuild.build({
   platform: 'node',
   write: false,
   jsx: 'automatic',
-  plugins: [plugin],
+  plugins: [appCorePlugin, plugin],
   logLevel: 'error',
 });
 const tmp = join(root, 'node_modules/.cache/gen-art-bundle.mjs');
@@ -184,16 +186,26 @@ const g = find(span, 'g')[0];
 const disc = find(g, 'circle')[0];
 const badgePath = find(g, 'path')[0];
 const translate = g.props.transform.match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/);
-const sizeStep = `s${size.slice('size-'.length).replace('.', '_')}`;
-const radiusName = rounded === 'rounded' ? 'base' : rounded.slice('rounded-'.length);
-if (!tokens.tokens.spacing[sizeStep]) fail(`no spacing token ${sizeStep}`);
-if (!tokens.tokens.radius[radiusName]) fail(`no radius token ${radiusName}`);
+const camelOf = (t) => t.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+// The launcher's own tokens (launcher.css @theme): size-launcher-tile,
+// rounded-launcher-tile-css (the page's stand-in for the continuous corner
+// whose radius is --radius-launcher-tile) and shadow-launcher-tile.
+const own = (prefix, cls, group, suffix = '') => {
+  const m = cls?.match(new RegExp(`^${prefix}-launcher-([\\w-]+?)${suffix}$`));
+  if (!m) fail(`the tile's ${prefix} class is ${cls}, not one of the launcher's tokens`);
+  const name = camelOf(m[1]);
+  const v = tokens.launcher[group][name] ?? fail(`no launcher ${group} token ${name} (${cls})`);
+  return { name, v };
+};
+const sizeT = own('size', size, 'size');
+const radiusT = own('rounded', rounded, 'radius', '-css');
+const shadowT = own('shadow', shadow, 'shadow');
 const tile = {
-  size: tokens.tokens.spacing[sizeStep].value,
-  sizeToken: `Spacing.${sizeStep}`,
-  radius: tokens.tokens.radius[radiusName].value,
-  radiusToken: `Radius.${radiusName}`,
-  shadowToken: `Shadow.${tokenOf('shadow', shadow)}`,
+  size: sizeT.v.value,
+  sizeToken: `Launcher.Size.${sizeT.name}`,
+  radius: radiusT.v.value,
+  radiusToken: `Launcher.Radius.${radiusT.name}`,
+  shadowToken: `Launcher.Shadow.${shadowT.name}`,
   viewBox: svg.props.viewBox.split(/\s+/).map(Number),
   lineCap: svg.props.strokeLinecap,
   lineJoin: svg.props.strokeLinejoin,

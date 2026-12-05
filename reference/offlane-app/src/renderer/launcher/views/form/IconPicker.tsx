@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-import { QUICKLINK_ICONS } from '../../../../shared/launcher/quicklinkIcons';
+import { QUICKLINK_ICONS } from 'offlane-core/shared/launcher/quicklinkIcons';
 import { ChevronDown } from '../../../components/icons';
 import { Menu } from './Menu';
 import { IconTile } from './parts';
@@ -53,7 +53,7 @@ export function IconPicker({
           event.preventDefault();
           setOpen(true);
         }}
-        className="my-1.5 flex shrink-0 items-center gap-2.5 border-l border-launcher-line px-3 outline-none focus-visible:[&>svg]:text-white"
+        className="my-1.5 flex shrink-0 items-center gap-2.5 border-l border-launcher-line px-3 outline-none focus-visible:[&>svg]:text-launcher-ink"
       >
         <IconTile icon={value || automatic} />
         <ChevronDown

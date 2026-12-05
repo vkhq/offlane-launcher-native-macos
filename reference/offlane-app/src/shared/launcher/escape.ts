@@ -1,6 +1,6 @@
 // What Esc, ⌫ and ⇥ do in the launcher, as decisions apart from the page,
 // so the order can be tested. No Electron, Node or React imports.
-import type { LauncherItem } from './types';
+import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 
 /** One rung of what Esc steps back through. */
 export type EscapeStep =

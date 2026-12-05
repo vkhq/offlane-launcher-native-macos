@@ -1,81 +1,69 @@
-import type { ExternalToolId } from '../../../shared/externalTools';
-import type { CantRun } from '../../../shared/launcher/cantRun';
-import { ITEM_ACTIONS } from '../../../shared/launcher/commands';
-import type { FileKind } from '../../../shared/fileKinds';
-import { listsTool, toolsForKinds } from '../../../shared/launcher/fileTools';
+import type { ExternalToolId } from 'offlane-core/shared/externalTools';
+import type { CantRun } from 'offlane-core/shared/launcher/cantRun';
+import { ITEM_ACTIONS } from 'offlane-core/shared/launcher/commands';
+import type { FileKind } from 'offlane-core/shared/fileKinds';
+import {
+  listsTool,
+  toolsForKinds,
+} from 'offlane-core/shared/launcher/fileTools';
 import {
   FINDER_REFUSED_ID,
   type FinderContext,
-} from '../../../shared/launcher/finder';
-import type { Launch } from '../../../shared/launcher/launch';
-import type { LauncherItem } from '../../../shared/launcher/types';
-import { groups } from '../../../tools/groups';
+} from 'offlane-core/shared/launcher/finder';
+import type { Launch } from 'offlane-core/shared/launcher/launch';
+import type { LauncherItem } from 'offlane-core/shared/launcher/types';
+import { catalog, groups } from 'offlane-core/shared';
+import { WandSparkles } from '../../components/icons';
 import type { ToolManifest } from '../../toolkit/types';
+import { toolsFromCatalog } from '../../tools/fromCatalog';
+import { iconNamed } from '../../tools/icons';
 
-// Offlane's tools, as launcher items. Found the way the main window finds
-// them (discover() in src/renderer/tools/index.ts), but from their
-// manifests alone: importing that module would also bundle every tool's
-// page into the launcher.
-const manifests = require.context(
-  '../../../tools',
-  true,
-  /^\.\/[^/]+\/[^/]+\/manifest\.ts$/,
-);
+// Offlane's tools, as launcher items, from the core's catalogue with the
+// same checks as the main window (discover() in src/renderer/tools/index.ts),
+// but without looking for their pages: importing that module would also
+// bundle every tool's page into the launcher.
 
 /** A tool as the launcher lists it: its item and its manifest (for icons). */
 export interface ToolEntry {
   item: LauncherItem;
   manifest: ToolManifest;
-  /** Its group's id (src/tools/groups.ts), e.g. "video". */
+  /** Its group's id, e.g. "video". */
   group: string;
 }
 
 /**
- * The tools whose folders are well formed, with the same checks as the
- * main window: the id is its folder's name, and its group is a known one.
- * One that fails is left out with an error in the console.
+ * The catalogue's tools in groups the app lists. One that fails a check is
+ * left out with an error in the console.
  */
 function discover(): ToolEntry[] {
-  const found: ToolEntry[] = [];
-  for (const key of manifests.keys()) {
-    const [, groupId, folder] = key.split('/');
-    const problem = (message: string) =>
-      console.error(`Tool ${key.slice(2)} is left out: ${message}`);
-    const manifest = manifests<{ default?: ToolManifest }>(key).default;
-    const group = groups.find((known) => known.id === groupId);
-    if (!manifest) {
-      problem('its manifest has no default export (see defineTool).');
-    } else if (manifest.id !== folder) {
-      problem(`its id "${manifest.id}" should be its folder's name.`);
-    } else if (!group) {
-      problem(`"${groupId}" is not a group listed in src/tools/groups.ts.`);
-    } else if (found.some((other) => other.manifest.id === manifest.id)) {
-      problem(`another group already has a tool "${manifest.id}".`);
-    } else {
-      found.push({
-        item: {
-          id: `tool:${manifest.id}`,
-          source: 'tool',
-          title: manifest.name,
-          subtitle: group.name,
-          keywords: manifest.keywords,
-          description: manifest.description,
-          actions: [...ITEM_ACTIONS.tool],
-        },
-        manifest,
-        group: group.id,
-      });
-    }
-  }
-  return found;
+  const { tools, problems } = toolsFromCatalog(catalog, groups, {
+    icon: iconNamed,
+    fallbackIcon: WandSparkles,
+  });
+  for (const problem of problems) console.error(problem);
+  return tools.map(({ group, ...manifest }) => ({
+    item: {
+      id: `tool:${manifest.id}`,
+      source: 'tool',
+      title: manifest.name,
+      subtitle: groups.find((known) => known.id === group)?.name ?? group,
+      keywords: manifest.keywords,
+      description: manifest.description,
+      actions: [...ITEM_ACTIONS.tool],
+    },
+    manifest,
+    group,
+  }));
 }
 
 const entries = discover();
 
-// How each tool behaves with files held, from its launch.ts: pure, so the
-// launcher page loads it as main does, without the tool's page.
+// How each tool behaves with files held, from its launch.ts in the
+// offlane-core package: pure, so the launcher page loads the same file the
+// core runs, without the tool's page. Reached by its folder, as the
+// package's exports name a tool's files one by one, never a folder of them.
 const launchModules = require.context(
-  '../../../tools',
+  '../../../../node_modules/offlane-core/tools',
   true,
   /^\.\/[^/]+\/[^/]+\/launch\.ts$/,
 );

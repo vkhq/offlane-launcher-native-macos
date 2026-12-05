@@ -59,35 +59,35 @@ import Testing
         #expect(RowLook.shortcut(9) == nil)
     }
 
-    /// The panel's parts, as the design lays them out: the list under the
-    /// 60 pt search bar to the panel's bottom, the footer's band (36 pt, 8
-    /// above the bottom) not the list's for the pointer.
-    @Test func theListFillsUnderTheSearchBar() {
-        #expect(PanelLayout.viewport(panelHeight: 474) == 474 - 60)
-        #expect(PanelLayout.listY(fromPanelTop: 59, panelHeight: 474) == nil)
-        #expect(PanelLayout.listY(fromPanelTop: 60, panelHeight: 474) == 0)
-        #expect(PanelLayout.listY(fromPanelTop: 429, panelHeight: 474) == 369, "under the fade, above the footer")
-        #expect(PanelLayout.listY(fromPanelTop: 430, panelHeight: 474) == nil, "the footer")
+    /// The panel's parts, as the Electron launcher lays them out: the list
+    /// under the 64 pt search row to the panel's bottom, the footer's band
+    /// (36 pt, 8 above the bottom) not the list's for the pointer.
+    @Test func theListFillsUnderTheSearchRow() {
+        #expect(PanelLayout.viewport(panelHeight: 475) == 475 - 64)
+        #expect(PanelLayout.listY(fromPanelTop: 63, panelHeight: 475) == nil)
+        #expect(PanelLayout.listY(fromPanelTop: 64, panelHeight: 475) == 0)
+        #expect(PanelLayout.listY(fromPanelTop: 430, panelHeight: 475) == 366, "above the footer")
+        #expect(PanelLayout.listY(fromPanelTop: 431, panelHeight: 475) == nil, "the footer")
         let geometry = PanelLayout.geometry([
             ResultSection(heading: "Results", items: [Item(id: "a", source: "app", title: "A")]),
         ])
-        // 4 pt over the header, a 33 pt header, a 38 pt row, the fade's 70 under it.
-        #expect(geometry.rows == [37...75])
-        #expect(geometry.height == 145)
-        // A section without a heading starts at once (the design's first row).
+        // A 32 pt heading, a 38 pt row, then 60 under it (pb-14, pb-1).
+        #expect(geometry.rows == [32...70])
+        #expect(geometry.height == 130)
+        // A section without a heading starts at once.
         let bare = PanelLayout.geometry([
             ResultSection(heading: "", items: [Item(id: "a", source: "app", title: "A")]),
             ResultSection(heading: "Drafts", items: [Item(id: "b", source: "app", title: "B")]),
         ])
-        #expect(bare.rows == [4...42, 75...113])
+        #expect(bare.rows == [0...38, 70...108])
     }
 
     /// ↓ through 30 rows keeps the selected one in sight the least
-    /// distance, clear of the fade; back at the first, its top.
+    /// distance, clear of the footer (scroll-pb-14); back at the first, its top.
     @Test func scrollsTheSelectedRowIntoView() throws {
         let shown = try #require(try Self.shot("27-scrolled").shown)
         let geometry = PanelLayout.geometry(shown.sections)
-        let viewport = PanelLayout.viewport(panelHeight: 474)
+        let viewport = PanelLayout.viewport(panelHeight: 475)
         var offset = 0.0
         for selected in 0...21 {
             let row = geometry.rows[selected]
@@ -96,13 +96,13 @@ import Testing
                 content: geometry.height, paddingBottom: PanelLayout.covered
             )
         }
-        // The 22nd row's bottom at the fade's top.
-        #expect(offset == 4 + 33 + 22 * 38 - (viewport - 70))
+        // The 22nd row's bottom 56 pt above the list's.
+        #expect(offset == 32 + 22 * 38 - (viewport - 56))
         let first = geometry.rows[0]
         #expect(ListRules.scrollNearest(
             offset: offset, top: first.lowerBound, bottom: first.upperBound, viewport: viewport,
             content: geometry.height, paddingBottom: PanelLayout.covered
-        ) == 37)
+        ) == 32)
         #expect(ListRules.clampScroll(5000, viewport: 411, content: 600) == 189)
         #expect(ListRules.clampScroll(-3, viewport: 411, content: 300) == 0)
     }

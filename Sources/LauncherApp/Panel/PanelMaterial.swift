@@ -2,12 +2,12 @@
 import AppKit
 import LauncherKit
 
-/// The blur behind the panel: the system's HUD material, dark, behind the
-/// window, always active (the panel shows while another app is the active
-/// one), masked to the panel's rounded rect. The design's fill (97%) is
-/// drawn over it by the panel's view, so little of it shows; its blur is
-/// the system's own (the design's 40 can't be asked of it). With Reduce
-/// Transparency on, macOS draws it opaque and the fill is opaque too.
+/// The blur behind the panel, as the Electron window's vibrancy: the
+/// system's HUD material, dark, behind the window, always active (the panel
+/// shows while another app is the active one), clipped to the panel's
+/// continuous corner. The page's tint (--color-launcher-tint) is drawn over
+/// it by the panel's view. With Reduce Transparency on, macOS draws the
+/// material opaque.
 enum PanelMaterial {
     static func make(frame: CGRect, corners: PanelFrame.Corners) -> NSVisualEffectView {
         let view = NSVisualEffectView(frame: frame)
@@ -16,20 +16,11 @@ enum PanelMaterial {
         view.blendingMode = .behindWindow
         view.state = .active
         view.autoresizingMask = [.width, .height]
-        view.maskImage = mask(radius: CGFloat(PanelFrame.materialMask(for: corners)))
+        view.wantsLayer = true
+        view.layer?.cornerRadius = CGFloat(PanelFrame.materialMask(for: corners))
+        view.layer?.cornerCurve = .continuous
+        view.layer?.masksToBounds = true
         return view
-    }
-
-    /// A rounded rect that stretches to any size, its corners kept.
-    static func mask(radius: CGFloat) -> NSImage {
-        let side = 2 * radius + 1
-        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
-            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
-            return true
-        }
-        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
-        image.resizingMode = .stretch
-        return image
     }
 }
 #endif

@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { normalize } from '../../../../shared/launcher/normalize';
+import { normalize } from 'offlane-core/shared/launcher/normalize';
 import { useMenuWindow } from './useMenuWindow';
 
 export interface MenuOption {
@@ -99,7 +99,7 @@ export function Menu({
 
   if (!body) return null;
   return createPortal(
-    <div className="flex h-screen flex-col text-white">
+    <div className="flex h-screen flex-col text-launcher-ink">
       <input
         ref={inputRef}
         role="combobox"
@@ -136,7 +136,7 @@ export function Menu({
             onClose(true);
           }
         }}
-        className="h-10 shrink-0 border-b border-launcher-line bg-transparent px-4 text-[13px] text-white caret-white outline-none select-text placeholder:text-launcher-faint"
+        className="h-launcher-dropdown-filter shrink-0 border-b border-launcher-line bg-transparent px-4 text-launcher-body text-launcher-ink caret-launcher-ink outline-none select-text placeholder:text-launcher-faint"
       />
       <div
         ref={listRef}
@@ -157,7 +157,7 @@ export function Menu({
                 if (event.movementX || event.movementY) setActive(index);
               }}
               onClick={() => take(index)}
-              className={`flex h-9 items-center gap-2 rounded-[10px] px-2 text-[13px] font-medium ${index === active ? 'bg-launcher-active' : ''}`}
+              className={`flex h-launcher-dropdown-row items-center gap-2 rounded-launcher-dropdown-css squircle px-2 text-launcher-body font-medium ${index === active ? 'bg-launcher-active' : ''}`}
             >
               {option.icon}
               <span className="flex-1 truncate">{option.label}</span>
@@ -171,7 +171,7 @@ export function Menu({
           </div>
         ))}
         {shown.length === 0 && (
-          <p className="px-2 py-1.5 text-[12px] text-launcher-soft">
+          <p className="px-2 py-1.5 text-launcher-small text-launcher-soft">
             No results
           </p>
         )}

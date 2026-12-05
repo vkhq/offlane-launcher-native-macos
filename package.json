@@ -4,9 +4,9 @@
   "description": "Generators for the native launcher: tokens, art and the contract types from the reference copy of the Electron launcher, wire goldens from the core's.",
   "type": "module",
   "scripts": {
-    "gen:tokens": "node scripts/gen-tokens.mjs && node scripts/gen-design.mjs",
+    "gen:tokens": "node scripts/gen-tokens.mjs",
     "gen:art": "node scripts/gen-art.mjs",
-    "gen": "node scripts/gen-tokens.mjs && node scripts/gen-design.mjs && node scripts/gen-art.mjs && node scripts/gen-golden-wire.mjs && node scripts/gen-golden-socket.mjs && node scripts/gen-golden-proof.mjs && node scripts/gen-golden-keys.mjs && node scripts/gen-contract.mjs",
+    "gen": "node scripts/gen-tokens.mjs && node scripts/gen-art.mjs && node scripts/gen-golden-wire.mjs && node scripts/gen-golden-socket.mjs && node scripts/gen-golden-proof.mjs && node scripts/gen-golden-keys.mjs && node scripts/gen-contract.mjs",
     "gen:wire": "node scripts/gen-golden-wire.mjs && node scripts/gen-golden-socket.mjs && node scripts/gen-golden-proof.mjs",
     "gen:contract": "node scripts/gen-contract.mjs",
     "gen:keys": "node scripts/gen-golden-keys.mjs",

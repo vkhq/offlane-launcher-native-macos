@@ -1,7 +1,13 @@
-import { actionTitle, secondaryOf } from '../../shared/launcher/commands';
+import {
+  actionTitle,
+  secondaryOf,
+} from 'offlane-core/shared/launcher/commands';
 import { holdsFile } from '../../shared/launcher/escape';
-import { heldToolOf } from '../../shared/launcher/held';
-import type { ActionId, LauncherItem } from '../../shared/launcher/types';
+import { heldToolOf } from 'offlane-core/shared/launcher/held';
+import type {
+  ActionId,
+  LauncherItem,
+} from 'offlane-core/shared/launcher/types';
 import { toolLaunches } from './providers/tools';
 
 /** What an action is called in the footer: a held row that runs says its
@@ -38,9 +44,12 @@ type FooterProps = {
  *  so the rows under it don't show through. */
 function Said({ text }: { text: string | undefined }) {
   return (
-    <span role="status" className="min-w-0 text-[12px] text-launcher-soft">
+    <span
+      role="status"
+      className="min-w-0 text-launcher-small text-launcher-soft"
+    >
       {text && (
-        <span className="flex h-9 items-center rounded-full border border-launcher-line bg-launcher-menu px-3.5">
+        <span className="flex h-launcher-bar items-center rounded-launcher-pill-css squircle border border-launcher-line bg-launcher-menu px-3.5">
           <span className="truncate">{text}</span>
         </span>
       )}
@@ -75,7 +84,7 @@ export function Footer({
     return (
       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 px-2 pb-2">
         <Said text={said} />
-        <div className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-launcher-line bg-launcher-menu pr-2.5 pl-3.5 text-[12px] font-medium text-white">
+        <div className="flex h-launcher-bar shrink-0 items-center gap-1 rounded-launcher-pill-css squircle border border-launcher-line bg-launcher-menu pr-2.5 pl-3.5 text-launcher-small font-medium text-launcher-ink">
           <span className="mr-1">{ticked} files</span>
           {forTool ? (
             <>
@@ -97,7 +106,7 @@ export function Footer({
       <Said text={said} />
       {item && action && forTool && holdsFile(item) ? (
         // A file for a tool picked first: ↵ does the tool, ⌘↵ adjusts.
-        <div className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-launcher-line bg-launcher-menu pr-2.5 pl-3.5 text-[12px] font-medium text-white">
+        <div className="flex h-launcher-bar shrink-0 items-center gap-1 rounded-launcher-pill-css squircle border border-launcher-line bg-launcher-menu pr-2.5 pl-3.5 text-launcher-small font-medium text-launcher-ink">
           <span className="mr-1 max-w-60 truncate">{forTool}</span>
           <Kbd>↵</Kbd>
           <span className="mr-1 ml-3 text-launcher-soft">Adjust</span>
@@ -110,7 +119,7 @@ export function Footer({
       ) : (
         item &&
         action && (
-          <div className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-launcher-line bg-launcher-menu pr-2.5 pl-3.5 text-[12px] font-medium text-white">
+          <div className="flex h-launcher-bar shrink-0 items-center gap-1 rounded-launcher-pill-css squircle border border-launcher-line bg-launcher-menu pr-2.5 pl-3.5 text-launcher-small font-medium text-launcher-ink">
             <span className="mr-1 max-w-60 truncate">
               {action === 'paste-clip' && frontApp
                 ? `Paste into ${frontApp}`
@@ -145,7 +154,7 @@ export function Footer({
 /** A key, as the footer shows it. */
 export function Kbd({ children }: { children: string }) {
   return (
-    <kbd className="flex size-4.5 items-center justify-center rounded-[5px] border border-launcher-line font-sans text-[11px] text-launcher-soft">
+    <kbd className="flex size-launcher-keycap items-center justify-center rounded-launcher-keycap-css squircle border border-launcher-line font-sans text-launcher-caption text-launcher-soft">
       {children}
     </kbd>
   );

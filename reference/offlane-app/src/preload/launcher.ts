@@ -3,7 +3,7 @@
 // ipcRenderer itself, which could call any channel.
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 
-import type { IpcResult } from '../shared/ipc';
+import type { IpcResult } from 'offlane-core/shared/ipc';
 import type {
   FormOption,
   FormResult,
@@ -12,10 +12,16 @@ import type {
   LauncherView,
   ViewPatch,
   ViewSection,
-} from '../shared/launcher/views';
-import type { HeldState } from '../shared/launcher/held';
-import type { TypedAnswer, TypedRequest } from '../shared/launcher/params';
-import type { QuickJob, QuickJobAction } from '../shared/launcher/quickJobs';
+} from 'offlane-core/shared/launcher/views';
+import type { HeldState } from 'offlane-core/shared/launcher/held';
+import type {
+  TypedAnswer,
+  TypedRequest,
+} from 'offlane-core/shared/launcher/params';
+import type {
+  QuickJob,
+  QuickJobAction,
+} from 'offlane-core/shared/launcher/quickJobs';
 import {
   type ActionDescriptor,
   LAUNCHER_IPC,
@@ -28,8 +34,9 @@ import {
   type RunResult,
   type SearchRequest,
   type SearchResponse,
-} from '../shared/launcher/types';
-import type { PillView } from '../shared/launcher/pill';
+} from 'offlane-core/shared/launcher/types';
+import type { PillView } from 'offlane-core/shared/launcher/pill';
+import { CORE_STATE_IPC, type CoreAway } from '../shared/coreState';
 
 /** Listens for a message from main; returns a function that stops it. */
 function on(channel: string, cb: () => void): () => void {
@@ -37,6 +44,15 @@ function on(channel: string, cb: () => void): () => void {
   ipcRenderer.on(channel, listener);
   return () => ipcRenderer.removeListener(channel, listener);
 }
+
+// Whether Offlane's core is away, as main last said; kept here, as it may
+// say so before the page listens.
+let coreAway: CoreAway = null;
+const coreAwayListeners = new Set<(away: CoreAway) => void>();
+ipcRenderer.on(CORE_STATE_IPC.launcher, (_event, away: unknown) => {
+  coreAway = typeof away === 'string' ? away : null;
+  for (const listener of coreAwayListeners) listener(coreAway);
+});
 
 /** Where files are, of those that are anywhere: only the preload can ask. */
 const pathsOf = (files: File[]) =>
@@ -319,6 +335,13 @@ const launcher = {
     const listener = (_event: unknown, view: PillView | null) => cb(view);
     ipcRenderer.on(LAUNCHER_IPC.pill, listener);
     return () => ipcRenderer.removeListener(LAUNCHER_IPC.pill, listener);
+  },
+  /** The words to show while Offlane's core is away, or null: now, and on
+   *  every change. Returns a function that stops listening. */
+  onCoreAway: (cb: (away: CoreAway) => void): (() => void) => {
+    coreAwayListeners.add(cb);
+    cb(coreAway);
+    return () => coreAwayListeners.delete(cb);
   },
 };
 

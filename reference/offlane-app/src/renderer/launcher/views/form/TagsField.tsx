@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { splitTags } from '../../../../shared/launcher/quicklinks';
+import { splitTags } from 'offlane-core/shared/launcher/quicklinks';
 import { X } from '../../../components/icons';
 import { boxClass, inputClass } from './parts';
 
@@ -33,12 +33,12 @@ export function TagsField({
   };
   return (
     <div
-      className={`${boxClass(invalid)} flex min-h-8.5 flex-wrap items-center gap-1.5 px-1.5 py-1`}
+      className={`${boxClass(invalid)} flex min-h-launcher-field flex-wrap items-center gap-1.5 px-1.5 py-1`}
     >
       {tags.map((tag) => (
         <span
           key={tag}
-          className="flex h-6 items-center gap-1 rounded-md bg-launcher-bar pr-1 pl-2 text-[12px] font-medium"
+          className="flex h-launcher-tag items-center gap-1 rounded-launcher-chip-css squircle bg-launcher-bar pr-1 pl-2 text-launcher-small font-medium"
         >
           {tag}
           <button
@@ -52,7 +52,7 @@ export function TagsField({
                 typed,
               )
             }
-            className="text-launcher-soft hover:text-white"
+            className="text-launcher-soft hover:text-launcher-ink"
           >
             <X size={11} />
           </button>

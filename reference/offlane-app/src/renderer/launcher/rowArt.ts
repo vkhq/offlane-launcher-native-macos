@@ -1,9 +1,9 @@
 // The pictures of the launcher's rows: a solid white shape on a coloured
 // tile, with details cut out of it in the tile's own colour. Data alone, so
 // the unit tests load it.
-import type { FileKind } from '../../shared/fileKinds';
-import type { CommandId } from '../../shared/launcher/commands';
-import type { HeldFileAction } from '../../shared/launcher/held';
+import type { FileKind } from 'offlane-core/shared/fileKinds';
+import type { CommandId } from 'offlane-core/shared/launcher/commands';
+import type { HeldFileAction } from 'offlane-core/shared/launcher/held';
 
 /** white (shaded), soft (see-through white), cut (the tile's colour), dark,
  *  and three for what a colour says. */

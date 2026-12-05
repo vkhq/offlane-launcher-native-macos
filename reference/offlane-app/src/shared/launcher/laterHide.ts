@@ -2,7 +2,7 @@
 // 2 downloads"): the one place that decides it, for every action that asks
 // (RunDone.thenHide). No Electron, Node or React imports, so the launcher
 // page and the unit tests load it.
-import type { RunDone } from './types';
+import type { RunDone } from 'offlane-core/shared/launcher/types';
 
 /** How long a note is seen before the panel hides: a short one, and one
  *  that takes reading (RunDone.slow). */

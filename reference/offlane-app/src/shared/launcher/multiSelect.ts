@@ -2,7 +2,7 @@
 // chosen by item id, so rows that arrive late never change what is chosen.
 // No Electron, Node or React imports, so the page and the unit tests load it.
 import { holdsFile } from './escape';
-import type { LauncherItem } from './types';
+import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 
 /** The rows chosen, in the order they were chosen. */
 export interface Ticks {

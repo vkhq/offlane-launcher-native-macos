@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import {
   QUICKLINK_ICONS,
   type QuicklinkIcon,
-} from '../../../../shared/launcher/quicklinkIcons';
+} from 'offlane-core/shared/launcher/quicklinkIcons';
 import {
   type AppIcon,
   ArrowDownToLine,
@@ -32,16 +32,17 @@ import {
   Tag,
 } from '../../../components/icons';
 
-/** A field's box; its border is red with something wrong. */
+/** A field's box; its border is red with something wrong. It has the focus
+ *  ring either way, so the field with the keys can always be seen. */
 export const boxClass = (invalid: boolean) =>
-  `rounded-[11px] border bg-white/[0.04] ${
+  `rounded-launcher-field-css squircle border bg-launcher-field ${
     invalid
-      ? 'border-red-400'
-      : 'border-launcher-line focus-within:border-white/50 focus-within:ring-1 focus-within:ring-white/40'
+      ? 'border-launcher-error focus-within:ring-1 focus-within:ring-launcher-focus'
+      : 'border-launcher-line focus-within:border-launcher-focus-edge focus-within:ring-1 focus-within:ring-launcher-focus'
   }`;
 
 export const inputClass =
-  'bg-transparent text-[13px] text-white caret-white outline-none placeholder:text-launcher-faint';
+  'bg-transparent text-launcher-body text-launcher-ink caret-launcher-ink outline-none placeholder:text-launcher-faint';
 
 /** How each icon a quicklink can have is drawn. */
 export const quicklinkIcons: Record<QuicklinkIcon, AppIcon> = {
@@ -76,8 +77,8 @@ export function IconTile({ icon }: { icon: string }) {
   const known = QUICKLINK_ICONS.find(({ id }) => id === icon)?.id ?? 'link';
   const Icon = quicklinkIcons[known];
   return (
-    <span className="flex size-4.5 shrink-0 items-center justify-center rounded-[5px] bg-indigo-500">
-      <Icon size={12} className="text-white" />
+    <span className="flex size-launcher-icon-tile shrink-0 items-center justify-center rounded-launcher-icon-tile-css squircle bg-launcher-icon-tile">
+      <Icon size={12} className="text-launcher-ink" />
     </span>
   );
 }
@@ -114,7 +115,7 @@ export function BoxButton({
       // The field keeps its place for what is put in.
       onMouseDown={(event) => event.preventDefault()}
       onClick={(event) => onClick(event.currentTarget)}
-      className="flex size-7 items-center justify-center rounded-md text-launcher-soft hover:bg-launcher-active hover:text-white"
+      className="flex size-launcher-field-button items-center justify-center rounded-launcher-button-css squircle text-launcher-soft hover:bg-launcher-active hover:text-launcher-ink"
     >
       {children}
     </button>

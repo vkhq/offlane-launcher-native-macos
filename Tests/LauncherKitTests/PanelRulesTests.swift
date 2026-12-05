@@ -77,7 +77,7 @@ import Testing
         // 1512 × 982 with a 33 pt menu bar: work area 1512 × 949 from y 0.
         let frame = PanelPlacement.frame(in: CGRect(x: 0, y: 0, width: 1512, height: 949))
         // x = round((1512 − 750) / 2); top = 949 − round(208.78) = 740.
-        #expect(frame == CGRect(x: 381, y: 740 - 474, width: 750, height: 474))
+        #expect(frame == CGRect(x: 381, y: 740 - 475, width: 750, height: 475))
     }
 
     @Test func aShortDisplayTakesAtMost70Percent() {
@@ -161,14 +161,13 @@ import Testing
 }
 
 @Suite struct PanelFrameTests {
-    @Test func asTheDesignGivesIt() {
-        // The design's: 14 pt corners, its own shadow in place of the system's.
-        #expect(PanelFrame.corners == .radius(14))
+    @Test func asTheElectronWindowIs() {
+        // window.ts: --radius-launcher-panel as a continuous corner, and the
+        // window server's own shadow (hasShadow: true).
+        #expect(PanelFrame.corners == .radius(26.5))
         #expect(PanelFrame.materialMask(for: .system) == 9)
         #expect(PanelFrame.materialMask(for: .radius(12)) == 12)
-        #expect(!PanelFrame.hasShadow)
-        #expect(PanelFrame.shadow.y == 24 && PanelFrame.shadow.blur == 64)
-        #expect(PanelFrame.shadowMargin == 88)
+        #expect(PanelFrame.hasShadow)
     }
 }
 

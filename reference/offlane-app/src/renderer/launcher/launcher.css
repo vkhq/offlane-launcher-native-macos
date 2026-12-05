@@ -1,9 +1,15 @@
 @import 'tailwindcss';
 @import '../theme.css';
 
-/* The panel's own colours: white over the dark tint, in four strengths. */
+/* The launcher's design, whole: every colour, size, radius, shadow and
+   material its parts use is one of these tokens, and the native launcher
+   draws itself from the same values. A part never uses a value of its own;
+   if it needs a new one, it is added here. */
 @theme {
+  /* The panel's own colours: white over the dark tint, in four strengths. */
   --color-launcher-tint: rgb(12 12 12 / 0.6);
+  /* Names, what is typed, and icons drawn in white. */
+  --color-launcher-ink: #ffffff;
   /* Subtitles, kinds, headings and keys. */
   --color-launcher-soft: rgb(255 255 255 / 0.6);
   /* Placeholders and the search icon. */
@@ -15,6 +21,194 @@
   --color-launcher-line: rgb(255 255 255 / 0.2);
   /* The ⌘K panel, opaque as it lies over the rows. */
   --color-launcher-menu: #2e2e2e;
+  /* A form field's ground. */
+  --color-launcher-field: rgb(255 255 255 / 0.04);
+  /* Whatever has the keys: the ring round it, and its edge inside the ring.
+     A run's button, with no ring, has the stronger edge alone. */
+  --color-launcher-focus: rgb(255 255 255 / 0.4);
+  --color-launcher-focus-edge: rgb(255 255 255 / 0.5);
+  --color-launcher-focus-strong: rgb(255 255 255 / 0.7);
+  /* Something wrong in a field, and a run that failed. */
+  --color-launcher-error: var(--color-red-400);
+  /* What a failed run says went wrong, under its name. */
+  --color-launcher-error-soft: var(--color-red-300);
+  /* An action that can't be undone. */
+  --color-launcher-danger: var(--color-red-400);
+  /* A run that ended well. */
+  --color-launcher-done: var(--color-emerald-400);
+  /* A hint's {placeholder}, which puts it in the field when pressed. */
+  --color-launcher-insert: var(--color-purple-400);
+  --color-launcher-insert-hover: var(--color-purple-300);
+  /* The tile behind a quicklink's chosen icon. */
+  --color-launcher-icon-tile: var(--color-indigo-500);
+
+  /* Type: Inter (see :root below) in these sizes. */
+  /* Section headings, keys and aliases. */
+  --text-launcher-caption: 11px;
+  /* Notes, labels, chips and the footer. */
+  --text-launcher-small: 12px;
+  /* Rows, fields and menus. */
+  --text-launcher-body: 13px;
+  /* A page's second heading. */
+  --text-launcher-heading: 14px;
+  /* A view's title in its top row. */
+  --text-launcher-title: 15px;
+  /* What is typed in the search field, and a page's first heading. */
+  --text-launcher-large: 17px;
+  /* A calculation's answer. */
+  --text-launcher-answer: 22px;
+  /* The lines of a field's note. */
+  --leading-launcher-note: 14px;
+
+  /* Sizes. The search field's row, and each view's top row. */
+  --spacing-launcher-header: 64px;
+  /* A result row, a calculation's taller one, and a section's heading. */
+  --spacing-launcher-row: 38px;
+  --spacing-launcher-answer: 56px;
+  --spacing-launcher-heading: 32px;
+  /* A row's picture on its tile, and an app's own icon, which has a margin
+     of its own. */
+  --spacing-launcher-tile: 22px;
+  --spacing-launcher-app-icon: 26px;
+  /* What is held or picked first, in the search field, and the buttons
+     beside it. */
+  --spacing-launcher-chip: 26px;
+  /* The footer's bar and the notes beside it. */
+  --spacing-launcher-bar: 36px;
+  /* A key, as the footer shows it. */
+  --spacing-launcher-keycap: 18px;
+  /* The ⌘K panel: how wide, how far above the panel's foot, each row, the
+     most its list shows before it scrolls, and its filter field. */
+  --spacing-launcher-menu: 320px;
+  --spacing-launcher-menu-bottom: 48px;
+  --spacing-launcher-menu-row: 34px;
+  --spacing-launcher-menu-list: 240px;
+  --spacing-launcher-menu-filter: 40px;
+  /* A form: its labels' column, its fields' column and the gap between. */
+  --spacing-launcher-form-label: 178px;
+  --spacing-launcher-form-field: 364px;
+  --spacing-launcher-form-gap: 24px;
+  /* A field one line tall, a tall one for a link or a text, and the text
+     box inside that. */
+  --spacing-launcher-field: 34px;
+  --spacing-launcher-field-tall: 102px;
+  --spacing-launcher-text-box: 68px;
+  /* A button inside a field, a tag in one, and a checkbox. */
+  --spacing-launcher-field-button: 28px;
+  --spacing-launcher-tag: 24px;
+  --spacing-launcher-checkbox: 16px;
+  /* A choice's menu: each row, and its filter field. */
+  --spacing-launcher-dropdown-row: 36px;
+  --spacing-launcher-dropdown-filter: 40px;
+  /* A run's card: its buttons. */
+  --spacing-launcher-card-button: 28px;
+  /* A quicklink's icon on its tile, in a field. */
+  --spacing-launcher-icon-tile: 18px;
+
+  /* Corners, measured in points on the native launcher, where each is a
+     continuous corner. */
+  --radius-launcher-panel: 26.5px;
+  --radius-launcher-row: 11px;
+  --radius-launcher-pill: 9999px;
+  /* The ⌘K panel and its rows. */
+  --radius-launcher-menu: 12px;
+  --radius-launcher-menu-row: 8px;
+  /* A key, and an alias beside a row's name. */
+  --radius-launcher-keycap: 5px;
+  /* A form field's box, a button inside one, and a checkbox. */
+  --radius-launcher-field: 11px;
+  --radius-launcher-button: 6px;
+  --radius-launcher-checkbox: 2px;
+  /* The rows of a choice's menu. */
+  --radius-launcher-dropdown: 10px;
+  /* What is held, a tool picked first, a tag, and the buttons beside them. */
+  --radius-launcher-chip: 6px;
+  /* A row's picture tile, and a quicklink's icon tile in a field. */
+  --radius-launcher-tile: 6px;
+  --radius-launcher-icon-tile: 5px;
+  /* A held picture's thumbnail. */
+  --radius-launcher-thumb: 4px;
+  /* A run's card, and its buttons. */
+  --radius-launcher-card: 10px;
+  --radius-launcher-card-button: 8px;
+  /* Code in a line of text, or a run's name to press; a block of code, and
+     a copied picture at the side. */
+  --radius-launcher-code: 4px;
+  --radius-launcher-code-block: 8px;
+
+  /* What the page draws with. A CSS superellipse of the same radius reaches
+     further along each edge before it turns than macOS's continuous curve
+     does, so it looks smaller. Drawn at 1.4 times the radius, the two
+     corners meet the edges at the same place. Parts use these, with the
+     squircle utility below; the values above are what the native launcher
+     uses as they are. */
+  --radius-launcher-panel-css: calc(var(--radius-launcher-panel) * 1.4);
+  --radius-launcher-row-css: calc(var(--radius-launcher-row) * 1.4);
+  --radius-launcher-pill-css: calc(var(--radius-launcher-pill) * 1.4);
+  --radius-launcher-menu-css: calc(var(--radius-launcher-menu) * 1.4);
+  --radius-launcher-menu-row-css: calc(var(--radius-launcher-menu-row) * 1.4);
+  --radius-launcher-keycap-css: calc(var(--radius-launcher-keycap) * 1.4);
+  --radius-launcher-field-css: calc(var(--radius-launcher-field) * 1.4);
+  --radius-launcher-button-css: calc(var(--radius-launcher-button) * 1.4);
+  --radius-launcher-checkbox-css: calc(var(--radius-launcher-checkbox) * 1.4);
+  --radius-launcher-dropdown-css: calc(var(--radius-launcher-dropdown) * 1.4);
+  --radius-launcher-chip-css: calc(var(--radius-launcher-chip) * 1.4);
+  --radius-launcher-tile-css: calc(var(--radius-launcher-tile) * 1.4);
+  --radius-launcher-icon-tile-css: calc(var(--radius-launcher-icon-tile) * 1.4);
+  --radius-launcher-thumb-css: calc(var(--radius-launcher-thumb) * 1.4);
+  --radius-launcher-card-css: calc(var(--radius-launcher-card) * 1.4);
+  --radius-launcher-card-button-css: calc(
+    var(--radius-launcher-card-button) * 1.4
+  );
+  --radius-launcher-code-css: calc(var(--radius-launcher-code) * 1.4);
+  --radius-launcher-code-block-css: calc(
+    var(--radius-launcher-code-block) * 1.4
+  );
+
+  /* The ⌘K panel's lift off the rows, and the light along a tile's top, as
+     on an app's icon. */
+  --shadow-launcher-menu:
+    0 0 0 0.5px rgb(0 0 0 / 0.18), 0 18px 50px rgb(0 0 0 / 0.22);
+  --shadow-launcher-tile:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.35),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  /* The frosted glass behind a form's bar. */
+  --blur-launcher-glass: 24px;
+}
+
+/* A continuous corner, as macOS draws it, for any launcher radius. */
+@utility squircle {
+  corner-shape: superellipse(1.585);
+}
+
+/* Increase Contrast: the soft whites stronger and the lines plainer, as
+   macOS does for its own materials. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-launcher-tint: rgb(12 12 12 / 0.85);
+    --color-launcher-soft: rgb(255 255 255 / 0.85);
+    --color-launcher-faint: rgb(255 255 255 / 0.7);
+    --color-launcher-active: rgb(255 255 255 / 0.22);
+    --color-launcher-bar: rgb(255 255 255 / 0.25);
+    --color-launcher-line: rgb(255 255 255 / 0.5);
+    --color-launcher-field: rgb(255 255 255 / 0.1);
+    --color-launcher-focus: rgb(255 255 255 / 0.9);
+    --color-launcher-focus-edge: #ffffff;
+    --color-launcher-focus-strong: #ffffff;
+  }
+}
+
+/* Reduce Motion: nothing moves. What would have animated is at once where
+   it ends. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Inter throughout, where the main window has Noto Sans. */
@@ -38,9 +232,9 @@ body,
 }
 
 body {
-  color: white;
+  color: var(--color-launcher-ink);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--text-launcher-body);
   /* macOS thickens text otherwise, which closes up white letters on dark. */
   -webkit-font-smoothing: antialiased;
   overflow: hidden;

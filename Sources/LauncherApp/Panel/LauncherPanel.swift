@@ -27,7 +27,8 @@ final class LauncherPanel: NSPanel {
         }
     }
 
-    /// Whether it casts the design's shadow (the fading picture doesn't).
+    /// Whether it casts the window server's shadow (the fading picture
+    /// doesn't).
     let castsShadow: Bool
 
     init(contentRect: NSRect, corners: PanelFrame.Corners = PanelFrame.corners, castsShadow: Bool = true) {
@@ -50,14 +51,14 @@ final class LauncherPanel: NSPanel {
         isReleasedWhenClosed = false
         // No motion: the panel shows and goes at once.
         animationBehavior = .none
-        hasShadow = PanelFrame.hasShadow
+        hasShadow = PanelFrame.hasShadow && castsShadow
         isOpaque = false
         backgroundColor = .clear
         tabbingMode = .disallowed
         // ⇥ reaches the bar's buttons (full keyboard access) as they come
         // and go.
         autorecalculatesKeyViewLoop = true
-        // Dark, as the design is, whatever the person's appearance: the
+        // Dark, as the launcher is, whatever the person's appearance: the
         // menus and sheets it shows follow.
         appearance = NSAppearance(named: .darkAqua)
         if corners == .system {
@@ -70,8 +71,9 @@ final class LauncherPanel: NSPanel {
         }
     }
 
-    /// Sets what the panel shows: the system's popover material, masked to
-    /// the panel's corners, with `content` over it.
+    /// Sets what the panel shows: the HUD material, clipped to the panel's
+    /// continuous corner, with `content` over it. The window server's shadow
+    /// follows that shape, as the Electron window's does.
     func setContent(_ content: NSView) {
         let root = NSView(frame: CGRect(origin: .zero, size: frame.size))
         root.wantsLayer = true
@@ -82,66 +84,19 @@ final class LauncherPanel: NSPanel {
         root.addSubview(content)
         if case .radius(let radius) = corners {
             root.layer?.cornerRadius = radius
-            root.layer?.cornerCurve = .circular
+            root.layer?.cornerCurve = .continuous
             root.layer?.masksToBounds = true
         }
         contentView = root
         self.material = material
         self.content = content
-        if castsShadow, case .radius(let radius) = corners, !PanelFrame.hasShadow, shade == nil {
-            shade = PanelShadowWindow(radius: radius)
-        }
-    }
-
-    /// The design's shadow behind the panel, once its content is set.
-    private(set) var shade: PanelShadowWindow?
-    private var placingShade = false
-
-    /// Puts the shadow where the panel is: behind it while it shows;
-    /// gone while it doesn't.
-    func placeShade() {
-        guard let shade, !placingShade else { return }
-        // Adding or taking away a child window may order this one again.
-        placingShade = true
-        defer { placingShade = false }
-        if isVisible {
-            shade.setFrame(PanelShadowWindow.frame(around: frame), display: false)
-            shade.level = level
-            if shade.parent !== self { addChildWindow(shade, ordered: .below) }
-        } else {
-            if shade.parent === self { removeChildWindow(shade) }
-            shade.orderOut(nil)
-        }
-    }
-
-    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWindowNumber: Int) {
-        super.order(place, relativeTo: otherWindowNumber)
-        placeShade()
-    }
-
-    override func orderOut(_ sender: Any?) {
-        super.orderOut(sender)
-        placeShade()
-    }
-
-    override func orderFront(_ sender: Any?) {
-        super.orderFront(sender)
-        placeShade()
-    }
-
-    override func orderFrontRegardless() {
-        super.orderFrontRegardless()
-        placeShade()
-    }
-
-    override func makeKeyAndOrderFront(_ sender: Any?) {
-        super.makeKeyAndOrderFront(sender)
-        placeShade()
+        invalidateShadow()
     }
 
     override func setFrame(_ frameRect: NSRect, display flag: Bool) {
         super.setFrame(frameRect, display: flag)
-        placeShade()
+        // The shadow is worked out from what is drawn: again at a new size.
+        if hasShadow { invalidateShadow() }
     }
 
     /// What is drawn over the material, once set.
@@ -246,7 +201,7 @@ final class LauncherPanel: NSPanel {
     private lazy var keyFieldEditor: KeyFieldEditor = {
         let editor = KeyFieldEditor()
         editor.isFieldEditor = true
-        editor.useDesignCaret()
+        editor.useLauncherCaret()
         return editor
     }()
 

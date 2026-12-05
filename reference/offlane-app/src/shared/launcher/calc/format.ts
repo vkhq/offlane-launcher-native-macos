@@ -1,5 +1,5 @@
 // How the calculator writes numbers. No Electron, Node or React imports.
-import { numberFormat } from './nl';
+import { numberFormat } from 'offlane-core/shared/launcher/calc/nl';
 
 /** A number without what binary arithmetic leaves at its end. */
 export const tidy = (value: number) => {

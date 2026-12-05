@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import {
   acceleratorFromKey,
   formatAccelerator,
-} from '../../../../shared/launcher/hotkey';
+} from 'offlane-core/shared/launcher/hotkey';
 import { boxClass } from './parts';
 
 type HotkeyFieldProps = {
@@ -40,6 +40,8 @@ export function HotkeyField({
       id={id}
       type="button"
       data-field={fieldId}
+      // Its name, then the hotkey it has, or that it is waiting for one.
+      aria-labelledby={`${id}-label ${id}`}
       aria-describedby={described}
       aria-invalid={invalid}
       onFocus={() => window.launcher.recordHotkey(true)}
@@ -59,7 +61,7 @@ export function HotkeyField({
         event.stopPropagation();
         onChange(accelerator);
       }}
-      className={`${boxClass(invalid)} h-8.5 w-full px-3 text-left text-[13px] text-white outline-none focus:border-white/50 focus:ring-1 focus:ring-white/40`}
+      className={`${boxClass(invalid)} h-launcher-field w-full px-3 text-left text-launcher-body text-launcher-ink outline-none focus:border-launcher-focus-edge focus:ring-1 focus:ring-launcher-focus`}
     >
       {value ? (
         formatAccelerator(value)

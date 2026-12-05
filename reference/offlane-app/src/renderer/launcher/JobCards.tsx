@@ -6,7 +6,7 @@ import {
   type QuickJobAction,
   quickJobActions,
   quickJobTitles,
-} from '../../shared/launcher/quickJobs';
+} from 'offlane-core/shared/launcher/quickJobs';
 import { Check, CircleAlert, LoaderCircle } from '../components/icons';
 
 type JobCardsProps = {
@@ -192,7 +192,7 @@ function JobCard({
           held.current = event.currentTarget.contains(event.relatedTarget);
         }
       }}
-      className="relative overflow-hidden rounded-[10px] border border-launcher-line bg-launcher-active px-3 py-2"
+      className="relative overflow-hidden rounded-launcher-card-css squircle border border-launcher-line bg-launcher-active px-3 py-2"
     >
       <div className="flex items-center gap-3">
         {state === 'running' ? (
@@ -201,9 +201,9 @@ function JobCard({
             className="shrink-0 animate-spin text-launcher-soft motion-reduce:animate-none"
           />
         ) : state === 'done' ? (
-          <Check size={18} className="shrink-0 text-emerald-400" />
+          <Check size={18} className="shrink-0 text-launcher-done" />
         ) : (
-          <CircleAlert size={18} className="shrink-0 text-red-400" />
+          <CircleAlert size={18} className="shrink-0 text-launcher-error" />
         )}
         <div className="min-w-0 flex-1" title={detail}>
           {job.opens ? (
@@ -220,17 +220,17 @@ function JobCard({
                   event.preventDefault();
                 }
               }}
-              className="block max-w-full truncate rounded-sm text-left text-[13px] font-medium text-white outline-none focus-visible:underline"
+              className="block max-w-full truncate rounded-launcher-code-css squircle text-left text-launcher-body font-medium text-launcher-ink outline-none focus-visible:underline"
             >
               {title}
             </button>
           ) : (
-            <p className="truncate text-[13px] font-medium text-white">
+            <p className="truncate text-launcher-body font-medium text-launcher-ink">
               {title}
             </p>
           )}
           <p
-            className={`truncate text-[12px] ${state === 'failed' ? 'text-red-300' : 'text-launcher-soft'}`}
+            className={`truncate text-launcher-small ${state === 'failed' ? 'text-launcher-error-soft' : 'text-launcher-soft'}`}
           >
             {detail}
           </p>
@@ -250,7 +250,7 @@ function JobCard({
                   event.preventDefault();
                 }
               }}
-              className={`h-7 rounded-lg border border-launcher-line px-2.5 text-[12px] font-medium text-white outline-none hover:bg-launcher-line focus-visible:border-white/70 focus-visible:bg-launcher-line ${action === main ? 'bg-launcher-bar' : ''}`}
+              className={`h-launcher-card-button rounded-launcher-card-button-css squircle border border-launcher-line px-2.5 text-launcher-small font-medium text-launcher-ink outline-none hover:bg-launcher-line focus-visible:border-launcher-focus-strong focus-visible:bg-launcher-line ${action === main ? 'bg-launcher-bar' : ''}`}
             >
               {quickJobTitles[action]}
             </button>
@@ -264,13 +264,13 @@ function JobCard({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress ?? undefined}
-          className="mt-2 h-1 overflow-hidden rounded-full bg-launcher-line"
+          className="mt-2 h-1 overflow-hidden rounded-launcher-pill-css squircle bg-launcher-line"
         >
           <svg
             aria-hidden
             viewBox="0 0 100 1"
             preserveAspectRatio="none"
-            className={`h-full w-full text-white ${progress === null ? 'animate-pulse motion-reduce:animate-none' : ''}`}
+            className={`h-full w-full text-launcher-ink ${progress === null ? 'animate-pulse motion-reduce:animate-none' : ''}`}
           >
             <rect width={progress ?? 12} height="1" fill="currentColor" />
           </svg>

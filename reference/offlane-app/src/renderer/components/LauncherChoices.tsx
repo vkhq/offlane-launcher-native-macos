@@ -1,7 +1,7 @@
 import type {
   LauncherSettingsPatch,
   LauncherSettingsState,
-} from '../../shared/launcher/types';
+} from 'offlane-core/shared/launcher/types';
 import { Select } from './LauncherSettings';
 import { Row, Section, Switch } from './settingsParts';
 

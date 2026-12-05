@@ -29,6 +29,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import * as esbuild from 'esbuild';
 
+import { appCorePlugin, appModule } from './appCore.mjs';
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'reference/offlane-app/src');
 const outFile = join(root, 'Tests/LauncherKitTests/Fixtures/golden/keys.json');
@@ -36,7 +38,7 @@ const outFile = join(root, 'Tests/LauncherKitTests/Fixtures/golden/keys.json');
 const work = join(tmpdir(), `offlane-keys-${process.pid}`);
 mkdirSync(work, { recursive: true });
 const entry = join(work, 'entry.ts');
-const from = (path) => JSON.stringify(join(src, path));
+const from = (path) => JSON.stringify(appModule(path));
 writeFileSync(
   entry,
   [
@@ -57,6 +59,7 @@ await esbuild.build({
   platform: 'node',
   format: 'esm',
   outfile: bundle,
+  plugins: [appCorePlugin],
   logLevel: 'error',
 });
 const rules = await import(pathToFileURL(bundle).href);

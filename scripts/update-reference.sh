@@ -25,30 +25,24 @@ paths=(
   src/preload/launcher.ts
   # The screen side of main: how the panel window is made, placed, shown
   # and hidden, and what it asks of macOS natively.
-  src/main/launcher/window.ts
-  src/main/launcher/appearance.ts
+  src/main/launcher/screen/window.ts
+  src/main/launcher/screen/appearance.ts
   src/main/launcher/native_modules/window_appearance.mm
-  src/main/launcher/native_modules/launcher_native.mm
   src/tests/unit/dragPhase.test.ts
+  # The launcher's own look and access tests: what the tokens promise.
+  src/tests/unit/launcher/look.test.ts
+  src/tests/unit/launcher/access.test.ts
+  src/tests/unit/launcher/corner.test.ts
   # What the launcher page and Settings › Launcher import from elsewhere in
   # the app: the parity harness bundles the real page, so it needs them all.
   src/renderer/components/LauncherChoices.tsx
   src/renderer/components/LauncherPins.tsx
-  src/renderer/toolkit/types.ts
+  src/renderer/coreState.ts
+  src/renderer/liveStore.ts
   src/renderer/toolkit/styles.ts
-  src/shared/fileKinds.ts
-  src/shared/helper/reasons.ts
-  src/shared/llama.ts
-  src/shared/whisper.ts
-  src/shared/engines.ts
-  src/shared/languages.ts
-  src/shared/tools.ts
-  src/shared/undecodable.ts
-  src/shared/textResult.ts
-  src/shared/externalTools.ts
-  src/shared/media/engines.ts
-  src/tools/manifest.ts
-  src/tools/groups.ts
+  src/renderer/tools/fromCatalog.ts
+  src/renderer/tools/icons.ts
+  src/shared/coreState.ts
   package.json
   assets/brand/trayTemplate.png
   assets/brand/trayTemplate@2x.png
@@ -70,10 +64,26 @@ for p in "${paths[@]}"; do
   mkdir -p "$dest/$(dirname "$p")"
   cp -R "$tmp/$p" "$dest/$p"
 done
+# The offlane-core package the launcher's files import (`offlane-core/...`),
+# at the version offlane-app's package.json pins, checked against its SHA-256.
+core_url="$(node -p "require('$dest/package.json').dependencies['offlane-core']")"
+curl -fsSL -o "$tmp/core.tgz" "$core_url"
+want="$(curl -fsSL "$core_url.sha256" | cut -d' ' -f1)"
+got="$( (sha256sum "$tmp/core.tgz" 2>/dev/null || shasum -a 256 "$tmp/core.tgz") | cut -d' ' -f1)"
+if [ "$want" != "$got" ]; then
+  echo "$core_url: SHA-256 $got, expected $want" >&2
+  exit 1
+fi
+mkdir -p "$tmp/core"
+tar -xzf "$tmp/core.tgz" -C "$tmp/core"
+node "$root/scripts/copy-app-core.mjs" "$tmp/core/package" "$dest"
+
 cat >"$dest/PIN.md" <<NOTE
 Read-only copy of files from $repo at \`$pin\`,
 made by \`scripts/update-reference.sh\`. Do not edit: change \`APP_PIN\` and run
 the script again. The files keep offlane-app's licence (LICENSE here).
+\`offlane-core/\` holds the files of the offlane-core package it imports, from
+\`$core_url\` (SHA-256 \`$got\`).
 NOTE
 chmod -R a-w "$dest"
 echo "reference/offlane-app now at $pin ($(find "$dest" -type f | wc -l) files)"

@@ -2,7 +2,7 @@
 // with room kept for Offlane's own tools, which people can't use if they
 // never see them. No Electron, Node or React imports, so the launcher page
 // and the unit tests load it.
-import type { LauncherItem } from './types';
+import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 
 /** How many suggestions there are. */
 export const SUGGESTIONS = 5;

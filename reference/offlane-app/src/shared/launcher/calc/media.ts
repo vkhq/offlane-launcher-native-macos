@@ -2,8 +2,8 @@
 // aspect ratios. Text in, text out, without the maths engine. No Electron,
 // Node or React imports.
 import { tidy, write } from './format';
-import type { CalcOutcome } from './types';
-import { unitOf } from './units';
+import type { CalcOutcome } from 'offlane-core/shared/launcher/calc/types';
+import { unitOf } from 'offlane-core/shared/launcher/calc/units';
 
 const NUMBER = String.raw`\d+(?:\.\d+)?`;
 const FPS = String.raw`(${NUMBER})\s*(?:fps|frames per second|frames\/s)`;

@@ -1,4 +1,4 @@
-import { type HeldState, shortLabel } from '../../shared/launcher/held';
+import { type HeldState, shortLabel } from 'offlane-core/shared/launcher/held';
 import { Link2, Plus, X } from '../components/icons';
 import { fileIcons } from './ResultList';
 
@@ -37,7 +37,7 @@ export function HeldChip({
           // What is held, which main drags out.
           if (held.what === 'files') window.launcher.dragOut(held.id);
         }}
-        className="flex h-6.5 shrink-0 items-center rounded-md border border-launcher-line bg-launcher-bar text-[12px] font-medium text-white"
+        className="flex h-launcher-chip shrink-0 items-center rounded-launcher-chip-css squircle border border-launcher-line bg-launcher-bar text-launcher-small font-medium text-launcher-ink"
       >
         <button
           type="button"
@@ -56,14 +56,14 @@ export function HeldChip({
             event.preventDefault();
             onPreview();
           }}
-          className="flex h-full items-center gap-1.5 rounded-l-md pr-1.5 pl-1 hover:bg-launcher-line"
+          className="flex h-full items-center gap-1.5 rounded-l-launcher-chip-css squircle pr-1.5 pl-1 hover:bg-launcher-line"
         >
           {held.thumbnail ? (
             <img
               src={held.thumbnail}
               alt=""
               draggable={false}
-              className="size-4.5 shrink-0 rounded-sm object-cover"
+              className="size-4.5 shrink-0 rounded-launcher-thumb-css squircle object-cover"
             />
           ) : (
             <Icon size={14} className="ml-0.5 shrink-0 text-launcher-soft" />
@@ -81,7 +81,7 @@ export function HeldChip({
             event.preventDefault();
             onRelease();
           }}
-          className="flex h-full items-center rounded-r-md px-1 text-launcher-soft hover:bg-launcher-line hover:text-white"
+          className="flex h-full items-center rounded-r-launcher-chip-css squircle px-1 text-launcher-soft hover:bg-launcher-line hover:text-launcher-ink"
         >
           <X size={12} />
         </button>
@@ -99,7 +99,7 @@ export function HeldChip({
             event.preventDefault();
             onAdd();
           }}
-          className={`flex size-6.5 shrink-0 items-center justify-center rounded-md border border-launcher-line hover:bg-launcher-line hover:text-white ${adding ? 'bg-launcher-line text-white' : 'bg-launcher-bar text-launcher-soft'}`}
+          className={`flex size-launcher-chip shrink-0 items-center justify-center rounded-launcher-chip-css squircle border border-launcher-line hover:bg-launcher-line hover:text-launcher-ink ${adding ? 'bg-launcher-line text-launcher-ink' : 'bg-launcher-bar text-launcher-soft'}`}
         >
           <Plus size={14} />
         </button>

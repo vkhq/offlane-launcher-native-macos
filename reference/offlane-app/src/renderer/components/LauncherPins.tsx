@@ -1,7 +1,7 @@
 import type {
   LauncherSettingsApi,
   LauncherSettingsState,
-} from '../../shared/launcher/types';
+} from 'offlane-core/shared/launcher/types';
 import { Row, Section, softButton } from './settingsParts';
 
 /** "videos", "images": the kind of file an action is pinned for. */

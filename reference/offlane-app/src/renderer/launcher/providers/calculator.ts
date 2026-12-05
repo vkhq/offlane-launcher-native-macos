@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { looksNumeric } from '../../../shared/launcher/calc/nl';
+import { looksNumeric } from 'offlane-core/shared/launcher/calc/nl';
 import {
   CALC_ANSWER_ID,
   type CalcAnswer,
   type CalcOutcome,
-} from '../../../shared/launcher/calc/types';
-import { ITEM_ACTIONS } from '../../../shared/launcher/commands';
-import type { LauncherItem } from '../../../shared/launcher/types';
+} from 'offlane-core/shared/launcher/calc/types';
+import { ITEM_ACTIONS } from 'offlane-core/shared/launcher/commands';
+import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 
 type Calculate = (input: string, locale?: string) => CalcOutcome | null;
 

@@ -55,8 +55,32 @@ public enum Tokens {
         public static let launcherActive = TokenColor(p3: RGBA(1, 1, 1, 0.1), sRGB: RGBA(1, 1, 1, 0.1), isInSRGB: true)
         /// `--color-launcher-bar: rgb(255 255 255 / 0.13)`
         public static let launcherBar = TokenColor(p3: RGBA(1, 1, 1, 0.13), sRGB: RGBA(1, 1, 1, 0.13), isInSRGB: true)
+        /// `--color-launcher-danger: oklch(70.4% 0.191 22.216)`
+        public static let launcherDanger = TokenColor(p3: RGBA(0.933534, 0.431676, 0.423491, 1), sRGB: RGBA(1, 0.391153, 0.403857, 1), isInSRGB: false)
+        /// `--color-launcher-done: oklch(76.5% 0.177 163.223)`
+        public static let launcherDone = TokenColor(p3: RGBA(0.334701, 0.819603, 0.591575, 1), sRGB: RGBA(0, 0.832592, 0.572341, 1), isInSRGB: false)
+        /// `--color-launcher-error: oklch(70.4% 0.191 22.216)`
+        public static let launcherError = TokenColor(p3: RGBA(0.933534, 0.431676, 0.423491, 1), sRGB: RGBA(1, 0.391153, 0.403857, 1), isInSRGB: false)
+        /// `--color-launcher-error-soft: oklch(80.8% 0.114 19.571)`
+        public static let launcherErrorSoft = TokenColor(p3: RGBA(0.956921, 0.651886, 0.645122, 1), sRGB: RGBA(1, 0.63468, 0.636371, 1), isInSRGB: false)
         /// `--color-launcher-faint: rgb(255 255 255 / 0.4)`
         public static let launcherFaint = TokenColor(p3: RGBA(1, 1, 1, 0.4), sRGB: RGBA(1, 1, 1, 0.4), isInSRGB: true)
+        /// `--color-launcher-field: rgb(255 255 255 / 0.04)`
+        public static let launcherField = TokenColor(p3: RGBA(1, 1, 1, 0.04), sRGB: RGBA(1, 1, 1, 0.04), isInSRGB: true)
+        /// `--color-launcher-focus: rgb(255 255 255 / 0.4)`
+        public static let launcherFocus = TokenColor(p3: RGBA(1, 1, 1, 0.4), sRGB: RGBA(1, 1, 1, 0.4), isInSRGB: true)
+        /// `--color-launcher-focus-edge: rgb(255 255 255 / 0.5)`
+        public static let launcherFocusEdge = TokenColor(p3: RGBA(1, 1, 1, 0.5), sRGB: RGBA(1, 1, 1, 0.5), isInSRGB: true)
+        /// `--color-launcher-focus-strong: rgb(255 255 255 / 0.7)`
+        public static let launcherFocusStrong = TokenColor(p3: RGBA(1, 1, 1, 0.7), sRGB: RGBA(1, 1, 1, 0.7), isInSRGB: true)
+        /// `--color-launcher-icon-tile: oklch(58.5% 0.233 277.117)`
+        public static let launcherIconTile = TokenColor(p3: RGBA(0.380374, 0.372235, 0.971707, 1), sRGB: RGBA(0.382176, 0.371888, 1, 1), isInSRGB: false)
+        /// `--color-launcher-ink: #ffffff`
+        public static let launcherInk = TokenColor(p3: RGBA(1, 1, 1, 1), sRGB: RGBA(1, 1, 1, 1), isInSRGB: true)
+        /// `--color-launcher-insert: oklch(71.4% 0.203 305.504)`
+        public static let launcherInsert = TokenColor(p3: RGBA(0.719919, 0.492497, 0.995173, 1), sRGB: RGBA(0.759568, 0.4798, 1, 1), isInSRGB: false)
+        /// `--color-launcher-insert-hover: oklch(82.7% 0.119 306.383)`
+        public static let launcherInsertHover = TokenColor(p3: RGBA(0.829394, 0.703737, 0.996084, 1), sRGB: RGBA(0.854405, 0.697794, 1, 1), isInSRGB: false)
         /// `--color-launcher-line: rgb(255 255 255 / 0.2)`
         public static let launcherLine = TokenColor(p3: RGBA(1, 1, 1, 0.2), sRGB: RGBA(1, 1, 1, 0.2), isInSRGB: true)
         /// `--color-launcher-menu: #2e2e2e`
@@ -117,18 +141,10 @@ public enum Tokens {
         public static let violet600 = TokenColor(p3: RGBA(0.459951, 0.162666, 0.957985, 1), sRGB: RGBA(0.499911, 0.133705, 0.995998, 1), isInSRGB: true)
         /// `--color-white: #fff`
         public static let white = TokenColor(p3: RGBA(1, 1, 1, 1), sRGB: RGBA(1, 1, 1, 1), isInSRGB: true)
-        /// `bg-white/[0.04]: color-mix(in oklab, #fff 4%, transparent)`
-        public static let white4 = TokenColor(p3: RGBA(1, 1, 1, 0.04), sRGB: RGBA(1, 1, 1, 0.04), isInSRGB: true)
         /// `bg-white/20: color-mix(in oklab, #fff 20%, transparent)`
         public static let white20 = TokenColor(p3: RGBA(1, 1, 1, 0.2), sRGB: RGBA(1, 1, 1, 0.2), isInSRGB: true)
-        /// `ring-white/40: color-mix(in oklab, #fff 40%, transparent)`
-        public static let white40 = TokenColor(p3: RGBA(1, 1, 1, 0.4), sRGB: RGBA(1, 1, 1, 0.4), isInSRGB: true)
-        /// `border-white/50: color-mix(in oklab, #fff 50%, transparent)`
-        public static let white50 = TokenColor(p3: RGBA(1, 1, 1, 0.5), sRGB: RGBA(1, 1, 1, 0.5), isInSRGB: true)
         /// `text-white/55: color-mix(in oklab, #fff 55%, transparent)`
         public static let white55 = TokenColor(p3: RGBA(1, 1, 1, 0.55), sRGB: RGBA(1, 1, 1, 0.55), isInSRGB: true)
-        /// `focus-visible:border-white/70: color-mix(in oklab, #fff 70%, transparent)`
-        public static let white70 = TokenColor(p3: RGBA(1, 1, 1, 0.7), sRGB: RGBA(1, 1, 1, 0.7), isInSRGB: true)
         /// `--color-zinc-400: oklch(70.5% 0.015 286.067)`
         public static let zinc400 = TokenColor(p3: RGBA(0.622604, 0.622563, 0.659842, 1), sRGB: RGBA(0.622613, 0.622562, 0.66336, 1), isInSRGB: true)
         /// `--color-zinc-600: oklch(44.2% 0.017 285.786)`
@@ -159,7 +175,19 @@ public enum Tokens {
             "inkSoft": inkSoft,
             "launcherActive": launcherActive,
             "launcherBar": launcherBar,
+            "launcherDanger": launcherDanger,
+            "launcherDone": launcherDone,
+            "launcherError": launcherError,
+            "launcherErrorSoft": launcherErrorSoft,
             "launcherFaint": launcherFaint,
+            "launcherField": launcherField,
+            "launcherFocus": launcherFocus,
+            "launcherFocusEdge": launcherFocusEdge,
+            "launcherFocusStrong": launcherFocusStrong,
+            "launcherIconTile": launcherIconTile,
+            "launcherInk": launcherInk,
+            "launcherInsert": launcherInsert,
+            "launcherInsertHover": launcherInsertHover,
             "launcherLine": launcherLine,
             "launcherMenu": launcherMenu,
             "launcherMenu90": launcherMenu90,
@@ -190,12 +218,8 @@ public enum Tokens {
             "violet400": violet400,
             "violet600": violet600,
             "white": white,
-            "white4": white4,
             "white20": white20,
-            "white40": white40,
-            "white50": white50,
             "white55": white55,
-            "white70": white70,
             "zinc400": zinc400,
             "zinc600": zinc600,
         ]
@@ -231,12 +255,6 @@ public enum Tokens {
         public static let s6_5: CGFloat = 26
         /// `h-7`
         public static let s7: CGFloat = 28
-        /// `h-8`
-        public static let s8: CGFloat = 32
-        /// `min-h-8.5`
-        public static let s8_5: CGFloat = 34
-        /// `h-9`
-        public static let s9: CGFloat = 36
         /// `w-9.5`
         public static let s9_5: CGFloat = 38
         /// `h-10`
@@ -245,14 +263,8 @@ public enum Tokens {
         public static let s12: CGFloat = 48
         /// `pb-14`
         public static let s14: CGFloat = 56
-        /// `h-16`
-        public static let s16: CGFloat = 64
-        /// `h-17`
-        public static let s17: CGFloat = 68
         /// `min-w-20`
         public static let s20: CGFloat = 80
-        /// `h-25.5`
-        public static let s25_5: CGFloat = 102
         /// `min-w-28`
         public static let s28: CGFloat = 112
         /// `max-w-44`
@@ -263,16 +275,10 @@ public enum Tokens {
         public static let s60: CGFloat = 240
         /// `w-64`
         public static let s64: CGFloat = 256
-        /// `w-80`
-        public static let s80: CGFloat = 320
     }
 
     /// Arbitrary lengths in the launcher's classes, in points.
     public enum Length {
-        /// `grid-cols-[178px_364px]`
-        public static let px178: CGFloat = 178
-        /// `grid-cols-[178px_364px]`
-        public static let px364: CGFloat = 364
     }
 
     /// Corner radii, in points. `full` is a capsule.
@@ -281,18 +287,46 @@ public enum Tokens {
         public static let base: CGFloat = 4
         /// `rounded-full`
         public static let full: CGFloat = .infinity
+        /// `rounded-launcher-button-css`
+        public static let launcherButtonCss: CGFloat = 8.4
+        /// `rounded-launcher-card-button-css`
+        public static let launcherCardButtonCss: CGFloat = 11.2
+        /// `rounded-launcher-card-css`
+        public static let launcherCardCss: CGFloat = 14
+        /// `rounded-launcher-checkbox-css`
+        public static let launcherCheckboxCss: CGFloat = 2.8
+        /// `rounded-l-launcher-chip-css`
+        public static let launcherChipCss: CGFloat = 8.4
+        /// `rounded-launcher-code-block-css`
+        public static let launcherCodeBlockCss: CGFloat = 11.2
+        /// `rounded-launcher-code-css`
+        public static let launcherCodeCss: CGFloat = 5.6
+        /// `rounded-launcher-dropdown-css`
+        public static let launcherDropdownCss: CGFloat = 14
+        /// `rounded-launcher-field-css`
+        public static let launcherFieldCss: CGFloat = 15.4
+        /// `rounded-launcher-icon-tile-css`
+        public static let launcherIconTileCss: CGFloat = 7
+        /// `rounded-launcher-keycap-css`
+        public static let launcherKeycapCss: CGFloat = 7
+        /// `rounded-launcher-menu-css`
+        public static let launcherMenuCss: CGFloat = 16.8
+        /// `rounded-launcher-menu-row-css`
+        public static let launcherMenuRowCss: CGFloat = 11.2
+        /// `rounded-launcher-panel-css`
+        public static let launcherPanelCss: CGFloat = 37.1
+        /// `rounded-launcher-pill-css`
+        public static let launcherPillCss: CGFloat = 13998.6
+        /// `rounded-launcher-row-css`
+        public static let launcherRowCss: CGFloat = 15.4
+        /// `rounded-launcher-thumb-css`
+        public static let launcherThumbCss: CGFloat = 5.6
+        /// `rounded-launcher-tile-css`
+        public static let launcherTileCss: CGFloat = 8.4
         /// `rounded-lg`
         public static let lg: CGFloat = 8
-        /// `rounded-l-md`
+        /// `rounded-md`
         public static let md: CGFloat = 6
-        /// `rounded-[5px]`
-        public static let px5: CGFloat = 5
-        /// `rounded-[10px]`
-        public static let px10: CGFloat = 10
-        /// `rounded-[11px]`
-        public static let px11: CGFloat = 11
-        /// `rounded-sm`
-        public static let sm: CGFloat = 4
         /// `rounded-xl`
         public static let xl: CGFloat = 12
     }
@@ -301,20 +335,24 @@ public enum Tokens {
     public enum FontSize {
         /// `body`
         public static let body = TokenFontSize(size: 13, lineHeight: nil)
-        /// `text-[11px]`
-        public static let px11 = TokenFontSize(size: 11, lineHeight: nil)
+        /// `text-launcher-answer`
+        public static let launcherAnswer = TokenFontSize(size: 22, lineHeight: nil)
+        /// `text-launcher-body`
+        public static let launcherBody = TokenFontSize(size: 13, lineHeight: nil)
+        /// `text-launcher-caption`
+        public static let launcherCaption = TokenFontSize(size: 11, lineHeight: nil)
+        /// `text-launcher-heading`
+        public static let launcherHeading = TokenFontSize(size: 14, lineHeight: nil)
+        /// `text-launcher-large`
+        public static let launcherLarge = TokenFontSize(size: 17, lineHeight: nil)
+        /// `text-launcher-small`
+        public static let launcherSmall = TokenFontSize(size: 12, lineHeight: nil)
+        /// `text-launcher-title`
+        public static let launcherTitle = TokenFontSize(size: 15, lineHeight: nil)
         /// `text-[12px]`
         public static let px12 = TokenFontSize(size: 12, lineHeight: nil)
         /// `text-[13px]`
         public static let px13 = TokenFontSize(size: 13, lineHeight: nil)
-        /// `text-[14px]`
-        public static let px14 = TokenFontSize(size: 14, lineHeight: nil)
-        /// `text-[15px]`
-        public static let px15 = TokenFontSize(size: 15, lineHeight: nil)
-        /// `text-[17px]`
-        public static let px17 = TokenFontSize(size: 17, lineHeight: nil)
-        /// `text-[22px]`
-        public static let px22 = TokenFontSize(size: 22, lineHeight: nil)
         /// `text-xs`
         public static let xs = TokenFontSize(size: 12, lineHeight: 16)
     }
@@ -323,8 +361,8 @@ public enum Tokens {
     public enum LineHeight {
         /// `html (preflight)`
         public static let base = TokenLineHeight(value: 1.5, isRelative: true)
-        /// `leading-[14px]`
-        public static let px14 = TokenLineHeight(value: 14, isRelative: false)
+        /// `leading-launcher-note`
+        public static let launcherNote = TokenLineHeight(value: 14, isRelative: false)
         /// `leading-relaxed`
         public static let relaxed = TokenLineHeight(value: 1.625, isRelative: true)
         /// `leading-snug`
@@ -355,8 +393,8 @@ public enum Tokens {
     public enum Blur {
         /// `blur`
         public static let base: CGFloat = 8
-        /// `backdrop-blur-xl`
-        public static let xl: CGFloat = 24
+        /// `backdrop-blur-launcher-glass`
+        public static let launcherGlass: CGFloat = 24
     }
 
     /// Opacities; fadeFrom is where the list's bottom fade starts, as a share of its height.
@@ -367,6 +405,8 @@ public enum Tokens {
         public static let o0: Double = 0
         /// `disabled:opacity-40`
         public static let o40: Double = 0.4
+        /// `opacity-50`
+        public static let o50: Double = 0.5
     }
 
     /// Box shadows, outermost layer first, as CSS lists them.
@@ -376,13 +416,13 @@ public enum Tokens {
             ShadowLayer(x: 0, y: 0, blur: 0, spread: 0.5, isInset: false, color: TokenColor(p3: RGBA(0, 0, 0, 0.06), sRGB: RGBA(0, 0, 0, 0.06), isInSRGB: true)),
             ShadowLayer(x: 0, y: 2, blur: 10, spread: 0, isInset: false, color: TokenColor(p3: RGBA(0, 0, 0, 0.08), sRGB: RGBA(0, 0, 0, 0.08), isInSRGB: true)),
         ]
-        /// `shadow-popup`
-        public static let popup: [ShadowLayer] = [
+        /// `shadow-launcher-menu`
+        public static let launcherMenu: [ShadowLayer] = [
             ShadowLayer(x: 0, y: 0, blur: 0, spread: 0.5, isInset: false, color: TokenColor(p3: RGBA(0, 0, 0, 0.18), sRGB: RGBA(0, 0, 0, 0.18), isInSRGB: true)),
             ShadowLayer(x: 0, y: 18, blur: 50, spread: 0, isInset: false, color: TokenColor(p3: RGBA(0, 0, 0, 0.22), sRGB: RGBA(0, 0, 0, 0.22), isInSRGB: true)),
         ]
-        /// `shadow-[inset_0_0.5px_0_rgb(255_255_255/0.35),inset_0_0_0_0.5px_rgb(255_255_255/0.1)]`
-        public static let tileInset: [ShadowLayer] = [
+        /// `shadow-launcher-tile`
+        public static let launcherTile: [ShadowLayer] = [
             ShadowLayer(x: 0, y: 0.5, blur: 0, spread: 0, isInset: true, color: TokenColor(p3: RGBA(1, 1, 1, 0.35), sRGB: RGBA(1, 1, 1, 0.35), isInSRGB: true)),
             ShadowLayer(x: 0, y: 0, blur: 0, spread: 0.5, isInset: true, color: TokenColor(p3: RGBA(1, 1, 1, 0.1), sRGB: RGBA(1, 1, 1, 0.1), isInSRGB: true)),
         ]
@@ -404,5 +444,257 @@ public enum Tokens {
         public static let height: CGFloat = 475
         /// `size.ts PANEL_MAX_SHARE`
         public static let maxShare: Double = 0.7
+    }
+
+    /// The launcher's own design (launcher.css's @theme --*-launcher-* tokens): every colour,
+    /// size, radius, shadow and material its parts use.
+    public enum Launcher {
+        /// Its colours (white over the dark tint, in strengths).
+        public enum Color {
+            /// `--color-launcher-tint: rgb(12 12 12 / 0.6)`
+            public static let tint = TokenColor(p3: RGBA(0.047059, 0.047059, 0.047059, 0.6), sRGB: RGBA(0.047059, 0.047059, 0.047059, 0.6), isInSRGB: true)
+            /// `--color-launcher-ink: #ffffff`
+            public static let ink = TokenColor(p3: RGBA(1, 1, 1, 1), sRGB: RGBA(1, 1, 1, 1), isInSRGB: true)
+            /// `--color-launcher-soft: rgb(255 255 255 / 0.6)`
+            public static let soft = TokenColor(p3: RGBA(1, 1, 1, 0.6), sRGB: RGBA(1, 1, 1, 0.6), isInSRGB: true)
+            /// `--color-launcher-faint: rgb(255 255 255 / 0.4)`
+            public static let faint = TokenColor(p3: RGBA(1, 1, 1, 0.4), sRGB: RGBA(1, 1, 1, 0.4), isInSRGB: true)
+            /// `--color-launcher-active: rgb(255 255 255 / 0.1)`
+            public static let active = TokenColor(p3: RGBA(1, 1, 1, 0.1), sRGB: RGBA(1, 1, 1, 0.1), isInSRGB: true)
+            /// `--color-launcher-bar: rgb(255 255 255 / 0.13)`
+            public static let bar = TokenColor(p3: RGBA(1, 1, 1, 0.13), sRGB: RGBA(1, 1, 1, 0.13), isInSRGB: true)
+            /// `--color-launcher-line: rgb(255 255 255 / 0.2)`
+            public static let line = TokenColor(p3: RGBA(1, 1, 1, 0.2), sRGB: RGBA(1, 1, 1, 0.2), isInSRGB: true)
+            /// `--color-launcher-menu: #2e2e2e`
+            public static let menu = TokenColor(p3: RGBA(0.180392, 0.180392, 0.180392, 1), sRGB: RGBA(0.180392, 0.180392, 0.180392, 1), isInSRGB: true)
+            /// `--color-launcher-field: rgb(255 255 255 / 0.04)`
+            public static let field = TokenColor(p3: RGBA(1, 1, 1, 0.04), sRGB: RGBA(1, 1, 1, 0.04), isInSRGB: true)
+            /// `--color-launcher-focus: rgb(255 255 255 / 0.4)`
+            public static let focus = TokenColor(p3: RGBA(1, 1, 1, 0.4), sRGB: RGBA(1, 1, 1, 0.4), isInSRGB: true)
+            /// `--color-launcher-focus-edge: rgb(255 255 255 / 0.5)`
+            public static let focusEdge = TokenColor(p3: RGBA(1, 1, 1, 0.5), sRGB: RGBA(1, 1, 1, 0.5), isInSRGB: true)
+            /// `--color-launcher-focus-strong: rgb(255 255 255 / 0.7)`
+            public static let focusStrong = TokenColor(p3: RGBA(1, 1, 1, 0.7), sRGB: RGBA(1, 1, 1, 0.7), isInSRGB: true)
+            /// `--color-launcher-error: oklch(70.4% 0.191 22.216)`
+            public static let error = TokenColor(p3: RGBA(0.933534, 0.431676, 0.423491, 1), sRGB: RGBA(1, 0.391153, 0.403857, 1), isInSRGB: false)
+            /// `--color-launcher-error-soft: oklch(80.8% 0.114 19.571)`
+            public static let errorSoft = TokenColor(p3: RGBA(0.956921, 0.651886, 0.645122, 1), sRGB: RGBA(1, 0.63468, 0.636371, 1), isInSRGB: false)
+            /// `--color-launcher-danger: oklch(70.4% 0.191 22.216)`
+            public static let danger = TokenColor(p3: RGBA(0.933534, 0.431676, 0.423491, 1), sRGB: RGBA(1, 0.391153, 0.403857, 1), isInSRGB: false)
+            /// `--color-launcher-done: oklch(76.5% 0.177 163.223)`
+            public static let done = TokenColor(p3: RGBA(0.334701, 0.819603, 0.591575, 1), sRGB: RGBA(0, 0.832592, 0.572341, 1), isInSRGB: false)
+            /// `--color-launcher-insert: oklch(71.4% 0.203 305.504)`
+            public static let insert = TokenColor(p3: RGBA(0.719919, 0.492497, 0.995173, 1), sRGB: RGBA(0.759568, 0.4798, 1, 1), isInSRGB: false)
+            /// `--color-launcher-insert-hover: oklch(82.7% 0.119 306.383)`
+            public static let insertHover = TokenColor(p3: RGBA(0.829394, 0.703737, 0.996084, 1), sRGB: RGBA(0.854405, 0.697794, 1, 1), isInSRGB: false)
+            /// `--color-launcher-icon-tile: oklch(58.5% 0.233 277.117)`
+            public static let iconTile = TokenColor(p3: RGBA(0.380374, 0.372235, 0.971707, 1), sRGB: RGBA(0.382176, 0.371888, 1, 1), isInSRGB: false)
+            /// Every colour above, by name.
+            public static let all: [String: TokenColor] = [
+                "tint": tint,
+                "ink": ink,
+                "soft": soft,
+                "faint": faint,
+                "active": active,
+                "bar": bar,
+                "line": line,
+                "menu": menu,
+                "field": field,
+                "focus": focus,
+                "focusEdge": focusEdge,
+                "focusStrong": focusStrong,
+                "error": error,
+                "errorSoft": errorSoft,
+                "danger": danger,
+                "done": done,
+                "insert": insert,
+                "insertHover": insertHover,
+                "iconTile": iconTile,
+            ]
+        }
+
+        /// The colours Increase Contrast changes, by the same names.
+        public enum IncreaseContrast {
+            /// `--color-launcher-tint (prefers-contrast: more): rgb(12 12 12 / 0.85)`
+            public static let tint = TokenColor(p3: RGBA(0.047059, 0.047059, 0.047059, 0.85), sRGB: RGBA(0.047059, 0.047059, 0.047059, 0.85), isInSRGB: true)
+            /// `--color-launcher-soft (prefers-contrast: more): rgb(255 255 255 / 0.85)`
+            public static let soft = TokenColor(p3: RGBA(1, 1, 1, 0.85), sRGB: RGBA(1, 1, 1, 0.85), isInSRGB: true)
+            /// `--color-launcher-faint (prefers-contrast: more): rgb(255 255 255 / 0.7)`
+            public static let faint = TokenColor(p3: RGBA(1, 1, 1, 0.7), sRGB: RGBA(1, 1, 1, 0.7), isInSRGB: true)
+            /// `--color-launcher-active (prefers-contrast: more): rgb(255 255 255 / 0.22)`
+            public static let active = TokenColor(p3: RGBA(1, 1, 1, 0.22), sRGB: RGBA(1, 1, 1, 0.22), isInSRGB: true)
+            /// `--color-launcher-bar (prefers-contrast: more): rgb(255 255 255 / 0.25)`
+            public static let bar = TokenColor(p3: RGBA(1, 1, 1, 0.25), sRGB: RGBA(1, 1, 1, 0.25), isInSRGB: true)
+            /// `--color-launcher-line (prefers-contrast: more): rgb(255 255 255 / 0.5)`
+            public static let line = TokenColor(p3: RGBA(1, 1, 1, 0.5), sRGB: RGBA(1, 1, 1, 0.5), isInSRGB: true)
+            /// `--color-launcher-field (prefers-contrast: more): rgb(255 255 255 / 0.1)`
+            public static let field = TokenColor(p3: RGBA(1, 1, 1, 0.1), sRGB: RGBA(1, 1, 1, 0.1), isInSRGB: true)
+            /// `--color-launcher-focus (prefers-contrast: more): rgb(255 255 255 / 0.9)`
+            public static let focus = TokenColor(p3: RGBA(1, 1, 1, 0.9), sRGB: RGBA(1, 1, 1, 0.9), isInSRGB: true)
+            /// `--color-launcher-focus-edge (prefers-contrast: more): #ffffff`
+            public static let focusEdge = TokenColor(p3: RGBA(1, 1, 1, 1), sRGB: RGBA(1, 1, 1, 1), isInSRGB: true)
+            /// `--color-launcher-focus-strong (prefers-contrast: more): #ffffff`
+            public static let focusStrong = TokenColor(p3: RGBA(1, 1, 1, 1), sRGB: RGBA(1, 1, 1, 1), isInSRGB: true)
+            /// Every colour above, by name.
+            public static let all: [String: TokenColor] = [
+                "tint": tint,
+                "soft": soft,
+                "faint": faint,
+                "active": active,
+                "bar": bar,
+                "line": line,
+                "field": field,
+                "focus": focus,
+                "focusEdge": focusEdge,
+                "focusStrong": focusStrong,
+            ]
+        }
+
+        /// Text sizes, in points (Inter).
+        public enum Text {
+            /// `--text-launcher-caption`
+            public static let caption: CGFloat = 11
+            /// `--text-launcher-small`
+            public static let small: CGFloat = 12
+            /// `--text-launcher-body`
+            public static let body: CGFloat = 13
+            /// `--text-launcher-heading`
+            public static let heading: CGFloat = 14
+            /// `--text-launcher-title`
+            public static let title: CGFloat = 15
+            /// `--text-launcher-large`
+            public static let large: CGFloat = 17
+            /// `--text-launcher-answer`
+            public static let answer: CGFloat = 22
+        }
+
+        /// Line heights set on their own, in points.
+        public enum Leading {
+            /// `--leading-launcher-note`
+            public static let note: CGFloat = 14
+        }
+
+        /// Sizes of its parts, in points.
+        public enum Size {
+            /// `--spacing-launcher-header`
+            public static let header: CGFloat = 64
+            /// `--spacing-launcher-row`
+            public static let row: CGFloat = 38
+            /// `--spacing-launcher-answer`
+            public static let answer: CGFloat = 56
+            /// `--spacing-launcher-heading`
+            public static let heading: CGFloat = 32
+            /// `--spacing-launcher-tile`
+            public static let tile: CGFloat = 22
+            /// `--spacing-launcher-app-icon`
+            public static let appIcon: CGFloat = 26
+            /// `--spacing-launcher-chip`
+            public static let chip: CGFloat = 26
+            /// `--spacing-launcher-bar`
+            public static let bar: CGFloat = 36
+            /// `--spacing-launcher-keycap`
+            public static let keycap: CGFloat = 18
+            /// `--spacing-launcher-menu`
+            public static let menu: CGFloat = 320
+            /// `--spacing-launcher-menu-bottom`
+            public static let menuBottom: CGFloat = 48
+            /// `--spacing-launcher-menu-row`
+            public static let menuRow: CGFloat = 34
+            /// `--spacing-launcher-menu-list`
+            public static let menuList: CGFloat = 240
+            /// `--spacing-launcher-menu-filter`
+            public static let menuFilter: CGFloat = 40
+            /// `--spacing-launcher-form-label`
+            public static let formLabel: CGFloat = 178
+            /// `--spacing-launcher-form-field`
+            public static let formField: CGFloat = 364
+            /// `--spacing-launcher-form-gap`
+            public static let formGap: CGFloat = 24
+            /// `--spacing-launcher-field`
+            public static let field: CGFloat = 34
+            /// `--spacing-launcher-field-tall`
+            public static let fieldTall: CGFloat = 102
+            /// `--spacing-launcher-text-box`
+            public static let textBox: CGFloat = 68
+            /// `--spacing-launcher-field-button`
+            public static let fieldButton: CGFloat = 28
+            /// `--spacing-launcher-tag`
+            public static let tag: CGFloat = 24
+            /// `--spacing-launcher-checkbox`
+            public static let checkbox: CGFloat = 16
+            /// `--spacing-launcher-dropdown-row`
+            public static let dropdownRow: CGFloat = 36
+            /// `--spacing-launcher-dropdown-filter`
+            public static let dropdownFilter: CGFloat = 40
+            /// `--spacing-launcher-card-button`
+            public static let cardButton: CGFloat = 28
+            /// `--spacing-launcher-icon-tile`
+            public static let iconTile: CGFloat = 18
+        }
+
+        /// Corner radii, in points, each drawn as a continuous corner. `pill` is fully round.
+        public enum Radius {
+            /// `--radius-launcher-panel`
+            public static let panel: CGFloat = 26.5
+            /// `--radius-launcher-row`
+            public static let row: CGFloat = 11
+            /// `--radius-launcher-pill`
+            public static let pill: CGFloat = 9999
+            /// `--radius-launcher-menu`
+            public static let menu: CGFloat = 12
+            /// `--radius-launcher-menu-row`
+            public static let menuRow: CGFloat = 8
+            /// `--radius-launcher-keycap`
+            public static let keycap: CGFloat = 5
+            /// `--radius-launcher-field`
+            public static let field: CGFloat = 11
+            /// `--radius-launcher-button`
+            public static let button: CGFloat = 6
+            /// `--radius-launcher-checkbox`
+            public static let checkbox: CGFloat = 2
+            /// `--radius-launcher-dropdown`
+            public static let dropdown: CGFloat = 10
+            /// `--radius-launcher-chip`
+            public static let chip: CGFloat = 6
+            /// `--radius-launcher-tile`
+            public static let tile: CGFloat = 6
+            /// `--radius-launcher-icon-tile`
+            public static let iconTile: CGFloat = 5
+            /// `--radius-launcher-thumb`
+            public static let thumb: CGFloat = 4
+            /// `--radius-launcher-card`
+            public static let card: CGFloat = 10
+            /// `--radius-launcher-card-button`
+            public static let cardButton: CGFloat = 8
+            /// `--radius-launcher-code`
+            public static let code: CGFloat = 4
+            /// `--radius-launcher-code-block`
+            public static let codeBlock: CGFloat = 8
+        }
+
+        /// Blur radii, in points (CSS blur()).
+        public enum Blur {
+            /// `--blur-launcher-glass`
+            public static let glass: CGFloat = 24
+        }
+
+        /// Box shadows, outermost layer first, as CSS lists them.
+        public enum Shadow {
+            /// `--shadow-launcher-menu`
+            public static let menu: [ShadowLayer] = [
+                ShadowLayer(x: 0, y: 0, blur: 0, spread: 0.5, isInset: false, color: TokenColor(p3: RGBA(0, 0, 0, 0.18), sRGB: RGBA(0, 0, 0, 0.18), isInSRGB: true)),
+                ShadowLayer(x: 0, y: 18, blur: 50, spread: 0, isInset: false, color: TokenColor(p3: RGBA(0, 0, 0, 0.22), sRGB: RGBA(0, 0, 0, 0.22), isInSRGB: true)),
+            ]
+            /// `--shadow-launcher-tile`
+            public static let tile: [ShadowLayer] = [
+                ShadowLayer(x: 0, y: 0.5, blur: 0, spread: 0, isInset: true, color: TokenColor(p3: RGBA(1, 1, 1, 0.35), sRGB: RGBA(1, 1, 1, 0.35), isInSRGB: true)),
+                ShadowLayer(x: 0, y: 0, blur: 0, spread: 0.5, isInset: true, color: TokenColor(p3: RGBA(1, 1, 1, 0.1), sRGB: RGBA(1, 1, 1, 0.1), isInSRGB: true)),
+            ]
+        }
+
+        /// `launcher.css :root --font-sans`
+        public static let fontFamily: [String] = ["Inter Variable", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"]
+        /// `@utility squircle (corner-shape: superellipse)`
+        public static let squircleExponent: Double = 1.585
     }
 }

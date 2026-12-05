@@ -1,8 +1,11 @@
 // What the ⌘K panel lists for what is typed in it: the actions in their
 // groups, or those that match, best first. No Electron, Node or React
 // imports, so the launcher page and the unit tests load it.
-import { matchQuality, MIN_MATCH } from './rank';
-import type { ActionDescriptor, ActionGroup } from './types';
+import { matchQuality, MIN_MATCH } from 'offlane-core/shared/launcher/rank';
+import type {
+  ActionDescriptor,
+  ActionGroup,
+} from 'offlane-core/shared/launcher/types';
 
 /** How many tools are listed until something is typed. */
 export const PANEL_TOOLS = 6;

@@ -31,39 +31,54 @@ interface Window {
     /** Opens pages picked in the launcher (`path`): a tool in a new tab,
      *  History, Settings' modal. Returns an unsubscribe. */
     onOpen: (
-      cb: (request: import('../shared/launcher/types').OpenRequest) => void,
+      cb: (
+        request: import('offlane-core/shared/launcher/types').OpenRequest,
+      ) => void,
     ) => () => void;
   };
-  downloader: import('../shared/types').DownloaderApi;
+  /** Whether Offlane's core is away; the main window's page only. */
+  coreState?: {
+    onAway: (
+      cb: (away: import('../shared/coreState').CoreAway) => void,
+    ) => () => void;
+  };
+  downloader: import('offlane-core/shared/types').DownloaderApi;
   /** Copying, dragging out and trashing what was made. */
-  results: import('../shared/results').ResultsApi;
-  toolkits: import('../shared/toolkits').ToolkitsApi;
-  externalTools: import('../shared/externalTools').ExternalToolsApi;
-  storage: import('../shared/storage').StorageApi;
-  tools: import('../shared/tools').ToolsApi;
-  sessions: import('../shared/types').SessionsApi;
-  media: import('../shared/types').MediaApi;
+  results: import('offlane-core/shared/results').ResultsApi;
+  toolkits: import('offlane-core/shared/toolkits').ToolkitsApi;
+  externalTools: import('offlane-core/shared/externalTools').ExternalToolsApi;
+  storage: import('offlane-core/shared/storage').StorageApi;
+  tools: import('offlane-core/shared/tools').ToolsApi;
+  sessions: import('offlane-core/shared/types').SessionsApi;
+  media: import('offlane-core/shared/types').MediaApi;
   /** Files a tool page is given that main reads for it: a paste's, a
    *  dropped folder's. */
-  pageInput: import('../shared/pageInput').PageInputApi;
+  pageInput: import('offlane-core/shared/pageInput').PageInputApi;
   /** PDFs a page works on, by token and then by id; never a path. */
-  pdf: import('../shared/pdf/types').PdfApi;
+  pdf: import('offlane-core/shared/pdf/types').PdfApi;
   /** The launcher panel's bridge (src/preload/launcher.ts); only the
    *  launcher page has it. */
   launcher: import('../preload/launcher').LauncherApi;
   /** Settings › Launcher, in the main window; macOS only. */
-  launcherSettings?: import('../shared/launcher/types').LauncherSettingsApi;
+  launcherSettings?: import('offlane-core/shared/launcher/types').LauncherSettingsApi;
+  /** Settings › Launcher's choice of launcher, Classic or Native; macOS
+   *  only. */
+  launcherKind?: import('../shared/launcherKind').LauncherKindApi;
   /** What each tool was last run with, to start a new page from. */
-  toolSettings: import('../shared/toolSettings').ToolSettingsApi;
+  toolSettings: import('offlane-core/shared/toolSettings').ToolSettingsApi;
   /** Saved signatures, to sign PDFs with. */
-  signatures: import('../shared/pdf/signatures').SignaturesApi;
+  signatures: import('offlane-core/shared/pdf/signatures').SignaturesApi;
+  /** Settings › Connected Apps: the AI apps let use Offlane. */
+  connectedApps: import('../shared/connectedApps').ConnectedAppsApi;
+  /** Settings › Background: Offlane's background part. */
+  background: import('../shared/background').BackgroundApi;
   /** What tools' pages are told of this Mac: languages and reasons. */
-  mac: import('../shared/helper/reasons').MacApi;
+  mac: import('offlane-core/shared/helper/reasons').MacApi;
   /** The engines each tool offers, for its Engine option. */
-  engines: import('../shared/engines').EnginesApi;
+  engines: import('offlane-core/shared/engines').EnginesApi;
   /** Downloading engines: the sheet, their progress, Settings › Engines. */
-  engineDownloads: import('../shared/engineDownloads').EngineDownloadsApi;
+  engineDownloads: import('offlane-core/shared/engineDownloads').EngineDownloadsApi;
   /** What can be done with files given to Home or History, as the
    *  launcher offers it; macOS only. */
-  windowActions?: import('../shared/launcher/window').WindowActionsApi;
+  windowActions?: import('offlane-core/shared/launcher/window').WindowActionsApi;
 }

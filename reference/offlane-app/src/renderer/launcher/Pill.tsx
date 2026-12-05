@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { PillView } from '../../shared/launcher/pill';
+import type { PillView } from 'offlane-core/shared/launcher/pill';
 import { Check, CircleAlert, LoaderCircle } from '../components/icons';
 
 /**
@@ -23,16 +23,16 @@ export function Pill() {
               className="shrink-0 animate-spin text-launcher-soft motion-reduce:animate-none"
             />
           ) : state === 'done' ? (
-            <Check size={18} className="shrink-0 text-emerald-400" />
+            <Check size={18} className="shrink-0 text-launcher-done" />
           ) : (
-            <CircleAlert size={18} className="shrink-0 text-red-400" />
+            <CircleAlert size={18} className="shrink-0 text-launcher-error" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-medium text-white">
+            <p className="truncate text-launcher-body font-medium text-launcher-ink">
               {title}
             </p>
             <p
-              className={`truncate text-[12px] ${state === 'failed' ? 'text-red-300' : 'text-launcher-soft'}`}
+              className={`truncate text-launcher-small ${state === 'failed' ? 'text-launcher-error-soft' : 'text-launcher-soft'}`}
             >
               {detail}
             </p>
@@ -45,13 +45,13 @@ export function Pill() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progress ?? undefined}
-            className="mt-1.5 h-1 overflow-hidden rounded-full bg-launcher-line"
+            className="mt-1.5 h-1 overflow-hidden rounded-launcher-pill-css squircle bg-launcher-line"
           >
             <svg
               aria-hidden
               viewBox="0 0 100 1"
               preserveAspectRatio="none"
-              className={`h-full w-full text-white ${progress === null ? 'animate-pulse motion-reduce:animate-none' : ''}`}
+              className={`h-full w-full text-launcher-ink ${progress === null ? 'animate-pulse motion-reduce:animate-none' : ''}`}
             >
               <rect width={progress ?? 12} height="1" fill="currentColor" />
             </svg>

@@ -36,11 +36,9 @@ const toneClasses: Record<Exclude<Tone, 'white'>, string> = {
 };
 
 const tileClass = (tile: TileName) =>
-  `flex size-5.5 shrink-0 items-center justify-center rounded-md ${tiles[tile]} ${
+  `flex size-launcher-tile shrink-0 items-center justify-center rounded-launcher-tile-css squircle ${tiles[tile]} ${
     // Lit from above, as an app's icon is.
-    tile === 'none'
-      ? ''
-      : 'shadow-[inset_0_0.5px_0_rgb(255_255_255/0.35),inset_0_0_0_0.5px_rgb(255_255_255/0.1)]'
+    tile === 'none' ? '' : 'shadow-launcher-tile'
   }`;
 
 /** A row's icon: its picture on its tile. */
@@ -100,7 +98,7 @@ export function RowIcon({ art }: { art: RowArt }) {
 export function LineIcon({ Icon, tile }: { Icon: AppIcon; tile: TileName }) {
   return (
     <span className={tileClass(tile)}>
-      <Icon size={16} strokeWidth={2.4} className="text-white" />
+      <Icon size={16} strokeWidth={2.4} className="text-launcher-ink" />
     </span>
   );
 }

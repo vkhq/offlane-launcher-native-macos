@@ -10,7 +10,7 @@
 //                                                resolved declarations
 // Run: npm run gen:tokens (after scripts/update-reference.sh).
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -312,6 +312,7 @@ for (const [cls, decls] of resolved) {
     const key = bare.replace(/^leading-/, '');
     const v = decls['line-height'];
     if (key.startsWith('[')) tokens.lineHeight[`px${step(length(v))}`] = { value: length(v), relative: false, source: cls };
+    else if (/(px|rem)$/.test(v.trim())) tokens.lineHeight[camel(key)] = { value: length(v), relative: false, source: cls };
     else tokens.lineHeight[camel(key)] = { value: parseFloat(v), relative: true, source: cls };
   }
   if (decls['font-weight'] !== undefined) {
@@ -348,7 +349,7 @@ for (const [cls, decls] of resolved) {
 for (const node of css.children) {
   if (node.type === 'rule' && /^body$/.test(node.prelude)) {
     for (const [p, v] of node.decls) {
-      if (p === 'font-size') tokens.fontSize.body = { value: length(v), lineHeight: null, source: 'body' };
+      if (p === 'font-size') tokens.fontSize.body = { value: length(resolveVars(v, new Map())), lineHeight: null, source: 'body' };
     }
   }
 }
@@ -399,6 +400,108 @@ for (const node of css.children) {
   tokens.panel.maxShare = { value: size.PANEL_MAX_SHARE, source: 'size.ts PANEL_MAX_SHARE' };
 }
 
+// The launcher's own design, whole: launcher.css's @theme block of
+// --*-launcher-* tokens, as the source writes them (Tailwind keeps only the
+// ones some class uses), and what Increase Contrast changes of them. The
+// native launcher draws with these as they are; the *-css radii are the
+// page's stand-ins for a continuous corner and are left out.
+const launcher = {
+  color: {},
+  contrastColor: {},
+  text: {},
+  leading: {},
+  size: {},
+  radius: {},
+  shadow: {},
+  blur: {},
+  fontFamily: null,
+  squircle: null,
+};
+{
+  const source = parseCss(readFileSync(join(renderer, 'launcher/launcher.css'), 'utf8'));
+  // Tailwind's own theme, for the palette colours the tokens name.
+  const twTheme = new Map();
+  const twSource = parseCss(readFileSync(join(root, 'node_modules/tailwindcss/theme.css'), 'utf8'));
+  const collect = (node, into) => {
+    for (const c of node.children) {
+      if (c.type === 'at' && /^@theme\b/.test(c.prelude)) for (const [p, v] of c.decls) into.set(p, v);
+      else if (c.type === 'at' && /^@layer\b/.test(c.prelude)) collect(c, into);
+    }
+  };
+  collect(twSource, twTheme);
+  const own = new Map();
+  collect(source, own);
+  if (own.size === 0) fail('launcher.css has no @theme block');
+  const lookup = new Map([...twTheme, ...theme, ...own]);
+  const resolve = (v) => {
+    const saved = new Map(theme);
+    theme.clear();
+    for (const [k, x] of lookup) theme.set(k, x);
+    const out = resolveVars(v, new Map());
+    theme.clear();
+    for (const [k, x] of saved) theme.set(k, x);
+    return out;
+  };
+  const colorOf = (text, where) => {
+    const c = parseColor(text) ?? fail(`not a colour: ${text} (${where})`);
+    return { ...encode(c), css: text, source: where };
+  };
+  const len = (text, where) => length(text) ?? fail(`not a length: ${text} (${where})`);
+  for (const [prop, raw] of own) {
+    const m = prop.match(/^--(color|text|leading|spacing|radius|shadow|blur)-launcher-([\w-]+)$/);
+    if (!m) continue;
+    const [, kind, rawName] = m;
+    const value = resolve(raw);
+    const name = camel(rawName);
+    if (kind === 'color') launcher.color[name] = colorOf(value, prop);
+    else if (kind === 'text') launcher.text[name] = { value: len(value, prop), source: prop };
+    else if (kind === 'leading') launcher.leading[name] = { value: len(value, prop), source: prop };
+    else if (kind === 'spacing') launcher.size[name] = { value: len(value, prop), source: prop };
+    else if (kind === 'radius') {
+      if (rawName.endsWith('-css')) continue;
+      launcher.radius[name] = { value: len(value, prop), source: prop };
+    } else if (kind === 'shadow') launcher.shadow[name] = { layers: parseShadows(value), source: prop };
+    else if (kind === 'blur') launcher.blur[name] = { value: len(value, prop), source: prop };
+  }
+  // Increase Contrast: the :root inside @media (prefers-contrast: more).
+  for (const c of source.children) {
+    if (c.type !== 'at' || !/prefers-contrast:\s*more/.test(c.prelude)) continue;
+    for (const r of c.children) {
+      if (!/^:root$/.test(r.prelude)) continue;
+      for (const [prop, raw] of r.decls) {
+        const m = prop.match(/^--color-launcher-([\w-]+)$/);
+        if (!m) fail(`Increase Contrast changes ${prop}, which the generator doesn't take`);
+        const name = camel(m[1]);
+        if (!launcher.color[name]) fail(`Increase Contrast changes ${prop}, which @theme lacks`);
+        launcher.contrastColor[name] = colorOf(resolve(raw), `${prop} (prefers-contrast: more)`);
+      }
+    }
+  }
+  if (Object.keys(launcher.contrastColor).length === 0) fail('launcher.css has no Increase Contrast colours');
+  // The font: what launcher.css sets --font-sans to.
+  const sans = resolve('var(--font-sans)');
+  let sansHere = null;
+  for (const c of source.children) {
+    if (c.type === 'rule' && c.prelude === ':root') {
+      for (const [p, v] of c.decls) if (p === '--font-sans') sansHere = resolve(v);
+    }
+  }
+  launcher.fontFamily = {
+    value: splitTop(sansHere ?? sans, ',').map((f) => f.trim().replace(/^['"]|['"]$/g, '')),
+    source: 'launcher.css :root --font-sans',
+  };
+  // The squircle utility's exponent (CSS corner-shape), for the record.
+  const sq = readFileSync(join(renderer, 'launcher/launcher.css'), 'utf8').match(/@utility squircle\s*\{[^}]*superellipse\(([\d.]+)\)/);
+  if (!sq) fail('launcher.css has no squircle utility');
+  launcher.squircle = { value: parseFloat(sq[1]), source: '@utility squircle (corner-shape: superellipse)' };
+  for (const need of ['tint', 'ink', 'soft', 'faint', 'active', 'line', 'menu', 'field', 'focus']) {
+    if (!launcher.color[need]) fail(`launcher.css lacks --color-launcher-${need}`);
+  }
+  for (const need of ['panel', 'row', 'pill', 'menu', 'keycap', 'field']) {
+    if (!launcher.radius[need]) fail(`launcher.css lacks --radius-launcher-${need}`);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 5. Write.
 
@@ -408,6 +511,7 @@ for (const k of Object.keys(tokens)) tokens[k] = sortObj(tokens[k]);
 const json = {
   generatedBy: 'scripts/gen-tokens.mjs',
   tokens,
+  launcher: Object.fromEntries(Object.entries(launcher).map(([k, v]) => [k, v && !('value' in v) ? sortObj(v) : v])),
   themeColors: sortObj(themeColors),
   classes: sortObj(Object.fromEntries(resolved)),
 };
@@ -464,7 +568,51 @@ section('Panel', 'The panel\'s size: width and height in points, and the most of
     [doc(tokens.panel.height.source), `    public static let height: CGFloat = ${swiftNumber(tokens.panel.height.value)}`],
     [doc(tokens.panel.maxShare.source), `    public static let maxShare: Double = ${swiftNumber(tokens.panel.maxShare.value)}`],
   ]);
-lines.pop();
+{
+  const inner = [];
+  const sub = (name, comment, entries) => {
+    inner.push(`    /// ${comment}`, `    public enum ${name} {`);
+    for (const e of entries) inner.push(...e.map((l) => `    ${l}`));
+    inner.push('    }', '');
+  };
+  const colors = (obj) => [
+    ...Object.entries(obj).map(([k, c]) => [doc(`${c.source}: ${c.css}`), `    public static let ${swiftIdent(k)} = ${color(c)}`]),
+    [
+      '    /// Every colour above, by name.',
+      '    public static let all: [String: TokenColor] = [',
+      ...Object.keys(obj).map((k) => `        ${JSON.stringify(k)}: ${swiftIdent(k)},`),
+      '    ]',
+    ],
+  ];
+  const nums = (obj) => Object.entries(obj).map(([k, v]) => [doc(v.source), `    public static let ${swiftIdent(k)}: CGFloat = ${swiftNumber(v.value)}`]);
+  sub('Color', 'Its colours (white over the dark tint, in strengths).', colors(launcher.color));
+  sub('IncreaseContrast', 'The colours Increase Contrast changes, by the same names.', colors(launcher.contrastColor));
+  sub('Text', 'Text sizes, in points (Inter).', nums(launcher.text));
+  sub('Leading', 'Line heights set on their own, in points.', nums(launcher.leading));
+  sub('Size', 'Sizes of its parts, in points.', nums(launcher.size));
+  sub('Radius', 'Corner radii, in points, each drawn as a continuous corner. `pill` is fully round.', nums(launcher.radius));
+  sub('Blur', 'Blur radii, in points (CSS blur()).', nums(launcher.blur));
+  sub('Shadow', 'Box shadows, outermost layer first, as CSS lists them.',
+    Object.entries(launcher.shadow).map(([k, v]) => [
+      doc(v.source),
+      `    public static let ${swiftIdent(k)}: [ShadowLayer] = [`,
+      ...v.layers.map((l) => `        ShadowLayer(x: ${swiftNumber(l.x)}, y: ${swiftNumber(l.y)}, blur: ${swiftNumber(l.blur)}, spread: ${swiftNumber(l.spread)}, isInset: ${l.inset}, color: ${color(l.color)}),`),
+      '    ]',
+    ]));
+  inner.push(
+    `    ${doc(launcher.fontFamily.source).trim()}`,
+    `    public static let fontFamily: [String] = [${launcher.fontFamily.value.map((f) => JSON.stringify(f)).join(', ')}]`,
+    `    ${doc(launcher.squircle.source).trim()}`,
+    `    public static let squircleExponent: Double = ${swiftNumber(launcher.squircle.value)}`,
+  );
+  lines.push(
+    '    /// The launcher\'s own design (launcher.css\'s @theme --*-launcher-* tokens): every colour,',
+    '    /// size, radius, shadow and material its parts use.',
+    '    public enum Launcher {',
+    ...inner.map((l) => (l ? `    ${l}` : l)),
+    '    }',
+  );
+}
 lines.push('}', '');
 const swiftPath = join(root, 'Sources/LauncherKit/Design/Tokens.swift');
 mkdirSync(dirname(swiftPath), { recursive: true });
