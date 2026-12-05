@@ -961,23 +961,23 @@ values (rows, headers, footer, keycaps, ⌘K panel, form controls).
 `Design.swift`, `gen-design.mjs`, `design/` and the tests that read them go;
 Inter is bundled again (AppKit's text rendering kept). `[kit]`
 
-**NP.2 Material and corners.** ✅ Batch 21 (5 Dec 2026). `NSVisualEffectView(.hudWindow)` with the
+**NP.2 Material and corners.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). `NSVisualEffectView(.hudWindow)` with the
 tint layer, as the Electron window. Every rounded layer:
 `cornerCurve = .continuous` with its token's radius; the panel 26.5 pt, the
 selected row 11 pt, pills fully round (owner's measured radii; the rest
 from the CSS until measured). No custom corner paths. `[mac]`
 
-**NP.3 ⌘K from the ⌘K panel's CSS.** ✅ Batch 21 (5 Dec 2026). A popover drawn to it (width, fill,
+**NP.3 ⌘K from the ⌘K panel's CSS.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). A popover drawn to it (width, fill,
 border, shadow, row height, keycaps, filter field), replacing the
 `NSMenu`; VoiceOver menu and menu item roles, type-to-select, ↑↓ ↵ Esc and
 the filter kept, as NR.5 had them. `[kit][mac]`
 
-**NP.4 Forms from the form's CSS.** ✅ Batch 21 (5 Dec 2026). Real `NSTextField`s inside bezels drawn
+**NP.4 Forms from the form's CSS.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). Real `NSTextField`s inside bezels drawn
 to it (border, fill, radius, focus ring, error text); dropdowns as the
 CSS's popover; checkbox and date drawn to it. Labels and errors read by
 VoiceOver with their field. `[mac]`
 
-**NP.5 Side by side.** ✅ Batch 21 (5 Dec 2026). `reference/harness` renders the pinned Electron page
+**NP.5 Side by side.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). `reference/harness` renders the pinned Electron page
 for the same recorded states the snapshots use; the `snapshots` artifact
 gets a sheet per state (Electron | native | difference) with probes:
 radii ±0.5 pt, colours ΔE < 2, sizes and positions ±1 pt; text rendering may
@@ -985,7 +985,7 @@ differ. Any probe out of tolerance fails the run. States: empty, typed, ⌘K
 on an app and a file, every form control at rest, focused and in error, a
 list view, a detail view, a note. `[mac]`
 
-**NP.6 Accessibility again.** ✅ Batch 21 (5 Dec 2026). N9.1's audit redone for ⌘K and forms;
+**NP.6 Accessibility again.** ✅ Batch 21 (5 Dec 2026; the Mac run is still open, see Batch 21 in Native findings). N9.1's audit redone for ⌘K and forms;
 nothing batch 18 passed may regress. Version 0.2.0. `[mac]`
 
 ### Phase N5: Views inside the panel (standard controls)
@@ -1219,7 +1219,7 @@ every row of section 9. `[owner]`
 | 18 ✅ | N9.1, N9.2 (see Batch 18 in Native findings). **You do the VoiceOver session and M2** (section 9, Batch 18) | — |
 | 19 ✅ | `CORE_PIN` v1.6.0; the packaged launcher's proof from its keychain item (N10.0); N10.1's release workflow (see Batch 19 in Native findings) | Core release v1.6.0 |
 | 20 ✅ | NR.9 (rows as the panel shows: measured, kept across hides, one round trip; version 0.1.3; see Batch 20 in Native findings). **You check ⌥Space with the native launcher on** (section 9, NR.9) | — |
-| 21 ✅ | NP.1–NP.6 (one look with the Electron launcher, from its pinned CSS; version 0.2.0; see Batch 21 in Native findings). **You compare both launchers side by side, VoiceOver in both** (section 9, NP) | offlane-app's launcher radius tokens and squircle utility merged, `APP_PIN` moved to it |
+| 21 (Mac open) | NP.1–NP.6 (one look with the Electron launcher, from its pinned CSS; version 0.2.0; see Batch 21 in Native findings). **You compare both launchers side by side, VoiceOver in both** (section 9, NP) | offlane-app's launcher radius tokens and squircle utility merged, `APP_PIN` moved to it |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -3626,6 +3626,81 @@ What the batches learned, newest last.
   told). Mac: run 47518212255 failed only for the new golden not yet
   recorded; run 47521072306 (recording) green end to end: tests, speed
   budgets, the core's test server and End to end.
+
+**Batch 21 (NP: one look with the Electron launcher), 5 Dec 2026**
+
+- **Pin.** `APP_PIN` moved to offlane-app cc2ab76 (the launcher's radius
+  tokens and squircle utility). `gen-tokens.mjs` reads `launcher.css` and
+  `theme.css` for every value: colours, Inter's sizes, line heights and
+  weights, radii, shadows, the tint, each part's sizes. `Look` maps each
+  part to its tokens. `design/`, `gen-design.mjs`, `Design.swift` and
+  their tests are gone, and Inter is bundled.
+- **Radii.** The CSS's `-css` radii are the plain token ×1.4, drawn by the
+  page's `squircle` superellipse. The native layers use the plain token
+  with `cornerCurve = .continuous` (`ParityProbes.squircleScale` = 1.4).
+  The owner-measured radii for ⌘K, form fields and keycaps weren't
+  available, so these use the CSS's tokens (⌘K 12, row 8, field and
+  keycap from the CSS).
+- **Material.** HUD material behind the window, with the CSS tint over it.
+  The panel is clipped to its continuous corner with the system's shadow.
+  The hand-drawn shade (`PanelShadow.swift`) is gone. The blur radius is
+  the system's: the CSS's `backdrop-blur-launcher-glass` has no AppKit
+  equivalent.
+- **⌘K.** The `NSMenu` is replaced by a view in the panel drawn from
+  ActionPanel.tsx: the title, the list (role menu, items menuItem with
+  their spoken shortcut as help), a rule, and the "Search for actions…"
+  field. The view has the CSS's fill, border, shadow, width and row
+  height. ↑↓ ↵ Esc, type-to-select, a click, and the second ↵ for a
+  destructive action all work. Typing asks the core (`actionsFilter`), as
+  before. Gaps:
+  - Actions show no tool icons (the wire carries no `toolId`).
+  - ⌘Y quick look from ⌘K isn't handled.
+  - The shadow's direction in the flipped layer is checked only in the
+    render.
+- **Choices.** A form's dropdown and a list view's filter open a companion
+  window drawn from form/Menu.tsx: HUD material, the system's corners and
+  shadow, under the field, wide or narrow as Menu.tsx places it. Its
+  filter field narrows the options (`ChoiceMenu`, tested here). The list
+  is a listbox of options. Esc returns to the field. Dropdown options
+  show no icons yet.
+- **Forms.** Real text fields in boxes drawn from the form's CSS: fill,
+  border, radius, focus ring, error note. Labels are 178 pt,
+  right-aligned. The checkbox is drawn from the CSS with Space to toggle,
+  and VoiceOver reads it as a checkbox. The unchecked look is
+  approximate. Gaps:
+  - Tall boxes have no Insert Placeholder or Choose File buttons.
+  - Tag fields are a plain line (no chips).
+  - There's no date control: the CSS has none.
+  - The form's aside can't be pressed.
+- **Side by side.** For each state captured in `reference/shots`, the
+  snapshot tests write `sheets/<state>.png` (Electron | native |
+  difference) and `<state>.probes.txt` into the `snapshots` artifact.
+  `ParityProbes` checks each named probe of the capture against `Look`:
+  positions and sizes ±1 pt, radii ±0.5 pt after the squircle scale,
+  colours ΔE < 2 (CIE76 over the backdrop). All 34 states pass here.
+  The probes check `Look`'s values; the AppKit render is compared only
+  by the pixel sheets. The harness was updated to the new pin's markup
+  (the bar's pill, ⌘K as role menu) and the shots were redrawn.
+- **No Electron counterpart.** The away notice and Settings keep the
+  launcher's tokens, but the CSS has no design for them. Both are made in
+  the Electron launcher first.
+- **Version 0.2.0** (`LauncherKit.version`, `gen-golden-wire.mjs`, the
+  golden `wire.json`).
+- **Verified.** Linux: LauncherKit's 284 tests, including the probe checks
+  on every state, the choice menu's filter and keys, and the colour
+  difference. Mac: not yet green. Runs 47525397519, 47525636900 and
+  47525911124 each stopped at compile errors, fixed one round at a time:
+  AppKit name clashes in the choice window, a missing spacing token, and
+  actor isolation in the ⌘K and choice accessibility elements. The step
+  prompt's three rounds are used up.
+- **Left.**
+  1. Run `mac.yml -f tests=true` on this branch (the fixes are pushed).
+  2. Every look changed, so rerun with `-f record=true`. Look at each
+     render and its sheet, and commit the goldens. The design frame's
+     goldens are already removed.
+  3. Check the probes files in the artifact.
+  4. Fix whatever the ⌘K, choice and form tests and the accessibility
+     audit report on the Mac.
 
 ## 10. Risks
 
