@@ -164,6 +164,32 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertEqual(shows.count, 2)
     }
 
+    /// A second show's first frame: the rows kept from the show before,
+    /// there before the core answers (its answer held back), the first
+    /// selected; drawn as the empty state's.
+    func testASecondShowsFirstFrameHasItsRows() async throws {
+        if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
+        ResultScroller.scrollerStyle = .overlay
+        let recorded = try XCTUnwrap(try SnapshotTests.shot("01-empty").shown)
+        let core = try await start(FakeScenario(recorded: recorded, name: "second show"))
+        controller.show()
+        try await eventually("the rows") { self.controller.results.shown.rows == recorded.rows }
+        controller.hide()
+        XCTAssertEqual(controller.results.shown.rows, recorded.rows, "the rows weren't kept as it hid")
+        await core.change { $0.searchDelays[""] = 5_000 }
+        controller.show()
+        let first = controller.results.shown
+        XCTAssertEqual(first.rows, recorded.rows)
+        XCTAssertEqual(first.selected, 0)
+        XCTAssertEqual(first.query, "")
+        let state = PanelState()
+        state.isKey = true
+        let view = PanelView(field: KeyField.search(), state: state, results: controller.results)
+        for look in SnapshotTests.looks {
+            try Snapshot.check("34-second-show", view, look: look)
+        }
+    }
+
     /// Chooses the menu's item titled `title`, as a click on it would.
     func choose(_ title: String, file: StaticString = #filePath, line: UInt = #line) throws {
         let menu = try XCTUnwrap(menus.last, "no menu up", file: file, line: line)
