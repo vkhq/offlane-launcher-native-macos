@@ -77,14 +77,16 @@ enum Snapshot {
 
     /// Renders `view` at `size` points, at `scale`, in `look`, over its
     /// backdrop.
-    static func render<V: View>(_ view: V, size: CGSize, look: Look) throws -> ParityImage {
+    /// With `focus`, that field has the keys, and its caret is drawn
+    /// where the text system has it.
+    static func render<V: View>(_ view: V, size: CGSize, look: Look, focus: KeyField? = nil) throws -> ParityImage {
         let root = ZStack(alignment: .topLeading) { view }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
-        return try render(NSHostingView(rootView: root), size: size, look: look)
+        return try render(NSHostingView(rootView: root), size: size, look: look, focus: focus)
     }
 
     /// Renders an AppKit view the same way (a sheet's content).
-    static func render(_ host: NSView, size: CGSize, look: Look) throws -> ParityImage {
+    static func render(_ host: NSView, size: CGSize, look: Look, focus: KeyField? = nil) throws -> ParityImage {
         let appearance = try XCTUnwrap(look.appearance, "no appearance \(look.name.rawValue)")
         host.frame = CGRect(origin: .zero, size: size)
         let window = SnapshotWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -98,6 +100,11 @@ enum Snapshot {
         // Let SwiftUI finish laying out and drawing.
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
         host.layoutSubtreeIfNeeded()
+        if let focus {
+            window.makeFirstResponder(focus)
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        }
 
         let wide = Int(size.width) * scale
         let high = Int(size.height) * scale
@@ -108,6 +115,7 @@ enum Snapshot {
             )?.retagging(with: .sRGB))
         rep.size = size
         host.cacheDisplay(in: host.bounds, to: rep)
+        if let focus { try drawCaret(of: focus, in: host, on: rep) }
         return try flatten(try XCTUnwrap(rep.cgImage), width: wide, height: high, backdrop: backdrop)
     }
 
@@ -153,10 +161,28 @@ enum Snapshot {
     /// off, or when there is no golden yet (unless recording).
     static func check<V: View>(
         _ state: String, _ view: V, look: Look = .dark,
-        size: CGSize = CGSize(width: KitLook.panelWidth, height: KitLook.panelHeight),
+        size: CGSize = CGSize(width: KitLook.panelWidth, height: KitLook.panelHeight), focus: KeyField? = nil,
         file: StaticString = #filePath, line: UInt = #line
     ) throws {
-        try compare(state, try render(view, size: size, look: look), look: look, file: file, line: line)
+        try compare(state, try render(view, size: size, look: look, focus: focus), look: look, file: file, line: line)
+    }
+
+    /// The caret, which blinks on a timer and isn't in a view's cached
+    /// drawing: a mark in the editor's caret ink, a point wide, over the
+    /// rect the text system gives an input method for the insertion point
+    /// (`firstRect(forCharacterRange:)`), so the picture shows where it is.
+    static func drawCaret(of field: KeyField, in host: NSView, on rep: NSBitmapImageRep) throws {
+        let editor = try XCTUnwrap(field.currentEditor() as? NSTextView, "the field has no editor to draw a caret for")
+        let caret = try KeyFieldLine.caret(of: field)
+        var rect = host.convert(field.convert(caret, to: nil), from: nil)
+        if host.isFlipped { rect.origin.y = host.bounds.height - rect.maxY }
+        rect.size.width = 1
+        let context = try XCTUnwrap(NSGraphicsContext(bitmapImageRep: rep))
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        editor.insertionPointColor.setFill()
+        rect.fill()
+        NSGraphicsContext.restoreGraphicsState()
     }
 
     /// The same for an AppKit view, at its own size.
@@ -258,5 +284,18 @@ extension Snapshot {
 /// render's scale and not drawn at 1x and scaled up.
 final class SnapshotWindow: NSWindow {
     override var backingScaleFactor: CGFloat { 2 }
+
+    /// A launcher field gets the panel's editor, as in `LauncherPanel`.
+    private lazy var keyFieldEditor: KeyFieldEditor = {
+        let editor = KeyFieldEditor()
+        editor.isFieldEditor = true
+        editor.useLauncherCaret()
+        return editor
+    }()
+
+    override func fieldEditor(_ createFlag: Bool, for object: Any?) -> NSText? {
+        if object is KeyField { return keyFieldEditor }
+        return super.fieldEditor(createFlag, for: object)
+    }
 }
 #endif

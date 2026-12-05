@@ -54,6 +54,71 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
         report(notification.userInfo?["NSFieldEditor"] as? NSTextView)
     }
 
+    // MARK: The editor on the field's line
+
+    // AppKit frames the field editor (its clip view) from the field's
+    // bounds when editing begins, and doesn't move it when the field is
+    // given another frame later: focused before SwiftUI or a menu lays it
+    // out, the caret sat at the top of the field, above the placeholder. So
+    // the editor is put on the cell's line whenever editing begins and
+    // whenever the field's size changes, whatever order they come in.
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        alignEditor()
+    }
+
+    override func layout() {
+        super.layout()
+        alignEditor()
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        let became = super.becomeFirstResponder()
+        alignEditor()
+        return became
+    }
+
+    /// Puts the field editor's line where the cell lays out its own text and
+    /// the placeholder (`KeyFieldCell.textLine(forBounds:)`): its clip view
+    /// moved so the editor's first line starts there, whatever padding and
+    /// inset the editor has. Scrolled sideways text stays scrolled.
+    func alignEditor() {
+        guard let editor = currentEditor() as? NSTextView, let cell = cell as? KeyFieldCell,
+              let clip = editor.superview, clip !== self, clip.superview === self,
+              let start = Self.lineStart(of: editor) else { return }
+        let target = cell.textLine(forBounds: bounds)
+        // The line's start in the clip view: across as if unscrolled, down
+        // as it shows.
+        let x = editor.frame.minX + start.x
+        let y = editor.frame.minY - clip.bounds.minY + start.y
+        let origin = NSPoint(x: target.minX - x, y: target.minY - y)
+        // Tall enough for the line below any inset, and no taller.
+        let frame = NSRect(
+            x: origin.x, y: origin.y, width: max(0, bounds.maxX - origin.x), height: max(0, y) + target.height)
+        let old = clip.frame
+        if abs(old.minX - frame.minX) > 0.01 || abs(old.minY - frame.minY) > 0.01
+            || abs(old.width - frame.width) > 0.01 || abs(old.height - frame.height) > 0.01 {
+            clip.frame = frame
+            needsDisplay = true
+        }
+    }
+
+    /// Where an editor's first line starts in its own coordinates: its
+    /// first line fragment (the empty line's while nothing is typed) after
+    /// the padding, from the text container's origin.
+    static func lineStart(of editor: NSTextView) -> NSPoint? {
+        guard let layout = editor.layoutManager, let container = editor.textContainer else { return nil }
+        layout.ensureLayout(for: container)
+        let fragment = layout.numberOfGlyphs == 0
+            ? layout.extraLineFragmentRect
+            : layout.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil)
+        let origin = editor.textContainerOrigin
+        return NSPoint(
+            x: origin.x + fragment.minX + container.lineFragmentPadding,
+            y: origin.y + fragment.minY)
+    }
+
     // MARK: The placeholder, drawn by the field
 
     /// What the field says while empty. Drawn here, not by the cell: a text
@@ -86,6 +151,7 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     func report(_ editor: NSTextView?) {
         let now = (text: editor?.string ?? stringValue, composing: editor?.hasMarkedText() ?? false)
         needsDisplay = true
+        alignEditor()
         if let reported, reported == now { return }
         reported = now
         onText?(now.text, now.composing)
@@ -228,6 +294,31 @@ final class KeyFieldCell: NSTextFieldCell {
             with: textLine(forBounds: cellFrame), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
     }
     override func titleRect(forBounds rect: NSRect) -> NSRect { lineRect(forBounds: rect) }
+
+    /// Where AppKit put the editor's clip view as editing last began, before
+    /// the field moved it onto its line (for the tests' record).
+    private(set) var editorFrameFromAppKit: NSRect?
+
+    // AppKit is handed the frame unchanged (the line is the field's to
+    // place, once), then the field puts the editor on its line.
+
+    override func select(
+        withFrame rect: NSRect, in controlView: NSView, editor textObj: NSText, delegate: Any?, start selStart: Int,
+        length selLength: Int
+    ) {
+        super.select(
+            withFrame: rect, in: controlView, editor: textObj, delegate: delegate, start: selStart, length: selLength)
+        editorFrameFromAppKit = textObj.superview?.frame
+        (controlView as? KeyField)?.alignEditor()
+    }
+
+    override func edit(
+        withFrame rect: NSRect, in controlView: NSView, editor textObj: NSText, delegate: Any?, event: NSEvent?
+    ) {
+        super.edit(withFrame: rect, in: controlView, editor: textObj, delegate: delegate, event: event)
+        editorFrameFromAppKit = textObj.superview?.frame
+        (controlView as? KeyField)?.alignEditor()
+    }
 }
 
 /// The editor a `LauncherPanel` gives its `KeyField`s: the window's usual

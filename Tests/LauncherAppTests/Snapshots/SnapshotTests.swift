@@ -59,7 +59,7 @@ final class SnapshotTests: XCTestCase {
     /// (⌘K's list is played too, but it is a menu, drawn by the system.)
     func launcher(
         _ name: String, keptOpen: Bool = false, away: Bool = false, looks: [Snapshot.Look] = SnapshotTests.looks,
-        isKey: Bool = true, variant: String? = nil
+        isKey: Bool = true, variant: String? = nil, focused: Bool = false
     ) async throws {
         let shot = try Self.shot(name)
         let recorded = try XCTUnwrap(shot.shown, "\(name): no `shown` recorded for this state")
@@ -83,7 +83,7 @@ final class SnapshotTests: XCTestCase {
         let view = PanelView(field: field, state: state, results: results)
         for look in looks {
             let golden = [name, isKey ? nil : "inactive", variant].compactMap { $0 }.joined(separator: "-")
-            try Snapshot.check(golden, view, look: look)
+            try Snapshot.check(golden, view, look: look, focus: focused ? field : nil)
         }
     }
 
@@ -101,6 +101,10 @@ final class SnapshotTests: XCTestCase {
 
     /// Nothing typed: pinned items, suggestions, the commands and a hint.
     func testEmpty() async throws { try await launcher("01-empty") }
+
+    /// The field with the keys and nothing typed: the caret on the
+    /// placeholder's line, at its start.
+    func testEmptyWithTheCaret() async throws { try await launcher("01-empty", variant: "caret", focused: true) }
     /// "saf": an app, commands and the fallbacks.
     func testApps() async throws { try await launcher("02-saf") }
     /// The same while the panel doesn't have the keys: the selection grey.
