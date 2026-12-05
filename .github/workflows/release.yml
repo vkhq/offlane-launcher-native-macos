@@ -106,3 +106,19 @@ jobs:
               --title "Offlane Launcher ${{ steps.version.outputs.version }}" \
               --notes "Offlane Launcher.app, not signed with a Developer ID, for Offlane's packaging to embed and sign. SHA-256: $(cut -d' ' -f1 "$zip.sha256")"
           fi
+
+      # The app takes in each release (its Update dependencies workflow
+      # looks every 30 minutes); this tells it at once. Skipped without
+      # OFFLANE_APP_DISPATCH_TOKEN, a token that may start workflows in
+      # vkhq/offlane-app (fine-grained: Contents read and write there).
+      - name: Tell offlane-app
+        if: ${{ steps.version.outputs.release == 'true' }}
+        env:
+          APP_TOKEN: ${{ secrets.OFFLANE_APP_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$APP_TOKEN" ]; then
+            echo "No OFFLANE_APP_DISPATCH_TOKEN; the app finds this release within 30 minutes."
+            exit 0
+          fi
+          GH_TOKEN="$APP_TOKEN" gh api repos/vkhq/offlane-app/dispatches \
+            -f event_type=offlane-launcher-released -f "client_payload[version]=${{ steps.version.outputs.version }}"
