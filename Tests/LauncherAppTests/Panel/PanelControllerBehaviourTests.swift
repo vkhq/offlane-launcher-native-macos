@@ -218,16 +218,12 @@ final class PanelControllerBehaviourTests: XCTestCase {
         let field = controller.field
         XCTAssertTrue(field.window === controller.panel)
         let inWindow = field.convert(field.bounds, to: nil)
-        // Its text after the row's px-4, the 22 pt magnifier and the gap-3,
-        // to the row's other px-4; its baseline where the page's centred
-        // line box puts it in the h-launcher-header row, in the field's
-        // text-launcher-large.
-        let text = field.convert(try XCTUnwrap(field.cell).drawingRect(forBounds: field.bounds), to: nil)
-        XCTAssertEqual(text.minX, Look.searchSide + Look.searchIcon + Look.searchGap, accuracy: 0.01)
+        // After the row's px-4, the 22 pt magnifier and the gap-3, to the
+        // row's other px-4; centred down the h-launcher-header row, in the
+        // field's text-launcher-large.
+        XCTAssertEqual(inWindow.minX, Look.searchSide + Look.searchIcon + Look.searchGap, accuracy: 0.01)
         XCTAssertEqual(inWindow.maxX, Look.panelWidth - Look.searchSide, accuracy: 0.01)
-        let face = try XCTUnwrap(field.font)
-        let baseline = controller.panel.frame.height - (inWindow.maxY - field.firstBaselineOffsetFromTop)
-        XCTAssertEqual(baseline, Look.searchHeight / 2 + (face.ascender + face.descender) / 2, accuracy: 0.5)
+        XCTAssertEqual(controller.panel.frame.height - inWindow.midY, Look.searchHeight / 2, accuracy: 1)
         XCTAssertEqual(field.font, PanelText.field)
         XCTAssertEqual(field.font?.pointSize, Look.Font.field.size)
         XCTAssertEqual(field.placeholderText?.string, KeyField.searchPlaceholder)

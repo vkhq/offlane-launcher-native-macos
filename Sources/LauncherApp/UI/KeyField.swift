@@ -69,25 +69,10 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         guard let placeholderText, showsPlaceholder else { return }
-        let rect = cell?.drawingRect(forBounds: bounds) ?? bounds
-        placeholderText.draw(with: rect, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
-    }
-
-    // MARK: Placed as the page places its input
-
-    /// Where the field goes in `band` (in a flipped view) for its text to
-    /// sit where the page's input puts it: the baseline where CSS's centred
-    /// line box has it (the band's middle, plus half the ascender less the
-    /// descender) and the text's left edge, not the cell's, at the band's
-    /// left.
-    func textFrame(in band: CGRect) -> CGRect {
-        let height = ceil(intrinsicContentSize.height)
-        let size = CGSize(width: band.width, height: height)
-        let inset = cell?.drawingRect(forBounds: CGRect(origin: .zero, size: size)).minX ?? 0
-        let font = self.font ?? Look.Font.field.nsFont
-        let baseline = band.midY + (font.ascender + font.descender) / 2
-        let top = baseline - firstBaselineOffsetFromTop
-        return CGRect(x: band.minX - inset, y: (top * 2).rounded() / 2, width: band.width + inset, height: height)
+        // By a copy of the field's own cell, so it sits where typed text does.
+        guard let shown = cell?.copy() as? NSTextFieldCell else { return }
+        shown.attributedStringValue = placeholderText
+        shown.drawInterior(withFrame: bounds, in: self)
     }
 
     /// The last text reported, so a change seen twice is reported once.
