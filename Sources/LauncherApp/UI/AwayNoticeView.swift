@@ -30,7 +30,7 @@ struct AwayNoticeView: View {
                     .lineSpacing(Look.Font.body.extraLeading(natural: PanelText.lineHeight(Look.Font.body.nsFont)))
                     .foregroundStyle(ink.soft)
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: Tokens.Spacing.s64 + Tokens.Spacing.s52)
+                    .frame(maxWidth: AwayLook.textWidth)
             }
             if notice.offersOpen {
                 Button(AwayNotice.openTitle, action: onOpen)
@@ -41,7 +41,7 @@ struct AwayNoticeView: View {
                     .accessibilityIdentifier(PanelControl.openOfflane.identifier())
             }
         }
-        .padding(Tokens.Spacing.s8)
+        .padding(AwayLook.padding)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(notice.title)

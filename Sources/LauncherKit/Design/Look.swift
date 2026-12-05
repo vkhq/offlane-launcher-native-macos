@@ -319,6 +319,15 @@ public enum Look {
     }
 }
 
+/// The notice in place of the rows while the core can't be reached. The
+/// Electron launcher has no such state (its core is in the same app), so
+/// its look is the launcher's own parts: the list's sides doubled round
+/// it, its words as wide as the form's field.
+public enum AwayLook {
+    public static let padding = 2 * Look.searchSide
+    public static let textWidth = Look.formField
+}
+
 /// The Settings window's measures. It is a standard macOS Settings window
 /// (a grouped form in system controls), not a launcher surface, so the
 /// launcher's CSS doesn't cover it; these are its own.

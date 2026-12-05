@@ -170,6 +170,7 @@ enum Snapshot {
         let out = outFolder
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         try write(actual, to: out.appendingPathComponent("\(name).png"))
+        if look == .dark { try sheet(state, actual, in: out) }
         let golden = goldens.appendingPathComponent("\(name).png")
         if recording {
             let recorded = out.appendingPathComponent("goldens")
@@ -192,6 +193,38 @@ enum Snapshot {
             file: file, line: line)
     }
 }
+extension Snapshot {
+    /// Beside a state the Electron launcher was captured in (reference/shots,
+    /// over its stand-in backdrop): the side-by-side sheet, Electron | native
+    /// | difference, and the probe checks (positions and sizes ±1 pt, radii
+    /// ±0.5 pt, colours ΔE < 2), for the snapshots artifact.
+    static func sheet(_ state: String, _ native: ParityImage, in out: URL) throws {
+        let shots = repo.appendingPathComponent("reference/shots")
+        let png = shots.appendingPathComponent("\(state).png")
+        guard FileManager.default.fileExists(atPath: png.path) else { return }
+        let electron = try load(png: png)
+        guard electron.width == native.width, electron.height == native.height else { return }
+        let diff = try PixelDiff.compare(actual: native, reference: electron, threshold: threshold)
+        let sheets = out.appendingPathComponent("sheets")
+        try FileManager.default.createDirectory(at: sheets, withIntermediateDirectories: true)
+        try write(ParityImage.sideBySide([electron, native, diff.diffImage]), to: sheets.appendingPathComponent("\(state).png"))
+        let json = shots.appendingPathComponent("\(state).json")
+        guard let data = try? Data(contentsOf: json) else { return }
+        let shown = try? RecordedShot.load(json).shown
+        let probes = try ParityProbes(state: state, json: data, shown: shown)
+        var lines = ["\(state): \(probes.checks.count) checks, \(probes.failures.count) outside tolerance; "
+            + String(format: "%.2f%% of pixels differ", diff.offFraction * 100)]
+        for check in probes.checks {
+            lines.append(String(
+                format: "%@ %@ %@: Electron %.2f, native %.2f, off %.2f (tolerance %.2f)",
+                check.passes ? "ok  " : "OFF ", check.probe, check.what, check.electron, check.native,
+                check.difference, check.tolerance))
+        }
+        try lines.joined(separator: "\n").appending("\n")
+            .write(to: sheets.appendingPathComponent("\(state).probes.txt"), atomically: true, encoding: .utf8)
+    }
+}
+
 /// The window a snapshot is drawn in: backed at 2x whatever the screen,
 /// so SwiftUI's layers (its text, shapes and images) are drawn at the
 /// render's scale and not drawn at 1x and scaled up.

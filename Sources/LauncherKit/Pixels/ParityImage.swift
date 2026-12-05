@@ -71,3 +71,25 @@ extension ParityImage {
         )
     }
 }
+
+extension ParityImage {
+    /// Images of the same height side by side, `gap` pixels of `between`
+    /// apart: the side-by-side sheets (Electron | native | difference).
+    public static func sideBySide(
+        _ images: [ParityImage], gap: Int = 16, between: (UInt8, UInt8, UInt8, UInt8) = (255, 255, 255, 255)
+    ) -> ParityImage {
+        let height = images.map(\.height).max() ?? 0
+        let width = images.map(\.width).reduce(0, +) + gap * max(0, images.count - 1)
+        var sheet = ParityImage(width: max(width, 1), height: max(height, 1), filledWith: between)
+        var left = 0
+        for image in images {
+            for y in 0..<image.height {
+                let from = y * image.width * 4
+                let to = (y * sheet.width + left) * 4
+                sheet.pixels.replaceSubrange(to..<(to + image.width * 4), with: image.pixels[from..<(from + image.width * 4)])
+            }
+            left += image.width + gap
+        }
+        return sheet
+    }
+}
