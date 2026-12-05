@@ -23,7 +23,8 @@ final class ViewSnapshotTests: XCTestCase {
     }
 
     /// The panel with `open` on top, as `PanelCore` sets it up.
-    func view(_ name: String, change: (inout OpenView) -> Void = { _ in }) throws {
+    /// (`variant`, if given, names a golden of its own beside the state's.)
+    func view(_ name: String, variant: String? = nil, change: (inout OpenView) -> Void = { _ in }) throws {
         let fixture = try Self.fixture(name)
         let push: Contract.PushViewData = try XCTUnwrap(fixture["pushView"]).decode()
         var open = OpenView(viewId: push.viewId, view: push.view)
@@ -44,7 +45,7 @@ final class ViewSnapshotTests: XCTestCase {
             let views = ViewsModel()
             views.show(open)
             try Snapshot.check(
-                name, PanelView(field: field, state: state, results: ResultsModel(), views: views), look: look)
+                [name, variant].compactMap { $0 }.joined(separator: "-"), PanelView(field: field, state: state, results: ResultsModel(), views: views), look: look)
         }
     }
 
@@ -53,7 +54,10 @@ final class ViewSnapshotTests: XCTestCase {
     }
 
     func testAListWithItsFilterAndDetail() throws {
-        try view("20-list-detail") { $0.selectedId = "clip:3" }
+        // As the Electron launcher was captured (the first row's text),
+        // then with the picture row's sample.
+        try view("20-list-detail")
+        try view("20-list-detail", variant: "image") { $0.selectedId = "clip:3" }
     }
 
     func testADetailView() throws {

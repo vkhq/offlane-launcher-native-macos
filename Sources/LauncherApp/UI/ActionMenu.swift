@@ -144,7 +144,9 @@ final class ActionMenuModel {
 @MainActor
 final class ActionPanelView: NSView {
     let model: ActionMenuModel
-    let box = NSView()
+    /// Flipped like the panel, so its parts are laid out from the top: the
+    /// title, the list, then the rule and the filter at the bottom.
+    let box = FlippedView()
     private let title = NSTextField(labelWithString: "")
     let scroller = NSScrollView()
     let list: ActionListView

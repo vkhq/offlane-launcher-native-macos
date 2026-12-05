@@ -1,0 +1,71 @@
+#if canImport(AppKit)
+import AppKit
+import LauncherKit
+import XCTest
+
+@testable import LauncherApp
+
+/// How a text field in a see-through colour comes out in an offscreen
+/// render: the snapshots' `cacheDisplay` and the layer tree's own drawing,
+/// side by side. In the renders a field's soft or faint text came out as if
+/// drawn twice (white at 0.6 read as 0.84) while SwiftUI's text was right;
+/// this says which path does it. Reported in the snapshots artifact
+/// (`text-field-render.txt`), not checked.
+@MainActor
+final class TextFieldRenderSpikeTests: XCTestCase {
+    func testASoftLabelsInkInEachRender() throws {
+        let size = CGSize(width: 200, height: 40)
+        let root = NSView(frame: CGRect(origin: .zero, size: size))
+        root.wantsLayer = true
+        root.layer?.backgroundColor = Tokens.Launcher.Color.menu.cgColor
+        let label = NSTextField(labelWithString: "HHHHHHHH")
+        label.font = Look.Font.body.nsFont
+        label.textColor = Tokens.Launcher.Color.soft.nsColor
+        label.frame = CGRect(x: 10, y: 10, width: 180, height: 20)
+        root.addSubview(label)
+        let window = SnapshotWindow(contentRect: root.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.colorSpace = .sRGB
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.contentView = root
+        root.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+
+        let wide = Int(size.width) * 2, high = Int(size.height) * 2
+        func bitmap() throws -> NSBitmapImageRep {
+            let rep = try XCTUnwrap(NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: wide, pixelsHigh: high, bitsPerSample: 8, samplesPerPixel: 4,
+                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+            )?.retagging(with: .sRGB))
+            rep.size = size
+            return rep
+        }
+        func peak(_ rep: NSBitmapImageRep) throws -> Int {
+            let image = try Snapshot.flatten(try XCTUnwrap(rep.cgImage), width: wide, height: high)
+            return stride(from: 0, to: image.pixels.count, by: 4).map { Int(image.pixels[$0]) }.max() ?? 0
+        }
+        let cached = try bitmap()
+        root.cacheDisplay(in: root.bounds, to: cached)
+        let layered = try bitmap()
+        let context = try XCTUnwrap(NSGraphicsContext(bitmapImageRep: layered))
+        context.cgContext.scaleBy(x: 2, y: 2)
+        try XCTUnwrap(root.layer).render(in: context.cgContext)
+        context.flushGraphics()
+
+        let ground = Tokens.Launcher.Color.menu.sRGB.red * 255
+        let once = Int((ground + Tokens.Launcher.Color.soft.sRGB.alpha * (255 - ground)).rounded())
+        let twice = Int((ground + (1 - pow(1 - Tokens.Launcher.Color.soft.sRGB.alpha, 2)) * (255 - ground)).rounded())
+        let cachedPeak = try peak(cached)
+        let layeredPeak = try peak(layered)
+        let report = """
+            A soft label's ink over the menu grey: drawn once \(once), twice \(twice).
+            cacheDisplay: \(cachedPeak)
+            layer render: \(layeredPeak)
+
+            """
+        SpikeLog.note(report)
+        let out = Snapshot.outFolder
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        try report.write(to: out.appendingPathComponent("text-field-render.txt"), atomically: true, encoding: .utf8)
+    }
+}
+#endif
