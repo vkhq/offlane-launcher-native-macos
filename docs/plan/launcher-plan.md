@@ -1223,7 +1223,7 @@ every row of section 9. `[owner]`
 | 21b ✅ | Batch 21 green on the Mac: its tests compiled and fixed, ⌘K laid out from the top, fields' and ⌘K's soft inks as given, a detail page's blocks spaced as the page's, goldens recorded and committed (see Batch 21b in Native findings) | — |
 | 21c ✅ | The Batch 21b gaps closed: ⌘K's action icons; a tall box's Insert Placeholder and Choose File, tag chips, dropdown option pictures, a pressable aside; views' bars offer Actions ⌘K; the search text on Chromium's baseline and the forms' drift gone (measured ink probes); dropping files and links on the panel, held through the core, with the held chip; the Electron placeholder; ⌘Y Quick Look in ⌘K; version 0.2.1 (see Batch 21c in Native findings) | Core requests below (held rows in the native search) |
 | 21d ✅ | The caret on the placeholder's line: the field editor put on each launcher field's line (search, ⌘K's and choice menus' filters) whatever order its frame and the keys come in, on every show and after ⌘K; editor-line tests in a real window; a golden of the focused empty search with its caret; version 0.2.2 (see Batch 21d in Native findings) | — |
-| 22 | `CORE_PIN` v1.7.0 and the wire types regenerated from its schema (the core's new `usage` scope, methods and topic appear in it; the launcher calls none of them, as the core counts the panel's use itself and marks it `face: native`, which the core's own parity test checks); the codec checked against v1.7.0's golden frames and recorded session; the Mac run with tests green, the end-to-end tests against v1.7.0's test server included. Nothing else is expected to change: no version bump or release unless the regenerated code changes what the app does (see Batch 22 in Native findings) | Core release v1.7.0 |
+| 22 ✅ | `CORE_PIN` v1.7.0 and the wire types regenerated from its schema (the core's new `usage` scope, methods and topic appear in it; the launcher calls none of them, as the core counts the panel's use itself and marks it `face: native`, which the core's own parity test checks); the codec checked against v1.7.0's golden frames and recorded session; the Mac run with tests green, the end-to-end tests against v1.7.0's test server included. Nothing else was expected to change, but one thing did: v1.7.0's menu state no longer has `outputs`, which 0.2.2 requires, so the regenerated types are what lets the menu bar read a v1.7.0 core; version 0.2.3, **you tag `v0.2.3`** (see Batch 22 in Native findings) | Core release v1.7.0 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1685,7 +1685,13 @@ for a failing Mac run.
   and close ⌘K, open a list view's filter menu, and look again each time;
   click into a form's text field and check its caret is on its text's
   line too (form fields are SwiftUI's, not the launcher's field, and the
-  batch didn't change them).
+  batch didn't change them). From batch 22: with Offlane on core v1.7.0
+  and launcher 0.2.3 (tag `v0.2.3` from `main` after merge, then pin its
+  zip in Offlane), start a timer from the launcher and open the menu bar
+  item: the timer is listed, and Pause Clipboard History is offered when
+  clipboard history is on. With 0.2.2 on a v1.7.0 core the menu keeps
+  only the launcher's own entries, so don't ship v1.7.0 with 0.2.2. In
+  Offlane's usage data, the panel's events carry `face: native`.
 
 ---
 
@@ -3902,6 +3908,50 @@ What the batches learned, newest last.
   own cell and editor, not `KeyField`s; this batch didn't change them.
   Added to Owner checks.
 - **Kept.** Version 0.2.2. Linux: LauncherKit's 294 tests.
+
+**Batch 22 (core v1.7.0), 6 Dec 2026**
+
+- **Round.** One, **green: 47688842351** (tests on the Mac, the six
+  end-to-end tests against v1.7.0's launcher test server, the committed
+  goldens unchanged, generated files current, the reference matching
+  `CORE_PIN`).
+- **Pinned.** `CORE_PIN` v1.7.0 (commit 9099570, tarball SHA-256
+  `38146e85…c50f`, checked by the script). In the copy: the schema, the
+  `usage` scope in `scopes.ts`, and the recorded session and its frames
+  (new ids and times, `core: 1.7.0`).
+- **What the schema adds.** The `usage` scope, `usage.*` methods, a
+  `usage` topic and `sessions.page`. None is in the launcher's scope, so
+  none is generated as a method or topic here (still 53 methods, 13
+  topics) and the launcher calls none. `usage` is now a known word among
+  a welcome's scopes; two word lists changed order only.
+- **What it takes away (not expected).** `LauncherMenu` and
+  `LauncherMenuState` (`launcher.menu`'s answer, `launcher:menu`'s data)
+  no longer have `outputs`. In the v1.6.0 types it was required, and the
+  app reads the topic with `try?`: 0.2.2 on a v1.7.0 core drops every
+  menu update without a word, so the menu bar would keep only the
+  launcher's own entries (no timers, downloads, runs, or clipboard
+  pause). The launcher never showed `outputs`; it only carried it. With
+  the regenerated types it is gone from the fake core, the fixture menu
+  and the copy from state to menu. An earlier core's `outputs` is kept
+  as an unknown field and the menu reads the same
+  (`theMenuIsReadFromAnEarlierCoreToo`).
+- **So a version.** 0.2.3 (`LauncherKit.version`, the hello in the
+  golden `wire.json`), because the regenerated code changes what the app
+  does with a v1.7.0 core. The owner tags `v0.2.3` after merge; Offlane
+  shouldn't ship core v1.7.0 with launcher 0.2.2.
+- **Checked.** Linux: LauncherKit's 295 tests, among them the codec
+  against v1.7.0's golden frames and recorded session, and the types
+  against its schema. Mac: the run above; `testEndToEndATimerReachesTheMenu`
+  passes against the real v1.7.0 server, which is the menu read without
+  `outputs`.
+- **For the core.** A field taken out of something a released launcher
+  requires is a breaking change for that launcher; a note in the core's
+  release notes when a `launcher` shape loses a field would have flagged
+  this before the pin moved. The launcher could also say so (a noted
+  line) when a topic it knows doesn't decode, rather than `try?`; not
+  done here.
+- **This container.** The commit hook needs `gitleaks`, which bootstrap
+  doesn't install; it was installed by hand this session (8.21.2).
 
 ## 10. Risks
 
