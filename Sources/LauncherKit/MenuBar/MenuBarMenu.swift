@@ -79,7 +79,7 @@ extension Contract.LauncherMenu {
     /// The menu as `launcher:menu` tells it (with when the next timer ends).
     public init(_ state: Contract.LauncherMenuState) {
         self.init(
-            outputs: state.outputs, downloads: state.downloads, timers: state.timers, clipboard: state.clipboard,
+            downloads: state.downloads, timers: state.timers, clipboard: state.clipboard,
             hotkey: state.hotkey, runs: state.runs, background: state.background)
     }
 }

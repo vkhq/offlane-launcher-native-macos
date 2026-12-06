@@ -650,12 +650,12 @@ public actor FakeCore {
         }
     }
 
-    private static let emptyMenu = Contract.LauncherMenu(outputs: [], downloads: [], timers: [], clipboard: .off)
+    private static let emptyMenu = Contract.LauncherMenu(downloads: [], timers: [], clipboard: .off)
 
     private func publishMenu() {
         let now = menu ?? Self.emptyMenu
         publish(.menu(Contract.LauncherMenuState(
-            outputs: now.outputs, downloads: now.downloads, timers: now.timers, clipboard: now.clipboard,
+            downloads: now.downloads, timers: now.timers, clipboard: now.clipboard,
             hotkey: now.hotkey, runs: now.runs, background: now.background, nextTimer: nil)))
     }
 

@@ -3,7 +3,7 @@
   "$id": "https://github.com/vkhq/offlane-core/core-api.schema.json",
   "title": "Offlane's core API",
   "description": "Every method, topic and message of the socket protocol, generated from the code. Messages are JSON-RPC 2.0 without batches; a client says hello before anything else.",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "protocol": {
     "lowest": 1,
     "highest": 1
@@ -39,7 +39,8 @@
     "signatures",
     "grants.manage",
     "core.control",
-    "launcher"
+    "launcher",
+    "usage"
   ],
   "connection": {
     "challenge": {
@@ -85,7 +86,8 @@
                 "toolkits:changed",
                 "tools:job-removed",
                 "tools:job-updated",
-                "tools:preview-progress"
+                "tools:preview-progress",
+                "usage"
               ]
             },
             "minItems": 1
@@ -126,7 +128,8 @@
                 "toolkits:changed",
                 "tools:job-removed",
                 "tools:job-updated",
-                "tools:preview-progress"
+                "tools:preview-progress",
+                "usage"
               ]
             }
           }
@@ -168,7 +171,8 @@
                 "toolkits:changed",
                 "tools:job-removed",
                 "tools:job-updated",
-                "tools:preview-progress"
+                "tools:preview-progress",
+                "usage"
               ]
             },
             "minItems": 1
@@ -209,7 +213,8 @@
                 "toolkits:changed",
                 "tools:job-removed",
                 "tools:job-updated",
-                "tools:preview-progress"
+                "tools:preview-progress",
+                "usage"
               ]
             }
           }
@@ -263,7 +268,8 @@
               "toolkits:changed",
               "tools:job-removed",
               "tools:job-updated",
-              "tools:preview-progress"
+              "tools:preview-progress",
+              "usage"
             ]
           },
           "data": {}
@@ -295,7 +301,8 @@
           "signatures",
           "grants.manage",
           "core.control",
-          "launcher"
+          "launcher",
+          "usage"
         ],
         "description": "Offlane's desktop app."
       },
@@ -3040,6 +3047,30 @@
         }
       }
     },
+    "sessions.page": {
+      "scope": "history",
+      "params": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/SessionCursor"
+              }
+            ]
+          }
+        },
+        "required": [
+          "after"
+        ]
+      },
+      "result": {
+        "$ref": "#/$defs/SessionPage"
+      }
+    },
     "sessions.preview": {
       "scope": "files.tokens",
       "params": {
@@ -3207,6 +3238,7 @@
               "launcher",
               "clipboard-history",
               "signatures",
+              "usage",
               "scripts",
               "unfinished-downloads",
               "lookups",
@@ -3255,6 +3287,7 @@
               "launcher",
               "clipboard-history",
               "signatures",
+              "usage",
               "scripts",
               "unfinished-downloads",
               "lookups",
@@ -3400,6 +3433,78 @@
         "items": {
           "$ref": "#/$defs/ToolJob"
         }
+      }
+    },
+    "usage.asked": {
+      "scope": "usage",
+      "result": {
+        "$ref": "#/$defs/UsageState"
+      }
+    },
+    "usage.focus": {
+      "scope": "usage",
+      "params": {
+        "type": "object",
+        "properties": {
+          "focused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "focused"
+        ]
+      },
+      "result": {
+        "type": "null"
+      }
+    },
+    "usage.recent": {
+      "scope": "usage",
+      "result": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/UsageSent"
+        }
+      }
+    },
+    "usage.set": {
+      "scope": "usage",
+      "params": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ]
+      },
+      "result": {
+        "$ref": "#/$defs/UsageState"
+      }
+    },
+    "usage.state": {
+      "scope": "usage",
+      "result": {
+        "$ref": "#/$defs/UsageState"
+      }
+    },
+    "usage.track": {
+      "scope": "usage",
+      "params": {
+        "$ref": "#/$defs/UsageTrackParams"
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
       }
     }
   },
@@ -3669,6 +3774,13 @@
         ]
       }
     },
+    "usage": {
+      "scope": "usage",
+      "kind": "state",
+      "data": {
+        "$ref": "#/$defs/UsageState"
+      }
+    },
     "lagged": {
       "kind": "notice",
       "data": {
@@ -3687,7 +3799,7 @@
             "method": "challenge",
             "params": {
               "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
-              "connection": "aKRKg9Mmpn53Or9P"
+              "connection": "AgDJTCVunamvNruN"
             }
           }
         },
@@ -3716,7 +3828,7 @@
             "id": 1,
             "result": {
               "protocol": 1,
-              "core": "1.6.0",
+              "core": "1.7.0",
               "principal": {
                 "kind": "launcher",
                 "name": "Offlane Launcher"
@@ -3725,7 +3837,7 @@
                 "catalog.read",
                 "launcher"
               ],
-              "connection": "aKRKg9Mmpn53Or9P"
+              "connection": "AgDJTCVunamvNruN"
             }
           }
         },
@@ -3792,7 +3904,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "holdHotkey",
-                "id": "47eXDdMEY__d",
+                "id": "8twscNItGj7D",
                 "accelerator": "Alt+Space"
               }
             }
@@ -3807,14 +3919,13 @@
               "topic": "launcher:menu",
               "data": {
                 "hotkey": null,
-                "outputs": [],
                 "downloads": [],
                 "runs": [],
                 "timers": [
                   {
-                    "id": "d8db14f2-287e-4701-a6b7-bce54cc71171",
+                    "id": "8afe9415-2f0d-4c1d-bb82-556b18e8ad82",
                     "name": "bread",
-                    "ends": "6:21"
+                    "ends": "10:41"
                   }
                 ],
                 "clipboard": "on",
@@ -3823,7 +3934,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796431883125
+                "nextTimer": 1796620272852
               }
             }
           }
@@ -3913,7 +4024,7 @@
             "id": 4,
             "method": "launcher.hotkeyResult",
             "params": {
-              "id": "47eXDdMEY__d",
+              "id": "8twscNItGj7D",
               "ok": true
             }
           }
@@ -4882,7 +4993,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "4eddb8ab-16f2-4388-8a35-aac3424d798f",
+                "viewId": "7391753d-ddf1-41a9-970d-c9fa53ff4876",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -4952,7 +5063,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "62ff3cb1-83df-46bb-b41c-277c57870549",
+                "viewId": "8cd67bd7-efca-46fd-b11b-952d60a76d9d",
                 "view": {
                   "type": "form",
                   "title": "Create Quicklink",
@@ -5046,10 +5157,10 @@
             "id": 11,
             "method": "launcher.submitForm",
             "params": {
-              "viewId": "62ff3cb1-83df-46bb-b41c-277c57870549",
+              "viewId": "8cd67bd7-efca-46fd-b11b-952d60a76d9d",
               "values": {
                 "template": "https://example.com/?q={query}",
-                "alias": "e2e09d38f",
+                "alias": "e2eb54962",
                 "icon": "",
                 "openWith": "",
                 "tags": ""
@@ -5077,7 +5188,7 @@
             "id": 12,
             "method": "launcher.native.search",
             "params": {
-              "text": "e2e09d38f",
+              "text": "e2eb54962",
               "seq": 4
             }
           }
@@ -5096,11 +5207,11 @@
                   "heading": "Results",
                   "items": [
                     {
-                      "id": "quicklink:d6c1c5bb-ae61-43be-bc3a-b0e84b85079e",
+                      "id": "quicklink:605ee9ad-48dd-4bea-b26e-42bc340e8409",
                       "source": "quicklink",
-                      "title": "e2e09d38f",
+                      "title": "e2eb54962",
                       "keywords": [
-                        "e2e09d38f"
+                        "e2eb54962"
                       ],
                       "symbol": "globe",
                       "actions": [
@@ -5116,7 +5227,7 @@
                   ]
                 },
                 {
-                  "heading": "Use “e2e09d38f” with…",
+                  "heading": "Use “e2eb54962” with…",
                   "items": [
                     {
                       "id": "fallback:files",
@@ -5181,10 +5292,10 @@
               ],
               "notes": [],
               "aliases": {
-                "quicklink:d6c1c5bb-ae61-43be-bc3a-b0e84b85079e": "e2e09d38f"
+                "quicklink:605ee9ad-48dd-4bea-b26e-42bc340e8409": "e2eb54962"
               },
               "footers": {
-                "quicklink:d6c1c5bb-ae61-43be-bc3a-b0e84b85079e": [
+                "quicklink:605ee9ad-48dd-4bea-b26e-42bc340e8409": [
                   {
                     "label": "Open Quicklink",
                     "keys": [
@@ -5559,19 +5670,18 @@
               "topic": "launcher:menu",
               "data": {
                 "hotkey": "Alt+Space",
-                "outputs": [],
                 "downloads": [],
                 "runs": [],
                 "timers": [
                   {
-                    "id": "d2899f23-5ab3-446e-ad8b-f1b72a6ebb29",
+                    "id": "9e2cfd82-f7b0-43ad-9b7a-7f8b2573ece8",
                     "name": "e2e tea",
-                    "ends": "18:26"
+                    "ends": "22:46"
                   },
                   {
-                    "id": "d8db14f2-287e-4701-a6b7-bce54cc71171",
+                    "id": "8afe9415-2f0d-4c1d-bb82-556b18e8ad82",
                     "name": "bread",
-                    "ends": "6:21"
+                    "ends": "10:41"
                   }
                 ],
                 "clipboard": "on",
@@ -5580,7 +5690,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796388983315
+                "nextTimer": 1796577373046
               }
             }
           }
@@ -5594,7 +5704,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "BgyI9zz136q4",
+                "id": "-D0-gt4qfvWP",
                 "effects": [
                   {
                     "kind": "hide"
@@ -5611,7 +5721,7 @@
             "id": 15,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "BgyI9zz136q4",
+              "id": "-D0-gt4qfvWP",
               "ok": true
             }
           }
@@ -5660,7 +5770,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "cWRZk3n0Y3tf",
+                "id": "2m8HP37fAeKQ",
                 "effects": [
                   {
                     "kind": "show"
@@ -5677,7 +5787,7 @@
             "id": 17,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "cWRZk3n0Y3tf",
+              "id": "2m8HP37fAeKQ",
               "ok": true
             }
           }
@@ -5691,7 +5801,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "choose",
-                "id": "XlOQrhanjSwR",
+                "id": "-Sai6PMXm7Bc",
                 "choice": "files"
               }
             }
@@ -5712,7 +5822,7 @@
             "id": 18,
             "method": "launcher.chosen",
             "params": {
-              "id": "XlOQrhanjSwR",
+              "id": "-Sai6PMXm7Bc",
               "cancelled": true
             }
           }
@@ -5979,7 +6089,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "6690a2c2-b904-45a4-ab1a-12c7ecac9bdd",
+                "viewId": "24d0529b-dfb7-47f7-a84e-8a2bc7f79e0e",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -6024,7 +6134,7 @@
                           "id": "clip:1",
                           "source": "clip",
                           "clip": "text",
-                          "title": "offlane e2e bb10d2f2",
+                          "title": "offlane e2e 9b905b33",
                           "actions": [
                             "copy-clip",
                             "pin",
@@ -6032,7 +6142,7 @@
                             "delete-all-clips"
                           ],
                           "detail": {
-                            "text": "offlane e2e bb10d2f2",
+                            "text": "offlane e2e 9b905b33",
                             "metadata": [
                               {
                                 "label": "Type",
@@ -6040,7 +6150,7 @@
                               },
                               {
                                 "label": "Copied",
-                                "value": "Today at 18:21"
+                                "value": "Today at 22:41"
                               },
                               {
                                 "label": "Size",
@@ -6138,8 +6248,8 @@
     "ActionGroup": {
       "enum": [
         "file",
-        "tools",
         "main",
+        "tools",
         "danger"
       ]
     },
@@ -8542,14 +8652,14 @@
         "name": {
           "type": "string"
         },
-        "createdAt": {
-          "type": "number"
-        },
         "tools": {
           "type": "array",
           "items": {
             "type": "string"
           }
+        },
+        "createdAt": {
+          "type": "number"
         },
         "outputs": {
           "enum": [
@@ -8571,14 +8681,15 @@
               "history",
               "launcher",
               "signatures",
+              "usage",
               "settings",
+              "downloads",
               "catalog.read",
               "tools.run",
               "jobs.own",
               "jobs.all",
               "files.granted",
               "files.tokens",
-              "downloads",
               "storage",
               "pdf.docs",
               "grants.manage",
@@ -8623,8 +8734,8 @@
       "required": [
         "id",
         "name",
-        "createdAt",
         "tools",
+        "createdAt",
         "outputs",
         "folders",
         "scopes",
@@ -8663,14 +8774,15 @@
               "history",
               "launcher",
               "signatures",
+              "usage",
               "settings",
+              "downloads",
               "catalog.read",
               "tools.run",
               "jobs.own",
               "jobs.all",
               "files.granted",
               "files.tokens",
-              "downloads",
               "storage",
               "pdf.docs",
               "grants.manage",
@@ -8750,14 +8862,15 @@
               "history",
               "launcher",
               "signatures",
+              "usage",
               "settings",
+              "downloads",
               "catalog.read",
               "tools.run",
               "jobs.own",
               "jobs.all",
               "files.granted",
               "files.tokens",
-              "downloads",
               "storage",
               "pdf.docs",
               "grants.manage",
@@ -9497,12 +9610,6 @@
             }
           ]
         },
-        "outputs": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
         "downloads": {
           "type": "array",
           "items": {
@@ -9596,7 +9703,6 @@
       },
       "required": [
         "hotkey",
-        "outputs",
         "downloads",
         "timers",
         "clipboard"
@@ -9614,12 +9720,6 @@
               "type": "string"
             }
           ]
-        },
-        "outputs": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
         },
         "downloads": {
           "type": "array",
@@ -9724,7 +9824,6 @@
       },
       "required": [
         "hotkey",
-        "outputs",
         "downloads",
         "timers",
         "clipboard",
@@ -12219,6 +12318,21 @@
         "items"
       ]
     },
+    "SessionCursor": {
+      "type": "object",
+      "properties": {
+        "updatedAt": {
+          "type": "number"
+        },
+        "rowid": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "updatedAt",
+        "rowid"
+      ]
+    },
     "SessionMeta": {
       "type": "object",
       "properties": {
@@ -12247,6 +12361,31 @@
           "type": "number"
         }
       }
+    },
+    "SessionPage": {
+      "type": "object",
+      "properties": {
+        "sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SessionSummary"
+          }
+        },
+        "next": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sessions",
+        "next"
+      ]
     },
     "SessionRecord": {
       "type": "object",
@@ -12293,8 +12432,8 @@
         "failed",
         "draft",
         "running",
-        "paused",
-        "cancelled"
+        "cancelled",
+        "paused"
       ]
     },
     "SessionSummary": {
@@ -12969,6 +13108,7 @@
             "launcher",
             "clipboard-history",
             "signatures",
+            "usage",
             "scripts",
             "unfinished-downloads",
             "lookups",
@@ -13151,8 +13291,8 @@
         "done",
         "failed",
         "running",
-        "queued",
-        "cancelled"
+        "cancelled",
+        "queued"
       ]
     },
     "ToolPreview": {
@@ -13315,8 +13455,8 @@
                 },
                 "source": {
                   "enum": [
-                    "development",
-                    "user"
+                    "user",
+                    "development"
                   ]
                 }
               },
@@ -13520,6 +13660,112 @@
         "text"
       ]
     },
+    "UsageSent": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "enum": [
+            "desktop_loaded",
+            "core_started",
+            "window_shown",
+            "tool_opened",
+            "tool_run",
+            "launcher_shown",
+            "launcher_item_run",
+            "launcher_view_opened",
+            "launcher_actions_opened",
+            "setting_changed",
+            "toolkit_action",
+            "usage_on",
+            "page_view"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "face": {
+          "enum": [
+            "classic",
+            "native",
+            "window",
+            "core"
+          ]
+        },
+        "at": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "params",
+        "face",
+        "at"
+      ]
+    },
+    "UsageState": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "asked": {
+          "type": "boolean"
+        },
+        "queued": {
+          "type": "number"
+        },
+        "lastSent": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "required": [
+        "available",
+        "on",
+        "asked",
+        "queued",
+        "lastSent"
+      ]
+    },
+    "UsageTrackParams": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
     "ViewFilter": {
       "type": "object",
       "properties": {
@@ -13689,14 +13935,15 @@
               "history",
               "launcher",
               "signatures",
+              "usage",
               "settings",
+              "downloads",
               "catalog.read",
               "tools.run",
               "jobs.own",
               "jobs.all",
               "files.granted",
               "files.tokens",
-              "downloads",
               "storage",
               "pdf.docs",
               "grants.manage",

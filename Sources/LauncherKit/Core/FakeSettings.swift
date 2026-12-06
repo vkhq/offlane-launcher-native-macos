@@ -37,7 +37,7 @@ extension FakeScenario {
 
     /// The menu for fixture mode: a timer running, clipboard history kept.
     public static let sampleMenu = Contract.LauncherMenu(
-        outputs: [], downloads: [],
+        downloads: [],
         timers: [Contract.LauncherMenuTimers(id: "timer:tea", name: "Tea", ends: "14:05")],
         clipboard: .on, hotkey: "Alt+Space")
 }
