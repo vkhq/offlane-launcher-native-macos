@@ -215,8 +215,25 @@ import Testing
         ])
     }
 
+    /// The menu's state is read with or without the list of outputs an
+    /// earlier core sent with it: the menu shows the same either way.
+    @Test func theMenuIsReadFromAnEarlierCoreToo() throws {
+        let now = #"{"hotkey":"Alt+Space","downloads":[],"runs":[],"timers":[{"id":"timer:tea","name":"Tea","ends":"14:05"}],"clipboard":"on","nextTimer":1}"#
+        let earlier = #"{"hotkey":"Alt+Space","outputs":[],"downloads":[],"runs":[],"timers":[{"id":"timer:tea","name":"Tea","ends":"14:05"}],"clipboard":"on","nextTimer":1}"#
+        let read = try [now, earlier].map {
+            try JSONDecoder().decode(Contract.LauncherMenuState.self, from: Data($0.utf8))
+        }
+        #expect(read[0].unknownFields.isEmpty)
+        #expect(Array(read[1].unknownFields.keys) == ["outputs"])
+        let entries = read.map {
+            MenuBarMenu.entries(menu: Contract.LauncherMenu($0), hotkey: $0.hotkey, hotkeyHeld: true, away: nil)
+        }
+        #expect(entries[0] == entries[1])
+        #expect(entries[0].contains(.timer("Tea — ends at 14:05", cancel: .cancelTimer(id: "timer:tea"))))
+    }
+
     @Test func saysWhatIsWrongAndOffersResume() {
-        let menu = Contract.LauncherMenu(outputs: [], downloads: [], timers: [], clipboard: .paused)
+        let menu = Contract.LauncherMenu(downloads: [], timers: [], clipboard: .paused)
         let entries = MenuBarMenu.entries(menu: menu, hotkey: "Alt+Space", hotkeyHeld: false, away: "Offlane isn’t running")
         #expect(Array(entries.prefix(4)) == [
             .line("Offlane isn’t running"),

@@ -2,5 +2,5 @@
 /// the presentation rules, the SVG path parser and the design loaders.
 public enum LauncherKit {
     /// This app's version, sent to the core in `hello`.
-    public static let version = "0.2.2"
+    public static let version = "0.2.3"
 }
