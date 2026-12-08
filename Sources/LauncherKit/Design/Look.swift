@@ -69,6 +69,18 @@ public enum Look {
     public static let headerHeight = L.Size.heading
     public static let headerSide = S.s2
     public static let headerBottom = S.s1_5
+    // MARK: A grid view (GridView.tsx: px-2 pb-1; a cell h-launcher-cell p-1 rounded-launcher-cell)
+
+    /// A cell: h-launcher-cell, p-1, rounded-launcher-cell when selected.
+    public static let cellHeight = L.Size.cell
+    public static let cellPadding = S.s1
+    public static let cellRadius = L.Radius.cell
+    /// A picture in a cell: rounded-launcher-cell-image.
+    public static let cellImageRadius = L.Radius.cellImage
+    /// No cells: pt-3 pb-6, centred, text-launcher-body font-medium soft.
+    public static let gridEmptyTop = S.s3
+    public static let gridEmptyBottom = S.s6
+
     /// A row: h-launcher-row (h-launcher-answer), gap-3, px-2, rounded-launcher-row.
     public static let rowHeight = L.Size.row
     public static let answerHeight = L.Size.answer
@@ -365,6 +377,8 @@ public enum Look {
         public static let body = f(L.Text.body, Look.regular)
         /// A form's bar: text-launcher-body font-medium.
         public static let bodyMedium = f(L.Text.body, Look.medium)
+        /// A character in a grid's cell: text-launcher-glyph leading-none.
+        public static let glyph = LauncherFont(size: L.Text.glyph, lineHeight: L.Text.glyph, weight: Look.regular)
         /// A page's headings: h1 large, h2 heading, h3 body, font-semibold.
         public static let heading1 = f(L.Text.large, Look.semibold)
         public static let heading2 = f(L.Text.heading, Look.semibold)

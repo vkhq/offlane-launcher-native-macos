@@ -43,7 +43,10 @@ final class ViewSnapshotTests: XCTestCase {
             let field = KeyField.search()
             if let list = open.list {
                 field.setPlaceholder(list.searchPlaceholder ?? "Search \(list.title)…", label: list.title)
-                field.stringValue = open.query
+                field.stringValue = open.fieldText
+            } else if let grid = open.grid, open.gridSearched {
+                field.setPlaceholder(grid.searchPlaceholder ?? "Search \(grid.title)…", label: grid.title)
+                field.stringValue = open.fieldText
             } else {
                 field.isHidden = true
             }
@@ -99,6 +102,40 @@ final class ViewSnapshotTests: XCTestCase {
     func testTheKeysPage() throws {
         let page = LauncherKeys.view(sets: KeyRules.defaultMoveKeys)
         try view("41-keys", open: OpenView(viewId: LauncherKeysTable.viewId, view: .detail(page)))
+    }
+
+    /// Character Finder (GridView.tsx): eight across under each section's
+    /// name, the first cell selected, the group filter, the cell's name and
+    /// keys in the bar.
+    func testAGridOfCharacters() throws {
+        try view("43-grid-characters")
+        try view("43-grid-characters", variant: "moved") { $0.selectedId = "character:🙂" }
+    }
+
+    /// Window List's thumbnails: three across, each window's picture fitted
+    /// in its cell with the picture's corner.
+    func testAGridOfWindows() throws {
+        IconStore.shared.reset()
+        let tints: [NSColor] = [.systemBlue, .systemTeal, .systemYellow, .systemGray, .black]
+        for (index, tint) in tints.enumerated() {
+            IconStore.shared.put("window-shot:\(101 + index)", Self.thumbnail(tint))
+        }
+        defer { IconStore.shared.reset() }
+        try view("44-grid-windows")
+    }
+
+    /// A window's picture as a thumbnail shows one: its title bar over its
+    /// content, 16 by 10.
+    static func thumbnail(_ tint: NSColor) -> NSImage {
+        NSImage(size: NSSize(width: 160, height: 100), flipped: true) { rect in
+            NSColor.white.setFill()
+            rect.fill()
+            NSColor(white: 0.9, alpha: 1).setFill()
+            NSRect(x: 0, y: 0, width: rect.width, height: 14).fill()
+            tint.withAlphaComponent(0.6).setFill()
+            NSRect(x: 12, y: 24, width: rect.width - 24, height: rect.height - 36).fill()
+            return true
+        }
     }
 
     func testADetailView() throws {

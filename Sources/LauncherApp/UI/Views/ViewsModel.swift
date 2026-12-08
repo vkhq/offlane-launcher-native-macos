@@ -66,10 +66,17 @@ final class ViewsModel {
 
     /// ⌘K: the actions for a list's selected row (its bar's entry clicked).
     @ObservationIgnored var onActions: () -> Void = {}
+    /// A grid's cell was pointed at.
+    @ObservationIgnored var onGridSelect: (String) -> Void = { _ in }
+    /// A grid's cell was clicked: it runs as ↵ runs it.
+    @ObservationIgnored var onGridRun: (String) -> Void = { _ in }
+    /// One of a grid's keys, by its bar's entry: its action to the cell.
+    @ObservationIgnored var onGridKeys: ([String]) -> Void = { _ in }
 
     /// One of the bar's entries was clicked: it does what its keys do.
     func entry(_ entry: FooterShown.Entry) {
         if entry.key == .command("k", shift: false) { return onActions() }
+        if top?.grid != nil { return onGridKeys(entry.keys) }
         guard case .enter(let command)? = entry.key else { return }
         if case .form? = top?.view { onSubmit() } else { onEnter(command) }
     }
@@ -85,7 +92,7 @@ final class ViewsModel {
 
     /// The list's filter, as its header's button shows it; nil, none.
     var filter: FilterChoice? {
-        guard let top, let filter = top.list?.filter else { return nil }
+        guard let top, let filter = top.viewFilter else { return nil }
         let choose = onFilter
         let open = onOpenFilter
         return FilterChoice(

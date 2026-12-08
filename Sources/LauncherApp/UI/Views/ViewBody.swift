@@ -20,7 +20,9 @@ struct ViewBody: View {
             DetailPage(page: page)
         case .form(let form):
             FormPage(views: views, form: form)
-        case .grid, .unknown:
+        case .grid(let grid):
+            GridPage(views: views, open: open, grid: grid)
+        case .unknown:
             // A kind this launcher doesn't know: said, not left blank.
             NoteView(note: ResultsShown.Note(text: "This Launcher Can’t Show This View", kind: .empty))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

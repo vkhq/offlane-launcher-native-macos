@@ -276,43 +276,84 @@ final class IconStore: ObservableObject {
     }
 
     private func want(_ key: String) {
-        guard fetch != nil, !asked.contains(key), !none.contains(key) else { return }
+        guard fetch != nil, !asked.contains(key), !none.contains(key), !noneThisShow.contains(key) else { return }
         asked.insert(key)
         wanted.append(key)
         // The rows drawn in this turn, asked for together after it.
         if wanted.count == 1 { Task { @MainActor in self.send() } }
     }
 
+    /// Thumbnails the core had none for: not asked again until the views go.
+    private var noneThisShow: Set<String> = []
+    /// Counts the times the views went, so thumbnails asked for before are
+    /// dropped when they come.
+    private var show = 0
+
+    /// The views went, and with them the windows' thumbnails made for them
+    /// (`forgetShowPictures`): none is kept while the panel is hidden, or
+    /// shown again in place of what the window shows by then.
+    func forgetShowPictures() {
+        show += 1
+        icons = icons.filter { !ShowPictures.forThisShow($0.key) }
+        asked = asked.filter { !ShowPictures.forThisShow($0) }
+        noneThisShow.removeAll()
+        version += 1
+    }
+
     private func send() {
         let keys = wanted
         wanted.removeAll()
-        guard let fetch else {
+        guard fetch != nil else {
             asked.subtract(keys)
             return
         }
         for start in stride(from: 0, to: keys.count, by: Self.batch) {
-            let batch = Array(keys[start..<min(start + Self.batch, keys.count)])
-            Task { @MainActor in
-                defer { self.asked.subtract(batch) }
-                do {
-                    let found = try await fetch(batch)
-                    for key in batch {
-                        if let url = found[key], let image = DataURL.image(url) {
-                            self.icons[key] = image
-                        } else {
-                            self.none.insert(key)
-                        }
+            ask(Array(keys[start..<min(start + Self.batch, keys.count)]))
+        }
+    }
+
+    /// Asks the core for a batch, and again at once for thumbnails a full
+    /// answer left out (`sortAnswer`).
+    private func ask(_ batch: [String]) {
+        guard let fetch else { return }
+        let asking = show
+        asked.formUnion(batch)
+        let stale = { (key: String) in ShowPictures.forThisShow(key) && asking != self.show }
+        Task { @MainActor in
+            do {
+                let found = try await fetch(batch)
+                let sorted = ShowPictures.sort(batch, found)
+                for key in sorted.found where !stale(key) {
+                    if let url = found[key], let image = DataURL.image(url) {
+                        self.icons[key] = image
+                    } else if !ShowPictures.forThisShow(key) {
+                        self.none.insert(key)
                     }
-                    self.version += 1
-                } catch {
-                    NSLog("Offlane Launcher: icons failed: \(error)")
                 }
+                for key in sorted.none {
+                    if !ShowPictures.forThisShow(key) { self.none.insert(key) } else if !stale(key) { self.noneThisShow.insert(key) }
+                }
+                for key in sorted.found + sorted.none where !ShowPictures.forThisShow(key) || asking == self.show {
+                    self.asked.remove(key)
+                }
+                self.version += 1
+                if !sorted.again.isEmpty, asking == self.show { self.ask(sorted.again) }
+            } catch {
+                NSLog("Offlane Launcher: icons failed: \(error)")
+                for key in batch where !ShowPictures.forThisShow(key) || asking == self.show { self.asked.remove(key) }
             }
         }
     }
 
+    /// A picture put in by hand, by key (fixture mode and the snapshots).
+    func put(_ key: String, _ image: NSImage) {
+        icons[key] = image
+        version += 1
+    }
+
     /// Forgets every icon and answer (tests).
     func reset() {
+        noneThisShow.removeAll()
         icons.removeAll()
         asked.removeAll()
         none.removeAll()

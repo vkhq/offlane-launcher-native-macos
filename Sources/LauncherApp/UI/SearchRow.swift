@@ -26,7 +26,8 @@ struct SearchRow: View {
     var body: some View {
         let title = view.flatMap { Self.title($0.view) }
         let form = Self.isForm(view)
-        let list = view?.list != nil
+        // A list's field, or a grid's the core searches, takes typing.
+        let list = view?.list != nil || view?.gridSearched == true
         HStack(spacing: Look.searchGap) {
             if view != nil {
                 BackButton(plain: form, action: onBack)
@@ -73,6 +74,8 @@ extension SearchRow {
     /// its title in its bar).
     static func title(_ view: Contract.LauncherView) -> String? {
         if case .detail(let detail) = view { return detail.title }
+        // A grid that isn't searched shows its title where the field would be.
+        if case .grid(let grid) = view, grid.search != "main" { return grid.title }
         return nil
     }
 

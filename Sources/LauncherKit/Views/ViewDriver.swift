@@ -155,6 +155,14 @@ public final class ViewDriver {
         if stack != before { changed() }
     }
 
+    /// One of the grid's keys, named by its symbols (its bar's entry
+    /// clicked): its action to the selected cell.
+    public func gridKeys(_ symbols: [String]) {
+        guard let top = stack.top, let grid = top.grid, let key = grid.keys.first(where: { $0.keys == symbols }),
+              let cell = top.selectedCell else { return }
+        onRun(cell.id, key.action.rawValue, top.query)
+    }
+
     /// A key in the grid on top: one of the view's own keys does its action
     /// to the selected cell (true); any other is not the grid's.
     @discardableResult

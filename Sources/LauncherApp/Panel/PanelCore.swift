@@ -108,7 +108,7 @@ final class PanelCore {
         wireDrop()
 
         panel.field.onText = { text, _ in
-            if views.top?.list != nil { views.typed(text) } else if !views.isOpen { driver.edited(text) }
+            if Self.typesInView(views.top) { views.typed(text) } else if !views.isOpen { driver.edited(text) }
         }
         panel.field.onCommand = { [weak self] command in self?.fieldCommand(command) ?? false }
         panel.panel.onKeyDown = { [weak self] event in self?.keyDown(event) ?? false }
@@ -118,7 +118,7 @@ final class PanelCore {
             // In a view's list, its selected row's (ListView.tsx); a page
             // or a form has none.
             if let top = viewDriver.top {
-                guard top.list != nil else { return }
+                guard top.list != nil || top.grid != nil else { return }
                 driver.toggleActions(forViewItem: top.selectedItem.map(Item.init), query: top.query)
                 return
             }
@@ -206,6 +206,9 @@ final class PanelCore {
         panel.views.onTool = { tool, done in views.tool(tool, done: done) }
         panel.views.onEnter = { views.enter(secondary: $0) }
         panel.views.onActions = { [weak self] in self?.panel.onActionsKey?() }
+        panel.views.onGridSelect = { views.select($0) }
+        panel.views.onGridRun = { views.clicked($0) }
+        panel.views.onGridKeys = { views.gridKeys($0) }
     }
 
     /// Dropping on the panel, and what the core then holds: its chip
@@ -263,10 +266,16 @@ final class PanelCore {
         // ⌘K was for a row of the view that went.
         if panel.actions.isOpen { panel.actions.close() }
         let field = panel.field
-        if let top, let list = top.list {
+        field.maxLength = nil
+        if let top, Self.typesInView(top) {
+            let title = top.list?.title ?? top.grid?.title ?? ""
+            let placeholder = top.list?.searchPlaceholder ?? top.grid?.searchPlaceholder
             field.isHidden = false
-            field.setPlaceholder(list.searchPlaceholder ?? "Search \(list.title)…", label: list.title)
-            field.setText(top.query)
+            field.setPlaceholder(placeholder ?? "Search \(title)…", label: title)
+            // Text the core handed it may have lines, which one line can't
+            // show: a space for each (listField.ts).
+            field.setText(top.fieldText)
+            field.maxLength = top.list?.maxLength
             panel.panel.makeFirstResponder(field)
         } else if top != nil {
             // A form's first field takes the keys as it shows; a page has
@@ -274,12 +283,64 @@ final class PanelCore {
             field.isHidden = true
             panel.panel.makeFirstResponder(nil)
         } else {
+            // The views went: the windows' thumbnails made for them go too.
+            IconStore.shared.forgetShowPictures()
             field.isHidden = false
             field.setPlaceholder(Self.placeholder(held: driver.held), label: KeyField.searchLabel)
             field.setText(driver.query)
             panel.panel.makeFirstResponder(field)
         }
         if panel.isShown, let title = top.flatMap({ SearchRow.title($0.view) }) { panel.results.announce(title) }
+    }
+
+    /// Whether what is typed goes to the view on top: a list's field, or a
+    /// grid the core searches.
+    static func typesInView(_ top: OpenView?) -> Bool {
+        top?.list != nil || top?.gridSearched == true
+    }
+
+    /// A key in a grid view, before the field sees it (GridView.tsx): the
+    /// arrows and the move keys move among the cells as the core's rules
+    /// say, the view's own keys do their actions to the selected cell, and
+    /// ↵ that none of them names does what its first does. True if taken.
+    private func gridKey(_ event: NSEvent, flags: NSEvent.ModifierFlags) -> Bool {
+        guard viewDriver.top?.grid != nil, !panel.actions.isOpen, !panel.field.isComposing else { return false }
+        let others = flags.subtracting([.numericPad, .function, .capsLock])
+        let control = others.contains(.control), command = others.contains(.command)
+        let option = others.contains(.option), shift = others.contains(.shift)
+        let name = Self.keyName(event)
+        if let move = GridRules.move(
+            key: name, control: control, command: command, option: option, shift: shift,
+            sets: driver.presentation.moveKeys) {
+            viewDriver.move(move)
+            return true
+        }
+        let press = GridRules.Press(
+            key: Self.pageKey(event), command: command, control: control, option: option, shift: shift)
+        if let grid = viewDriver.top?.grid, GridRules.keyAction(press, keys: grid.keys) != nil {
+            if !event.isARepeat { viewDriver.gridKey(press) }
+            return true
+        }
+        if Self.isReturn(event), others.isEmpty {
+            if !event.isARepeat { viewDriver.enter() }
+            return true
+        }
+        return false
+    }
+
+    /// The key as a page's keyboard event names it: Enter, Tab, Backspace,
+    /// Delete, a space, else the character typed with ⇧ but no other.
+    static func pageKey(_ event: NSEvent) -> String {
+        switch event.keyCode {
+        case 36, 76: return "Enter"
+        case 48: return "Tab"
+        case 51: return "Backspace"
+        case 117: return "Delete"
+        case 49: return " "
+        case 53: return "Escape"
+        default:
+            return event.characters(byApplyingModifiers: event.modifierFlags.intersection(.shift)) ?? event.charactersIgnoringModifiers ?? ""
+        }
     }
 
     /// The size or the walkthrough's step changed: drawn, said to
@@ -316,6 +377,8 @@ final class PanelCore {
         switch event.keyCode {
         case 125: return "ArrowDown"
         case 126: return "ArrowUp"
+        case 123: return "ArrowLeft"
+        case 124: return "ArrowRight"
         case 121: return "PageDown"
         case 116: return "PageUp"
         case 53: return "Escape"
@@ -334,7 +397,7 @@ final class PanelCore {
         let letter = ["n", "p", "j", "k"].contains(name)
         guard (paging && others.isEmpty) || (letter && others == .control) else { return false }
         if case .form? = viewDriver.top?.view { return false }
-        if viewDriver.isOpen, viewDriver.top?.list == nil { return false }
+        if viewDriver.isOpen, viewDriver.top?.list == nil, viewDriver.top?.grid == nil { return false }
         guard let move = KeyRules.move(
             key: name, control: others == .control, command: false, option: false, shift: false,
             sets: driver.presentation.moveKeys)
@@ -390,7 +453,7 @@ final class PanelCore {
     /// Esc in a view: what is typed in its list goes first (unless Esc is
     /// set to close at once), then the view.
     private func viewEscape(_ top: OpenView) {
-        let text = top.list != nil ? top.query : ""
+        let text = Self.typesInView(top) ? top.query : ""
         if KeyRules.escapeStep(panel: false, view: true, text: text, closes: driver.presentation.escapeCloses)
             == .clearText {
             panel.field.setText("")
@@ -446,8 +509,8 @@ final class PanelCore {
 
     /// ↑/↓ (⌃P/⌃N), ↵, ⇥, Esc from the field's text system.
     private func fieldCommand(_ command: FieldCommand) -> Bool {
-        // In a list view the field's keys are the view's.
-        if viewDriver.top?.list != nil {
+        // In a list view (or a grid) the field's keys are the view's.
+        if viewDriver.top?.list != nil || viewDriver.top?.grid != nil {
             switch command {
             case .up: viewDriver.move(-1)
             case .down: viewDriver.move(1)
@@ -533,6 +596,7 @@ final class PanelCore {
             }
             return true
         }
+        if gridKey(event, flags: flags) { return true }
         if moveKey(event, flags: flags) { return true }
         // ← and → in ⌘K: a row's own menu, opened and closed.
         if panel.actions.isOpen, flags.subtracting([.numericPad, .function, .capsLock]).isEmpty,
