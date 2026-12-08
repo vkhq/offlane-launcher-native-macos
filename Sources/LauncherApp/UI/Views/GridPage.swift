@@ -41,6 +41,7 @@ struct GridPage: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
+                .background(ScrollerStylePin())
             }
             .scrollIndicators(.automatic)
             .modifier(BottomFade())
@@ -138,6 +139,32 @@ struct GridCellView: View {
         guard let key = cell.icon?.key else { return nil }
         _ = icons.version
         return icons.icon(key)
+    }
+}
+/// The scroller style of the scroll view it is in, where one is pinned
+/// (`ResultScroller.scrollerStyle`, the snapshots' own): a runner's
+/// setting then doesn't take room from the cells. Otherwise the person's.
+struct ScrollerStylePin: NSViewRepresentable {
+    func makeNSView(context: Context) -> Pin { Pin() }
+    func updateNSView(_ view: Pin, context: Context) { view.pin() }
+
+    final class Pin: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            pin()
+        }
+
+        override func layout() {
+            super.layout()
+            pin()
+        }
+
+        func pin() {
+            guard let style = ResultScroller.scrollerStyle, let scroller = enclosingScrollView,
+                  scroller.scrollerStyle != style
+            else { return }
+            scroller.scrollerStyle = style
+        }
     }
 }
 #endif
