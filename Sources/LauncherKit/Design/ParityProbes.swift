@@ -68,8 +68,10 @@ public struct ParityProbes: Sendable {
         let root = try JSONSerialization.jsonObject(with: json) as? [String: Any] ?? [:]
         let named = ((root["probes"] as? [String: Any])?["named"] as? [String: [String: Any]]) ?? [:]
         let viewport = root["viewport"] as? [String: Double]
+        let ticks = form.map { FormRules.isTickList($0.fields) } ?? false
         checks = Self.checks(named, shown: shown, height: viewport?["height"].map { CGFloat($0) } ?? Look.panelHeight)
-            + Self.formRows(named, form: form, errors: errors)
+            .filter { !(ticks && $0.probe.hasPrefix("form-label-")) }
+            + (ticks ? Self.tickRows(named, form: form!, errors: errors) : Self.formRows(named, form: form, errors: errors))
     }
 
     /// The ink in each named part's box (the search field, a form's labels
@@ -129,6 +131,33 @@ public struct ParityProbes: Sendable {
             var top = header + row.top
             if case .checkbox = row.field { top += Double(Look.checkboxTop) }
             out.append(Check(probe: box.name, what: "top", kind: .position, electron: box.y, native: top))
+        }
+        return out
+    }
+
+    /// A list of ticks: each name across the panel in the row's type, at
+    /// its row's top, and each tick a little under it.
+    static func tickRows(_ named: [String: [String: Any]], form: Contract.FormView, errors: [String: String]) -> [Check] {
+        let rows = FormLayout.tickRows(form.fields, errors: errors)
+        let header = Double(Look.searchHeight)
+        var out: [Check] = []
+        let labels = Array((0...).lazy.map { "form-label-\($0)" }.prefix { named[$0] != nil }.compactMap { Probe($0, named[$0]) })
+        for (label, row) in zip(labels, rows) {
+            out.append(Check(probe: label.name, what: "top", kind: .position, electron: label.y, native: header + row.top))
+            out.append(Check(probe: label.name, what: "width", kind: .size, electron: label.w, native: FormLayout.tickLabelWidth()))
+            if let size = label.px("font-size") {
+                out.append(Check(probe: label.name, what: "text size", kind: .type, electron: size, native: Double(Look.Font.row.size)))
+            }
+            if let line = label.px("line-height") {
+                out.append(Check(probe: label.name, what: "line height", kind: .type, electron: line, native: Double(Look.Font.row.lineHeight)))
+            }
+        }
+        if labels.count != rows.count {
+            out.append(Check(probe: "form-label", what: "rows", kind: .size, electron: Double(labels.count), native: Double(rows.count)))
+        }
+        let boxes = Array((0...).lazy.map { "form-field-\($0)" }.prefix { named[$0] != nil }.compactMap { Probe($0, named[$0]) })
+        for (box, row) in zip(boxes, rows) {
+            out.append(Check(probe: box.name, what: "top", kind: .position, electron: box.y, native: header + row.top + Double(Look.tickBoxTop)))
         }
         return out
     }

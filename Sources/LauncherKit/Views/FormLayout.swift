@@ -42,6 +42,25 @@ public enum FormLayout {
         }
         return out
     }
+
+    /// A list of ticks (`FormRules.isTickList`): each row's top under the
+    /// view's header, its name a line (one line here: a long one wraps) and
+    /// its note under it, a row gap after.
+    public static func tickRows(_ fields: [Contract.FormField], errors: [String: String] = [:]) -> [(field: Contract.FormField, top: Double)] {
+        var top = Double(Look.formTop)
+        var out: [(field: Contract.FormField, top: Double)] = []
+        for field in fields {
+            out.append((field, top))
+            let note = hasNote(field, errors: errors) ? Double(Look.tickNoteTop + Look.Font.note.lineHeight) : 0
+            top += Double(Look.Font.row.lineHeight) + note + Double(Look.tickRowGap)
+        }
+        return out
+    }
+
+    /// A tick's name's width: the panel less its sides, the tick and the gap.
+    public static func tickLabelWidth(panel: Double = Double(Look.panelWidth)) -> Double {
+        panel - 2 * Double(Look.tickSide) - Double(Look.checkbox) - Double(Look.tickGap)
+    }
 }
 
 extension Contract.FormField {
