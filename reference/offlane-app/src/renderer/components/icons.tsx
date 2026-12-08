@@ -517,6 +517,11 @@ export const LogOut = makeIcon('LogOut', {
     'M10 4H7a2.5 2.5 0 0 0-2.5 2.5v11A2.5 2.5 0 0 0 7 20h3M15.5 8l4 4-4 4M19 12h-9',
 });
 
+/** A person: a head over shoulders. */
+export const User = makeIcon('User', {
+  body: `${circle(12, 8, 3.75)}M5 20a7 7 0 0 1 14 0Z`,
+});
+
 export const Eject = makeIcon('Eject', {
   body: 'M12 5 5 13.5h14Z',
   lines: 'M5.5 18.5h13',

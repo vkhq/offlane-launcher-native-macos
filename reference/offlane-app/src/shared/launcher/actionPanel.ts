@@ -1,6 +1,7 @@
 // What the ⌘K panel lists for what is typed in it: the actions in their
-// groups, or those that match, best first. No Electron, Node or React
-// imports, so the launcher page and the unit tests load it.
+// groups, some folded into a sub-menu, or those that match, best first,
+// with nothing folded. No Electron, Node or React imports, so the launcher
+// page and the unit tests load it.
 import { matchQuality, MIN_MATCH } from 'offlane-core/shared/launcher/rank';
 import type {
   ActionDescriptor,
@@ -36,11 +37,20 @@ export interface PanelList {
 const matchOf = (filter: string, action: ActionDescriptor) =>
   matchQuality(filter, { title: action.title, keywords: action.keywords });
 
+/** Every action as one list: each sub-menu's actions where the row that
+ *  holds them was, in their order, and that row gone. */
+export const unfoldActions = (
+  actions: readonly ActionDescriptor[],
+): ActionDescriptor[] =>
+  actions.flatMap((action) => action.submenu ?? [action]);
+
 /**
  * The panel's list. With nothing typed: the actions by group, in the order
- * given (see orderActions), with only the first PANEL_TOOLS tools. Typed:
- * every action that matches, best first, one that can't be undone still
- * last; equal ones as given.
+ * given (see orderActions), with only the first PANEL_TOOLS tools; a row
+ * that holds a sub-menu stays one row. Typed: every action that matches,
+ * those inside sub-menus too, best first, one that can't be undone still
+ * last; equal ones as given. No row holds a sub-menu then, so ← and → are
+ * the field's.
  */
 export function panelList(
   actions: readonly ActionDescriptor[],
@@ -61,7 +71,7 @@ export function panelList(
     }
     return { sections, more };
   }
-  const found = actions
+  const found = unfoldActions(actions)
     .map((action, place) => ({ action, place, match: matchOf(filter, action) }))
     .filter(({ match }) => match >= MIN_MATCH)
     .sort(

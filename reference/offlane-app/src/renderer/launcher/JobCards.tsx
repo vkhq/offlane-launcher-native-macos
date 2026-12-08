@@ -8,6 +8,7 @@ import {
   quickJobTitles,
 } from 'offlane-core/shared/launcher/quickJobs';
 import { Check, CircleAlert, LoaderCircle } from '../components/icons';
+import { isKey } from './keys';
 
 type JobCardsProps = {
   jobs: readonly QuickJob[];
@@ -79,19 +80,13 @@ export function JobCards({
           ];
           const toInput = () => inputRef.current?.focus();
           // ⌘Z: undoes the run that just ended, as in the search field.
-          if (
-            key === 'z' &&
-            metaKey &&
-            !ctrlKey &&
-            !altKey &&
-            !event.shiftKey
-          ) {
+          if (isKey(event, 'undo')) {
             event.preventDefault();
             if (!event.repeat) onUndo();
             return;
           }
           // ⌘.: cancels the run whose card has the keys, if it is under way.
-          if (key === '.' && metaKey && !ctrlKey && !altKey) {
+          if (isKey(event, 'cancel')) {
             event.preventDefault();
             const card = (
               document.activeElement as HTMLElement | null

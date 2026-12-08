@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import * as esbuild from 'esbuild';
 
+import { appCorePlugin } from './appCore.mjs';
 import { encode, parseColor, splitTop } from './lib/color.mjs';
 import { parseCss, unescapeClass } from './lib/css.mjs';
 import { swiftHeader, swiftNumber, swiftIdent } from './lib/swift.mjs';
@@ -390,6 +391,7 @@ for (const node of css.children) {
     format: 'esm',
     platform: 'node',
     write: false,
+    plugins: [appCorePlugin],
   });
   const file = join(root, 'node_modules/.cache/gen-tokens-size.mjs');
   mkdirSync(dirname(file), { recursive: true });

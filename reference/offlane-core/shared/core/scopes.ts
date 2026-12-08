@@ -31,12 +31,15 @@ export const scopes = [
   'signatures',
   /** Create, change and revoke grants and keys; read the audit log. */
   'grants.manage',
-  /** Ask how the core is, stop it or restart it. */
+  /** Ask how the core is, stop it or restart it; make a diagnostics file
+   *  of its logs, and open feedback as an email. */
   'core.control',
   /** The launcher: search, actions, clipboard history, snippets, scripts. */
   'launcher',
   /** Sharing anonymous usage data: the person's answer, and what is sent. */
   'usage',
+  /** The person's Offlane account: signing in and out, and who is signed in. */
+  'account',
 ] as const;
 
 export type Scope = (typeof scopes)[number];
@@ -47,7 +50,7 @@ export const isScope = (value: unknown): value is Scope =>
 /**
  * The scopes an access key for an AI app or the command line may ever hold.
  * Everything else (History, settings, toolkits, storage, saved-file tokens,
- * the launcher's data, usage sharing, grants and the core itself) stays with first-party
+ * the launcher's data, usage sharing, the person's account, grants and the core itself) stays with first-party
  * clients, whatever a grant asks for.
  */
 export const grantableScopes: readonly Scope[] = [

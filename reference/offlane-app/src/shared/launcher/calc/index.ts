@@ -1,5 +1,6 @@
 // The calculator: reads what was typed (nl.ts), has the maths engine work it
-// out, and writes the answer as the person's locale does. Loading this loads
+// out, and writes the answer with the decimal sign the person chose, or
+// their Region's. Loading this loads
 // the engine, so the launcher page imports it only once something looks like
 // a sum. No Electron, Node or React imports.
 import { all, create, type MathNode, type Unit } from 'mathjs';
@@ -16,6 +17,7 @@ import {
   readCalculation,
   separatorsOf,
 } from 'offlane-core/shared/launcher/calc/nl';
+import type { NumberStyle } from 'offlane-core/shared/launcher/calc/numbers';
 import { readTime } from 'offlane-core/shared/launcher/calc/time';
 import type {
   CalcOutcome,
@@ -144,33 +146,36 @@ const here = (): Moment => ({
 });
 
 /**
- * The answer to what was typed, in the person's locale; null if it isn't a
- * calculation or has no answer. Never throws.
+ * The answer to what was typed; null if it isn't a calculation or has no
+ * answer. Dates and times of day are written as the locale does. Numbers
+ * are read and written as `numbers` says, which is the locale's own way
+ * unless the person chose a decimal sign: the one choice does both, so that
+ * what is shown or copied can be typed back. Never throws.
  */
 export function calculate(
   input: string,
   locale?: string,
   moment: Moment = here(),
+  numbers: NumberStyle = { ...separatorsOf(locale), locale },
 ): CalcOutcome | null {
   if (input.length > MAX_INPUT) return null;
   try {
-    const separators = separatorsOf(locale);
     const text = input
       .trim()
       .replace(/^=+\s*/, '')
       .replace(/\s*[?=]\s*$/, '');
     return (
-      readMedia(plainNumbers(text, separators), locale) ??
-      readTime(text, locale, moment) ??
-      readSum(input, locale)
+      readMedia(plainNumbers(text, numbers), numbers) ??
+      readTime(text, locale, moment, numbers) ??
+      readSum(input, numbers)
     );
   } catch {
     return null;
   }
 }
 
-function readSum(input: string, locale?: string): CalcOutcome | null {
-  const reading = readCalculation(input, separatorsOf(locale));
+function readSum(input: string, numbers: NumberStyle): CalcOutcome | null {
+  const reading = readCalculation(input, numbers);
   if (!reading?.worthwhile) return null;
   const value = workOut(reading);
   if (value === null) return null;
@@ -184,8 +189,8 @@ function readSum(input: string, locale?: string): CalcOutcome | null {
   const space = label && !/^[%°]$/.test(label) ? ' ' : '';
   const unit = space + label;
   return {
-    result: write(tidied, locale, true) + unit,
-    copy: write(tidied, locale, false) + unit,
+    result: write(tidied, numbers, true) + unit,
+    copy: write(tidied, numbers, false) + unit,
     expression: reading.expression,
   };
 }

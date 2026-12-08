@@ -14,13 +14,24 @@ import {
   FALLBACK_HOTKEY,
   formatAccelerator,
 } from 'offlane-core/shared/launcher/hotkey';
+import { isShowOn } from 'offlane-core/shared/launcher/panel';
 import type {
   LauncherSettingsPatch,
   LauncherSettingsState,
 } from 'offlane-core/shared/launcher/types';
 import type { LauncherKind, LauncherKindView } from '../../shared/launcherKind';
+import {
+  launcherKindChange,
+  launcherSettingChanges,
+  settingsChanged,
+} from '../usage/track';
+import { KEYS_GROUP } from '../settings/keys/group';
+import { ColourSchemes } from '../settings/schemes/ColourSchemes';
+import { setSettingsGroup } from '../settingsModal';
 import { ChevronRight } from './icons';
 import { LauncherChoices } from './LauncherChoices';
+import { LauncherPanel } from './LauncherPanel';
+import { LauncherMoveKeys } from './LauncherMoveKeys';
 import { LauncherPins } from './LauncherPins';
 import { Row, Section, softButton, Switch } from './settingsParts';
 
@@ -63,6 +74,9 @@ export function LauncherSettings() {
     try {
       const next = await api.set(patch);
       setState(next);
+      // Counted for anonymous usage data, for the settings on its list; a
+      // hotkey that couldn't be had changed nothing.
+      if (!next.rejected) settingsChanged(launcherSettingChanges(patch));
       if (next.rejected) {
         setError(
           `${formatAccelerator(next.rejected)} couldn't be set: an item in the launcher or another app is using it, or macOS refused it. ${formatAccelerator(next.hotkey)} still works.`,
@@ -174,11 +188,12 @@ export function LauncherSettings() {
             value={state.showOn}
             options={[
               { value: 'cursor', label: 'Display with the Pointer' },
+              { value: 'main', label: 'Main Display' },
               { value: 'key-window', label: 'Display with the Front Window' },
             ]}
-            onChange={(value) =>
-              save({ showOn: value === 'key-window' ? value : 'cursor' })
-            }
+            onChange={(value) => {
+              if (isShowOn(value)) void save({ showOn: value });
+            }}
           />
         </Row>
         <Row
@@ -238,50 +253,20 @@ export function LauncherSettings() {
           )}
         </Row>
       </Section>
+      <ColourSchemes />
       <Section title="Aliases and Hotkeys">
-        {state.bindings.length === 0 ? (
-          <Row
-            label="None Yet"
-            note="In the launcher, press ⌘K on an app, tool, command, setting or quicklink to give it an alias or a hotkey."
-          />
-        ) : (
-          state.bindings.map(({ itemId, title, alias, hotkey, hotkeyOk }) => (
-            <Row
-              key={itemId}
-              label={title}
-              note={
-                hotkey && !hotkeyOk ? (
-                  <span className="text-red-600">
-                    {formatAccelerator(hotkey)} is in use by another app
-                  </span>
-                ) : undefined
-              }
-            >
-              {alias && (
-                <span className="rounded-md bg-group px-2 py-0.5 text-xs text-ink-soft">
-                  {alias}
-                </span>
-              )}
-              {hotkey && (
-                <span className="rounded-md bg-group px-2 py-0.5 text-xs text-ink">
-                  {formatAccelerator(hotkey)}
-                </span>
-              )}
-              <button
-                type="button"
-                aria-label={`Delete alias and hotkey of ${title}`}
-                onClick={() =>
-                  api
-                    .removeBinding(itemId)
-                    .then(setState, (failure) => setError(errorText(failure)))
-                }
-                className={softButton}
-              >
-                Delete
-              </button>
-            </Row>
-          ))
-        )}
+        <Row
+          label="Keys and Names"
+          note="Every alias and hotkey you gave something in the launcher, to change or remove, with any that clash with macOS or each other."
+        >
+          <button
+            type="button"
+            onClick={() => setSettingsGroup(KEYS_GROUP)}
+            className={softButton}
+          >
+            Open
+          </button>
+        </Row>
       </Section>
       <LauncherPins
         api={api}
@@ -289,7 +274,9 @@ export function LauncherSettings() {
         onState={setState}
         onError={(failure) => setError(errorText(failure))}
       />
+      <LauncherPanel state={state} save={(patch) => void save(patch)} />
       <LauncherChoices state={state} save={(patch) => void save(patch)} />
+      <LauncherMoveKeys state={state} save={(patch) => void save(patch)} />
       <Section title="Finder">
         <Row
           label="Use Finder Selection"
@@ -546,6 +533,7 @@ function LauncherKindRow() {
     setBusy(true);
     try {
       setView(await api.set(value));
+      settingsChanged(launcherKindChange(value));
     } catch (failure) {
       setError(errorText(failure));
     } finally {

@@ -32,9 +32,11 @@ struct PresentationGoldenTests {
 
     @Test func escapeSteps() {
         let cases = Self.list("escape")
-        #expect(cases.count == 8)
+        #expect(cases.count == 16)
         for c in cases {
-            let step = KeyRules.escapeStep(panel: c["panel"] as! Bool, view: c["view"] as! Bool, text: c["text"] as! String)
+            let step = KeyRules.escapeStep(
+                panel: c["panel"] as! Bool, view: c["view"] as! Bool, text: c["text"] as! String,
+                closes: c["key"] as? String == "close")
             #expect(step.rawValue == c["step"] as? String, "\(c)")
         }
     }
@@ -70,20 +72,43 @@ struct PresentationGoldenTests {
         }
     }
 
-    /// ↑/↓ and ⌃P/⌃N move; with ⇧ or ⌘ they don't (the text system sends
-    /// other commands for those, which the field keeps).
+    static func sets(_ value: Any?) -> Contract.MoveKeys {
+        let sets = value as? [String: Any] ?? [:]
+        return Contract.MoveKeys(ctrlNP: sets["ctrlNP"] as? Bool ?? true, ctrlJK: sets["ctrlJK"] as? Bool ?? false)
+    }
+
+    /// ↑/↓, the page keys and the sets of ⌃ keys that are on move; with
+    /// another modifier, or their set off, they don't.
     @Test func moveKeys() {
-        for c in Self.list("keySteps") {
-            let key = c["key"] as! String
-            let (ctrl, shift, meta) = (c["ctrl"] as! Bool, c["shift"] as! Bool, c["meta"] as! Bool)
-            let command: FieldCommand?
-            switch (key, ctrl, shift, meta) {
-            case ("ArrowDown", false, false, false), ("n", true, false, false): command = .down
-            case ("ArrowUp", false, false, false), ("p", true, false, false): command = .up
-            default: command = nil
-            }
-            let step = command == .down ? 1 : command == .up ? -1 : 0
-            #expect(step == c["step"] as? Int, "\(c)")
+        let cases = Self.list("moves")
+        #expect(cases.count > 600)
+        for c in cases {
+            let move = KeyRules.move(
+                key: c["key"] as! String, control: c["ctrl"] as! Bool, command: c["meta"] as! Bool,
+                option: c["alt"] as! Bool, shift: c["shift"] as! Bool, sets: Self.sets(c["sets"]))
+            #expect(move?.rawValue == c["move"] as? String, "\(c)")
+        }
+        let constants = Self.golden["constants"] as? [String: Any] ?? [:]
+        #expect(constants["pageRows"] as? Int == KeyRules.pageRows)
+        #expect(Self.sets(constants["defaultMoveKeys"]) == KeyRules.defaultMoveKeys)
+    }
+
+    @Test func movedRows() {
+        for c in Self.list("moved") {
+            let index = KeyRules.movedIndex(
+                KeyRules.Move(rawValue: c["move"] as! String)!, selected: c["selected"] as! Int, count: c["count"] as! Int)
+            #expect(index == c["index"] as? Int, "\(c)")
+        }
+    }
+
+    @Test func whoseUndoKey() {
+        let cases = Self.list("undo")
+        #expect(cases.count == 70)
+        for c in cases {
+            let launchers = KeyRules.undoes(
+                query: c["typed"] as! Bool ? "a" : "", msSinceEdit: c["sinceEditMs"] as! Double,
+                msSinceHide: c["sinceHideMs"] as? Double)
+            #expect(launchers == c["launchers"] as? Bool, "\(c)")
         }
     }
 
@@ -143,7 +168,7 @@ struct PresentationGoldenTests {
                 intents = p.key(.other, at: now)
                 intents += p.edited(text, at: now)
             } else if let key = step["key"] as? String {
-                intents = p.key(Self.key(key, step), isRepeat: step["repeat"] as? Bool ?? false, at: now)
+                intents = p.key(Self.key(key, step, sets: p.moveKeys), isRepeat: step["repeat"] as? Bool ?? false, at: now)
             } else if step["up"] != nil {
                 p.commandUp()
             } else if let ms = step["wait"] as? Double {
@@ -151,7 +176,9 @@ struct PresentationGoldenTests {
                 p.tick(at: now)
             } else if let answer = step["answer"] as? [String: Any] {
                 // An answer with no run before asks for nothing.
-                p.runAnswered(action: lastRun ?? "", confirm: lastRun != nil && answer["confirm"] as! Bool, at: now)
+                p.runAnswered(
+                    action: lastRun ?? "", confirm: lastRun != nil && answer["confirm"] as! Bool,
+                    hid: answer["hid"] as? Bool ?? false, at: now)
             } else if let open = step["panel"] as? Bool {
                 p.actionsShown(open)
             } else if let view = step["view"] as? String {
@@ -159,7 +186,10 @@ struct PresentationGoldenTests {
             } else if step["blur"] != nil {
                 p.blurred()
             } else if let shown = step["shown"] as? [String: Any] {
-                p.shown(past: shown["past"] as! [String], confirmMs: shown["confirmMs"] as! Int)
+                p.shown(
+                    past: shown["past"] as! [String], confirmMs: shown["confirmMs"] as! Int,
+                    moveKeys: PresentationGoldenTests.sets(shown["moveKeys"]),
+                    escapeCloses: shown["escapeKey"] as? String == "close")
             } else if step["hide"] != nil {
                 p.hidden()
             }
@@ -170,15 +200,17 @@ struct PresentationGoldenTests {
             return intents
         }
 
-        static func key(_ key: String, _ step: [String: Any]) -> Presentation.Key {
+        /// The key as the panel hands it over: a move by the rules
+        /// (`KeyRules.move`), else by its name.
+        static func key(_ key: String, _ step: [String: Any], sets: Contract.MoveKeys) -> Presentation.Key {
             let meta = step["meta"] as? Bool ?? false
             let ctrl = step["ctrl"] as? Bool ?? false
             let shift = step["shift"] as? Bool ?? false
+            if let move = KeyRules.move(key: key, control: ctrl, command: meta, option: false, shift: shift, sets: sets) {
+                if move.lineStep == 0 { return .page(move == .pageDown ? 1 : -1) }
+                return ctrl ? .controlMove(move.lineStep) : .move(move.lineStep)
+            }
             switch key {
-            case "ArrowDown" where !meta && !ctrl && !shift: return .move(1)
-            case "ArrowUp" where !meta && !ctrl && !shift: return .move(-1)
-            case "n" where ctrl && !meta && !shift: return .move(1)
-            case "p" where ctrl && !meta && !shift: return .move(-1)
             case "Enter": return .enter(command: meta)
             case "Tab": return .tab(shift: shift)
             case "Escape": return .escape
@@ -211,6 +243,7 @@ struct PresentationGoldenTests {
             case .back: ["back": true]
             case .hide: ["hide": true]
             case .undo: ["undo": true]
+            case .keys: ["keys": true]
             }
         }
     }

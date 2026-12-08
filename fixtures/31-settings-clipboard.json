@@ -21,7 +21,11 @@
      "bundleId": "com.apple.keychainaccess",
      "name": "Keychain Access"
     }
-   ]
+   ],
+   "tidyLinks": false,
+   "clearAfterMinutes": 0,
+   "clearOnLock": false,
+   "persist": "disk"
   },
   "scriptsFolder": "/Users/you/Scripts",
   "returnOnFile": "open",
@@ -74,7 +78,26 @@
   ],
   "scripts": {
    "count": 3
-  }
+  },
+  "noMatchChoices": [],
+  "inputSources": [],
+  "returnAfter": 0,
+  "escapeKey": "clear-first",
+  "interfaceSize": "default",
+  "slimStart": false,
+  "matchStrictness": "default",
+  "faviconSource": "site",
+  "noMatchRows": {
+   "order": [],
+   "hidden": []
+  },
+  "inputSource": null,
+  "quitAllKeep": [],
+  "moveKeys": {
+   "ctrlNP": true,
+   "ctrlJK": false
+  },
+  "decimalSeparator": "system"
  },
  "viewport": {
   "width": 820,

@@ -8,6 +8,7 @@ import {
   appsFirst,
   byScore,
   rankScored,
+  type Strictness,
   suggestScored,
 } from 'offlane-core/shared/launcher/rank';
 import { mixSuggestions, SUGGESTIONS } from '../../shared/launcher/suggestions';
@@ -25,7 +26,7 @@ export interface Learnt {
 }
 
 /** The most results listed; the list scrolls. */
-const MAX_RESULTS = 60;
+export const MAX_RESULTS = 60;
 
 /** The Files section: what main has found so far. */
 export interface FileResults {
@@ -61,11 +62,14 @@ export function useMainResults(
   files: FileResults;
   outputs: LauncherItem[];
   clips: LauncherItem[];
+  /** The person's scripts offered for whatever was typed. */
+  fallbacks: LauncherItem[];
 } {
   const [suggested, setSuggested] = useState<ScoredItem[]>([]);
   const [found, setFound] = useState<ScoredItem[]>([]);
   const [outputs, setOutputs] = useState<LauncherItem[]>([]);
   const [clips, setClips] = useState<LauncherItem[]>([]);
+  const [fallbacks, setFallbacks] = useState<LauncherItem[]>([]);
   const [files, setFiles] = useState<FileResults & { query: string }>({
     ...noFiles,
     query: '',
@@ -106,6 +110,7 @@ export function useMainResults(
         (typed ? setFound : setSuggested)(response.items);
         setOutputs(response.outputs ?? []);
         setClips(response.clips ?? []);
+        setFallbacks(response.fallbacks ?? []);
         // A new search starts with none: not the last one's.
         if (!typed) setFound([]);
       })
@@ -129,7 +134,13 @@ export function useMainResults(
     };
   }, [files, query, typed, clipboard, only]);
 
-  return { apps: typed ? found : suggested, files: shownFiles, outputs, clips };
+  return {
+    apps: typed ? found : suggested,
+    files: shownFiles,
+    outputs,
+    clips,
+    fallbacks,
+  };
 }
 
 /** The items that match `text`, as the core orders them (offlane-core's
@@ -143,18 +154,25 @@ export function useSearch(
   items: readonly LauncherItem[],
   learnt: Learnt,
   fromMain: ScoredItem[],
+  /** How strictly what is typed is matched (Settings › Launcher). */
+  strictness: Strictness = 'default',
 ): LauncherItem[] {
   return useMemo(() => {
     const local = scope
       ? []
-      : rankScored(text, items, { ...learnt, now: Date.now() }, MAX_RESULTS);
+      : rankScored(
+          text,
+          items,
+          { ...learnt, now: Date.now(), strictness },
+          MAX_RESULTS,
+        );
     return appsFirst(
       [...local, ...(scope && scope !== 'apps' ? [] : fromMain)]
         .sort(byScore)
         .slice(0, MAX_RESULTS)
         .map(({ item }) => item),
     );
-  }, [scope, text, items, learnt, fromMain]);
+  }, [scope, text, items, learnt, fromMain, strictness]);
 }
 
 /**

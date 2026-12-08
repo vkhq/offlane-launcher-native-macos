@@ -1,45 +1,89 @@
 // What the keys do in the ⌘K menu, and which of its items typing selects.
-// No Electron, Node or React imports, so the launcher page and the unit
-// tests load it.
+// How the selection moves, and what → and ← do with a sub-menu, is the
+// core's (actionMenu.ts), so every launcher moves alike; what is added here
+// is only what the filter field needs. No Electron, Node or React imports,
+// so the launcher page and the unit tests load it.
+import {
+  type MenuKey,
+  type MenuState,
+  type MenuStep,
+  menuKey as menuStep,
+} from 'offlane-core/shared/launcher/actionMenu';
+import {
+  DEFAULT_MOVE_KEYS,
+  type MoveKeys,
+  moveOf,
+} from 'offlane-core/shared/launcher/moveKeys';
 import { normalize } from 'offlane-core/shared/launcher/normalize';
+import type { ActionDescriptor } from 'offlane-core/shared/launcher/types';
 
 /** A key pressed in the menu's filter field, as the page sees it. */
 export interface MenuKeyPress {
   key: string;
   metaKey: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+  ctrlKey?: boolean;
 }
 
-/** What a key does: moves the selection to an item, runs the selected one,
- *  closes the menu, or keeps the keys in it; null leaves it to the field. */
+/** What a key does: moves through the menu (and may run an action or close
+ *  it: see the step), closes the whole menu, or keeps the keys in it; null
+ *  leaves it to the field. */
 export type MenuKeyEffect =
-  | { kind: 'select'; index: number }
-  | { kind: 'run' }
+  | { kind: 'step'; step: MenuStep }
   | { kind: 'close' }
   | { kind: 'stay' }
   | null;
 
+const MENU_KEYS: readonly string[] = [
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowRight',
+  'ArrowLeft',
+  'Enter',
+  'Escape',
+] satisfies MenuKey[];
+
 /**
- * What a key does in a menu of `count` items with `selected` chosen. ↑ and
- * ↓ go round from one end to the other, ↵ runs, Esc closes it and so does
- * ⌘K, which opened it. ⇥ stays: the keys don't leave an open menu for what
- * lies under it. Everything else is typed into the filter.
+ * What a key does in the open menu, whose rows are `actions` as they are
+ * listed. ↑ and ↓ move, stopping at the ends; → opens the selected row's
+ * sub-menu and ← closes it; ↵ runs, or opens a sub-menu; Esc closes the
+ * sub-menu, or else the menu. ⌘K, which opened the menu, closes all of it.
+ * ⇥ stays: the keys don't leave an open menu for what lies under it. An
+ * arrow held with ⌘, ⌥, ⌃ or ⇧ is the field's, to move in or select what is
+ * typed, and so is everything else. The sets of ⌃ keys that are on (`sets`)
+ * move as ↓ and ↑ do; one that is off leaves its keys to the field.
  */
 export function menuKey(
-  press: MenuKeyPress,
-  selected: number,
-  count: number,
+  given: MenuKeyPress,
+  state: MenuState,
+  actions: readonly ActionDescriptor[],
+  sets: MoveKeys = DEFAULT_MOVE_KEYS,
 ): MenuKeyEffect {
-  if (press.key === 'ArrowDown' || press.key === 'ArrowUp') {
-    if (count === 0) return { kind: 'stay' };
-    const step = press.key === 'ArrowDown' ? 1 : -1;
-    return { kind: 'select', index: (selected + step + count) % count };
+  if (given.key === 'k' && given.metaKey) return { kind: 'close' };
+  if (given.key === 'Tab') return { kind: 'stay' };
+  // ⌃N and ⌃P, or ⌃J and ⌃K: the arrow each stands for. The page keys
+  // aren't the menu's.
+  const move = given.ctrlKey ? moveOf(given, sets) : null;
+  const press: MenuKeyPress =
+    move === 'down' || move === 'up'
+      ? { key: move === 'down' ? 'ArrowDown' : 'ArrowUp', metaKey: false }
+      : given;
+  if (!MENU_KEYS.includes(press.key)) return null;
+  const sideways = press.key === 'ArrowRight' || press.key === 'ArrowLeft';
+  if (
+    sideways &&
+    (press.metaKey || press.altKey || press.shiftKey || press.ctrlKey)
+  ) {
+    return null;
   }
-  if (press.key === 'Enter') return { kind: 'run' };
-  if (press.key === 'Escape' || (press.key === 'k' && press.metaKey)) {
-    return { kind: 'close' };
+  // With no rows, ↑ and ↓ have nowhere to go, and ↵ nothing to run: the
+  // menu stays as it is, open, for what is typed to be changed.
+  if (actions.length === 0 && press.key !== 'Escape') {
+    return sideways ? null : { kind: 'stay' };
   }
-  if (press.key === 'Tab') return { kind: 'stay' };
-  return null;
+  const step = menuStep(state, press.key as MenuKey, actions);
+  return step.handled ? { kind: 'step', step } : null;
 }
 
 /**

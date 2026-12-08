@@ -61,6 +61,8 @@ public final class PanelDriver {
     public var onSetText: (String) -> Void = { _ in }
     public var onHide: () -> Void = {}
     public var onBack: () -> Void = {}
+    /// ⌘/: the Launcher Keys page is to show.
+    public var onKeys: () -> Void = {}
     /// A run's answer, for the panel to carry out what is left (hiding,
     /// views): called after the driver has taken what it shows (a note, the
     /// second ↵) and carried out its effects; a `pushView` effect comes as
@@ -124,7 +126,7 @@ public final class PanelDriver {
         let turn = showTurn
         let core = core
         Task { @MainActor [weak self] in
-            let shown: @Sendable () async throws -> Contract.Nothing
+            let shown: @Sendable () async throws -> Contract.ShownAnswer
             let state: @Sendable () async throws -> Contract.LauncherState
             let found: @Sendable () async throws -> Contract.NativeSearchAnswer
             do {
@@ -513,6 +515,7 @@ public final class PanelDriver {
                 onActions(.close)
             case .back: onBack()
             case .hide: onHide()
+            case .keys: onKeys()
             case .undo:
                 let core = core
                 Task { @MainActor [weak self] in

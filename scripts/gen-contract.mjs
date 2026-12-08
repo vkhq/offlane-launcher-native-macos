@@ -39,7 +39,7 @@ const SCOPE = 'launcher';
 /** Names for shapes several unions share, by where they are first met. */
 const SHARED_NAMES = { 'FormToolResult.push': 'PushedView' };
 /** Numbers that are whole, by field name, where the schema says only number: written as Int. */
-const WHOLE = new Set(['requestId', 'index', 'confirmMs', 'confirmSeconds', 'maxLength', 'count', 'retentionDays', 'id', 'dropped', 'cursorBack', 'protocol']);
+const WHOLE = new Set(['number', 'total', 'next', 'from', 'requestId', 'index', 'confirmMs', 'confirmSeconds', 'maxLength', 'count', 'retentionDays', 'id', 'dropped', 'cursorBack', 'protocol']);
 
 const pascal = (s) => s.replace(/(^|[-_ .:/])([a-zA-Z0-9])/g, (_, __, c) => c.toUpperCase());
 const camel = (s) => {

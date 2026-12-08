@@ -9,6 +9,10 @@ public enum Tokens {
     public enum Color {
         /// `--color-accent: #007aff`
         public static let accent = TokenColor(p3: RGBA(0.204587, 0.470981, 0.966101, 1), sRGB: RGBA(0, 0.478431, 1, 1), isInSRGB: true)
+        /// `focus:ring-accent/50: color-mix(in oklab, #007aff 50%, transparent)`
+        public static let accent50 = TokenColor(p3: RGBA(0.204587, 0.470981, 0.966101, 0.5), sRGB: RGBA(0, 0.478431, 1, 0.5), isInSRGB: true)
+        /// `--color-amber-300: oklch(87.9% 0.169 91.605)`
+        public static let amber300 = TokenColor(p3: RGBA(0.974327, 0.830631, 0.332981, 1), sRGB: RGBA(1, 0.82385, 0.187605, 1), isInSRGB: false)
         /// `--color-amber-400: oklch(82.8% 0.189 84.429)`
         public static let amber400 = TokenColor(p3: RGBA(0.959186, 0.738519, 0.118269, 1), sRGB: RGBA(1, 0.727256, 0, 1), isInSRGB: false)
         /// `--color-amber-600: oklch(66.6% 0.179 58.318)`
@@ -29,6 +33,8 @@ public enum Tokens {
         public static let emerald400 = TokenColor(p3: RGBA(0.334701, 0.819603, 0.591575, 1), sRGB: RGBA(0, 0.832592, 0.572341, 1), isInSRGB: false)
         /// `--color-emerald-600: oklch(59.6% 0.145 163.225)`
         public static let emerald600 = TokenColor(p3: RGBA(0.206557, 0.589057, 0.413962, 1), sRGB: RGBA(0, 0.598939, 0.398984, 1), isInSRGB: false)
+        /// `--color-field: #e6e6e6`
+        public static let field = TokenColor(p3: RGBA(0.901961, 0.901961, 0.901961, 1), sRGB: RGBA(0.901961, 0.901961, 0.901961, 1), isInSRGB: true)
         /// `--color-field-strong: #d9d9d9`
         public static let fieldStrong = TokenColor(p3: RGBA(0.85098, 0.85098, 0.85098, 1), sRGB: RGBA(0.85098, 0.85098, 0.85098, 1), isInSRGB: true)
         /// `--color-green-600: oklch(62.7% 0.194 149.214)`
@@ -55,6 +61,10 @@ public enum Tokens {
         public static let launcherActive = TokenColor(p3: RGBA(1, 1, 1, 0.1), sRGB: RGBA(1, 1, 1, 0.1), isInSRGB: true)
         /// `--color-launcher-bar: rgb(255 255 255 / 0.13)`
         public static let launcherBar = TokenColor(p3: RGBA(1, 1, 1, 0.13), sRGB: RGBA(1, 1, 1, 0.13), isInSRGB: true)
+        /// `--color-launcher-calc-operator: oklch(87.9% 0.169 91.605)`
+        public static let launcherCalcOperator = TokenColor(p3: RGBA(0.974327, 0.830631, 0.332981, 1), sRGB: RGBA(1, 0.82385, 0.187605, 1), isInSRGB: false)
+        /// `--color-launcher-calc-unit: oklch(82.8% 0.111 230.318)`
+        public static let launcherCalcUnit = TokenColor(p3: RGBA(0.546357, 0.822561, 0.990577, 1), sRGB: RGBA(0.453218, 0.831665, 1, 1), isInSRGB: false)
         /// `--color-launcher-danger: oklch(70.4% 0.191 22.216)`
         public static let launcherDanger = TokenColor(p3: RGBA(0.933534, 0.431676, 0.423491, 1), sRGB: RGBA(1, 0.391153, 0.403857, 1), isInSRGB: false)
         /// `--color-launcher-done: oklch(76.5% 0.177 163.223)`
@@ -125,6 +135,8 @@ public enum Tokens {
         public static let red600 = TokenColor(p3: RGBA(0.830324, 0.140382, 0.133196, 1), sRGB: RGBA(0.906458, 0, 0.042215, 1), isInSRGB: false)
         /// `--color-rule: #e8e8e8`
         public static let rule = TokenColor(p3: RGBA(0.909804, 0.909804, 0.909804, 1), sRGB: RGBA(0.909804, 0.909804, 0.909804, 1), isInSRGB: true)
+        /// `--color-sky-300: oklch(82.8% 0.111 230.318)`
+        public static let sky300 = TokenColor(p3: RGBA(0.546357, 0.822561, 0.990577, 1), sRGB: RGBA(0.453218, 0.831665, 1, 1), isInSRGB: false)
         /// `--color-sky-400: oklch(74.6% 0.16 232.661)`
         public static let sky400 = TokenColor(p3: RGBA(0.305976, 0.725011, 0.980173, 1), sRGB: RGBA(0, 0.736412, 1, 1), isInSRGB: false)
         /// `--color-sky-500: oklch(68.5% 0.169 237.323)`
@@ -141,8 +153,6 @@ public enum Tokens {
         public static let violet600 = TokenColor(p3: RGBA(0.459951, 0.162666, 0.957985, 1), sRGB: RGBA(0.499911, 0.133705, 0.995998, 1), isInSRGB: true)
         /// `--color-white: #fff`
         public static let white = TokenColor(p3: RGBA(1, 1, 1, 1), sRGB: RGBA(1, 1, 1, 1), isInSRGB: true)
-        /// `bg-white/20: color-mix(in oklab, #fff 20%, transparent)`
-        public static let white20 = TokenColor(p3: RGBA(1, 1, 1, 0.2), sRGB: RGBA(1, 1, 1, 0.2), isInSRGB: true)
         /// `text-white/55: color-mix(in oklab, #fff 55%, transparent)`
         public static let white55 = TokenColor(p3: RGBA(1, 1, 1, 0.55), sRGB: RGBA(1, 1, 1, 0.55), isInSRGB: true)
         /// `--color-zinc-400: oklch(70.5% 0.015 286.067)`
@@ -152,6 +162,8 @@ public enum Tokens {
         /// Every colour above, by name.
         public static let all: [String: TokenColor] = [
             "accent": accent,
+            "accent50": accent50,
+            "amber300": amber300,
             "amber400": amber400,
             "amber600": amber600,
             "amber700": amber700,
@@ -162,6 +174,7 @@ public enum Tokens {
             "canvas60": canvas60,
             "emerald400": emerald400,
             "emerald600": emerald600,
+            "field": field,
             "fieldStrong": fieldStrong,
             "green600": green600,
             "green900": green900,
@@ -175,6 +188,8 @@ public enum Tokens {
             "inkSoft": inkSoft,
             "launcherActive": launcherActive,
             "launcherBar": launcherBar,
+            "launcherCalcOperator": launcherCalcOperator,
+            "launcherCalcUnit": launcherCalcUnit,
             "launcherDanger": launcherDanger,
             "launcherDone": launcherDone,
             "launcherError": launcherError,
@@ -210,6 +225,7 @@ public enum Tokens {
             "red500": red500,
             "red600": red600,
             "rule": rule,
+            "sky300": sky300,
             "sky400": sky400,
             "sky500": sky500,
             "sky600": sky600,
@@ -218,7 +234,6 @@ public enum Tokens {
             "violet400": violet400,
             "violet600": violet600,
             "white": white,
-            "white20": white20,
             "white55": white55,
             "zinc400": zinc400,
             "zinc600": zinc600,
@@ -255,6 +270,10 @@ public enum Tokens {
         public static let s6_5: CGFloat = 26
         /// `h-7`
         public static let s7: CGFloat = 28
+        /// `h-7.5`
+        public static let s7_5: CGFloat = 30
+        /// `w-9`
+        public static let s9: CGFloat = 36
         /// `w-9.5`
         public static let s9_5: CGFloat = 38
         /// `h-10`
@@ -383,10 +402,12 @@ public enum Tokens {
         public static let px1: CGFloat = 1
         /// `border-l-2`
         public static let px2: CGFloat = 2
-        /// `focus:ring-1`
+        /// `focus-visible:ring-1`
         public static let ring1: CGFloat = 1
         /// `ring-2`
         public static let ring2: CGFloat = 2
+        /// `focus:ring-3`
+        public static let ring3: CGFloat = 3
     }
 
     /// Blur radii, in points (CSS blur() standard deviations).
@@ -487,6 +508,10 @@ public enum Tokens {
             public static let insert = TokenColor(p3: RGBA(0.719919, 0.492497, 0.995173, 1), sRGB: RGBA(0.759568, 0.4798, 1, 1), isInSRGB: false)
             /// `--color-launcher-insert-hover: oklch(82.7% 0.119 306.383)`
             public static let insertHover = TokenColor(p3: RGBA(0.829394, 0.703737, 0.996084, 1), sRGB: RGBA(0.854405, 0.697794, 1, 1), isInSRGB: false)
+            /// `--color-launcher-calc-unit: oklch(82.8% 0.111 230.318)`
+            public static let calcUnit = TokenColor(p3: RGBA(0.546357, 0.822561, 0.990577, 1), sRGB: RGBA(0.453218, 0.831665, 1, 1), isInSRGB: false)
+            /// `--color-launcher-calc-operator: oklch(87.9% 0.169 91.605)`
+            public static let calcOperator = TokenColor(p3: RGBA(0.974327, 0.830631, 0.332981, 1), sRGB: RGBA(1, 0.82385, 0.187605, 1), isInSRGB: false)
             /// `--color-launcher-icon-tile: oklch(58.5% 0.233 277.117)`
             public static let iconTile = TokenColor(p3: RGBA(0.380374, 0.372235, 0.971707, 1), sRGB: RGBA(0.382176, 0.371888, 1, 1), isInSRGB: false)
             /// Every colour above, by name.
@@ -509,6 +534,8 @@ public enum Tokens {
                 "done": done,
                 "insert": insert,
                 "insertHover": insertHover,
+                "calcUnit": calcUnit,
+                "calcOperator": calcOperator,
                 "iconTile": iconTile,
             ]
         }
@@ -630,6 +657,12 @@ public enum Tokens {
             public static let cardButton: CGFloat = 28
             /// `--spacing-launcher-icon-tile`
             public static let iconTile: CGFloat = 18
+            /// `--spacing-launcher-walk-text`
+            public static let walkText: CGFloat = 480
+            /// `--spacing-launcher-walk-hotkey`
+            public static let walkHotkey: CGFloat = 160
+            /// `--spacing-launcher-walk-tick`
+            public static let walkTick: CGFloat = 14
         }
 
         /// Corner radii, in points, each drawn as a continuous corner. `pill` is fully round.

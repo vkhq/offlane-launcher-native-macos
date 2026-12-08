@@ -8,7 +8,7 @@
         "method": "challenge",
         "params": {
           "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
-          "connection": "AgDJTCVunamvNruN"
+          "connection": "gKPb-QPcrieD4w9R"
         }
       }
     },
@@ -34,13 +34,13 @@
         "id": 1,
         "result": {
           "protocol": 1,
-          "core": "1.7.0",
+          "core": "1.11.0",
           "principal": {
             "kind": "launcher",
             "name": "Offlane Launcher"
           },
           "scopes": ["catalog.read", "launcher"],
-          "connection": "AgDJTCVunamvNruN"
+          "connection": "gKPb-QPcrieD4w9R"
         }
       }
     },
@@ -107,7 +107,7 @@
           "topic": "launcher:screen",
           "data": {
             "request": "holdHotkey",
-            "id": "8twscNItGj7D",
+            "id": "JZwaBDc9MuXJ",
             "accelerator": "Alt+Space"
           }
         }
@@ -126,9 +126,9 @@
             "runs": [],
             "timers": [
               {
-                "id": "8afe9415-2f0d-4c1d-bb82-556b18e8ad82",
+                "id": "21e6b041-3233-4d35-b553-cfe68a82ba82",
                 "name": "bread",
-                "ends": "10:41"
+                "ends": "21:53"
               }
             ],
             "clipboard": "on",
@@ -137,7 +137,7 @@
               "jobsLine": null,
               "downloads": []
             },
-            "nextTimer": 1796620272852
+            "nextTimer": 1796746992240
           }
         }
       }
@@ -180,13 +180,34 @@
                   "bundleId": "com.apple.Passwords",
                   "name": "Passwords"
                 }
-              ]
+              ],
+              "tidyLinks": false,
+              "clearAfterMinutes": 0,
+              "clearOnLock": false,
+              "persist": "disk"
             },
             "scriptsFolder": null,
             "returnOnFile": "open",
             "saveResults": "folder",
             "confirmSeconds": 2,
             "justNow": false,
+            "quitAllKeep": [],
+            "moveKeys": {
+              "ctrlNP": true,
+              "ctrlJK": false
+            },
+            "decimalSeparator": "system",
+            "returnAfter": 0,
+            "escapeKey": "clear-first",
+            "interfaceSize": "default",
+            "slimStart": false,
+            "matchStrictness": "default",
+            "faviconSource": "none",
+            "noMatchRows": {
+              "order": [],
+              "hidden": []
+            },
+            "inputSource": null,
             "hotkeyOk": true,
             "openAtLogin": null,
             "bindings": [],
@@ -207,7 +228,45 @@
             ],
             "scripts": {
               "count": 0
-            }
+            },
+            "noMatchChoices": [
+              {
+                "id": "fallback:files",
+                "title": "Search Files",
+                "shown": true
+              },
+              {
+                "id": "fallback:google",
+                "title": "Search Google",
+                "shown": true
+              },
+              {
+                "id": "fallback:define",
+                "title": "Define Word",
+                "shown": true
+              },
+              {
+                "id": "fallback:duckduckgo",
+                "title": "Search DuckDuckGo",
+                "shown": true
+              },
+              {
+                "id": "fallback:youtube",
+                "title": "Search YouTube",
+                "shown": true
+              },
+              {
+                "id": "fallback:wikipedia",
+                "title": "Search Wikipedia",
+                "shown": true
+              },
+              {
+                "id": "fallback:maps",
+                "title": "Search Maps",
+                "shown": true
+              }
+            ],
+            "inputSources": []
           }
         }
       }
@@ -227,7 +286,7 @@
         "id": 4,
         "method": "launcher.hotkeyResult",
         "params": {
-          "id": "8twscNItGj7D",
+          "id": "JZwaBDc9MuXJ",
           "ok": true
         }
       }
@@ -303,6 +362,58 @@
                     "copy-path",
                     "set-alias",
                     "set-hotkey",
+                    "copy-deep-link",
+                    "pin",
+                    "unpin",
+                    "hide-item",
+                    "reset-ranking"
+                  ]
+                },
+                {
+                  "id": "command:system-stay-awake-1h",
+                  "source": "command",
+                  "title": "Stay Awake for 1 Hour",
+                  "subtitle": "System",
+                  "keywords": ["keep awake", "no sleep", "prevent sleep"],
+                  "actions": [
+                    "run",
+                    "set-alias",
+                    "set-hotkey",
+                    "copy-deep-link",
+                    "pin",
+                    "unpin",
+                    "hide-item",
+                    "reset-ranking"
+                  ]
+                },
+                {
+                  "id": "command:system-stay-awake-15m",
+                  "source": "command",
+                  "title": "Stay Awake for 15 Minutes",
+                  "subtitle": "System",
+                  "keywords": ["keep awake", "no sleep", "prevent sleep"],
+                  "actions": [
+                    "run",
+                    "set-alias",
+                    "set-hotkey",
+                    "copy-deep-link",
+                    "pin",
+                    "unpin",
+                    "hide-item",
+                    "reset-ranking"
+                  ]
+                },
+                {
+                  "id": "command:system-stay-awake-3h",
+                  "source": "command",
+                  "title": "Stay Awake for 3 Hours",
+                  "subtitle": "System",
+                  "keywords": ["keep awake", "no sleep", "prevent sleep"],
+                  "actions": [
+                    "run",
+                    "set-alias",
+                    "set-hotkey",
+                    "copy-deep-link",
                     "pin",
                     "unpin",
                     "hide-item",
@@ -319,6 +430,30 @@
                     "run",
                     "set-alias",
                     "set-hotkey",
+                    "copy-deep-link",
+                    "pin",
+                    "unpin",
+                    "hide-item",
+                    "reset-ranking"
+                  ]
+                },
+                {
+                  "id": "command:search-file-contents",
+                  "source": "command",
+                  "title": "Search File Contents",
+                  "subtitle": "Offlane",
+                  "keywords": [
+                    "inside",
+                    "text",
+                    "words",
+                    "find in files",
+                    "contains"
+                  ],
+                  "actions": [
+                    "run",
+                    "set-alias",
+                    "set-hotkey",
+                    "copy-deep-link",
                     "pin",
                     "unpin",
                     "hide-item",
@@ -335,6 +470,7 @@
                     "run",
                     "set-alias",
                     "set-hotkey",
+                    "copy-deep-link",
                     "pin",
                     "unpin",
                     "hide-item",
@@ -351,6 +487,7 @@
                     "run",
                     "set-alias",
                     "set-hotkey",
+                    "copy-deep-link",
                     "pin",
                     "unpin",
                     "hide-item",
@@ -426,7 +563,47 @@
                 "keys": ["⌘", "K"]
               }
             ],
+            "command:system-stay-awake-1h": [
+              {
+                "label": "Run Command",
+                "keys": ["↵"]
+              },
+              {
+                "label": "Actions",
+                "keys": ["⌘", "K"]
+              }
+            ],
+            "command:system-stay-awake-15m": [
+              {
+                "label": "Run Command",
+                "keys": ["↵"]
+              },
+              {
+                "label": "Actions",
+                "keys": ["⌘", "K"]
+              }
+            ],
+            "command:system-stay-awake-3h": [
+              {
+                "label": "Run Command",
+                "keys": ["↵"]
+              },
+              {
+                "label": "Actions",
+                "keys": ["⌘", "K"]
+              }
+            ],
             "command:show-save-folder": [
+              {
+                "label": "Run Command",
+                "keys": ["↵"]
+              },
+              {
+                "label": "Actions",
+                "keys": ["⌘", "K"]
+              }
+            ],
+            "command:search-file-contents": [
               {
                 "label": "Run Command",
                 "keys": ["↵"]
@@ -814,6 +991,7 @@
                     "run",
                     "set-alias",
                     "set-hotkey",
+                    "copy-deep-link",
                     "pin",
                     "unpin",
                     "hide-item",
@@ -981,7 +1159,7 @@
         "result": {
           "value": {
             "kind": "push",
-            "viewId": "7391753d-ddf1-41a9-970d-c9fa53ff4876",
+            "viewId": "ffb8f67e-7e2d-40bc-9d27-f89b6a556b9e",
             "view": {
               "type": "list",
               "title": "Clipboard History",
@@ -1051,7 +1229,7 @@
         "result": {
           "value": {
             "kind": "push",
-            "viewId": "8cd67bd7-efca-46fd-b11b-952d60a76d9d",
+            "viewId": "26bbd8be-9cbc-4c1f-9475-5d65d7e44751",
             "view": {
               "type": "form",
               "title": "Create Quicklink",
@@ -1145,10 +1323,10 @@
         "id": 11,
         "method": "launcher.submitForm",
         "params": {
-          "viewId": "8cd67bd7-efca-46fd-b11b-952d60a76d9d",
+          "viewId": "26bbd8be-9cbc-4c1f-9475-5d65d7e44751",
           "values": {
             "template": "https://example.com/?q={query}",
-            "alias": "e2eb54962",
+            "alias": "e2e9db239",
             "icon": "",
             "openWith": "",
             "tags": ""
@@ -1176,7 +1354,7 @@
         "id": 12,
         "method": "launcher.native.search",
         "params": {
-          "text": "e2eb54962",
+          "text": "e2e9db239",
           "seq": 4
         }
       }
@@ -1195,10 +1373,10 @@
               "heading": "Results",
               "items": [
                 {
-                  "id": "quicklink:605ee9ad-48dd-4bea-b26e-42bc340e8409",
+                  "id": "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0",
                   "source": "quicklink",
-                  "title": "e2eb54962",
-                  "keywords": ["e2eb54962"],
+                  "title": "e2e9db239",
+                  "keywords": ["e2e9db239"],
                   "symbol": "globe",
                   "actions": [
                     "open",
@@ -1207,13 +1385,14 @@
                     "delete",
                     "set-alias",
                     "set-hotkey",
+                    "copy-deep-link",
                     "reset-ranking"
                   ]
                 }
               ]
             },
             {
-              "heading": "Use “e2eb54962” with…",
+              "heading": "Use “e2e9db239” with…",
               "items": [
                 {
                   "id": "fallback:files",
@@ -1264,10 +1443,10 @@
           ],
           "notes": [],
           "aliases": {
-            "quicklink:605ee9ad-48dd-4bea-b26e-42bc340e8409": "e2eb54962"
+            "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0": "e2e9db239"
           },
           "footers": {
-            "quicklink:605ee9ad-48dd-4bea-b26e-42bc340e8409": [
+            "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0": [
               {
                 "label": "Open Quicklink",
                 "keys": ["↵"]
@@ -1550,14 +1729,14 @@
             "runs": [],
             "timers": [
               {
-                "id": "9e2cfd82-f7b0-43ad-9b7a-7f8b2573ece8",
+                "id": "5aaed80d-ce14-409f-a3bd-de577956f61b",
                 "name": "e2e tea",
-                "ends": "22:46"
+                "ends": "9:58"
               },
               {
-                "id": "8afe9415-2f0d-4c1d-bb82-556b18e8ad82",
+                "id": "21e6b041-3233-4d35-b553-cfe68a82ba82",
                 "name": "bread",
-                "ends": "10:41"
+                "ends": "21:53"
               }
             ],
             "clipboard": "on",
@@ -1566,7 +1745,7 @@
               "jobsLine": null,
               "downloads": []
             },
-            "nextTimer": 1796577373046
+            "nextTimer": 1796704092438
           }
         }
       }
@@ -1580,7 +1759,7 @@
           "topic": "launcher:screen",
           "data": {
             "request": "effects",
-            "id": "-D0-gt4qfvWP",
+            "id": "GhoXrZ4Pj9ax",
             "effects": [
               {
                 "kind": "hide"
@@ -1597,7 +1776,7 @@
         "id": 15,
         "method": "launcher.carriedOut",
         "params": {
-          "id": "-D0-gt4qfvWP",
+          "id": "GhoXrZ4Pj9ax",
           "ok": true
         }
       }
@@ -1646,7 +1825,7 @@
           "topic": "launcher:screen",
           "data": {
             "request": "effects",
-            "id": "2m8HP37fAeKQ",
+            "id": "dFxevLOfCOal",
             "effects": [
               {
                 "kind": "show"
@@ -1663,7 +1842,7 @@
         "id": 17,
         "method": "launcher.carriedOut",
         "params": {
-          "id": "2m8HP37fAeKQ",
+          "id": "dFxevLOfCOal",
           "ok": true
         }
       }
@@ -1677,7 +1856,7 @@
           "topic": "launcher:screen",
           "data": {
             "request": "choose",
-            "id": "-Sai6PMXm7Bc",
+            "id": "D89pA1JnjqRW",
             "choice": "files"
           }
         }
@@ -1698,7 +1877,7 @@
         "id": 18,
         "method": "launcher.chosen",
         "params": {
-          "id": "-Sai6PMXm7Bc",
+          "id": "D89pA1JnjqRW",
           "cancelled": true
         }
       }
@@ -1909,7 +2088,7 @@
         "result": {
           "value": {
             "kind": "push",
-            "viewId": "24d0529b-dfb7-47f7-a84e-8a2bc7f79e0e",
+            "viewId": "4418066c-617d-4a1d-9c7d-8cf002e0f9e5",
             "view": {
               "type": "list",
               "title": "Clipboard History",
@@ -1954,7 +2133,7 @@
                       "id": "clip:1",
                       "source": "clip",
                       "clip": "text",
-                      "title": "offlane e2e 9b905b33",
+                      "title": "offlane e2e 4c74ba9c",
                       "actions": [
                         "copy-clip",
                         "pin",
@@ -1962,7 +2141,7 @@
                         "delete-all-clips"
                       ],
                       "detail": {
-                        "text": "offlane e2e 9b905b33",
+                        "text": "offlane e2e 4c74ba9c",
                         "metadata": [
                           {
                             "label": "Type",
@@ -1970,7 +2149,7 @@
                           },
                           {
                             "label": "Copied",
-                            "value": "Today at 22:41"
+                            "value": "Today at 09:53"
                           },
                           {
                             "label": "Size",
@@ -2005,7 +2184,146 @@
       "message": {
         "jsonrpc": "2.0",
         "id": 20,
-        "method": "launcher.hidden"
+        "method": "launcher.keys.set",
+        "params": {
+          "itemId": "command:history",
+          "alias": "hist"
+        }
+      }
+    },
+    {
+      "from": "core",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "event",
+        "params": {
+          "topic": "launcher:settings",
+          "data": {
+            "enabled": true,
+            "hotkey": "Alt+Space",
+            "useFinderSelection": false,
+            "showInMenuBar": true,
+            "showOn": "cursor",
+            "notifyRuns": true,
+            "clipboardHistory": {
+              "enabled": true,
+              "retentionDays": 30,
+              "excludedApps": [
+                {
+                  "bundleId": "com.1password.1password",
+                  "name": "1Password"
+                },
+                {
+                  "bundleId": "com.agilebits.onepassword7",
+                  "name": "1Password 7"
+                },
+                {
+                  "bundleId": "com.bitwarden.desktop",
+                  "name": "Bitwarden"
+                },
+                {
+                  "bundleId": "com.apple.keychainaccess",
+                  "name": "Keychain Access"
+                },
+                {
+                  "bundleId": "com.apple.Passwords",
+                  "name": "Passwords"
+                }
+              ],
+              "tidyLinks": false,
+              "clearAfterMinutes": 0,
+              "clearOnLock": false,
+              "persist": "disk"
+            },
+            "scriptsFolder": null,
+            "returnOnFile": "open",
+            "saveResults": "folder",
+            "confirmSeconds": 2,
+            "justNow": false,
+            "quitAllKeep": [],
+            "moveKeys": {
+              "ctrlNP": true,
+              "ctrlJK": false
+            },
+            "decimalSeparator": "system",
+            "returnAfter": 0,
+            "escapeKey": "clear-first",
+            "interfaceSize": "default",
+            "slimStart": false,
+            "matchStrictness": "default",
+            "faviconSource": "none",
+            "noMatchRows": {
+              "order": [],
+              "hidden": []
+            },
+            "inputSource": null,
+            "hotkeyOk": true,
+            "openAtLogin": null,
+            "bindings": [
+              {
+                "itemId": "command:history",
+                "title": "History",
+                "alias": "hist"
+              }
+            ],
+            "pins": [],
+            "permissions": [
+              {
+                "name": "accessibility",
+                "state": "denied"
+              },
+              {
+                "name": "finder",
+                "state": "unknown"
+              },
+              {
+                "name": "system-events",
+                "state": "unknown"
+              }
+            ],
+            "scripts": {
+              "count": 0
+            },
+            "noMatchChoices": [
+              {
+                "id": "fallback:files",
+                "title": "Search Files",
+                "shown": true
+              },
+              {
+                "id": "fallback:google",
+                "title": "Search Google",
+                "shown": true
+              },
+              {
+                "id": "fallback:define",
+                "title": "Define Word",
+                "shown": true
+              },
+              {
+                "id": "fallback:duckduckgo",
+                "title": "Search DuckDuckGo",
+                "shown": true
+              },
+              {
+                "id": "fallback:youtube",
+                "title": "Search YouTube",
+                "shown": true
+              },
+              {
+                "id": "fallback:wikipedia",
+                "title": "Search Wikipedia",
+                "shown": true
+              },
+              {
+                "id": "fallback:maps",
+                "title": "Search Maps",
+                "shown": true
+              }
+            ],
+            "inputSources": []
+          }
+        }
       }
     },
     {
@@ -2013,6 +2331,515 @@
       "message": {
         "jsonrpc": "2.0",
         "id": 20,
+        "result": {
+          "page": {
+            "rows": [
+              {
+                "itemId": "launcher",
+                "kind": "launcher",
+                "title": "Show Launcher",
+                "hotkey": "Alt+Space",
+                "hotkeyOk": true,
+                "can": {
+                  "alias": false,
+                  "hotkey": true,
+                  "remove": false
+                },
+                "problems": []
+              },
+              {
+                "itemId": "command:history",
+                "kind": "command",
+                "title": "History",
+                "alias": "hist",
+                "can": {
+                  "alias": true,
+                  "hotkey": true,
+                  "remove": true
+                },
+                "problems": []
+              },
+              {
+                "itemId": "quicklink:7b454723-1a51-47dc-b254-aed996a55945",
+                "kind": "quicklink",
+                "title": "docs",
+                "can": {
+                  "alias": true,
+                  "hotkey": true,
+                  "remove": true
+                },
+                "alias": "docs",
+                "problems": []
+              },
+              {
+                "itemId": "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0",
+                "kind": "quicklink",
+                "title": "e2e9db239",
+                "can": {
+                  "alias": true,
+                  "hotkey": true,
+                  "remove": true
+                },
+                "alias": "e2e9db239",
+                "problems": []
+              },
+              {
+                "itemId": "quicklink:ad5167ae-af79-481b-8e7a-a84595bfbb8b",
+                "kind": "quicklink",
+                "title": "wiki",
+                "can": {
+                  "alias": true,
+                  "hotkey": true,
+                  "remove": true
+                },
+                "alias": "wiki",
+                "problems": []
+              },
+              {
+                "itemId": "snippet:4609c3279fdc1561c0f3f21d00e7fdef",
+                "kind": "snippet",
+                "title": "Address",
+                "alias": "addr!",
+                "can": {
+                  "alias": true,
+                  "hotkey": false,
+                  "remove": true
+                },
+                "problems": []
+              },
+              {
+                "itemId": "snippet:1e8e5394fb4868bd3aafd229754c82c6",
+                "kind": "snippet",
+                "title": "Greeting",
+                "alias": "hi!",
+                "can": {
+                  "alias": true,
+                  "hotkey": false,
+                  "remove": true
+                },
+                "problems": []
+              }
+            ],
+            "total": 7,
+            "suggestions": [
+              {
+                "itemId": "command:create-quicklink",
+                "title": "Create Quicklink",
+                "hotkey": "Control+Alt+C"
+              },
+              {
+                "itemId": "command:clipboard-history",
+                "title": "Clipboard History",
+                "hotkey": "Control+Alt+H"
+              },
+              {
+                "itemId": "command:create-snippet",
+                "title": "Create Snippet",
+                "hotkey": "Control+Alt+S"
+              },
+              {
+                "itemId": "command:choose-file",
+                "title": "Choose a File…",
+                "hotkey": "Control+Alt+A"
+              }
+            ],
+            "systemKnown": true
+          }
+        }
+      }
+    },
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "method": "launcher.keys.get"
+      }
+    },
+    {
+      "from": "core",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "result": {
+          "rows": [
+            {
+              "itemId": "launcher",
+              "kind": "launcher",
+              "title": "Show Launcher",
+              "hotkey": "Alt+Space",
+              "hotkeyOk": true,
+              "can": {
+                "alias": false,
+                "hotkey": true,
+                "remove": false
+              },
+              "problems": []
+            },
+            {
+              "itemId": "command:history",
+              "kind": "command",
+              "title": "History",
+              "alias": "hist",
+              "can": {
+                "alias": true,
+                "hotkey": true,
+                "remove": true
+              },
+              "problems": []
+            },
+            {
+              "itemId": "quicklink:7b454723-1a51-47dc-b254-aed996a55945",
+              "kind": "quicklink",
+              "title": "docs",
+              "can": {
+                "alias": true,
+                "hotkey": true,
+                "remove": true
+              },
+              "alias": "docs",
+              "problems": []
+            },
+            {
+              "itemId": "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0",
+              "kind": "quicklink",
+              "title": "e2e9db239",
+              "can": {
+                "alias": true,
+                "hotkey": true,
+                "remove": true
+              },
+              "alias": "e2e9db239",
+              "problems": []
+            },
+            {
+              "itemId": "quicklink:ad5167ae-af79-481b-8e7a-a84595bfbb8b",
+              "kind": "quicklink",
+              "title": "wiki",
+              "can": {
+                "alias": true,
+                "hotkey": true,
+                "remove": true
+              },
+              "alias": "wiki",
+              "problems": []
+            },
+            {
+              "itemId": "snippet:4609c3279fdc1561c0f3f21d00e7fdef",
+              "kind": "snippet",
+              "title": "Address",
+              "alias": "addr!",
+              "can": {
+                "alias": true,
+                "hotkey": false,
+                "remove": true
+              },
+              "problems": []
+            },
+            {
+              "itemId": "snippet:1e8e5394fb4868bd3aafd229754c82c6",
+              "kind": "snippet",
+              "title": "Greeting",
+              "alias": "hi!",
+              "can": {
+                "alias": true,
+                "hotkey": false,
+                "remove": true
+              },
+              "problems": []
+            }
+          ],
+          "total": 7,
+          "suggestions": [
+            {
+              "itemId": "command:create-quicklink",
+              "title": "Create Quicklink",
+              "hotkey": "Control+Alt+C"
+            },
+            {
+              "itemId": "command:clipboard-history",
+              "title": "Clipboard History",
+              "hotkey": "Control+Alt+H"
+            },
+            {
+              "itemId": "command:create-snippet",
+              "title": "Create Snippet",
+              "hotkey": "Control+Alt+S"
+            },
+            {
+              "itemId": "command:choose-file",
+              "title": "Choose a File…",
+              "hotkey": "Control+Alt+A"
+            }
+          ],
+          "systemKnown": true
+        }
+      }
+    },
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "method": "launcher.keys.set",
+        "params": {
+          "itemId": "command:history",
+          "alias": null
+        }
+      }
+    },
+    {
+      "from": "core",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "event",
+        "params": {
+          "topic": "launcher:settings",
+          "data": {
+            "enabled": true,
+            "hotkey": "Alt+Space",
+            "useFinderSelection": false,
+            "showInMenuBar": true,
+            "showOn": "cursor",
+            "notifyRuns": true,
+            "clipboardHistory": {
+              "enabled": true,
+              "retentionDays": 30,
+              "excludedApps": [
+                {
+                  "bundleId": "com.1password.1password",
+                  "name": "1Password"
+                },
+                {
+                  "bundleId": "com.agilebits.onepassword7",
+                  "name": "1Password 7"
+                },
+                {
+                  "bundleId": "com.bitwarden.desktop",
+                  "name": "Bitwarden"
+                },
+                {
+                  "bundleId": "com.apple.keychainaccess",
+                  "name": "Keychain Access"
+                },
+                {
+                  "bundleId": "com.apple.Passwords",
+                  "name": "Passwords"
+                }
+              ],
+              "tidyLinks": false,
+              "clearAfterMinutes": 0,
+              "clearOnLock": false,
+              "persist": "disk"
+            },
+            "scriptsFolder": null,
+            "returnOnFile": "open",
+            "saveResults": "folder",
+            "confirmSeconds": 2,
+            "justNow": false,
+            "quitAllKeep": [],
+            "moveKeys": {
+              "ctrlNP": true,
+              "ctrlJK": false
+            },
+            "decimalSeparator": "system",
+            "returnAfter": 0,
+            "escapeKey": "clear-first",
+            "interfaceSize": "default",
+            "slimStart": false,
+            "matchStrictness": "default",
+            "faviconSource": "none",
+            "noMatchRows": {
+              "order": [],
+              "hidden": []
+            },
+            "inputSource": null,
+            "hotkeyOk": true,
+            "openAtLogin": null,
+            "bindings": [],
+            "pins": [],
+            "permissions": [
+              {
+                "name": "accessibility",
+                "state": "denied"
+              },
+              {
+                "name": "finder",
+                "state": "unknown"
+              },
+              {
+                "name": "system-events",
+                "state": "unknown"
+              }
+            ],
+            "scripts": {
+              "count": 0
+            },
+            "noMatchChoices": [
+              {
+                "id": "fallback:files",
+                "title": "Search Files",
+                "shown": true
+              },
+              {
+                "id": "fallback:google",
+                "title": "Search Google",
+                "shown": true
+              },
+              {
+                "id": "fallback:define",
+                "title": "Define Word",
+                "shown": true
+              },
+              {
+                "id": "fallback:duckduckgo",
+                "title": "Search DuckDuckGo",
+                "shown": true
+              },
+              {
+                "id": "fallback:youtube",
+                "title": "Search YouTube",
+                "shown": true
+              },
+              {
+                "id": "fallback:wikipedia",
+                "title": "Search Wikipedia",
+                "shown": true
+              },
+              {
+                "id": "fallback:maps",
+                "title": "Search Maps",
+                "shown": true
+              }
+            ],
+            "inputSources": []
+          }
+        }
+      }
+    },
+    {
+      "from": "core",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "result": {
+          "page": {
+            "rows": [
+              {
+                "itemId": "launcher",
+                "kind": "launcher",
+                "title": "Show Launcher",
+                "hotkey": "Alt+Space",
+                "hotkeyOk": true,
+                "can": {
+                  "alias": false,
+                  "hotkey": true,
+                  "remove": false
+                },
+                "problems": []
+              },
+              {
+                "itemId": "quicklink:7b454723-1a51-47dc-b254-aed996a55945",
+                "kind": "quicklink",
+                "title": "docs",
+                "can": {
+                  "alias": true,
+                  "hotkey": true,
+                  "remove": true
+                },
+                "alias": "docs",
+                "problems": []
+              },
+              {
+                "itemId": "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0",
+                "kind": "quicklink",
+                "title": "e2e9db239",
+                "can": {
+                  "alias": true,
+                  "hotkey": true,
+                  "remove": true
+                },
+                "alias": "e2e9db239",
+                "problems": []
+              },
+              {
+                "itemId": "quicklink:ad5167ae-af79-481b-8e7a-a84595bfbb8b",
+                "kind": "quicklink",
+                "title": "wiki",
+                "can": {
+                  "alias": true,
+                  "hotkey": true,
+                  "remove": true
+                },
+                "alias": "wiki",
+                "problems": []
+              },
+              {
+                "itemId": "snippet:4609c3279fdc1561c0f3f21d00e7fdef",
+                "kind": "snippet",
+                "title": "Address",
+                "alias": "addr!",
+                "can": {
+                  "alias": true,
+                  "hotkey": false,
+                  "remove": true
+                },
+                "problems": []
+              },
+              {
+                "itemId": "snippet:1e8e5394fb4868bd3aafd229754c82c6",
+                "kind": "snippet",
+                "title": "Greeting",
+                "alias": "hi!",
+                "can": {
+                  "alias": true,
+                  "hotkey": false,
+                  "remove": true
+                },
+                "problems": []
+              }
+            ],
+            "total": 6,
+            "suggestions": [
+              {
+                "itemId": "command:create-quicklink",
+                "title": "Create Quicklink",
+                "hotkey": "Control+Alt+C"
+              },
+              {
+                "itemId": "command:clipboard-history",
+                "title": "Clipboard History",
+                "hotkey": "Control+Alt+H"
+              },
+              {
+                "itemId": "command:create-snippet",
+                "title": "Create Snippet",
+                "hotkey": "Control+Alt+S"
+              },
+              {
+                "itemId": "command:choose-file",
+                "title": "Choose a File…",
+                "hotkey": "Control+Alt+A"
+              }
+            ],
+            "systemKnown": true
+          }
+        }
+      }
+    },
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 23,
+        "method": "launcher.hidden"
+      }
+    },
+    {
+      "from": "core",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 23,
         "result": null
       }
     }

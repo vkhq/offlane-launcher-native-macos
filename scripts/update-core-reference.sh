@@ -29,6 +29,7 @@ paths=(
   src/transport/frames.ts
   src/transport/folder.ts
   src/transport/handshake.ts
+  src/transport/failure.ts
   shared/core/principal.ts
   shared/core/scopes.ts
   tests/wire.test.ts

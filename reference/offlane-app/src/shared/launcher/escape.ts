@@ -1,5 +1,6 @@
 // What Esc, ⌫ and ⇥ do in the launcher, as decisions apart from the page,
 // so the order can be tested. No Electron, Node or React imports.
+import type { EscapeKey } from 'offlane-core/shared/launcher/panel';
 import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 
 /** One rung of what Esc steps back through. */
@@ -20,7 +21,8 @@ export interface EscapeState {
   view: boolean;
   /** The keys are on a job card's buttons. */
   inJobs: boolean;
-  /** What is typed in the search field. */
+  /** What is typed in the field Esc was pressed in: the search field, or
+   *  a list view's. */
   text: string;
   /** Something is held. */
   held: boolean;
@@ -28,20 +30,27 @@ export interface EscapeState {
   adding?: boolean;
   /** Files are being searched for, for a tool picked first. */
   toolFirst?: boolean;
+  /** What Esc does with something typed (Settings › Launcher): clears it
+   *  first, as it does unless told, or closes. */
+  key?: EscapeKey;
 }
 
 /**
- * What one Esc does: it closes the ⌘K panel, goes back from a view, brings
- * the keys back from the job cards, clears what is typed, stops adding
+ * What one Esc does: it closes the ⌘K panel, brings the keys back from the
+ * job cards, clears what is typed, goes back from a view, stops adding
  * files, goes back from a tool picked first to the search it was found by,
  * lets go of what is held, and only then hides the launcher. Each press
- * takes one step.
+ * takes one step. Set to close, it clears nothing: a view is left at once,
+ * and from the search the launcher hides at once, whatever is typed or
+ * held. As the core's escapeDoes decides it, for every launcher.
  */
 export function escapeStep(state: EscapeState): EscapeStep {
+  const closes = state.key === 'close';
   if (state.panel) return 'close-panel';
+  if (state.inJobs && !closes) return 'to-field';
+  if (state.text !== '' && !closes) return 'clear-text';
   if (state.view) return 'back';
-  if (state.inJobs) return 'to-field';
-  if (state.text !== '') return 'clear-text';
+  if (closes) return 'hide';
   if (state.adding) return 'stop-adding';
   if (state.toolFirst) return 'leave-tool';
   if (state.held) return 'let-go';

@@ -11,15 +11,74 @@ public enum KeyRules {
         case hide
     }
 
-    /// What one Esc does: it closes the ⌘K panel, goes back from a view,
-    /// clears what is typed, and only then hides the launcher. Each press
-    /// takes one step.
-    public static func escapeStep(panel: Bool, view: Bool, text: String) -> EscapeStep {
+    /// What one Esc does: it closes the ⌘K panel, clears what is typed
+    /// (`text`: in the field Esc was pressed in, the search's or a list
+    /// view's), goes back from a view, and only then hides the launcher.
+    /// Each press takes one step. Set to close (`closes`, Settings ›
+    /// Launcher), it clears nothing: a view is left at once, and from the
+    /// search the launcher hides at once, whatever is typed.
+    public static func escapeStep(panel: Bool, view: Bool, text: String, closes: Bool = false) -> EscapeStep {
         if panel { return .closePanel }
+        if !text.isEmpty && !closes { return .clearText }
         if view { return .back }
-        if !text.isEmpty { return .clearText }
         return .hide
     }
+
+    /// Where a key moves the selection.
+    public enum Move: String, Sendable, Equatable {
+        case down, up
+        case pageDown = "page-down"
+        case pageUp = "page-up"
+
+        /// How many rows a move by one row goes: 1 down, -1 up, 0 for a page.
+        public var lineStep: Int { self == .down ? 1 : self == .up ? -1 : 0 }
+    }
+
+    /// How many rows a page key moves: fewer than the panel shows at once.
+    public static let pageRows = 8
+
+    /// Where a key press moves the selection, or nil when it doesn't: ↓
+    /// and ↑ alone, the page keys alone, and the sets of ⌃ keys that are on
+    /// (⌃ and the letter, nothing else held). A set that is off leaves its
+    /// keys their own meaning, so ⌃K deletes to the end of the line.
+    /// `key` is named as a page names it: "ArrowDown", "PageUp", "n".
+    public static func move(
+        key: String, control: Bool, command: Bool, option: Bool, shift: Bool, sets: Contract.MoveKeys
+    ) -> Move? {
+        if command || option || shift { return nil }
+        if !control {
+            switch key {
+            case "ArrowDown": return .down
+            case "ArrowUp": return .up
+            case "PageDown": return .pageDown
+            case "PageUp": return .pageUp
+            default: return nil
+            }
+        }
+        guard key.count == 1 else { return nil }
+        switch key.lowercased() {
+        case "n" where sets.ctrlNP: return .down
+        case "p" where sets.ctrlNP: return .up
+        case "j" where sets.ctrlJK: return .down
+        case "k" where sets.ctrlJK: return .up
+        default: return nil
+        }
+    }
+
+    /// The row selected after a move, of `count` rows: a row at a time goes
+    /// round from the last to the first; a page at a time stops at the ends.
+    public static func movedIndex(_ move: Move, selected: Int, count: Int) -> Int {
+        guard count > 0 else { return 0 }
+        switch move {
+        case .down: return (selected + 1) % count
+        case .up: return (selected - 1 + count) % count
+        case .pageDown: return min(count - 1, selected + pageRows)
+        case .pageUp: return max(0, selected - pageRows)
+        }
+    }
+
+    /// The sets of ⌃ keys as they start: ⌃N and ⌃P on, ⌃J and ⌃K off.
+    public static let defaultMoveKeys = Contract.MoveKeys(ctrlNP: true, ctrlJK: false)
 
     /// What ⇥ does in the search field: on a row that takes an argument (a
     /// quicklink, which offers `fill`), fills it in; otherwise nothing, the
@@ -54,10 +113,15 @@ public enum KeyRules {
     /// (undo, the core's) rather than the field's.
     public static let undoKeyMs: Double = 10_000
 
-    /// Whether ⌘Z undoes the last run: nothing typed, and nothing edited
-    /// for a while.
-    public static func undoes(query: String, msSinceEdit: Double) -> Bool {
-        query.isEmpty && msSinceEdit > undoKeyMs
+    /// Whether ⌘Z is the launcher's (it undoes the last run, or brings
+    /// back what was just hidden or disabled) rather than the field's. Just
+    /// after Hide from Launcher or Disable Command (`msSinceHide`) it is,
+    /// whatever is typed; typing anything after hands the key back to the
+    /// field. Otherwise only with nothing typed, and nothing edited for a
+    /// while.
+    public static func undoes(query: String, msSinceEdit: Double, msSinceHide: Double? = nil) -> Bool {
+        if let msSinceHide, msSinceHide >= 0, msSinceHide <= undoKeyMs, msSinceEdit > msSinceHide { return true }
+        return query.isEmpty && msSinceEdit > undoKeyMs
     }
 }
 

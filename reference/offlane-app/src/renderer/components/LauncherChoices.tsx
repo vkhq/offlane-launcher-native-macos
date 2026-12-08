@@ -1,3 +1,4 @@
+import { isDecimalSetting } from 'offlane-core/shared/launcher/calc/numbers';
 import type {
   LauncherSettingsPatch,
   LauncherSettingsState,
@@ -8,7 +9,8 @@ import { Row, Section, Switch } from './settingsParts';
 /**
  * Settings › Launcher › Files and Results: what ↵ does on a file found,
  * where every tool's results are saved, whether a file made just now is
- * offered, and how long the second ↵ may take.
+ * offered, how long the second ↵ may take, and the calculator's decimal
+ * sign.
  */
 export function LauncherChoices({
   state,
@@ -73,6 +75,25 @@ export function LauncherChoices({
             { value: '5', label: '5 Seconds' },
           ]}
           onChange={(value) => save({ confirmSeconds: value === '5' ? 5 : 2 })}
+        />
+      </Row>
+      <Row
+        label="Decimal Separator"
+        note="How the calculator reads what you type and writes its answers, copied ones too: 1,5 with a comma, 1.5 with a point."
+      >
+        <Select
+          label="Decimal separator"
+          value={state.decimalSeparator}
+          options={[
+            { value: 'system', label: 'Same as Region' },
+            { value: 'comma', label: 'Comma' },
+            { value: 'point', label: 'Point' },
+          ]}
+          onChange={(value) =>
+            save({
+              decimalSeparator: isDecimalSetting(value) ? value : 'system',
+            })
+          }
         />
       </Row>
     </Section>

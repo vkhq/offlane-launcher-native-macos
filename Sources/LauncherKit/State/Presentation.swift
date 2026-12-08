@@ -9,8 +9,15 @@ public struct Presentation: Sendable, Equatable {
     /// A key, as the panel reads it from the field (its text system's
     /// commands) and from the window.
     public enum Key: Sendable, Equatable {
-        /// ↑ (−1) or ↓ (1), ⌃P or ⌃N.
+        /// ↑ (−1) or ↓ (1).
         case move(Int)
+        /// A key of a set of ⌃ keys that is on (⌃N, ⌃P, ⌃J, ⌃K): down (1)
+        /// or up (−1) a row, as the arrows, but it never goes on through
+        /// the searches kept.
+        case controlMove(Int)
+        /// Page Down (1) or Page Up (−1): a page of rows, stopping at the
+        /// ends.
+        case page(Int)
         /// ↵, or ⌘↵.
         case enter(command: Bool)
         /// ⇥, or ⇧⇥.
@@ -43,6 +50,8 @@ public struct Presentation: Sendable, Equatable {
         case hide
         /// Undo what the last run did (the core's).
         case undo
+        /// Show the Launcher Keys page (⌘/).
+        case keys
     }
 
     /// What is typed in the field.
@@ -62,6 +71,13 @@ public struct Presentation: Sendable, Equatable {
     public private(set) var views = 0
     /// When the field was last edited; never, at the start.
     private var lastEdit: Double = 0
+    /// When a row was last hidden or disabled this show: ⌘Z just after
+    /// brings it back, whatever is typed.
+    private var lastHide: Double?
+    /// The sets of ⌃ keys that move the selection (Settings › Launcher).
+    public private(set) var moveKeys = KeyRules.defaultMoveKeys
+    /// Esc closes at once, clearing nothing first (Settings › Launcher).
+    public private(set) var escapeCloses = false
 
     public init() {}
 
@@ -82,14 +98,21 @@ public struct Presentation: Sendable, Equatable {
     }
 
     /// The panel showed: the searches kept for ↑ and the confirm time.
-    public mutating func shown(past: [String], confirmMs: Int) {
+    public mutating func shown(
+        past: [String], confirmMs: Int, moveKeys: Contract.MoveKeys = KeyRules.defaultMoveKeys,
+        escapeCloses: Bool = false
+    ) {
         self.past = past
         confirm.take(ms: confirmMs)
+        self.moveKeys = moveKeys
+        self.escapeCloses = escapeCloses
     }
 
     /// A run was answered. `confirm`: the core waits for the same action
     /// again ("Press ↵ Again"); otherwise whatever waited is done.
-    public mutating func runAnswered(action: String, confirm asks: Bool, at now: Double) {
+    /// `hid`: the run hid or disabled its row, and said ⌘Z undoes it.
+    public mutating func runAnswered(action: String, confirm asks: Bool, hid: Bool = false, at now: Double) {
+        if hid { lastHide = now }
         if asks { confirm.ask(action, at: now) } else { confirm.clear() }
     }
 
@@ -130,13 +153,31 @@ public struct Presentation: Sendable, Equatable {
         }
         if views > 0 {
             // In a view, Esc goes back, wherever the keys are in it.
-            return key == .escape && KeyRules.escapeStep(panel: false, view: true, text: "") == .back ? [.back] : []
+            return key == .escape
+                && KeyRules.escapeStep(panel: false, view: true, text: "", closes: escapeCloses) == .back ? [.back] : []
         }
         selection.keyPressed(rows: rows)
         // Any key but ↑ and ↓ leaves the search recalled as it is.
         if case .move = key {} else { recall = nil }
         let item = selectedItem
         switch key {
+        case .controlMove(let step):
+            let count = rows.count
+            if step < 0, Recall.starts(query: query, selected: selected, view: false),
+               let recalled = Recall.step(past: past, at: nil, step: -1) {
+                recall = recalled.at
+                query = recalled.text
+                selection.toFirst()
+                return [.search(recalled.text)]
+            }
+            if count > 0 { selection.select(((selected + step) % count + count) % count, in: rows) }
+            return []
+        case .page(let step):
+            if !rows.isEmpty {
+                selection.select(
+                    KeyRules.movedIndex(step > 0 ? .pageDown : .pageUp, selected: selected, count: rows.count), in: rows)
+            }
+            return []
         case .move(let step):
             let recalls = recall != nil
                 || (step < 0 && Recall.starts(query: query, selected: selected, view: views > 0))
@@ -156,7 +197,7 @@ public struct Presentation: Sendable, Equatable {
             guard let item, !isRepeat else { return [] }
             return run(item, action: nil, secondary: command)
         case .escape:
-            switch KeyRules.escapeStep(panel: false, view: false, text: query) {
+            switch KeyRules.escapeStep(panel: false, view: false, text: query, closes: escapeCloses) {
             case .clearText:
                 query = ""
                 selection.toFirst()
@@ -167,9 +208,14 @@ public struct Presentation: Sendable, Equatable {
                 return []
             }
         case .command(let character, let shift):
-            if !shift, character == "z", KeyRules.undoes(query: query, msSinceEdit: now - lastEdit) {
-                return isRepeat ? [] : [.undo]
+            if !shift, character == "z", undoes(at: now) {
+                if isRepeat { return [] }
+                lastHide = nil
+                return [.undo]
             }
+            // A sign is taken with or without ⇧: some keyboards only have
+            // it with ⇧.
+            if character == "/" { return isRepeat ? [] : [.keys] }
             if character == "k", !shift {
                 guard let item, !item.actions.isEmpty else { return [] }
                 return [.openActions(itemId: item.id)]
@@ -192,11 +238,12 @@ public struct Presentation: Sendable, Equatable {
         switch key {
         case .tab(let shift):
             return KeyRules.tabStep(shift: shift, actions: selectedItem?.actions) == .fill
-        case .move, .enter, .escape: return true
+        case .move, .controlMove, .page, .enter, .escape: return true
         case .command(let character, let shift):
+            if character == "/" { return true }
             if shift { return false }
             if character == "k" || KeyRules.rowOfKey(character) != nil { return true }
-            return character == "z" && KeyRules.undoes(query: query, msSinceEdit: now - lastEdit)
+            return character == "z" && undoes(at: now)
         case .commandAlone, .other: return false
         }
     }
@@ -246,6 +293,11 @@ public struct Presentation: Sendable, Equatable {
         panel = false
         views = 0
         lastEdit = 0
+        lastHide = nil
+    }
+
+    private func undoes(at now: Double) -> Bool {
+        KeyRules.undoes(query: query, msSinceEdit: now - lastEdit, msSinceHide: lastHide.map { now - $0 })
     }
 
     private mutating func closePanel() -> [Intent] {

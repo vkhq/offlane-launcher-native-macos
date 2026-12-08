@@ -2,6 +2,7 @@
 // aspect ratios. Text in, text out, without the maths engine. No Electron,
 // Node or React imports.
 import { tidy, write } from './format';
+import type { NumberStyle } from 'offlane-core/shared/launcher/calc/numbers';
 import type { CalcOutcome } from 'offlane-core/shared/launcher/calc/types';
 import { unitOf } from 'offlane-core/shared/launcher/calc/units';
 
@@ -152,9 +153,13 @@ function sized(known: number, scale: number): [number, boolean] {
     : [2 * Math.round(exact / 2), false];
 }
 
-/** The answer to a question of video; `text` has its numbers made plain. */
-export function readMedia(text: string, locale?: string): CalcOutcome | null {
-  const number = (value: number) => write(tidy(value), locale, false);
+/** The answer to a question of video; `text` has its numbers made plain,
+ *  and the answer's are written with the decimal sign chosen. */
+export function readMedia(
+  text: string,
+  numbers: NumberStyle,
+): CalcOutcome | null {
+  const number = (value: number) => write(tidy(value), numbers, false);
   /** To three figures, which is plenty for a bitrate. */
   const about = (value: number) => {
     const rounded =
@@ -167,7 +172,7 @@ export function readMedia(text: string, locale?: string): CalcOutcome | null {
     expression: string,
     extra: { exact?: boolean; tool?: CalcOutcome['tool'] } = {},
   ): CalcOutcome => ({
-    result: `${extra.exact === false ? '≈' : ''}${write(tidy(amount), locale, true)} ${unit}`,
+    result: `${extra.exact === false ? '≈' : ''}${write(tidy(amount), numbers, true)} ${unit}`,
     copy: `${number(amount)} ${unit}`,
     expression,
     ...(extra.tool && { tool: extra.tool }),

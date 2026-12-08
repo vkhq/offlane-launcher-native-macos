@@ -62,6 +62,12 @@ const glyphs: Record<ActionId, string> = {
   'quick-run': play,
   trash,
   'copy-result': copy,
+  // A colour, copied in each way of writing it.
+  'copy-hex': copy,
+  'copy-rgb': copy,
+  'copy-hsl': copy,
+  'copy-oklch': copy,
+  'copy-swiftui': copy,
   'copy-expression': `${rect(2.75, 1.75, 10.5, 12.5, 2.25)}M5.75 5h4.5M5.75 8.25h.01M8 8.25h.01M10.25 8.25h.01M5.75 11h.01M8 11h.01M10.25 11h.01`,
   fill: `${rect(1.75, 4.25, 12.5, 7.5, 2)}M4.75 6.75v2.5`,
   edit: pencil,
@@ -73,6 +79,7 @@ const glyphs: Record<ActionId, string> = {
     'M8.1 1.75H3.25a1.5 1.5 0 0 0-1.5 1.5V8.1a1.5 1.5 0 0 0 .44 1.06l4.65 4.65a1.5 1.5 0 0 0 2.12 0l4.85-4.85a1.5 1.5 0 0 0 0-2.12L9.16 2.19A1.5 1.5 0 0 0 8.1 1.75ZM5.25 5.25h.01',
   'set-hotkey':
     'M6 4v8a2 2 0 1 1-2-2h8a2 2 0 1 1-2 2V4a2 2 0 1 1 2 2H4a2 2 0 1 1 2-2Z',
+  'copy-deep-link': link,
   'reset-ranking': 'M2.75 2.5v3.25H6M3 5.5A5.75 5.75 0 1 1 2.4 9.5',
   'paste-clip': paste,
   'copy-clip': copy,

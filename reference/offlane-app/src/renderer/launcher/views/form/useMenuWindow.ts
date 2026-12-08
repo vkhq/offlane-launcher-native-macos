@@ -11,6 +11,15 @@ const MIN_ROOM = 120;
 /** Each is a new window, even while the one before is closing. */
 let opened = 0;
 
+/** How large the launcher is drawn now (--launcher-scale): a length of the
+ *  page's, times this, is as long on screen. */
+const pageScale = () =>
+  Number(
+    getComputedStyle(document.documentElement).getPropertyValue(
+      '--launcher-scale',
+    ),
+  ) || 1;
+
 interface Place {
   anchor: HTMLElement;
   /** As wide as what it opens from, or this wide and at its right. */
@@ -39,9 +48,12 @@ export function useMenuWindow(
 
   useEffect(() => {
     const { anchor: from, width: fixed, height: wanted } = place.current;
+    // Where it opens from is measured as drawn; a width or height given
+    // is the page's own, to be drawn at the launcher's size.
+    const scale = pageScale();
     const box = from.getBoundingClientRect();
-    const wide = fixed ?? box.width + GAP;
-    const left = fixed === null ? box.left - GAP / 2 : box.right - fixed;
+    const wide = fixed === null ? box.width + GAP : fixed * scale;
+    const left = fixed === null ? box.left - GAP / 2 : box.right - wide;
     const top = window.screenY + box.bottom + GAP;
     // `availTop` is everywhere but in the types.
     const { availHeight, availTop = 0 } = window.screen as Screen & {
@@ -55,7 +67,7 @@ export function useMenuWindow(
         `left=${Math.round(window.screenX + left)}`,
         `top=${Math.round(top)}`,
         `width=${Math.round(wide)}`,
-        `height=${Math.round(Math.min(wanted, room.current))}`,
+        `height=${Math.round(Math.min(wanted * scale, room.current))}`,
       ].join(','),
     );
     if (!child) {
@@ -64,6 +76,9 @@ export function useMenuWindow(
     }
     const { document: page } = child;
     page.documentElement.lang = document.documentElement.lang;
+    // Drawn at the same size as the panel it belongs to.
+    page.documentElement.dataset.launcherSize =
+      document.documentElement.dataset.launcherSize ?? 'default';
     for (const style of document.querySelectorAll(
       'style, link[rel="stylesheet"]',
     )) {
@@ -90,7 +105,9 @@ export function useMenuWindow(
   // As tall as what is left in it.
   useEffect(() => {
     if (body) {
-      window.launcher.menuHeight(Math.round(Math.min(height, room.current)));
+      window.launcher.menuHeight(
+        Math.round(Math.min(height * pageScale(), room.current)),
+      );
     }
   }, [body, height]);
 

@@ -9,6 +9,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { menuKey, typeSelect } from '../../../shared/launcher/menuKeys';
+import { DEFAULT_MOVE_KEYS } from 'offlane-core/shared/launcher/moveKeys';
+import type { ActionDescriptor } from 'offlane-core/shared/launcher/types';
 
 const require = createRequire(import.meta.filename);
 
@@ -62,6 +64,7 @@ describe('the ⌘K menu', () => {
     renderToStaticMarkup(
       createElement(ActionPanel, {
         title: 'Report.pdf',
+        moveKeys: DEFAULT_MOVE_KEYS,
         actions: actions as never,
         confirming: null,
         onRun: () => {},
@@ -104,30 +107,65 @@ describe('the ⌘K menu', () => {
     assert.equal(field.props['aria-activedescendant'], first.props.id);
   });
 
-  test('↑ and ↓ go round, ↵ runs, Esc and ⌘K close, ⇥ stays', () => {
+  test('a row that holds a sub-menu says so, closed until it is opened', () => {
+    const folded = tagsOf(
+      renderToStaticMarkup(
+        createElement(ActionPanel, {
+          title: 'Report.pdf',
+          moveKeys: DEFAULT_MOVE_KEYS,
+          actions: [
+            actions[0],
+            {
+              id: 'open-in-tool',
+              title: 'Open With',
+              group: 'tools',
+              submenu: [
+                { id: 'open-in-tool', title: 'Open in A', group: 'tools' },
+                { id: 'open-in-tool', title: 'Open in B', group: 'tools' },
+              ],
+            },
+          ] as never,
+          confirming: null,
+          onRun: () => {},
+          onClose: () => {},
+        }),
+      ),
+    );
+    const items = withRole(folded, 'menuitem');
+    // The sub-menu's own items aren't there until it opens.
+    assert.equal(items.length, 2);
+    assert.equal(withRole(folded, 'menu').length, 1);
+    assert.equal(items[0].props['aria-haspopup'], undefined);
+    assert.equal(items[1].props['aria-haspopup'], 'menu');
+    assert.equal(items[1].props['aria-expanded'], 'false');
+  });
+
+  test('↑ and ↓ stop at the ends, ↵ runs, Esc and ⌘K close, ⇥ stays', () => {
     const plain = (key: string) => ({ key, metaKey: false });
-    assert.deepEqual(menuKey(plain('ArrowDown'), 0, 3), {
-      kind: 'select',
-      index: 1,
-    });
-    assert.deepEqual(menuKey(plain('ArrowDown'), 2, 3), {
-      kind: 'select',
-      index: 0,
-    });
-    assert.deepEqual(menuKey(plain('ArrowUp'), 0, 3), {
-      kind: 'select',
-      index: 2,
-    });
-    assert.deepEqual(menuKey(plain('ArrowUp'), 0, 0), { kind: 'stay' });
-    assert.deepEqual(menuKey(plain('Enter'), 1, 3), { kind: 'run' });
-    assert.deepEqual(menuKey(plain('Escape'), 1, 3), { kind: 'close' });
-    assert.deepEqual(menuKey({ key: 'k', metaKey: true }, 1, 3), {
+    const rows = actions as never as ActionDescriptor[];
+    const at = (selected: number) => ({ selected, open: false, sub: 0 });
+    const step = (key: string, selected: number) => {
+      const effect = menuKey(plain(key), at(selected), rows);
+      assert.equal(effect?.kind, 'step');
+      return effect?.kind === 'step' ? effect.step : assert.fail();
+    };
+    assert.equal(step('ArrowDown', 0).state.selected, 1);
+    assert.equal(step('ArrowDown', 2).state.selected, 2);
+    assert.equal(step('ArrowUp', 0).state.selected, 0);
+    assert.equal(step('Enter', 1).run?.id, 'reveal');
+    assert.equal(step('Escape', 1).close, true);
+    assert.deepEqual(menuKey({ key: 'k', metaKey: true }, at(1), rows), {
       kind: 'close',
     });
-    assert.deepEqual(menuKey(plain('Tab'), 1, 3), { kind: 'stay' });
+    assert.deepEqual(menuKey(plain('Tab'), at(1), rows), { kind: 'stay' });
+    // With nothing listed, the keys still stay in the menu, and Esc closes.
+    assert.deepEqual(menuKey(plain('ArrowUp'), at(0), []), { kind: 'stay' });
+    assert.deepEqual(menuKey(plain('Enter'), at(0), []), { kind: 'stay' });
+    const none = menuKey(plain('Escape'), at(0), []);
+    assert.ok(none?.kind === 'step' && none.step.close);
     // Typed: left to the filter field.
-    assert.equal(menuKey(plain('k'), 1, 3), null);
-    assert.equal(menuKey(plain('s'), 1, 3), null);
+    assert.equal(menuKey(plain('k'), at(1), rows), null);
+    assert.equal(menuKey(plain('s'), at(1), rows), null);
   });
 
   test('typing selects the first item whose name begins with it', () => {

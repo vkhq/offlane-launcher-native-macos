@@ -2,20 +2,13 @@ import type {
   LauncherSettingsApi,
   LauncherSettingsState,
 } from 'offlane-core/shared/launcher/types';
+import { pinWords } from '../../shared/launcher/pinWords';
 import { Row, Section, softButton } from './settingsParts';
-
-/** "videos", "images": the kind of file an action is pinned for. */
-const KIND_WORDS: Record<string, string> = {
-  video: 'videos',
-  audio: 'sound files',
-  image: 'images',
-  pdf: 'PDFs',
-};
 
 /**
  * Settings › Launcher › Pinned and Hidden: what is kept at the top of the
- * launcher, and what it no longer lists; each can be let go of here, and a
- * hidden one brought back.
+ * launcher, and what it no longer lists; each can be let go of here, a
+ * hidden one brought back and a disabled command turned back on.
  */
 export function LauncherPins({
   api,
@@ -33,31 +26,24 @@ export function LauncherPins({
       {state.pins.length === 0 ? (
         <Row
           label="None Yet"
-          note="In the launcher, press ⌘K on an app, tool, command or an action for files to pin it to the top, or to hide it."
+          note="In the launcher, press ⌘K on an app, tool, command or an action for files to pin it to the top, to hide it, or to disable a command."
         />
       ) : (
-        state.pins.map(({ id, title, what, kind }) => (
-          <Row
-            key={id}
-            label={title}
-            note={
-              what === 'hidden'
-                ? 'Hidden from the launcher'
-                : kind
-                  ? `Pinned for ${KIND_WORDS[kind] ?? 'files'}`
-                  : 'Pinned'
-            }
-          >
-            <button
-              type="button"
-              aria-label={`${what === 'hidden' ? 'Show' : 'Unpin'} ${title}`}
-              onClick={() => api.removePin(id).then(onState, onError)}
-              className={softButton}
-            >
-              {what === 'hidden' ? 'Show' : 'Unpin'}
-            </button>
-          </Row>
-        ))
+        state.pins.map((row) => {
+          const { note, button } = pinWords(row);
+          return (
+            <Row key={row.id} label={row.title} note={note}>
+              <button
+                type="button"
+                aria-label={`${button} ${row.title}`}
+                onClick={() => api.removePin(row.id).then(onState, onError)}
+                className={softButton}
+              >
+                {button}
+              </button>
+            </Row>
+          );
+        })
       )}
     </Section>
   );

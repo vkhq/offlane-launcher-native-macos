@@ -31,9 +31,7 @@ interface Window {
     /** Opens pages picked in the launcher (`path`): a tool in a new tab,
      *  History, Settings' modal. Returns an unsubscribe. */
     onOpen: (
-      cb: (
-        request: import('offlane-core/shared/launcher/types').OpenRequest,
-      ) => void,
+      cb: (request: import('../shared/usage').PageRequest) => void,
     ) => () => void;
   };
   /** Whether Offlane's core is away; the main window's page only. */
@@ -61,9 +59,14 @@ interface Window {
   launcher: import('../preload/launcher').LauncherApi;
   /** Settings › Launcher, in the main window; macOS only. */
   launcherSettings?: import('offlane-core/shared/launcher/types').LauncherSettingsApi;
+  /** Settings › Keys and Names: the launcher's short names and hotkeys;
+   *  macOS only. */
+  launcherKeys?: import('../shared/launcher/keysPage').KeysApi;
   /** Settings › Launcher's choice of launcher, Classic or Native; macOS
    *  only. */
   launcherKind?: import('../shared/launcherKind').LauncherKindApi;
+  /** Settings › Launcher's colour schemes; macOS only. */
+  launcherSchemes?: import('../shared/launcher/schemeList').SchemesApi;
   /** What each tool was last run with, to start a new page from. */
   toolSettings: import('offlane-core/shared/toolSettings').ToolSettingsApi;
   /** Saved signatures, to sign PDFs with. */
@@ -72,6 +75,13 @@ interface Window {
   connectedApps: import('../shared/connectedApps').ConnectedAppsApi;
   /** Settings › Background: Offlane's background part. */
   background: import('../shared/background').BackgroundApi;
+  /** Settings › Support: Send Diagnostics and Send Feedback. */
+  support: import('../shared/support').SupportApi;
+  /** Sharing anonymous usage data: the person's answer, what was sent, and
+   *  reporting what the window saw. */
+  usage: import('../shared/usage').UsageApi;
+  /** The person's Offlane account: how it stands, signing in and out. */
+  account: import('../shared/account').AccountApi;
   /** What tools' pages are told of this Mac: languages and reasons. */
   mac: import('offlane-core/shared/helper/reasons').MacApi;
   /** The engines each tool offers, for its Engine option. */

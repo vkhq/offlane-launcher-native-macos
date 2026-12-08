@@ -22,7 +22,8 @@ const tiles: Record<TileName, string> = {
   folder: 'bg-linear-to-b from-sky-400 to-sky-600 text-sky-600',
   ink: 'bg-linear-to-b from-slate-500 to-slate-700 text-slate-700',
   web: 'bg-linear-to-b from-blue-400 to-blue-600 text-blue-600',
-  quiet: 'bg-white/20 text-neutral-600',
+  // The panel's own line colour, so the tile shows on any colour scheme.
+  quiet: 'bg-launcher-line text-neutral-600',
   none: 'text-zinc-400',
 };
 

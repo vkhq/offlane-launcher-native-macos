@@ -1,8 +1,11 @@
 // The launcher's app commands, as data, and the check every run request
 // passes before main acts on it. No Electron, Node or React imports, so the
 // launcher page, main and the unit tests all load it.
+import { calcParts, colourOfAnswer } from './calc/answer';
+import type { Separators } from './calc/nl';
+import type { ColourFormat } from './calc/colour';
 import { CALC_ANSWER_ID, type CalcAnswer, checkAnswer } from './calc/types';
-import { CLIP_IMAGE_TOOLS, clipIdOf } from './clipboard';
+import { CLIP_IMAGE_TOOLS, clipIdOf, PASTE_PLAIN_COMMAND } from './clipboard';
 import { isFallbackLink } from './fallbacks';
 import { PASTE_COPIED_ID } from './pasteRow';
 import { FINDER_REFUSED_ID } from './finder';
@@ -20,12 +23,13 @@ import { isLibraryId } from './quicklinks-library';
 import { NEW_TIMER_ID } from './timers';
 import { AUTOMATION_REFUSED_ID, SYSTEM_COMMANDS } from './systemCommands';
 import { isSettingId } from './settingsPanes';
-import { SCRIPT_ACTIONS, scriptIdOf } from './scripts';
+import { SCRIPT_ACTIONS, scriptFallbackIdOf, scriptIdOf } from './scripts';
 import { SNIPPET_ACTIONS, snippetIdOf } from './snippets';
 import type {
   ActionDescriptor,
   ActionGroup,
   ActionId,
+  LauncherItem,
   RunRequest,
   Source,
 } from './types';
@@ -80,6 +84,16 @@ export const APP_COMMANDS = [
     keywords: ['google', 'youtube', 'wikipedia', 'search engines'],
   },
   {
+    id: 'command:export-quicklinks',
+    title: 'Export Quicklinks',
+    keywords: ['backup', 'json', 'save', 'links file'],
+  },
+  {
+    id: 'command:import-quicklinks',
+    title: 'Import Quicklinks',
+    keywords: ['restore', 'json', 'load', 'links file'],
+  },
+  {
     id: 'command:start-timer',
     title: 'Start Timer',
     keywords: ['countdown', 'alarm', 'remind', 'stopwatch'],
@@ -99,6 +113,7 @@ export const APP_COMMANDS = [
     title: 'Clipboard History',
     keywords: ['copied', 'copy', 'paste', 'pasteboard'],
   },
+  PASTE_PLAIN_COMMAND,
   {
     id: 'command:search-snippets',
     title: 'Search Snippets',
@@ -110,6 +125,11 @@ export const APP_COMMANDS = [
     keywords: ['new snippet', 'save text', 'template'],
   },
   {
+    id: 'command:new-script',
+    title: 'New Script',
+    keywords: ['create script', 'script command', 'shell', 'template'],
+  },
+  {
     id: 'command:import-snippets',
     title: 'Import Snippets',
     keywords: ['json', 'load', 'snippets file'],
@@ -118,6 +138,11 @@ export const APP_COMMANDS = [
     id: 'command:choose-file',
     title: 'Choose a File…',
     keywords: ['open', 'pick', 'browse', 'hold', 'file'],
+  },
+  {
+    id: 'command:search-file-contents',
+    title: 'Search File Contents',
+    keywords: ['inside', 'text', 'words', 'find in files', 'contains'],
   },
   {
     id: 'command:keep-open',
@@ -137,6 +162,22 @@ export const APP_COMMANDS = [
     keywords: [],
     unlisted: true,
   },
+  // The row under a page of files found by their contents: only that view
+  // lists it.
+  {
+    id: 'command:more-file-contents',
+    title: 'Show More Results',
+    keywords: [],
+    unlisted: true,
+  },
+  // Not listed with the rest: the service hands this row out itself, and
+  // only while sign-in is on, so no face lists it while it is off.
+  {
+    id: 'command:account',
+    title: 'Offlane Account',
+    keywords: ['account', 'sign in', 'sign out', 'profile'],
+    unlisted: true,
+  },
   ...SYSTEM_COMMANDS,
 ] as const;
 
@@ -149,6 +190,7 @@ export const ITEM_ACTIONS = {
     'open-background',
     'set-alias',
     'set-hotkey',
+    'copy-deep-link',
     'pin',
     'unpin',
     'hide-item',
@@ -158,6 +200,7 @@ export const ITEM_ACTIONS = {
     'run',
     'set-alias',
     'set-hotkey',
+    'copy-deep-link',
     'pin',
     'unpin',
     'hide-item',
@@ -169,6 +212,7 @@ export const ITEM_ACTIONS = {
     'copy-path',
     'set-alias',
     'set-hotkey',
+    'copy-deep-link',
     'pin',
     'unpin',
     'hide-item',
@@ -192,10 +236,26 @@ export const ITEM_ACTIONS = {
     'copy-name',
     'trash',
   ],
-  setting: ['open', 'set-alias', 'set-hotkey', 'reset-ranking'],
+  setting: [
+    'open',
+    'set-alias',
+    'set-hotkey',
+    'copy-deep-link',
+    'reset-ranking',
+  ],
   fallback: ['open'],
   context: ['open'],
-  calc: ['copy-result', 'copy-expression'],
+  // Those that copy a colour are offered only for an answer that is one
+  // (see calcActions).
+  calc: [
+    'copy-result',
+    'copy-expression',
+    'copy-hex',
+    'copy-rgb',
+    'copy-hsl',
+    'copy-oklch',
+    'copy-swiftui',
+  ],
   quicklink: QUICKLINK_ACTIONS,
   library: ['add'],
   timer: ['cancel-timer'],
@@ -300,6 +360,11 @@ const ACTION_TITLES: Record<ActionId, string> = {
   trash: 'Move to Trash',
   'copy-result': 'Copy Answer',
   'copy-expression': 'Copy Calculation',
+  'copy-hex': 'Copy as Hex',
+  'copy-rgb': 'Copy as RGB',
+  'copy-hsl': 'Copy as HSL',
+  'copy-oklch': 'Copy as OKLCH',
+  'copy-swiftui': 'Copy as SwiftUI',
   fill: 'Fill In…',
   edit: 'Edit Quicklink',
   delete: 'Delete Quicklink',
@@ -308,6 +373,7 @@ const ACTION_TITLES: Record<ActionId, string> = {
   'cancel-timer': 'Cancel Timer',
   'set-alias': 'Set Alias…',
   'set-hotkey': 'Set Hotkey…',
+  'copy-deep-link': 'Copy Deep Link',
   'reset-ranking': 'Reset Ranking',
   'paste-clip': 'Paste',
   'copy-clip': 'Copy to Clipboard',
@@ -335,6 +401,41 @@ const ACTION_TITLES: Record<ActionId, string> = {
   repeat: 'Choose Again',
 };
 
+/** The actions that copy an answer that is a colour, and the format each
+ *  copies it in. */
+export const COLOUR_ACTIONS: Partial<Record<ActionId, ColourFormat>> = {
+  'copy-hex': 'hex',
+  'copy-rgb': 'rgb',
+  'copy-hsl': 'hsl',
+  'copy-oklch': 'oklch',
+  'copy-swiftui': 'swiftui',
+};
+
+/** What can be done to a calculation: a colour can be copied in every
+ *  format, and anything else only as it is. */
+export function calcActions(answer: Pick<CalcAnswer, 'copy'>): ActionId[] {
+  const all: readonly ActionId[] = ITEM_ACTIONS.calc;
+  return colourOfAnswer(answer)
+    ? [...all]
+    : all.filter((id) => !Object.hasOwn(COLOUR_ACTIONS, id));
+}
+
+/** A calculation's row, but for its id: its lines as they are and in parts
+ *  to colour, a colour's swatch, and what can be done to it. Every face
+ *  builds the row with this, so that each draws the same. */
+export function calcRow(
+  answer: CalcAnswer,
+  separators: Separators,
+): Pick<LauncherItem, 'source' | 'title' | 'subtitle' | 'calc' | 'actions'> {
+  return {
+    source: 'calc',
+    title: answer.result,
+    subtitle: answer.expression,
+    calc: calcParts(answer, separators),
+    actions: calcActions(answer),
+  };
+}
+
 /** Keys that do an action from a list, without the ⌘K panel. */
 export const ACTION_KEYS: Partial<Record<ActionId, string>> = {
   pin: '⌘⇧P',
@@ -353,6 +454,7 @@ const ACTION_KEYWORDS: Partial<Record<ActionId, string[]>> = {
   trash: ['delete', 'remove', 'bin'],
   'set-alias': ['nickname', 'abbreviation', 'shortcut'],
   'set-hotkey': ['shortcut', 'keyboard', 'key'],
+  'copy-deep-link': ['url', 'address', 'share', 'clipboard'],
   'reset-ranking': ['forget', 'order'],
   'open-background': ['tab', 'behind'],
   'copy-clip': ['clipboard'],
@@ -365,7 +467,7 @@ const ACTION_KEYWORDS: Partial<Record<ActionId, string[]>> = {
   'delete-snippet': ['remove'],
   'open-link': ['browser', 'web'],
   pin: ['keep', 'favourite', 'top'],
-  'hide-item': ['remove', 'never'],
+  'hide-item': ['remove', 'never', 'turn off', 'hide'],
   'save-elsewhere': ['folder', 'beside', 'original', 'save'],
   'cancel-timer': ['stop'],
   undo: ['trash', 'delete', 'remove'],
@@ -424,7 +526,9 @@ export const actionTitle = (action: ActionId, source?: Source, itemId = '') => {
   }
   if (action === 'open' && source === 'quicklink') return 'Open Quicklink';
   if (action === 'open' && source === 'setting') return 'Open Settings';
-  if (action === 'open' && source === 'fallback') return 'Open';
+  if (action === 'open' && source === 'fallback') {
+    return scriptFallbackIdOf(itemId) === null ? 'Open' : 'Run Script';
+  }
   if (action === 'open' && source === 'run') return 'Open';
   if (action === 'open' && source === 'hint') return 'Turn On';
   if (action === 'reveal' && source === 'run') return 'Show in Finder';
@@ -441,6 +545,9 @@ export const actionTitle = (action: ActionId, source?: Source, itemId = '') => {
   if (action === 'do' && source === 'held' && heldInsideOf(itemId)) {
     return 'Use These Files';
   }
+  // A command isn't only left out of the list: its hotkey and its link
+  // stop too.
+  if (action === 'hide-item' && source === 'command') return 'Disable Command';
   return ACTION_TITLES[action];
 };
 
@@ -515,6 +622,10 @@ export function checkItemId(
   }
   if (isSettingId(itemId)) return { kind: 'setting', itemId };
   if (isFallbackLink(itemId)) return { kind: 'fallback', itemId };
+  // A script offered for what was typed: one main listed this show.
+  if (scriptFallbackIdOf(itemId) !== null) {
+    return known.has(itemId) ? { kind: 'fallback', itemId } : null;
+  }
   // A row offered for what is held: one of the hold main has now.
   if (itemId.startsWith('held:')) {
     return parseHeldRowId(itemId) && known.has(itemId)
@@ -620,6 +731,7 @@ export function checkRunRequest(
     return null;
   }
   if (action === 'set-hotkey' && !mayHaveHotkey(item.itemId)) return null;
+  if (action === 'copy-deep-link' && !mayDeepLink(item.itemId)) return null;
   const allowed: readonly string[] = ITEM_ACTIONS[item.kind];
   if (typeof action !== 'string' || !allowed.includes(action)) return null;
   const checked = { ...item, action: action as ActionId, query };
@@ -657,6 +769,17 @@ const asksTwice = new Set<string>(
  *  there would be nowhere to ask. */
 export const mayHaveHotkey = (itemId: string) => !asksTwice.has(itemId);
 
+/** The commands no list shows: the service hands each out itself. */
+const unlisted = new Set<string>(
+  APP_COMMANDS.filter((command) => 'unlisted' in command).map(({ id }) => id),
+);
+
+/** Whether a link can be made to an item: one that runs with no panel, as
+ *  a hotkey's does, so not one that is asked for twice, and not a command
+ *  that isn't listed. */
+export const mayDeepLink = (itemId: string) =>
+  mayHaveHotkey(itemId) && !unlisted.has(itemId);
+
 /** Every action for a checked item, as the ⌘K panel lists them, in its
  *  groups (orderActions); for files, with what can be run on them at once
  *  (`quick`: a tool, and its choice) and the tools a file can be opened
@@ -665,12 +788,17 @@ export function describeActions(
   item: CheckedItem,
   tools: readonly { id: string; name: string }[] = [],
   quick: readonly { toolId: string; choice?: string; title: string }[] = [],
+  /** For a calculation: its answer, if it is known. A colour is offered in
+   *  every format; with no answer, only what any calculation has. */
+  calc: Pick<CalcAnswer, 'copy'> = { copy: '' },
 ): ActionDescriptor[] {
   const secondary = SECONDARY_ACTION[item.kind];
-  const all: readonly ActionId[] = ITEM_ACTIONS[item.kind];
+  const all: readonly ActionId[] =
+    item.kind === 'calc' ? calcActions(calc) : ITEM_ACTIONS[item.kind];
   const offered = all.filter(
     (id) =>
       (id !== 'set-hotkey' || mayHaveHotkey(item.itemId)) &&
+      (id !== 'copy-deep-link' || mayDeepLink(item.itemId)) &&
       // A row of the File section for what is held, or a folder's, is
       // only done.
       (id === 'do' || item.kind !== 'held' || !heldOnlyDone(item.itemId)),

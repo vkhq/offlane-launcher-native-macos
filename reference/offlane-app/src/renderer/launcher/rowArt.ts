@@ -164,6 +164,22 @@ const eye: readonly Mark[] = [
 ];
 
 const screen = rect(3, 5, 16, 12, 2.5);
+
+/** A window of an app's, with what is done to it cut or drawn on it. */
+const appWindow = rect(3, 4.5, 16, 13, 2.75);
+
+/** A small crescent, for what is drawn on a screen. */
+const smallMoon =
+  'M14.13 12.05A3.45 3.45 0 1 1 10.3 7.6a2.8 2.8 0 0 0 3.83 4.45Z';
+
+/** A cup of something hot, for keeping the Mac awake. */
+const cup: readonly Mark[] = [
+  ['white', 'M5 8.5h10v4.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4Z'],
+  ['white', 'M15 9.75h1a2 2 0 0 1 0 4h-1', 1.7],
+  ['white', 'M8 3.5V6M12 3.5V6', 1.6],
+];
+
+const slash: Mark = ['dark', 'M4.5 4.5l13 13', 2];
 const playCut: Mark = ['cut', 'M9.5 8.6v4.8L13.4 11Z', 1.3];
 
 const picture = (x: number, y: number, w: number, h: number): Mark[] => [
@@ -189,6 +205,12 @@ const mic: readonly Mark[] = [
 const page = pageAt(5, 3, 12, 16);
 const pageFold: Mark = ['cut', 'M13 3.4V6a1 1 0 0 0 1 1h2.6', 1.2];
 const pageMarks: readonly Mark[] = [['white', page], pageFold];
+
+/** A page with its words on it, for what is found inside files. */
+const wordsMarks: readonly Mark[] = [
+  ...pageMarks,
+  ['cut', 'M8 10.5h6M8 13.5h4', 1.4],
+];
 
 /** A tag, for the details a file keeps about itself. */
 const tagMarks: readonly Mark[] = [
@@ -261,6 +283,13 @@ export const commandArt: Record<CommandId, RowArt> = {
   },
   'command:history': { tile: 'system', marks: clockMarks },
   'command:settings': { tile: 'system', marks: gear },
+  'command:account': {
+    tile: 'system',
+    marks: [
+      ['white', circle(11, 7.25, 3.5)],
+      ['white', 'M4.25 18a6.75 5.25 0 0 1 13.5 0Z'],
+    ],
+  },
   'command:show-save-folder': {
     tile: 'folder',
     marks: [...folderMarks, ['cut', 'M11 10.25v4.5M9 13l2 2 2-2', 1.5]],
@@ -299,6 +328,12 @@ export const commandArt: Record<CommandId, RowArt> = {
     marks: linkMarks,
     badge: 'search',
   },
+  'command:export-quicklinks': { tile: 'link', marks: linkMarks, badge: 'out' },
+  'command:import-quicklinks': {
+    tile: 'link',
+    marks: linkMarks,
+    badge: 'down',
+  },
   'command:start-timer': { tile: 'timer', marks: stopwatch, badge: 'play' },
   'command:pomodoro': {
     tile: 'pdf',
@@ -313,9 +348,28 @@ export const commandArt: Record<CommandId, RowArt> = {
   },
   'command:timers': { tile: 'timer', marks: stopwatch, badge: 'list' },
   'command:clipboard-history': { tile: 'clipboard', marks: clipboard },
+  'command:paste-plain-text': {
+    tile: 'clipboard',
+    marks: [
+      ['white', rect(5, 4.5, 12, 14, 2.25)],
+      ['cut', rect(8, 3, 6, 3.25, 1.2)],
+      ['cut', 'M8 10h6M11 10v6', 1.5],
+    ],
+  },
   'command:search-snippets': { tile: 'text', marks: sheet, badge: 'search' },
   'command:create-snippet': { tile: 'text', marks: sheet, badge: 'plus' },
   'command:import-snippets': { tile: 'text', marks: sheet, badge: 'down' },
+  'command:new-script': { tile: 'ink', marks: terminal, badge: 'plus' },
+  'command:search-file-contents': {
+    tile: 'files',
+    marks: wordsMarks,
+    badge: 'search',
+  },
+  'command:more-file-contents': {
+    tile: 'files',
+    marks: wordsMarks,
+    badge: 'plus',
+  },
   'command:choose-file': { tile: 'folder', marks: folderMarks, badge: 'plus' },
   'command:keep-open': { tile: 'system', marks: pin },
   'command:about-launcher': { tile: 'system', marks: info },
@@ -360,11 +414,7 @@ export const commandArt: Record<CommandId, RowArt> = {
   },
   'command:system-mute': {
     tile: 'system',
-    marks: [
-      ['white', speaker],
-      ['white', waves, 1.8],
-      ['dark', 'M4.5 4.5l13 13', 2],
-    ],
+    marks: [['white', speaker], ['white', waves, 1.8], slash],
   },
   'command:system-dark-mode': {
     tile: 'system',
@@ -375,7 +425,7 @@ export const commandArt: Record<CommandId, RowArt> = {
   },
   'command:system-hidden-files': {
     tile: 'system',
-    marks: [...eye, ['dark', 'M4.5 4.5l13 13', 2]],
+    marks: [...eye, slash],
   },
   'command:system-restart': {
     tile: 'system',
@@ -400,6 +450,106 @@ export const commandArt: Record<CommandId, RowArt> = {
         2.1,
       ],
     ],
+  },
+  'command:system-quit-all': {
+    tile: 'system',
+    marks: [
+      ['white', appWindow],
+      ['red', 'M8.5 8.5l5 5m0-5l-5 5', 1.7],
+    ],
+  },
+  'command:system-quit-all-keep': {
+    tile: 'system',
+    marks: [
+      ['white', appWindow],
+      ['cut', 'M7.75 11.25 10 13.5l4.25-4.5', 1.7],
+    ],
+    badge: 'list',
+  },
+  'command:system-hide-all': {
+    tile: 'system',
+    marks: [
+      ['soft', appWindow],
+      ['white', 'M6.5 14h9', 2.2],
+    ],
+  },
+  'command:system-show-desktop': {
+    tile: 'system',
+    marks: [
+      ['white', screen],
+      ['cut', arrowsOut, 1.5],
+    ],
+  },
+  'command:system-screen-saver': {
+    tile: 'system',
+    marks: [
+      ['white', screen],
+      ['cut', spark(11, 11, 4)],
+    ],
+  },
+  'command:system-sleep-displays': {
+    tile: 'system',
+    marks: [
+      ['white', screen],
+      ['cut', smallMoon],
+    ],
+  },
+  'command:system-desktop-icons': {
+    tile: 'system',
+    marks: [
+      ['white', screen],
+      ['cut', 'M7 9h.01M11 9h.01M15 9h.01M7 13h.01M11 13h.01', 2.4],
+    ],
+  },
+  'command:system-wifi': {
+    tile: 'system',
+    marks: [
+      [
+        'white',
+        'M3.75 9.25a10.5 10.5 0 0 1 14.5 0M6.5 12.25a6.5 6.5 0 0 1 9 0',
+        2,
+      ],
+      ['white', circle(11, 15.6, 1.5)],
+    ],
+  },
+  'command:system-stay-awake': { tile: 'system', marks: cup },
+  'command:system-stay-awake-15m': {
+    tile: 'system',
+    marks: cup,
+    badge: 'clock',
+  },
+  'command:system-stay-awake-1h': {
+    tile: 'system',
+    marks: cup,
+    badge: 'clock',
+  },
+  'command:system-stay-awake-3h': {
+    tile: 'system',
+    marks: cup,
+    badge: 'clock',
+  },
+  'command:system-stay-awake-app': {
+    tile: 'system',
+    marks: cup,
+    badge: 'play',
+  },
+  'command:system-stay-awake-stop': {
+    tile: 'system',
+    marks: cup,
+    badge: 'cross',
+  },
+  'command:system-dnd-on': { tile: 'system', marks: [['white', moon]] },
+  'command:system-dnd-off': {
+    tile: 'system',
+    marks: [['white', moon], slash],
+  },
+  'command:system-auto-dark': {
+    tile: 'system',
+    marks: [
+      ['white', circle(11, 11, 6.5), 1.9],
+      ['white', 'M11 4.5a6.5 6.5 0 0 1 0 13Z'],
+    ],
+    badge: 'clock',
   },
 };
 

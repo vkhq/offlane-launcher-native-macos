@@ -37,6 +37,12 @@ paths=(
   # the app: the parity harness bundles the real page, so it needs them all.
   src/renderer/components/LauncherChoices.tsx
   src/renderer/components/LauncherPins.tsx
+  src/renderer/components/LauncherPanel.tsx
+  src/renderer/components/LauncherMoveKeys.tsx
+  src/renderer/settings/keys/group.ts
+  src/renderer/settings/schemes
+  src/renderer/settingsModal.ts
+  src/renderer/usage/track.ts
   src/renderer/coreState.ts
   src/renderer/liveStore.ts
   src/renderer/toolkit/styles.ts

@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 
 import { SECONDARY_ACTION } from 'offlane-core/shared/launcher/commands';
+import type { MoveKeys } from 'offlane-core/shared/launcher/moveKeys';
 import type {
   ActionId,
   LauncherItem,
@@ -12,7 +13,7 @@ import {
 } from 'offlane-core/shared/launcher/views';
 import { ChevronDown } from '../../components/icons';
 import { Footer } from '../Footer';
-import { keyedAction, keyStep } from '../keys';
+import { isKey, keyedAction, moveFor, movedIndex } from '../keys';
 import { ClipSample, ResultList, RESULTS_ID, resultId } from '../ResultList';
 import { Menu } from './form/Menu';
 import { ViewHeader } from './ViewHeader';
@@ -28,6 +29,8 @@ type ListViewProps = {
   toast: string | null;
   frontApp: string | null;
   aliases: Readonly<Record<string, string>>;
+  /** The sets of ⌃ keys that move the selection. */
+  moveKeys: MoveKeys;
   onQuery: (query: string) => void;
   onFilter: (filter: string) => void;
   onSelect: (itemId: string | null) => void;
@@ -50,6 +53,7 @@ export function ListView({
   toast,
   frontApp,
   aliases,
+  moveKeys,
   onQuery,
   onFilter,
   onSelect,
@@ -98,29 +102,22 @@ export function ListView({
           onChange={(event) => onQuery(event.target.value)}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing) return;
-            const step = keyStep(event);
+            const move = moveFor(event, moveKeys);
             const keyed = keyedAction(event, item);
-            const commandOnly =
-              event.metaKey && !event.ctrlKey && !event.altKey;
-            if (step !== 0) {
+            if (move) {
+              // A row at a time goes round; a page at a time stops.
               event.preventDefault();
-              const count = rows.length;
-              if (count > 0)
-                onSelect(rows[(selected + step + count) % count].id);
+              if (rows.length > 0)
+                onSelect(rows[movedIndex(move, selected, rows.length)].id);
             } else if (item && keyed) {
               // ⌘⇧P pins a copy, ⌃X deletes one.
               event.preventDefault();
               if (!event.repeat) onRun(item, keyed);
-            } else if (
-              view.filter &&
-              commandOnly &&
-              !event.shiftKey &&
-              event.key === 'p'
-            ) {
+            } else if (view.filter && isKey(event, 'filter')) {
               // ⌘P: what to list.
               event.preventDefault();
               setFiltering(true);
-            } else if (commandOnly && event.key === 'k') {
+            } else if (isKey(event, 'actions')) {
               event.preventDefault();
               if (item && item.actions.length > 0) onActions(item);
             } else if (event.key === 'Enter') {

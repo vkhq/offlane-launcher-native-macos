@@ -39,6 +39,10 @@
   /* A hint's {placeholder}, which puts it in the field when pressed. */
   --color-launcher-insert: var(--color-purple-400);
   --color-launcher-insert-hover: var(--color-purple-300);
+  /* A calculation's units and operators. Its numbers keep their line's own
+     colour: the answer's ink, and the soft white of what was worked out. */
+  --color-launcher-calc-unit: var(--color-sky-300);
+  --color-launcher-calc-operator: var(--color-amber-300);
   /* The tile behind a quicklink's chosen icon. */
   --color-launcher-icon-tile: var(--color-indigo-500);
 
@@ -59,6 +63,14 @@
   --text-launcher-answer: 22px;
   /* The lines of a field's note. */
   --leading-launcher-note: 14px;
+
+  /* How large everything is drawn, by Settings › Launcher's Interface
+     Size: every length here, text too, is multiplied by one of these, and
+     the panel's own size with them. The same as the core's
+     INTERFACE_SCALE, which the native launcher draws by. */
+  --launcher-scale-small: 0.9;
+  --launcher-scale-default: 1;
+  --launcher-scale-large: 1.15;
 
   /* Sizes. The search field's row, and each view's top row. */
   --spacing-launcher-header: 64px;
@@ -104,6 +116,11 @@
   --spacing-launcher-card-button: 28px;
   /* A quicklink's icon on its tile, in a field. */
   --spacing-launcher-icon-tile: 18px;
+  /* The first-run walkthrough: the most its words run across, its hotkey's
+     box, and the box something not yet tried is ticked in. */
+  --spacing-launcher-walk-text: 480px;
+  --spacing-launcher-walk-hotkey: 160px;
+  --spacing-launcher-walk-tick: 14px;
 
   /* Corners, measured in points on the native launcher, where each is a
      continuous corner. */
@@ -231,7 +248,25 @@ body,
   background-color: transparent;
 }
 
+/* The size chosen, named on the page by the launcher itself; a menu's own
+   window is given the same name. */
+:root {
+  --launcher-scale: var(--launcher-scale-default);
+}
+
+:root[data-launcher-size='small'] {
+  --launcher-scale: var(--launcher-scale-small);
+}
+
+:root[data-launcher-size='large'] {
+  --launcher-scale: var(--launcher-scale-large);
+}
+
 body {
+  /* Everything drawn, at the size chosen. Heights that fill the window are
+     given as a share of it, never of the viewport, which zooming would
+     scale too. */
+  zoom: var(--launcher-scale);
   color: var(--color-launcher-ink);
   font-family: var(--font-sans);
   font-size: var(--text-launcher-body);

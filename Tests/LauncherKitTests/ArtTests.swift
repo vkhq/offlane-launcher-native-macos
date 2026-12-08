@@ -72,7 +72,7 @@ import Testing
             #expect(close(try #require(gradient.stops.first).color.p3, from.p3))
             #expect(close(try #require(gradient.stops.last).color.p3, to.p3))
         }
-        #expect(art.tiles["quiet"]?.fill == Tokens.Color.white20)
+        #expect(art.tiles["quiet"]?.fill == Tokens.Launcher.Color.line)
         #expect(art.tiles["none"]?.gradient == nil && art.tiles["none"]?.fill == nil)
     }
 

@@ -48,6 +48,9 @@ private enum Scenarios {
         "enabledExternal": [], "ready": [], "cantRun": [:], "frecency": [:], "affinity": [:], "aliases": [:],
         "quicklinks": [], "locale": "en-US", "clipboardHistory": true, "pins": ["pinned": [], "hidden": []],
         "returnOnFile": "open", "confirmMs": 2000, "past": [], "hints": [],
+        "numbers": ["decimal": ".", "group": ","], "moveKeys": ["ctrlNP": true, "ctrlJK": false],
+        "escapeKey": "clear-first", "interfaceSize": "default", "slimStart": false, "matchStrictness": "default",
+        "noMatchRows": ["order": [], "hidden": []], "walkthrough": .null,
     ]
 }
 

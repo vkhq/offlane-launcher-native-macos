@@ -5,8 +5,10 @@ import type { FileKind } from '../fileKinds';
 import type { SettingValue } from '../tools';
 import type { SavedFile } from '../types';
 import type { CantRun } from './cantRun';
+import type { CalcParts } from './calc/highlight';
+import type { DecimalSetting, NumberStyle } from './calc/numbers';
 import type { CalcAnswer } from './calc/types';
-import type { ClipboardSettings, ClipKind } from './clipboard';
+import type { ClipboardSettings, ClipKind, ExcludedApp } from './clipboard';
 import type { BindingRow } from './bindings';
 import type { FinderContext } from './finder';
 import type { FrecencyTable } from './frecency';
@@ -15,6 +17,13 @@ import type { QuicklinkSummary } from './quicklinks';
 import type { LauncherView } from './views';
 import type { PinRow, PinState } from './pins';
 import type { HintId } from './hints';
+import type { MoveKeys } from './moveKeys';
+import type { Walkthrough } from './walkthrough';
+import type { NoMatchChoice, NoMatchRows } from './fallbacks';
+import type { FaviconSource } from './favicons';
+import type { InputSource } from './inputSource';
+import type { EscapeKey, InterfaceSize, ReturnAfter, ShowOn } from './panel';
+import type { Strictness } from './rank';
 
 /** Where an item came from. */
 export type Source =
@@ -61,6 +70,11 @@ export type ActionId =
   | 'trash'
   | 'copy-result'
   | 'copy-expression'
+  | 'copy-hex'
+  | 'copy-rgb'
+  | 'copy-hsl'
+  | 'copy-oklch'
+  | 'copy-swiftui'
   | 'fill'
   | 'edit'
   | 'delete'
@@ -69,6 +83,7 @@ export type ActionId =
   | 'cancel-timer'
   | 'set-alias'
   | 'set-hotkey'
+  | 'copy-deep-link'
   | 'reset-ranking'
   | 'paste-clip'
   | 'copy-clip'
@@ -116,7 +131,14 @@ export interface ActionDescriptor {
   choice?: string;
   /** For one of a run's files: which, in the order it made them. */
   index?: number;
+  /** The actions it opens beside it instead of being run itself, for a
+   *  face that asked for sub-menus (actionMenu.ts). One level deep: none
+   *  of these holds a sub-menu of its own. */
+  submenu?: SubAction[];
 }
+
+/** An action inside a sub-menu: run as any other. */
+export type SubAction = Omit<ActionDescriptor, 'submenu'>;
 
 /** One row in the results. */
 export interface LauncherItem {
@@ -138,6 +160,9 @@ export interface LauncherItem {
   confirm?: boolean;
   /** For a copy in clipboard history: what it is. */
   clip?: ClipKind;
+  /** For a calculation: its two lines in parts, to colour numbers, units
+   *  and operators differently, and the colours to show beside it. */
+  calc?: CalcParts;
   /** The short name it goes by of its own, shown beside it: a snippet's
    *  keyword. Typed alone, it puts the item first. */
   alias?: string;
@@ -218,6 +243,9 @@ export interface SearchResponse {
   /** Copies kept in clipboard history, newest first: when only they are
    *  searched. */
   clips?: LauncherItem[];
+  /** The person's scripts offered for what was typed, listed after the
+   *  rows every search ends with. */
+  fallbacks?: LauncherItem[];
 }
 
 /** Results that take main a while to find (files), sent as they come with
@@ -326,6 +354,13 @@ export interface LauncherContext {
   /** The screenshot or download made just now, as a row, if Just Now is
    *  on and there is one. Its id names no path. */
   justNow?: LauncherItem;
+  /** The second lines of rows that have changed while the panel shows, by
+   *  item id: what an inline script said last. A row listed with that id
+   *  shows it at once; a later search carries it already. */
+  subtitles?: Record<string, string>;
+  /** The first-run walkthrough as it is now, after one of the things it
+   *  asks to be tried was done. */
+  walkthrough?: Walkthrough | null;
 }
 
 /** What the page asks main for each time it shows (`launcher:state`). */
@@ -345,8 +380,11 @@ export interface LauncherState {
   aliases: Record<string, string>;
   /** The links the person saved. */
   quicklinks: QuicklinkSummary[];
-  /** How numbers are written, as macOS is set: "de-DE". */
+  /** How dates and times are written, as macOS is set: "de-DE". */
   locale: string;
+  /** How the calculator reads and writes numbers: the Region's way, or
+   *  with the decimal sign chosen in Settings › Launcher. */
+  numbers: NumberStyle;
   /** Whether clipboard history is on: its command and its scope are. */
   clipboardHistory: boolean;
   /** What is pinned to the empty launcher, and what is never listed. */
@@ -355,10 +393,29 @@ export interface LauncherState {
   returnOnFile: LauncherSettings['returnOnFile'];
   /** How long the second ↵ may take, in milliseconds. */
   confirmMs: number;
+  /** The sets of ⌃ keys that move the selection (Settings › Launcher). */
+  moveKeys: MoveKeys;
+  /** What Escape does with something typed (Settings › Launcher; see
+   *  escapeDoes in panel.ts). */
+  escapeKey: EscapeKey;
+  /** How large the panel is drawn (INTERFACE_SCALE in panel.ts). */
+  interfaceSize: InterfaceSize;
+  /** Whether only the search field shows until something is typed
+   *  (showsSlim in panel.ts). */
+  slimStart: boolean;
+  /** How strictly what is typed is matched: given to rank() with the rest
+   *  of what it ranks by. */
+  matchStrictness: Strictness;
+  /** Which rows are offered for whatever was typed, and in what order
+   *  (arrangeFallbacks in fallbacks.ts). */
+  noMatchRows: NoMatchRows;
   /** What was searched lately, the newest first, for ↑; memory only. */
   past: string[];
   /** The first-run hints still to show at the end of the empty launcher. */
   hints: HintId[];
+  /** The step of the first-run walkthrough to show over the launcher, or
+   *  null: it is done, or was skipped. */
+  walkthrough: Walkthrough | null;
 }
 
 /** The launcher's settings, kept in launcher.json (Settings › Launcher). */
@@ -371,8 +428,28 @@ export interface LauncherSettings {
   useFinderSelection: boolean;
   /** Whether its icon is in the menu bar, while it is on. */
   showInMenuBar: boolean;
-  /** The display it shows on: the pointer's, or the front window's. */
-  showOn: 'cursor' | 'key-window';
+  /** The display it shows on: the pointer's, the main one, or the front
+   *  window's (displayFor in panel.ts). */
+  showOn: ShowOn;
+  /** How long after hiding it is back at main search with nothing typed,
+   *  in seconds: at once, after a while, or never. */
+  returnAfter: ReturnAfter;
+  /** What Escape does with something typed: clears it first, or closes. */
+  escapeKey: EscapeKey;
+  /** How large it is drawn. */
+  interfaceSize: InterfaceSize;
+  /** Slim Start: only the search field shows until something is typed. */
+  slimStart: boolean;
+  /** How strictly what is typed is matched. */
+  matchStrictness: Strictness;
+  /** Where a quicklink's site's own icon comes from, if anywhere. Nothing
+   *  is asked for over the network until the person chooses a source. */
+  faviconSource: FaviconSource;
+  /** Which rows are offered for whatever was typed, and in what order. */
+  noMatchRows: NoMatchRows;
+  /** The input source (keyboard layout) switched to as it opens, by
+   *  macOS's id for it; null to leave the keyboard as it is. */
+  inputSource: string | null;
   /** Whether a notification says a run has ended, while it is hidden. */
   notifyRuns: boolean;
   /** Whether what is copied is kept, and for how long. */
@@ -390,6 +467,14 @@ export interface LauncherSettings {
   /** Whether a screenshot or download made in the last two minutes is
    *  offered as the launcher shows (Just Now). */
   justNow: boolean;
+  /** The apps Quit All Apps leaves open, besides Finder. Chosen in the
+   *  launcher, not in a settings change. */
+  quitAllKeep: ExcludedApp[];
+  /** The sets of ⌃ keys that move the selection: ⌃N and ⌃P, ⌃J and ⌃K. */
+  moveKeys: MoveKeys;
+  /** The calculator's decimal sign: a comma, a point, or whichever the
+   *  Mac's Region has. */
+  decimalSeparator: DecimalSetting;
 }
 
 /** Whether Offlane opens at login: macOS keeps it, and may want the person to
@@ -398,9 +483,24 @@ export type OpenAtLogin = 'on' | 'off' | 'needs-approval';
 
 /** A change to the settings. */
 export type LauncherSettingsPatch = Partial<
-  Omit<LauncherSettings, 'clipboardHistory' | 'scriptsFolder'> & {
+  Omit<
+    LauncherSettings,
+    | 'clipboardHistory'
+    | 'scriptsFolder'
+    | 'quitAllKeep'
+    | 'moveKeys'
+    | 'noMatchRows'
+  > & {
+    /** Only the list named changes: the order, or which are hidden. */
+    noMatchRows: Partial<NoMatchRows>;
+    /** Only the sets named change. */
+    moveKeys: Partial<MoveKeys>;
     openAtLogin: boolean;
-    clipboardHistory: Partial<Omit<ClipboardSettings, 'excludedApps'>>;
+    clipboardHistory: Partial<Omit<ClipboardSettings, 'excludedApps'>> & {
+      /** With `persist: 'memory'`: the copies kept on disk may be deleted.
+       *  Without it they are counted instead (see `confirmDelete`). */
+      deleteSaved?: boolean;
+    };
   }
 >;
 
@@ -417,6 +517,10 @@ export interface LauncherSettingsState extends LauncherSettings {
   pins: PinRow[];
   /** A hotkey just asked for that couldn't be had: the one before stays. */
   rejected?: string;
+  /** Keeping copies in memory only was just asked for while this many are
+   *  kept on disk: nothing was changed. Asked again with `deleteSaved`,
+   *  they are deleted and it is. */
+  confirmDelete?: number;
   /** Why the launcher's encrypted database can't be opened, if it can't,
    *  and what resetting it deletes: all of it, or only clipboard history. */
   databaseProblem?: { message: string; resets: 'all' | 'clipboard' };
@@ -424,6 +528,12 @@ export interface LauncherSettingsState extends LauncherSettings {
   permissions: PermissionRow[];
   /** Script commands: how many are listed, and why none can be, if so. */
   scripts: { count: number; problem?: string };
+  /** Every row there is to offer for whatever was typed, in the order
+   *  kept, each with whether it is listed. */
+  noMatchChoices: NoMatchChoice[];
+  /** The input sources turned on in System Settings, to choose from; none
+   *  where this Mac can't say, and then none can be chosen. */
+  inputSources: InputSource[];
 }
 
 /** Channels for Settings › Launcher, sent by the main window only. */

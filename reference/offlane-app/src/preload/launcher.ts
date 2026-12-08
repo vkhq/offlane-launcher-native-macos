@@ -36,14 +36,17 @@ import {
   type SearchResponse,
 } from 'offlane-core/shared/launcher/types';
 import type { PillView } from 'offlane-core/shared/launcher/pill';
+import type {
+  WalkStep,
+  Walkthrough,
+} from 'offlane-core/shared/launcher/walkthrough';
+import { SCHEMES_IPC, type SchemeInUse } from '../shared/launcher/schemeList';
+import { PANEL_IPC, type PanelShown } from '../shared/launcher/size';
+import {
+  type HotkeyAnswer,
+  WALKTHROUGH_IPC,
+} from '../shared/launcher/walkthrough';
 import { CORE_STATE_IPC, type CoreAway } from '../shared/coreState';
-
-/** Listens for a message from main; returns a function that stops it. */
-function on(channel: string, cb: () => void): () => void {
-  const listener = () => cb();
-  ipcRenderer.on(channel, listener);
-  return () => ipcRenderer.removeListener(channel, listener);
-}
 
 // Whether Offlane's core is away, as main last said; kept here, as it may
 // say so before the page listens.
@@ -77,10 +80,12 @@ const launcher = {
     if (!answer.ok) throw new Error(answer.error.message);
     return answer.value;
   },
-  /** Every action for an item, for the ⌘K panel. */
+  /** Every action for an item, for the ⌘K panel, which draws sub-menus:
+   *  some come folded into one row. */
   actions: async (itemId: string): Promise<ActionDescriptor[]> => {
     const answer = (await ipcRenderer.invoke(LAUNCHER_IPC.actions, {
       itemId,
+      submenus: true,
     })) as IpcResult<ActionDescriptor[]>;
     if (!answer.ok) throw new Error(answer.error.message);
     return answer.value;
@@ -310,8 +315,50 @@ const launcher = {
     if (!answer.ok) throw new Error(answer.error.message);
     return answer.value;
   },
-  /** The panel is about to show. */
-  onShown: (cb: () => void) => on(LAUNCHER_IPC.shown, cb),
+  /** The button of the first-run walkthrough's step `from` was pressed:
+   *  the step to show next, or null after the last. */
+  walkthroughNext: async (from: WalkStep): Promise<Walkthrough | null> => {
+    const answer = (await ipcRenderer.invoke(
+      WALKTHROUGH_IPC.next,
+      from,
+    )) as IpcResult<Walkthrough | null>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** The walkthrough was skipped: it isn't shown again. */
+  walkthroughSkip: async (): Promise<void> => {
+    const answer = (await ipcRenderer.invoke(
+      WALKTHROUGH_IPC.skip,
+    )) as IpcResult<void>;
+    if (!answer.ok) throw new Error(answer.error.message);
+  },
+  /** Tries a new hotkey for the launcher, pressed in the walkthrough:
+   *  whether it was set, or why not. */
+  walkthroughHotkey: async (accelerator: string): Promise<HotkeyAnswer> => {
+    const answer = (await ipcRenderer.invoke(
+      WALKTHROUGH_IPC.hotkey,
+      accelerator,
+    )) as IpcResult<HotkeyAnswer>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Asks macOS for Accessibility, from the walkthrough. */
+  walkthroughAllow: async (): Promise<void> => {
+    const answer = (await ipcRenderer.invoke(
+      WALKTHROUGH_IPC.allow,
+    )) as IpcResult<void>;
+    if (!answer.ok) throw new Error(answer.error.message);
+  },
+  /** The panel is about to show: whether with what it had as it hid, and
+   *  the settings it is drawn by. */
+  onShown: (cb: (shown: PanelShown) => void): (() => void) => {
+    const listener = (_event: unknown, shown: PanelShown) => cb(shown);
+    ipcRenderer.on(LAUNCHER_IPC.shown, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.shown, listener);
+  },
+  /** Only the search field shows now, or no longer: main makes the panel
+   *  as tall as that. */
+  slim: (on: boolean): void => ipcRenderer.send(PANEL_IPC.slim, on),
   /** Just after it: what main noticed, if anything (a copied link). */
   onContext: (cb: (context: LauncherContext) => void): (() => void) => {
     const listener = (_event: unknown, context: LauncherContext) => cb(context);
@@ -325,8 +372,21 @@ const launcher = {
     ipcRenderer.on(LAUNCHER_IPC.held, listener);
     return () => ipcRenderer.removeListener(LAUNCHER_IPC.held, listener);
   },
-  /** The panel is about to hide: clear the page, then call ready(). */
-  onWillHide: (cb: () => void) => on(LAUNCHER_IPC.willHide, cb),
+  /** The panel is about to hide: clear the page, then call ready(). With
+   *  `keep`, what is typed and the view it is in stay, until the next
+   *  show says whether they still may. */
+  onWillHide: (cb: (keep: boolean) => void): (() => void) => {
+    const listener = (_event: unknown, keep: unknown) => cb(keep === true);
+    ipcRenderer.on(LAUNCHER_IPC.willHide, listener);
+    return () => ipcRenderer.removeListener(LAUNCHER_IPC.willHide, listener);
+  },
+  /** Hidden with its place kept, and the time it is kept for is up: what
+   *  was typed and the views are to go now. */
+  onForget: (cb: () => void): (() => void) => {
+    const listener = () => cb();
+    ipcRenderer.on(PANEL_IPC.forget, listener);
+    return () => ipcRenderer.removeListener(PANEL_IPC.forget, listener);
+  },
   /** Something typed was searched and used, for ↑ later. */
   searched: (text: string): void =>
     ipcRenderer.send(LAUNCHER_IPC.searched, text),
@@ -342,6 +402,21 @@ const launcher = {
     coreAwayListeners.add(cb);
     cb(coreAway);
     return () => coreAwayListeners.delete(cb);
+  },
+  /** The colours the page is drawn by, as they stand now. */
+  scheme: async (): Promise<SchemeInUse> => {
+    const answer = (await ipcRenderer.invoke(
+      SCHEMES_IPC.inUse,
+    )) as IpcResult<SchemeInUse>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Those colours, whenever they change; returns a function that stops
+   *  listening. */
+  onScheme: (cb: (scheme: SchemeInUse) => void): (() => void) => {
+    const listener = (_event: unknown, scheme: SchemeInUse) => cb(scheme);
+    ipcRenderer.on(SCHEMES_IPC.inUseChanged, listener);
+    return () => ipcRenderer.removeListener(SCHEMES_IPC.inUseChanged, listener);
   },
 };
 

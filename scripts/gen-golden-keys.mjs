@@ -5,6 +5,9 @@
 //   Tests/LauncherKitTests/Fixtures/golden/keys.json
 //     - constants: the rules' times and counts;
 //     - escape, tab: escapeStep and tabStep over their inputs (tools off);
+//     - moves, movedIndex, undo: moveFor, movedIndex and undoKeyIsLaunchers
+//       over their inputs; keysView: the Launcher Keys page for each
+//       setting of the ⌃ keys;
 //     - recall: recallStep and startsRecall over lists and places;
 //     - rowShortcut, rowOfKey;
 //     - sequences: scripted key sequences (and seeded random ones) played
@@ -13,7 +16,7 @@
 //
 // The rules are the reference's own files, bundled as they are: escape.ts,
 // commandHold.ts, confirm.ts, undo.ts, pastSearches.ts, finished.ts,
-// commands.ts and the page's keys.ts. What strings them together is
+// commands.ts, undoKey.ts and the page's keys.ts. What strings them together is
 // LauncherApp.tsx's field `onKeyDown`, `onChange`, the ⌘-hold listeners, the
 // confirm timer and `onWillHide`, transcribed below in its order, with the
 // tool cases (held files, a tool picked first, job cards) left out as the
@@ -21,6 +24,9 @@
 // core's to decide now: ⌘↵ asks the core for the row's secondary action
 // (the page looked it up with secondaryOf, recorded as `secondaryRef`), and
 // rows are the core's as given (no ranking or merging here).
+// It also writes Sources/LauncherKit/State/LauncherKeysTable.swift: every
+// key the reference's Launcher Keys page lists (keys.ts's launcherKeys), for
+// the native page to be written from.
 // Run: npm run gen:keys (after scripts/update-reference.sh).
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -49,7 +55,9 @@ writeFileSync(
     `export { recallStep, startsRecall } from ${from('shared/launcher/pastSearches')};`,
     `export { firstSelected } from ${from('shared/launcher/finished')};`,
     `export { secondaryOf } from ${from('shared/launcher/commands')};`,
-    `export { keyStep } from ${from('renderer/launcher/keys')};`,
+    `export { moveFor, lineStep, movedIndex, isKey, PAGE_ROWS, CHORDS, KEY_GROUPS, KEY_GROUP_TITLES, launcherKeys, keysView, moveSetTitle, KEYS_VIEW_ID } from ${from('renderer/launcher/keys')};`,
+    `export { undoKeyIsLaunchers } from ${from('shared/launcher/undoKey')};`,
+    `export { DEFAULT_MOVE_KEYS, MOVE_KEY_SETS } from ${from('shared/launcher/moveKeys')};`,
   ].join('\n'),
 );
 const bundle = join(work, 'rules.mjs');
@@ -81,7 +89,21 @@ const {
   startsRecall,
   firstSelected,
   secondaryOf,
-  keyStep,
+  moveFor,
+  lineStep,
+  movedIndex,
+  isKey,
+  PAGE_ROWS,
+  CHORDS,
+  KEY_GROUPS,
+  KEY_GROUP_TITLES,
+  launcherKeys,
+  keysView,
+  moveSetTitle,
+  KEYS_VIEW_ID,
+  undoKeyIsLaunchers,
+  DEFAULT_MOVE_KEYS,
+  MOVE_KEY_SETS,
 } = rules;
 
 // ---------------------------------------------------------------- the rows
@@ -95,6 +117,10 @@ const ROWS = {
   trash: { id: 'command:empty-trash', source: 'command', actions: ['run'] },
   sleep: { id: 'command:sleep', source: 'command', actions: ['run'] },
   bare: { id: 'context:front', source: 'context', actions: [] },
+  mail: { id: 'app:/Applications/Mail.app', source: 'app', actions: ['open'] },
+  maps: { id: 'app:/Applications/Maps.app', source: 'app', actions: ['open'] },
+  music: { id: 'app:/Applications/Music.app', source: 'app', actions: ['open'] },
+  news: { id: 'app:/Applications/News.app', source: 'app', actions: ['open'] },
 };
 const rowsOf = (names) => names.map((name) => ROWS[name]);
 
@@ -128,6 +154,9 @@ function page() {
     confirming: null,
     confirmTimer: null,
     lastEdit: 0,
+    lastHide: null,
+    moveKeys: { ...DEFAULT_MOVE_KEYS },
+    escapeKey: 'clear-first',
     numbers: false,
     lastRun: null,
   };
@@ -192,7 +221,9 @@ function page() {
     }
     if (s.views > 0) {
       // A view's own fields have the keys; Esc anywhere goes back.
-      if (e.key === 'Escape' && escapeStep({ panel: false, view: true, inJobs: false, text: '', held: false }) === 'back')
+      // What is typed in a list's own field is the view's to clear first
+      // (ViewStack); here, a view with nothing typed.
+      if (e.key === 'Escape' && escapeStep({ panel: false, view: true, inJobs: false, text: '', held: false, key: s.escapeKey }) === 'back')
         intents.push({ back: true });
       return intents;
     }
@@ -201,7 +232,8 @@ function page() {
       s.pressed = true;
       s.selectedId = s.selectedId ?? selectedItem();
     }
-    const step = keyStep(e);
+    const move = moveFor(e, s.moveKeys);
+    const step = lineStep(move);
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') s.recall = null;
     const sel = selected();
     const recalled =
@@ -220,13 +252,29 @@ function page() {
     } else if (step !== 0) {
       const count = s.rows.length;
       if (count > 0) select((sel + step + count) % count);
+    } else if (move) {
+      // The page keys: a page of rows, stopping at the ends.
+      if (s.rows.length > 0) select(movedIndex(move, sel, s.rows.length));
     } else if (e.key === 'Tab') {
       if (e.repeat) return intents;
       const action = tabStep({ shift: e.shiftKey, item, held: false, jobs: false });
       if (action === 'fill' && item) run(intents, item, 'fill');
-    } else if (commandOnly && !e.shiftKey && e.key === 'z' && !s.query && now - s.lastEdit > UNDO_KEY_MS) {
-      if (!e.repeat) intents.push({ undo: true });
-    } else if (commandOnly && e.key === 'k') {
+    } else if (
+      isKey(e, 'undo') &&
+      undoKeyIsLaunchers({
+        typed: s.query !== '',
+        sinceEditMs: now - s.lastEdit,
+        sinceHideMs: s.lastHide === null ? null : now - s.lastHide,
+      })
+    ) {
+      if (!e.repeat) {
+        s.lastHide = null;
+        intents.push({ undo: true });
+      }
+    } else if (isKey(e, 'keys')) {
+      // ⌘/: the Launcher Keys page (pushed as a view by the panel).
+      if (!e.repeat) intents.push({ keys: true });
+    } else if (isKey(e, 'actions')) {
       if (item && item.actions.length > 0) intents.push({ openActions: item.id });
     } else if (commandOnly && rowOfKey(e.key) !== null) {
       if (!e.repeat) run(intents, s.rows[rowOfKey(e.key) ?? -1]);
@@ -235,7 +283,7 @@ function page() {
       if (!e.metaKey) run(intents, item);
       else run(intents, item, undefined, true);
     } else if (e.key === 'Escape') {
-      const esc = escapeStep({ panel: false, view: false, inJobs: false, text: s.query, held: false });
+      const esc = escapeStep({ panel: false, view: false, inJobs: false, text: s.query, held: false, key: s.escapeKey });
       if (esc === 'clear-text') {
         s.query = '';
         s.selectedId = null;
@@ -271,6 +319,8 @@ function page() {
       now = until;
     } else if ('answer' in step) {
       // launcher.run answered, for the last run.
+      // Hidden or disabled, with a note that ⌘Z undoes it.
+      if (step.answer.hid) s.lastHide = now;
       if (step.answer.confirm) setConfirming(s.lastRun);
       else setConfirming(null);
     } else if ('panel' in step) {
@@ -282,6 +332,8 @@ function page() {
     else if ('shown' in step) {
       s.past = step.shown.past;
       setConfirmTime(step.shown.confirmMs);
+      s.moveKeys = step.shown.moveKeys ?? { ...DEFAULT_MOVE_KEYS };
+      s.escapeKey = step.shown.escapeKey ?? 'clear-first';
     } else if ('hide' in step) {
       hold.stop();
       s.query = '';
@@ -291,6 +343,7 @@ function page() {
       setConfirming(null);
       s.pressed = false;
       s.lastEdit = 0;
+      s.lastHide = null;
       s.recall = null;
       s.views = 0;
     } else throw new Error(`unknown step ${JSON.stringify(step)}`);
@@ -323,12 +376,31 @@ const cmd = (k, mods = {}) => key(k, { meta: true, ...mods });
 const wait = (ms) => ({ wait: ms });
 const rows = (...names) => ({ rows: names });
 const type = (text) => ({ type: text });
-const show = (past = ['saf', 'report', 'notes'], confirmMs = 2000) => ({ shown: { past, confirmMs } });
+const show = (past = ['saf', 'report', 'notes'], confirmMs = 2000, more = {}) => ({ shown: { past, confirmMs, ...more } });
+const ctrl = (k) => key(k, { ctrl: true });
+const many = (...names) => ({ rows: names });
+const TEN = ['safari', 'slack', 'report', 'notes', 'search', 'trash', 'sleep', 'bare', 'mail', 'maps', 'music', 'news'];
 
 const scripted = {
   'down wraps': [show(), rows('safari', 'slack', 'report'), down, down, down, down],
   'up wraps from the first': [show([]), rows('safari', 'slack', 'report'), up, up],
   'ctrl-n and ctrl-p move': [rows('safari', 'slack', 'report'), key('n', { ctrl: true }), key('n', { ctrl: true }), key('p', { ctrl: true })],
+  'ctrl-j and ctrl-k are the field\'s until turned on': [show([]), rows('safari', 'slack', 'report'), ctrl('j'), ctrl('j'), ctrl('k')],
+  'ctrl-j and ctrl-k move once on': [show([], 2000, { moveKeys: { ctrlNP: true, ctrlJK: true } }), rows('safari', 'slack', 'report'), ctrl('j'), ctrl('j'), ctrl('k'), ctrl('n')],
+  'ctrl-n and ctrl-p turned off': [show([], 2000, { moveKeys: { ctrlNP: false, ctrlJK: false } }), rows('safari', 'slack', 'report'), ctrl('n'), ctrl('p'), down],
+  'a set of ctrl keys with shift is another key': [rows('safari', 'slack'), key('N', { ctrl: true, shift: true })],
+  'page keys move a page and stop at the ends': [show([]), many(...TEN), key('PageDown'), key('PageDown'), key('PageDown'), key('PageUp'), key('PageUp'), key('PageUp')],
+  'page keys with no rows': [key('PageDown'), key('PageUp')],
+  'page up never recalls': [show(), many(...TEN), key('PageUp'), down, key('PageUp')],
+  'escape set to close hides at once': [show([], 2000, { escapeKey: 'close' }), type('saf'), rows('safari'), esc],
+  'escape set to close still closes the panel first': [show([], 2000, { escapeKey: 'close' }), type('saf'), rows('safari'), cmd('k'), { panel: true }, esc, esc],
+  'escape set to close leaves a view at once': [show([], 2000, { escapeKey: 'close' }), rows('safari'), { view: 'push' }, esc],
+  'undo just after hiding a row, whatever is typed': [type('sle'), rows('sleep'), cmd('k'), { panel: true }, { panel: false }, { answer: { confirm: false, hid: true } }, cmd('z'), cmd('z')],
+  'typing after hiding hands undo back to the field': [type('sle'), rows('sleep'), { answer: { confirm: false, hid: true } }, wait(500), type('slee'), cmd('z')],
+  'undo long after hiding is the field\'s': [type('sle'), rows('sleep'), { answer: { confirm: false, hid: true } }, wait(10_001), cmd('z')],
+  'a hide is forgotten once the panel hides': [type('sle'), rows('sleep'), { answer: { confirm: false, hid: true } }, { hide: true }, type('x'), cmd('z')],
+  'command-slash asks for the keys page': [rows('safari'), cmd('/'), cmd('/', { shift: true }), cmd('/', { repeat: true })],
+  'command-slash in a view does nothing': [{ view: 'push' }, cmd('/')],
   'shifted arrows do not move': [rows('safari', 'slack'), key('ArrowDown', { shift: true }), key('ArrowDown', { meta: true })],
   'moving with no rows': [down, up, enter],
   'a late row before a key takes the first place': [type('re'), rows('report'), rows('safari', 'report')],
@@ -409,6 +481,12 @@ const pool = [
   () => cmd('z'),
   () => key('Tab'),
   () => key('x'),
+  () => key('PageDown'),
+  () => key('PageUp'),
+  () => ctrl('n'),
+  () => ctrl('j'),
+  () => cmd('/'),
+  () => ({ answer: { confirm: false, hid: true } }),
   () => wait(150),
   () => wait(2100),
   () => ({ answer: { confirm: true } }),
@@ -418,12 +496,17 @@ const pool = [
   () => ({ blur: true }),
 ];
 const textPool = ['s', 'sa', 'saf', 'rep', 'goo', '', ' '];
-const rowPool = [['safari', 'slack'], ['report', 'notes'], ['search', 'safari', 'report'], ['trash'], [], ['slack', 'safari', 'search', 'notes']];
+const rowPool = [TEN, ['safari', 'slack'], ['report', 'notes'], ['search', 'safari', 'report'], ['trash'], [], ['slack', 'safari', 'search', 'notes']];
 const random = {};
 for (let n = 0; n < 40; n += 1) {
   const r = seeded(0x5eed + n * 7919);
   const pick = (list) => list[Math.floor(r() * list.length)];
-  const steps = [show(pick([[], ['saf'], ['saf', 'rep', 'goo']]), pick([2000, 5000]))];
+  const steps = [
+    show(pick([[], ['saf'], ['saf', 'rep', 'goo']]), pick([2000, 5000]), {
+      moveKeys: { ctrlNP: r() < 0.7, ctrlJK: r() < 0.5 },
+      escapeKey: pick(['clear-first', 'clear-first', 'close']),
+    }),
+  ];
   const length = 12 + Math.floor(r() * 14);
   for (let i = 0; i < length; i += 1) {
     const roll = r();
@@ -449,7 +532,8 @@ const escape = [];
 for (const panel of [false, true])
   for (const view of [false, true])
     for (const text of ['', 'a'])
-      escape.push({ panel, view, text, step: escapeStep({ panel, view, inJobs: false, text, held: false }) });
+      for (const key of ['clear-first', 'close'])
+        escape.push({ panel, view, text, key, step: escapeStep({ panel, view, inJobs: false, text, held: false, key }) });
 
 const tab = [];
 for (const shift of [false, true])
@@ -472,14 +556,51 @@ for (const query of ['', 'a'])
   for (const selected of [0, 1])
     for (const busy of [false, true]) starts.push({ query, selected, view: busy, starts: startsRecall({ query, selected, cards: false, busy }) });
 
-const keySteps = [];
-for (const k of ['ArrowDown', 'ArrowUp', 'n', 'p', 'a'])
-  for (const ctrl of [false, true])
-    for (const shift of [false, true])
-      for (const meta of [false, true]) {
-        const e = { key: k, ctrlKey: ctrl, shiftKey: shift, metaKey: meta, altKey: false };
-        keySteps.push({ key: k, ctrl, shift, meta, step: keyStep(e) });
-      }
+const SETS = [
+  { ctrlNP: true, ctrlJK: false },
+  { ctrlNP: false, ctrlJK: true },
+  { ctrlNP: true, ctrlJK: true },
+  { ctrlNP: false, ctrlJK: false },
+];
+const moves = [];
+for (const sets of SETS)
+  for (const k of ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'n', 'p', 'j', 'k', 'N', 'K', 'a'])
+    for (const ctrl of [false, true])
+      for (const shift of [false, true])
+        for (const meta of [false, true])
+          for (const alt of [false, true]) {
+            const e = { key: k, ctrlKey: ctrl, shiftKey: shift, metaKey: meta, altKey: alt };
+            moves.push({ sets, key: k, ctrl, shift, meta, alt, move: moveFor(e, sets) });
+          }
+
+const moved = [];
+for (const count of [0, 1, 5, 8, 9, 20])
+  for (const selected of [0, 1, 4, 8, 12, 19])
+    for (const move of ['down', 'up', 'page-down', 'page-up']) {
+      if (count > 0 && selected >= count) continue;
+      moved.push({ move, selected, count, index: movedIndex(move, selected, count) });
+    }
+
+const undo = [];
+for (const typed of [false, true])
+  for (const sinceEditMs of [0, 400, UNDO_KEY_MS, UNDO_KEY_MS + 1, 60_000])
+    for (const sinceHideMs of [null, -5, 0, 300, 500, UNDO_KEY_MS, UNDO_KEY_MS + 1])
+      undo.push({ typed, sinceEditMs, sinceHideMs, launchers: undoKeyIsLaunchers({ typed, sinceEditMs, sinceHideMs }) });
+
+// The Launcher Keys page: every key listed, and the page for each setting
+// of the ⌃ keys.
+const chordIds = new Map(Object.entries(CHORDS).map(([id, spec]) => [spec, id]));
+const named = Object.entries(CHORDS).map(([id, { group, chord, does }]) => ({ id, group, chord: chord.join(''), does }));
+const seen = new Map();
+const keyRows = launcherKeys().map((row) => {
+  const chords = row.chords.map((chord) => chord.join(''));
+  const match = named.find((n) => !row.set && n.group === row.group && n.does === row.does && chords.length === 1 && n.chord === chords[0]);
+  const base = match ? match.id : row.set ? `${row.set}-${chords[0]}` : `${row.group}-${chords.join('-')}`;
+  const n = (seen.get(base) ?? 0) + 1;
+  seen.set(base, n);
+  return { id: n === 1 ? base : `${base}-${n}`, group: row.group, chords, does: row.does, set: row.set ?? null };
+});
+const keysViews = SETS.map((sets) => ({ sets, view: keysView(sets) }));
 
 // What the page's secondaryOf said for each row: the core says it now.
 const secondaryRef = Object.fromEntries(Object.entries(ROWS).map(([name, item]) => [name, secondaryOf(item)]));
@@ -491,6 +612,9 @@ const golden = {
     confirmMs: CONFIRM_MS,
     confirmTimes: [...CONFIRM_TIMES],
     undoKeyMs: UNDO_KEY_MS,
+    pageRows: PAGE_ROWS,
+    defaultMoveKeys: DEFAULT_MOVE_KEYS,
+    keysViewId: KEYS_VIEW_ID,
   },
   rows: ROWS,
   secondaryRef,
@@ -498,11 +622,45 @@ const golden = {
   tab,
   recall,
   starts,
-  keySteps,
+  moves,
+  moved,
+  undo,
+  keyRows,
+  keysViews,
   rowShortcut: [-1, 0, 1, 8, 9, 20].map((index) => ({ index, key: rowShortcut(index) })),
   rowOfKey: ['0', '1', '5', '9', 'a', '10', 'k'].map((k) => ({ key: k, row: rowOfKey(k) })),
   sequences,
 };
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(golden, null, 1) + '\n');
+
+// The table the native Launcher Keys page is written from.
+{
+  const { swiftHeader } = await import('./lib/swift.mjs');
+  const str = (v) => JSON.stringify(v).replace(/\$/g, '\\$');
+  const lines = [swiftHeader('scripts/gen-golden-keys.mjs', "reference/offlane-app (renderer/launcher/keys.ts) and its offlane-core (moveKeys.ts, commands.ts)")];
+  lines.push('/// Every key the Launcher Keys page of the reference lists, by group, in');
+  lines.push('/// its order: what is pressed (each way, as symbols) and what it does.');
+  lines.push('public enum LauncherKeysTable {');
+  lines.push('    public struct Row: Sendable, Equatable {');
+  lines.push('        public let id: String');
+  lines.push('        public let group: String');
+  lines.push('        public let chords: [String]');
+  lines.push('        public let does: String');
+  lines.push('        /// The set of ⌃ keys it belongs to, which may be off.');
+  lines.push('        public let set: String?');
+  lines.push('    }');
+  lines.push('');
+  lines.push(`    public static let title = ${str(keysViews[0].view.title)}`);
+  lines.push(`    public static let viewId = ${str(KEYS_VIEW_ID)}`);
+  lines.push(`    public static let groups: [(id: String, title: String)] = [${KEY_GROUPS.map((g) => `(${str(g)}, ${str(KEY_GROUP_TITLES[g])})`).join(', ')}]`);
+  lines.push(`    public static let sets: [(id: String, title: String)] = [${MOVE_KEY_SETS.map((g) => `(${str(g)}, ${str(moveSetTitle(g))})`).join(', ')}]`);
+  lines.push('    public static let rows: [Row] = [');
+  for (const row of keyRows) {
+    lines.push(`        Row(id: ${str(row.id)}, group: ${str(row.group)}, chords: [${row.chords.map(str).join(', ')}], does: ${str(row.does)}, set: ${row.set ? str(row.set) : 'nil'}),`);
+  }
+  lines.push('    ]');
+  lines.push('}');
+  writeFileSync(join(root, 'Sources/LauncherKit/State/LauncherKeysTable.swift'), lines.join('\n') + '\n');
+}
 console.log(`keys.json: ${sequences.length} sequences, ${sequences.reduce((n, s) => n + s.steps.length, 0)} steps`);

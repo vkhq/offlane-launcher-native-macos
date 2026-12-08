@@ -99,7 +99,7 @@ export function Menu({
 
   if (!body) return null;
   return createPortal(
-    <div className="flex h-screen flex-col text-launcher-ink">
+    <div className="flex h-full flex-col text-launcher-ink">
       <input
         ref={inputRef}
         role="combobox"

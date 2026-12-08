@@ -1,7 +1,9 @@
 import { useMemo, useRef } from 'react';
 
 import type { FileKind } from 'offlane-core/shared/fileKinds';
+import type { CalcSpanKind } from 'offlane-core/shared/launcher/calc/highlight';
 import { CALC_ANSWER_ID } from 'offlane-core/shared/launcher/calc/types';
+import { spansOf } from '../../shared/launcher/calcSpans';
 import {
   CLIP_LABELS,
   type ClipKind,
@@ -25,6 +27,7 @@ import {
   tickable,
   type Ticks,
 } from '../../shared/launcher/multiSelect';
+import { type Swatch, swatchOf } from '../../shared/launcher/swatch';
 import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 import { COPIED_LINK_ID } from 'offlane-core/shared/launcher/urls';
 import {
@@ -205,6 +208,56 @@ export function ClipSample({
   );
 }
 
+/**
+ * A calculation's colour in its row's tile, in place of the calculator's
+ * picture. A contrast shows the text's colour as a dot on its ground, a
+ * quarter of the tile in radius: the less the two differ, the less of the
+ * dot is seen. Not announced: the row's title already says the colour, or
+ * the ratio, in words.
+ */
+function CalcSwatch({ swatch }: { swatch: Swatch }) {
+  // As SVG's fills: each is a colour, checked by swatchOf.
+  return (
+    <svg
+      viewBox="0 0 4 4"
+      aria-hidden
+      className="size-launcher-tile shrink-0 overflow-hidden rounded-launcher-tile-css squircle border border-launcher-line"
+    >
+      <rect width="4" height="4" fill={swatch.ground} />
+      {swatch.text && <circle cx="2" cy="2" r="1" fill={swatch.text} />}
+    </svg>
+  );
+}
+
+/** The colour of each kind of part. A number and plain text keep their
+ *  line's own. */
+const SPAN_COLOURS: Record<CalcSpanKind, string> = {
+  number: '',
+  text: '',
+  unit: 'text-launcher-calc-unit',
+  operator: 'text-launcher-calc-operator',
+};
+
+/**
+ * A row's line: a calculation's with its units and operators coloured, any
+ * other as it is. The colours add nothing that isn't in the words, so the
+ * line reads the same aloud, and the parts leave no gaps in it.
+ */
+function CalcLine({ line, parts }: { line: string; parts: unknown }) {
+  const spans = spansOf(line, parts);
+  if (!spans) return line;
+  // A line's parts never change places: where each is names it.
+  return spans.map(({ text, kind }, index) =>
+    SPAN_COLOURS[kind] ? (
+      <span key={index} className={SPAN_COLOURS[kind]}>
+        {text}
+      </span>
+    ) : (
+      text
+    ),
+  );
+}
+
 /** The alias a row goes by: one the person gave it, or its own (a
  *  snippet's keyword). */
 const aliasOf = (
@@ -318,6 +371,7 @@ export function ResultList({
               const answer = item.id === CALC_ANSWER_ID;
               const shortcut = numbered ? rowShortcut(index) : null;
               const ticked = ticks?.ids.includes(item.id) ?? false;
+              const swatch = swatchOf(item);
               return (
                 <div
                   key={item.id}
@@ -385,6 +439,8 @@ export function ResultList({
                       item={item}
                       className="size-launcher-tile shrink-0 overflow-hidden rounded-launcher-tile-css squircle border border-launcher-line"
                     />
+                  ) : swatch ? (
+                    <CalcSwatch swatch={swatch} />
                   ) : ticked ? (
                     // A file chosen with others.
                     <span className="flex size-launcher-tile shrink-0 items-center justify-center rounded-launcher-tile-css squircle bg-brand">
@@ -398,13 +454,16 @@ export function ResultList({
                   <span
                     className={`truncate text-launcher-ink ${answer ? 'text-launcher-answer' : ''} ${isFile(item) || item.source === 'calc' ? 'max-w-[70%] shrink-0' : ''}`}
                   >
-                    {item.title}
+                    <CalcLine line={item.title} parts={item.calc?.title} />
                   </span>
                   {item.subtitle && (
                     <span
                       className={`text-launcher-soft ${isFile(item) || item.source === 'calc' ? 'min-w-0 truncate' : 'shrink-0'}`}
                     >
-                      {item.subtitle}
+                      <CalcLine
+                        line={item.subtitle}
+                        parts={item.calc?.subtitle}
+                      />
                     </span>
                   )}
                   {aliasOf(item, aliases) &&

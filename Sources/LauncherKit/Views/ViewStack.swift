@@ -24,6 +24,9 @@ public struct OpenView: Sendable, Equatable {
     public init(viewId: String, view: Contract.LauncherView) {
         self.viewId = viewId
         self.view = view
+        // What a list's field holds as it opens, where the core found
+        // text to start with.
+        if case .list(let list) = view, let query = list.query { self.query = query }
     }
 
     /// The list view, if it is one.
@@ -244,6 +247,14 @@ public struct ViewStack: Sendable, Equatable {
                     open.view = .list(list)
                     open.searched = nil
                 }
+            }
+        case .setSearch(let p):
+            // What is typed and chosen changed by the core: its rows
+            // follow in a patch of their own, so nothing is searched again.
+            update(p.viewId) { open in
+                guard open.list != nil else { return }
+                open.query = p.payload.query
+                if let filter = p.payload.filter { open.filter = filter }
             }
         case .unknown:
             break

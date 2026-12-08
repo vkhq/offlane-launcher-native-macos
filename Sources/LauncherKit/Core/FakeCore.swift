@@ -38,11 +38,37 @@ public struct FakeScenario: Sendable, Equatable {
         public var search: SearchAnswer
         public var past: [String]
         public var confirmMs: Int
+        /// The sets of ⌃ keys that move the selection.
+        public var moveKeys: Contract.MoveKeys
+        /// What Esc does with something typed.
+        public var escapeKey: Contract.LauncherSettingsStateEscapeKey
+        public var interfaceSize: Contract.LauncherSettingsStateInterfaceSize
+        public var slimStart: Bool
+        /// The first-run walkthrough's step, while it isn't done.
+        public var walkthrough: Contract.Walkthrough?
+        /// What the walkthrough's button leads to, by the step it is
+        /// pressed on; a step not here ends the walkthrough.
+        public var walkNext: [String: Contract.Walkthrough]
+        /// `launcher.shown` says the panel's place was kept.
+        public var kept: Bool
 
-        public init(search: SearchAnswer = SearchAnswer(), past: [String] = [], confirmMs: Int = 2000) {
+        public init(
+            search: SearchAnswer = SearchAnswer(), past: [String] = [], confirmMs: Int = 2000,
+            moveKeys: Contract.MoveKeys = Contract.MoveKeys(ctrlNP: true, ctrlJK: false),
+            escapeKey: Contract.LauncherSettingsStateEscapeKey = .clearFirst,
+            interfaceSize: Contract.LauncherSettingsStateInterfaceSize = .default, slimStart: Bool = false,
+            walkthrough: Contract.Walkthrough? = nil, walkNext: [String: Contract.Walkthrough] = [:], kept: Bool = false
+        ) {
             self.search = search
             self.past = past
             self.confirmMs = confirmMs
+            self.moveKeys = moveKeys
+            self.escapeKey = escapeKey
+            self.interfaceSize = interfaceSize
+            self.slimStart = slimStart
+            self.walkthrough = walkthrough
+            self.walkNext = walkNext
+            self.kept = kept
         }
     }
 
@@ -196,6 +222,9 @@ public actor FakeCore {
     public private(set) var problems: [String] = []
     /// The settings as the launcher changed them.
     public private(set) var settings: Contract.LauncherSettingsState?
+    /// The walkthrough's step once its button or Skip was pressed.
+    private var walkthrough: Contract.Walkthrough?
+    private var walked = false
     /// The menu as pausing clipboard history and cancelling timers changed it.
     public private(set) var menu: Contract.LauncherMenu?
     /// What the screen told with `launcher.context`, merged.
@@ -557,10 +586,25 @@ public actor FakeCore {
             let shown = scenario.shown ?? FakeScenario.Shown()
             return encoded(Contract.LauncherState(
                 enabledExternal: [], ready: [], cantRun: [:], frecency: [:], affinity: [:], aliases: [:],
-                quicklinks: [], locale: "en", clipboardHistory: settings?.clipboardHistory.enabled ?? false,
+                quicklinks: [], locale: "en", numbers: Contract.NumberStyle(decimal: ".", group: ","),
+                clipboardHistory: settings?.clipboardHistory.enabled ?? false,
                 pins: Contract.PinState(pinned: [], hidden: []),
-                returnOnFile: settings?.returnOnFile ?? .open, confirmMs: shown.confirmMs, past: shown.past,
-                hints: []))
+                returnOnFile: settings?.returnOnFile ?? .open, confirmMs: shown.confirmMs,
+                moveKeys: settings?.moveKeys ?? shown.moveKeys, escapeKey: settings?.escapeKey ?? shown.escapeKey,
+                interfaceSize: settings?.interfaceSize ?? shown.interfaceSize,
+                slimStart: settings?.slimStart ?? shown.slimStart, matchStrictness: .default,
+                noMatchRows: Contract.NoMatchRows(order: [], hidden: []), past: shown.past,
+                hints: [], walkthrough: walked ? walkthrough : shown.walkthrough))
+        case Contract.Methods.Shown.name:
+            return encoded(Contract.ShownAnswer(kept: scenario.shown?.kept ?? false))
+        case Contract.Methods.WalkthroughNext.name:
+            walked = true
+            walkthrough = scenario.shown?.walkNext[text("from")]
+            return encoded(walkthrough)
+        case Contract.Methods.WalkthroughSkip.name:
+            walked = true
+            walkthrough = nil
+            return .success(.null)
         case Contract.Methods.Actions.name:
             return encoded(scenario.actions[text("itemId")] ?? [])
         case Contract.Methods.Run.name:
@@ -638,7 +682,7 @@ public actor FakeCore {
                 }
             }
             return .success(.null)
-        case Contract.Methods.Shown.name, Contract.Methods.Hidden.name, Contract.Methods.Searched.name,
+        case Contract.Methods.Hidden.name, Contract.Methods.Searched.name,
              Contract.Methods.HoldHistory.name, Contract.Methods.Say.name, Contract.Methods.SettingsResetLearning.name:
             return .success(.null)
         case let method where method.hasPrefix("launcher.settings.") || method.hasPrefix("launcher.bindings.")
@@ -748,6 +792,13 @@ public actor FakeCore {
         if let value = patch.useFinderSelection { state.useFinderSelection = value }
         if let value = patch.showInMenuBar { state.showInMenuBar = value }
         if let value = patch.showOn { state.showOn = value }
+        if let value = patch.escapeKey { state.escapeKey = value }
+        if let value = patch.interfaceSize { state.interfaceSize = value }
+        if let value = patch.slimStart { state.slimStart = value }
+        if let value = patch.faviconSource { state.faviconSource = value }
+        if let value = patch.decimalSeparator { state.decimalSeparator = Contract.DecimalSetting(rawValue: value.rawValue) }
+        if let value = patch.moveKeys?.ctrlNP { state.moveKeys.ctrlNP = value }
+        if let value = patch.moveKeys?.ctrlJK { state.moveKeys.ctrlJK = value }
         if let value = patch.notifyRuns { state.notifyRuns = value }
         if let value = patch.saveResults { state.saveResults = value }
         if let value = patch.confirmSeconds { state.confirmSeconds = value }

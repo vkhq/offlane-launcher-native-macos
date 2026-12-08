@@ -1,19 +1,28 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import type { ExternalToolId } from 'offlane-core/shared/externalTools';
 import {
+  arrangeFallbacks,
+  DEFAULT_NO_MATCH,
   fallbackItems,
+  type NoMatchRows,
   SEARCH_FILES_ID,
 } from 'offlane-core/shared/launcher/fallbacks';
+import {
+  type EscapeKey,
+  type InterfaceSize,
+  showsSlim,
+} from 'offlane-core/shared/launcher/panel';
 import { settingItems } from 'offlane-core/shared/launcher/settingsPanes';
+import { separatorsOf } from 'offlane-core/shared/launcher/calc/nl';
+import type { NumberStyle } from 'offlane-core/shared/launcher/calc/numbers';
 import { CALC_ANSWER_ID } from 'offlane-core/shared/launcher/calc/types';
 import {
   orderActions,
   secondaryOf,
 } from 'offlane-core/shared/launcher/commands';
 import { firstSelected } from 'offlane-core/shared/launcher/finished';
-import { UNDO_KEY_MS } from 'offlane-core/shared/launcher/undo';
 import {
   confirmTime,
   setConfirmTime,
@@ -58,7 +67,11 @@ import type {
   LauncherSettings,
   RunResult,
 } from 'offlane-core/shared/launcher/types';
-import { isAlias } from 'offlane-core/shared/launcher/rank';
+import { isAlias, type Strictness } from 'offlane-core/shared/launcher/rank';
+import {
+  DEFAULT_MOVE_KEYS,
+  type MoveKeys,
+} from 'offlane-core/shared/launcher/moveKeys';
 import {
   type QuickJob,
   type QuickJobAction,
@@ -89,6 +102,8 @@ import {
 } from 'offlane-core/shared/launcher/pastSearches';
 import type { TypedAnswer } from 'offlane-core/shared/launcher/params';
 import { toolsToSuggest } from '../../shared/launcher/suggestions';
+import { TAGGED_HEADING, taggedRows } from '../../shared/launcher/tagged';
+import { undoKeyIsLaunchers } from '../../shared/launcher/undoKey';
 import {
   firstChoice,
   fitsTool,
@@ -104,6 +119,11 @@ import type { FormValues } from 'offlane-core/shared/launcher/views';
 import { AUTOMATION_REFUSED_ID } from 'offlane-core/shared/launcher/systemCommands';
 import { newTimerItem, readTimer } from 'offlane-core/shared/launcher/timers';
 import { copiedLinkItem, offersLink } from 'offlane-core/shared/launcher/urls';
+import type {
+  WalkStep,
+  Walkthrough,
+} from 'offlane-core/shared/launcher/walkthrough';
+import { walkPlace } from '../../shared/launcher/walkthrough';
 import { MapPin, Search } from '../components/icons';
 import { useLauncherCoreAway } from '../coreState';
 import { ActionPanel } from './ActionPanel';
@@ -112,7 +132,16 @@ import { HeldChip } from './HeldChip';
 import { ToolChip } from './ToolChip';
 import { useDrop } from './useDrop';
 import { focusedJob, focusJobs, JobCards } from './JobCards';
-import { keyedAction, keyStep } from './keys';
+import {
+  KEYS_VIEW_ID,
+  keyedAction,
+  keysView,
+  lineStep,
+  moveFor,
+  movedIndex,
+  isKey,
+  reloads,
+} from './keys';
 import { answerItem, useCalculator } from './providers/calculator';
 import { commandItems, launcherSettingsItem } from './providers/commands';
 import {
@@ -128,6 +157,7 @@ import {
 import { ResultList, RESULTS_ID, resultId } from './ResultList';
 import {
   type Learnt,
+  MAX_RESULTS,
   useMainResults,
   useSearch,
   useSuggestions,
@@ -137,6 +167,7 @@ import { DetailView } from './views/DetailView';
 import { FormView } from './views/FormView';
 import { ListView } from './views/ListView';
 import { useViewStack } from './views/useViewStack';
+import { focusWalkCard, WalkCard, WalkPage } from './Walkthrough';
 
 /** How many files are listed among other results. */
 const INLINE_FILES = 5;
@@ -181,8 +212,11 @@ export function LauncherApp() {
   });
   /** The links the person saved. */
   const [quicklinks, setQuicklinks] = useState<QuicklinkSummary[]>([]);
-  /** How macOS is set to write numbers. */
+  /** How macOS is set to write dates and times. */
   const [locale, setLocale] = useState<string>();
+  /** How the calculator reads and writes numbers: the Region's way, or with
+   *  the decimal sign chosen in Settings. */
+  const [numberStyle, setNumberStyle] = useState<NumberStyle>();
   /** Whether clipboard history is on: its command and `c ` are there. */
   const [clipboardOn, setClipboardOn] = useState(false);
   /** What is pinned to the top of the empty launcher, and what is hidden. */
@@ -193,6 +227,8 @@ export function LauncherApp() {
   const recall = useRef<Recall>(null);
   /** The first-run hints still to show. */
   const [hints, setHints] = useState<HintId[]>([]);
+  /** The step of the first-run walkthrough to show, until it is done. */
+  const [walkthrough, setWalkthrough] = useState<Walkthrough | null>(null);
   /** The screenshot or download made just now, as main offered it. */
   const [justNow, setJustNow] = useState<LauncherItem | null>(null);
   /** The item selected as last drawn, for a row that comes late. */
@@ -200,6 +236,19 @@ export function LauncherApp() {
   /** What ↵ does on a file found, as Settings › Launcher says. */
   const [returnOnFile, setReturnOnFile] =
     useState<LauncherSettings['returnOnFile']>('open');
+  /** What Esc does with something typed, as Settings › Launcher says. */
+  const [escapeKey, setEscapeKey] = useState<EscapeKey>('clear-first');
+  /** How large the panel is drawn; main makes its window to match. */
+  const [interfaceSize, setInterfaceSize] = useState<InterfaceSize>('default');
+  /** Slim Start: only the search field shows until something is typed. */
+  const [slimStart, setSlimStart] = useState(false);
+  /** How strictly what is typed is matched. */
+  const [strictness, setStrictness] = useState<Strictness>('default');
+  /** Which rows are offered for whatever was typed, and in what order. */
+  const [noMatchRows, setNoMatchRows] = useState<NoMatchRows>(DEFAULT_NO_MATCH);
+  /** The sets of ⌃ keys that move the selection, as Settings › Launcher
+   *  has them. */
+  const [moveKeys, setMoveKeys] = useState<MoveKeys>(DEFAULT_MOVE_KEYS);
   const commands = useMemo(
     () =>
       clipboardOn
@@ -250,6 +299,9 @@ export function LauncherApp() {
   /** When what is typed was last changed by typing: ⌘Z just after that,
    *  in an empty field, is the field's own (to bring the text back). */
   const lastEdit = useRef(0);
+  /** When a row was last hidden or disabled from the ⌘K menu this show:
+   *  ⌘Z just after brings it back, whatever is typed. */
+  const lastHide = useRef<number | null>(null);
   /** A key was pressed this show: a run's row that comes after that
    *  doesn't take the selection from under it. */
   const pressed = useRef(false);
@@ -323,6 +375,7 @@ export function LauncherApp() {
     files,
     outputs,
     clips,
+    fallbacks: scriptFallbacks,
     // Nothing is searched for while something is held: only what can be
     // done with it is listed.
   } = useMainResults(
@@ -335,23 +388,47 @@ export function LauncherApp() {
   // "o gif" searches only outputs for "gif"; and so on.
   const { scope, text } = parseScope(query, { clipboard: clipboardOn });
   // Not of only one kind of thing, nor with files attached.
+  // "#work": the quicklinks tagged work, and nothing else, if there are any.
+  const tagged = useMemo(
+    () =>
+      scope || attached || toolFirst
+        ? null
+        : taggedRows(
+            query,
+            quicklinks,
+            { ...learnt, now: Date.now() },
+            MAX_RESULTS,
+          ),
+    [scope, attached, toolFirst, query, quicklinks, learnt],
+  );
   // "yt cats": the quicklink that goes by yt, first, filled with cats.
   const alias = useMemo(
     () =>
-      scope || attached || toolFirst ? null : matchAlias(query, quicklinks),
-    [scope, attached, toolFirst, query, quicklinks],
+      scope || attached || toolFirst || tagged
+        ? null
+        : matchAlias(query, quicklinks),
+    [scope, attached, toolFirst, tagged, query, quicklinks],
   );
   const calc = useCalculator(
-    scope || attached || alias || toolFirst ? null : query,
+    scope || attached || alias || toolFirst || tagged ? null : query,
     locale,
+    numberStyle,
   );
   // "timer 25m": the row that starts it, first.
   const timer = useMemo(
     () =>
-      scope || attached || alias || toolFirst ? null : readTimer(query, locale),
-    [scope, attached, alias, toolFirst, query, locale],
+      scope || attached || alias || toolFirst || tagged
+        ? null
+        : readTimer(query, locale),
+    [scope, attached, alias, toolFirst, tagged, query, locale],
   );
-  const results = useSearch({ scope, text }, items, learnt, fromMain);
+  const results = useSearch(
+    { scope, text },
+    items,
+    learnt,
+    fromMain,
+    strictness,
+  );
   // Files held and something typed: main reads it as settings, if it can.
   const asksTyped =
     attached?.what === 'files' && !adding && query.trim() !== '';
@@ -457,6 +534,7 @@ export function LauncherApp() {
     if (scope === 'clipboard') {
       return [{ heading: 'Clipboard History', items: clips }];
     }
+    if (tagged) return [{ heading: TAGGED_HEADING, items: tagged }];
     // What goes by just what is typed comes before even a copied link.
     // Looked for in the whole list: with the apps on top, it needn't be first.
     const aliased = searching
@@ -489,16 +567,26 @@ export function LauncherApp() {
       hits.length > 0 ||
       files.items.length > 0 ||
       files.done;
+    // The person's scripts that take what is typed come last, unless
+    // Settings › Launcher orders the rows another way; rows hidden there
+    // are left out.
     const fallbacks = {
       heading: `Use “${text.trim()}” with…`,
-      items: ready ? fallbackItems : [],
+      items: ready
+        ? arrangeFallbacks([...fallbackItems, ...scriptFallbacks], noMatchRows)
+        : [],
     };
     const suggested = new Set(list.map(({ id }) => id));
     return searching
       ? [
           { heading: 'Permission Needed', items: allow },
           { heading: 'Timer', items: timer ? [newTimerItem(timer)] : [] },
-          { heading: 'Calculator', items: calc ? [answerItem(calc)] : [] },
+          {
+            heading: 'Calculator',
+            items: calc
+              ? [answerItem(calc, numberStyle ?? separatorsOf(locale))]
+              : [],
+          },
           { heading: 'Results', items: hits },
           // The first few: Search Files lists them all.
           { heading: 'Files', items: files.items.slice(0, INLINE_FILES) },
@@ -533,6 +621,9 @@ export function LauncherApp() {
     suggestions,
     timer,
     calc,
+    locale,
+    numberStyle,
+    tagged,
     alias,
     refused,
     learnt.aliases,
@@ -555,10 +646,34 @@ export function LauncherApp() {
     files.items,
     files.done,
     finished,
+    scriptFallbacks,
+    noMatchRows,
   ]);
+  // Slim Start: only the search field shows, and there are no rows, until
+  // something is typed, unless there is something that has to be seen. The
+  // core decides (showsSlim), as it does for every launcher.
+  const slim = showsSlim(slimStart, {
+    query,
+    held: attached !== null || toolFirst !== null || dragging !== null,
+    views: view ? 1 : 0,
+    walkthrough: walkthrough !== null,
+    runs: finished.length > 0 || jobs.length > 0,
+    note:
+      refused !== null ||
+      finder !== null ||
+      toast !== null ||
+      coreAway !== null,
+  });
+  // Main makes the panel as tall as what shows.
+  useLayoutEffect(() => window.launcher.slim(slim), [slim]);
+  // The size everything is drawn at: a token of the launcher's CSS, by name.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.launcherSize = interfaceSize;
+  }, [interfaceSize]);
   // What was pinned, at the top of the empty launcher; what was hidden,
   // nowhere; and the first-run hints, after everything else.
   const sections = useMemo(() => {
+    if (slim) return [];
     const arranged = arrangePins(
       listed,
       pinState,
@@ -603,6 +718,7 @@ export function LauncherApp() {
     view,
     finished.length,
     jobs.length,
+    slim,
   ]);
   const rows = useMemo(
     () => sections.flatMap((section) => section.items),
@@ -772,6 +888,11 @@ export function LauncherApp() {
           setQuery('');
           setSelectedId(null);
         }
+        // Done, with a note that ⌘Z undoes it: so it does, for a while,
+        // though what found the row is still typed.
+        if (chosen === 'hide-item' && result.kind === 'done' && result.toast) {
+          lastHide.current = Date.now();
+        }
         if (result.kind === 'done' && result.confirm) {
           setConfirming(chosen);
           // From its row: said in the footer.
@@ -805,15 +926,22 @@ export function LauncherApp() {
         setToast(error instanceof Error ? error.message : String(error));
       });
 
-  /** ⌘Z: the run that just ended is undone, and what was done is said. */
-  const undoLatest = () =>
+  /** ⌘Z: what was just hidden or disabled is brought back, or else the run
+   *  that just ended is undone, and what was done is said. */
+  const undoLatest = () => {
+    lastHide.current = null;
     void window.launcher
       .undo()
-      .then(setToast)
+      .then((said) => {
+        setToast(said);
+        // What came back is listed again.
+        void refreshState();
+      })
       .catch((error) => {
         console.error('[launcher] undo failed:', error);
         setToast(error instanceof Error ? error.message : String(error));
       });
+  };
 
   /** ⌘.: cancels the run whose card has the keys, or else the newest under
    *  way; one that has ended is left as it is. */
@@ -1128,12 +1256,25 @@ export function LauncherApp() {
             : state.cantRun,
         );
         setLocale(state.locale);
+        // The same each time: kept as it is, so nothing is worked out again.
+        setNumberStyle((known) =>
+          JSON.stringify(known) === JSON.stringify(state.numbers)
+            ? known
+            : state.numbers,
+        );
         setClipboardOn(state.clipboardHistory);
         setQuicklinks(state.quicklinks);
         setPinState(state.pins);
         setReturnOnFile(state.returnOnFile);
+        setEscapeKey(state.escapeKey);
+        setInterfaceSize(state.interfaceSize);
+        setSlimStart(state.slimStart);
+        setStrictness(state.matchStrictness);
+        setNoMatchRows(state.noMatchRows);
+        setMoveKeys(state.moveKeys);
         setPast(state.past);
         setHints(state.hints);
+        setWalkthrough(state.walkthrough);
         setConfirmTime(state.confirmMs);
         setLearnt({
           frecency: state.frecency,
@@ -1143,6 +1284,35 @@ export function LauncherApp() {
       })
       .catch((error) => console.error('[launcher] state failed:', error));
 
+  /** Where the walkthrough is drawn now, if it is. */
+  const walkAt = walkPlace({
+    walkthrough,
+    view: !!view,
+    held: attached !== null,
+  });
+  const walkFailed = (error: unknown) =>
+    setToast(error instanceof Error ? error.message : String(error));
+  /** The button of the walkthrough's step `from`: the next step, or none
+   *  after the last, as main keeps count. */
+  const walkNext = (from: WalkStep) =>
+    void window.launcher
+      .walkthroughNext(from)
+      .then((next) => {
+        setWalkthrough(next);
+        // The card's buttons go with it: the keys, to the search field.
+        inputRef.current?.focus();
+      })
+      .catch(walkFailed);
+  /** Ends the walkthrough at once: it isn't shown again. */
+  const walkSkip = () =>
+    void window.launcher
+      .walkthroughSkip()
+      .then(() => {
+        setWalkthrough(null);
+        inputRef.current?.focus();
+      })
+      .catch(walkFailed);
+
   // Which hidden-until-enabled tools to list: asked at start and on every
   // show, as they may have been turned on in Settings since.
   // On start and on every show (refreshState only calls stable setters, so
@@ -1150,14 +1320,27 @@ export function LauncherApp() {
   useEffect(() => {
     const refresh = refreshState;
     void refresh();
-    return window.launcher.onShown(() => {
+    return window.launcher.onShown((shown) => {
+      // Drawn as main has sized the panel, from the first frame. And with
+      // what it had as it hid only if the core kept its place: otherwise
+      // what was typed and the views go now, before anything is seen.
+      flushSync(() => {
+        setInterfaceSize(shown.interfaceSize);
+        setSlimStart(shown.slimStart);
+        if (shown.kept) return;
+        setQuery('');
+        setSelectedId(null);
+        clearViews();
+      });
       // Showing: the cursor goes to the search box. Main keeps the panel
-      // transparent until a fresh frame is drawn, then reveals it.
+      // transparent until a fresh frame is drawn, then reveals it. What
+      // was typed before is selected, so typing starts afresh.
       inputRef.current?.focus();
+      if (shown.kept) inputRef.current?.select();
       afterPaint(() => window.launcher.painted());
       void refresh();
     });
-  }, []);
+  }, [clearViews]);
 
   // A copied link follows just after showing, usually before it is seen;
   // Finder's selection a moment later.
@@ -1168,6 +1351,10 @@ export function LauncherApp() {
         if (context.copied) setCopied(context.copied);
         if (context.note) setToast(context.note);
         if (context.frontApp) setFrontApp(context.frontApp);
+        // One of the things the walkthrough asks for was done: it is ticked.
+        if (context.walkthrough !== undefined) {
+          setWalkthrough(context.walkthrough);
+        }
         if (context.justNow) {
           // Late, it never takes the selection: what is selected stays.
           const keep = selectedItem.current;
@@ -1248,6 +1435,7 @@ export function LauncherApp() {
   // Esc goes back from a view, wherever in it the keyboard is; the ⌘K panel
   // takes it first (and stops it there).
   const back = views.pop;
+  const clearViewQuery = views.setQuery;
   useEffect(() => {
     if (!view) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -1257,25 +1445,29 @@ export function LauncherApp() {
         panel: false,
         view: true,
         inJobs: false,
-        text: '',
+        // What is typed in a list's own field is cleared first.
+        text: view.view.type === 'list' ? view.query : '',
         held: false,
+        key: escapeKey,
       });
-      if (step === 'back') back();
+      if (step === 'clear-text') clearViewQuery('');
+      else if (step === 'back') back();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, back]);
+  }, [view, back, clearViewQuery, escapeKey]);
 
   // Hiding: clear the page first, and tell main once that is drawn, so the
-  // next show never flashes the old query.
+  // next show never flashes the old query. Told to keep its place, what is
+  // typed and the views stay: the next show says whether they still may.
   useEffect(
     () =>
-      window.launcher.onWillHide(() => {
+      window.launcher.onWillHide((keep) => {
         window.launcher.cancel();
         hideLater.cancel();
         commandHold.stop();
         flushSync(() => {
-          setQuery('');
+          if (!keep) setQuery('');
           setSelectedId(null);
           setActionPanel(null);
           setConfirming(null);
@@ -1295,6 +1487,7 @@ export function LauncherApp() {
           setChoosing(null);
           pressed.current = false;
           lastEdit.current = 0;
+          lastHide.current = null;
           setTypedAnswer(null);
           waitingEnter.current = null;
           setToast(null);
@@ -1302,11 +1495,23 @@ export function LauncherApp() {
           setJobs([]);
           setFinished([]);
           setFocusJob(null);
-          clearViews();
+          if (!keep) clearViews();
         });
         afterPaint(() => window.launcher.ready());
       }),
     [clearViews, hideLater, commandHold, stopDrag],
+  );
+
+  // Hidden with its place kept, and nobody came back in time: what was
+  // typed and the views go, as what the core found for them has.
+  useEffect(
+    () =>
+      window.launcher.onForget(() => {
+        setQuery('');
+        setSelectedId(null);
+        clearViews();
+      }),
+    [clearViews],
   );
 
   // ⌘ held alone, anywhere in the panel; put away by any other key,
@@ -1346,7 +1551,7 @@ export function LauncherApp() {
     : 'Drop to see what you can do';
 
   return (
-    <div className="relative flex h-screen flex-col">
+    <div className="relative flex h-full flex-col">
       {view?.view.type === 'detail' ? (
         <DetailView key={view.viewId} view={view.view} onBack={back} />
       ) : view?.view.type === 'form' ? (
@@ -1382,12 +1587,30 @@ export function LauncherApp() {
           toast={coreAway ?? toast}
           frontApp={frontApp}
           aliases={learnt.aliases}
+          moveKeys={moveKeys}
           onQuery={views.setQuery}
           onFilter={views.setFilter}
           onSelect={views.select}
           onRun={(item, action) => run(item, action)}
           onActions={(item) => toggleActionPanel(item)}
           onBack={back}
+        />
+      ) : walkthrough && walkAt === 'page' ? (
+        <WalkPage
+          walkthrough={walkthrough}
+          note={coreAway ?? toast}
+          onNext={() => walkNext(walkthrough.step)}
+          onSkip={walkSkip}
+          onHotkey={async (accelerator) => {
+            const answer = await window.launcher.walkthroughHotkey(accelerator);
+            // The step says the hotkey as it is now.
+            if (answer.set) void refreshState();
+            return answer.set ? null : answer.note;
+          }}
+          onAllow={() =>
+            void window.launcher.walkthroughAllow().catch(walkFailed)
+          }
+          onRefresh={refreshState}
         />
       ) : (
         <>
@@ -1465,7 +1688,8 @@ export function LauncherApp() {
                   pressed.current = true;
                   setSelectedId((current) => current ?? selectedItem.current);
                 }
-                const step = keyStep(event);
+                const move = moveFor(event, moveKeys);
+                const step = lineStep(move);
                 // Any key but ↑ and ↓ leaves the search recalled as it is.
                 if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
                   recall.current = null;
@@ -1477,7 +1701,7 @@ export function LauncherApp() {
                       startsRecall({
                         query,
                         selected,
-                        cards: jobs.length > 0,
+                        cards: jobs.length > 0 || walkAt === 'card',
                         busy: !!attached || !!toolFirst || !!view,
                       })))
                     ? recallStep(past, recall.current, step < 0 ? -1 : 1)
@@ -1495,12 +1719,13 @@ export function LauncherApp() {
                 const commandOnly =
                   event.metaKey && !event.ctrlKey && !event.altKey;
                 if (
-                  jobs.length > 0 &&
                   step < 0 &&
                   selected === 0 &&
-                  focusJobs()
+                  ((walkAt === 'card' && focusWalkCard()) ||
+                    (jobs.length > 0 && focusJobs()))
                 ) {
-                  // Up from the first row: to the jobs' buttons.
+                  // Up from the first row: to the walkthrough's buttons, or
+                  // the jobs'.
                   event.preventDefault();
                 } else if (recalled) {
                   // ↑ in the empty field: what was searched before; ↓ back.
@@ -1512,6 +1737,11 @@ export function LauncherApp() {
                   event.preventDefault();
                   const count = rows.length;
                   if (count > 0) select((selected + step + count) % count);
+                } else if (move) {
+                  // The page keys: a page of rows, stopping at the ends.
+                  event.preventDefault();
+                  if (rows.length > 0)
+                    select(movedIndex(move, selected, rows.length));
                 } else if (
                   (event.key === 'ArrowDown' || event.key === 'ArrowUp') &&
                   event.shiftKey &&
@@ -1596,51 +1826,44 @@ export function LauncherApp() {
                   // ⌘⇧P pins a copy, ⌃X deletes one.
                   event.preventDefault();
                   if (!event.repeat) run(item, keyed);
-                } else if (
-                  commandOnly &&
-                  event.shiftKey &&
-                  event.key.toLowerCase() === 'o'
-                ) {
+                } else if (isKey(event, 'add-files')) {
                   // ⌘⇧O: search for files to add to what is held.
                   event.preventDefault();
                   if (attached?.what === 'files') toggleAdding();
-                } else if (commandOnly && event.key === 'o') {
+                } else if (isKey(event, 'choose-files')) {
                   // ⌘O: choose files, to hold or to add.
                   event.preventDefault();
                   if (!event.repeat) void chooseFiles();
-                } else if (
-                  commandOnly &&
-                  event.shiftKey &&
-                  event.key.toLowerCase() === 'l'
-                ) {
+                } else if (isKey(event, 'keep-open')) {
                   // ⌘⇧L: keep it open, or no longer.
                   event.preventDefault();
                   if (!event.repeat) window.launcher.keepOpen(!keptOpen);
                 } else if (
-                  commandOnly &&
-                  !event.shiftKey &&
-                  event.key === 'z' &&
-                  !query &&
-                  Date.now() - lastEdit.current > UNDO_KEY_MS
+                  isKey(event, 'undo') &&
+                  undoKeyIsLaunchers({
+                    typed: query !== '',
+                    sinceEditMs: Date.now() - lastEdit.current,
+                    sinceHideMs:
+                      lastHide.current === null
+                        ? null
+                        : Date.now() - lastHide.current,
+                  })
                 ) {
-                  // ⌘Z with nothing typed: undoes the run that just ended.
-                  // With text, it is the field's own.
+                  // ⌘Z with nothing typed: undoes the run that just ended;
+                  // and just after hiding or disabling a row, brings it
+                  // back. With text otherwise, it is the field's own.
                   event.preventDefault();
                   if (!event.repeat) undoLatest();
-                } else if (
-                  commandOnly &&
-                  !event.shiftKey &&
-                  event.key === '.'
-                ) {
+                } else if (isKey(event, 'cancel')) {
                   // ⌘.: cancels a run under way.
                   event.preventDefault();
                   if (!event.repeat) cancelRun();
-                } else if (commandOnly && event.key.toLowerCase() === 'r') {
+                } else if (isKey(event, 'repeat') || reloads(event)) {
                   // ⌘R: with files held, what was done last to files of
                   // their kind; on a run that ended, its files held again
                   // to choose from. Never a reload of the page.
                   event.preventDefault();
-                  if (event.repeat || event.shiftKey) return;
+                  if (event.repeat || reloads(event)) return;
                   if (attached && !adding) {
                     const again = repeatRow(attached);
                     if (again) run(heldItem(again), 'do');
@@ -1649,16 +1872,23 @@ export function LauncherApp() {
                   } else if (item?.actions.includes('repeat')) {
                     run(item, 'repeat');
                   }
-                } else if (commandOnly && event.key === ',') {
+                } else if (isKey(event, 'settings')) {
                   // ⌘,: Settings › Launcher.
                   event.preventDefault();
                   if (!event.repeat) {
                     run(launcherSettingsItem, 'run', undefined, '');
                   }
-                } else if (commandOnly && event.key === 'k') {
+                } else if (isKey(event, 'keys')) {
+                  // ⌘/: every key the launcher has, as a page.
+                  event.preventDefault();
+                  if (!event.repeat) {
+                    setActionPanel(null);
+                    views.push(KEYS_VIEW_ID, keysView(moveKeys));
+                  }
+                } else if (isKey(event, 'actions')) {
                   event.preventDefault();
                   toggleActionPanel();
-                } else if (commandOnly && event.key === 'y') {
+                } else if (isKey(event, 'quick-look')) {
                   // ⌘Y: Quick Look, for a file or what is attached.
                   event.preventDefault();
                   if (attached) previewAttached();
@@ -1743,6 +1973,7 @@ export function LauncherApp() {
                     held: attached !== null,
                     adding,
                     toolFirst: toolFirst !== null && !attached,
+                    key: escapeKey,
                   });
                   if (step === 'clear-text') {
                     setQuery('');
@@ -1784,10 +2015,20 @@ export function LauncherApp() {
             onAction={(id, action) => void jobAction(id, action)}
             onUndo={undoLatest}
           />
+          {walkthrough && walkAt === 'card' && (
+            <WalkCard
+              walkthrough={walkthrough}
+              inputRef={inputRef}
+              onNext={() => walkNext(walkthrough.step)}
+              onSkip={walkSkip}
+              onAbove={() => jobs.length > 0 && focusJobs()}
+            />
+          )}
           {/* The list runs on under the bar, fading out; a selected row always
-          stops clear of it. */}
+          stops clear of it. Slim, there is neither list nor bar. */}
           <div
             ref={listRef}
+            hidden={slim}
             className={`min-h-0 flex-1 scroll-pb-14 overflow-y-auto overscroll-none mask-b-from-85% pb-14 ${dragging && dropItems.length === 0 ? 'opacity-40' : coreAway ? 'opacity-50' : ''}`}
           >
             <ResultList
@@ -1846,7 +2087,7 @@ export function LauncherApp() {
             {attached ? heldAnnouncement(attached) : ''}
           </p>
           {/* Where a drag says what dropping does. */}
-          {!dragging && (
+          {!dragging && !slim && (
             <Footer
               item={rows[selected]}
               toast={coreAway ?? toast}
@@ -1889,6 +2130,7 @@ export function LauncherApp() {
       {actionPanel && (
         <ActionPanel
           title={actionPanel.item.title}
+          moveKeys={moveKeys}
           actions={actionPanel.actions}
           confirming={confirming}
           onRun={(action) =>

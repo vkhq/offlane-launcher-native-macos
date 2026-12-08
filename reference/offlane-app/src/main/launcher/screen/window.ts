@@ -3,11 +3,15 @@ import path from 'node:path';
 import { app, BrowserWindow, screen } from 'electron';
 
 import {
+  type Bounds,
   MENU_FRAME,
+  PANEL_IPC,
   PANEL_HEIGHT,
   PANEL_RADIUS,
   PANEL_WIDTH,
-  panelHeight,
+  panelBounds,
+  panelRadius,
+  type PanelShown,
 } from '../../../shared/launcher/size';
 import {
   DRAG_LIMIT_MS,
@@ -20,6 +24,11 @@ import {
   PREVIEW_TICK_MS,
   PreviewWatch,
 } from '../../../shared/launcher/preview';
+import {
+  type InterfaceSize,
+  type ReturnAfter,
+  returnsToSearch,
+} from 'offlane-core/shared/launcher/panel';
 import { LAUNCHER_IPC } from 'offlane-core/shared/launcher/types';
 import {
   canRoundCorners,
@@ -40,6 +49,27 @@ const FOCUS_SETTLE_MS = 40;
 
 /** How long showing waits for the page's first fresh frame (see show). */
 const SHOW_TIMEOUT_MS = 150;
+
+/** How long showing waits to hear whether the panel's place was kept. Not
+ *  told in time, the page is told it wasn't, and shows main search. */
+const KEPT_TIMEOUT_MS = 100;
+
+/** How the panel is drawn and kept, as Settings › Launcher says. */
+export interface PanelLook {
+  /** How large it is drawn. */
+  interfaceSize: InterfaceSize;
+  /** Whether only the search field shows until something is typed. */
+  slimStart: boolean;
+  /** How long a hidden panel keeps what was typed and the view it was in,
+   *  in seconds: not at all, a while, or until it shows again. */
+  returnAfter: ReturnAfter;
+}
+
+const PLAIN_LOOK: PanelLook = {
+  interfaceSize: 'default',
+  slimStart: false,
+  returnAfter: 0,
+};
 
 /**
  * A hotkey press this soon after the panel hid on losing focus is ignored.
@@ -79,6 +109,10 @@ export interface PanelControl {
   /** Makes the menu's window this tall, its top where it is; `height` is
    *  from the page, and untrusted. */
   sizeMenu(height: unknown): void;
+  /** The page says only its search field shows, or no longer: the panel
+   *  is made as tall as that, where Slim Start is on. `on` is from the
+   *  page, and untrusted. */
+  slim(on: unknown): void;
   /** The page has cleared itself after `will-hide`: hide now. */
   ready(): void;
   /** The page has drawn its first frame since `shown`: reveal it. */
@@ -113,13 +147,18 @@ export const launcherOrigin = () =>
  */
 export function createPanel(
   isQuitting: () => boolean,
-  /** Called as it shows, once the page has been told. */
-  onShown: () => void = () => {},
+  /** Called as it shows: whether it shows what it had as it hid. */
+  onShown: () => boolean | Promise<boolean> = () => false,
   /** Where the display to show on is; null for the pointer's. */
   showAt: () => { x: number; y: number } | null = () => null,
   /** Which mouse buttons are down, and how often a drag has begun; null
    *  where macOS can't be asked. */
   dragState: () => DragLook | null = () => null,
+  /** How it is drawn and kept, as it is set now. */
+  look: () => PanelLook = () => PLAIN_LOOK,
+  /** Whether its glass is macOS's dark one, as the launcher's own colours
+   *  are drawn on, or the light one, for a colour scheme's light set. */
+  dark = true,
 ): PanelControl {
   // Its own continuous corner, set below, where the native part can; the
   // system's rounded one otherwise.
@@ -157,8 +196,9 @@ export function createPanel(
       spellcheck: false,
     },
   });
-  // Dark even while the rest of the app is light.
-  setDarkAppearance(window);
+  // Dark even while the rest of the app is light; left light, as the app
+  // is, only for a light set of colours.
+  if (dark) setDarkAppearance(window);
   // The panel's corner, as the native launcher's: its material and the page
   // are clipped to it, and its shadow follows.
   if (continuous) setContinuousCorners(window, PANEL_RADIUS);
@@ -217,7 +257,7 @@ export function createPanel(
     const before = menu;
     menu = child;
     before?.destroy();
-    setDarkAppearance(child);
+    if (dark) setDarkAppearance(child);
     child.setAlwaysOnTop(true, 'pop-up-menu');
     child.setVisibleOnAllWorkspaces(true, {
       visibleOnFullScreen: true,
@@ -348,11 +388,66 @@ export function createPanel(
     endDragWatch();
     endDragOut();
     setKeptOpen(false);
+    forgetLater();
     settle();
   };
 
   /** A show waiting for the page's fresh frame, or its timeout. */
   let revealing: ReturnType<typeof setTimeout> | null = null;
+
+  /** The size the panel was last shown at, and its corner cut for. */
+  let size: InterfaceSize = 'default';
+  let cornerFor: InterfaceSize = 'default';
+  /** The work area of the display it was last shown on. */
+  let shownOn: Bounds | null = null;
+  /** Whether the page says only its search field shows. */
+  let slim = false;
+  /** Whether the page was told, as it last hid, to keep what it had. */
+  let toldKeep = false;
+  /** Waiting to tell a hidden page that the time its place is kept for is
+   *  up. */
+  let forgetting: ReturnType<typeof setTimeout> | null = null;
+  const endForgetting = () => {
+    if (forgetting) clearTimeout(forgetting);
+    forgetting = null;
+  };
+  /**
+   * The panel has hidden with its place kept. The service forgets what it
+   * found once the time is up; so does the page, then, what was typed and
+   * its views, rather than hold them for a panel nobody came back to. A
+   * timer stands still while the Mac sleeps, so it may be late: as the
+   * panel shows, the service's clock decides, not this.
+   */
+  const forgetLater = () => {
+    endForgetting();
+    const { returnAfter } = look();
+    if (!toldKeep || returnAfter === 'never' || returnAfter === 0) return;
+    forgetting = setTimeout(() => {
+      forgetting = null;
+      if (window.isDestroyed() || isVisible()) return;
+      toldKeep = false;
+      window.webContents.send(PANEL_IPC.forget);
+    }, returnAfter * 1000);
+  };
+  /** Rises with each show: an answer for an older one is dropped. */
+  let shows = 0;
+
+  /** Puts the panel where it belongs on the display it shows on, as tall
+   *  as what the page shows now. */
+  const place = () => {
+    if (!shownOn || window.isDestroyed()) return;
+    window.setBounds(panelBounds(shownOn, size, slim && look().slimStart));
+  };
+
+  /** Tells the page it shows, and what: once, for the show it was for. */
+  const tellShown = (show: number, kept: boolean) => {
+    if (show !== shows || window.isDestroyed()) return;
+    // Told: an answer that comes after this one finds its show has passed.
+    shows += 1;
+    const { slimStart } = look();
+    const told: PanelShown = { kept, interfaceSize: size, slimStart };
+    window.webContents.send(LAUNCHER_IPC.shown, told);
+  };
 
   const reveal = () => {
     if (revealing) clearTimeout(revealing);
@@ -371,31 +466,50 @@ export function createPanel(
     // A show during a hide (the hotkey pressed again at once) cancels it;
     // the panel is still on screen, so it needs no reveal.
     const stillShown = isVisible();
+    endForgetting();
+    // What is on the page is what it shows: it was never hidden, or was
+    // told to keep it as the hide now cancelled began.
+    const live = stillShown && (!hiding || toldKeep);
     if (hiding) {
       clearTimeout(hiding);
       hiding = null;
       settle();
     }
-    // On the display the pointer is on, or the front window, centred, a little
-    // above the middle.
-    const { workArea } = screen.getDisplayNearestPoint(
+    // On the display the pointer is on, the main one, or the front
+    // window's, centred, a little above the middle, at the size chosen.
+    ({ interfaceSize: size } = look());
+    shownOn = screen.getDisplayNearestPoint(
       showAt() ?? screen.getCursorScreenPoint(),
-    );
-    window.setBounds({
-      x: Math.round(workArea.x + (workArea.width - PANEL_WIDTH) / 2),
-      y: workArea.y + Math.round(workArea.height * 0.22),
-      width: PANEL_WIDTH,
-      height: panelHeight(workArea.height),
-    });
+    ).workArea;
+    place();
+    if (continuous && cornerFor !== size) {
+      setContinuousCorners(window, panelRadius(size));
+      cornerFor = size;
+    }
     if (!stillShown) {
       window.setOpacity(0);
       if (revealing) clearTimeout(revealing);
       revealing = setTimeout(reveal, SHOW_TIMEOUT_MS);
     }
-    window.webContents.send(LAUNCHER_IPC.shown);
     window.show();
     window.focus();
-    onShown();
+    // The page is told once it is known whether its place was kept, which
+    // the service decides; asked of the core's own process, that takes a
+    // moment, and is not waited for long.
+    shows += 1;
+    const show = shows;
+    const kept = onShown();
+    if (live) tellShown(show, true);
+    else if (typeof kept === 'boolean') tellShown(show, kept);
+    else {
+      const late = setTimeout(() => tellShown(show, false), KEPT_TIMEOUT_MS);
+      void kept
+        .catch(() => false)
+        .then((answer) => {
+          clearTimeout(late);
+          tellShown(show, answer);
+        });
+    }
   };
 
   /**
@@ -403,7 +517,9 @@ export function createPanel(
    * before: Chromium shows a window's last frame when it comes back. The
    * page is told it will hide, clears itself, waits for that to be drawn
    * and says it is ready; then it hides. A page that doesn't answer within
-   * 120 ms is hidden anyway.
+   * 120 ms is hidden anyway. Where a hidden panel keeps its place, the page
+   * is told to keep what was typed and the view it was in: as it shows
+   * again it is told whether it still may.
    */
   const hide = (): Promise<void> => {
     if (!isVisible()) return Promise.resolve();
@@ -415,7 +531,9 @@ export function createPanel(
       );
       finishHide();
     }, HIDE_TIMEOUT_MS);
-    window.webContents.send(LAUNCHER_IPC.willHide);
+    // Kept at all, for however long.
+    toldKeep = !returnsToSearch(look().returnAfter, 0);
+    window.webContents.send(LAUNCHER_IPC.willHide, toldKeep);
     return done;
   };
 
@@ -526,6 +644,7 @@ export function createPanel(
   screen.on('display-removed', hideOnDisplayChange);
   screen.on('display-metrics-changed', hideOnDisplayChange);
   window.on('closed', () => {
+    endForgetting();
     endPreview();
     endDragWatch();
     endDragOut();
@@ -574,6 +693,11 @@ export function createPanel(
     },
     painted: () => {
       if (revealing) reveal();
+    },
+    slim: (on) => {
+      slim = on === true;
+      // Hidden or hiding, it is sized as it next shows.
+      if (isVisible() && !hiding) place();
     },
     ready: () => {
       if (hiding) finishHide();
