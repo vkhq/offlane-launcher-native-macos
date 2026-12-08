@@ -148,7 +148,8 @@ final class ActionMenuTests: XCTestCase {
         let inside = list.rows[holder].inside
         XCTAssertGreaterThan(inside.count, 1)
         XCTAssertTrue(panel.submenu.isHidden)
-        for _ in 0..<holder { XCTAssertTrue(model.command(.down)) }
+        // (The state was recorded with that row selected.)
+        while model.selected != holder { XCTAssertTrue(model.command(model.selected < holder ? .down : .up)) }
         XCTAssertTrue(model.sideways(right: true))
         XCTAssertEqual(model.inside, inside)
         XCTAssertFalse(panel.submenu.isHidden)

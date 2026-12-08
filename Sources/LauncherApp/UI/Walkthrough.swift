@@ -111,11 +111,7 @@ struct WalkPageView: View {
                         Text(walkthrough.title)
                             .launcherText(Look.Font.heading1, ink.ink)
                             .accessibilityAddTraits(.isHeader)
-                        Text(walkthrough.detail)
-                            .font(Look.Font.page.font)
-                            .foregroundStyle(ink.soft)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .cssLines(Look.Font.page)
+                        WalkText(text: walkthrough.detail)
                             .frame(maxWidth: Look.walkText, alignment: .leading)
                             .padding(.top, Look.walkDetailTop)
                         if let hotkey = walkthrough.hotkey {
@@ -166,6 +162,25 @@ struct WalkPageView: View {
     }
 }
 
+/// A step's running text (text-launcher-body leading-relaxed, soft): its
+/// lines as far apart as the CSS's, which are taller than the font's own,
+/// half of the extra above the first and under the last.
+struct WalkText: View {
+    let text: String
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        let font = Look.Font.page
+        let extra = max(0, font.extraLeading(natural: PanelText.lineHeight(font.nsFont)))
+        Text(text)
+            .font(font.font)
+            .foregroundStyle(ink.soft)
+            .lineSpacing(extra)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, extra / 2)
+    }
+}
+
 /// The hotkey step's own part: the hotkey in a field that records another
 /// when clicked, a note under it (or why the one chosen wasn't taken),
 /// then how to free the hotkey that is wanted, as numbered steps.
@@ -199,16 +214,11 @@ struct WalkHotkeyStep: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(hotkey.freeing.steps.enumerated()), id: \.offset) { index, line in
                     HStack(alignment: .top, spacing: 0) {
-                        Text("\(index + 1).")
-                            .font(Look.Font.page.font)
-                            .foregroundStyle(ink.soft)
-                            .cssLines(Look.Font.page)
-                            .frame(width: Look.walkListIndent, alignment: .leading)
-                        Text(line)
-                            .font(Look.Font.page.font)
-                            .foregroundStyle(ink.soft)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .cssLines(Look.Font.page)
+                        // list-decimal pl-5: the number ends where the
+                        // line starts, a space before it.
+                        WalkText(text: "\(index + 1). ")
+                            .frame(width: Look.walkListIndent, alignment: .trailing)
+                        WalkText(text: line)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -278,7 +288,9 @@ struct WalkTryRow: View {
             if row.done {
                 LineIcon(name: "Check", size: Look.walkCheck, color: ink.token("done"))
             } else {
-                Circle()
+                // The pill's corner on a box this small, continuous: a
+                // squircle.
+                RoundedRectangle(cornerRadius: min(Look.walkTickRadius, Look.walkTick / 2), style: .continuous)
                     .strokeBorder(ink.line, lineWidth: Look.line)
                     .frame(width: Look.walkTick, height: Look.walkTick)
                     .padding(Look.line)

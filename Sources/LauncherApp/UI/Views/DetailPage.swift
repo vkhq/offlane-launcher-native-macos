@@ -143,7 +143,13 @@ enum MarkdownPage {
             // A new block: on a line of its own, marked if it starts a list item.
             let identity = kinds.first?.identity
             if identity != block {
-                let top = out.length > 0 ? before : face == Look.Font.heading1 ? Look.heading1Top : 0
+                // The page's first block keeps a heading's own space
+                // above it, whichever its level (mt-1, mt-4, mt-3).
+                let heading = kinds.contains { component in
+                    if case .header = component.kind { return true }
+                    return false
+                }
+                let top = out.length > 0 || heading ? before : 0
                 blockBefore = out.length > 0 ? max(top - lastAfter, 0) : top
                 lastAfter = after
                 if out.length > 0 { out.append(NSAttributedString(string: "\n", attributes: [.font: face.nsFont])) }

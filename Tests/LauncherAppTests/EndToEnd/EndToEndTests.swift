@@ -51,6 +51,9 @@ extension PanelCoreTests {
         let joinedHub = hub(TestHotkeys())
         link.start()
         try await eventually("connected to the test server", seconds: 20) { self.link.status == .connected }
+        // A new core starts with its first-run walkthrough, whose page
+        // stands in place of the search: these tests are of the search.
+        _ = try? await link.connection.call(Contract.Methods.WalkthroughSkip.self, Contract.Nothing())
         return joinedHub
     }
 

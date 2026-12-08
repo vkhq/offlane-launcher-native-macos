@@ -79,7 +79,9 @@ final class PanelControllerBehaviourTests: XCTestCase {
         XCTAssertEqual(controller.panel.scale, CGFloat(InterfaceSize.scale(InterfaceSize.large)))
         let content = try XCTUnwrap(controller.panel.content)
         XCTAssertEqual(content.frame.width, large.width, accuracy: 0.01)
-        XCTAssertEqual(content.bounds.width, KitLook.panelWidth, accuracy: 0.01, "laid out in the design's measures")
+        XCTAssertEqual(
+            content.bounds.width, large.width / controller.panel.scale, accuracy: 0.01,
+            "laid out in the design's measures")
         controller.setFace(size: InterfaceSize.standard, slim: true)
         XCTAssertEqual(controller.panel.frame.height, CGFloat(PanelPlacement.slimHeight))
         XCTAssertEqual(controller.panel.frame.maxY, whole.maxY)

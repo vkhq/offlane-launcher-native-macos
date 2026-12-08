@@ -134,6 +134,7 @@ public enum Look {
     public static let walkTriesGap = S.s1_5
     public static let walkTryGap = S.s2_5
     public static let walkTick = L.Size.walkTick
+    public static let walkTickRadius = L.Radius.pill
 
     // MARK: The footer (Footer: px-2 pb-2 gap-3; pills h-launcher-bar)
 
