@@ -10,18 +10,29 @@ extension CoreCaller {
     }
 
     /// ⌘K's list for a row: the core's `launcher.actions`, grouped as it
-    /// lists them; with `filter`, only those the core finds for it.
+    /// lists them. With something typed (`filter`), only those the core
+    /// finds for it, each in its own row; with nothing, the core folds the
+    /// tools a file opens with into one row's menu.
     public func actions(for item: Item, filter: String? = nil) async throws -> ActionsShown {
-        let list = try await call(Contract.Methods.Actions.self, Contract.ActionsParams(itemId: item.id, filter: filter))
+        let typed = filter.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+        let list = try await call(
+            Contract.Methods.Actions.self,
+            Contract.ActionsParams(itemId: item.id, filter: typed, submenus: typed == nil ? true : nil))
         return ActionsShown(title: item.title, filter: filter ?? "", descriptors: list)
     }
 
-    /// Runs one of a row's actions; the core's answer and the effects to
+    /// Runs one of a row's actions, with what the core listed it with (a
+    /// tool, a choice, a place); the core's answer and the effects to
     /// carry out.
-    public func run(_ itemId: String, action: String, query: String = "") async throws -> Contract.RunAnswer {
+    public func run(
+        _ itemId: String, action: String, query: String = "", toolId: String? = nil, choice: String? = nil,
+        index: Int? = nil
+    ) async throws -> Contract.RunAnswer {
         try await call(
             Contract.Methods.Run.self,
-            Contract.RunRequest(itemId: itemId, action: Contract.ActionId(rawValue: action), query: query))
+            Contract.RunRequest(
+                itemId: itemId, action: Contract.ActionId(rawValue: action), query: query, toolId: toolId,
+                choice: choice, index: index))
     }
 }
 
@@ -49,7 +60,15 @@ extension ActionsShown {
             }
             actions.append(Action(
                 id: descriptor.id.rawValue, title: descriptor.title, shortcut: descriptor.shortcut,
-                destructive: descriptor.destructive))
+                destructive: descriptor.destructive, toolId: descriptor.toolId, choice: descriptor.choice,
+                index: descriptor.index,
+                submenu: descriptor.submenu.map { inside in
+                    inside.map {
+                        Action(
+                            id: $0.id.rawValue, title: $0.title, shortcut: $0.shortcut, destructive: $0.destructive,
+                            toolId: $0.toolId, choice: $0.choice, index: $0.index)
+                    }
+                }))
         }
         close()
         self.init(title: title, filter: filter, sections: sections)

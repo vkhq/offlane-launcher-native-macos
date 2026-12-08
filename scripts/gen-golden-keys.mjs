@@ -58,6 +58,10 @@ writeFileSync(
     `export { moveFor, lineStep, movedIndex, isKey, PAGE_ROWS, CHORDS, KEY_GROUPS, KEY_GROUP_TITLES, launcherKeys, keysView, moveSetTitle, KEYS_VIEW_ID } from ${from('renderer/launcher/keys')};`,
     `export { undoKeyIsLaunchers } from ${from('shared/launcher/undoKey')};`,
     `export { DEFAULT_MOVE_KEYS, MOVE_KEY_SETS } from ${from('shared/launcher/moveKeys')};`,
+    `export { walkPlace, cardKeyStep, pageKeyStep, hotkeyAnswer } from ${from('shared/launcher/walkthrough')};`,
+    `export { menuKey } from ${from('shared/launcher/menuKeys')};`,
+    `export { spansOf } from ${from('shared/launcher/calcSpans')};`,
+    `export { swatchOf } from ${from('shared/launcher/swatch')};`,
   ].join('\n'),
 );
 const bundle = join(work, 'rules.mjs');
@@ -602,6 +606,113 @@ const keyRows = launcherKeys().map((row) => {
 });
 const keysViews = SETS.map((sets) => ({ sets, view: keysView(sets) }));
 
+// The ⌘K menu's keys, for lists with and without a row that holds a menu
+// of its own, from every place the menu can be.
+const menuAction = (id, title, more = {}) => ({ id, title, group: 'main', ...more });
+const MENU_LISTS = {
+  none: [],
+  plain: [menuAction('open', 'Open'), menuAction('reveal', 'Reveal in Finder'), menuAction('trash', 'Move to Trash', { destructive: true })],
+  folded: [
+    menuAction('open', 'Open'),
+    menuAction('open-in-tool', 'Open With', {
+      submenu: [
+        menuAction('open-in-tool', 'Compress Video', { toolId: 'compress-video' }),
+        menuAction('open-in-tool', 'Trim Video', { toolId: 'trim-video' }),
+        menuAction('open-in-tool', 'Extract Audio', { toolId: 'extract-audio' }),
+      ],
+    }),
+    menuAction('copy-path', 'Copy Path'),
+  ],
+};
+const MENU_PRESSES = [
+  { name: 'down', press: { key: 'ArrowDown', metaKey: false } },
+  { name: 'up', press: { key: 'ArrowUp', metaKey: false } },
+  { name: 'right', press: { key: 'ArrowRight', metaKey: false } },
+  { name: 'left', press: { key: 'ArrowLeft', metaKey: false } },
+  { name: 'right', modified: true, press: { key: 'ArrowRight', metaKey: false, altKey: true } },
+  { name: 'left', modified: true, press: { key: 'ArrowLeft', metaKey: false, shiftKey: true } },
+  { name: 'enter', press: { key: 'Enter', metaKey: false } },
+  { name: 'escape', press: { key: 'Escape', metaKey: false } },
+  { name: 'tab', press: { key: 'Tab', metaKey: false } },
+  { name: 'k', command: true, press: { key: 'k', metaKey: true } },
+  { name: 'k', press: { key: 'k', metaKey: false } },
+];
+const MENU_STATES = [
+  { selected: 0, open: false, sub: 0 },
+  { selected: 1, open: false, sub: 0 },
+  { selected: 1, open: true, sub: 0 },
+  { selected: 1, open: true, sub: 2 },
+  { selected: 2, open: false, sub: 0 },
+  { selected: 2, open: true, sub: 1 },
+  { selected: 9, open: true, sub: 9 },
+];
+const menu = [];
+for (const [list, actions] of Object.entries(MENU_LISTS)) {
+  for (const state of MENU_STATES) {
+    for (const { name, press, command, modified } of MENU_PRESSES) {
+      const effect = rules.menuKey(press, state, actions);
+      const want =
+        effect === null
+          ? null
+          : effect.kind === 'step'
+            ? effect.step.close
+              ? { kind: 'close' }
+              : { kind: 'step', state: effect.step.state, run: effect.step.run ? { id: effect.step.run.id, toolId: effect.step.run.toolId ?? null } : null }
+            : { kind: effect.kind };
+      menu.push({ list, state, key: name, command: !!command, modified: !!modified, want });
+    }
+  }
+}
+
+// A calculation's lines as their parts, and its swatch.
+const span = (text, kind) => ({ text, kind });
+const SPAN_CASES = [
+  { line: '5 km', parts: [span('5', 'number'), span(' ', 'text'), span('km', 'unit')] },
+  { line: '2 + 2', parts: [span('2', 'number'), span(' ', 'text'), span('+', 'operator'), span(' ', 'text'), span('2', 'number')] },
+  { line: 'plain words', parts: [span('plain words', 'text')] },
+  { line: '5 km', parts: [span('5', 'number'), span('km', 'unit')] },
+  { line: '5 km', parts: [span('5', 'number'), span(' ', 'text'), span('km', 'colour')] },
+  { line: '5 km', parts: [] },
+  { line: '5 km', parts: null },
+  { line: '4', parts: [span('4', 'number')] },
+];
+const calcSpans = SPAN_CASES.map(({ line, parts }) => ({ line, parts, want: rules.spansOf(line, parts) }));
+const SWATCH_CASES = [null, [], ['#ff8800'], ['#FF8800cc'], ['#ffffff', '#000000'], ['#fff'], ['red'], ['#ff8800', 'blue'], ['#111111', '#222222', '#333333'], ['#ff88zz']];
+const swatches = SWATCH_CASES.map((swatch) => ({
+  swatch,
+  want: rules.swatchOf(swatch === null ? {} : { calc: { title: [], subtitle: [], swatch } }),
+}));
+
+// The walkthrough's own rules: where a step is drawn and what keys do there.
+const walkPlaces = [];
+for (const step of [null, 'hotkey', 'accessibility', 'try']) {
+  for (const view of [false, true]) {
+    for (const held of [false, true]) {
+      walkPlaces.push({ step, view, held, place: rules.walkPlace({ walkthrough: step ? { step } : null, view, held }) });
+    }
+  }
+}
+const walkPageKeys = [];
+for (const key of ['Enter', 'Escape', 'a', 'Tab']) {
+  for (const plain of [true, false]) {
+    for (const repeat of [false, true]) {
+      for (const recording of [false, true]) {
+        for (const onButton of [false, true]) {
+          walkPageKeys.push({ key, plain, repeat, recording, onButton, step: rules.pageKeyStep({ key, plain, repeat, recording, onButton }) });
+        }
+      }
+    }
+  }
+}
+const walkCardKeys = [];
+for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape', 'a', ' ', 'Backspace', 'Enter', 'Tab']) {
+  for (const mods of [{}, { metaKey: true }, { ctrlKey: true }, { altKey: true }]) {
+    const press = { key, metaKey: false, ctrlKey: false, altKey: false, ...mods };
+    walkCardKeys.push({ ...press, step: rules.cardKeyStep(press) });
+  }
+}
+const walkRefused = rules.hotkeyAnswer({ rejected: 'Alt+Space', hotkey: 'Control+Space' });
+
 // What the page's secondaryOf said for each row: the core says it now.
 const secondaryRef = Object.fromEntries(Object.entries(ROWS).map(([name, item]) => [name, secondaryOf(item)]));
 
@@ -627,6 +738,14 @@ const golden = {
   undo,
   keyRows,
   keysViews,
+  walkPlaces,
+  walkPageKeys,
+  walkCardKeys,
+  walkRefused,
+  menuLists: MENU_LISTS,
+  menu,
+  calcSpans,
+  swatches,
   rowShortcut: [-1, 0, 1, 8, 9, 20].map((index) => ({ index, key: rowShortcut(index) })),
   rowOfKey: ['0', '1', '5', '9', 'a', '10', 'k'].map((k) => ({ key: k, row: rowOfKey(k) })),
   sequences,

@@ -10511,6 +10511,4531 @@
    }
   }
  ],
+ "walkPlaces": [
+  {
+   "step": null,
+   "view": false,
+   "held": false,
+   "place": null
+  },
+  {
+   "step": null,
+   "view": false,
+   "held": true,
+   "place": null
+  },
+  {
+   "step": null,
+   "view": true,
+   "held": false,
+   "place": null
+  },
+  {
+   "step": null,
+   "view": true,
+   "held": true,
+   "place": null
+  },
+  {
+   "step": "hotkey",
+   "view": false,
+   "held": false,
+   "place": "page"
+  },
+  {
+   "step": "hotkey",
+   "view": false,
+   "held": true,
+   "place": null
+  },
+  {
+   "step": "hotkey",
+   "view": true,
+   "held": false,
+   "place": null
+  },
+  {
+   "step": "hotkey",
+   "view": true,
+   "held": true,
+   "place": null
+  },
+  {
+   "step": "accessibility",
+   "view": false,
+   "held": false,
+   "place": "page"
+  },
+  {
+   "step": "accessibility",
+   "view": false,
+   "held": true,
+   "place": null
+  },
+  {
+   "step": "accessibility",
+   "view": true,
+   "held": false,
+   "place": null
+  },
+  {
+   "step": "accessibility",
+   "view": true,
+   "held": true,
+   "place": null
+  },
+  {
+   "step": "try",
+   "view": false,
+   "held": false,
+   "place": "card"
+  },
+  {
+   "step": "try",
+   "view": false,
+   "held": true,
+   "place": "card"
+  },
+  {
+   "step": "try",
+   "view": true,
+   "held": false,
+   "place": null
+  },
+  {
+   "step": "try",
+   "view": true,
+   "held": true,
+   "place": null
+  }
+ ],
+ "walkPageKeys": [
+  {
+   "key": "Enter",
+   "plain": true,
+   "repeat": false,
+   "recording": false,
+   "onButton": false,
+   "step": "next"
+  },
+  {
+   "key": "Enter",
+   "plain": true,
+   "repeat": false,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": true,
+   "repeat": false,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": true,
+   "repeat": false,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": true,
+   "repeat": true,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": true,
+   "repeat": true,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": true,
+   "repeat": true,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": true,
+   "repeat": true,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": false,
+   "repeat": false,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": false,
+   "repeat": false,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": false,
+   "repeat": false,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": false,
+   "repeat": false,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": false,
+   "repeat": true,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": false,
+   "repeat": true,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": false,
+   "repeat": true,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "plain": false,
+   "repeat": true,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": true,
+   "repeat": false,
+   "recording": false,
+   "onButton": false,
+   "step": "hide"
+  },
+  {
+   "key": "Escape",
+   "plain": true,
+   "repeat": false,
+   "recording": false,
+   "onButton": true,
+   "step": "hide"
+  },
+  {
+   "key": "Escape",
+   "plain": true,
+   "repeat": false,
+   "recording": true,
+   "onButton": false,
+   "step": "stop-recording"
+  },
+  {
+   "key": "Escape",
+   "plain": true,
+   "repeat": false,
+   "recording": true,
+   "onButton": true,
+   "step": "stop-recording"
+  },
+  {
+   "key": "Escape",
+   "plain": true,
+   "repeat": true,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": true,
+   "repeat": true,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": true,
+   "repeat": true,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": true,
+   "repeat": true,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": false,
+   "repeat": false,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": false,
+   "repeat": false,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": false,
+   "repeat": false,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": false,
+   "repeat": false,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": false,
+   "repeat": true,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": false,
+   "repeat": true,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": false,
+   "repeat": true,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "plain": false,
+   "repeat": true,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": true,
+   "repeat": false,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": true,
+   "repeat": false,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": true,
+   "repeat": false,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": true,
+   "repeat": false,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": true,
+   "repeat": true,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": true,
+   "repeat": true,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": true,
+   "repeat": true,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": true,
+   "repeat": true,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": false,
+   "repeat": false,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": false,
+   "repeat": false,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": false,
+   "repeat": false,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": false,
+   "repeat": false,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": false,
+   "repeat": true,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": false,
+   "repeat": true,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": false,
+   "repeat": true,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "plain": false,
+   "repeat": true,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": true,
+   "repeat": false,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": true,
+   "repeat": false,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": true,
+   "repeat": false,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": true,
+   "repeat": false,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": true,
+   "repeat": true,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": true,
+   "repeat": true,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": true,
+   "repeat": true,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": true,
+   "repeat": true,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": false,
+   "repeat": false,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": false,
+   "repeat": false,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": false,
+   "repeat": false,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": false,
+   "repeat": false,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": false,
+   "repeat": true,
+   "recording": false,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": false,
+   "repeat": true,
+   "recording": false,
+   "onButton": true,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": false,
+   "repeat": true,
+   "recording": true,
+   "onButton": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "plain": false,
+   "repeat": true,
+   "recording": true,
+   "onButton": true,
+   "step": null
+  }
+ ],
+ "walkCardKeys": [
+  {
+   "key": "ArrowLeft",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": "left"
+  },
+  {
+   "key": "ArrowLeft",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "ArrowLeft",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "ArrowLeft",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  },
+  {
+   "key": "ArrowRight",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": "right"
+  },
+  {
+   "key": "ArrowRight",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "ArrowRight",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "ArrowRight",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  },
+  {
+   "key": "ArrowUp",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": "above"
+  },
+  {
+   "key": "ArrowUp",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "ArrowUp",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "ArrowUp",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  },
+  {
+   "key": "ArrowDown",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": "to-field"
+  },
+  {
+   "key": "ArrowDown",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "ArrowDown",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "ArrowDown",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": "to-field"
+  },
+  {
+   "key": "Escape",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Escape",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  },
+  {
+   "key": "a",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": "type"
+  },
+  {
+   "key": "a",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "a",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  },
+  {
+   "key": " ",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": " ",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": " ",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": " ",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  },
+  {
+   "key": "Backspace",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": "type"
+  },
+  {
+   "key": "Backspace",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Backspace",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Backspace",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Enter",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "metaKey": true,
+   "ctrlKey": false,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "metaKey": false,
+   "ctrlKey": true,
+   "altKey": false,
+   "step": null
+  },
+  {
+   "key": "Tab",
+   "metaKey": false,
+   "ctrlKey": false,
+   "altKey": true,
+   "step": null
+  }
+ ],
+ "walkRefused": {
+  "set": false,
+  "note": "⌥Space is in use by another app, or macOS refused it. ⌃Space still works."
+ },
+ "menuLists": {
+  "none": [],
+  "plain": [
+   {
+    "id": "open",
+    "title": "Open",
+    "group": "main"
+   },
+   {
+    "id": "reveal",
+    "title": "Reveal in Finder",
+    "group": "main"
+   },
+   {
+    "id": "trash",
+    "title": "Move to Trash",
+    "group": "main",
+    "destructive": true
+   }
+  ],
+  "folded": [
+   {
+    "id": "open",
+    "title": "Open",
+    "group": "main"
+   },
+   {
+    "id": "open-in-tool",
+    "title": "Open With",
+    "group": "main",
+    "submenu": [
+     {
+      "id": "open-in-tool",
+      "title": "Compress Video",
+      "group": "main",
+      "toolId": "compress-video"
+     },
+     {
+      "id": "open-in-tool",
+      "title": "Trim Video",
+      "group": "main",
+      "toolId": "trim-video"
+     },
+     {
+      "id": "open-in-tool",
+      "title": "Extract Audio",
+      "group": "main",
+      "toolId": "extract-audio"
+     }
+    ]
+   },
+   {
+    "id": "copy-path",
+    "title": "Copy Path",
+    "group": "main"
+   }
+  ]
+ },
+ "menu": [
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "none",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 0,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 0,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "open",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 0,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "reveal",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 0,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "reveal",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 0,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "reveal",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "trash",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "trash",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "trash",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "plain",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 0,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 0,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "open",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 0,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 0,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": true,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": true,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": true,
+     "sub": 1
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": true,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": true,
+     "sub": 0
+    },
+    "run": {
+     "id": "open-in-tool",
+     "toolId": "compress-video"
+    }
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": true,
+     "sub": 2
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": true,
+     "sub": 1
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": true,
+     "sub": 2
+    },
+    "run": {
+     "id": "open-in-tool",
+     "toolId": "extract-audio"
+    }
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 1,
+    "open": true,
+    "sub": 2
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "copy-path",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": false,
+    "sub": 0
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "copy-path",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 2,
+    "open": true,
+    "sub": 1
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "down",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "up",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 1,
+     "open": false,
+     "sub": 0
+    },
+    "run": null
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "right",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "left",
+   "command": false,
+   "modified": false,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "right",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "left",
+   "command": false,
+   "modified": true,
+   "want": null
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "enter",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "step",
+    "state": {
+     "selected": 2,
+     "open": false,
+     "sub": 0
+    },
+    "run": {
+     "id": "copy-path",
+     "toolId": null
+    }
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "escape",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "tab",
+   "command": false,
+   "modified": false,
+   "want": {
+    "kind": "stay"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "k",
+   "command": true,
+   "modified": false,
+   "want": {
+    "kind": "close"
+   }
+  },
+  {
+   "list": "folded",
+   "state": {
+    "selected": 9,
+    "open": true,
+    "sub": 9
+   },
+   "key": "k",
+   "command": false,
+   "modified": false,
+   "want": null
+  }
+ ],
+ "calcSpans": [
+  {
+   "line": "5 km",
+   "parts": [
+    {
+     "text": "5",
+     "kind": "number"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "km",
+     "kind": "unit"
+    }
+   ],
+   "want": [
+    {
+     "text": "5",
+     "kind": "number"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "km",
+     "kind": "unit"
+    }
+   ]
+  },
+  {
+   "line": "2 + 2",
+   "parts": [
+    {
+     "text": "2",
+     "kind": "number"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "+",
+     "kind": "operator"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "2",
+     "kind": "number"
+    }
+   ],
+   "want": [
+    {
+     "text": "2",
+     "kind": "number"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "+",
+     "kind": "operator"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "2",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "line": "plain words",
+   "parts": [
+    {
+     "text": "plain words",
+     "kind": "text"
+    }
+   ],
+   "want": null
+  },
+  {
+   "line": "5 km",
+   "parts": [
+    {
+     "text": "5",
+     "kind": "number"
+    },
+    {
+     "text": "km",
+     "kind": "unit"
+    }
+   ],
+   "want": null
+  },
+  {
+   "line": "5 km",
+   "parts": [
+    {
+     "text": "5",
+     "kind": "number"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "km",
+     "kind": "colour"
+    }
+   ],
+   "want": null
+  },
+  {
+   "line": "5 km",
+   "parts": [],
+   "want": null
+  },
+  {
+   "line": "5 km",
+   "parts": null,
+   "want": null
+  },
+  {
+   "line": "4",
+   "parts": [
+    {
+     "text": "4",
+     "kind": "number"
+    }
+   ],
+   "want": [
+    {
+     "text": "4",
+     "kind": "number"
+    }
+   ]
+  }
+ ],
+ "swatches": [
+  {
+   "swatch": null,
+   "want": null
+  },
+  {
+   "swatch": [],
+   "want": null
+  },
+  {
+   "swatch": [
+    "#ff8800"
+   ],
+   "want": {
+    "ground": "#ff8800"
+   }
+  },
+  {
+   "swatch": [
+    "#FF8800cc"
+   ],
+   "want": {
+    "ground": "#FF8800cc"
+   }
+  },
+  {
+   "swatch": [
+    "#ffffff",
+    "#000000"
+   ],
+   "want": {
+    "ground": "#000000",
+    "text": "#ffffff"
+   }
+  },
+  {
+   "swatch": [
+    "#fff"
+   ],
+   "want": null
+  },
+  {
+   "swatch": [
+    "red"
+   ],
+   "want": null
+  },
+  {
+   "swatch": [
+    "#ff8800",
+    "blue"
+   ],
+   "want": null
+  },
+  {
+   "swatch": [
+    "#111111",
+    "#222222",
+    "#333333"
+   ],
+   "want": null
+  },
+  {
+   "swatch": [
+    "#ff88zz"
+   ],
+   "want": null
+  }
+ ],
  "rowShortcut": [
   {
    "index": -1,

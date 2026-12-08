@@ -465,6 +465,14 @@ public enum Tokens {
         public static let height: CGFloat = 475
         /// `size.ts PANEL_MAX_SHARE`
         public static let maxShare: Double = 0.7
+        /// `size.ts SLIM_HEIGHT`
+        public static let slimHeight: CGFloat = 64
+        /// `panel.ts INTERFACE_SCALE.small`
+        public static let scaleSmall: Double = 0.9
+        /// `panel.ts INTERFACE_SCALE.default`
+        public static let scaleDefault: Double = 1
+        /// `panel.ts INTERFACE_SCALE.large`
+        public static let scaleLarge: Double = 1.15
     }
 
     /// The launcher's own design (launcher.css's @theme --*-launcher-* tokens): every colour,

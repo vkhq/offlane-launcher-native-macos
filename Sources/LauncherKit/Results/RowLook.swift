@@ -22,6 +22,10 @@ public enum RowLook {
         case appIcon(key: String)
         /// A copied picture (a `data:` URL) or a colour, in place of a tile.
         case clipSample(image: String?, colour: String?)
+        /// A calculation's colour, filling the tile; for a contrast the
+        /// text's colour is a dot on its ground, a quarter of the tile in
+        /// radius.
+        case swatch(ground: String, text: String?)
         /// A picture from art.json's rows: group and id.
         case tile(group: String, id: String)
         /// One of the line icons, white on a tile.
@@ -34,7 +38,46 @@ public enum RowLook {
         if item.detail?.image != nil || item.detail?.colour != nil {
             return .clipSample(image: item.detail?.image, colour: item.detail?.colour)
         }
+        if let swatch = swatch(of: item) { return .swatch(ground: swatch.ground, text: swatch.text) }
         return look(for: item, art: art)
+    }
+
+    /// The swatch of a calculation's row (swatch.ts): one colour, or for a
+    /// contrast the text's and then its ground's, each six hex digits or
+    /// eight with its alpha. Anything else leaves the row without one.
+    public static func swatch(of item: Item) -> (ground: String, text: String?)? {
+        guard let colours = item.calc?.swatch, (1...2).contains(colours.count), colours.allSatisfy(isHex) else {
+            return nil
+        }
+        return colours.count == 1 ? (colours[0], nil) : (colours[1], colours[0])
+    }
+
+    static func isHex(_ colour: String) -> Bool {
+        let text = Array(colour.unicodeScalars)
+        guard text.first == "#", text.count == 7 || text.count == 9 else { return false }
+        return text.dropFirst().allSatisfy { scalar in
+            ("0"..."9").contains(scalar) || ("a"..."f").contains(scalar) || ("A"..."F").contains(scalar)
+        }
+    }
+
+    /// How a part of a calculation's line is coloured.
+    public enum SpanColour: String, Equatable, Sendable {
+        /// The line's own colour (a number, plain text).
+        case line
+        case unit
+        case `operator`
+    }
+
+    /// A line's parts, to colour (calcSpans.ts); nil where the line is
+    /// drawn plain: the parts must be of kinds known here, not all plain,
+    /// and joined be the line itself, so a row can't show one thing and
+    /// copy, or be read out as, another.
+    public static func spans(of line: String, parts: [Item.Calc.Span]?) -> [(text: String, colour: SpanColour)]? {
+        guard let parts else { return nil }
+        let kinds: [String: SpanColour] = ["number": .line, "text": .line, "unit": .unit, "operator": .operator]
+        guard parts.allSatisfy({ kinds[$0.kind] != nil }), !parts.allSatisfy({ $0.kind == "text" }),
+              parts.map(\.text).joined() == line else { return nil }
+        return parts.map { ($0.text, kinds[$0.kind] ?? .line) }
     }
 
     /// The reference's `lookOf`: a row picture, or a line icon on a tile.

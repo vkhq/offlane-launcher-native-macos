@@ -125,10 +125,18 @@ struct PanelDriverTests {
         #expect(list.rows.map(\.id) == ["open", "trash"])
         #expect(rig.driver.presentation.panel)
         #expect(list.sections.count == 2)
+        // Typed in its filter: the core lists what it finds for it.
         rig.driver.actionsFilter("tr")
-        try? await Task.sleep(for: .milliseconds(50))
-        #expect(rig.actions.count == 1)
-        #expect(await rig.requests(Contract.Methods.Actions.name) == [["itemId": "report.pdf"]])
+        await rig.until("the core's list for what is typed") { rig.actions.count == 2 }
+        guard case .list(let found) = rig.actions.last else {
+            Issue.record("not listed: \(rig.actions)")
+            return
+        }
+        #expect(found.rows.map(\.id) == ["trash"])
+        #expect(found.filter == "tr")
+        #expect(await rig.requests(Contract.Methods.Actions.name) == [
+            ["itemId": "report.pdf", "submenus": true], ["itemId": "report.pdf", "filter": "tr"],
+        ])
         rig.driver.runAction(trash)
         await rig.until("the second ↵ asked for") { rig.actions.last == .confirming("trash") }
         #expect(rig.driver.presentation.confirming(at: rig.driver.now()) == "trash")
@@ -136,6 +144,70 @@ struct PanelDriverTests {
         rig.driver.key(.escape)
         #expect(rig.actions.last == .close)
         #expect(!rig.driver.presentation.panel)
+        await rig.close()
+    }
+
+    /// The size, Slim Start and the keys come with the core's state as
+    /// the panel shows. Slim, as the core answers it, no row is drawn or
+    /// there for ↵; typing brings the rows, and a note keeps the whole
+    /// panel up.
+    @Test func slimStartSizeAndKeys() async {
+        let rig = await DriverRig(FakeScenario(
+            name: "slim",
+            searches: ["saf": .init(sections: [ResultSection(heading: "Applications", items: [row("Safari")])])],
+            shown: .init(
+                search: .init(sections: [], slim: true), moveKeys: .init(ctrlNP: false, ctrlJK: true),
+                escapeKey: .close, interfaceSize: .large, slimStart: true)))
+        var faces: [PanelDriver.Face] = []
+        rig.driver.onFace = { faces.append($0) }
+        #expect(!rig.driver.slim)
+        rig.driver.showing()
+        await rig.until("the core's state") { rig.driver.face.slimStart }
+        #expect(rig.driver.face.interfaceSize == InterfaceSize.large)
+        #expect(faces.last == rig.driver.face)
+        #expect(rig.driver.presentation.moveKeys == Contract.MoveKeys(ctrlNP: false, ctrlJK: true))
+        #expect(rig.driver.presentation.escapeCloses)
+        await rig.until("slim") { rig.driver.slim }
+        #expect(rig.driver.shown.sections.isEmpty)
+        #expect(rig.driver.presentation.rows.isEmpty)
+        rig.type("saf")
+        #expect(!rig.driver.slim)
+        await rig.until("saf's rows") { rig.titles == ["Safari"] }
+        // Esc closes at once when the person set it to.
+        rig.driver.key(.escape)
+        #expect(rig.hides == 1)
+        await rig.close()
+    }
+
+    /// The walkthrough's step comes with the state; its button asks the
+    /// core for the next, the last ending it; a step the core says is
+    /// done over `launcher:context` is taken; while it shows, the panel
+    /// isn't slim.
+    @Test func walkthroughSteps() async {
+        let first = Contract.Walkthrough(
+            step: .hotkey, number: 1, count: 2, title: "Open Offlane from anywhere", detail: "Press it.",
+            next: "Continue", skip: "Skip")
+        let second = Contract.Walkthrough(
+            step: .try, number: 2, count: 2, title: "Try it", detail: "Three things.", next: "Done", skip: "Skip",
+            tries: [.init(id: .app, title: "Open an app", detail: "Type its name", done: false)])
+        let rig = await DriverRig(FakeScenario(
+            name: "walk",
+            shown: .init(search: .init(sections: [], slim: true), slimStart: true, walkthrough: first, walkNext: ["hotkey": second])))
+        rig.driver.showing()
+        await rig.until("the first step") { rig.driver.face.walkthrough == first }
+        #expect(!rig.driver.slim)
+        rig.driver.walkNext()
+        await rig.until("the second step") { rig.driver.face.walkthrough == second }
+        var ticked = second
+        ticked.tries?[0].done = true
+        rig.driver.event("launcher:context", data: try! JSONValue(encoding: Contract.LauncherContext(walkthrough: ticked)))
+        #expect(rig.driver.face.walkthrough == ticked)
+        // A context that says nothing of it leaves it.
+        rig.driver.event("launcher:context", data: ["frontApp": "Finder"])
+        #expect(rig.driver.face.walkthrough == ticked)
+        rig.driver.walkNext()
+        await rig.until("ended") { rig.driver.face.walkthrough == nil }
+        await rig.until("slim again") { rig.driver.slim }
         await rig.close()
     }
 
@@ -156,7 +228,7 @@ struct PanelDriverTests {
             return
         }
         #expect(list.rows.map(\.id) == ["copy-clip"])
-        #expect(await rig.requests(Contract.Methods.Actions.name) == [["itemId": "clip:3"]])
+        #expect(await rig.requests(Contract.Methods.Actions.name) == [["itemId": "clip:3", "submenus": true]])
         rig.driver.toggleActions(forViewItem: clip, query: "img")
         #expect(rig.actions.last == .close)
         #expect(!rig.driver.presentation.panel)

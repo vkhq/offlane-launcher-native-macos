@@ -85,17 +85,9 @@ import Testing
         #expect(Self.close(ActionPanelLayout.content(entries), empty))
     }
 
-    /// The menu's keys (menuKeys.ts): ↑↓ round, ↵ runs, Esc and ⌘K close,
-    /// ⇥ stays, the rest typed; typing selects the first title it begins.
-    @Test func menuKeysAndTypeSelect() {
-        #expect(MenuKeyEffect.of(.down, selected: 2, count: 3) == .select(0))
-        #expect(MenuKeyEffect.of(.up, selected: 0, count: 3) == .select(2))
-        #expect(MenuKeyEffect.of(.down, selected: 0, count: 0) == .stay)
-        #expect(MenuKeyEffect.of(.enter, selected: 0, count: 3) == .run)
-        #expect(MenuKeyEffect.of(.escape, selected: 0, count: 3) == .close)
-        #expect(MenuKeyEffect.of(.character("k"), command: true, selected: 0, count: 3) == .close)
-        #expect(MenuKeyEffect.of(.character("k"), selected: 0, count: 3) == nil)
-        #expect(MenuKeyEffect.of(.tab, selected: 0, count: 3) == .stay)
+    /// Typing selects the first title it begins (the keys themselves are
+    /// checked against the reference's in the presentation tests).
+    @Test func menuTypeSelect() {
         let titles = ["Open Application", "Reveal in Finder", "Résumé Notes", "Pin"]
         #expect(MenuKeyEffect.typeSelect(titles, typed: "rev") == 1)
         #expect(MenuKeyEffect.typeSelect(titles, typed: "resume") == 2)

@@ -606,7 +606,11 @@ public actor FakeCore {
             walkthrough = nil
             return .success(.null)
         case Contract.Methods.Actions.name:
-            return encoded(scenario.actions[text("itemId")] ?? [])
+            // The core finds actions for what is typed its own way; here,
+            // those whose name holds it.
+            let listed = scenario.actions[text("itemId")] ?? []
+            let typed = text("filter").lowercased()
+            return encoded(typed.isEmpty ? listed : listed.filter { $0.title.lowercased().contains(typed) })
         case Contract.Methods.Run.name:
             let id = text("itemId")
             let keys = ["\(id) \(text("action"))", id]

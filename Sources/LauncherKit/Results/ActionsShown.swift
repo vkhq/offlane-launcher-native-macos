@@ -15,15 +15,32 @@ public struct ActionsShown: Codable, Sendable, Equatable {
         public let shortcut: String?
         /// Shown in red, and asked for twice.
         public let destructive: Bool?
+        /// What the core runs it with: a tool, a choice, a place.
+        public let toolId: String?
+        public let choice: String?
+        public let index: Int?
+        /// The actions it holds in a menu of its own ("Open With"); it
+        /// runs nothing itself then.
+        public let submenu: [Action]?
 
-        public init(id: String, title: String, shortcut: String? = nil, destructive: Bool? = nil) {
+        public init(
+            id: String, title: String, shortcut: String? = nil, destructive: Bool? = nil, toolId: String? = nil,
+            choice: String? = nil, index: Int? = nil, submenu: [Action]? = nil
+        ) {
             self.id = id
             self.title = title
             self.shortcut = shortcut
             self.destructive = destructive
+            self.toolId = toolId
+            self.choice = choice
+            self.index = index
+            self.submenu = submenu
         }
 
         public var isDestructive: Bool { destructive ?? false }
+        /// The actions inside it; none for an action that runs.
+        public var inside: [Action] { submenu ?? [] }
+        public var holds: Bool { !inside.isEmpty }
     }
 
     public struct Section: Codable, Sendable, Equatable {

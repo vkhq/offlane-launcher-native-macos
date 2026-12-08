@@ -18,6 +18,19 @@ public final class PanelDriver {
         case close
     }
 
+    /// What the panel is drawn by, apart from its rows: the size the
+    /// person chose, and the step of the first-run walkthrough to show.
+    public struct Face: Equatable, Sendable {
+        /// small, default or large (`Contract.LauncherSettingsStateInterfaceSize`).
+        public var interfaceSize = InterfaceSize.standard
+        /// Slim Start is on: only the search field shows until something
+        /// is typed, where the core says so.
+        public var slimStart = false
+        public var walkthrough: Contract.Walkthrough?
+
+        public init() {}
+    }
+
     /// How long a note stays in the footer (the reference's two seconds).
     public static let noteMs: Double = 2000
 
@@ -47,6 +60,25 @@ public final class PanelDriver {
     private var showTurn = 0
     /// The panel hides by itself once a note has been seen.
     private var laterHide = LaterHide()
+
+    public private(set) var face = Face() {
+        didSet { if face != oldValue { onFace(face) } }
+    }
+    /// The size, Slim Start or the walkthrough's step changed.
+    public var onFace: (Face) -> Void = { _ in }
+    /// A walkthrough's call failed: said in its bar.
+    public var onWalkNote: (String) -> Void = { _ in }
+
+    /// Only the search field is to show (Slim Start, as the core decides
+    /// it for what it knows: `showsSlim`): nothing typed, and nothing here
+    /// that has to be seen, a view, the walkthrough or a note.
+    public var slim: Bool {
+        guard face.slimStart, presentation.query.isEmpty, presentation.views == 0, face.walkthrough == nil else {
+            return false
+        }
+        if let note, now() < note.until { return false }
+        return answer?.slim ?? true
+    }
 
     /// What carries out the effects of a run's answer (the panel's host);
     /// without one, they are left alone with a log line.
@@ -100,7 +132,7 @@ public final class PanelDriver {
         let said = note.flatMap { now() < $0.until ? $0.text : nil }
         if !entries.isEmpty || said != nil { footer = FooterShown(said: said, entries: entries) }
         return ResultsShown(
-            query: presentation.query, sections: found?.sections ?? [], selected: presentation.selected,
+            query: presentation.query, sections: slim ? [] : found?.sections ?? [], selected: presentation.selected,
             numbers: presentation.numbers, aliases: found?.aliases ?? [:], notes: found?.notes ?? [],
             footer: footer)
     }
@@ -149,7 +181,13 @@ public final class PanelDriver {
             do {
                 let kept = try await state()
                 if let self, turn == self.showTurn {
-                    self.presentation.shown(past: kept.past, confirmMs: kept.confirmMs)
+                    self.presentation.shown(
+                        past: kept.past, confirmMs: kept.confirmMs, moveKeys: kept.moveKeys,
+                        escapeCloses: kept.escapeKey == .close)
+                    self.face.interfaceSize = kept.interfaceSize.rawValue
+                    self.face.slimStart = kept.slimStart
+                    self.face.walkthrough = kept.walkthrough
+                    self.changed()
                 }
             } catch {
                 self?.onError(error)
@@ -215,11 +253,76 @@ public final class PanelDriver {
     /// rows there are for no text (pins, hidden items), so the kept ones go.
     public func event(_ topic: String, data: JSONValue) {
         if topic == "launcher:settings" { forgetResting() }
+        // One of the things the walkthrough asks for was done (it is
+        // ticked), or it ended: only where the core says which.
+        if topic == "launcher:context", let said = data.objectValue?["walkthrough"] {
+            face.walkthrough = try? said.decode(Contract.Walkthrough?.self)
+            changed()
+        }
         if topic == "launcher:held" {
             if let state = try? data.decode(Contract.HeldState?.self) { hold(state) }
             return
         }
         search.take(event: topic, data: data)
+    }
+
+    /// The person's settings, as the core has them now: the size, Slim
+    /// Start, which ⌃ keys move the selection and what Esc does.
+    public func take(settings: Contract.LauncherSettingsState) {
+        presentation.keys(moveKeys: settings.moveKeys, escapeCloses: settings.escapeKey == .close)
+        face.interfaceSize = settings.interfaceSize.rawValue
+        face.slimStart = settings.slimStart
+    }
+
+    /// The walkthrough's button: the core gives the step after this one,
+    /// or none when it was the last.
+    public func walkNext() {
+        guard let from = face.walkthrough?.step else { return }
+        let core = core
+        Task { @MainActor [weak self] in
+            do {
+                let next = try await core.call(
+                    Contract.Methods.WalkthroughNext.self, Contract.WalkthroughNextParams(from: from))
+                guard let self, self.face.walkthrough?.step == from else { return }
+                self.face.walkthrough = next
+                self.changed()
+            } catch {
+                self?.walkFailed(error)
+            }
+        }
+    }
+
+    /// Ends the walkthrough at once: it isn't shown again.
+    public func walkSkip() {
+        guard face.walkthrough != nil else { return }
+        let core = core
+        Task { @MainActor [weak self] in
+            do {
+                _ = try await core.call(Contract.Methods.WalkthroughSkip.self, Contract.Nothing())
+                self?.face.walkthrough = nil
+                self?.changed()
+            } catch {
+                self?.walkFailed(error)
+            }
+        }
+    }
+
+    /// The step is asked of the core again (the panel has the keys back
+    /// from System Settings: Accessibility may be allowed now).
+    public func walkRefresh() {
+        guard let step = face.walkthrough?.step else { return }
+        let core = core
+        Task { @MainActor [weak self] in
+            guard let kept = try? await core.call(Contract.Methods.State.self, Contract.Nothing()), let self,
+                  self.face.walkthrough?.step == step else { return }
+            self.face.walkthrough = kept.walkthrough
+            self.changed()
+        }
+    }
+
+    private func walkFailed(_ error: any Error) {
+        onWalkNote(error is CoreCallError ? "\(error)" : error.localizedDescription)
+        onError(error)
     }
 
     /// The connection came back, or fell behind: the rows kept for no text
@@ -232,7 +335,9 @@ public final class PanelDriver {
 
     private func take(_ found: SearchLoop.Answer) {
         guard found.text == presentation.query else { return }
-        let rows = found.search.sections.flatMap(\.items)
+        answer = found.search
+        // Slim, no row shows: none is there for the keys either.
+        let rows = slim ? [] : found.search.sections.flatMap(\.items)
         if found.text.isEmpty {
             resting = found.search
             // A fresh answer in place of the kept rows: the row selected
@@ -451,11 +556,12 @@ public final class PanelDriver {
     /// What is typed in the search field.
     public var query: String { presentation.query }
 
-    /// What is typed in the ⌘K panel's field changed: kept (the menu's own
-    /// type select finds the action; the core's list is the same).
+    /// What is typed in the ⌘K panel's field changed: the core lists the
+    /// actions it finds for it.
     public func actionsFilter(_ filter: String) {
         guard let current = actionsFor, current.filter != filter else { return }
         actionsFor = (current.itemId, filter)
+        askActions()
     }
 
     /// An action was chosen in the ⌘K panel: a view's row's runs with
@@ -463,9 +569,9 @@ public final class PanelDriver {
     public func runAction(_ action: ActionsShown.Action) {
         guard let itemId = actionsFor?.itemId else { return }
         if let view = actionsView, view.item.id == itemId {
-            ask(itemId: itemId, action: action.id, query: view.query)
+            ask(itemId: itemId, action: action.id, query: view.query, with: action)
         } else {
-            run(itemId, action: action.id, secondary: false)
+            ask(itemId: itemId, action: action.id, query: presentation.query, with: action)
         }
     }
 
@@ -522,6 +628,8 @@ public final class PanelDriver {
                     do {
                         let said = try await core.call(Contract.Methods.Undo.self, Contract.Nothing())
                         self?.say(said.isEmpty ? nil : said)
+                        // What came back is listed again.
+                        self?.refetch()
                     } catch {
                         self?.onError(error)
                     }
@@ -536,7 +644,8 @@ public final class PanelDriver {
         let viewItem = actionsView.flatMap { $0.item.id == actionsFor.itemId ? $0.item : nil }
         let item = viewItem ?? answer?.item(actionsFor.itemId) ?? presentation.rows.first { $0.id == actionsFor.itemId }
             ?? Item(id: actionsFor.itemId, source: "", title: "")
-        actionsCall.ask { try await core.actions(for: item) }
+        let filter = actionsFor.filter
+        actionsCall.ask { try await core.actions(for: item, filter: filter) }
     }
 
     private func run(_ itemId: String, action: String?, secondary: Bool) {
@@ -552,13 +661,17 @@ public final class PanelDriver {
     /// Asks the core to run (`launcher.run`), then shows and carries out its
     /// answer; what is drawn only while the panel is still up for the show
     /// it was asked in.
-    private func ask(itemId: String, action: String, query: String, label: String? = nil) {
+    private func ask(
+        itemId: String, action: String, query: String, label: String? = nil, with listed: ActionsShown.Action? = nil
+    ) {
         let core = core
         let turn = showTurn
         let label = label ?? action
         Task { @MainActor [weak self] in
             do {
-                let answer = try await core.run(itemId, action: action, query: query)
+                let answer = try await core.run(
+                    itemId, action: action, query: query, toolId: listed?.toolId, choice: listed?.choice,
+                    index: listed?.index)
                 await self?.settle(answer.value, effects: answer.effects, action: label, turn: turn)
             } catch {
                 guard let self else { return }
@@ -579,7 +692,10 @@ public final class PanelDriver {
             switch result {
             case .done(let done):
                 let asks = done.confirm ?? false
-                presentation.runAnswered(action: action, confirm: asks, at: now())
+                // Done, with a note that ⌘Z undoes it: so it does, for a
+                // while, though what found the row is still typed.
+                let hid = action == Self.hideAction && done.toast != nil
+                presentation.runAnswered(action: action, confirm: asks, hid: hid, at: now())
                 if let delay = LaterHide.delay(done) {
                     if presentation.panel { closeActions() }
                     laterHide.arm(delay, at: now())
@@ -655,6 +771,9 @@ public final class PanelDriver {
         }
         return true
     }
+
+    /// The action that hides or disables a row (⌘K's Disable Command).
+    static let hideAction = Contract.ActionId.hideItem.rawValue
 
     /// Said when a paste couldn't be made (no Accessibility, a password
     /// field has the keys, the app went); the clipboard is as it was.

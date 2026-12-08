@@ -101,6 +101,134 @@ struct PresentationGoldenTests {
         }
     }
 
+    /// The ⌘K menu's keys against menuKeys.ts, from every place the menu
+    /// can be, with and without a row that holds a menu of its own.
+    @Test func actionMenuKeys() {
+        func action(_ raw: [String: Any]) -> ActionsShown.Action {
+            ActionsShown.Action(
+                id: raw["id"] as! String, title: raw["title"] as! String, destructive: raw["destructive"] as? Bool,
+                toolId: raw["toolId"] as? String,
+                submenu: (raw["submenu"] as? [[String: Any]])?.map(action))
+        }
+        let lists = (Self.golden["menuLists"] as? [String: [[String: Any]]] ?? [:]).mapValues { $0.map(action) }
+        #expect(lists.count == 3)
+        let keys: [String: MenuKeyEffect.Key] = [
+            "down": .down, "up": .up, "right": .right, "left": .left, "enter": .enter, "escape": .escape,
+            "tab": .tab, "k": .character("k"),
+        ]
+        func state(_ raw: Any?) -> ActionMenuState {
+            let raw = raw as! [String: Any]
+            return ActionMenuState(selected: raw["selected"] as! Int, open: raw["open"] as! Bool, sub: raw["sub"] as! Int)
+        }
+        let cases = Self.list("menu")
+        #expect(cases.count > 200)
+        for c in cases {
+            let effect = MenuKeyEffect.of(
+                keys[c["key"] as! String]!, command: c["command"] as! Bool, modified: c["modified"] as! Bool,
+                state: state(c["state"]), rows: lists[c["list"] as! String]!)
+            guard let want = c["want"] as? [String: Any] else {
+                #expect(effect == nil, "\(c)")
+                continue
+            }
+            switch want["kind"] as! String {
+            case "close": #expect(effect == .close, "\(c)")
+            case "stay": #expect(effect == .stay, "\(c)")
+            default:
+                guard case .step(let next, let run)? = effect else {
+                    Issue.record("\(c)")
+                    continue
+                }
+                #expect(next == state(want["state"]), "\(c)")
+                let ran = want["run"] as? [String: Any]
+                #expect(run?.id == ran?["id"] as? String, "\(c)")
+                #expect(run?.toolId == ran?["toolId"] as? String, "\(c)")
+            }
+        }
+    }
+
+    /// A calculation's coloured parts and its swatch, against calcSpans.ts
+    /// and swatch.ts.
+    @Test func calcPartsAndSwatches() throws {
+        let art = try Art(contentsOf: Repo.root.appendingPathComponent("Sources/LauncherApp/Resources/art.json"))
+        let colours: [String: RowLook.SpanColour] = ["number": .line, "text": .line, "unit": .unit, "operator": .operator]
+        let spans = Self.list("calcSpans")
+        #expect(spans.count == 8)
+        for c in spans {
+            let parts = (c["parts"] as? [[String: String]])?.map { Item.Calc.Span(text: $0["text"]!, kind: $0["kind"]!) }
+            let got = RowLook.spans(of: c["line"] as! String, parts: parts)
+            guard let want = c["want"] as? [[String: String]] else {
+                #expect(got == nil, "\(c)")
+                continue
+            }
+            #expect(got?.map(\.text) == want.map { $0["text"]! }, "\(c)")
+            #expect(got?.map(\.colour) == want.map { colours[$0["kind"]!]! }, "\(c)")
+        }
+        let swatches = Self.list("swatches")
+        #expect(swatches.count == 10)
+        for c in swatches {
+            let item = Item(id: "calc:answer", source: "calc", title: "", calc: Item.Calc(swatch: c["swatch"] as? [String]))
+            let got = RowLook.swatch(of: item)
+            let want = c["want"] as? [String: String]
+            #expect(got?.ground == want?["ground"], "\(c)")
+            #expect(got?.text == want?["text"], "\(c)")
+            if want != nil {
+                #expect(RowLook.picture(for: item, art: art) == .swatch(ground: got!.ground, text: got!.text))
+            }
+        }
+    }
+
+    /// The walkthrough's rules against walkthrough.ts.
+    @Test func walkthroughRules() {
+        let places = Self.list("walkPlaces")
+        #expect(places.count == 16)
+        for c in places {
+            let place = WalkRules.place(step: c["step"] as? String, view: c["view"] as! Bool, held: c["held"] as! Bool)
+            #expect(place?.rawValue == c["place"] as? String, "\(c)")
+        }
+        let page = Self.list("walkPageKeys")
+        #expect(page.count == 64)
+        for c in page {
+            let step = WalkRules.pageKey(
+                key: c["key"] as! String, plain: c["plain"] as! Bool, isRepeat: c["repeat"] as! Bool,
+                recording: c["recording"] as! Bool, onButton: c["onButton"] as! Bool)
+            #expect(step?.rawValue == c["step"] as? String, "\(c)")
+        }
+        let card = Self.list("walkCardKeys")
+        #expect(card.count == 40)
+        for c in card {
+            let step = WalkRules.cardKey(
+                key: c["key"] as! String, command: c["metaKey"] as! Bool, control: c["ctrlKey"] as! Bool,
+                option: c["altKey"] as! Bool)
+            #expect(step?.rawValue == c["step"] as? String, "\(c)")
+        }
+        let refused = Self.golden["walkRefused"] as? [String: Any]
+        #expect(WalkRules.refused("Alt+Space", stillWorks: "Control+Space") == refused?["note"] as? String)
+    }
+
+    /// The Launcher Keys page: with every row, the reference's own page;
+    /// as this launcher shows it, without the keys it doesn't answer.
+    @Test func launcherKeysPage() throws {
+        let views = Self.list("keysViews")
+        #expect(views.count >= 3)
+        for c in views {
+            let sets = Self.sets(c["sets"])
+            let want = c["view"] as! [String: Any]
+            let view = LauncherKeys.view(sets: sets, all: true)
+            #expect(view.title == want["title"] as? String)
+            #expect(view.markdown == want["markdown"] as? String)
+            let facts = want["metadata"] as! [[String: String]]
+            #expect(view.metadata?.map(\.label) == facts.map { $0["label"]! })
+            #expect(view.metadata?.map(\.value) == facts.map { $0["value"]! })
+            let here = LauncherKeys.view(sets: sets)
+            #expect(!here.markdown.contains("⌘⇧O"))
+            #expect(here.markdown.contains("**⌘/** Shows this list"))
+            #expect(here.markdown.contains("## Moving"))
+            #expect(!here.markdown.contains("## Runs\n\n\n"))
+        }
+        let ids = Set(LauncherKeysTable.rows.map(\.id))
+        #expect(LauncherKeys.notHere.isSubset(of: ids))
+    }
+
     @Test func whoseUndoKey() {
         let cases = Self.list("undo")
         #expect(cases.count == 70)

@@ -386,7 +386,13 @@ for (const node of css.children) {
 // The panel's size, from shared/launcher/size.ts.
 {
   const out = await esbuild.build({
-    entryPoints: [join(root, 'reference/offlane-app/src/shared/launcher/size.ts')],
+    stdin: {
+      contents:
+        "export * from './reference/offlane-app/src/shared/launcher/size.ts';\n" +
+        "export { INTERFACE_SCALE, INTERFACE_SIZES, SHOW_ON, displayFor } from 'offlane-core/shared/launcher/panel';\n",
+      resolveDir: root,
+      loader: 'ts',
+    },
     bundle: true,
     format: 'esm',
     platform: 'node',
@@ -400,6 +406,56 @@ for (const node of css.children) {
   tokens.panel.width = { value: size.PANEL_WIDTH, source: 'size.ts PANEL_WIDTH' };
   tokens.panel.height = { value: size.PANEL_HEIGHT, source: 'size.ts PANEL_HEIGHT' };
   tokens.panel.maxShare = { value: size.PANEL_MAX_SHARE, source: 'size.ts PANEL_MAX_SHARE' };
+  tokens.panel.slimHeight = { value: size.SLIM_HEIGHT, source: 'size.ts SLIM_HEIGHT' };
+  for (const name of size.INTERFACE_SIZES) {
+    tokens.panel[`scale${name[0].toUpperCase()}${name.slice(1)}`] = {
+      value: size.INTERFACE_SCALE[name],
+      source: `panel.ts INTERFACE_SCALE.${name}`,
+    };
+  }
+  // The reference's own answers, for the placement rules' tests: the panel's
+  // bounds on work areas at each size, slim and not, and the display chosen.
+  const areas = [
+    { x: 0, y: 25, width: 1512, height: 949 },
+    { x: 0, y: 0, width: 1024, height: 600 },
+    { x: -1920, y: 40, width: 1920, height: 1040 },
+    { x: 1512, y: 0, width: 2561, height: 1415 },
+  ];
+  tokens.panel.bounds = {
+    source: 'size.ts panelBounds, panelRadius',
+    value: areas.flatMap((area) =>
+      size.INTERFACE_SIZES.flatMap((name) =>
+        [false, true].map((slim) => ({
+          area,
+          size: name,
+          slim,
+          bounds: size.panelBounds(area, name, slim),
+          radius: size.panelRadius(name),
+        })),
+      ),
+    ),
+  };
+  const displays = [
+    { bounds: { x: 0, y: 0, width: 1512, height: 982 }, primary: true },
+    { bounds: { x: 1512, y: -200, width: 2560, height: 1440 } },
+  ];
+  const facts = [
+    { cursor: { x: 10, y: 10 }, frontWindow: null },
+    { cursor: { x: 2000, y: 10 }, frontWindow: null },
+    { cursor: { x: 10, y: 10 }, frontWindow: { x: 1400, y: 100, width: 800, height: 600 } },
+    { cursor: { x: 2000, y: 10 }, frontWindow: { x: 100, y: 100, width: 800, height: 600 } },
+    { cursor: { x: 2000, y: 10 }, frontWindow: { x: -900, y: 100, width: 800, height: 600 } },
+    { cursor: { x: 700, y: 2000 }, frontWindow: null },
+  ];
+  tokens.panel.displays = {
+    source: 'panel.ts displayFor',
+    value: {
+      displays,
+      cases: size.SHOW_ON.flatMap((showOn) =>
+        facts.map((fact) => ({ showOn, ...fact, index: displays.indexOf(size.displayFor(showOn, displays, fact)) })),
+      ),
+    },
+  };
 }
 
 // The launcher's own design, whole: launcher.css's @theme block of
@@ -569,6 +625,10 @@ section('Panel', 'The panel\'s size: width and height in points, and the most of
     [doc(tokens.panel.width.source), `    public static let width: CGFloat = ${swiftNumber(tokens.panel.width.value)}`],
     [doc(tokens.panel.height.source), `    public static let height: CGFloat = ${swiftNumber(tokens.panel.height.value)}`],
     [doc(tokens.panel.maxShare.source), `    public static let maxShare: Double = ${swiftNumber(tokens.panel.maxShare.value)}`],
+    [doc(tokens.panel.slimHeight.source), `    public static let slimHeight: CGFloat = ${swiftNumber(tokens.panel.slimHeight.value)}`],
+    [doc(tokens.panel.scaleSmall.source), `    public static let scaleSmall: Double = ${swiftNumber(tokens.panel.scaleSmall.value)}`],
+    [doc(tokens.panel.scaleDefault.source), `    public static let scaleDefault: Double = ${swiftNumber(tokens.panel.scaleDefault.value)}`],
+    [doc(tokens.panel.scaleLarge.source), `    public static let scaleLarge: Double = ${swiftNumber(tokens.panel.scaleLarge.value)}`],
   ]);
 {
   const inner = [];

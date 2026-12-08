@@ -73,6 +73,43 @@ import Testing
 }
 
 @Suite struct PanelPlacementTests {
+    /// The frame at each size, slim and not, and the display chosen,
+    /// against size.ts and the core's panel.ts (from tokens.json). The
+    /// reference's y grows downwards from the work area's top.
+    @Test func sizesSlimAndDisplaysAreTheReferences() throws {
+        let tokens = try Fixtures.json("tokens.json") as? [String: Any] ?? [:]
+        let panel = (tokens["tokens"] as? [String: Any])?["panel"] as? [String: [String: Any]] ?? [:]
+        func rect(_ raw: Any?) -> CGRect {
+            let r = raw as! [String: Double]
+            return CGRect(x: r["x"]!, y: r["y"]!, width: r["width"]!, height: r["height"]!)
+        }
+        let bounds = panel["bounds"]?["value"] as? [[String: Any]] ?? []
+        #expect(bounds.count == 24)
+        for c in bounds {
+            let area = rect(c["area"]), want = rect(c["bounds"])
+            let size = c["size"] as! String
+            // The same area with y up: its top edge is at maxY.
+            let frame = PanelPlacement.frame(in: area, size: size, slim: c["slim"] as! Bool)
+            #expect(frame.minX == want.minX && frame.width == want.width && frame.height == want.height, "\(c)")
+            #expect(area.maxY - frame.maxY == want.minY - area.minY, "\(c)")
+            #expect(abs(PanelPlacement.radius(size: size) - (c["radius"] as! Double)) < 1e-9)
+        }
+        #expect(PanelPlacement.frame(in: rect(bounds[0]["area"]), size: InterfaceSize.standard, slim: false)
+            == PanelPlacement.frame(in: rect(bounds[0]["area"])))
+        let shown = panel["displays"]?["value"] as? [String: Any] ?? [:]
+        let displays = (shown["displays"] as? [[String: Any]] ?? []).map { rect($0["bounds"]) }
+        let cases = shown["cases"] as? [[String: Any]] ?? []
+        #expect(cases.count == 18)
+        for c in cases {
+            let cursor = c["cursor"] as! [String: Double]
+            let front = c["frontWindow"] as? [String: Double]
+            let index = PanelPlacement.display(
+                showOn: c["showOn"] as! String, displays: displays, main: 0,
+                cursor: CGPoint(x: cursor["x"]!, y: cursor["y"]!), frontWindow: front.map { rect($0) })
+            #expect(index == c["index"] as? Int, "\(c)")
+        }
+    }
+
     @Test func aLaptopDisplay() {
         // 1512 × 982 with a 33 pt menu bar: work area 1512 × 949 from y 0.
         let frame = PanelPlacement.frame(in: CGRect(x: 0, y: 0, width: 1512, height: 949))

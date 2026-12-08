@@ -30,11 +30,14 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
     /// What ⌘↵ runs, by row id (an `ActionId`); a row without one has
     /// nothing for ⌘↵. ↵ runs the first of the row's own `actions`.
     public var secondary: [String: String]
+    /// Slim Start, as the core decides it: only the search field is to
+    /// show for this answer (nothing typed or held, no runs to see).
+    public var slim: Bool
 
     public init(
         seq: Int = 0, part: Int = 0, done: Bool = true, sections: [ResultSection] = [],
         notes: [ResultsShown.Note] = [], aliases: [String: String] = [:],
-        footers: [String: [FooterShown.Entry]] = [:], secondary: [String: String] = [:]
+        footers: [String: [FooterShown.Entry]] = [:], secondary: [String: String] = [:], slim: Bool = false
     ) {
         self.seq = seq
         self.part = part
@@ -44,6 +47,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
         self.aliases = aliases
         self.footers = footers
         self.secondary = secondary
+        self.slim = slim
     }
 
     /// The core's answer, as the panel draws it. A note of a kind this
@@ -55,7 +59,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
             notes: answer.notes.map { ResultsShown.Note(text: $0.text, kind: $0.kind == .empty ? .empty : .note) },
             aliases: answer.aliases,
             footers: answer.footers.mapValues { $0.map { FooterShown.Entry(label: $0.label, keys: $0.keys) } },
-            secondary: answer.secondary.mapValues(\.rawValue))
+            secondary: answer.secondary.mapValues(\.rawValue), slim: answer.slim ?? false)
     }
 
     /// As the core sends it (the fake core's answers).
@@ -71,7 +75,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
                 notes: notes.map { Contract.NativeNote(text: $0.text, kind: Contract.NativeNoteKind(rawValue: $0.kind.rawValue)) },
                 aliases: aliases,
                 footers: footers.mapValues { $0.map { Contract.NativeFooterEntry(label: $0.label, keys: $0.keys) } },
-                secondary: secondary.mapValues { Contract.ActionId(rawValue: $0) })
+                secondary: secondary.mapValues { Contract.ActionId(rawValue: $0) }, slim: slim ? true : nil)
         }
     }
 

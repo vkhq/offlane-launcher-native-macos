@@ -38,6 +38,31 @@ public struct Item: Codable, Sendable, Equatable, Identifiable {
         }
     }
 
+    /// How a calculation's lines are coloured, and the colour it names.
+    public struct Calc: Codable, Sendable, Equatable {
+        /// A run of a line's characters of one kind: number, unit, operator
+        /// or text.
+        public struct Span: Codable, Sendable, Equatable {
+            public let text: String
+            public let kind: String
+
+            public init(text: String, kind: String) {
+                self.text = text
+                self.kind = kind
+            }
+        }
+        public let title: [Span]
+        public let subtitle: [Span]
+        /// One colour, or for a contrast the text's and then its ground's.
+        public let swatch: [String]?
+
+        public init(title: [Span] = [], subtitle: [Span] = [], swatch: [String]? = nil) {
+            self.title = title
+            self.subtitle = subtitle
+            self.swatch = swatch
+        }
+    }
+
     public let id: String
     public let source: String
     public let title: String
@@ -59,6 +84,7 @@ public struct Item: Codable, Sendable, Equatable, Identifiable {
     /// Why it can't be done now: shown dimmed.
     public let dimmed: String?
     public let icon: Icon?
+    public let calc: Calc?
     /// What can be done to it, the first being what ↵ does.
     public let actions: [String]
 
@@ -66,7 +92,7 @@ public struct Item: Codable, Sendable, Equatable, Identifiable {
         id: String, source: String, title: String, subtitle: String? = nil, symbol: String? = nil,
         kind: String? = nil, confirm: Bool? = nil, clip: String? = nil, alias: String? = nil,
         detail: Detail? = nil, folder: Bool? = nil, does: String? = nil, dimmed: String? = nil,
-        icon: Icon? = nil, actions: [String] = []
+        icon: Icon? = nil, calc: Calc? = nil, actions: [String] = []
     ) {
         self.id = id
         self.source = source
@@ -82,6 +108,7 @@ public struct Item: Codable, Sendable, Equatable, Identifiable {
         self.does = does
         self.dimmed = dimmed
         self.icon = icon
+        self.calc = calc
         self.actions = actions
     }
 }
@@ -101,6 +128,12 @@ extension Item {
             },
             folder: item.folder, does: item.does?.rawValue, dimmed: item.dimmed,
             icon: item.icon.map { Icon(type: $0.type, key: $0.key) },
+            calc: item.calc.map { calc in
+                Calc(
+                    title: calc.title.map { Calc.Span(text: $0.text, kind: $0.kind.rawValue) },
+                    subtitle: calc.subtitle.map { Calc.Span(text: $0.text, kind: $0.kind.rawValue) },
+                    swatch: calc.swatch)
+            },
             actions: item.actions.map(\.rawValue))
     }
 }

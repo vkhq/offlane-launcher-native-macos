@@ -156,31 +156,102 @@ public enum ActionPanelLayout {
     }
 }
 
+/// The menu of actions an action holds, open beside the ⌘K panel
+/// (ActionPanel.tsx): its rows in a box of the panel's own kind, p-1.5,
+/// at most --spacing-launcher-menu-list tall, then it scrolls.
+public enum ActionSubmenuLayout {
+    /// The rows and the padding round them.
+    public static func content(_ count: Int) -> Double {
+        Double(count) * Double(Look.menuRow) + 2 * Double(Look.menuListSide)
+    }
+
+    /// How much of it shows.
+    public static func list(_ count: Int) -> Double { min(content(count), Double(Look.menuList)) }
+
+    /// The whole box's height.
+    public static func height(_ count: Int) -> Double { Double(Look.line * 2) + list(count) }
+
+    /// Where to scroll so the row at `index` shows.
+    public static func scroll(toShow index: Int, top: Double, height: Double) -> Double {
+        let rowTop = Double(Look.menuListSide) + Double(index) * Double(Look.menuRow)
+        let rowHeight = Double(Look.menuRow)
+        if rowTop < top { return rowTop }
+        if rowTop + rowHeight > top + height { return rowTop + rowHeight - height }
+        return top
+    }
+}
+
+/// Where the ⌘K menu is: the row selected, whether that row's own menu is
+/// open beside it, and the row selected in there (the core's actionMenu.ts).
+public struct ActionMenuState: Equatable, Sendable {
+    public var selected: Int
+    public var open: Bool
+    public var sub: Int
+
+    public init(selected: Int = 0, open: Bool = false, sub: Int = 0) {
+        self.selected = selected
+        self.open = open
+        self.sub = sub
+    }
+}
+
 /// What the keys do in a menu that keeps them in its filter field
-/// (menuKeys.ts): ↑ and ↓ go round from one end to the other, ↵ runs, Esc
-/// closes it and so does ⌘K, which opened it; ⇥ stays in it. Anything else
-/// is typed into the filter.
+/// (menuKeys.ts over the core's actionMenu.ts): ↑ and ↓ stop at the ends;
+/// → opens a row's own menu and ← closes it; ↵ runs a row, or opens the
+/// menu of one that holds one; Esc closes the open menu, then the panel;
+/// ⌘K, which opened it, closes it; ⇥ stays in it. Anything else is typed
+/// into the filter.
 public enum MenuKeyEffect: Equatable, Sendable {
-    case select(Int)
-    case run
+    /// Where the menu is after the key, and what it runs, if anything.
+    case step(ActionMenuState, run: ActionsShown.Action?)
     case close
     case stay
 
     public enum Key: Equatable, Sendable {
-        case up, down, enter, escape, tab
+        case up, down, right, left, enter, escape, tab
         case character(String)
     }
 
-    public static func of(_ key: Key, command: Bool = false, selected: Int, count: Int) -> MenuKeyEffect? {
+    private static func clamp(_ at: Int, _ count: Int) -> Int { max(0, min(at, count - 1)) }
+
+    /// `modified`: a modifier is held with → or ← (then they are the
+    /// field's own).
+    public static func of(
+        _ key: Key, command: Bool = false, modified: Bool = false, state: ActionMenuState,
+        rows: [ActionsShown.Action]
+    ) -> MenuKeyEffect? {
+        if case .character(let c) = key { return command && c == "k" ? .close : nil }
+        if key == .tab { return .stay }
+        let sideways = key == .right || key == .left
+        if sideways && (modified || command) { return nil }
+        if rows.isEmpty {
+            if key == .escape { return .close }
+            return sideways ? nil : .stay
+        }
+        let selected = clamp(state.selected, rows.count)
+        let row = rows[selected]
+        let inside = row.inside
+        let open = state.open && !inside.isEmpty
+        let at = ActionMenuState(selected: selected, open: open, sub: open ? clamp(state.sub, inside.count) : 0)
+        let closed = ActionMenuState(selected: selected)
+        let opened = ActionMenuState(selected: selected, open: true)
         switch key {
-        case .up, .down:
-            guard count > 0 else { return .stay }
-            let step = key == .down ? 1 : -1
-            return .select(((selected + step) % count + count) % count)
-        case .enter: return .run
-        case .escape: return .close
-        case .tab: return .stay
-        case .character(let c): return command && c.lowercased() == "k" ? .close : nil
+        case .down, .up:
+            let by = key == .down ? 1 : -1
+            if open { return .step(ActionMenuState(selected: selected, open: true, sub: clamp(at.sub + by, inside.count)), run: nil) }
+            return .step(ActionMenuState(selected: clamp(selected + by, rows.count)), run: nil)
+        case .right:
+            return !open && !inside.isEmpty ? .step(opened, run: nil) : nil
+        case .left:
+            return open ? .step(closed, run: nil) : nil
+        case .enter:
+            if open { return .step(at, run: inside[at.sub]) }
+            if !inside.isEmpty { return .step(opened, run: nil) }
+            return .step(at, run: row)
+        case .escape:
+            return open ? .step(closed, run: nil) : .close
+        case .tab, .character:
+            return nil
         }
     }
 

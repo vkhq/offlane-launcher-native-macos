@@ -108,6 +108,13 @@ public struct Presentation: Sendable, Equatable {
         self.escapeCloses = escapeCloses
     }
 
+    /// Which ⌃ keys move the selection, and whether Esc closes at once:
+    /// as the person's settings have them now.
+    public mutating func keys(moveKeys: Contract.MoveKeys, escapeCloses: Bool) {
+        self.moveKeys = moveKeys
+        self.escapeCloses = escapeCloses
+    }
+
     /// A run was answered. `confirm`: the core waits for the same action
     /// again ("Press ↵ Again"); otherwise whatever waited is done.
     /// `hid`: the run hid or disabled its row, and said ⌘Z undoes it.
