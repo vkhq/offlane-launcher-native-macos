@@ -4097,7 +4097,21 @@ What the batches learned, newest last.
 
 **Batch 24 (core v1.13.0, app `8160529`, the screens since), 8 Dec 2026**
 
-- **Rounds.** ROUNDS_PLACEHOLDER
+- **Rounds.** Seven Mac runs. 48061889848 didn't build (the search
+  field overrode a text-view method `NSTextField` doesn't have; its
+  length limit now cuts the text as it changes); 48062554137 built and
+  failed only on goldens not yet made and the art sheets; 48065065484
+  recorded (one Settings test, `testATakenHotkeyIsSaidAndAnotherOffered`,
+  timed out once and passed in every run after: a timing flake, noted);
+  48066310799 recorded the window grid again after its card was moved to
+  its middle, and LauncherKit's parity checks failed on the form of
+  ticks, which they laid out as form rows (they now lay it out as the
+  page does); 48067941723 found the characters grid narrower in one
+  render than another (the runner's scroll bar taking room: the grid's
+  scroll view now keeps the snapshots' pinned style, as the result list
+  does); 48069021560 recorded its moved golden again; **48071102625 is
+  green** on the last code commit, against the committed goldens, with
+  the six end-to-end tests against v1.13.0's test server.
 - **Pinned.** `CORE_PIN` v1.13.0 and `APP_PIN` `8160529` (the full
   commit, as a short one can't be fetched), by the two scripts;
   `update-reference.sh` now also copies the tray, gauges and overlay
@@ -4164,7 +4178,9 @@ What the batches learned, newest last.
   - the menu bar's gauges aren't put back beside the icon when the
     icon is shown again (the reference makes them afresh).
 - **Checked.** Linux: LauncherKit's 330 tests and the generators; the
-  harness captured 43–49 (43–45 are the first shots of those states).
+  harness captured 43–49 (43–45 are the first shots of those states;
+  the harness has no window thumbnails, so 44's Electron shot shows
+  lettered tiles where the native draws the core's thumbnails).
   Mac: the runs above, each new golden looked at beside its Electron
   shot.
 - **Version 0.4.0** (`LauncherKit.version`, the hello in `wire.json`).
