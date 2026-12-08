@@ -107,6 +107,18 @@ public enum RowLook {
             default: return other("text")
             }
         case "snippet": return other("snippet")
+        // A translation, and two languages saved as a command: Translate's.
+        case "translation", "translate-pair": return other("translation")
+        // A cell of Character Finder's or Screenshot Finder's grid, drawn
+        // as a row: its finder's picture.
+        case "character": return other("character")
+        case "capture": return other("capture")
+        // A menu item of the app in front, a window that is open, a layout
+        // or window command of the person's own, a journey's travel time.
+        case "menu": return other("menu")
+        case "window": return other("window")
+        case "window-layout": return other("windowLayout")
+        case "travel": return other("travel")
         case "setting": return other("setting")
         case "fallback":
             return art.row("fallback", item.id) != nil ? .tile(group: "fallback", id: item.id) : other("web")
@@ -155,7 +167,9 @@ public enum RowLook {
         "output": "Output", "setting": "System Setting", "fallback": "Quicklink", "context": "",
         "calc": "Calculation", "quicklink": "Quicklink", "library": "Quicklink", "timer": "Timer",
         "new-timer": "Timer", "clip": "Text", "snippet": "Snippet", "script": "Script",
-        "held": "Tool", "run": "Result", "hint": "Tip",
+        "held": "Tool", "run": "Result", "hint": "Tip", "translation": "Translation",
+        "translate-pair": "Command", "character": "Character", "capture": "Screenshot", "menu": "Menu Item",
+        "window": "Window", "window-layout": "Command", "travel": "Travel Time",
     ]
 
     /// The alias shown in a capsule beside the row: one the person gave it

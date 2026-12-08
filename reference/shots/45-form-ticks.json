@@ -1,0 +1,3889 @@
+{
+ "name": "45-form-ticks",
+ "title": "A form of ticks alone: Remove App…",
+ "page": "launcher",
+ "viewport": {
+  "width": 750,
+  "height": 475
+ },
+ "scale": 2,
+ "backdrop": "#1e1e1e",
+ "probes": {
+  "named": {
+   "said": {
+    "tag": "span",
+    "rect": {
+     "x": 8,
+     "y": 431,
+     "w": 173.39,
+     "h": 36
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "background-color": "oklab(0.301182 0.0000137091 0.00000602007 / 0.9)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "13998.6px"
+    }
+   },
+   "keycap-0": {
+    "tag": "kbd",
+    "rect": {
+     "x": 691,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px",
+     "text-align": "center"
+    },
+    "text": "⌘"
+   },
+   "keycap-1": {
+    "tag": "kbd",
+    "rect": {
+     "x": 713,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px",
+     "text-align": "center"
+    },
+    "text": "↵"
+   },
+   "back": {
+    "tag": "button",
+    "rect": {
+     "x": 16,
+     "y": 19,
+     "w": 26,
+     "h": 26
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "8.4px",
+     "text-align": "center"
+    },
+    "aria-label": "Back"
+   },
+   "form-label-0": {
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 70,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Pixelmator Pro.app"
+   },
+   "form-label-1": {
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 119.5,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "~/Library/Caches/com.pixelmatorteam.pixelmator.x"
+   },
+   "form-label-2": {
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 169,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "~/Library/Application Support/Pixelmator Pro"
+   },
+   "form-label-3": {
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 218.5,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "~/Library/Preferences/com.pixelmatorteam.pixelmator.x.plist"
+   },
+   "form-label-4": {
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 268,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "~/Library/Group Containers/XYZ123.com.pixelmatorteam.shared"
+   },
+   "form-field-0": {
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 72,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   },
+   "form-field-1": {
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 121.5,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   },
+   "form-field-2": {
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 171,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   },
+   "form-field-3": {
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 220.5,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   },
+   "form-field-4": {
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 270,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   }
+  },
+  "elements": [
+   {
+    "path": "body",
+    "tag": "body",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 64
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/button[1]",
+    "tag": "button",
+    "rect": {
+     "x": 16,
+     "y": 19,
+     "w": 26,
+     "h": 26
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "8.4px",
+     "text-align": "center"
+    },
+    "aria-label": "Back"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/button[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 19,
+     "y": 22,
+     "w": 20,
+     "h": 20
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "text-align": "center"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/button[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 26.08,
+     "y": 27,
+     "w": 5,
+     "h": 10
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "text-align": "center"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]",
+    "tag": "form",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "aria-label": "Remove Pixelmator Pro"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 70,
+     "w": 750,
+     "h": 235.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 16,
+     "y": 70,
+     "w": 718,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[1]/input[1]",
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 72,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 44,
+     "y": 70,
+     "w": 690,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[1]/div[1]/label[1]",
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 70,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Pixelmator Pro.app"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[1]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 44,
+     "y": 89.5,
+     "w": 690,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "14px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "/Applications/Pixelmator Pro.app — 812 MB"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 16,
+     "y": 119.5,
+     "w": 718,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[2]/input[1]",
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 121.5,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[2]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 44,
+     "y": 119.5,
+     "w": 690,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[2]/div[1]/label[1]",
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 119.5,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "~/Library/Caches/com.pixelmatorteam.pixelmator.x"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[2]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 44,
+     "y": 139,
+     "w": 690,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "14px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "214 MB"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[3]",
+    "tag": "div",
+    "rect": {
+     "x": 16,
+     "y": 169,
+     "w": 718,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[3]/input[1]",
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 171,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[3]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 44,
+     "y": 169,
+     "w": 690,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[3]/div[1]/label[1]",
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 169,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "~/Library/Application Support/Pixelmator Pro"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[3]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 44,
+     "y": 188.5,
+     "w": 690,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "14px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "1.2 GB"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[4]",
+    "tag": "div",
+    "rect": {
+     "x": 16,
+     "y": 218.5,
+     "w": 718,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[4]/input[1]",
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 220.5,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[4]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 44,
+     "y": 218.5,
+     "w": 690,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[4]/div[1]/label[1]",
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 218.5,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "~/Library/Preferences/com.pixelmatorteam.pixelmator.x.plist"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[4]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 44,
+     "y": 238,
+     "w": 690,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "14px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "12 KB"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[5]",
+    "tag": "div",
+    "rect": {
+     "x": 16,
+     "y": 268,
+     "w": 718,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[5]/input[1]",
+    "tag": "input",
+    "rect": {
+     "x": 16,
+     "y": 270,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "on"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[5]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 44,
+     "y": 268,
+     "w": 690,
+     "h": 37.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[5]/div[1]/label[1]",
+    "tag": "label",
+    "rect": {
+     "x": 44,
+     "y": 268,
+     "w": 690,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "~/Library/Group Containers/XYZ123.com.pixelmatorteam.shared"
+   },
+   {
+    "path": "body/div[1]/div[1]/form[1]/div[1]/div[5]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 44,
+     "y": 287.5,
+     "w": 690,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "14px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "48 MB · another app may use this"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 431,
+     "w": 750,
+     "h": 44
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 8,
+     "y": 431,
+     "w": 173.39,
+     "h": 36
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "role": "status"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/span[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 8,
+     "y": 431,
+     "w": 173.39,
+     "h": 36
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "background-color": "oklab(0.301182 0.0000137091 0.00000602007 / 0.9)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "13998.6px"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/span[1]/span[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 23,
+     "y": 439.25,
+     "w": 143.39,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Remove Pixelmator Pro"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/button[1]",
+    "tag": "button",
+    "rect": {
+     "x": 579.66,
+     "y": 431,
+     "w": 162.34,
+     "h": 36
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "oklab(0.301182 0.0000137091 0.00000602007 / 0.9)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "13998.6px",
+     "text-align": "center"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/button[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 594.66,
+     "y": 439.25,
+     "w": 88.34,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "text-align": "center"
+    },
+    "text": "Move to Trash"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/button[1]/kbd[1]",
+    "tag": "kbd",
+    "rect": {
+     "x": 691,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px",
+     "text-align": "center"
+    },
+    "text": "⌘"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/button[1]/kbd[2]",
+    "tag": "kbd",
+    "rect": {
+     "x": 713,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px",
+     "text-align": "center"
+    },
+    "text": "↵"
+   }
+  ]
+ },
+ "shown": {
+  "query": "",
+  "sections": [
+   {
+    "heading": "Suggestions",
+    "items": [
+     {
+      "id": "app:/Applications/Safari.app",
+      "source": "app",
+      "title": "Safari",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Safari.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Mail.app",
+      "source": "app",
+      "title": "Mail",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Mail.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Notes.app",
+      "source": "app",
+      "title": "Notes",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Notes.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Calendar.app",
+      "source": "app",
+      "title": "Calendar",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Calendar.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Terminal.app",
+      "source": "app",
+      "title": "Terminal",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Terminal.app"
+      }
+     }
+    ]
+   },
+   {
+    "heading": "Commands",
+    "items": [
+     {
+      "id": "command:open-offlane",
+      "source": "command",
+      "title": "Open Offlane",
+      "subtitle": "Offlane",
+      "keywords": [
+       "home",
+       "main window",
+       "show"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:history",
+      "source": "command",
+      "title": "History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "recent",
+       "past"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:settings",
+      "source": "command",
+      "title": "Settings",
+      "subtitle": "Offlane",
+      "keywords": [
+       "preferences",
+       "options"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:show-save-folder",
+      "source": "command",
+      "title": "Show Save Folder",
+      "subtitle": "Offlane",
+      "keywords": [
+       "downloads",
+       "output",
+       "finder",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pause-downloads",
+      "source": "command",
+      "title": "Pause All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "stop",
+       "hold"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:resume-downloads",
+      "source": "command",
+      "title": "Resume All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "continue",
+       "start",
+       "unpause"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:calc-history",
+      "source": "command",
+      "title": "Calculator History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "sums",
+       "maths",
+       "answers",
+       "results"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-quicklink",
+      "source": "command",
+      "title": "Create Quicklink",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new link",
+       "bookmark",
+       "url",
+       "website"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-quicklink-from-tab",
+      "source": "command",
+      "title": "Create Quicklink from Tab",
+      "subtitle": "Offlane",
+      "keywords": [
+       "browser",
+       "page",
+       "current",
+       "bookmark",
+       "save link",
+       "url"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:edit-quicklinks",
+      "source": "command",
+      "title": "Edit Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "delete",
+       "change",
+       "manage",
+       "links",
+       "alias"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:quicklink-library",
+      "source": "command",
+      "title": "Add Quicklink from Library",
+      "subtitle": "Offlane",
+      "keywords": [
+       "google",
+       "youtube",
+       "wikipedia",
+       "search engines"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:export-quicklinks",
+      "source": "command",
+      "title": "Export Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "backup",
+       "json",
+       "save",
+       "links file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:import-quicklinks",
+      "source": "command",
+      "title": "Import Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "restore",
+       "json",
+       "load",
+       "links file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:start-timer",
+      "source": "command",
+      "title": "Start Timer",
+      "subtitle": "Offlane",
+      "keywords": [
+       "countdown",
+       "alarm",
+       "remind",
+       "stopwatch"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pomodoro",
+      "source": "command",
+      "title": "Start Pomodoro",
+      "subtitle": "Offlane",
+      "keywords": [
+       "focus",
+       "timer",
+       "break",
+       "work"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:timers",
+      "source": "command",
+      "title": "Timers",
+      "subtitle": "Offlane",
+      "keywords": [
+       "running",
+       "cancel timer",
+       "stop timer",
+       "countdown"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:clipboard-history",
+      "source": "command",
+      "title": "Clipboard History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "copied",
+       "copy",
+       "paste",
+       "pasteboard"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:paste-plain-text",
+      "source": "command",
+      "title": "Paste as Plain Text",
+      "subtitle": "Offlane",
+      "keywords": [
+       "unformatted",
+       "formatting",
+       "strip",
+       "style",
+       "clipboard"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:translate",
+      "source": "command",
+      "title": "Translate",
+      "subtitle": "Offlane",
+      "keywords": [
+       "translation",
+       "language",
+       "languages",
+       "dictionary"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:character-finder",
+      "source": "command",
+      "title": "Character Finder",
+      "subtitle": "Offlane",
+      "keywords": [
+       "emoji",
+       "symbol",
+       "symbols",
+       "smiley",
+       "emoticon",
+       "special characters",
+       "unicode",
+       "arrow"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:screenshot-finder",
+      "source": "command",
+      "title": "Screenshot Finder",
+      "subtitle": "Offlane",
+      "keywords": [
+       "screenshots",
+       "screen recordings",
+       "capture",
+       "text in picture",
+       "screen grab"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:clear-out-screenshots",
+      "source": "command",
+      "title": "Clear Out Old Screenshots",
+      "subtitle": "Offlane",
+      "keywords": [
+       "delete",
+       "trash",
+       "tidy",
+       "clean up",
+       "remove",
+       "old captures"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:save-display-arrangement",
+      "source": "command",
+      "title": "Save Display Arrangement",
+      "subtitle": "Offlane",
+      "keywords": [
+       "monitors",
+       "screens",
+       "layout",
+       "positions",
+       "remember",
+       "keep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:forget-display-arrangement",
+      "source": "command",
+      "title": "Forget Display Arrangement",
+      "subtitle": "Offlane",
+      "keywords": [
+       "monitors",
+       "screens",
+       "layout",
+       "positions",
+       "stop",
+       "clear"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-menus",
+      "source": "command",
+      "title": "Search Menu Items",
+      "subtitle": "Offlane",
+      "keywords": [
+       "menu bar",
+       "menus",
+       "commands",
+       "app menu",
+       "shortcuts"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pick-colour",
+      "source": "command",
+      "title": "Pick Colour from Screen",
+      "subtitle": "Offlane",
+      "keywords": [
+       "colour",
+       "color",
+       "picker",
+       "eyedropper",
+       "sampler",
+       "sample",
+       "screen",
+       "hex"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:recent-colours",
+      "source": "command",
+      "title": "Recent Colours",
+      "subtitle": "Offlane",
+      "keywords": [
+       "colour",
+       "color",
+       "picked",
+       "sampler",
+       "palette",
+       "hex"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:idle-app-closer",
+      "source": "command",
+      "title": "Idle App Closer",
+      "subtitle": "Offlane",
+      "keywords": [
+       "quit unused apps",
+       "close idle",
+       "inactive",
+       "automatically"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:next-output",
+      "source": "command",
+      "title": "Next Output",
+      "subtitle": "Offlane",
+      "keywords": [
+       "sound",
+       "audio",
+       "speakers",
+       "headphones",
+       "switch",
+       "cycle"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:sound-outputs",
+      "source": "command",
+      "title": "Sound Outputs",
+      "subtitle": "Offlane",
+      "keywords": [
+       "next output",
+       "cycle",
+       "headphones",
+       "speakers",
+       "volume"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:mute-microphones",
+      "source": "command",
+      "title": "Mute All Microphones",
+      "subtitle": "Offlane",
+      "keywords": [
+       "mic",
+       "microphone",
+       "input",
+       "silence",
+       "kill switch",
+       "privacy"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:unmute-microphones",
+      "source": "command",
+      "title": "Unmute All Microphones",
+      "subtitle": "Offlane",
+      "keywords": [
+       "mic",
+       "microphone",
+       "input",
+       "turn on"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-windows",
+      "source": "command",
+      "title": "Search Windows",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window list",
+       "switch window",
+       "open windows",
+       "spaces",
+       "switcher",
+       "focus"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:dismiss-notifications",
+      "source": "command",
+      "title": "Dismiss All Notifications",
+      "subtitle": "Offlane",
+      "keywords": [
+       "clear",
+       "close",
+       "banners",
+       "alerts",
+       "notification centre"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-snippets",
+      "source": "command",
+      "title": "Search Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "text",
+       "insert",
+       "paste",
+       "saved text",
+       "templates"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-snippet",
+      "source": "command",
+      "title": "Create Snippet",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new snippet",
+       "save text",
+       "template"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:new-script",
+      "source": "command",
+      "title": "New Script",
+      "subtitle": "Offlane",
+      "keywords": [
+       "create script",
+       "script command",
+       "shell",
+       "template"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:import-snippets",
+      "source": "command",
+      "title": "Import Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "json",
+       "load",
+       "snippets file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:export-snippets",
+      "source": "command",
+      "title": "Export Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "backup",
+       "json",
+       "save",
+       "snippets file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:export-everything",
+      "source": "command",
+      "title": "Export Everything",
+      "subtitle": "Offlane",
+      "keywords": [
+       "backup",
+       "back up",
+       "save",
+       "password",
+       "move to a new mac"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:import-backup",
+      "source": "command",
+      "title": "Import Backup",
+      "subtitle": "Offlane",
+      "keywords": [
+       "restore",
+       "load",
+       "backup file",
+       "everything"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:restore-backup",
+      "source": "command",
+      "title": "Restore Backup",
+      "subtitle": "Offlane",
+      "keywords": [
+       "automatic",
+       "earlier",
+       "bring back",
+       "undo"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:automatic-backups",
+      "source": "command",
+      "title": "Automatic Backups",
+      "subtitle": "Offlane",
+      "keywords": [
+       "daily",
+       "weekly",
+       "schedule",
+       "back up"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-file-contents",
+      "source": "command",
+      "title": "Search File Contents",
+      "subtitle": "Offlane",
+      "keywords": [
+       "inside",
+       "text",
+       "words",
+       "find in files",
+       "contains"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:keep-open",
+      "source": "command",
+      "title": "Keep Launcher Open",
+      "subtitle": "Offlane",
+      "keywords": [
+       "pin",
+       "stay",
+       "lock",
+       "on top"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:about-launcher",
+      "source": "command",
+      "title": "About Launcher",
+      "subtitle": "Offlane",
+      "keywords": [
+       "help",
+       "shortcuts",
+       "keys",
+       "version"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-sleep",
+      "source": "command",
+      "title": "Sleep",
+      "subtitle": "System",
+      "keywords": [
+       "suspend",
+       "standby"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-lock",
+      "source": "command",
+      "title": "Lock Screen",
+      "subtitle": "System",
+      "keywords": [
+       "away",
+       "display off",
+       "turn off screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-empty-trash",
+      "source": "command",
+      "title": "Empty Trash",
+      "subtitle": "System",
+      "keywords": [
+       "bin",
+       "delete",
+       "rubbish"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-eject",
+      "source": "command",
+      "title": "Eject All Disks",
+      "subtitle": "System",
+      "keywords": [
+       "unmount",
+       "usb",
+       "drive",
+       "dmg",
+       "disk image"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-up",
+      "source": "command",
+      "title": "Volume Up",
+      "subtitle": "System",
+      "keywords": [
+       "louder",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-down",
+      "source": "command",
+      "title": "Volume Down",
+      "subtitle": "System",
+      "keywords": [
+       "quieter",
+       "softer",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-mute",
+      "source": "command",
+      "title": "Toggle Mute",
+      "subtitle": "System",
+      "keywords": [
+       "unmute",
+       "silence",
+       "sound",
+       "volume"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dark-mode",
+      "source": "command",
+      "title": "Toggle Dark Mode",
+      "subtitle": "System",
+      "keywords": [
+       "light mode",
+       "appearance",
+       "theme"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-hidden-files",
+      "source": "command",
+      "title": "Toggle Hidden Files",
+      "subtitle": "System",
+      "keywords": [
+       "show dotfiles",
+       "finder",
+       "invisible"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-restart",
+      "source": "command",
+      "title": "Restart",
+      "subtitle": "System",
+      "keywords": [
+       "reboot"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-shut-down",
+      "source": "command",
+      "title": "Shut Down",
+      "subtitle": "System",
+      "keywords": [
+       "power off",
+       "turn off"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-log-out",
+      "source": "command",
+      "title": "Log Out",
+      "subtitle": "System",
+      "keywords": [
+       "sign out"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-quit-all",
+      "source": "command",
+      "title": "Quit All Apps",
+      "subtitle": "System",
+      "keywords": [
+       "close everything",
+       "exit"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-quit-all-keep",
+      "source": "command",
+      "title": "Quit All Apps: Apps to Keep",
+      "subtitle": "System",
+      "keywords": [
+       "exceptions",
+       "except",
+       "leave open"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-hide-all",
+      "source": "command",
+      "title": "Hide All Apps",
+      "subtitle": "System",
+      "keywords": [
+       "windows",
+       "clear screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-show-desktop",
+      "source": "command",
+      "title": "Show Desktop",
+      "subtitle": "System",
+      "keywords": [
+       "windows aside",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-screen-saver",
+      "source": "command",
+      "title": "Start Screen Saver",
+      "subtitle": "System",
+      "keywords": [
+       "screensaver"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-sleep-displays",
+      "source": "command",
+      "title": "Sleep Displays",
+      "subtitle": "System",
+      "keywords": [
+       "screen off",
+       "monitor"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-desktop-icons",
+      "source": "command",
+      "title": "Toggle Desktop Icons",
+      "subtitle": "System",
+      "keywords": [
+       "hide",
+       "show",
+       "finder",
+       "clean desktop"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-wifi",
+      "source": "command",
+      "title": "Toggle Wi-Fi",
+      "subtitle": "System",
+      "keywords": [
+       "on",
+       "off",
+       "wireless",
+       "network",
+       "internet",
+       "wifi"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake",
+      "source": "command",
+      "title": "Stay Awake",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-15m",
+      "source": "command",
+      "title": "Stay Awake for 15 Minutes",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-1h",
+      "source": "command",
+      "title": "Stay Awake for 1 Hour",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-3h",
+      "source": "command",
+      "title": "Stay Awake for 3 Hours",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-app",
+      "source": "command",
+      "title": "Stay Awake While an App Runs",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep",
+       "until quit"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-stop",
+      "source": "command",
+      "title": "Stop Staying Awake",
+      "subtitle": "System",
+      "keywords": [
+       "allow sleep",
+       "keep awake off"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dnd-on",
+      "source": "command",
+      "title": "Do Not Disturb On",
+      "subtitle": "System",
+      "keywords": [
+       "focus",
+       "dnd",
+       "silence notifications",
+       "quiet"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dnd-off",
+      "source": "command",
+      "title": "Do Not Disturb Off",
+      "subtitle": "System",
+      "keywords": [
+       "focus",
+       "dnd",
+       "notifications"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-auto-dark",
+      "source": "command",
+      "title": "Toggle Automatic Dark Mode",
+      "subtitle": "System",
+      "keywords": [
+       "sunrise",
+       "sunset",
+       "night",
+       "appearance",
+       "theme"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-left-half",
+      "source": "command",
+      "title": "Left Half",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/2",
+       "side"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-right-half",
+      "source": "command",
+      "title": "Right Half",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/2",
+       "side"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-top-half",
+      "source": "command",
+      "title": "Top Half",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/2",
+       "upper"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-bottom-half",
+      "source": "command",
+      "title": "Bottom Half",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/2",
+       "lower"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-centre-half",
+      "source": "command",
+      "title": "Centre Half",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/2",
+       "center",
+       "middle"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-left-third",
+      "source": "command",
+      "title": "Left Third",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/3"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-centre-third",
+      "source": "command",
+      "title": "Centre Third",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/3",
+       "center",
+       "middle"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-right-third",
+      "source": "command",
+      "title": "Right Third",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/3"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-left-two-thirds",
+      "source": "command",
+      "title": "Left Two-Thirds",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "2/3"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-right-two-thirds",
+      "source": "command",
+      "title": "Right Two-Thirds",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "2/3"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-top-third",
+      "source": "command",
+      "title": "Top Third",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/3",
+       "upper"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-middle-third",
+      "source": "command",
+      "title": "Middle Third",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/3",
+       "centre",
+       "center"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-bottom-third",
+      "source": "command",
+      "title": "Bottom Third",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/3",
+       "lower"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-top-two-thirds",
+      "source": "command",
+      "title": "Top Two-Thirds",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "2/3",
+       "upper"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-bottom-two-thirds",
+      "source": "command",
+      "title": "Bottom Two-Thirds",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "2/3",
+       "lower"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-top-left-quarter",
+      "source": "command",
+      "title": "Top Left Quarter",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/4",
+       "corner"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-top-right-quarter",
+      "source": "command",
+      "title": "Top Right Quarter",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/4",
+       "corner"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-bottom-left-quarter",
+      "source": "command",
+      "title": "Bottom Left Quarter",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/4",
+       "corner"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-bottom-right-quarter",
+      "source": "command",
+      "title": "Bottom Right Quarter",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/4",
+       "corner"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-first-fourth",
+      "source": "command",
+      "title": "First Fourth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/4",
+       "column"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-second-fourth",
+      "source": "command",
+      "title": "Second Fourth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/4",
+       "column"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-third-fourth",
+      "source": "command",
+      "title": "Third Fourth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/4",
+       "column"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-last-fourth",
+      "source": "command",
+      "title": "Last Fourth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/4",
+       "column"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-left-three-fourths",
+      "source": "command",
+      "title": "Left Three-Fourths",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "3/4"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-right-three-fourths",
+      "source": "command",
+      "title": "Right Three-Fourths",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "3/4"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-top-left-sixth",
+      "source": "command",
+      "title": "Top Left Sixth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/6"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-top-centre-sixth",
+      "source": "command",
+      "title": "Top Centre Sixth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/6",
+       "center",
+       "middle"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-top-right-sixth",
+      "source": "command",
+      "title": "Top Right Sixth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/6"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-bottom-left-sixth",
+      "source": "command",
+      "title": "Bottom Left Sixth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/6"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-bottom-centre-sixth",
+      "source": "command",
+      "title": "Bottom Centre Sixth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/6",
+       "center",
+       "middle"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-bottom-right-sixth",
+      "source": "command",
+      "title": "Bottom Right Sixth",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "1/6"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-fill",
+      "source": "command",
+      "title": "Fill Screen",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "maximise",
+       "maximize",
+       "whole",
+       "full"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-centre",
+      "source": "command",
+      "title": "Centre Window",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "center",
+       "middle"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-reasonable-size",
+      "source": "command",
+      "title": "Reasonable Size",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "comfortable",
+       "default"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-fill-height",
+      "source": "command",
+      "title": "Fill Height",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "maximise",
+       "maximize",
+       "tall"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-fill-width",
+      "source": "command",
+      "title": "Fill Width",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "maximise",
+       "maximize",
+       "wide"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-smaller",
+      "source": "command",
+      "title": "Make Window Smaller",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "shrink"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-larger",
+      "source": "command",
+      "title": "Make Window Larger",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "grow",
+       "bigger"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-next-display",
+      "source": "command",
+      "title": "Move to Next Display",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "screen",
+       "monitor"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-previous-display",
+      "source": "command",
+      "title": "Move to Previous Display",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "screen",
+       "monitor"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-restore",
+      "source": "command",
+      "title": "Restore Window",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "undo",
+       "back",
+       "previous",
+       "before"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-exact-size",
+      "source": "command",
+      "title": "Exact Window Size…",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "size",
+       "width",
+       "height",
+       "position",
+       "pixels"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-grid",
+      "source": "command",
+      "title": "Place Window on Grid",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "grid",
+       "cells",
+       "drag",
+       "arrange",
+       "area"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-save-layout",
+      "source": "command",
+      "title": "Save Window Layout…",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "arrangement",
+       "workspace",
+       "windows",
+       "remember"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:window-new-command",
+      "source": "command",
+      "title": "Create Window Command…",
+      "subtitle": "Offlane",
+      "keywords": [
+       "window",
+       "layout",
+       "resize",
+       "tile",
+       "custom",
+       "new",
+       "own",
+       "fraction"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     }
+    ]
+   }
+  ],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [],
+  "scrollTop": 0,
+  "footer": {
+   "said": "Remove Pixelmator Pro",
+   "entries": []
+  },
+  "actions": null
+ },
+ "problems": []
+}

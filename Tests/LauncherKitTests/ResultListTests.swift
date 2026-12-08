@@ -50,6 +50,25 @@ import Testing
         #expect(RowLook.picture(for: plain, art: art) == .tile(group: "other", id: "quicklink"))
     }
 
+    /// The rows the core gained: each its finder's or kind's picture, from
+    /// art.json, and its word at the right (ResultList.tsx's lookOf and
+    /// kindLabel).
+    @Test func newRowsPicturesAndWords() throws {
+        let art = try ArtTests.load()
+        let rows: [(source: String, picture: String, word: String)] = [
+            ("translation", "translation", "Translation"), ("translate-pair", "translation", "Command"),
+            ("character", "character", "Character"), ("capture", "capture", "Screenshot"),
+            ("menu", "menu", "Menu Item"), ("window", "window", "Window"),
+            ("window-layout", "windowLayout", "Command"), ("travel", "travel", "Travel Time"),
+        ]
+        for row in rows {
+            let item = Item(id: "\(row.source):1", source: row.source, title: "A")
+            #expect(RowLook.picture(for: item, art: art) == .tile(group: "other", id: row.picture), "\(row.source)")
+            #expect(art.row("other", row.picture) != nil, "\(row.picture) is in art.json")
+            #expect(RowLook.label(for: item) == row.word, "\(row.source)")
+        }
+    }
+
     @Test func answerAndFileRows() throws {
         let calc = try #require(try Self.shot("04-calc").shown).rows[0]
         #expect(RowLook.isAnswer(calc))
