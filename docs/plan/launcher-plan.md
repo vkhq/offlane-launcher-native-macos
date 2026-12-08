@@ -1224,7 +1224,7 @@ every row of section 9. `[owner]`
 | 21c ✅ | The Batch 21b gaps closed: ⌘K's action icons; a tall box's Insert Placeholder and Choose File, tag chips, dropdown option pictures, a pressable aside; views' bars offer Actions ⌘K; the search text on Chromium's baseline and the forms' drift gone (measured ink probes); dropping files and links on the panel, held through the core, with the held chip; the Electron placeholder; ⌘Y Quick Look in ⌘K; version 0.2.1 (see Batch 21c in Native findings) | Core requests below (held rows in the native search) |
 | 21d ✅ | The caret on the placeholder's line: the field editor put on each launcher field's line (search, ⌘K's and choice menus' filters) whatever order its frame and the keys come in, on every show and after ⌘K; editor-line tests in a real window; a golden of the focused empty search with its caret; version 0.2.2 (see Batch 21d in Native findings) | — |
 | 22 ✅ | `CORE_PIN` v1.7.0 and the wire types regenerated from its schema (the core's new `usage` scope, methods and topic appear in it; the launcher calls none of them, as the core counts the panel's use itself and marks it `face: native`, which the core's own parity test checks); the codec checked against v1.7.0's golden frames and recorded session; the Mac run with tests green, the end-to-end tests against v1.7.0's test server included. Nothing else was expected to change, but one thing did: v1.7.0's menu state no longer has `outputs`, which 0.2.2 requires, so the regenerated types are what lets the menu bar read a v1.7.0 core; version 0.2.3, **you tag `v0.2.3`** (see Batch 22 in Native findings) | Core release v1.7.0 |
-| 23 | `CORE_PIN` v1.11.0 and `APP_PIN` offlane-app `9fcbcbc`; the wire types regenerated from v1.11.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `cc2ab76`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the calculator row's colour swatch and its decimal separator and highlighting; a saved link's tag field and app picker, and `#tag` results; ⌘K's filter, sub-menus, Copy Deep Link and Disable Command (and ⌘Z after it); both ⌃ key sets and page keys, and the keys list view; the first-run walkthrough; Slim Start, interface size, display and Escape behaviour; site icons (None or From the Site only); the empty files view; colour schemes read from the same tokens as Electron. Whatever the core decides stays in the core: draw only. Version 0.3.0; tag it when green (see Batch 23 in Native findings) | Core release v1.11.0 |
+| 23 ✅ | `CORE_PIN` v1.11.0 and `APP_PIN` offlane-app `9fcbcbc`; the wire types regenerated from v1.11.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `cc2ab76`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the calculator row's colour swatch and its decimal separator and highlighting; a saved link's tag field and app picker, and `#tag` results; ⌘K's filter, sub-menus, Copy Deep Link and Disable Command (and ⌘Z after it); both ⌃ key sets and page keys, and the keys list view; the first-run walkthrough; Slim Start, interface size, display and Escape behaviour; site icons (None or From the Site only); the empty files view; colour schemes read from the same tokens as Electron. Whatever the core decides stays in the core: draw only. Version 0.3.0; tag it when green (see Batch 23 in Native findings) | Core release v1.11.0 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1692,7 +1692,25 @@ for a failing Mac run.
   item: the timer is listed, and Pause Clipboard History is offered when
   clipboard history is on. With 0.2.2 on a v1.7.0 core the menu keeps
   only the launcher's own entries, so don't ship v1.7.0 with 0.2.2. In
-  Offlane's usage data, the panel's events carry `face: native`.
+  Offlane's usage data, the panel's events carry `face: native`. From
+  batch 23 (tag `v0.3.0` from `main` after merge; core v1.11.0): on a
+  new profile the walkthrough shows on the first ⌥Space: record another
+  hotkey on its first page (and one macOS won't give: the page says
+  why), Open System Settings on the second and come back (it says
+  Allowed), do the three things on the third and see each ticked, Skip
+  on another profile; VoiceOver reads each step. In Settings › Launcher
+  set Interface Size to Small and Large and look at the whole panel,
+  ⌘K, a form and a list view: sharp text, clicks and hover on the right
+  rows, the caret on its line (the content is scaled whole, which only
+  a person can judge); turn on Slim Start (the field alone, growing as
+  you type, whole for a view); Escape Key set to Close; Show On set to
+  Main Display with two displays; ⌃J ⌃K on, ⌃N ⌃P off; Page Up and
+  Page Down in a long list; ⌘/ lists the keys. In ⌘K: type to filter,
+  open Open With with → on a file that several tools take and run one,
+  Copy Deep Link and paste it, Disable Command then ⌘Z. Type a colour
+  (`#3366cc`) and a sum with units; copy a colour in another format
+  from ⌘K. Pick a colour scheme in Offlane: the native panel doesn't
+  follow it yet (see Batch 23 in Native findings).
 
 ---
 
@@ -3953,6 +3971,114 @@ What the batches learned, newest last.
   done here.
 - **This container.** The commit hook needs `gitleaks`, which bootstrap
   doesn't install; it was installed by hand this session (8.21.2).
+
+**Batch 23 (core v1.11.0, app `9fcbcbc`, the screens since), 8 Dec 2026**
+
+- **Rounds.** Four Mac runs. 47992627200 failed to build (the hub named
+  the driver it didn't have); 47992916720 built and failed three tests
+  (the sub-menu test started from the recorded selection, the size test
+  expected 750 pt where a large panel's 862 px hold 749.57, and an
+  end-to-end test met the first-run walkthrough: see below) besides the
+  goldens not yet made; 47994169562 recorded; **47995275083 is green**
+  on the last code commit, against the committed goldens, with the six
+  end-to-end tests against v1.11.0's test server.
+- **Pinned.** `CORE_PIN` v1.11.0 and `APP_PIN` `9fcbcbc`, by the two
+  scripts. The contract is 173 structs, 58 methods, 13 topics; the codec
+  passes v1.11.0's golden frames and recorded session. `tokens.json`,
+  `Tokens.swift`, `art.json` (142 row pictures, 65 line icons, 51
+  glyphs) and `keys.json` are regenerated; `keys.json` now also plays
+  ⌘K's menu keys, the calculator's parts, swatches and the
+  walkthrough's key rules through the reference's own code.
+- **The old shots were not captured again.** States 01–33 in
+  `reference/shots` are still the Electron page at `cc2ab76`. The page
+  at `9fcbcbc` lists more commands, so capturing them again changes the
+  rows every state shows and with them every golden. Only the new
+  states (34–42) are from `9fcbcbc`. The side-by-side sheets of the old
+  states therefore compare against the earlier page. Capturing all of
+  them again, and going through every golden, is a batch of its own.
+- **Drawn, with goldens (dark and light) and side-by-side sheets:**
+  - the calculator's row: a colour's swatch in the picture's place
+    (and a dot for a contrast's text colour), units and operators in
+    their colours in both lines (`34-calc-colour`, `35-calc-units`).
+    The decimal separator is the core's; Settings has its row;
+  - ⌘K: the filter is the core's (asked again as letters are typed,
+    with `submenus: true` when nothing is); a row that holds a menu
+    shows a chevron and opens it beside the panel with → or ↵, ← or Esc
+    closes it; a tool's own line icon by a row that opens it
+    (`36-actions-submenu`). Copy Deep Link and Disable Command are rows
+    like any other, with their glyphs; after Disable Command the note
+    stays and ⌘Z undoes it, and the list is asked for again;
+  - the first-run walkthrough: the hotkey and Accessibility steps as a
+    page in place of the search, the last step as a card over the rows
+    (`37`, `38`, `39`). Its buttons go to the core
+    (`walkthroughNext`, `walkthroughSkip`); the hotkey is set as
+    Settings sets it, Accessibility asked as Settings asks;
+  - Slim Start (`40-slim`): only the search field, the top where it
+    was, whole again for a view, a notice or the walkthrough;
+  - the keys list (⌘/) as a detail page (`41-keys`), and a list view
+    with nothing in it (`42-empty-list`; its words are now the page's:
+    "No results", "Nothing here yet").
+- **Not drawn, only answered:** both ⌃ key sets (⌃N ⌃P, ⌃J ⌃K, each as
+  the person set it) and Page Up and Page Down, in the search, a view's
+  list and ⌘K (⌘K takes the ⌃ sets, not the page keys); Esc set to
+  close hides at once and no longer clears text or lets go of what is
+  held; the display (`main` added, the front window's by where most of
+  it is); the interface size, by scaling the panel's content whole
+  (as the page's `zoom`), the panel sized for it. The size has a
+  behaviour test, no golden.
+- **Settings** has rows for the Escape key, interface size, Slim Start,
+  the main display, site icons (None or From the Site), the decimal
+  separator and the two ⌃ key sets, worded as the Electron Settings.
+  Not added: Return to Main Search, Keyboard on Open, Matching and When
+  Nothing Else Matches, which the batch didn't name.
+- **A saved link's tag field and app picker, and `#tag` results** needed
+  nothing new: the form's tag chips and pictured dropdown are batch
+  21c's (the `22-form-lower` golden), and `#tag` rows are rows. No new
+  golden was made for them. **Site icons** likewise: the core sends a
+  row's icon; only the Settings row is new.
+- **Gaps against the Electron launcher, left as they are:**
+  - **colour schemes** are kept by the Electron app's main process
+    (`launcher-schemes.json`) and given to its page; nothing on the
+    core's wire says which is in use, so the native panel stays on the
+    default dark tokens. **Request for the core:** a method and a topic
+    for the scheme in use (mode and colours), as `window.launcher.scheme`
+    and `onScheme` give the page;
+  - **the empty files view** ("Type part of a file's name") belongs to
+    the page's file scope and tool-first flow, which the native face
+    doesn't have; only a view's empty words are drawn;
+  - `launcher.shown`'s `kept` (the launcher opening as it was left,
+    Return to Main Search) isn't acted on;
+  - `launcher.actions` and `launcher.run` take a `calc` the native face
+    doesn't send; a colour's copy actions are listed by the row's own
+    ids, and whether the core needs `calc` to run them wasn't checked
+    against a real core;
+  - ⌘K's "N more tools" line isn't shown;
+  - the keys page leaves out the keys the native launcher doesn't
+    answer (choosing and adding files, ⇧↑ ⇧↓ and ⌘C on files, repeat,
+    cancel, ⇥ on runs, ⌘⇧P, ⌃X), so it is shorter than Electron's;
+  - a detail page whose first block is a heading starts about 14 pt
+    higher than the page's (the text system drops the space above a
+    first paragraph); seen on the keys page. The change made for it
+    here had no effect;
+  - the walkthrough card's tick rings are round where the page's are
+    squircles, and the card is 2–3 pt shorter; arrow keys don't move
+    between the card's buttons (pointer and ⇥ do);
+  - at Small and Large, choice menus and the confirm sheet aren't
+    scaled with the panel.
+- **The core's test server starts with the walkthrough.** A new core
+  shows it on the first `launcher.state`, so the end-to-end tests skip
+  it first (`walkthroughSkip`). Nothing tests the walkthrough against
+  the real core.
+- **Checked.** Linux: LauncherKit's 304 tests (codec against v1.11.0's
+  frames and session, key rules and menu keys against the reference's,
+  the driver's Slim Start, size, walkthrough and filter), the harness
+  and generators. Mac: the run above; each new golden looked at beside
+  its Electron shot. Sheets for the old tile and icon goldens changed
+  with the new pictures and were recorded again.
+- **Version 0.3.0** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.3.0` from `main` after merge.
+- **This container.** The commit hook needs `gitleaks`, which bootstrap
+  still doesn't install; installed by hand again.
 
 ## 10. Risks
 
