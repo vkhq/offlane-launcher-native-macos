@@ -1,0 +1,42 @@
+{
+ "title": "An overlay list: windows to switch to",
+ "page": "overlay",
+ "common": false,
+ "viewport": {
+  "width": 320,
+  "height": 168
+ },
+ "overlay": {
+  "type": "overlay",
+  "id": "switch",
+  "place": {
+   "at": "centre"
+  },
+  "content": {
+   "kind": "list",
+   "items": [
+    {
+     "id": "w1",
+     "title": "Safari — Offlane",
+     "detail": "Safari"
+    },
+    {
+     "id": "w2",
+     "title": "Inbox (3)",
+     "detail": "Mail"
+    },
+    {
+     "id": "w3",
+     "title": "launcher-plan.md",
+     "detail": "Xcode"
+    },
+    {
+     "id": "w4",
+     "title": "Notes"
+    }
+   ],
+   "selectedId": "w2"
+  },
+  "clickThrough": false
+ }
+}

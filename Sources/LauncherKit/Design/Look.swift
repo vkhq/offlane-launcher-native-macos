@@ -69,6 +69,35 @@ public enum Look {
     public static let headerHeight = L.Size.heading
     public static let headerSide = S.s2
     public static let headerBottom = S.s1_5
+    // MARK: Overlays (OverlayView.tsx)
+
+    /// A note's or a list's window: macOS's rounded window corner
+    /// (`roundedCorners`), drawn with the token of the same 10 points.
+    public static let overlayWindowRadius = L.Radius.card
+    /// A note: px-3 py-2, its sign and words gap-3 apart.
+    public static let hudSide = S.s3
+    public static let hudTop = S.s2
+    public static let hudGap = S.s3
+    /// `<Check size={18}>` / `<CircleAlert size={18}>`: the token of 18.
+    public static let hudSign = S.s4_5
+    /// Its progress: mt-1.5, h-1, rounded-launcher-pill.
+    public static let hudBarTop = S.s1_5
+    public static let hudBarHeight = S.s1
+    /// A list: p-2; rows h-launcher-row px-3 gap-3, rounded-launcher-row.
+    public static let overlayListPad = S.s2
+    public static let overlayRowSide = S.s3
+    public static let overlayRowGap = S.s3
+    /// A grid: p-1, each cell m-1 rounded-launcher-cell with a 1 pt line;
+    /// the covered cells with a 2 pt line (border-2).
+    public static let overlayGridPad = S.s1
+    public static let overlayCellMargin = S.s1
+    public static let overlayCoverLine = Tokens.BorderWidth.px2
+    /// What it takes, in its middle: rounded-launcher-card px-4 py-3 gap-1.
+    public static let overlayCardRadius = L.Radius.card
+    public static let overlayCardSide = S.s4
+    public static let overlayCardTop = S.s3
+    public static let overlayCardGap = S.s1
+
     // MARK: A grid view (GridView.tsx: px-2 pb-1; a cell h-launcher-cell p-1 rounded-launcher-cell)
 
     /// A cell: h-launcher-cell, p-1, rounded-launcher-cell when selected.

@@ -12,7 +12,8 @@ quicklinks, hidden items) unless it says `"common": false`.
 | Key | What it is |
 |---|---|
 | `title` | What the state shows |
-| `page` | `launcher` (default), `settings` (Settings › Launcher) or `sheets` (contact sheets; `sheet` is `tiles` or `icons`) |
+| `page` | `launcher` (default), `settings` (Settings › Launcher), `sheets` (contact sheets; `sheet` is `tiles` or `icons`) or `overlay` (an overlay's window, at the viewport's size) |
+| `overlay` | The overlay main tells an `overlay` page, as the core asks for it |
 | `viewport` | Over 750 × 475 |
 | `state` | Over the page's `launcher.state()` defaults: aliases, pins, hints, quicklinks, frecency… |
 | `apps` | The apps main knows; what is typed is matched against them with the reference's own rule |

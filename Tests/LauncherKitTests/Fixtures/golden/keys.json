@@ -1,5 +1,1561 @@
 {
  "generatedBy": "scripts/gen-golden-keys.mjs",
+ "overlays": {
+  "views": [
+   {
+    "data": {
+     "type": "overlay",
+     "id": "a",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "hud",
+      "title": "Copied",
+      "detail": "Colour #3366FF",
+      "tone": "done",
+      "progress": 140
+     },
+     "clickThrough": true,
+     "ms": 100
+    },
+    "view": {
+     "type": "overlay",
+     "id": "a",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "hud",
+      "title": "Copied",
+      "detail": "Colour #3366FF",
+      "tone": "done",
+      "progress": 100
+     },
+     "clickThrough": true,
+     "ms": 300
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 700,
+     "y": 400
+    },
+    "bounds": [
+     {
+      "x": 580,
+      "y": 431,
+      "width": 280,
+      "height": 64
+     },
+     {
+      "x": 580,
+      "y": 431,
+      "width": 280,
+      "height": 64
+     },
+     {
+      "x": 580,
+      "y": 431,
+      "width": 280,
+      "height": 64
+     }
+    ],
+    "presses": [
+     {
+      "itemId": null,
+      "press": "none"
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "b",
+     "place": {
+      "at": "top"
+     },
+     "content": {
+      "kind": "hud",
+      "title": "Muted"
+     },
+     "clickThrough": true,
+     "ms": 90000
+    },
+    "view": {
+     "type": "overlay",
+     "id": "b",
+     "place": {
+      "at": "top"
+     },
+     "content": {
+      "kind": "hud",
+      "title": "Muted"
+     },
+     "clickThrough": true,
+     "ms": 60000
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 700,
+     "y": 400
+    },
+    "bounds": [
+     {
+      "x": 580,
+      "y": 49,
+      "width": 280,
+      "height": 64
+     },
+     {
+      "x": 580,
+      "y": 49,
+      "width": 280,
+      "height": 64
+     },
+     {
+      "x": 580,
+      "y": 49,
+      "width": 280,
+      "height": 64
+     }
+    ],
+    "presses": [
+     {
+      "itemId": null,
+      "press": "none"
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "c",
+     "place": {
+      "at": "bottom"
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "i0",
+        "title": "Item 0"
+       },
+       {
+        "id": "i1",
+        "title": "Item 1",
+        "detail": "1"
+       },
+       {
+        "id": "i2",
+        "title": "Item 2"
+       },
+       {
+        "id": "i3",
+        "title": "Item 3",
+        "detail": "3"
+       },
+       {
+        "id": "i4",
+        "title": "Item 4"
+       },
+       {
+        "id": "i5",
+        "title": "Item 5",
+        "detail": "5"
+       },
+       {
+        "id": "i6",
+        "title": "Item 6"
+       },
+       {
+        "id": "i7",
+        "title": "Item 7",
+        "detail": "7"
+       },
+       {
+        "id": "i8",
+        "title": "Item 8"
+       },
+       {
+        "id": "i9",
+        "title": "Item 9",
+        "detail": "9"
+       }
+      ],
+      "selectedId": "i3"
+     },
+     "clickThrough": false
+    },
+    "view": {
+     "type": "overlay",
+     "id": "c",
+     "place": {
+      "at": "bottom"
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "i0",
+        "title": "Item 0"
+       },
+       {
+        "id": "i1",
+        "title": "Item 1",
+        "detail": "1"
+       },
+       {
+        "id": "i2",
+        "title": "Item 2"
+       },
+       {
+        "id": "i3",
+        "title": "Item 3",
+        "detail": "3"
+       },
+       {
+        "id": "i4",
+        "title": "Item 4"
+       },
+       {
+        "id": "i5",
+        "title": "Item 5",
+        "detail": "5"
+       },
+       {
+        "id": "i6",
+        "title": "Item 6"
+       },
+       {
+        "id": "i7",
+        "title": "Item 7",
+        "detail": "7"
+       },
+       {
+        "id": "i8",
+        "title": "Item 8"
+       },
+       {
+        "id": "i9",
+        "title": "Item 9",
+        "detail": "9"
+       }
+      ],
+      "selectedId": "i3"
+     },
+     "clickThrough": false
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 700,
+     "y": 400
+    },
+    "bounds": [
+     {
+      "x": 560,
+      "y": 484,
+      "width": 320,
+      "height": 320
+     },
+     {
+      "x": 560,
+      "y": 484,
+      "width": 320,
+      "height": 320
+     },
+     {
+      "x": 560,
+      "y": 484,
+      "width": 320,
+      "height": 320
+     }
+    ],
+    "presses": [
+     {
+      "itemId": null,
+      "press": null
+     },
+     {
+      "itemId": "i3",
+      "press": "i3"
+     },
+     {
+      "itemId": "i9",
+      "press": "i9"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "d",
+     "place": {
+      "at": "pointer"
+     },
+     "content": {
+      "kind": "hud",
+      "title": "Hi",
+      "progress": -3
+     },
+     "clickThrough": true
+    },
+    "view": {
+     "type": "overlay",
+     "id": "d",
+     "place": {
+      "at": "pointer"
+     },
+     "content": {
+      "kind": "hud",
+      "title": "Hi",
+      "progress": 0
+     },
+     "clickThrough": true
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 700,
+     "y": 400
+    },
+    "bounds": [
+     {
+      "x": 718,
+      "y": 418,
+      "width": 280,
+      "height": 64
+     },
+     {
+      "x": 1160,
+      "y": 808,
+      "width": 280,
+      "height": 64
+     },
+     {
+      "x": 13,
+      "y": 48,
+      "width": 280,
+      "height": 64
+     }
+    ],
+    "presses": [
+     {
+      "itemId": null,
+      "press": "none"
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "e",
+     "place": {
+      "frame": {
+       "x": 100.4,
+       "y": 50.6,
+       "width": 801.5,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "frame"
+     },
+     "clickThrough": true
+    },
+    "view": {
+     "type": "overlay",
+     "id": "e",
+     "place": {
+      "frame": {
+       "x": 100,
+       "y": 51,
+       "width": 802,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "frame"
+     },
+     "clickThrough": true
+    },
+    "kind": "clear",
+    "anchor": {
+     "x": 501,
+     "y": 351
+    },
+    "bounds": [
+     {
+      "x": 100,
+      "y": 51,
+      "width": 802,
+      "height": 600
+     },
+     {
+      "x": 100,
+      "y": 51,
+      "width": 802,
+      "height": 600
+     },
+     {
+      "x": 100,
+      "y": 51,
+      "width": 802,
+      "height": 600
+     }
+    ],
+    "presses": [
+     {
+      "itemId": null,
+      "press": "none"
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "f",
+     "place": {
+      "frame": {
+       "x": 100.4,
+       "y": 50.6,
+       "width": 801.5,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "grid",
+      "columns": 6,
+      "rows": 4,
+      "selected": {
+       "column": 1,
+       "row": 0,
+       "columns": 3,
+       "rows": 1
+      },
+      "title": "Safari"
+     },
+     "clickThrough": false
+    },
+    "view": {
+     "type": "overlay",
+     "id": "f",
+     "place": {
+      "frame": {
+       "x": 100,
+       "y": 51,
+       "width": 802,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "grid",
+      "columns": 6,
+      "rows": 4,
+      "selected": {
+       "column": 1,
+       "row": 0,
+       "columns": 3,
+       "rows": 1
+      },
+      "title": "Safari"
+     },
+     "clickThrough": false
+    },
+    "kind": "grid",
+    "anchor": {
+     "x": 501,
+     "y": 351
+    },
+    "bounds": [
+     {
+      "x": 100,
+      "y": 51,
+      "width": 802,
+      "height": 600
+     },
+     {
+      "x": 100,
+      "y": 51,
+      "width": 802,
+      "height": 600
+     },
+     {
+      "x": 100,
+      "y": 51,
+      "width": 802,
+      "height": 600
+     }
+    ],
+    "presses": [
+     {
+      "itemId": null,
+      "press": "none"
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": {
+       "key": "left",
+       "shift": true
+      }
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": {
+       "key": "enter"
+      }
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": {
+       "drag": "start",
+       "x": 110,
+       "y": 72
+      }
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "g",
+     "place": {
+      "frame": {
+       "x": 100.4,
+       "y": 50.6,
+       "width": 801.5,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "i0",
+        "title": "Item 0"
+       },
+       {
+        "id": "i1",
+        "title": "Item 1",
+        "detail": "1"
+       },
+       {
+        "id": "i2",
+        "title": "Item 2"
+       }
+      ]
+     },
+     "clickThrough": false,
+     "ms": 1234.5
+    },
+    "view": {
+     "type": "overlay",
+     "id": "g",
+     "place": {
+      "frame": {
+       "x": 100,
+       "y": 51,
+       "width": 802,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "i0",
+        "title": "Item 0"
+       },
+       {
+        "id": "i1",
+        "title": "Item 1",
+        "detail": "1"
+       },
+       {
+        "id": "i2",
+        "title": "Item 2"
+       }
+      ]
+     },
+     "clickThrough": false,
+     "ms": 1235
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 501,
+     "y": 351
+    },
+    "bounds": [
+     {
+      "x": 341,
+      "y": 286,
+      "width": 320,
+      "height": 130
+     },
+     {
+      "x": 341,
+      "y": 286,
+      "width": 320,
+      "height": 130
+     },
+     {
+      "x": 341,
+      "y": 286,
+      "width": 320,
+      "height": 130
+     }
+    ],
+    "presses": [
+     {
+      "itemId": null,
+      "press": null
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "",
+     "place": {
+      "at": "top"
+     },
+     "content": {
+      "kind": "hud",
+      "title": "Copied",
+      "detail": "Colour #3366FF",
+      "tone": "done",
+      "progress": 140
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "h",
+     "place": {
+      "at": "top"
+     },
+     "content": {
+      "kind": "frame"
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "i",
+     "place": {
+      "frame": {
+       "x": 100.4,
+       "y": 50.6,
+       "width": 801.5,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "grid",
+      "columns": 6,
+      "rows": 4,
+      "selected": {
+       "column": 1,
+       "row": 0,
+       "columns": 3,
+       "rows": 1
+      },
+      "title": "Safari"
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "j",
+     "place": {
+      "frame": {
+       "x": 100.4,
+       "y": 50.6,
+       "width": 801.5,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "grid",
+      "columns": 6,
+      "rows": 4,
+      "selected": {
+       "column": 1,
+       "row": 0,
+       "columns": 3,
+       "rows": 1
+      },
+      "title": "Safari"
+     },
+     "clickThrough": false,
+     "ms": 500
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "k",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "hud",
+      "title": ""
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "l",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "list",
+      "items": []
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "m",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "i0",
+        "title": "Item 0"
+       },
+       {
+        "id": "i1",
+        "title": "Item 1",
+        "detail": "1"
+       },
+       {
+        "id": "i2",
+        "title": "Item 2"
+       },
+       {
+        "id": "i3",
+        "title": "Item 3",
+        "detail": "3"
+       },
+       {
+        "id": "i4",
+        "title": "Item 4"
+       },
+       {
+        "id": "i5",
+        "title": "Item 5",
+        "detail": "5"
+       },
+       {
+        "id": "i6",
+        "title": "Item 6"
+       },
+       {
+        "id": "i7",
+        "title": "Item 7",
+        "detail": "7"
+       },
+       {
+        "id": "i8",
+        "title": "Item 8"
+       },
+       {
+        "id": "i9",
+        "title": "Item 9",
+        "detail": "9"
+       }
+      ],
+      "selectedId": "zz"
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "n",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "x",
+        "title": "A"
+       },
+       {
+        "id": "x",
+        "title": "B"
+       }
+      ]
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "o",
+     "place": {
+      "frame": {
+       "x": 100.4,
+       "y": 50.6,
+       "width": 801.5,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "grid",
+      "columns": 13,
+      "rows": 4,
+      "selected": {
+       "column": 1,
+       "row": 0,
+       "columns": 3,
+       "rows": 1
+      },
+      "title": "Safari"
+     },
+     "clickThrough": false
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "p",
+     "place": {
+      "frame": {
+       "x": 100.4,
+       "y": 50.6,
+       "width": 801.5,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "grid",
+      "columns": 6,
+      "rows": 4,
+      "selected": {
+       "column": 4,
+       "row": 0,
+       "columns": 3,
+       "rows": 1
+      },
+      "title": "Safari"
+     },
+     "clickThrough": false
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "q",
+     "place": {
+      "frame": {
+       "x": 0,
+       "y": 0,
+       "width": 0.4,
+       "height": 10
+      }
+     },
+     "content": {
+      "kind": "frame"
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "r",
+     "place": {
+      "at": "side"
+     },
+     "content": {
+      "kind": "hud",
+      "title": "Copied",
+      "detail": "Colour #3366FF",
+      "tone": "done",
+      "progress": 140
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "s",
+     "place": {
+      "at": "top"
+     },
+     "content": {
+      "kind": "hud",
+      "title": "x",
+      "tone": "loud"
+     },
+     "clickThrough": true
+    },
+    "view": null
+   }
+  ],
+  "keys": [
+   {
+    "key": "ArrowLeft",
+    "shift": false,
+    "input": {
+     "key": "left",
+     "shift": false
+    }
+   },
+   {
+    "key": "ArrowLeft",
+    "shift": true,
+    "input": {
+     "key": "left",
+     "shift": true
+    }
+   },
+   {
+    "key": "ArrowRight",
+    "shift": false,
+    "input": {
+     "key": "right",
+     "shift": false
+    }
+   },
+   {
+    "key": "ArrowRight",
+    "shift": true,
+    "input": {
+     "key": "right",
+     "shift": true
+    }
+   },
+   {
+    "key": "ArrowUp",
+    "shift": false,
+    "input": {
+     "key": "up",
+     "shift": false
+    }
+   },
+   {
+    "key": "ArrowUp",
+    "shift": true,
+    "input": {
+     "key": "up",
+     "shift": true
+    }
+   },
+   {
+    "key": "ArrowDown",
+    "shift": false,
+    "input": {
+     "key": "down",
+     "shift": false
+    }
+   },
+   {
+    "key": "ArrowDown",
+    "shift": true,
+    "input": {
+     "key": "down",
+     "shift": true
+    }
+   },
+   {
+    "key": "Enter",
+    "shift": false,
+    "input": {
+     "key": "enter"
+    }
+   },
+   {
+    "key": "Enter",
+    "shift": true,
+    "input": {
+     "key": "enter"
+    }
+   },
+   {
+    "key": "Escape",
+    "shift": false,
+    "input": {
+     "key": "escape"
+    }
+   },
+   {
+    "key": "Escape",
+    "shift": true,
+    "input": {
+     "key": "escape"
+    }
+   },
+   {
+    "key": "a",
+    "shift": false,
+    "input": null
+   },
+   {
+    "key": "a",
+    "shift": true,
+    "input": null
+   },
+   {
+    "key": "Tab",
+    "shift": false,
+    "input": null
+   },
+   {
+    "key": "Tab",
+    "shift": true,
+    "input": null
+   }
+  ],
+  "labels": [
+   {
+    "content": {
+     "kind": "grid",
+     "columns": 6,
+     "rows": 4,
+     "selected": {
+      "column": 1,
+      "row": 0,
+      "columns": 3,
+      "rows": 1
+     },
+     "title": "Safari"
+    },
+    "label": "Columns 2 to 4 of 6, Row 1 of 4"
+   },
+   {
+    "content": {
+     "kind": "grid",
+     "columns": 6,
+     "rows": 4,
+     "selected": {
+      "column": 0,
+      "row": 0,
+      "columns": 1,
+      "rows": 1
+     },
+     "title": "Safari"
+    },
+    "label": "Column 1 of 6, Row 1 of 4"
+   },
+   {
+    "content": {
+     "kind": "grid",
+     "columns": 6,
+     "rows": 4,
+     "selected": {
+      "column": 2,
+      "row": 1,
+      "columns": 4,
+      "rows": 3
+     },
+     "title": "Safari"
+    },
+    "label": "Columns 3 to 6 of 6, Rows 2 to 4 of 4"
+   }
+  ],
+  "cells": [
+   {
+    "point": {
+     "x": 0,
+     "y": 0
+    },
+    "cell": {
+     "column": 0,
+     "row": 0
+    }
+   },
+   {
+    "point": {
+     "x": 799,
+     "y": 599
+    },
+    "cell": {
+     "column": 5,
+     "row": 3
+    }
+   },
+   {
+    "point": {
+     "x": 800,
+     "y": 600
+    },
+    "cell": {
+     "column": 5,
+     "row": 3
+    }
+   },
+   {
+    "point": {
+     "x": -10,
+     "y": 300
+    },
+    "cell": {
+     "column": 0,
+     "row": 2
+    }
+   },
+   {
+    "point": {
+     "x": 133.4,
+     "y": 150
+    },
+    "cell": {
+     "column": 1,
+     "row": 1
+    }
+   },
+   {
+    "point": {
+     "x": 133.5,
+     "y": 149.9
+    },
+    "cell": {
+     "column": 1,
+     "row": 0
+    }
+   }
+  ]
+ },
  "pictures": {
   "shows": [
    {

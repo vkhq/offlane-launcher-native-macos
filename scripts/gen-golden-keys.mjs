@@ -67,6 +67,8 @@ writeFileSync(
     `export { asksMain, fieldText } from ${from('shared/launcher/listField')};`,
     `export { valuesToKeep, isTickList, ruledAfter, ruleCount } from ${from('shared/launcher/formRules')};`,
     `export { forThisShow, sortAnswer } from ${from('shared/launcher/pictures')};`,
+    `export { overlayOf, overlayKind, overlaySize, overlayAnchor, overlayBounds, overlayPress, overlayInput, gridKeyOf, gridCoverLabel } from ${from('shared/launcher/overlay')};`,
+    `export { cellAt } from 'offlane-core/shared/windows/grid';`,
   ].join('\n'),
 );
 const bundle = join(work, 'rules.mjs');
@@ -842,8 +844,77 @@ const pictures = (() => {
   return { shows, answers };
 })();
 
+// What an overlay may be, its window, size and place, and what is told
+// from it (overlay.ts).
+const overlays = (() => {
+  const { overlayOf, overlayKind, overlayBounds, overlayAnchor, overlayPress, overlayInput, gridKeyOf, gridCoverLabel, cellAt } = rules;
+  const hud = { kind: 'hud', title: 'Copied', detail: 'Colour #3366FF', tone: 'done', progress: 140 };
+  const list = { kind: 'list', items: Array.from({ length: 10 }, (_, i) => ({ id: `i${i}`, title: `Item ${i}`, ...(i % 2 ? { detail: `${i}` } : {}) })), selectedId: 'i3' };
+  const grid = { kind: 'grid', columns: 6, rows: 4, selected: { column: 1, row: 0, columns: 3, rows: 1 }, title: 'Safari' };
+  const frame = { x: 100.4, y: 50.6, width: 801.5, height: 600 };
+  const offered = [
+    { type: 'overlay', id: 'a', place: { at: 'centre' }, content: hud, clickThrough: true, ms: 100 },
+    { type: 'overlay', id: 'b', place: { at: 'top' }, content: { kind: 'hud', title: 'Muted' }, clickThrough: true, ms: 90000 },
+    { type: 'overlay', id: 'c', place: { at: 'bottom' }, content: list, clickThrough: false },
+    { type: 'overlay', id: 'd', place: { at: 'pointer' }, content: { kind: 'hud', title: 'Hi', progress: -3 }, clickThrough: true },
+    { type: 'overlay', id: 'e', place: { frame }, content: { kind: 'frame' }, clickThrough: true },
+    { type: 'overlay', id: 'f', place: { frame }, content: grid, clickThrough: false },
+    { type: 'overlay', id: 'g', place: { frame }, content: { kind: 'list', items: list.items.slice(0, 3) }, clickThrough: false, ms: 1234.5 },
+    // Refused.
+    { type: 'overlay', id: '', place: { at: 'top' }, content: hud, clickThrough: true },
+    { type: 'overlay', id: 'h', place: { at: 'top' }, content: { kind: 'frame' }, clickThrough: true },
+    { type: 'overlay', id: 'i', place: { frame }, content: grid, clickThrough: true },
+    { type: 'overlay', id: 'j', place: { frame }, content: grid, clickThrough: false, ms: 500 },
+    { type: 'overlay', id: 'k', place: { at: 'centre' }, content: { kind: 'hud', title: '' }, clickThrough: true },
+    { type: 'overlay', id: 'l', place: { at: 'centre' }, content: { kind: 'list', items: [] }, clickThrough: true },
+    { type: 'overlay', id: 'm', place: { at: 'centre' }, content: { ...list, selectedId: 'zz' }, clickThrough: true },
+    { type: 'overlay', id: 'n', place: { at: 'centre' }, content: { kind: 'list', items: [{ id: 'x', title: 'A' }, { id: 'x', title: 'B' }] }, clickThrough: true },
+    { type: 'overlay', id: 'o', place: { frame }, content: { ...grid, columns: 13 }, clickThrough: false },
+    { type: 'overlay', id: 'p', place: { frame }, content: { ...grid, selected: { column: 4, row: 0, columns: 3, rows: 1 } }, clickThrough: false },
+    { type: 'overlay', id: 'q', place: { frame: { x: 0, y: 0, width: 0.4, height: 10 } }, content: { kind: 'frame' }, clickThrough: true },
+    { type: 'overlay', id: 'r', place: { at: 'side' }, content: hud, clickThrough: true },
+    { type: 'overlay', id: 's', place: { at: 'top' }, content: { kind: 'hud', title: 'x', tone: 'loud' }, clickThrough: true },
+  ];
+  const area = { x: 0, y: 25, width: 1440, height: 875 };
+  const pointers = [{ x: 700, y: 400 }, { x: 1430, y: 890 }, { x: -5, y: 30 }];
+  const views = offered.map((data) => {
+    const view = overlayOf(data);
+    return {
+      data,
+      view,
+      ...(view && {
+        kind: overlayKind(view),
+        anchor: overlayAnchor(view.place, pointers[0]),
+        bounds: pointers.map((pointer) => overlayBounds(view, pointer, area)),
+        presses: [null, 'i3', 'i9', 'zz', 7].map((itemId) => ({ itemId, press: overlayPress(view, itemId) === undefined ? 'none' : overlayPress(view, itemId) })),
+        inputs: [
+          { key: 'left', shift: true },
+          { key: 'enter' },
+          { key: 'up' },
+          { drag: 'start', x: 10.4, y: 20.5 },
+          { drag: 'move', x: 1e9, y: 0 },
+          { drag: 'fling', x: 1, y: 1 },
+        ].map((input) => ({ input, told: overlayInput(view, input) })),
+      }),
+    };
+  });
+  const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Escape', 'a', 'Tab'].flatMap((key) =>
+    [false, true].map((shift) => ({ key, shift, input: gridKeyOf(key, shift) })),
+  );
+  const labels = [
+    grid,
+    { ...grid, selected: { column: 0, row: 0, columns: 1, rows: 1 } },
+    { ...grid, selected: { column: 2, row: 1, columns: 4, rows: 3 } },
+  ].map((content) => ({ content, label: gridCoverLabel(content) }));
+  const cells = [
+    { x: 0, y: 0 }, { x: 799, y: 599 }, { x: 800, y: 600 }, { x: -10, y: 300 }, { x: 133.4, y: 150 }, { x: 133.5, y: 149.9 },
+  ].map((point) => ({ point, cell: cellAt({ x: 0, y: 0, width: 800, height: 600 }, { columns: 6, rows: 4 }, point) }));
+  return { views, keys, labels, cells };
+})();
+
 const golden = {
   generatedBy: 'scripts/gen-golden-keys.mjs',
+  overlays,
   pictures,
   grid,
   listField,

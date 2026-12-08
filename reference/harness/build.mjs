@@ -95,6 +95,7 @@ export async function build() {
       launcher: join(here, 'src/launcher.tsx'),
       settings: join(here, 'src/settings.tsx'),
       sheets: join(here, 'src/sheets.tsx'),
+      overlay: join(here, 'src/overlay.tsx'),
       fonts: join(here, 'src/fonts.css'),
     },
     bundle: true,
@@ -129,6 +130,11 @@ export async function build() {
   writeFileSync(
     join(out, 'sheets.html'),
     page('launcher').replace('launcher.js', 'sheets.js'),
+  );
+  // An overlay's page too, as in Electron.
+  writeFileSync(
+    join(out, 'overlay.html'),
+    page('launcher').replace('launcher.js', 'overlay.js'),
   );
   return out;
 }

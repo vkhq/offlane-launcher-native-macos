@@ -1,0 +1,26 @@
+{
+ "title": "An overlay outline of a place on screen",
+ "page": "overlay",
+ "common": false,
+ "viewport": {
+  "width": 360,
+  "height": 220
+ },
+ "overlay": {
+  "type": "overlay",
+  "id": "outline",
+  "place": {
+   "frame": {
+    "x": 100,
+    "y": 100,
+    "width": 360,
+    "height": 220
+   }
+  },
+  "content": {
+   "kind": "frame"
+  },
+  "clickThrough": true,
+  "ms": 800
+ }
+}

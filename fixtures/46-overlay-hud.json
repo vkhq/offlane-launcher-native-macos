@@ -1,0 +1,25 @@
+{
+ "title": "An overlay note: Pick Colour from Screen copied a colour",
+ "page": "overlay",
+ "common": false,
+ "viewport": {
+  "width": 280,
+  "height": 64
+ },
+ "overlay": {
+  "type": "overlay",
+  "id": "pick-colour",
+  "place": {
+   "at": "pointer"
+  },
+  "content": {
+   "kind": "hud",
+   "title": "Copied #3B82F6",
+   "detail": "Pick Colour from Screen",
+   "tone": "done",
+   "progress": 60
+  },
+  "clickThrough": true,
+  "ms": 1500
+ }
+}

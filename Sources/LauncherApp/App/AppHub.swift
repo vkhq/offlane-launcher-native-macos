@@ -25,6 +25,8 @@ final class AppHub: ScreenHost {
     private(set) var current: Contract.LauncherSettingsState?
     /// The run the core follows, as it last went (no picture of it yet: noted).
     private(set) var followed: Contract.PillView?
+    /// The overlays the core asks the screen for.
+    private(set) lazy var overlays = makeOverlays()
     /// Says a run's note while the panel isn't up (tests set their own).
     var notice: (String) -> Void = { NoticeWindow.shared.show($0) }
     /// Open at Login, set by the core (tests set their own).
@@ -56,7 +58,10 @@ final class AppHub: ScreenHost {
         // effects). What only the screen knows is told as it changes.
         screen.host = self
         screen.onLauncherHotkey = { panel.toggle() }
-        screen.onDetached = { NSLog("Offlane Launcher: another launcher is Offlane's screen now") }
+        screen.onDetached = { [weak self] in
+            self?.overlays.hideAll()
+            NSLog("Offlane Launcher: another launcher is Offlane's screen now")
+        }
         screen.onError = { error in NSLog("Offlane Launcher: \(error)") }
         hotkeys.onChange = { [weak self] in self?.hotkeysChanged() }
         panelCore.report = { change in screen.report(change) }
@@ -95,6 +100,7 @@ final class AppHub: ScreenHost {
             let away = self.link.isAway ? self.link.statusLine : nil
             self.menuBar.setAway(away)
             self.settingsModel.setAway(away)
+            if self.link.isAway { self.overlays.hideAll() }
             if case .connected = status {
                 self.settings.load()
                 self.screen.reattached()
@@ -210,7 +216,10 @@ final class AppHub: ScreenHost {
 
     func turnOn() {}
 
-    func turnOff() { panel.hide() }
+    func turnOff() {
+        panel.hide()
+        overlays.hideAll()
+    }
 
     /// On the Settings window when it is in front (Add App…, Choose…),
     /// else on the panel, or on its own.
@@ -235,8 +244,45 @@ final class AppHub: ScreenHost {
         followed = pill
     }
 
-    func showOverlay(_ overlay: Contract.OverlayView) {}
+    func showOverlay(_ overlay: Contract.OverlayView) {
+        if !overlays.show(overlay) { NSLog("Offlane Launcher: an overlay that isn't one was asked for") }
+    }
 
-    func hideOverlay(_ id: String) {}
+    func hideOverlay(_ id: String) { overlays.hide(id) }
+
+    /// Overlays in windows of their own; what is done on them told to the
+    /// core, which decides what it means.
+    private func makeOverlays() -> Overlays {
+        let connection = link.connection
+        let tell: (@escaping () async throws -> Void) -> Void = { work in
+            Task {
+                do { try await work() } catch { NSLog("Offlane Launcher: an overlay's press: \(error)") }
+            }
+        }
+        weak var made: Overlays?
+        let overlays = Overlays(Overlays.Deps(
+            make: { kind, lostKeys in
+                let window = OverlayPanel(kind: kind, lostKeys: lostKeys)
+                window.onPress = { [weak window] itemId in
+                    guard let window else { return }
+                    made?.pressed(in: window, itemId: itemId)
+                }
+                window.onInput = { [weak window] input in
+                    guard let window else { return }
+                    made?.input(in: window, input)
+                }
+                return window
+            },
+            pointer: { OverlayScreen.pointer },
+            workArea: { OverlayScreen.workArea($0) },
+            pressed: { id, itemId in
+                tell { _ = try await connection.call(Contract.Methods.OverlayPressed.self, Contract.OverlayPressedParams(id: id, itemId: itemId)) }
+            },
+            input: { id, input in
+                tell { _ = try await connection.call(Contract.Methods.OverlayInput.self, Contract.OverlayInputParams(id: id, input: input)) }
+            }))
+        made = overlays
+        return overlays
+    }
 }
 #endif
