@@ -1225,7 +1225,7 @@ every row of section 9. `[owner]`
 | 21d ✅ | The caret on the placeholder's line: the field editor put on each launcher field's line (search, ⌘K's and choice menus' filters) whatever order its frame and the keys come in, on every show and after ⌘K; editor-line tests in a real window; a golden of the focused empty search with its caret; version 0.2.2 (see Batch 21d in Native findings) | — |
 | 22 ✅ | `CORE_PIN` v1.7.0 and the wire types regenerated from its schema (the core's new `usage` scope, methods and topic appear in it; the launcher calls none of them, as the core counts the panel's use itself and marks it `face: native`, which the core's own parity test checks); the codec checked against v1.7.0's golden frames and recorded session; the Mac run with tests green, the end-to-end tests against v1.7.0's test server included. Nothing else was expected to change, but one thing did: v1.7.0's menu state no longer has `outputs`, which 0.2.2 requires, so the regenerated types are what lets the menu bar read a v1.7.0 core; version 0.2.3, **you tag `v0.2.3`** (see Batch 22 in Native findings) | Core release v1.7.0 |
 | 23 ✅ | `CORE_PIN` v1.11.0 and `APP_PIN` offlane-app `9fcbcbc`; the wire types regenerated from v1.11.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `cc2ab76`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the calculator row's colour swatch and its decimal separator and highlighting; a saved link's tag field and app picker, and `#tag` results; ⌘K's filter, sub-menus, Copy Deep Link and Disable Command (and ⌘Z after it); both ⌃ key sets and page keys, and the keys list view; the first-run walkthrough; Slim Start, interface size, display and Escape behaviour; site icons (None or From the Site only); the empty files view; colour schemes read from the same tokens as Electron. Whatever the core decides stays in the core: draw only. Version 0.3.0; tag it when green (see Batch 23 in Native findings) | Core release v1.11.0 |
-| 24 | `CORE_PIN` v1.13.0 and `APP_PIN` offlane-app `8160529`; the wire types regenerated from v1.13.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `9fcbcbc`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the `grid` view (Character Finder's cells, Window List's thumbnails); a list view's field that takes the text an action works on; forms (a password field that isn't kept, a form of ticks alone drawn as a list of ticks); the overlay panel over a display (Pick Colour from Screen, the window grid with its keys and drags); the menu bar's gauges and their menus, and its sign while every microphone is muted; the new rows' pictures, kinds and ⌘K glyphs (menu items, windows, saved layouts and window commands, travel time). Whatever the core decides stays in the core: draw only. Version 0.4.0; tag it when green (see Batch 24 in Native findings) | Core release v1.13.0 |
+| 24 ✅ | `CORE_PIN` v1.13.0 and `APP_PIN` offlane-app `8160529`; the wire types regenerated from v1.13.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `9fcbcbc`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the `grid` view (Character Finder's cells, Window List's thumbnails); a list view's field that takes the text an action works on; forms (a password field that isn't kept, a form of ticks alone drawn as a list of ticks); the overlay panel over a display (Pick Colour from Screen, the window grid with its keys and drags); the menu bar's gauges and their menus, and its sign while every microphone is muted; the new rows' pictures, kinds and ⌘K glyphs (menu items, windows, saved layouts and window commands, travel time). Whatever the core decides stays in the core: draw only. Version 0.4.0; tag it when green (see Batch 24 in Native findings) | Core release v1.13.0 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1711,7 +1711,21 @@ for a failing Mac run.
   Copy Deep Link and paste it, Disable Command then ⌘Z. Type a colour
   (`#3366cc`) and a sum with units; copy a colour in another format
   from ⌘K. Pick a colour scheme in Offlane: the native panel doesn't
-  follow it yet (see Batch 23 in Native findings).
+  follow it yet (see Batch 23 in Native findings). From batch 24 (tag `v0.4.0` from `main` after merge;
+  core v1.13.0): open Character Finder, move with the arrows and page
+  keys, search, paste one with ↵ and copy with ⌘C; open Window List with
+  Screen Recording allowed and see each window's thumbnail, switch to
+  one; Translate a selection and check the field shows it on one line;
+  Remove App shows its ticks, untick one and send. Pick Colour from
+  Screen: the note shows by the pointer and goes. Open the window grid:
+  arrows, ⇧ arrows, a drag across cells, ↵ places the window, Esc and
+  clicking another app leave it; it shows over a full-screen app and on
+  another display. Turn on the menu bar gauges in Offlane: each shows
+  beside the icon, its menu lists details and apps, the network's Test
+  Connection runs; VoiceOver reads each. Mute every microphone: the red
+  Mic Off shows, the tooltip says so, Unmute All Microphones in the
+  menu brings them back. Stay awake from the launcher and stop it from
+  the menu.
 
 ---
 
@@ -4080,6 +4094,83 @@ What the batches learned, newest last.
   The owner tags `v0.3.0` from `main` after merge.
 - **This container.** The commit hook needs `gitleaks`, which bootstrap
   still doesn't install; installed by hand again.
+
+**Batch 24 (core v1.13.0, app `8160529`, the screens since), 8 Dec 2026**
+
+- **Rounds.** ROUNDS_PLACEHOLDER
+- **Pinned.** `CORE_PIN` v1.13.0 and `APP_PIN` `8160529` (the full
+  commit, as a short one can't be fetched), by the two scripts;
+  `update-reference.sh` now also copies the tray, gauges and overlay
+  files of main and the components the reference's bundle needs. The
+  contract is 214 structs, 71 methods, 15 topics; the codec passes
+  v1.13.0's golden frames and recorded session. The generator now makes
+  a Swift name of a wire name with a hyphen (a scheme's `focus-edge`).
+  `art.json` holds 218 row pictures and 86 glyphs; every new ⌘K glyph
+  (windows, menu items, layouts, characters, travel time, apps) is in
+  it. `keys.json` also plays the grid view's moves and keys, a list
+  view's field, the form rules, the show's pictures, the overlay rules
+  and the gauges' and menu bar's words through the reference's code.
+- **Drawn, with goldens (dark and light):**
+  - the `grid` view (`43-grid-characters`, and a variant moved to 🙂;
+    `44-grid-windows` with window thumbnails): sections of cells across
+    the columns the core gives, the selected cell's fill, a picture or
+    a glyph, a searched grid's field (asked of the core with
+    `launcher.gridSearch`) or a title, the bar's keys from the view;
+    arrows, page keys and ⌘↑/⌘↓ move as the reference's grid rules do,
+    and the view's own keys run;
+  - a list view's field takes the text an action works on: lines show
+    as spaces, its `maxLength` holds, and emptying it (or going back to
+    the first filter) asks the core again, as the page now does;
+  - a form of ticks alone as a list of ticks (`45-form-ticks`), and a
+    choice menu whose every choice has a note without rules
+    (`23-choices-noted`);
+  - overlays (`46-overlay-hud`, `47-overlay-list`, `48-overlay-grid`,
+    `49-overlay-frame`): a note with its sign and progress, a list,
+    the window grid with its covered cells and what they are, an
+    outline. Each is a non-activating panel above every Space at the
+    pop-up menu level; a note's and a list's on the HUD material with
+    the tint, an outline's and a grid's clear. The grid has the keys
+    (arrows with or without ⇧, ↵, Esc, and Esc when it loses them) and
+    the drags (start, each new cell, end), told with
+    `launcher.overlayInput`; a list's presses with
+    `launcher.overlayPressed`. At most four show; a timed one goes by
+    itself. The reference harness gained an `overlay` page so the
+    Electron side draws the same fixtures.
+- **Not drawn as goldens, tested as behaviour:** the menu bar's gauges
+  (an item each beside the icon, in the core's order, digits of one
+  width; its menu from `launcher.gaugeMenu` with Test Connection for
+  the network's), the red "Mic Off" beside the icon with its tooltip,
+  and the menu's Microphones Muted section (Unmute All Microphones) and
+  Stop Staying Awake, both sent as the core's deep links as the
+  Electron app does. System menu bar items can't be snapshotted.
+  A password field's value is emptied when another view opens over its
+  form (`valuesToKeep`). The new rows' pictures and kind words
+  (translation, character, screenshot, menu item, window, layout,
+  travel time) have a unit test; their pictures are in the tile sheet.
+- **Gaps against the Electron launcher, left as they are:**
+  - **colour schemes are now on the core's wire** (`launcher.schemes.*`,
+    `launcher:schemes`), which answers batch 23's request; the native
+    panel doesn't follow them yet;
+  - Settings has no rows yet for the gauges, system alerts, window and
+    screen-edge gaps, the window grid's size, Screenshot Finder, the
+    last window quitting its app or the other settings v1.13.0 added;
+    they are kept and sent back as they came;
+  - overlays aren't scaled by the interface size (the page's `zoom`);
+    a note's and a list's window corner is the 10 pt token, as macOS's
+    own window corner;
+  - the next timer's time left beside the menu bar icon (the reference's
+    tray clock) isn't shown; the red sign is `systemRed`, as the
+    reference's colour code is drawn by macOS;
+  - the menu bar's gauges aren't put back beside the icon when the
+    icon is shown again (the reference makes them afresh).
+- **Checked.** Linux: LauncherKit's 330 tests and the generators; the
+  harness captured 43–49 (43–45 are the first shots of those states).
+  Mac: the runs above, each new golden looked at beside its Electron
+  shot.
+- **Version 0.4.0** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.4.0` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook.
 
 ## 10. Risks
 
