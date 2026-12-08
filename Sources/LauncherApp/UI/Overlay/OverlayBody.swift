@@ -180,6 +180,9 @@ struct OverlayGrid: View {
                         x: Look.overlayGridPad + CGFloat(s.column) * cell.width + Look.overlayCellMargin,
                         y: Look.overlayGridPad + CGFloat(s.row) * cell.height + Look.overlayCellMargin)
             }
+            // The whole grid, so its card is in the middle of it (the
+            // cells' offsets don't size the stack).
+            .frame(width: box.size.width, height: box.size.height, alignment: .topLeading)
             .accessibilityHidden(true)
             .overlay { card.allowsHitTesting(false) }
             .contentShape(Rectangle())
