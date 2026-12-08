@@ -140,13 +140,13 @@ final class AppHub: ScreenHost {
     /// ask for, on `launcher:screen`.)
     private func take(_ state: Contract.LauncherSettingsState) {
         current = state
-        driver.take(settings: state)
+        panelCore.driver.take(settings: state)
         if walkSetHotkey {
             // The walkthrough's hotkey was taken or not: said on its page,
             // and the step asked for again (it shows the hotkey kept).
             walkSetHotkey = false
             panel.state.walk.problem = state.rejected.map { WalkRules.refused($0, stillWorks: state.hotkey) }
-            driver.walkRefresh()
+            panelCore.driver.walkRefresh()
         }
         let shown = state.enabled && state.showInMenuBar
         menuBar.setShown(shown)
