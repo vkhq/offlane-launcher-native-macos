@@ -61,6 +61,8 @@
   --text-launcher-large: 17px;
   /* A calculation's answer. */
   --text-launcher-answer: 22px;
+  /* A character in a grid's cell. */
+  --text-launcher-glyph: 28px;
   /* The lines of a field's note. */
   --leading-launcher-note: 14px;
 
@@ -89,6 +91,9 @@
   --spacing-launcher-bar: 36px;
   /* A key, as the footer shows it. */
   --spacing-launcher-keycap: 18px;
+  /* A grid's cell: how tall it is. Its width is the panel's, shared among
+     the cells across, which main says. */
+  --spacing-launcher-cell: 56px;
   /* The ⌘K panel: how wide, how far above the panel's foot, each row, the
      most its list shows before it scrolls, and its filter field. */
   --spacing-launcher-menu: 320px;
@@ -127,6 +132,9 @@
   --radius-launcher-panel: 26.5px;
   --radius-launcher-row: 11px;
   --radius-launcher-pill: 9999px;
+  /* The selected cell of a grid, and a picture in one. */
+  --radius-launcher-cell: 11px;
+  --radius-launcher-cell-image: 6px;
   /* The ⌘K panel and its rows. */
   --radius-launcher-menu: 12px;
   --radius-launcher-menu-row: 8px;
@@ -162,6 +170,10 @@
   --radius-launcher-panel-css: calc(var(--radius-launcher-panel) * 1.4);
   --radius-launcher-row-css: calc(var(--radius-launcher-row) * 1.4);
   --radius-launcher-pill-css: calc(var(--radius-launcher-pill) * 1.4);
+  --radius-launcher-cell-css: calc(var(--radius-launcher-cell) * 1.4);
+  --radius-launcher-cell-image-css: calc(
+    var(--radius-launcher-cell-image) * 1.4
+  );
   --radius-launcher-menu-css: calc(var(--radius-launcher-menu) * 1.4);
   --radius-launcher-menu-row-css: calc(var(--radius-launcher-menu-row) * 1.4);
   --radius-launcher-keycap-css: calc(var(--radius-launcher-keycap) * 1.4);
@@ -240,6 +252,12 @@
 html {
   height: 100%;
   background-color: var(--color-launcher-tint);
+}
+
+/* An overlay that is only an outline is a clear window: what it outlines
+   shows through it, untinted. */
+:root[data-launcher-clear] {
+  background-color: transparent;
 }
 
 body,

@@ -30,9 +30,12 @@ import { ColourSchemes } from '../settings/schemes/ColourSchemes';
 import { setSettingsGroup } from '../settingsModal';
 import { ChevronRight } from './icons';
 import { LauncherChoices } from './LauncherChoices';
+import { LauncherMacSwitches } from './LauncherMacSwitches';
+import { LauncherGauges } from './LauncherGauges';
 import { LauncherPanel } from './LauncherPanel';
 import { LauncherMoveKeys } from './LauncherMoveKeys';
 import { LauncherPins } from './LauncherPins';
+import { LauncherWindows } from './LauncherWindows';
 import { Row, Section, softButton, Switch } from './settingsParts';
 
 const errorText = (error: unknown) =>
@@ -277,6 +280,8 @@ export function LauncherSettings() {
       <LauncherPanel state={state} save={(patch) => void save(patch)} />
       <LauncherChoices state={state} save={(patch) => void save(patch)} />
       <LauncherMoveKeys state={state} save={(patch) => void save(patch)} />
+      <LauncherGauges state={state} save={(patch) => void save(patch)} />
+      <LauncherWindows state={state} save={(patch) => void save(patch)} />
       <Section title="Finder">
         <Row
           label="Use Finder Selection"
@@ -288,7 +293,26 @@ export function LauncherSettings() {
             onChange={(useFinderSelection) => save({ useFinderSelection })}
           />
         </Row>
+        <Row
+          label="Install Apps from Disk Images"
+          note="When a disk image you open holds one app, a notification offers to copy it to Applications, then eject the image and move it to the Trash. Offlane asks before replacing an older copy. Images with a licence agreement, and installer packages, are left to macOS."
+        >
+          <Switch
+            label="Install apps from disk images"
+            checked={state.installFromDiskImages}
+            onChange={(installFromDiskImages) =>
+              save({ installFromDiskImages })
+            }
+          />
+        </Row>
       </Section>
+      <LauncherMacSwitches
+        api={api}
+        state={state}
+        save={(patch) => void save(patch)}
+        onState={setState}
+        onError={(failure) => setError(errorText(failure))}
+      />
       <Section title="Clipboard History">
         <Row
           label="Keep Clipboard History"

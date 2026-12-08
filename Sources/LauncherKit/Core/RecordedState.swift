@@ -88,8 +88,8 @@ extension FakeScenario {
                     submenu: $0.submenu.map { inside in
                         inside.map {
                             Contract.SubAction(
-                                id: Contract.ActionId(rawValue: $0.id), title: $0.title,
-                                group: Contract.ActionGroup(rawValue: group), index: $0.index, toolId: $0.toolId,
+                                group: Contract.ActionGroup(rawValue: group),
+                                id: Contract.ActionId(rawValue: $0.id), title: $0.title, index: $0.index, toolId: $0.toolId,
                                 choice: $0.choice, shortcut: $0.shortcut, destructive: $0.destructive)
                         }
                     })

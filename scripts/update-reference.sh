@@ -28,6 +28,13 @@ paths=(
   src/main/launcher/screen/window.ts
   src/main/launcher/screen/appearance.ts
   src/main/launcher/native_modules/window_appearance.mm
+  # The menu bar item (its gauges and the muted microphones' sign) and the
+  # overlays' windows, which main draws.
+  src/main/launcher/screen/tray.ts
+  src/main/launcher/screen/trayMenu.ts
+  src/main/launcher/screen/gauges.ts
+  src/main/launcher/screen/overlay.ts
+  src/main/launcher/screen/overlayWindow.ts
   src/tests/unit/dragPhase.test.ts
   # The launcher's own look and access tests: what the tokens promise.
   src/tests/unit/launcher/look.test.ts
@@ -39,6 +46,9 @@ paths=(
   src/renderer/components/LauncherPins.tsx
   src/renderer/components/LauncherPanel.tsx
   src/renderer/components/LauncherMoveKeys.tsx
+  src/renderer/components/LauncherMacSwitches.tsx
+  src/renderer/components/LauncherGauges.tsx
+  src/renderer/components/LauncherWindows.tsx
   src/renderer/settings/keys/group.ts
   src/renderer/settings/schemes
   src/renderer/settingsModal.ts

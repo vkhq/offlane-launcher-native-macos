@@ -7,6 +7,8 @@ import {
   stackReducer,
 } from 'offlane-core/shared/launcher/views';
 
+import { forgetShowPictures } from '../useIcons';
+
 /** The views open over the search, kept up to date with main's patches. */
 export function useViewStack() {
   const [stack, dispatch] = useReducer(stackReducer, [] as readonly OpenView[]);
@@ -24,7 +26,12 @@ export function useViewStack() {
       push: (viewId: string, view: LauncherView) =>
         dispatch({ type: 'push', viewId, view }),
       pop: () => dispatch({ type: 'pop' }),
-      clear: () => dispatch({ type: 'clear' }),
+      // The pictures made for the views, the windows' thumbnails, go with
+      // them.
+      clear: () => {
+        forgetShowPictures();
+        dispatch({ type: 'clear' });
+      },
       setQuery: (query: string) => dispatch({ type: 'query', query }),
       setFilter: (filter: string) => dispatch({ type: 'filter', filter }),
       keep: (values: FormValues) => dispatch({ type: 'values', values }),

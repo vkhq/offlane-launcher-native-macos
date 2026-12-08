@@ -8,6 +8,7 @@ import type {
   FormValues,
   FormView as Form,
 } from 'offlane-core/shared/launcher/views';
+import { isTickList, valuesToKeep } from '../../../shared/launcher/formRules';
 import { Kbd } from '../Footer';
 import { Dropdown } from './form/Dropdown';
 import { HotkeyField } from './form/HotkeyField';
@@ -74,8 +75,11 @@ export function FormView({
     setErrors(({ [id]: _fixed, ...rest }) => rest);
   };
 
-  // Kept for when a screen opened over it is closed.
-  useEffect(() => onKeep(values), [onKeep, values]);
+  // Kept for when a screen opened over it is closed; a password isn't.
+  useEffect(
+    () => onKeep(valuesToKeep(view.fields, values)),
+    [onKeep, view.fields, values],
+  );
 
   // What follows from a field, such as the app its link opens in.
   const from = view.resolvesFrom && String(values[view.resolvesFrom]);
@@ -152,26 +156,40 @@ export function FormView({
         }}
         className="min-h-0 flex-1 overflow-y-auto overscroll-none pt-1.5 pb-12"
       >
-        {view.fields.map((field, index) =>
-          // Drawn at the end of the box before it.
-          field.kind === 'icon' ? null : (
-            <Field
-              key={field.id}
-              field={
-                field.kind === 'dropdown' && Object.hasOwn(resolved, field.id)
-                  ? withOption(field, resolved[field.id])
-                  : field
-              }
-              value={values[field.id]}
-              error={Object.hasOwn(errors, field.id) ? errors[field.id] : ''}
-              trailing={iconAfter(view.fields[index + 1], values, change)}
-              onChooseFile={async () => {
-                const result = await onTool('file');
-                return result?.kind === 'text' ? result.text : null;
-              }}
-              onChange={(value) => change(field.id, value)}
-            />
-          ),
+        {isTickList(view.fields) ? (
+          <div className="px-4">
+            {view.fields.map((field) => (
+              <Tick
+                key={field.id}
+                field={field}
+                value={values[field.id]}
+                error={Object.hasOwn(errors, field.id) ? errors[field.id] : ''}
+                onChange={(value) => change(field.id, value)}
+              />
+            ))}
+          </div>
+        ) : (
+          view.fields.map((field, index) =>
+            // Drawn at the end of the box before it.
+            field.kind === 'icon' ? null : (
+              <Field
+                key={field.id}
+                field={
+                  field.kind === 'dropdown' && Object.hasOwn(resolved, field.id)
+                    ? withOption(field, resolved[field.id])
+                    : field
+                }
+                value={values[field.id]}
+                error={Object.hasOwn(errors, field.id) ? errors[field.id] : ''}
+                trailing={iconAfter(view.fields[index + 1], values, change)}
+                onChooseFile={async () => {
+                  const result = await onTool('file');
+                  return result?.kind === 'text' ? result.text : null;
+                }}
+                onChange={(value) => change(field.id, value)}
+              />
+            ),
+          )
         )}
       </form>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 px-2 pb-2 *:pointer-events-auto">
@@ -336,6 +354,55 @@ function Field({
           >
             {error ||
               hintParts(field.hint ?? '', () => setPlaceholders((n) => n + 1))}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type TickProps = {
+  field: FormField;
+  value: string | boolean;
+  error: string;
+  onChange: (value: boolean) => void;
+};
+
+/**
+ * One row of a list of ticks: the tick, then its name across the rest of the
+ * panel, and what is wrong or a hint under the name. The name wraps where it
+ * must, so a long path is read whole. Space ticks it, as any checkbox, and
+ * the name and hint are what VoiceOver reads for it.
+ */
+function Tick({ field, value, error, onChange }: TickProps) {
+  const id = useId();
+  const note = error || field.hint;
+  const described = note ? `${id}-note` : undefined;
+  return (
+    <div className="mb-3 flex items-start gap-3 last:mb-0">
+      <input
+        id={id}
+        data-field={field.id}
+        type="checkbox"
+        checked={value === true}
+        aria-invalid={error !== ''}
+        aria-describedby={described}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 size-launcher-checkbox shrink-0 rounded-launcher-checkbox-css squircle accent-launcher-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-launcher-focus"
+      />
+      <div className="min-w-0 flex-1">
+        <label
+          htmlFor={id}
+          className="block text-launcher-body font-medium wrap-anywhere text-launcher-ink"
+        >
+          {field.label}
+        </label>
+        {note && (
+          <p
+            id={described}
+            className={`pt-1 text-launcher-small leading-launcher-note font-medium ${error ? 'text-launcher-error' : 'text-launcher-soft'}`}
+          >
+            {note}
           </p>
         )}
       </div>

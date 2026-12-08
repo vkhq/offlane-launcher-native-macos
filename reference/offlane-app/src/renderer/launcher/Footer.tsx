@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import {
   actionTitle,
   secondaryOf,
@@ -8,6 +10,7 @@ import type {
   ActionId,
   LauncherItem,
 } from 'offlane-core/shared/launcher/types';
+import type { GridKey } from 'offlane-core/shared/launcher/views';
 import { toolLaunches } from './providers/tools';
 
 /** What an action is called in the footer: a held row that runs says its
@@ -146,6 +149,53 @@ export function Footer({
             <Kbd>K</Kbd>
           </div>
         )
+      )}
+    </div>
+  );
+}
+
+/**
+ * The bar under a grid: a note of what an action did, or else the selected
+ * cell's name, at the left; what the grid's keys do to the cell, in the
+ * order the view gives them, and the ⌘K panel, at the right.
+ */
+export function GridFooter({
+  cell,
+  keys,
+  toast,
+}: {
+  /** The selected cell's name, if a cell is selected. */
+  cell: string | undefined;
+  keys: readonly GridKey[];
+  toast: string | null;
+}) {
+  const said = toast ?? cell;
+  if (!said) return null;
+  return (
+    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 px-2 pb-2">
+      <Said text={said} />
+      {cell && (
+        <div className="flex h-launcher-bar shrink-0 items-center gap-1 rounded-launcher-pill-css squircle border border-launcher-line bg-launcher-menu pr-2.5 pl-3.5 text-launcher-small font-medium text-launcher-ink">
+          {keys.map(({ keys: symbols, label }, at) => (
+            <Fragment key={symbols.join('')}>
+              <span
+                className={`mr-1 max-w-44 truncate ${at > 0 ? 'ml-3 text-launcher-soft' : ''}`}
+              >
+                {label}
+              </span>
+              {symbols.map((symbol) => (
+                <Kbd key={symbol}>{symbol}</Kbd>
+              ))}
+            </Fragment>
+          ))}
+          <span
+            className={`mr-1 text-launcher-soft ${keys.length > 0 ? 'ml-3' : ''}`}
+          >
+            Actions
+          </span>
+          <Kbd>⌘</Kbd>
+          <Kbd>K</Kbd>
+        </div>
       )}
     </div>
   );

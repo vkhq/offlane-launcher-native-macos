@@ -4,7 +4,7 @@ import {
   MATERIAL,
   type SchemeColours,
   type SchemeMode,
-} from '../../../shared/launcher/scheme';
+} from 'offlane-core/shared/launcher/scheme';
 
 /**
  * A small picture of the launcher drawn by one set of a scheme's colours:

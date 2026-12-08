@@ -2,10 +2,39 @@
 // passes before main acts on it. No Electron, Node or React imports, so the
 // launcher page, main and the unit tests all load it.
 import { calcParts, colourOfAnswer } from './calc/answer';
+import {
+  CHARACTER_FINDER_COMMAND,
+  characterOf,
+  type CharacterRow,
+} from './characters/view';
 import type { Separators } from './calc/nl';
+import { FORGET_DISPLAYS_COMMAND, SAVE_DISPLAYS_COMMAND } from './displays';
+import { MENU_SEARCH_COMMAND, menuIdOf } from './menus';
+import { PICK_COLOUR_COMMAND, RECENT_COLOURS_COMMAND } from './colourSampler';
+import { IDLE_CLOSER_COMMAND } from './idleCloser';
+import {
+  MUTE_MICS_COMMAND,
+  NEXT_OUTPUT_COMMAND,
+  SOUND_OUTPUTS_COMMAND,
+  UNMUTE_MICS_COMMAND,
+} from './sound';
+import {
+  WINDOW_LIST_ACTIONS,
+  WINDOW_LIST_COMMAND,
+  windowIdOf,
+} from '../windows/windowList';
+import { isTravelId } from './travel';
+import { DISMISS_NOTIFICATIONS_COMMAND } from './notificationCenter';
 import type { ColourFormat } from './calc/colour';
 import { CALC_ANSWER_ID, type CalcAnswer, checkAnswer } from './calc/types';
 import { CLIP_IMAGE_TOOLS, clipIdOf, PASTE_PLAIN_COMMAND } from './clipboard';
+import {
+  ALL_CAPTURE_TOOLS,
+  CAPTURE_ACTIONS,
+  captureOf,
+  CLEAR_OUT_COMMAND,
+  SCREENSHOT_FINDER_COMMAND,
+} from './screenshotFinder';
 import { isFallbackLink } from './fallbacks';
 import { PASTE_COPIED_ID } from './pasteRow';
 import { FINDER_REFUSED_ID } from './finder';
@@ -25,6 +54,15 @@ import { AUTOMATION_REFUSED_ID, SYSTEM_COMMANDS } from './systemCommands';
 import { isSettingId } from './settingsPanes';
 import { SCRIPT_ACTIONS, scriptFallbackIdOf, scriptIdOf } from './scripts';
 import { SNIPPET_ACTIONS, snippetIdOf } from './snippets';
+import { WINDOW_COMMANDS, WINDOW_MORE_COMMANDS } from '../windows/commands';
+import { windowSetOf } from '../windows/saved';
+import {
+  pairOf,
+  sourceRowOf,
+  TRANSLATE_COMMAND,
+  type TranslatePair,
+  TRANSLATION_ID,
+} from './translate';
 import type {
   ActionDescriptor,
   ActionGroup,
@@ -74,6 +112,11 @@ export const APP_COMMANDS = [
     keywords: ['new link', 'bookmark', 'url', 'website'],
   },
   {
+    id: 'command:create-quicklink-from-tab',
+    title: 'Create Quicklink from Tab',
+    keywords: ['browser', 'page', 'current', 'bookmark', 'save link', 'url'],
+  },
+  {
     id: 'command:edit-quicklinks',
     title: 'Edit Quicklinks',
     keywords: ['delete', 'change', 'manage', 'links', 'alias'],
@@ -114,6 +157,22 @@ export const APP_COMMANDS = [
     keywords: ['copied', 'copy', 'paste', 'pasteboard'],
   },
   PASTE_PLAIN_COMMAND,
+  TRANSLATE_COMMAND,
+  CHARACTER_FINDER_COMMAND,
+  SCREENSHOT_FINDER_COMMAND,
+  CLEAR_OUT_COMMAND,
+  SAVE_DISPLAYS_COMMAND,
+  FORGET_DISPLAYS_COMMAND,
+  MENU_SEARCH_COMMAND,
+  PICK_COLOUR_COMMAND,
+  RECENT_COLOURS_COMMAND,
+  IDLE_CLOSER_COMMAND,
+  NEXT_OUTPUT_COMMAND,
+  SOUND_OUTPUTS_COMMAND,
+  MUTE_MICS_COMMAND,
+  UNMUTE_MICS_COMMAND,
+  WINDOW_LIST_COMMAND,
+  DISMISS_NOTIFICATIONS_COMMAND,
   {
     id: 'command:search-snippets',
     title: 'Search Snippets',
@@ -133,6 +192,31 @@ export const APP_COMMANDS = [
     id: 'command:import-snippets',
     title: 'Import Snippets',
     keywords: ['json', 'load', 'snippets file'],
+  },
+  {
+    id: 'command:export-snippets',
+    title: 'Export Snippets',
+    keywords: ['backup', 'json', 'save', 'snippets file'],
+  },
+  {
+    id: 'command:export-everything',
+    title: 'Export Everything',
+    keywords: ['backup', 'back up', 'save', 'password', 'move to a new mac'],
+  },
+  {
+    id: 'command:import-backup',
+    title: 'Import Backup',
+    keywords: ['restore', 'load', 'backup file', 'everything'],
+  },
+  {
+    id: 'command:restore-backup',
+    title: 'Restore Backup',
+    keywords: ['automatic', 'earlier', 'bring back', 'undo'],
+  },
+  {
+    id: 'command:automatic-backups',
+    title: 'Automatic Backups',
+    keywords: ['daily', 'weekly', 'schedule', 'back up'],
   },
   {
     id: 'command:choose-file',
@@ -179,6 +263,8 @@ export const APP_COMMANDS = [
     unlisted: true,
   },
   ...SYSTEM_COMMANDS,
+  ...WINDOW_COMMANDS,
+  ...WINDOW_MORE_COMMANDS,
 ] as const;
 
 export type CommandId = (typeof APP_COMMANDS)[number]['id'];
@@ -206,10 +292,18 @@ export const ITEM_ACTIONS = {
     'hide-item',
     'reset-ranking',
   ],
+  // Those for an app that runs are offered only while it does (see
+  // appActions.ts).
   app: [
     'open',
     'reveal',
     'copy-path',
+    'show-info',
+    'hide-app',
+    'quit-app',
+    'restart-app',
+    'force-quit-app',
+    'remove-app',
     'set-alias',
     'set-hotkey',
     'copy-deep-link',
@@ -301,6 +395,61 @@ export const ITEM_ACTIONS = {
   ],
   // A first-run hint: the Finder one turns it on; each can be put away.
   hint: ['open', 'dismiss'],
+  // The view's rows offer what fits them: the translation is pasted or
+  // copied, and a row of the list a source is chosen from is only used.
+  translation: [
+    'replace-selection',
+    'paste-translation',
+    'copy-translation',
+    'swap-languages',
+    'choose-source',
+    'use-language',
+    'save-pair',
+  ],
+  // Two languages saved as a command: it opens the view with them.
+  'translate-pair': [
+    'run',
+    'set-alias',
+    'set-hotkey',
+    'copy-deep-link',
+    'reset-ranking',
+    'delete-pair',
+  ],
+  // A saved window layout, or a window command of the person's own: ↵
+  // lays the windows out.
+  'window-layout': [
+    'run',
+    'set-alias',
+    'set-hotkey',
+    'copy-deep-link',
+    'reset-ranking',
+    'delete-window-set',
+  ],
+  // A cell of Character Finder's grid offers what fits it (see
+  // characterActions); one of the grid a skin tone is chosen from is only
+  // used.
+  character: [
+    'paste-character',
+    'copy-character',
+    'set-skin-tone',
+    'use-skin-tone',
+    'set-character-words',
+    'clear-recent-characters',
+  ],
+  // A thumbnail of Screenshot Finder's grid; a tool it is sent to is
+  // offered beside these (see checkRunRequest).
+  capture: CAPTURE_ACTIONS,
+  // A row of Menu Search: a command of the app in front is used; the row
+  // that asks for Accessibility, and the one that reads a list cut short
+  // again, each do only that.
+  menu: ['press-menu-item', 'allow-accessibility', 'read-menus-again'],
+  // A row of Window List: a window's own actions, and those of the rows
+  // that ask for a permission or pick a display or a layout for it. Which
+  // a row has is the feature's to say (see WINDOW_LIST_ACTIONS).
+  window: WINDOW_LIST_ACTIONS,
+  // A journey typed in the search shows its travel time in a view, whose
+  // row copies it; either opens it in Maps.
+  travel: ['show-travel-time', 'copy-travel-time', 'open-in-maps'],
 } as const satisfies Record<Source, readonly ActionId[]>;
 
 /**
@@ -328,6 +477,15 @@ export const SECONDARY_ACTION: Record<Source, ActionId | null> = {
   held: 'adjust',
   run: 'reveal',
   hint: null,
+  translation: 'copy-translation',
+  'translate-pair': null,
+  // ⌘C copies one (ACTION_KEYS), as it does anywhere on a Mac.
+  character: null,
+  capture: 'reveal',
+  menu: null,
+  'window-layout': null,
+  window: null,
+  travel: 'open-in-maps',
 };
 
 /** What ⌘↵ does to an item, if it has that action: a run's row offers only
@@ -354,6 +512,12 @@ const ACTION_TITLES: Record<ActionId, string> = {
   'copy-file': 'Copy File',
   'copy-path': 'Copy Path',
   'copy-name': 'Copy Name',
+  'show-info': 'Show Info',
+  'hide-app': 'Hide Application',
+  'quit-app': 'Quit Application',
+  'restart-app': 'Restart Application',
+  'force-quit-app': 'Force Quit Application',
+  'remove-app': 'Remove App…',
   'quick-look': 'Quick Look',
   'open-in-tool': 'Open in Tool',
   'quick-run': 'Run with Defaults',
@@ -399,6 +563,35 @@ const ACTION_TITLES: Record<ActionId, string> = {
   'change-settings': 'Change Settings',
   undo: 'Undo: Move to Trash',
   repeat: 'Choose Again',
+  'replace-selection': 'Replace Selection',
+  'paste-translation': 'Paste',
+  'copy-translation': 'Copy to Clipboard',
+  'swap-languages': 'Swap Languages',
+  'choose-source': 'Translate From…',
+  'use-language': 'Use This Language',
+  'save-pair': 'Save as Command',
+  'delete-pair': 'Delete Command',
+  'delete-window-set': 'Delete Command',
+  'paste-character': 'Paste',
+  'copy-character': 'Copy to Clipboard',
+  'set-skin-tone': 'Choose Skin Tone…',
+  'use-skin-tone': 'Use This Skin Tone',
+  'set-character-words': 'Set Search Words…',
+  'clear-recent-characters': 'Clear Used Lately',
+  'press-menu-item': 'Use Menu Item',
+  'allow-accessibility': 'Allow Accessibility',
+  'read-menus-again': 'Read the Menus Again',
+  'switch-to-window': 'Switch to Window',
+  'close-window': 'Close Window',
+  'minimise-window': 'Minimise Window',
+  'move-window-to-display': 'Move to Display…',
+  'lay-out-window': 'Lay Out Window…',
+  'allow-screen-recording': 'Allow Screen Recording',
+  'move-window-here': 'Move Window Here',
+  'use-window-layout': 'Use This Layout',
+  'show-travel-time': 'Show Travel Time',
+  'copy-travel-time': 'Copy Travel Time',
+  'open-in-maps': 'Open in Maps',
 };
 
 /** The actions that copy an answer that is a colour, and the format each
@@ -442,6 +635,7 @@ export const ACTION_KEYS: Partial<Record<ActionId, string>> = {
   unpin: '⌘⇧P',
   'delete-clip': '⌃X',
   'copy-file': '⌘C',
+  'copy-character': '⌘C',
 };
 
 /** Other words an action is found by in the ⌘K panel. */
@@ -451,6 +645,11 @@ const ACTION_KEYWORDS: Partial<Record<ActionId, string[]>> = {
   'copy-file': ['clipboard', 'paste'],
   'copy-path': ['location', 'folder'],
   'copy-name': ['file name', 'title'],
+  'show-info': ['details', 'version', 'about', 'get info'],
+  'quit-app': ['close', 'exit', 'stop'],
+  'restart-app': ['relaunch', 'reopen', 'quit'],
+  'force-quit-app': ['kill', 'stuck', 'frozen', 'not responding'],
+  'remove-app': ['uninstall', 'delete', 'trash', 'leftovers'],
   trash: ['delete', 'remove', 'bin'],
   'set-alias': ['nickname', 'abbreviation', 'shortcut'],
   'set-hotkey': ['shortcut', 'keyboard', 'key'],
@@ -470,6 +669,27 @@ const ACTION_KEYWORDS: Partial<Record<ActionId, string[]>> = {
   'hide-item': ['remove', 'never', 'turn off', 'hide'],
   'save-elsewhere': ['folder', 'beside', 'original', 'save'],
   'cancel-timer': ['stop'],
+  'copy-translation': ['clipboard'],
+  'paste-translation': ['insert'],
+  'replace-selection': ['paste', 'insert', 'selected'],
+  'swap-languages': ['reverse', 'switch', 'back'],
+  'choose-source': ['language', 'source', 'detect'],
+  'save-pair': ['keep', 'hotkey', 'pair'],
+  'delete-pair': ['remove'],
+  'delete-window-set': ['remove'],
+  'copy-character': ['clipboard'],
+  'paste-character': ['insert'],
+  'set-skin-tone': ['colour', 'tone', 'skin'],
+  'set-character-words': ['keywords', 'find', 'name', 'tag'],
+  'clear-recent-characters': ['forget', 'recent', 'remove'],
+  'press-menu-item': ['click', 'choose', 'press', 'run'],
+  'allow-accessibility': ['permission', 'system settings'],
+  'switch-to-window': ['focus', 'raise', 'go to', 'show'],
+  'close-window': ['shut', 'remove'],
+  'minimise-window': ['minimize', 'dock', 'hide'],
+  'move-window-to-display': ['screen', 'monitor'],
+  'lay-out-window': ['resize', 'half', 'tile', 'position'],
+  'allow-screen-recording': ['permission', 'system settings', 'pictures'],
   undo: ['trash', 'delete', 'remove'],
 };
 
@@ -530,8 +750,17 @@ export const actionTitle = (action: ActionId, source?: Source, itemId = '') => {
     return scriptFallbackIdOf(itemId) === null ? 'Open' : 'Run Script';
   }
   if (action === 'open' && source === 'run') return 'Open';
+  if (action === 'run' && source === 'translate-pair') return 'Translate';
+  // A saved layout lays out every window, and is deleted as a layout.
+  if (source === 'window-layout' && windowSetOf(itemId)?.kind === 'layout') {
+    if (action === 'run') return 'Apply Layout';
+    if (action === 'delete-window-set') return 'Delete Layout';
+  }
   if (action === 'open' && source === 'hint') return 'Turn On';
-  if (action === 'reveal' && source === 'run') return 'Show in Finder';
+  if (action === 'reveal' && (source === 'run' || source === 'capture')) {
+    return 'Show in Finder';
+  }
+  if (action === 'open' && source === 'capture') return 'Open';
   if (action === 'open' && source === 'context') {
     if (itemId === PASTE_COPIED_ID) return 'Paste';
     if (itemId === FINDER_REFUSED_ID || itemId === AUTOMATION_REFUSED_ID) {
@@ -573,7 +802,27 @@ export type CheckedItem =
   | { kind: 'script'; itemId: string; id: string }
   | { kind: 'held'; itemId: string }
   | { kind: 'run'; itemId: string; id: string }
-  | { kind: 'hint'; itemId: string };
+  | { kind: 'hint'; itemId: string }
+  | { kind: 'translation'; itemId: string }
+  | { kind: 'translate-pair'; itemId: string; pair: TranslatePair }
+  | { kind: 'character'; itemId: string; character: string; row: CharacterRow }
+  /** A thumbnail of Screenshot Finder's grid, by the index's number for
+   *  its capture, or the cell that shows more. */
+  | { kind: 'capture'; itemId: string; id: number | 'more' }
+  | { kind: 'menu'; itemId: string }
+  /** A saved window layout or a window command of the person's own, by
+   *  its id. */
+  | {
+      kind: 'window-layout';
+      itemId: string;
+      set: 'layout' | 'command';
+      id: string;
+    }
+  /** A row of Window List: a window, or a row of a list of what can be
+   *  done to one, handed out while its view is open. */
+  | { kind: 'window'; itemId: string }
+  /** The journey typed in the search, or the row of its view. */
+  | { kind: 'travel'; itemId: string };
 
 /** A run request that passed the checks. */
 export type CheckedRun = CheckedItem & {
@@ -678,6 +927,48 @@ export function checkItemId(
   if (script !== null) {
     return known.has(itemId) ? { kind: 'script', itemId, id: script } : null;
   }
+  // Translate's rows: the ones main has in a view now.
+  if (itemId === TRANSLATION_ID || sourceRowOf(itemId) !== undefined) {
+    return known.has(itemId) ? { kind: 'translation', itemId } : null;
+  }
+  // Two languages saved as a command: one main still keeps.
+  const pair = pairOf(itemId);
+  if (pair !== null) {
+    return known.has(itemId) ? { kind: 'translate-pair', itemId, pair } : null;
+  }
+  // A cell of Character Finder's grid: a character main lists, while its
+  // grid is open.
+  const character = characterOf(itemId);
+  if (character !== null) {
+    return known.has(itemId)
+      ? { kind: 'character', itemId, ...character }
+      : null;
+  }
+  // A thumbnail of Screenshot Finder's grid: one main listed this show.
+  const capture = captureOf(itemId);
+  if (capture !== null) {
+    return known.has(itemId) ? { kind: 'capture', itemId, id: capture } : null;
+  }
+  // A row of Menu Search: one main handed out while its view is open.
+  if (menuIdOf(itemId) !== null) {
+    return known.has(itemId) ? { kind: 'menu', itemId } : null;
+  }
+  // A saved window layout or window command: one main still keeps.
+  const windowSet = windowSetOf(itemId);
+  if (windowSet !== null) {
+    return known.has(itemId)
+      ? { kind: 'window-layout', itemId, set: windowSet.kind, id: windowSet.id }
+      : null;
+  }
+  // A row of Window List: one main handed out while its view is open.
+  if (windowIdOf(itemId) !== null) {
+    return known.has(itemId) ? { kind: 'window', itemId } : null;
+  }
+  // Travel time: the row for what is typed, or its view's, while main has
+  // one out.
+  if (isTravelId(itemId)) {
+    return known.has(itemId) ? { kind: 'travel', itemId } : null;
+  }
   const tool = TOOL_ID.exec(itemId);
   if (tool) {
     return toolIds.has(tool[1])
@@ -725,6 +1016,19 @@ export function checkRunRequest(
     if (typeof toolId !== 'string' || !tools.includes(toolId)) return null;
     if (!toolIds.has(toolId)) return null;
     return { ...item, action, query, inTool: toolId };
+  }
+  // A screenshot or recording, in one of the tools for it; main checks
+  // the tool is one for its kind.
+  if (item.kind === 'capture' && action === 'open-in-tool') {
+    if (item.id === 'more' || typeof toolId !== 'string') return null;
+    if (!ALL_CAPTURE_TOOLS.includes(toolId) || !toolIds.has(toolId)) {
+      return null;
+    }
+    return { ...item, action, query, inTool: toolId };
+  }
+  // The cell that shows more is only opened.
+  if (item.kind === 'capture' && item.id === 'more' && action !== 'open') {
+    return null;
   }
   // A row of the File section, or a folder's, is only done.
   if (item.kind === 'held' && heldOnlyDone(item.itemId) && action !== 'do') {
@@ -810,6 +1114,9 @@ export function describeActions(
       id === 'delete-clip' ||
       id === 'delete-all-clips' ||
       id === 'delete-snippet' ||
+      id === 'delete-pair' ||
+      id === 'delete-window-set' ||
+      id === 'force-quit-app' ||
       (id === 'run' && asksTwice.has(item.itemId));
     return {
       id,

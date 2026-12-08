@@ -4,6 +4,12 @@
 import type { FileKind } from 'offlane-core/shared/fileKinds';
 import type { CommandId } from 'offlane-core/shared/launcher/commands';
 import type { HeldFileAction } from 'offlane-core/shared/launcher/held';
+import {
+  layoutOf,
+  WINDOW_COMMANDS,
+  type WindowCommandId,
+} from 'offlane-core/shared/windows/commands';
+import { layoutFrame } from 'offlane-core/shared/windows/layout';
 
 /** white (shaded), soft (see-through white), cut (the tile's colour), dark,
  *  and three for what a colour says. */
@@ -272,6 +278,170 @@ const terminal: readonly Mark[] = [
   ['cut', 'M6.5 8.25 9 10.75l-2.5 2.5M11 13.75h4', 1.6],
 ];
 
+/** One page of words over another in another language. */
+const translateMarks: readonly Mark[] = [
+  ['white', rect(3, 3, 11, 11, 2.5)],
+  ['cut', 'M6 11l2.5-6L11 11M6.8 9.2h3.4', 1.4],
+  ['dark', rect(9.5, 9.5, 9.5, 9.5, 2.5)],
+  [
+    'white',
+    'M11.75 12.4h5M14.25 11.2v1.2M16 12.4c-.5 2-1.9 3.4-4 4.3M12.6 13.9c.8 1.4 2 2.3 3.9 2.9',
+    1.1,
+  ],
+];
+
+/** A box with its lid on: what is packed away, with `cut` on its front. */
+const box = (cut: string): readonly Mark[] => [
+  ['white', rect(3, 4, 16, 4.25, 1.5)],
+  ['white', 'M4.5 9.5h13v6.75a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2Z'],
+  ['cut', cut, 1.5],
+];
+
+/** A box kept as a backup: a handle on its front. */
+const backupBox = box('M9 12.5h4');
+
+/** A smiling face, for the characters there are to paste. */
+const smiley: readonly Mark[] = [
+  ['white', circle(11, 11, 7.25)],
+  ['cut', 'M8.6 9.25h.01M13.4 9.25h.01', 2.1],
+  ['cut', 'M8 12.75a3.6 3.6 0 0 0 6 0', 1.6],
+];
+
+/** A picture inside the corners of what was taken of the screen. */
+const captureMarks: readonly Mark[] = [
+  [
+    'white',
+    'M3.5 7V5A1.5 1.5 0 0 1 5 3.5h2M15 3.5h2A1.5 1.5 0 0 1 18.5 5v2M18.5 15v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 18.5H5A1.5 1.5 0 0 1 3.5 17v-2',
+    1.8,
+  ],
+  ...picture(6.25, 6.75, 9.5, 8.5),
+];
+
+/** A display, seen faintly, with where a window goes on it in white. */
+const onScreen = (place: string): readonly Mark[] => [
+  ['soft', screen],
+  ['white', place],
+];
+
+/** The part of the screen picture windows are laid out in, and the size of
+ *  the display the layouts are worked out on, in points. */
+const AREA = { x: 4, y: 6, width: 14, height: 10 };
+const DISPLAY = { x: 0, y: 0, width: 1300, height: 900 };
+
+/** A window in the middle of the display, as most windows start. */
+const MIDDLE = { x: 350, y: 250, width: 600, height: 400 };
+
+/** A window's frame on the display, drawn in the screen picture. */
+const placed = (frame: typeof DISPLAY) => {
+  const x = AREA.x + (frame.x / DISPLAY.width) * AREA.width;
+  const y = AREA.y + (frame.y / DISPLAY.height) * AREA.height;
+  const w = (frame.width / DISPLAY.width) * AREA.width;
+  const h = (frame.height / DISPLAY.height) * AREA.height;
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return rect(
+    round(x),
+    round(y),
+    round(w),
+    round(h),
+    round(Math.min(1.2, w / 2, h / 2)),
+  );
+};
+
+/** Two displays side by side, the one a window goes to in white, and an
+ *  arrow under them that way. */
+const twoScreens = (toRight: boolean): readonly Mark[] => [
+  ['soft', toRight ? rect(2, 5, 8.5, 7, 1.8) : rect(11.5, 5, 8.5, 7, 1.8)],
+  ['white', toRight ? rect(11.5, 5, 8.5, 7, 1.8) : rect(2, 5, 8.5, 7, 1.8)],
+  [
+    'white',
+    toRight
+      ? 'M7 16h8M12.75 13.75 15 16l-2.25 2.25'
+      : 'M15 16H7M9.25 13.75 7 16l2.25 2.25',
+    1.8,
+  ],
+];
+
+/**
+ * Each Window Layouts command's: where it puts a window, worked out by the
+ * same sums that move one, so a picture never says other than the command
+ * does. Those that go by the window as it is start from one in the middle;
+ * those that make it smaller or larger say so on a badge; those that move
+ * it to another display show two.
+ */
+const windowCommandArt = Object.fromEntries(
+  WINDOW_COMMANDS.map(({ id }): [WindowCommandId, RowArt] => {
+    const layout = layoutOf(id);
+    const done = layoutFrame(layout, { frame: MIDDLE, resizable: true }, [
+      { id: 1, frame: DISPLAY, visible: DISPLAY },
+    ]);
+    if (!('frame' in done)) {
+      return [
+        id,
+        { tile: 'system', marks: twoScreens(layout === 'next-display') },
+      ];
+    }
+    const badge =
+      layout === 'smaller' ? 'minus' : layout === 'larger' ? 'plus' : undefined;
+    return [
+      id,
+      {
+        tile: 'system',
+        marks: onScreen(placed(done.frame)),
+        ...(badge && { badge }),
+      },
+    ];
+  }),
+) as Record<WindowCommandId, RowArt>;
+
+/** A window in the middle of its display. */
+const middleWindow = onScreen(placed(MIDDLE));
+
+/** A menu bar with a menu open under it, its items cut out. */
+const menuMarks: readonly Mark[] = [
+  ['white', rect(3, 3.5, 16, 3, 1.2)],
+  ['white', rect(6, 7.75, 11, 10.75, 2)],
+  ['cut', 'M8.5 10.75h6M8.5 13.25h6M8.5 15.75h3.5', 1.4],
+];
+
+/** One window behind another, for the windows that are open. */
+const windowsMarks: readonly Mark[] = [
+  ['soft', rect(7, 3.5, 12, 10, 2.25)],
+  ['white', rect(3, 8, 12, 10, 2.25)],
+  ['cut', 'M3 11h12', 1.3],
+];
+
+/** Two displays beside each other, as they are arranged. */
+const displaysMarks: readonly Mark[] = [
+  ['white', rect(2, 5.5, 9, 7, 1.8) + rect(12.5, 4, 7.5, 6, 1.6)],
+  ['white', 'M5 16h3M6.5 12.5V16M14.75 14h3M16.25 10v4', 1.6],
+];
+
+/** A dropper that takes a colour from the screen. */
+const dropper: readonly Mark[] = [
+  [
+    'white',
+    'M14.6 3.9a2.3 2.3 0 0 1 3.25 3.25l-1.9 1.9 1.1 1.1-1.6 1.6-5.25-5.25 1.6-1.6 1.1 1.1Z',
+  ],
+  ['white', 'M11.4 8.6 5.5 14.5l-.9 2.9 2.9-.9 5.9-5.9', 1.7],
+];
+
+/** A notification over another, for those on screen. */
+const notesMarks: readonly Mark[] = [
+  ['soft', rect(5, 4, 12, 5, 2)],
+  ['white', rect(3, 7.5, 16, 9, 2.5)],
+  ['cut', circle(7, 12, 1.6)],
+  ['cut', 'M10.25 10.75h5.5M10.25 13.25h3.5', 1.4],
+];
+
+/** A browser's window with its tab, for the page open in it. */
+const tabMarks: readonly Mark[] = [
+  [
+    'white',
+    'M3 7.25A2.25 2.25 0 0 1 5.25 5h4.3a1.5 1.5 0 0 1 1.3.75l.7 1.25h5.2A2.25 2.25 0 0 1 19 9.25v6.5A2.25 2.25 0 0 1 16.75 18H5.25A2.25 2.25 0 0 1 3 15.75Z',
+  ],
+  ['cut', 'M6.5 11h9M6.5 14h6', 1.4],
+];
+
 /** Each command's. */
 export const commandArt: Record<CommandId, RowArt> = {
   'command:open-offlane': {
@@ -359,7 +529,36 @@ export const commandArt: Record<CommandId, RowArt> = {
   'command:search-snippets': { tile: 'text', marks: sheet, badge: 'search' },
   'command:create-snippet': { tile: 'text', marks: sheet, badge: 'plus' },
   'command:import-snippets': { tile: 'text', marks: sheet, badge: 'down' },
+  'command:export-snippets': { tile: 'text', marks: sheet, badge: 'out' },
+  'command:translate': { tile: 'text', marks: translateMarks },
+  'command:export-everything': {
+    tile: 'system',
+    marks: backupBox,
+    badge: 'out',
+  },
+  'command:import-backup': { tile: 'system', marks: backupBox, badge: 'down' },
+  'command:restore-backup': {
+    tile: 'system',
+    marks: backupBox,
+    badge: 'cycle',
+  },
+  'command:automatic-backups': {
+    tile: 'system',
+    marks: backupBox,
+    badge: 'clock',
+  },
   'command:new-script': { tile: 'ink', marks: terminal, badge: 'plus' },
+  'command:character-finder': { tile: 'text', marks: smiley },
+  'command:screenshot-finder': {
+    tile: 'images',
+    marks: captureMarks,
+    badge: 'search',
+  },
+  'command:clear-out-screenshots': {
+    tile: 'images',
+    marks: captureMarks,
+    badge: 'cross',
+  },
   'command:search-file-contents': {
     tile: 'files',
     marks: wordsMarks,
@@ -550,6 +749,107 @@ export const commandArt: Record<CommandId, RowArt> = {
       ['white', 'M11 4.5a6.5 6.5 0 0 1 0 13Z'],
     ],
     badge: 'clock',
+  },
+  'command:create-quicklink-from-tab': {
+    tile: 'link',
+    marks: tabMarks,
+    badge: 'plus',
+  },
+  'command:save-display-arrangement': {
+    tile: 'system',
+    marks: displaysMarks,
+    badge: 'down',
+  },
+  'command:forget-display-arrangement': {
+    tile: 'system',
+    marks: displaysMarks,
+    badge: 'cross',
+  },
+  'command:search-menus': { tile: 'system', marks: menuMarks, badge: 'search' },
+  'command:pick-colour': { tile: 'images', marks: dropper },
+  'command:recent-colours': {
+    tile: 'images',
+    marks: [
+      ['white', rect(3, 5, 16, 12, 2.5)],
+      ['red', circle(7.25, 11, 2.1)],
+      ['green', circle(11, 11, 2.1)],
+      ['blue', circle(14.75, 11, 2.1)],
+    ],
+    badge: 'clock',
+  },
+  'command:idle-app-closer': {
+    tile: 'system',
+    marks: [
+      ['white', appWindow],
+      ['cut', smallMoon],
+    ],
+    badge: 'clock',
+  },
+  'command:next-output': {
+    tile: 'system',
+    marks: [
+      ['white', speaker],
+      ['white', waves, 1.8],
+    ],
+    badge: 'cycle',
+  },
+  'command:sound-outputs': {
+    tile: 'system',
+    marks: [
+      ['white', speaker],
+      ['white', waves, 1.8],
+    ],
+    badge: 'list',
+  },
+  'command:mute-microphones': { tile: 'system', marks: [...mic, slash] },
+  'command:unmute-microphones': { tile: 'system', marks: mic },
+  'command:search-windows': {
+    tile: 'system',
+    marks: windowsMarks,
+    badge: 'search',
+  },
+  'command:dismiss-notifications': {
+    tile: 'system',
+    marks: notesMarks,
+    badge: 'cross',
+  },
+  ...windowCommandArt,
+  'command:window-restore': {
+    tile: 'system',
+    marks: middleWindow,
+    badge: 'cycle',
+  },
+  'command:window-exact-size': {
+    tile: 'system',
+    marks: [
+      ['soft', screen],
+      ['white', 'M5.5 11h11M7.5 9l-2 2 2 2M14.5 9l2 2-2 2', 1.6],
+    ],
+  },
+  'command:window-grid': {
+    tile: 'system',
+    marks: [
+      ['soft', screen],
+      ['white', placed({ x: 0, y: 0, width: 650, height: 450 })],
+      ['cut', 'M7.5 5v12M11 5v12M14.5 5v12M3 11h16', 0.9],
+    ],
+  },
+  'command:window-save-layout': {
+    tile: 'system',
+    marks: [
+      ['soft', screen],
+      [
+        'white',
+        placed({ x: 0, y: 0, width: 620, height: 900 }) +
+          placed({ x: 680, y: 0, width: 620, height: 900 }),
+      ],
+    ],
+    badge: 'down',
+  },
+  'command:window-new-command': {
+    tile: 'system',
+    marks: middleWindow,
+    badge: 'plus',
   },
 };
 
@@ -821,19 +1121,7 @@ export const toolArt: Record<string, RowArt> = {
     ],
   },
   // Text
-  translate: {
-    tile: 'text',
-    marks: [
-      ['white', rect(3, 3, 11, 11, 2.5)],
-      ['cut', 'M6 11l2.5-6L11 11M6.8 9.2h3.4', 1.4],
-      ['dark', rect(9.5, 9.5, 9.5, 9.5, 2.5)],
-      [
-        'white',
-        'M11.75 12.4h5M14.25 11.2v1.2M16 12.4c-.5 2-1.9 3.4-4 4.3M12.6 13.9c.8 1.4 2 2.3 3.9 2.9',
-        1.1,
-      ],
-    ],
-  },
+  translate: { tile: 'text', marks: translateMarks },
   summarize: {
     tile: 'text',
     marks: [
@@ -872,6 +1160,12 @@ export const toolArt: Record<string, RowArt> = {
       ['cut', 'M13.75 7v8', 1.4],
     ],
   },
+  // A box zipped shut, and one whose files come out of it.
+  'create-archive': {
+    tile: 'files',
+    marks: box('M11 11v.01M11 13.25v.01M11 15.5v.01'),
+  },
+  'extract-archive': { tile: 'files', marks: backupBox, badge: 'out' },
 };
 
 /** A file's own picture, with no tile: a page, marked with its kind. */
@@ -975,6 +1269,24 @@ export const otherArt = {
   library: { tile: 'link', marks: linkMarks, badge: 'plus' },
   snippet: { tile: 'text', marks: sheet },
   script: { tile: 'ink', marks: terminal },
+  translation: { tile: 'text', marks: translateMarks },
+  character: { tile: 'text', marks: smiley },
+  capture: { tile: 'images', marks: captureMarks },
+  menu: { tile: 'system', marks: menuMarks },
+  window: { tile: 'system', marks: windowsMarks },
+  windowLayout: { tile: 'system', marks: middleWindow },
+  travel: {
+    tile: 'images',
+    marks: [
+      ['white', 'M6.5 16.25c0-3.5 9-2.5 9-6.25', 1.8],
+      ['white', circle(6.5, 16.25, 2.1)],
+      [
+        'white',
+        'M15.5 11.75s-3.5-2.9-3.5-5.4a3.5 3.5 0 0 1 7 0c0 2.5-3.5 5.4-3.5 5.4Z',
+      ],
+      ['cut', circle(15.5, 6.35, 1.3)],
+    ],
+  },
   text: {
     tile: 'clipboard',
     marks: [['white', 'M5.5 8V5.25h11V8M11 5.25v12M8.75 17.25h4.5', 2.2]],

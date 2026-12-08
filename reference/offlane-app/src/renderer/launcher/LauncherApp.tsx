@@ -165,6 +165,7 @@ import {
 
 import { DetailView } from './views/DetailView';
 import { FormView } from './views/FormView';
+import { GridView } from './views/GridView';
 import { ListView } from './views/ListView';
 import { useViewStack } from './views/useViewStack';
 import { focusWalkCard, WalkCard, WalkPage } from './Walkthrough';
@@ -1445,8 +1446,11 @@ export function LauncherApp() {
         panel: false,
         view: true,
         inJobs: false,
-        // What is typed in a list's own field is cleared first.
-        text: view.view.type === 'list' ? view.query : '',
+        // What is typed in a list's or a grid's own field is cleared first.
+        text:
+          view.view.type === 'list' || view.view.type === 'grid'
+            ? view.query
+            : '',
         held: false,
         key: escapeKey,
       });
@@ -1587,6 +1591,24 @@ export function LauncherApp() {
           toast={coreAway ?? toast}
           frontApp={frontApp}
           aliases={learnt.aliases}
+          moveKeys={moveKeys}
+          onQuery={views.setQuery}
+          onFilter={views.setFilter}
+          onSelect={views.select}
+          onRun={(item, action) => run(item, action)}
+          onActions={(item) => toggleActionPanel(item)}
+          onBack={back}
+        />
+      ) : view?.view.type === 'grid' ? (
+        <GridView
+          key={view.viewId}
+          viewId={view.viewId}
+          view={view.view}
+          query={view.query}
+          filter={view.filter}
+          selectedId={view.selectedId}
+          inputRef={inputRef}
+          toast={coreAway ?? toast}
           moveKeys={moveKeys}
           onQuery={views.setQuery}
           onFilter={views.setFilter}

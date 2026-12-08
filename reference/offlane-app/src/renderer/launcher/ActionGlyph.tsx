@@ -48,6 +48,43 @@ const sliders = `M1.75 5h5.5M11.25 5h3M1.75 11h3M8.75 11h5.5${circle(9.25, 5, 2)
 
 const cross = 'm3.75 3.75 8.5 8.5m0-8.5-8.5 8.5';
 
+const globe = `${circle(8, 8, 6.25)}M1.75 8h12.5M8 1.75c-3.4 3.6-3.4 8.9 0 12.5M8 1.75c3.4 3.6 3.4 8.9 0 12.5`;
+
+const swap = 'M2.5 5.25h11M10.5 2.25l3 3-3 3M13.5 10.75h-11M5.5 7.75l-3 3 3 3';
+
+const tick = 'M2.75 8.5 6.25 12l7-8';
+
+/** A tag: a name or words given to something. */
+const tag =
+  'M8.1 1.75H3.25a1.5 1.5 0 0 0-1.5 1.5V8.1a1.5 1.5 0 0 0 .44 1.06l4.65 4.65a1.5 1.5 0 0 0 2.12 0l4.85-4.85a1.5 1.5 0 0 0 0-2.12L9.16 2.19A1.5 1.5 0 0 0 8.1 1.75ZM5.25 5.25h.01';
+
+/** A disc with one half lined, for a skin tone chosen. */
+const tone = `${circle(8, 8, 6.25)}M8 1.75v12.5M8 4.5h3.75M8 8h6M8 11.5h3.75`;
+
+/** A clock turned back: what was used lately. */
+const lately = 'M2.75 2.5v3.25H6M3 5.5A5.75 5.75 0 1 1 2.4 9.5M8 5.25V8l2 1.25';
+
+const bookmark =
+  'M4.25 2.75h7.5a1 1 0 0 1 1 1v9.5L8 10.25l-4.75 3v-9.5a1 1 0 0 1 1-1Z';
+
+/** An eye shut: what is hidden. */
+const hidden =
+  'M2.25 2.25l11.5 11.5M6.2 3.55A6 6 0 0 1 8 3.25c4.25 0 6.5 4.75 6.5 4.75a11 11 0 0 1-1.6 2.3M4.2 4.7A10.5 10.5 0 0 0 1.5 8S3.75 12.75 8 12.75c1.3 0 2.4-.4 3.35-1M6.6 6.6a2 2 0 0 0 2.8 2.8';
+
+/** A window: its frame and the bar along its top. */
+const windowFrame = `${frame}M1.75 6h12.5`;
+
+/** A display on its stand. */
+const display = `${rect(1.75, 2.25, 12.5, 9, 2)}M5.5 14h5M8 11.25V14`;
+
+const info = `${circle(8, 8, 6.25)}M8 7.25v4M8 4.9h.01`;
+
+/** The sign for turning something off: what quits an app. */
+const power = 'M8 1.75v5.5M4.4 3.9a5.75 5.75 0 1 0 7.2 0';
+
+/** A place on a map. */
+const place = `M8 14.25S3.25 10.25 3.25 6.75a4.75 4.75 0 0 1 9.5 0c0 3.5-4.75 7.5-4.75 7.5Z${circle(8, 6.75, 1.75)}`;
+
 /** Each action's lines. */
 const glyphs: Record<ActionId, string> = {
   open,
@@ -75,22 +112,20 @@ const glyphs: Record<ActionId, string> = {
   add: 'M8 2.75v10.5M2.75 8h10.5',
   'start-timer': `${circle(8, 8, 6.25)}M8 4.75V8l2.25 1.5`,
   'cancel-timer': `${circle(8, 8, 6.25)}M6 6l4 4m0-4-4 4`,
-  'set-alias':
-    'M8.1 1.75H3.25a1.5 1.5 0 0 0-1.5 1.5V8.1a1.5 1.5 0 0 0 .44 1.06l4.65 4.65a1.5 1.5 0 0 0 2.12 0l4.85-4.85a1.5 1.5 0 0 0 0-2.12L9.16 2.19A1.5 1.5 0 0 0 8.1 1.75ZM5.25 5.25h.01',
+  'set-alias': tag,
   'set-hotkey':
     'M6 4v8a2 2 0 1 1-2-2h8a2 2 0 1 1-2 2V4a2 2 0 1 1 2 2H4a2 2 0 1 1 2-2Z',
   'copy-deep-link': link,
   'reset-ranking': 'M2.75 2.5v3.25H6M3 5.5A5.75 5.75 0 1 1 2.4 9.5',
   'paste-clip': paste,
   'copy-clip': copy,
-  'open-link': `${circle(8, 8, 6.25)}M1.75 8h12.5M8 1.75c-3.4 3.6-3.4 8.9 0 12.5M8 1.75c3.4 3.6 3.4 8.9 0 12.5`,
+  'open-link': globe,
   'download-video':
     'M8 2v8.25M4.75 7 8 10.25 11.25 7M2.25 11v.75a2 2 0 0 0 2 2h7.5a2 2 0 0 0 2-2V11',
   pin: 'M5.25 1.75h5.5M6 1.75v4.4L3.75 9v1h8.5V9L10 6.15v-4.4M8 10v4.25',
   unpin:
     'M6.25 1.75h4.5M10 1.75v4.4L12.25 9M5.75 6.5 3.75 9v1H9.75M8 10v4.25M2 2l12 12',
-  'hide-item':
-    'M2.25 2.25l11.5 11.5M6.2 3.55A6 6 0 0 1 8 3.25c4.25 0 6.5 4.75 6.5 4.75a11 11 0 0 1-1.6 2.3M4.2 4.7A10.5 10.5 0 0 0 1.5 8S3.75 12.75 8 12.75c1.3 0 2.4-.4 3.35-1M6.6 6.6a2 2 0 0 0 2.8 2.8',
+  'hide-item': hidden,
   'save-elsewhere': `${folder}M8 7v3.75M6.25 9.25 8 11l1.75-1.75`,
   'delete-clip': trash,
   'delete-all-clips': trash,
@@ -107,6 +142,49 @@ const glyphs: Record<ActionId, string> = {
   'change-settings': sliders,
   undo: 'M5.25 2.5 2 5.75 5.25 9M2.25 5.75h7.5a4 4 0 0 1 0 8H6',
   repeat: again,
+  // A translation: put where the text came from, pasted or copied.
+  'replace-selection': `M1.75 4V2.75h2.5M11.75 2.75h2.5V4M14.25 12v1.25h-2.5M4.25 13.25h-2.5V12M5 8h6M8.5 5.5 11 8l-2.5 2.5`,
+  'paste-translation': paste,
+  'copy-translation': copy,
+  'swap-languages': swap,
+  'choose-source': globe,
+  'use-language': tick,
+  'save-pair': bookmark,
+  'delete-pair': trash,
+  // A character of Character Finder's: pasted, copied, given a skin tone or
+  // words of the person's own to be found by.
+  'paste-character': paste,
+  'copy-character': copy,
+  'set-skin-tone': tone,
+  'use-skin-tone': tick,
+  'set-character-words': tag,
+  'clear-recent-characters': lately,
+  // An app: said what it is, hidden, quit (by force where it is stuck),
+  // quit and opened again, or removed with what it left.
+  'show-info': info,
+  'hide-app': hidden,
+  'quit-app': power,
+  'restart-app': again,
+  'force-quit-app': `${circle(8, 8, 6.25)}M8 4.75v3.75M8 11.1h.01`,
+  'remove-app': trash,
+  'delete-window-set': trash,
+  // A menu item of the app in front, used; the menus read again.
+  'press-menu-item': 'M1.75 2.75h12.5M4.25 6.5h7.5M4.25 9.75h7.5M4.25 13h4.5',
+  'allow-accessibility': `${circle(8, 8, 6.25)}${circle(8, 5.1, 0.85)}M5 7.25h6M8 7.25v2.5l-1.75 2.75M8 9.75l1.75 2.75`,
+  'read-menus-again': again,
+  // A window: switched to, closed, minimised, moved or laid out.
+  'switch-to-window': `${windowFrame}M5.75 9.5h4.5M8.75 8l1.5 1.5-1.5 1.5`,
+  'close-window': `${windowFrame}M6.25 8.25l3.5 3.5m0-3.5-3.5 3.5`,
+  'minimise-window': `${windowFrame}M5.5 10h5`,
+  'move-window-to-display': display,
+  'lay-out-window': `${frame}M8 2.75v10.5`,
+  'allow-screen-recording': `${circle(8, 8, 6.25)}${circle(8, 8, 2.5)}`,
+  'move-window-here': `${display}M5.5 6.75l1.75 1.75 3.25-3.25`,
+  'use-window-layout': tick,
+  // A journey: how long it takes, copied, or opened in Maps.
+  'show-travel-time': `${circle(8, 8, 6.25)}M8 4.75V8l2.25 1.5`,
+  'copy-travel-time': copy,
+  'open-in-maps': place,
 };
 
 export function ActionGlyph({ id }: { id: ActionId }) {

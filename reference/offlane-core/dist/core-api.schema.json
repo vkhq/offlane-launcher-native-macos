@@ -3,7 +3,7 @@
   "$id": "https://github.com/vkhq/offlane-core/core-api.schema.json",
   "title": "Offlane's core API",
   "description": "Every method, topic and message of the socket protocol, generated from the code. Messages are JSON-RPC 2.0 without batches; a client says hello before anything else.",
-  "version": "1.11.0",
+  "version": "1.13.0",
   "protocol": {
     "lowest": 1,
     "highest": 1
@@ -74,12 +74,14 @@
                 "launcher:context",
                 "launcher:detached",
                 "launcher:finished",
+                "launcher:gauges",
                 "launcher:held",
                 "launcher:jobs",
                 "launcher:menu",
                 "launcher:native-results",
                 "launcher:push-view",
                 "launcher:results",
+                "launcher:schemes",
                 "launcher:screen",
                 "launcher:settings",
                 "launcher:view-patch",
@@ -117,12 +119,14 @@
                 "launcher:context",
                 "launcher:detached",
                 "launcher:finished",
+                "launcher:gauges",
                 "launcher:held",
                 "launcher:jobs",
                 "launcher:menu",
                 "launcher:native-results",
                 "launcher:push-view",
                 "launcher:results",
+                "launcher:schemes",
                 "launcher:screen",
                 "launcher:settings",
                 "launcher:view-patch",
@@ -161,12 +165,14 @@
                 "launcher:context",
                 "launcher:detached",
                 "launcher:finished",
+                "launcher:gauges",
                 "launcher:held",
                 "launcher:jobs",
                 "launcher:menu",
                 "launcher:native-results",
                 "launcher:push-view",
                 "launcher:results",
+                "launcher:schemes",
                 "launcher:screen",
                 "launcher:settings",
                 "launcher:view-patch",
@@ -204,12 +210,14 @@
                 "launcher:context",
                 "launcher:detached",
                 "launcher:finished",
+                "launcher:gauges",
                 "launcher:held",
                 "launcher:jobs",
                 "launcher:menu",
                 "launcher:native-results",
                 "launcher:push-view",
                 "launcher:results",
+                "launcher:schemes",
                 "launcher:screen",
                 "launcher:settings",
                 "launcher:view-patch",
@@ -260,12 +268,14 @@
               "launcher:context",
               "launcher:detached",
               "launcher:finished",
+              "launcher:gauges",
               "launcher:held",
               "launcher:jobs",
               "launcher:menu",
               "launcher:native-results",
               "launcher:push-view",
               "launcher:results",
+              "launcher:schemes",
               "launcher:screen",
               "launcher:settings",
               "launcher:view-patch",
@@ -1714,6 +1724,64 @@
         "$ref": "#/$defs/FormToolResult"
       }
     },
+    "launcher.gaugeMenu": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "memory",
+              "battery",
+              "cpu",
+              "network"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "result": {
+        "$ref": "#/$defs/GaugeMenu"
+      }
+    },
+    "launcher.gauges": {
+      "scope": "launcher",
+      "result": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/GaugeLine"
+        }
+      }
+    },
+    "launcher.gridSearch": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "viewId": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "filter": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "viewId",
+          "query"
+        ]
+      },
+      "result": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/GridSection"
+        }
+      }
+    },
     "launcher.hidden": {
       "scope": "launcher",
       "result": {
@@ -1978,6 +2046,29 @@
         "$ref": "#/$defs/KeysChanged"
       }
     },
+    "launcher.lastWindowApps.add": {
+      "scope": "launcher",
+      "result": {
+        "$ref": "#/$defs/LauncherSettingsState"
+      }
+    },
+    "launcher.lastWindowApps.remove": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bundleId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bundleId"
+        ]
+      },
+      "result": {
+        "$ref": "#/$defs/LauncherSettingsState"
+      }
+    },
     "launcher.launcherPaths": {
       "scope": "launcher",
       "params": {
@@ -2092,6 +2183,55 @@
         ]
       }
     },
+    "launcher.overlayInput": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "input": {
+            "$ref": "#/$defs/GridInput"
+          }
+        },
+        "required": [
+          "id",
+          "input"
+        ]
+      },
+      "result": {
+        "type": "null"
+      }
+    },
+    "launcher.overlayPressed": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "itemId": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "itemId"
+        ]
+      },
+      "result": {
+        "type": "null"
+      }
+    },
     "launcher.paste": {
       "scope": "launcher",
       "result": {
@@ -2113,7 +2253,9 @@
             "enum": [
               "finder",
               "accessibility",
-              "system-events"
+              "bluetooth",
+              "system-events",
+              "screen-recording"
             ]
           }
         },
@@ -2263,6 +2405,111 @@
       },
       "result": {
         "type": "null"
+      }
+    },
+    "launcher.schemes.delete": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "result": {
+        "$ref": "#/$defs/SchemesView"
+      }
+    },
+    "launcher.schemes.import": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "$ref": "#/$defs/SchemesView"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "view",
+          "id"
+        ]
+      }
+    },
+    "launcher.schemes.list": {
+      "scope": "launcher",
+      "result": {
+        "$ref": "#/$defs/SchemesView"
+      }
+    },
+    "launcher.schemes.save": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "scheme": {
+            "$ref": "#/$defs/SchemeBody"
+          }
+        },
+        "required": [
+          "scheme"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "$ref": "#/$defs/SchemesView"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "view",
+          "id"
+        ]
+      }
+    },
+    "launcher.schemes.switch": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "appearance": {
+            "enum": [
+              "system",
+              "dark",
+              "light"
+            ]
+          }
+        }
+      },
+      "result": {
+        "$ref": "#/$defs/SchemesView"
       }
     },
     "launcher.scripts.chooseFolder": {
@@ -2437,12 +2684,58 @@
           "justNow": {
             "type": "boolean"
           },
+          "screenshotFinder": {
+            "type": "boolean"
+          },
           "decimalSeparator": {
             "enum": [
               "system",
               "comma",
               "point"
             ]
+          },
+          "bluetoothOffAsleep": {
+            "type": "boolean"
+          },
+          "windowGap": {
+            "type": "number"
+          },
+          "screenEdgeGap": {
+            "type": "number"
+          },
+          "gridColumns": {
+            "type": "number"
+          },
+          "gridRows": {
+            "type": "number"
+          },
+          "installFromDiskImages": {
+            "type": "boolean"
+          },
+          "menuBarGauges": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "memory",
+                "battery",
+                "cpu",
+                "network"
+              ]
+            }
+          },
+          "closeLastWindowQuits": {
+            "type": "boolean"
+          },
+          "dismissNotifications": {
+            "type": "boolean"
+          },
+          "systemAlerts": {
+            "type": "object",
+            "properties": {
+              "disk": {},
+              "battery": {},
+              "cpu": {}
+            }
           },
           "noMatchRows": {
             "type": "object",
@@ -2492,10 +2785,10 @@
               "clearAfterMinutes": {
                 "enum": [
                   0,
-                  60,
                   1,
                   5,
-                  15
+                  15,
+                  60
                 ]
               },
               "persist": {
@@ -2560,6 +2853,12 @@
       },
       "result": {
         "$ref": "#/$defs/FormResult"
+      }
+    },
+    "launcher.testConnection": {
+      "scope": "launcher",
+      "result": {
+        "type": "null"
       }
     },
     "launcher.typed": {
@@ -4179,6 +4478,16 @@
         }
       }
     },
+    "launcher:gauges": {
+      "scope": "launcher",
+      "kind": "state",
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/GaugeLine"
+        }
+      }
+    },
     "launcher:held": {
       "scope": "launcher",
       "kind": "state",
@@ -4243,6 +4552,13 @@
         "$ref": "#/$defs/ResultsChunk"
       }
     },
+    "launcher:schemes": {
+      "scope": "launcher",
+      "kind": "state",
+      "data": {
+        "$ref": "#/$defs/SchemesView"
+      }
+    },
     "launcher:screen": {
       "scope": "launcher",
       "kind": "stream",
@@ -4272,8 +4588,8 @@
         "properties": {
           "status": {
             "enum": [
-              "checking",
               "unknown",
+              "checking",
               "known"
             ]
           },
@@ -4388,7 +4704,7 @@
             "method": "challenge",
             "params": {
               "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
-              "connection": "gKPb-QPcrieD4w9R"
+              "connection": "43YWJ0ApR2ErXD_7"
             }
           }
         },
@@ -4417,7 +4733,7 @@
             "id": 1,
             "result": {
               "protocol": 1,
-              "core": "1.11.0",
+              "core": "1.13.0",
               "principal": {
                 "kind": "launcher",
                 "name": "Offlane Launcher"
@@ -4426,7 +4742,7 @@
                 "catalog.read",
                 "launcher"
               ],
-              "connection": "gKPb-QPcrieD4w9R"
+              "connection": "43YWJ0ApR2ErXD_7"
             }
           }
         },
@@ -4493,7 +4809,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "holdHotkey",
-                "id": "JZwaBDc9MuXJ",
+                "id": "f-cFjkB7i8Ba",
                 "accelerator": "Alt+Space"
               }
             }
@@ -4512,9 +4828,9 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "21e6b041-3233-4d35-b553-cfe68a82ba82",
+                    "id": "4bd77db4-0ecb-44a2-a73d-c8eda9c95c16",
                     "name": "bread",
-                    "ends": "21:53"
+                    "ends": "4:43"
                   }
                 ],
                 "clipboard": "on",
@@ -4523,7 +4839,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796746992240
+                "nextTimer": 1796771624831
               }
             }
           }
@@ -4577,6 +4893,7 @@
                 "saveResults": "folder",
                 "confirmSeconds": 2,
                 "justNow": false,
+                "screenshotFinder": false,
                 "quitAllKeep": [],
                 "moveKeys": {
                   "ctrlNP": true,
@@ -4594,6 +4911,21 @@
                   "hidden": []
                 },
                 "inputSource": null,
+                "bluetoothOffAsleep": false,
+                "windowGap": 0,
+                "screenEdgeGap": 0,
+                "gridColumns": 6,
+                "gridRows": 4,
+                "installFromDiskImages": false,
+                "menuBarGauges": [],
+                "systemAlerts": {
+                  "disk": true,
+                  "battery": true,
+                  "cpu": true
+                },
+                "closeLastWindowQuits": false,
+                "lastWindowKeep": [],
+                "dismissNotifications": false,
                 "hotkeyOk": true,
                 "openAtLogin": null,
                 "bindings": [],
@@ -4610,10 +4942,24 @@
                   {
                     "name": "system-events",
                     "state": "unknown"
+                  },
+                  {
+                    "name": "bluetooth",
+                    "state": "unknown"
+                  },
+                  {
+                    "name": "screen-recording",
+                    "state": "unknown"
                   }
                 ],
                 "scripts": {
                   "count": 0
+                },
+                "screenshots": {
+                  "pictures": 0,
+                  "recordings": 0,
+                  "waiting": 0,
+                  "failed": 0
                 },
                 "noMatchChoices": [
                   {
@@ -4652,7 +4998,17 @@
                     "shown": true
                   }
                 ],
-                "inputSources": []
+                "inputSources": [],
+                "bluetoothAsleep": {
+                  "missing": []
+                },
+                "gaugesAvailable": [],
+                "lastWindowQuits": {
+                  "missing": []
+                },
+                "notificationDismissal": {
+                  "missing": []
+                }
               }
             }
           }
@@ -4672,7 +5028,7 @@
             "id": 4,
             "method": "launcher.hotkeyResult",
             "params": {
-              "id": "JZwaBDc9MuXJ",
+              "id": "f-cFjkB7i8Ba",
               "ok": true
             }
           }
@@ -4746,6 +5102,7 @@
                         "open",
                         "reveal",
                         "copy-path",
+                        "show-info",
                         "set-alias",
                         "set-hotkey",
                         "copy-deep-link",
@@ -4874,6 +5231,29 @@
                         "browse",
                         "hold",
                         "file"
+                      ],
+                      "actions": [
+                        "run",
+                        "set-alias",
+                        "set-hotkey",
+                        "copy-deep-link",
+                        "pin",
+                        "unpin",
+                        "hide-item",
+                        "reset-ranking"
+                      ]
+                    },
+                    {
+                      "id": "command:dismiss-notifications",
+                      "source": "command",
+                      "title": "Dismiss All Notifications",
+                      "subtitle": "Offlane",
+                      "keywords": [
+                        "clear",
+                        "close",
+                        "banners",
+                        "alerts",
+                        "notification centre"
                       ],
                       "actions": [
                         "run",
@@ -5074,6 +5454,21 @@
                   }
                 ],
                 "command:choose-file": [
+                  {
+                    "label": "Run Command",
+                    "keys": [
+                      "↵"
+                    ]
+                  },
+                  {
+                    "label": "Actions",
+                    "keys": [
+                      "⌘",
+                      "K"
+                    ]
+                  }
+                ],
+                "command:dismiss-notifications": [
                   {
                     "label": "Run Command",
                     "keys": [
@@ -5792,7 +6187,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "ffb8f67e-7e2d-40bc-9d27-f89b6a556b9e",
+                "viewId": "637c6e99-cb4a-4155-a41b-4674be55dd5a",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -5862,7 +6257,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "26bbd8be-9cbc-4c1f-9475-5d65d7e44751",
+                "viewId": "600eaf28-9534-4744-ab68-41608016ec0c",
                 "view": {
                   "type": "form",
                   "title": "Create Quicklink",
@@ -5956,10 +6351,10 @@
             "id": 11,
             "method": "launcher.submitForm",
             "params": {
-              "viewId": "26bbd8be-9cbc-4c1f-9475-5d65d7e44751",
+              "viewId": "600eaf28-9534-4744-ab68-41608016ec0c",
               "values": {
                 "template": "https://example.com/?q={query}",
-                "alias": "e2e9db239",
+                "alias": "e2ea20dd6",
                 "icon": "",
                 "openWith": "",
                 "tags": ""
@@ -5987,7 +6382,7 @@
             "id": 12,
             "method": "launcher.native.search",
             "params": {
-              "text": "e2e9db239",
+              "text": "e2ea20dd6",
               "seq": 4
             }
           }
@@ -6006,11 +6401,11 @@
                   "heading": "Results",
                   "items": [
                     {
-                      "id": "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0",
+                      "id": "quicklink:aaaf7dc9-9422-409b-9a79-65161af9589f",
                       "source": "quicklink",
-                      "title": "e2e9db239",
+                      "title": "e2ea20dd6",
                       "keywords": [
-                        "e2e9db239"
+                        "e2ea20dd6"
                       ],
                       "symbol": "globe",
                       "actions": [
@@ -6027,7 +6422,7 @@
                   ]
                 },
                 {
-                  "heading": "Use “e2e9db239” with…",
+                  "heading": "Use “e2ea20dd6” with…",
                   "items": [
                     {
                       "id": "fallback:files",
@@ -6092,10 +6487,10 @@
               ],
               "notes": [],
               "aliases": {
-                "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0": "e2e9db239"
+                "quicklink:aaaf7dc9-9422-409b-9a79-65161af9589f": "e2ea20dd6"
               },
               "footers": {
-                "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0": [
+                "quicklink:aaaf7dc9-9422-409b-9a79-65161af9589f": [
                   {
                     "label": "Open Quicklink",
                     "keys": [
@@ -6474,14 +6869,14 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "5aaed80d-ce14-409f-a3bd-de577956f61b",
+                    "id": "78b48b8d-5f5b-4946-a672-3d46330354c3",
                     "name": "e2e tea",
-                    "ends": "9:58"
+                    "ends": "16:48"
                   },
                   {
-                    "id": "21e6b041-3233-4d35-b553-cfe68a82ba82",
+                    "id": "4bd77db4-0ecb-44a2-a73d-c8eda9c95c16",
                     "name": "bread",
-                    "ends": "21:53"
+                    "ends": "4:43"
                   }
                 ],
                 "clipboard": "on",
@@ -6490,7 +6885,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796704092438
+                "nextTimer": 1796728725037
               }
             }
           }
@@ -6504,7 +6899,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "GhoXrZ4Pj9ax",
+                "id": "x5K6QaxuspYH",
                 "effects": [
                   {
                     "kind": "hide"
@@ -6521,7 +6916,7 @@
             "id": 15,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "GhoXrZ4Pj9ax",
+              "id": "x5K6QaxuspYH",
               "ok": true
             }
           }
@@ -6570,7 +6965,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "dFxevLOfCOal",
+                "id": "s9I-EavGPm7i",
                 "effects": [
                   {
                     "kind": "show"
@@ -6587,7 +6982,7 @@
             "id": 17,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "dFxevLOfCOal",
+              "id": "s9I-EavGPm7i",
               "ok": true
             }
           }
@@ -6601,7 +6996,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "choose",
-                "id": "D89pA1JnjqRW",
+                "id": "96IGl5SF4qsa",
                 "choice": "files"
               }
             }
@@ -6622,7 +7017,7 @@
             "id": 18,
             "method": "launcher.chosen",
             "params": {
-              "id": "D89pA1JnjqRW",
+              "id": "96IGl5SF4qsa",
               "cancelled": true
             }
           }
@@ -6889,7 +7284,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "4418066c-617d-4a1d-9c7d-8cf002e0f9e5",
+                "viewId": "51b4cffe-188d-4528-9c09-cb70e1e035ca",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -6934,7 +7329,7 @@
                           "id": "clip:1",
                           "source": "clip",
                           "clip": "text",
-                          "title": "offlane e2e 4c74ba9c",
+                          "title": "offlane e2e 8312aeaf",
                           "actions": [
                             "copy-clip",
                             "pin",
@@ -6942,7 +7337,7 @@
                             "delete-all-clips"
                           ],
                           "detail": {
-                            "text": "offlane e2e 4c74ba9c",
+                            "text": "offlane e2e 8312aeaf",
                             "metadata": [
                               {
                                 "label": "Type",
@@ -6950,7 +7345,7 @@
                               },
                               {
                                 "label": "Copied",
-                                "value": "Today at 09:53"
+                                "value": "Today at 16:43"
                               },
                               {
                                 "label": "Size",
@@ -7046,6 +7441,7 @@
                 "saveResults": "folder",
                 "confirmSeconds": 2,
                 "justNow": false,
+                "screenshotFinder": false,
                 "quitAllKeep": [],
                 "moveKeys": {
                   "ctrlNP": true,
@@ -7063,6 +7459,21 @@
                   "hidden": []
                 },
                 "inputSource": null,
+                "bluetoothOffAsleep": false,
+                "windowGap": 0,
+                "screenEdgeGap": 0,
+                "gridColumns": 6,
+                "gridRows": 4,
+                "installFromDiskImages": false,
+                "menuBarGauges": [],
+                "systemAlerts": {
+                  "disk": true,
+                  "battery": true,
+                  "cpu": true
+                },
+                "closeLastWindowQuits": false,
+                "lastWindowKeep": [],
+                "dismissNotifications": false,
                 "hotkeyOk": true,
                 "openAtLogin": null,
                 "bindings": [
@@ -7085,10 +7496,24 @@
                   {
                     "name": "system-events",
                     "state": "unknown"
+                  },
+                  {
+                    "name": "bluetooth",
+                    "state": "unknown"
+                  },
+                  {
+                    "name": "screen-recording",
+                    "state": "unknown"
                   }
                 ],
                 "scripts": {
                   "count": 0
+                },
+                "screenshots": {
+                  "pictures": 0,
+                  "recordings": 0,
+                  "waiting": 0,
+                  "failed": 0
                 },
                 "noMatchChoices": [
                   {
@@ -7127,7 +7552,17 @@
                     "shown": true
                   }
                 ],
-                "inputSources": []
+                "inputSources": [],
+                "bluetoothAsleep": {
+                  "missing": []
+                },
+                "gaugesAvailable": [],
+                "lastWindowQuits": {
+                  "missing": []
+                },
+                "notificationDismissal": {
+                  "missing": []
+                }
               }
             }
           }
@@ -7166,7 +7601,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:7b454723-1a51-47dc-b254-aed996a55945",
+                    "itemId": "quicklink:814a0ee9-4bb4-42c5-8df3-af7c6dabb6b4",
                     "kind": "quicklink",
                     "title": "docs",
                     "can": {
@@ -7178,19 +7613,19 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0",
+                    "itemId": "quicklink:aaaf7dc9-9422-409b-9a79-65161af9589f",
                     "kind": "quicklink",
-                    "title": "e2e9db239",
+                    "title": "e2ea20dd6",
                     "can": {
                       "alias": true,
                       "hotkey": true,
                       "remove": true
                     },
-                    "alias": "e2e9db239",
+                    "alias": "e2ea20dd6",
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:ad5167ae-af79-481b-8e7a-a84595bfbb8b",
+                    "itemId": "quicklink:73662aa3-316c-4562-a6db-430a6396a7e4",
                     "kind": "quicklink",
                     "title": "wiki",
                     "can": {
@@ -7202,7 +7637,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:4609c3279fdc1561c0f3f21d00e7fdef",
+                    "itemId": "snippet:cee1ba4d5a3f0b95ddf8417d657bcf1d",
                     "kind": "snippet",
                     "title": "Address",
                     "alias": "addr!",
@@ -7214,7 +7649,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:1e8e5394fb4868bd3aafd229754c82c6",
+                    "itemId": "snippet:5cf1864505449e5e73c7426063df73fe",
                     "kind": "snippet",
                     "title": "Greeting",
                     "alias": "hi!",
@@ -7295,7 +7730,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:7b454723-1a51-47dc-b254-aed996a55945",
+                  "itemId": "quicklink:814a0ee9-4bb4-42c5-8df3-af7c6dabb6b4",
                   "kind": "quicklink",
                   "title": "docs",
                   "can": {
@@ -7307,19 +7742,19 @@
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0",
+                  "itemId": "quicklink:aaaf7dc9-9422-409b-9a79-65161af9589f",
                   "kind": "quicklink",
-                  "title": "e2e9db239",
+                  "title": "e2ea20dd6",
                   "can": {
                     "alias": true,
                     "hotkey": true,
                     "remove": true
                   },
-                  "alias": "e2e9db239",
+                  "alias": "e2ea20dd6",
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:ad5167ae-af79-481b-8e7a-a84595bfbb8b",
+                  "itemId": "quicklink:73662aa3-316c-4562-a6db-430a6396a7e4",
                   "kind": "quicklink",
                   "title": "wiki",
                   "can": {
@@ -7331,7 +7766,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "snippet:4609c3279fdc1561c0f3f21d00e7fdef",
+                  "itemId": "snippet:cee1ba4d5a3f0b95ddf8417d657bcf1d",
                   "kind": "snippet",
                   "title": "Address",
                   "alias": "addr!",
@@ -7343,7 +7778,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "snippet:1e8e5394fb4868bd3aafd229754c82c6",
+                  "itemId": "snippet:5cf1864505449e5e73c7426063df73fe",
                   "kind": "snippet",
                   "title": "Greeting",
                   "alias": "hi!",
@@ -7443,6 +7878,7 @@
                 "saveResults": "folder",
                 "confirmSeconds": 2,
                 "justNow": false,
+                "screenshotFinder": false,
                 "quitAllKeep": [],
                 "moveKeys": {
                   "ctrlNP": true,
@@ -7460,6 +7896,21 @@
                   "hidden": []
                 },
                 "inputSource": null,
+                "bluetoothOffAsleep": false,
+                "windowGap": 0,
+                "screenEdgeGap": 0,
+                "gridColumns": 6,
+                "gridRows": 4,
+                "installFromDiskImages": false,
+                "menuBarGauges": [],
+                "systemAlerts": {
+                  "disk": true,
+                  "battery": true,
+                  "cpu": true
+                },
+                "closeLastWindowQuits": false,
+                "lastWindowKeep": [],
+                "dismissNotifications": false,
                 "hotkeyOk": true,
                 "openAtLogin": null,
                 "bindings": [],
@@ -7476,10 +7927,24 @@
                   {
                     "name": "system-events",
                     "state": "unknown"
+                  },
+                  {
+                    "name": "bluetooth",
+                    "state": "unknown"
+                  },
+                  {
+                    "name": "screen-recording",
+                    "state": "unknown"
                   }
                 ],
                 "scripts": {
                   "count": 0
+                },
+                "screenshots": {
+                  "pictures": 0,
+                  "recordings": 0,
+                  "waiting": 0,
+                  "failed": 0
                 },
                 "noMatchChoices": [
                   {
@@ -7518,7 +7983,17 @@
                     "shown": true
                   }
                 ],
-                "inputSources": []
+                "inputSources": [],
+                "bluetoothAsleep": {
+                  "missing": []
+                },
+                "gaugesAvailable": [],
+                "lastWindowQuits": {
+                  "missing": []
+                },
+                "notificationDismissal": {
+                  "missing": []
+                }
               }
             }
           }
@@ -7545,7 +8020,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:7b454723-1a51-47dc-b254-aed996a55945",
+                    "itemId": "quicklink:814a0ee9-4bb4-42c5-8df3-af7c6dabb6b4",
                     "kind": "quicklink",
                     "title": "docs",
                     "can": {
@@ -7557,19 +8032,19 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:7f19f3c1-9a30-4628-80e7-830358e8e1d0",
+                    "itemId": "quicklink:aaaf7dc9-9422-409b-9a79-65161af9589f",
                     "kind": "quicklink",
-                    "title": "e2e9db239",
+                    "title": "e2ea20dd6",
                     "can": {
                       "alias": true,
                       "hotkey": true,
                       "remove": true
                     },
-                    "alias": "e2e9db239",
+                    "alias": "e2ea20dd6",
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:ad5167ae-af79-481b-8e7a-a84595bfbb8b",
+                    "itemId": "quicklink:73662aa3-316c-4562-a6db-430a6396a7e4",
                     "kind": "quicklink",
                     "title": "wiki",
                     "can": {
@@ -7581,7 +8056,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:4609c3279fdc1561c0f3f21d00e7fdef",
+                    "itemId": "snippet:cee1ba4d5a3f0b95ddf8417d657bcf1d",
                     "kind": "snippet",
                     "title": "Address",
                     "alias": "addr!",
@@ -7593,7 +8068,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:1e8e5394fb4868bd3aafd229754c82c6",
+                    "itemId": "snippet:5cf1864505449e5e73c7426063df73fe",
                     "kind": "snippet",
                     "title": "Greeting",
                     "alias": "hi!",
@@ -7876,8 +8351,8 @@
     },
     "ActionId": {
       "enum": [
-        "try-again",
         "fill",
+        "try-again",
         "repeat",
         "open",
         "open-background",
@@ -7886,6 +8361,12 @@
         "copy-file",
         "copy-path",
         "copy-name",
+        "show-info",
+        "hide-app",
+        "quit-app",
+        "restart-app",
+        "force-quit-app",
+        "remove-app",
         "quick-look",
         "open-in-tool",
         "quick-run",
@@ -7934,7 +8415,28 @@
         "choose-source",
         "use-language",
         "save-pair",
-        "delete-pair"
+        "delete-pair",
+        "delete-window-set",
+        "paste-character",
+        "copy-character",
+        "set-skin-tone",
+        "use-skin-tone",
+        "set-character-words",
+        "clear-recent-characters",
+        "press-menu-item",
+        "allow-accessibility",
+        "read-menus-again",
+        "switch-to-window",
+        "close-window",
+        "minimise-window",
+        "move-window-to-display",
+        "lay-out-window",
+        "allow-screen-recording",
+        "move-window-here",
+        "use-window-layout",
+        "show-travel-time",
+        "copy-travel-time",
+        "open-in-maps"
       ]
     },
     "AddFileParams": {
@@ -7966,6 +8468,19 @@
       "required": [
         "path",
         "file"
+      ]
+    },
+    "AlertSettings": {
+      "type": "object",
+      "properties": {
+        "disk": {},
+        "battery": {},
+        "cpu": {}
+      },
+      "required": [
+        "disk",
+        "battery",
+        "cpu"
       ]
     },
     "ArgumentSpec": {
@@ -8286,11 +8801,34 @@
         },
         "hotkey": {
           "type": "string"
+        },
+        "does": {
+          "enum": [
+            "toggle",
+            "hide"
+          ]
         }
       },
       "required": [
         "itemId",
         "title"
+      ]
+    },
+    "BluetoothSleepStatus": {
+      "type": "object",
+      "properties": {
+        "missing": {
+          "type": "array",
+          "items": {
+            "const": "bluetooth"
+          }
+        },
+        "problem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "missing"
       ]
     },
     "Box": {
@@ -8398,8 +8936,8 @@
     "CalcSpanKind": {
       "enum": [
         "number",
-        "text",
         "unit",
+        "text",
         "operator"
       ]
     },
@@ -8514,10 +9052,10 @@
         "clearAfterMinutes": {
           "enum": [
             0,
-            60,
             1,
             5,
-            15
+            15,
+            60
           ]
         },
         "clearOnLock": {
@@ -10395,13 +10933,119 @@
         "$ref": "#/$defs/Entry"
       }
     },
-    "GrantView": {
+    "GaugeApp": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ]
+    },
+    "GaugeLine": {
       "type": "object",
       "properties": {
         "id": {
+          "enum": [
+            "memory",
+            "battery",
+            "cpu",
+            "network"
+          ]
+        },
+        "title": {
           "type": "string"
         },
+        "level": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "level",
+        "label"
+      ]
+    },
+    "GaugeMenu": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "enum": [
+            "memory",
+            "battery",
+            "cpu",
+            "network"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "apps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GaugeApp"
+          }
+        },
+        "test": {
+          "type": "object",
+          "properties": {
+            "running": {
+              "type": "boolean"
+            },
+            "last": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "running",
+            "last"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "lines",
+        "apps"
+      ]
+    },
+    "GrantView": {
+      "type": "object",
+      "properties": {
         "name": {
+          "type": "string"
+        },
+        "id": {
           "type": "string"
         },
         "tools": {
@@ -10485,8 +11129,8 @@
         }
       },
       "required": [
-        "id",
         "name",
+        "id",
         "tools",
         "createdAt",
         "outputs",
@@ -10666,6 +11310,213 @@
         "id"
       ]
     },
+    "GridArrow": {
+      "enum": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ]
+    },
+    "GridCell": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "glyph": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "cached"
+            },
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "key"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "GridInput": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "key": {
+              "$ref": "#/$defs/GridArrow"
+            },
+            "shift": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "key",
+            "shift"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "key": {
+              "enum": [
+                "enter",
+                "escape"
+              ]
+            }
+          },
+          "required": [
+            "key"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "drag": {
+              "enum": [
+                "start",
+                "end",
+                "move"
+              ]
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "drag",
+            "x",
+            "y"
+          ]
+        }
+      ]
+    },
+    "GridKey": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "action": {
+          "$ref": "#/$defs/ActionId"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "keys",
+        "action",
+        "label"
+      ]
+    },
+    "GridSection": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GridCell"
+          }
+        }
+      },
+      "required": [
+        "cells"
+      ]
+    },
+    "GridSpan": {
+      "type": "object",
+      "properties": {
+        "column": {
+          "type": "number"
+        },
+        "row": {
+          "type": "number"
+        },
+        "columns": {
+          "type": "number"
+        },
+        "rows": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "column",
+        "row",
+        "columns",
+        "rows"
+      ]
+    },
+    "GridView": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "grid"
+        },
+        "title": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "number"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GridSection"
+          }
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GridKey"
+          }
+        },
+        "search": {
+          "const": "main"
+        },
+        "searchPlaceholder": {
+          "type": "string"
+        },
+        "filter": {
+          "$ref": "#/$defs/ViewFilter"
+        },
+        "empty": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "columns",
+        "sections",
+        "keys"
+      ]
+    },
     "HeldOrigin": {
       "enum": [
         "search",
@@ -10710,8 +11561,8 @@
         "section": {
           "enum": [
             "file",
-            "now",
-            "adjust"
+            "adjust",
+            "now"
           ]
         },
         "does": {
@@ -11300,8 +12151,8 @@
         },
         "why": {
           "enum": [
-            "same",
             "system",
+            "same",
             "refused",
             "unusable"
           ]
@@ -11339,6 +12190,7 @@
             "quicklink",
             "snippet",
             "translate-pair",
+            "window-layout",
             "action",
             "launcher"
           ]
@@ -11672,6 +12524,9 @@
         "awake": {
           "type": "string"
         },
+        "micsMuted": {
+          "const": true
+        },
         "background": {
           "type": "object",
           "properties": {
@@ -11785,6 +12640,9 @@
         },
         "awake": {
           "type": "string"
+        },
+        "micsMuted": {
+          "const": true
         },
         "background": {
           "type": "object",
@@ -12079,6 +12937,36 @@
             "id",
             "effects"
           ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "request": {
+              "const": "overlay"
+            },
+            "view": {
+              "$ref": "#/$defs/OverlayView"
+            }
+          },
+          "required": [
+            "request",
+            "view"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "request": {
+              "const": "overlayHide"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "request",
+            "id"
+          ]
         }
       ]
     },
@@ -12160,6 +13048,29 @@
             "count"
           ]
         },
+        "screenshots": {
+          "type": "object",
+          "properties": {
+            "pictures": {
+              "type": "number"
+            },
+            "recordings": {
+              "type": "number"
+            },
+            "waiting": {
+              "type": "number"
+            },
+            "failed": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "pictures",
+            "recordings",
+            "waiting",
+            "failed"
+          ]
+        },
         "noMatchChoices": {
           "type": "array",
           "items": {
@@ -12171,6 +13082,26 @@
           "items": {
             "$ref": "#/$defs/InputSource"
           }
+        },
+        "bluetoothAsleep": {
+          "$ref": "#/$defs/BluetoothSleepStatus"
+        },
+        "gaugesAvailable": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "memory",
+              "battery",
+              "cpu",
+              "network"
+            ]
+          }
+        },
+        "lastWindowQuits": {
+          "$ref": "#/$defs/SwitchStatus"
+        },
+        "notificationDismissal": {
+          "$ref": "#/$defs/SwitchStatus"
         },
         "enabled": {
           "type": "boolean"
@@ -12278,6 +13209,9 @@
         "justNow": {
           "type": "boolean"
         },
+        "screenshotFinder": {
+          "type": "boolean"
+        },
         "quitAllKeep": {
           "type": "array",
           "items": {
@@ -12289,6 +13223,50 @@
         },
         "decimalSeparator": {
           "$ref": "#/$defs/DecimalSetting"
+        },
+        "bluetoothOffAsleep": {
+          "type": "boolean"
+        },
+        "windowGap": {
+          "type": "number"
+        },
+        "screenEdgeGap": {
+          "type": "number"
+        },
+        "gridColumns": {
+          "type": "number"
+        },
+        "gridRows": {
+          "type": "number"
+        },
+        "installFromDiskImages": {
+          "type": "boolean"
+        },
+        "menuBarGauges": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "memory",
+              "battery",
+              "cpu",
+              "network"
+            ]
+          }
+        },
+        "systemAlerts": {
+          "$ref": "#/$defs/AlertSettings"
+        },
+        "closeLastWindowQuits": {
+          "type": "boolean"
+        },
+        "lastWindowKeep": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExcludedApp"
+          }
+        },
+        "dismissNotifications": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -12298,8 +13276,13 @@
         "pins",
         "permissions",
         "scripts",
+        "screenshots",
         "noMatchChoices",
         "inputSources",
+        "bluetoothAsleep",
+        "gaugesAvailable",
+        "lastWindowQuits",
+        "notificationDismissal",
         "enabled",
         "hotkey",
         "useFinderSelection",
@@ -12320,9 +13303,21 @@
         "saveResults",
         "confirmSeconds",
         "justNow",
+        "screenshotFinder",
         "quitAllKeep",
         "moveKeys",
-        "decimalSeparator"
+        "decimalSeparator",
+        "bluetoothOffAsleep",
+        "windowGap",
+        "screenEdgeGap",
+        "gridColumns",
+        "gridRows",
+        "installFromDiskImages",
+        "menuBarGauges",
+        "systemAlerts",
+        "closeLastWindowQuits",
+        "lastWindowKeep",
+        "dismissNotifications"
       ]
     },
     "LauncherState": {
@@ -12472,6 +13467,9 @@
       "anyOf": [
         {
           "$ref": "#/$defs/ListView"
+        },
+        {
+          "$ref": "#/$defs/GridView"
         },
         {
           "$ref": "#/$defs/DetailView"
@@ -12643,6 +13641,33 @@
         "sections"
       ]
     },
+    "ListedScheme": {
+      "type": "object",
+      "properties": {
+        "builtIn": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "light": {
+          "$ref": "#/$defs/SchemeColours"
+        },
+        "dark": {
+          "$ref": "#/$defs/SchemeColours"
+        }
+      },
+      "required": [
+        "builtIn",
+        "id",
+        "name",
+        "light",
+        "dark"
+      ]
+    },
     "LookSide": {
       "enum": [
         "before",
@@ -12661,8 +13686,8 @@
       "properties": {
         "status": {
           "enum": [
-            "checking",
             "unknown",
+            "checking",
             "known"
           ]
         },
@@ -13145,6 +14170,199 @@
         "text"
       ]
     },
+    "OverlayContent": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "hud"
+            },
+            "title": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "string"
+            },
+            "tone": {
+              "enum": [
+                "done",
+                "plain",
+                "warning"
+              ]
+            },
+            "progress": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "frame"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "list"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/OverlayItem"
+              }
+            },
+            "selectedId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "items"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "grid"
+            },
+            "columns": {
+              "type": "number"
+            },
+            "rows": {
+              "type": "number"
+            },
+            "selected": {
+              "$ref": "#/$defs/GridSpan"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "columns",
+            "rows",
+            "selected",
+            "title"
+          ]
+        }
+      ]
+    },
+    "OverlayItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "OverlayPlace": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "enum": [
+                "top",
+                "bottom",
+                "centre",
+                "pointer"
+              ]
+            }
+          },
+          "required": [
+            "at"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "frame": {
+              "$ref": "#/$defs/OverlayRect"
+            }
+          },
+          "required": [
+            "frame"
+          ]
+        }
+      ]
+    },
+    "OverlayRect": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ]
+    },
+    "OverlayView": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "overlay"
+        },
+        "id": {
+          "type": "string"
+        },
+        "place": {
+          "$ref": "#/$defs/OverlayPlace"
+        },
+        "content": {
+          "$ref": "#/$defs/OverlayContent"
+        },
+        "clickThrough": {
+          "type": "boolean"
+        },
+        "ms": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "place",
+        "content",
+        "clickThrough"
+      ]
+    },
     "PageInfo": {
       "type": "object",
       "properties": {
@@ -13554,7 +14772,9 @@
           "enum": [
             "finder",
             "accessibility",
-            "system-events"
+            "bluetooth",
+            "system-events",
+            "screen-recording"
           ]
         },
         "state": {
@@ -14267,8 +15487,8 @@
     },
     "ReasonCode": {
       "enum": [
-        "checking",
         "unknown",
+        "checking",
         "language-missing",
         "language-unsupported",
         "translation-language-missing",
@@ -14620,6 +15840,100 @@
         "name",
         "size",
         "type"
+      ]
+    },
+    "SchemeBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "light": {
+          "$ref": "#/$defs/SchemeColours"
+        },
+        "dark": {
+          "$ref": "#/$defs/SchemeColours"
+        }
+      },
+      "required": [
+        "name",
+        "light",
+        "dark"
+      ]
+    },
+    "SchemeColours": {
+      "type": "object",
+      "properties": {
+        "done": {},
+        "error": {},
+        "menu": {},
+        "line": {},
+        "insert": {},
+        "field": {},
+        "focus": {},
+        "danger": {},
+        "tint": {},
+        "ink": {},
+        "soft": {},
+        "faint": {},
+        "active": {},
+        "bar": {},
+        "focus-edge": {},
+        "focus-strong": {},
+        "error-soft": {},
+        "insert-hover": {},
+        "calc-unit": {},
+        "calc-operator": {},
+        "icon-tile": {}
+      },
+      "required": [
+        "done",
+        "error",
+        "menu",
+        "line",
+        "insert",
+        "field",
+        "focus",
+        "danger",
+        "tint",
+        "ink",
+        "soft",
+        "faint",
+        "active",
+        "bar",
+        "focus-edge",
+        "focus-strong",
+        "error-soft",
+        "insert-hover",
+        "calc-unit",
+        "calc-operator",
+        "icon-tile"
+      ]
+    },
+    "SchemesView": {
+      "type": "object",
+      "properties": {
+        "schemes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ListedScheme"
+          }
+        },
+        "chosen": {
+          "type": "string"
+        },
+        "appearance": {
+          "enum": [
+            "system",
+            "dark",
+            "light"
+          ]
+        }
+      },
+      "required": [
+        "schemes",
+        "chosen",
+        "appearance"
       ]
     },
     "ScoredItem": {
@@ -15409,7 +16723,13 @@
         "snippet",
         "held",
         "hint",
-        "translate-pair"
+        "translate-pair",
+        "character",
+        "capture",
+        "menu",
+        "window-layout",
+        "window",
+        "travel"
       ]
     },
     "StopAnswer": {
@@ -15466,9 +16786,9 @@
     },
     "StorageGroup": {
       "enum": [
+        "Caches",
         "Your Files",
         "App Data",
-        "Caches",
         "Electron and System"
       ]
     },
@@ -15593,6 +16913,9 @@
     "SubAction": {
       "type": "object",
       "properties": {
+        "group": {
+          "$ref": "#/$defs/ActionGroup"
+        },
         "id": {
           "$ref": "#/$defs/ActionId"
         },
@@ -15604,9 +16927,6 @@
         },
         "toolId": {
           "type": "string"
-        },
-        "group": {
-          "$ref": "#/$defs/ActionGroup"
         },
         "keywords": {
           "type": "array",
@@ -15625,9 +16945,26 @@
         }
       },
       "required": [
+        "group",
         "id",
-        "title",
-        "group"
+        "title"
+      ]
+    },
+    "SwitchStatus": {
+      "type": "object",
+      "properties": {
+        "missing": {
+          "type": "array",
+          "items": {
+            "const": "accessibility"
+          }
+        },
+        "problem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "missing"
       ]
     },
     "TextKind": {
@@ -16121,9 +17458,9 @@
         },
         "face": {
           "enum": [
+            "window",
             "classic",
             "native",
-            "window",
             "core"
           ]
         },
@@ -16305,6 +17642,28 @@
               "type": "array",
               "items": {
                 "$ref": "#/$defs/ViewSection"
+              }
+            }
+          },
+          "required": [
+            "viewId",
+            "op",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "viewId": {
+              "type": "string"
+            },
+            "op": {
+              "const": "set-cells"
+            },
+            "payload": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/GridSection"
               }
             }
           },
@@ -16620,8 +17979,8 @@
         "section": {
           "enum": [
             "file",
-            "now",
-            "adjust"
+            "adjust",
+            "now"
           ]
         },
         "does": {

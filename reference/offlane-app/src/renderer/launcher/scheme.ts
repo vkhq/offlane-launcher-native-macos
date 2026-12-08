@@ -4,8 +4,8 @@
 // that outweighs the launcher's CSS, so every part is redrawn by them with
 // nothing of its own to change. A menu's window copies the page's
 // stylesheets as it opens, this one among them.
-import { schemeCss } from '../../shared/launcher/scheme';
-import type { SchemeInUse } from '../../shared/launcher/schemeList';
+import { schemeCss } from 'offlane-core/shared/launcher/scheme';
+import type { SchemeInUse } from 'offlane-core/shared/launcher/schemeList';
 
 /** The stylesheet's element, made the first time there is a set to draw by. */
 let sheet: HTMLStyleElement | null = null;

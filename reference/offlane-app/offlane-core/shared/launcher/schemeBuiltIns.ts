@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The colour schemes Offlane comes with. The first is the launcher as it has
 // always been drawn: its dark set is the launcher's CSS, colour for colour.
 // The others share one way of making a set from a few colours, so each stays

@@ -1,4 +1,4 @@
-Read-only copy of files from https://github.com/vkhq/offlane-core at `v1.11.0` (commit `e6f6be9a2b90ab9815484123809395b1240e45bd`),
-and `dist/core-api.schema.json` and `tests/fixtures/launcher/` from that release's tarball (`offlane-core-1.11.0.tgz`,
-SHA-256 `1bc30750fb74f7d7fd25b7f3b597cfcdf8cd8d288fd95f4f2a7e623002c9fbfa`), made by `scripts/update-core-reference.sh`. Do not edit: change `CORE_PIN`
+Read-only copy of files from https://github.com/vkhq/offlane-core at `v1.13.0` (commit `a95703fef92f0d287195f146eea5d262d0243e80`),
+and `dist/core-api.schema.json` and `tests/fixtures/launcher/` from that release's tarball (`offlane-core-1.13.0.tgz`,
+SHA-256 `281f5a90fdbb455b6a25f17a20010a1aab8a6e3f29194fc84f4a53929094c901`), made by `scripts/update-core-reference.sh`. Do not edit: change `CORE_PIN`
 and run the script again. The files keep offlane-core's licence (LICENSE here).

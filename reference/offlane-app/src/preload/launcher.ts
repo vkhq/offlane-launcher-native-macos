@@ -9,6 +9,7 @@ import type {
   FormResult,
   FormToolResult,
   FormValues,
+  GridSection,
   LauncherView,
   ViewPatch,
   ViewSection,
@@ -36,11 +37,15 @@ import {
   type SearchResponse,
 } from 'offlane-core/shared/launcher/types';
 import type { PillView } from 'offlane-core/shared/launcher/pill';
+import type { GridInput } from 'offlane-core/shared/windows/grid';
 import type {
   WalkStep,
   Walkthrough,
 } from 'offlane-core/shared/launcher/walkthrough';
-import { SCHEMES_IPC, type SchemeInUse } from '../shared/launcher/schemeList';
+import type { SchemeInUse } from 'offlane-core/shared/launcher/schemeList';
+import { SCHEMES_IPC } from '../shared/launcher/schemeList';
+import { GRID_IPC } from '../shared/launcher/gridView';
+import { OVERLAY_IPC, type OverlayView } from '../shared/launcher/overlay';
 import { PANEL_IPC, type PanelShown } from '../shared/launcher/size';
 import {
   type HotkeyAnswer,
@@ -190,6 +195,22 @@ const launcher = {
       query,
       filter,
     )) as IpcResult<ViewSection[]>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** Cells for a grid that main searches, by what is typed and its
+   *  filter. */
+  gridSearch: async (
+    viewId: string,
+    query: string,
+    filter?: string,
+  ): Promise<GridSection[]> => {
+    const answer = (await ipcRenderer.invoke(
+      GRID_IPC.search,
+      viewId,
+      query,
+      filter,
+    )) as IpcResult<GridSection[]>;
     if (!answer.ok) throw new Error(answer.error.message);
     return answer.value;
   },
@@ -396,6 +417,20 @@ const launcher = {
     ipcRenderer.on(LAUNCHER_IPC.pill, listener);
     return () => ipcRenderer.removeListener(LAUNCHER_IPC.pill, listener);
   },
+  /** For an overlay's own window: what it shows, or null for nothing. */
+  onOverlay: (cb: (view: OverlayView | null) => void): (() => void) => {
+    const listener = (_event: unknown, view: OverlayView | null) => cb(view);
+    ipcRenderer.on(OVERLAY_IPC.view, listener);
+    return () => ipcRenderer.removeListener(OVERLAY_IPC.view, listener);
+  },
+  /** The overlay was pressed: on a row of its list, by the row's id, or
+   *  anywhere else (null). */
+  overlayPress: (itemId: string | null): void =>
+    ipcRenderer.send(OVERLAY_IPC.press, itemId),
+  /** A key or a drag on a grid overlay, the drag's point from the grid's
+   *  own top left. */
+  overlayInput: (input: GridInput): void =>
+    ipcRenderer.send(OVERLAY_IPC.input, input),
   /** The words to show while Offlane's core is away, or null: now, and on
    *  every change. Returns a function that stops listening. */
   onCoreAway: (cb: (away: CoreAway) => void): (() => void) => {

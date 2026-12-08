@@ -1,6 +1,6 @@
 {
   "name": "offlane-core",
-  "version": "1.10.0",
+  "version": "1.13.0",
   "private": true,
   "description": "The background process behind Offlane: its tools, jobs and data, served to the app and other clients on this Mac.",
   "license": "GPL-3.0-or-later",
@@ -45,7 +45,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint && oxfmt --check",
     "lint:fix": "oxlint --fix && oxfmt --write",
-    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "test": "node --import tsx --test --test-timeout=300000 \"tests/**/*.test.ts\"",
     "secrets": "gitleaks dir . --redact --no-banner --verbose",
     "secrets:history": "gitleaks git . --redact --no-banner --verbose",
     "prepare": "git config core.hooksPath .githooks || exit 0"

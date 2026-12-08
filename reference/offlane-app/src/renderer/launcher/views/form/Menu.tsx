@@ -2,12 +2,14 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { normalize } from 'offlane-core/shared/launcher/normalize';
+import { ruleCount, ruledAfter } from '../../../../shared/launcher/formRules';
 import { useMenuWindow } from './useMenuWindow';
 
 export interface MenuOption {
   value: string;
   label: string;
-  /** Shown at the right, and ruled off from what follows: "Default". */
+  /** Shown at the right: "Default". Those with one are ruled off from
+   *  those without that follow. */
   note?: string;
   icon?: ReactNode;
 }
@@ -78,7 +80,7 @@ export function Menu({
         SEARCH +
           PADDING +
           (shown.length > 0 ? shown.length * ROW : NONE) +
-          shown.slice(0, -1).filter(({ note }) => note).length * RULE,
+          ruleCount(shown) * RULE,
       ),
     },
     () => onClose(false),
@@ -165,7 +167,7 @@ export function Menu({
                 <span className="text-launcher-soft">{option.note}</span>
               )}
             </div>
-            {option.note && index < shown.length - 1 && (
+            {ruledAfter(shown, index) && (
               <div className="mx-1 my-2 border-t border-launcher-line" />
             )}
           </div>

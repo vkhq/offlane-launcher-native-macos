@@ -16,6 +16,9 @@ public struct OpenView: Sendable, Equatable {
     /// A list's rows as the core last searched them for `query` and
     /// `filter`; nil, the view's own.
     public var searched: [Contract.ViewSection]?
+    /// A grid's cells as the core last searched them for `query` and
+    /// `filter`; nil, the view's own.
+    public var searchedCells: [Contract.GridSection]?
     /// What a form has filled in, by field.
     public var values: Contract.FormValues?
     /// What the core said is wrong with a form, by field.
@@ -246,6 +249,14 @@ public struct ViewStack: Sendable, Equatable {
                     list.sections = p.payload
                     open.view = .list(list)
                     open.searched = nil
+                }
+            }
+        case .setCells(let p):
+            update(p.viewId) { open in
+                if case .grid(var grid) = open.view {
+                    grid.sections = p.payload
+                    open.view = .grid(grid)
+                    open.searchedCells = nil
                 }
             }
         case .setSearch(let p):

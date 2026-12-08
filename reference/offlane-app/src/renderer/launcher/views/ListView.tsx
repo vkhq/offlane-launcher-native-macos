@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 
-import { SECONDARY_ACTION } from 'offlane-core/shared/launcher/commands';
+import { secondaryOf } from 'offlane-core/shared/launcher/commands';
 import type { MoveKeys } from 'offlane-core/shared/launcher/moveKeys';
 import type {
   ActionId,
@@ -11,6 +11,7 @@ import {
   type ListView as List,
   type ViewSection,
 } from 'offlane-core/shared/launcher/views';
+import { asksMain, fieldText } from '../../../shared/launcher/listField';
 import { ChevronDown } from '../../components/icons';
 import { Footer } from '../Footer';
 import { isKey, keyedAction, moveFor, movedIndex } from '../keys';
@@ -98,7 +99,9 @@ export function ListView({
           aria-controls={RESULTS_ID}
           aria-activedescendant={item ? resultId(selected) : undefined}
           placeholder={view.searchPlaceholder ?? `Search ${view.title}…`}
-          value={query}
+          // Text main handed it may have lines, which one line can't show.
+          value={fieldText(query)}
+          maxLength={view.maxLength}
           onChange={(event) => onQuery(event.target.value)}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing) return;
@@ -125,7 +128,9 @@ export function ListView({
               if (!item) return;
               if (!event.metaKey) onRun(item);
               else {
-                const secondary = SECONDARY_ACTION[item.source];
+                // ⌘↵ only where the row offers it: a translation that
+                // failed has nothing to copy.
+                const secondary = secondaryOf(item);
                 if (secondary) onRun(item, secondary);
               }
             }
@@ -207,7 +212,12 @@ function DetailPane({ item }: { item: LauncherItem | undefined }) {
             />
           )}
           {detail.text !== undefined && (
-            <p className="mt-3 font-mono text-launcher-small leading-relaxed break-words whitespace-pre-wrap select-text">
+            // A translation is prose, in a script that may run from the
+            // right; anything else is shown as it was copied or written.
+            <p
+              dir="auto"
+              className={`mt-3 text-launcher-small leading-relaxed break-words whitespace-pre-wrap select-text ${item.source === 'translation' ? '' : 'font-mono'}`}
+            >
               {detail.text}
             </p>
           )}
@@ -227,16 +237,16 @@ function DetailPane({ item }: { item: LauncherItem | undefined }) {
 
 /** The rows to show: filtered here, or as main found them. Until main's
  *  answer to what is typed now, the last one stands. A view main changes is
- *  searched again, so what is shown follows it. */
+ *  searched again, so what is shown follows it. Main is asked from the
+ *  first change on (see `asksMain`). */
 function useSections(
   viewId: string,
   view: List,
   query: string,
   filter: string | undefined,
 ) {
-  const inMain =
-    view.search === 'main' &&
-    (query.trim() !== '' || filter !== view.filter?.value);
+  const [asked, setAsked] = useState(false);
+  const inMain = asksMain(view, query, filter, asked);
   const [found, setFound] = useState<ViewSection[] | null>(null);
   const [pending, setPending] = useState(false);
   const latest = useRef(0);
@@ -249,6 +259,7 @@ function useSections(
       setPending(false);
       return;
     }
+    setAsked(true);
     setPending(true);
     window.launcher
       .viewSearch(viewId, query, view.filter ? filter : undefined)

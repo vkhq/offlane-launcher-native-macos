@@ -234,5 +234,9 @@ final class AppHub: ScreenHost {
     func follow(_ pill: Contract.PillView?) {
         followed = pill
     }
+
+    func showOverlay(_ overlay: Contract.OverlayView) {}
+
+    func hideOverlay(_ id: String) {}
 }
 #endif

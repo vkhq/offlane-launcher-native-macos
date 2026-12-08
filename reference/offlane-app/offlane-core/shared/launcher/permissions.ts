@@ -5,6 +5,8 @@ export const PERMISSIONS = [
   'accessibility',
   'finder',
   'system-events',
+  'bluetooth',
+  'screen-recording',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -21,7 +23,7 @@ export const PERMISSION_TEXT: Record<
 > = {
   accessibility: {
     label: 'Accessibility',
-    note: 'To paste from Clipboard History straight into the app you are in. Without it, what you pick is only copied.',
+    note: 'To paste from Clipboard History straight into the app you are in, to search and use its menus, to quit apps as their last window closes, and to dismiss notifications. Without it, what you pick is only copied.',
   },
   finder: {
     label: 'Automation: Finder',
@@ -30,5 +32,13 @@ export const PERMISSION_TEXT: Record<
   'system-events': {
     label: 'Automation: System Events',
     note: 'For Toggle Dark Mode, Restart, Shut Down and Log Out.',
+  },
+  bluetooth: {
+    label: 'Bluetooth',
+    note: 'To turn Bluetooth off while your Mac sleeps, and back on as it wakes.',
+  },
+  'screen-recording': {
+    label: 'Screen Recording',
+    note: 'To show pictures of your windows in Window List, and the names of those on other Spaces.',
   },
 };

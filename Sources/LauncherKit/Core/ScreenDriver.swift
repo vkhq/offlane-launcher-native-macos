@@ -20,6 +20,11 @@ public protocol ScreenHost: AnyObject {
     func setOpenAtLogin(_ on: Bool)
     /// A run the core follows near the pointer, as it goes (nil: gone).
     func follow(_ pill: Contract.PillView?)
+    /// An overlay to show, or to change if one with its id shows: a note,
+    /// an outline, a short list or the window grid, in a window of its own.
+    func showOverlay(_ overlay: Contract.OverlayView)
+    /// The overlay with this id goes.
+    func hideOverlay(_ id: String)
 }
 
 /// The launcher as the core's screen (core release 1.4.0's L8): once the
@@ -157,6 +162,10 @@ public final class ScreenDriver {
                 let ok = await self?.panel?.carryOutForCore(effects.effects) ?? false
                 await self?.call(Contract.Methods.CarriedOut.self, Contract.CarriedOutParams(id: effects.id, ok: ok))
             }
+        case .overlay(let overlay):
+            host?.showOverlay(overlay.view)
+        case .overlayHide(let hide):
+            host?.hideOverlay(hide.id)
         case .unknown:
             // Noted as it was read.
             break

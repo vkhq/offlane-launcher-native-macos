@@ -176,4 +176,6 @@ final class RecordingHost: EffectHost, ScreenHost {
     func askAccessibility() { did.append("askAccessibility") }
     func setOpenAtLogin(_ on: Bool) { did.append("openAtLogin \(on)") }
     func follow(_ pill: Contract.PillView?) { did.append("follow \(pill?.title ?? "gone")") }
+    func showOverlay(_ overlay: Contract.OverlayView) { did.append("overlay \(overlay.id)") }
+    func hideOverlay(_ id: String) { did.append("overlayHide \(id)") }
 }

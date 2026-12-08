@@ -244,7 +244,7 @@ public enum Tokens {
     public enum Spacing {
         /// `pb-0.5`
         public static let s0_5: CGFloat = 2
-        /// `mx-1`
+        /// `m-1`
         public static let s1: CGFloat = 4
         /// `pb-1.5`
         public static let s1_5: CGFloat = 6
@@ -312,6 +312,10 @@ public enum Tokens {
         public static let launcherCardButtonCss: CGFloat = 11.2
         /// `rounded-launcher-card-css`
         public static let launcherCardCss: CGFloat = 14
+        /// `rounded-launcher-cell-css`
+        public static let launcherCellCss: CGFloat = 15.4
+        /// `rounded-launcher-cell-image-css`
+        public static let launcherCellImageCss: CGFloat = 8.4
         /// `rounded-launcher-checkbox-css`
         public static let launcherCheckboxCss: CGFloat = 2.8
         /// `rounded-l-launcher-chip-css`
@@ -360,6 +364,8 @@ public enum Tokens {
         public static let launcherBody = TokenFontSize(size: 13, lineHeight: nil)
         /// `text-launcher-caption`
         public static let launcherCaption = TokenFontSize(size: 11, lineHeight: nil)
+        /// `text-launcher-glyph`
+        public static let launcherGlyph = TokenFontSize(size: 28, lineHeight: nil)
         /// `text-launcher-heading`
         public static let launcherHeading = TokenFontSize(size: 14, lineHeight: nil)
         /// `text-launcher-large`
@@ -382,6 +388,8 @@ public enum Tokens {
         public static let base = TokenLineHeight(value: 1.5, isRelative: true)
         /// `leading-launcher-note`
         public static let launcherNote = TokenLineHeight(value: 14, isRelative: false)
+        /// `leading-none`
+        public static let `none` = TokenLineHeight(value: 1, isRelative: true)
         /// `leading-relaxed`
         public static let relaxed = TokenLineHeight(value: 1.625, isRelative: true)
         /// `leading-snug`
@@ -601,6 +609,8 @@ public enum Tokens {
             public static let large: CGFloat = 17
             /// `--text-launcher-answer`
             public static let answer: CGFloat = 22
+            /// `--text-launcher-glyph`
+            public static let glyph: CGFloat = 28
         }
 
         /// Line heights set on their own, in points.
@@ -629,6 +639,8 @@ public enum Tokens {
             public static let bar: CGFloat = 36
             /// `--spacing-launcher-keycap`
             public static let keycap: CGFloat = 18
+            /// `--spacing-launcher-cell`
+            public static let cell: CGFloat = 56
             /// `--spacing-launcher-menu`
             public static let menu: CGFloat = 320
             /// `--spacing-launcher-menu-bottom`
@@ -681,6 +693,10 @@ public enum Tokens {
             public static let row: CGFloat = 11
             /// `--radius-launcher-pill`
             public static let pill: CGFloat = 9999
+            /// `--radius-launcher-cell`
+            public static let cell: CGFloat = 11
+            /// `--radius-launcher-cell-image`
+            public static let cellImage: CGFloat = 6
             /// `--radius-launcher-menu`
             public static let menu: CGFloat = 12
             /// `--radius-launcher-menu-row`

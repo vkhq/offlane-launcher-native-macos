@@ -11,12 +11,12 @@ import {
   schemeProblems,
   type SchemeToken,
   withAlpha,
-} from '../../../shared/launcher/scheme';
+} from 'offlane-core/shared/launcher/scheme';
 import {
   copyName,
   type ListedScheme,
   type SchemesView,
-} from '../../../shared/launcher/schemeList';
+} from 'offlane-core/shared/launcher/schemeList';
 import { Row, Section, softButton } from '../../components/settingsParts';
 import { goButton } from '../../toolkit/styles';
 import { SchemePreview } from './SchemePreview';

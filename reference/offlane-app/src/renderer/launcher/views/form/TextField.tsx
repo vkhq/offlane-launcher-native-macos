@@ -10,6 +10,7 @@ const PLACEHOLDERS = [
   { value: '{query}', label: 'Query', note: undefined },
   { value: '{argument name=""}', label: 'Argument' },
   { value: '{clipboard}', label: 'Copied Text' },
+  { value: '{browser-tab}', label: 'Browser Tab' },
   { value: '{date}', label: 'Date' },
   { value: '{time}', label: 'Time' },
   { value: '{datetime}', label: 'Date and Time' },
@@ -20,6 +21,7 @@ const PLACEHOLDERS = [
 const TEXT_PLACEHOLDERS = [
   { value: '{clipboard}', label: 'Copied Text' },
   { value: '{selection}', label: 'Selected Text' },
+  { value: '{browser-tab}', label: 'Browser Tab' },
   { value: '{cursor}', label: 'Cursor Position' },
   { value: '{argument name=""}', label: 'Argument' },
   { value: '{date}', label: 'Date' },
@@ -78,6 +80,8 @@ export function TextField({
         <input
           id={id}
           data-field={field.id}
+          // A password shows as dots.
+          type={field.secret ? 'password' : 'text'}
           value={value}
           placeholder={field.placeholder}
           spellCheck={false}
@@ -85,6 +89,7 @@ export function TextField({
           aria-invalid={invalid}
           aria-required={field.required || undefined}
           aria-describedby={described}
+          maxLength={field.maxLength}
           onChange={(event) => onChange(event.target.value)}
           className={`${inputClass} size-full px-3 select-text`}
         />

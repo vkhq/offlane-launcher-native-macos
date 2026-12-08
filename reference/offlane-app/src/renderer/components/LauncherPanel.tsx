@@ -1,4 +1,7 @@
-import type { FaviconSource } from 'offlane-core/shared/launcher/favicons';
+import {
+  FAVICON_SOURCES,
+  type FaviconSource,
+} from 'offlane-core/shared/launcher/favicons';
 import {
   ESCAPE_KEY,
   type EscapeKey,
@@ -41,12 +44,7 @@ const STRICTNESS_LABEL: Record<Strictness, string> = {
 };
 
 /** Where a site's icon may come from: nowhere, or the site itself. */
-const SITE_ICON_SOURCES = [
-  'none',
-  'site',
-] as const satisfies readonly FaviconSource[];
-
-const SITE_ICON_LABEL: Record<(typeof SITE_ICON_SOURCES)[number], string> = {
+const SITE_ICON_LABEL: Record<FaviconSource, string> = {
   none: 'None',
   site: 'From the Site',
 };
@@ -175,10 +173,10 @@ export function LauncherPanel({
         >
           <Select
             label="Site icons"
-            value={pick(SITE_ICON_SOURCES, state.faviconSource) ?? 'none'}
-            options={options(SITE_ICON_SOURCES, SITE_ICON_LABEL)}
+            value={pick(FAVICON_SOURCES, state.faviconSource) ?? 'none'}
+            options={options(FAVICON_SOURCES, SITE_ICON_LABEL)}
             onChange={(value) => {
-              const faviconSource = pick(SITE_ICON_SOURCES, value);
+              const faviconSource = pick(FAVICON_SOURCES, value);
               if (faviconSource) save({ faviconSource });
             }}
           />

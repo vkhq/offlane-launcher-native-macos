@@ -1,256 +1,32 @@
-// The person's colour schemes: which is chosen, which of its two sets is
-// used, and those they made or were given. Every change is a pure function
-// from one state to the next, so whatever keeps the state (a file today)
-// only reads and writes it. No Electron, Node or React imports.
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The colour schemes as the app's pages reach them. The core keeps the
+// schemes and decides every change to them (offlane-core's
+// shared/launcher/schemeList); main passes each change on and keeps what
+// the core last said. Here are the pages' messages, the check main makes of
+// what the core says, and how schemes the app kept itself, before the core
+// kept them, are moved into the core. No Electron, Node or React imports.
 import {
   type Appearance,
   isAppearance,
   isSchemeId,
-  MAX_SCHEME_NAME,
-  readableScheme,
-  rgbaOf,
+  SCHEME_MODES,
+  SCHEME_TOKENS,
   type Scheme,
   type SchemeBody,
   schemeBodyOf,
-  type SchemeColours,
-  type SchemeMode,
-  schemeNameOf,
-  withAlpha,
-} from './scheme';
+} from 'offlane-core/shared/launcher/scheme';
 import {
   BUILT_IN_SCHEMES,
   DEFAULT_SCHEME_ID,
   isBuiltInScheme,
-} from './schemeBuiltIns';
-
-/** What is kept. */
-export interface SchemeState {
-  /** The scheme in use, by id. */
-  chosen: string;
-  /** Which of its sets is used. */
-  appearance: Appearance;
-  /** The schemes that aren't Offlane's own, oldest first. */
-  custom: Scheme[];
-}
-
-/** The most schemes of the person's own that are kept. */
-export const MAX_CUSTOM_SCHEMES = 50;
-
-/** What a new install has: the launcher as it has always been drawn. */
-export const DEFAULT_SCHEME_STATE: SchemeState = Object.freeze({
-  chosen: DEFAULT_SCHEME_ID,
-  appearance: 'dark',
-  custom: [],
-}) as SchemeState;
-
-/** Every scheme there is: Offlane's own, then the person's. */
-export const schemesOf = (state: SchemeState): Scheme[] => [
-  ...BUILT_IN_SCHEMES,
-  ...state.custom,
-];
-
-/** The scheme with this id, if there is one. */
-export const schemeWithId = (
-  state: SchemeState,
-  id: string,
-): Scheme | undefined => schemesOf(state).find((scheme) => scheme.id === id);
-
-/**
- * The state that was kept, as far as it can be read. Whatever kept it is
- * not trusted more than a page is: a scheme that is badly formed is left
- * out, a choice that names none falls back to Offlane's own, and anything
- * unreadable gives a new install's state. A scheme kept before a contrast
- * rule tightened is still read: it was allowed when it was saved.
- */
-export function schemeStateOf(raw: unknown): SchemeState {
-  if (typeof raw !== 'object' || raw === null) return DEFAULT_SCHEME_STATE;
-  const given = raw as Record<string, unknown>;
-  const custom: Scheme[] = [];
-  const seen = new Set<string>();
-  for (const one of Array.isArray(given.custom) ? given.custom : []) {
-    if (custom.length >= MAX_CUSTOM_SCHEMES) break;
-    const id = (one as { id?: unknown } | null)?.id;
-    if (!isSchemeId(id) || isBuiltInScheme(id) || seen.has(id)) continue;
-    try {
-      custom.push({ id, ...schemeBodyOf(one) });
-      seen.add(id);
-    } catch {
-      // Left out: the rest are still the person's.
-    }
-  }
-  const state: SchemeState = {
-    chosen: DEFAULT_SCHEME_ID,
-    appearance: isAppearance(given.appearance)
-      ? given.appearance
-      : DEFAULT_SCHEME_STATE.appearance,
-    custom,
-  };
-  if (isSchemeId(given.chosen) && schemeWithId(state, given.chosen)) {
-    state.chosen = given.chosen;
-  }
-  return state;
-}
-
-/** With this scheme in use. Throws for one there isn't. */
-export function withChosen(state: SchemeState, id: unknown): SchemeState {
-  if (!isSchemeId(id) || !schemeWithId(state, id)) {
-    throw new Error('There is no such colour scheme.');
-  }
-  return { ...state, chosen: id };
-}
-
-/** With this choice of which set is used. */
-export function withAppearance(state: SchemeState, raw: unknown): SchemeState {
-  if (!isAppearance(raw)) throw new Error('Invalid request');
-  return { ...state, appearance: raw };
-}
-
-/**
- * With a scheme added, under `newId`. Refused, saying why, if it is badly
- * formed, if any of its text can't be read well enough, or if there are as
- * many as are kept already.
- */
-export function withAdded(
-  state: SchemeState,
-  raw: unknown,
-  newId: string,
-): SchemeState {
-  const body = readableScheme(raw);
-  if (state.custom.length >= MAX_CUSTOM_SCHEMES) {
-    throw new Error(
-      `Offlane keeps up to ${MAX_CUSTOM_SCHEMES} colour schemes of your own. Remove one first.`,
-    );
-  }
-  if (!isSchemeId(newId) || schemeWithId(state, newId)) {
-    throw new Error('The colour scheme couldn’t be added. Try again.');
-  }
-  return { ...state, custom: [...state.custom, { id: newId, ...body }] };
-}
-
-/**
- * With one of the person's schemes changed. Refused, saying why, for one of
- * Offlane's own, one there isn't, or a change that is badly formed or
- * leaves text that can't be read well enough.
- */
-export function withChanged(
-  state: SchemeState,
-  id: unknown,
-  raw: unknown,
-): SchemeState {
-  if (!isSchemeId(id) || !state.custom.some((scheme) => scheme.id === id)) {
-    throw new Error(
-      isSchemeId(id) && isBuiltInScheme(id)
-        ? 'Offlane’s own colour schemes can’t be changed. Duplicate it first.'
-        : 'There is no such colour scheme.',
-    );
-  }
-  const body = readableScheme(raw);
-  return {
-    ...state,
-    custom: state.custom.map((scheme) =>
-      scheme.id === id ? { id, ...body } : scheme,
-    ),
-  };
-}
-
-/** With one of the person's schemes gone; if it was in use, Offlane's own
- *  is. Refused for one of Offlane's own, or one there isn't. */
-export function withRemoved(state: SchemeState, id: unknown): SchemeState {
-  if (!isSchemeId(id) || !state.custom.some((scheme) => scheme.id === id)) {
-    throw new Error(
-      isSchemeId(id) && isBuiltInScheme(id)
-        ? 'Offlane’s own colour schemes can’t be removed.'
-        : 'There is no such colour scheme.',
-    );
-  }
-  return {
-    ...state,
-    chosen: state.chosen === id ? DEFAULT_SCHEME_ID : state.chosen,
-    custom: state.custom.filter((scheme) => scheme.id !== id),
-  };
-}
-
-/** A name for a copy of a scheme that none of `taken` has: “Sand Copy”,
- *  then “Sand Copy 2”, cut to fit. */
-export function copyName(taken: readonly string[], name: string): string {
-  for (let count = 1; ; count += 1) {
-    const ending = count === 1 ? ' Copy' : ` Copy ${count}`;
-    const tried = schemeNameOf(
-      `${name.slice(0, MAX_SCHEME_NAME - ending.length).trim()}${ending}`,
-    );
-    if (!taken.includes(tried)) return tried;
-  }
-}
-
-/** Which set is used while macOS is dark, or isn't. */
-export const modeOf = (
-  appearance: Appearance,
-  systemDark: boolean,
-): SchemeMode =>
-  appearance === 'system' ? (systemDark ? 'dark' : 'light') : appearance;
-
-/** What the launcher is drawn by now. */
-export interface SchemeInUse {
-  mode: SchemeMode;
-  /** The set to draw by; null for the launcher's own dark colours, which
-   *  its CSS already has, Increase Contrast's among them. */
-  colours: SchemeColours | null;
-}
-
-/** How much of the panel's material a tint lets through, at most, while
- *  the material is the other appearance's: next to none, so a light set
- *  isn't greyed by dark glass behind it. */
-const MISMATCHED_TINT = 0.94;
-
-/**
- * What the launcher is drawn by, for this state. `material` is the
- * appearance the panel's glass was made in, which stays as it is until the
- * panel is next made: while the set in use is the other one, its tint is
- * drawn nearly solid over it.
- */
-export function schemeInUse(
-  state: SchemeState,
-  systemDark: boolean,
-  material?: SchemeMode,
-): SchemeInUse {
-  const mode = modeOf(state.appearance, systemDark);
-  const matches = material === undefined || material === mode;
-  if (state.chosen === DEFAULT_SCHEME_ID && mode === 'dark' && matches) {
-    return { mode, colours: null };
-  }
-  const scheme =
-    schemeWithId(state, state.chosen) ?? (BUILT_IN_SCHEMES[0] as Scheme);
-  const colours = scheme[mode];
-  if (matches || rgbaOf(colours.tint).a >= MISMATCHED_TINT) {
-    return { mode, colours };
-  }
-  return {
-    mode,
-    colours: { ...colours, tint: withAlpha(colours.tint, MISMATCHED_TINT) },
-  };
-}
-
-/** A scheme as Settings lists it. */
-export interface ListedScheme extends Scheme {
-  /** One of Offlane's own: it can be chosen and duplicated, not changed. */
-  builtIn: boolean;
-}
-
-/** The schemes as Settings shows them. */
-export interface SchemesView {
-  schemes: ListedScheme[];
-  chosen: string;
-  appearance: Appearance;
-}
-
-export const schemesView = (state: SchemeState): SchemesView => ({
-  schemes: schemesOf(state).map((scheme) => ({
-    ...scheme,
-    builtIn: isBuiltInScheme(scheme.id),
-  })),
-  chosen: state.chosen,
-  appearance: state.appearance,
-});
+} from 'offlane-core/shared/launcher/schemeBuiltIns';
+import {
+  DEFAULT_SCHEME_STATE,
+  type ListedScheme,
+  MAX_CUSTOM_SCHEMES,
+  type SchemeState,
+  type SchemesView,
+} from 'offlane-core/shared/launcher/schemeList';
 
 /** The pages' messages about colour schemes. */
 export const SCHEMES_IPC = {
@@ -293,4 +69,151 @@ export interface SchemesApi {
   /** Calls `cb` when the list changes from elsewhere. Returns an
    *  unsubscribe. */
   onChanged(cb: (view: SchemesView) => void): () => void;
+}
+
+/** The core's topic for the schemes as they are after a change. */
+export const SCHEMES_TOPIC = 'launcher:schemes';
+
+/** The list as the core sends it before anything is heard from it: a new
+ *  install's. */
+export const FIRST_VIEW: SchemesView = Object.freeze({
+  schemes: BUILT_IN_SCHEMES.map((scheme) => ({ ...scheme, builtIn: true })),
+  chosen: DEFAULT_SCHEME_ID,
+  appearance: DEFAULT_SCHEME_STATE.appearance,
+});
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * The list the core said, checked whole and made only of what a list
+ * holds; null for anything else. The core is trusted no further than a
+ * page is with what main draws by: one badly formed scheme, a choice that
+ * names none, or more than there may be, and none of it is taken.
+ */
+export function schemesViewOf(raw: unknown): SchemesView | null {
+  if (!isRecord(raw)) return null;
+  const { schemes, chosen, appearance } = raw;
+  if (!Array.isArray(schemes)) return null;
+  if (schemes.length > BUILT_IN_SCHEMES.length + MAX_CUSTOM_SCHEMES) {
+    return null;
+  }
+  if (!isAppearance(appearance)) return null;
+  const listed: ListedScheme[] = [];
+  const seen = new Set<string>();
+  for (const one of schemes) {
+    if (!isRecord(one) || !isSchemeId(one.id) || seen.has(one.id)) {
+      return null;
+    }
+    if (one.builtIn !== isBuiltInScheme(one.id)) return null;
+    let body: SchemeBody;
+    try {
+      body = schemeBodyOf(one);
+    } catch {
+      return null;
+    }
+    seen.add(one.id);
+    listed.push({ id: one.id, ...body, builtIn: one.builtIn });
+  }
+  if (typeof chosen !== 'string' || !seen.has(chosen)) return null;
+  return { schemes: listed, chosen, appearance };
+}
+
+/** A change the core made, as it answers one that adds a scheme: the list,
+ *  and the id the scheme has. Null for anything else. */
+export function schemeSavedOf(
+  raw: unknown,
+): { view: SchemesView; id: string } | null {
+  if (!isRecord(raw)) return null;
+  const view = schemesViewOf(raw.view);
+  if (!view || typeof raw.id !== 'string') return null;
+  const { id } = raw;
+  return view.schemes.some((one) => one.id === id) ? { view, id } : null;
+}
+
+/** The kept state a list stands for: what is in use is worked out from
+ *  it (schemeInUse). */
+export const stateOfView = (view: SchemesView): SchemeState => ({
+  chosen: view.chosen,
+  appearance: view.appearance,
+  custom: view.schemes
+    .filter((one) => !one.builtIn)
+    .map(({ builtIn: _builtIn, ...scheme }) => scheme),
+});
+
+/** Whether two schemes are the same: the same name, and every colour of
+ *  both sets the same. */
+export function sameScheme(a: SchemeBody, b: SchemeBody): boolean {
+  if (a.name !== b.name) return false;
+  return SCHEME_MODES.every((mode) =>
+    SCHEME_TOKENS.every(
+      (token) => a[mode][token].toLowerCase() === b[mode][token].toLowerCase(),
+    ),
+  );
+}
+
+const bodyOf = ({ name, light, dark }: Scheme): SchemeBody => ({
+  name,
+  light,
+  dark,
+});
+
+/**
+ * Which of the schemes the app kept itself (`kept`, read as it was kept)
+ * the core is still to be given, in the order they were kept: those it
+ * doesn't have already, so a move cut short and tried again never adds one
+ * twice, and no more than it has room for.
+ */
+export function schemesToMove(
+  kept: SchemeState,
+  now: SchemesView,
+): SchemeBody[] {
+  const have = now.schemes.filter((one) => !one.builtIn);
+  const room = Math.max(0, MAX_CUSTOM_SCHEMES - have.length);
+  const moving: SchemeBody[] = [];
+  for (const scheme of kept.custom) {
+    const body = bodyOf(scheme);
+    if (have.some((one) => sameScheme(one, body))) continue;
+    if (moving.some((one) => sameScheme(one, body))) continue;
+    moving.push(body);
+  }
+  return moving.slice(0, room);
+}
+
+/**
+ * What to put in use once the app's schemes are in the core: the one that
+ * was in use, under the id the core gave it, and the set that was used.
+ * Only while the core still has a new install's choice (`before`, as it
+ * was before the move): one the person made there since is theirs, and
+ * stays. Null when nothing is to change.
+ */
+export function switchAfterMove(
+  kept: SchemeState,
+  before: SchemesView,
+  after: SchemesView,
+): { id?: string; appearance?: Appearance } | null {
+  if (
+    before.chosen !== DEFAULT_SCHEME_ID ||
+    before.appearance !== DEFAULT_SCHEME_STATE.appearance
+  ) {
+    return null;
+  }
+  let id: string | undefined;
+  if (isBuiltInScheme(kept.chosen)) {
+    if (kept.chosen !== after.chosen) id = kept.chosen;
+  } else {
+    const was = kept.custom.find((one) => one.id === kept.chosen);
+    const body = was && bodyOf(was);
+    const found =
+      body &&
+      after.schemes.find((one) => !one.builtIn && sameScheme(one, body));
+    if (found && found.id !== after.chosen) id = found.id;
+  }
+  const appearance =
+    kept.appearance !== after.appearance ? kept.appearance : undefined;
+  if (id === undefined && appearance === undefined) return null;
+  return {
+    ...(id !== undefined && { id }),
+    ...(appearance !== undefined && { appearance }),
+  };
 }

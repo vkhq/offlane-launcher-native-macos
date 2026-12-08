@@ -52,6 +52,10 @@ const KEYWORDS = new Set(['associatedtype', 'class', 'deinit', 'enum', 'extensio
   'guard', 'if', 'in', 'repeat', 'return', 'switch', 'where', 'while', 'as', 'catch', 'false', 'is', 'nil', 'super',
   'self', 'Self', 'throw', 'throws', 'true', 'try', 'Type', 'Protocol', 'Any']);
 const ident = (s) => (KEYWORDS.has(s) ? `\`${s}\`` : s);
+// A field's name in Swift: as on the wire, or in camel case where the wire's
+// isn't a Swift name (a scheme's `focus-edge`); the wire's name stays its key.
+const bare = (s) => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(s) ? s : camel(s));
+const prop = (s) => ident(bare(s));
 const warnings = [];
 
 // --- Declarations to write, in the order first met.
@@ -367,20 +371,20 @@ for (const decl of decls.values()) {
   out(`    public struct ${decl.name}: Codable, Sendable, Hashable {`);
   for (const f of fields) {
     docLines(f.doc, '        ');
-    out(`        public var ${ident(f.name)}: ${typeOf(f)}`);
+    out(`        public var ${prop(f.name)}: ${typeOf(f)}`);
   }
   out('        /// Fields this launcher doesn’t know, kept as they came and written back.');
   out('        public var unknownFields: JSONObject = [:]');
   out();
   const args = fields.map((f) => {
     const def = f.literal !== null && !f.optional ? ` = ${JSON.stringify(f.literal)}` : f.optional || f.nullable ? ' = nil' : '';
-    return `${ident(f.name)}: ${typeOf(f)}${def}`;
+    return `${prop(f.name)}: ${typeOf(f)}${def}`;
   });
   // Fields that must be given come first, so the defaults can be left out.
   const required = args.filter((a) => !a.includes(' = '));
   const defaulted = args.filter((a) => a.includes(' = '));
   out(`        public init(${[...required, ...defaulted].join(', ')}) {`);
-  for (const f of fields) out(`            self.${f.name} = ${ident(f.name)}`);
+  for (const f of fields) out(`            self.${bare(f.name)} = ${prop(f.name)}`);
   out('        }');
   out();
   out(`        static let knownFields: Set<String> = [${fields.map((f) => JSON.stringify(f.name)).join(', ')}]`);
@@ -389,7 +393,7 @@ for (const decl of decls.values()) {
   out('            let container = try decoder.container(keyedBy: AnyCodingKey.self)');
   for (const f of fields) {
     const how = f.optional || f.nullable ? 'decodeIfPresent' : 'decode';
-    out(`            ${ident(f.name)} = try container.${how}(${f.swift}.self, forKey: AnyCodingKey(${JSON.stringify(f.name)}))`);
+    out(`            ${prop(f.name)} = try container.${how}(${f.swift}.self, forKey: AnyCodingKey(${JSON.stringify(f.name)}))`);
   }
   out('            unknownFields = try container.unknownFields(known: Self.knownFields)');
   out('        }');
@@ -398,7 +402,7 @@ for (const decl of decls.values()) {
   out('            var container = encoder.container(keyedBy: AnyCodingKey.self)');
   for (const f of fields) {
     const how = f.optional ? 'encodeIfPresent' : f.nullable ? 'encodeNullable' : 'encode';
-    out(`            try container.${how}(${ident(f.name)}, forKey: AnyCodingKey(${JSON.stringify(f.name)}))`);
+    out(`            try container.${how}(${prop(f.name)}, forKey: AnyCodingKey(${JSON.stringify(f.name)}))`);
   }
   out('            try container.encode(unknownFields: unknownFields)');
   out('        }');

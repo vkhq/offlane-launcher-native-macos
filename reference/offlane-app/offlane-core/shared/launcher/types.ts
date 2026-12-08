@@ -7,6 +7,7 @@ import type { SavedFile } from '../types';
 import type { CantRun } from './cantRun';
 import type { CalcParts } from './calc/highlight';
 import type { DecimalSetting, NumberStyle } from './calc/numbers';
+import type { Rates } from './calc/rates';
 import type { CalcAnswer } from './calc/types';
 import type { ClipboardSettings, ClipKind, ExcludedApp } from './clipboard';
 import type { BindingRow } from './bindings';
@@ -21,6 +22,10 @@ import type { MoveKeys } from './moveKeys';
 import type { Walkthrough } from './walkthrough';
 import type { NoMatchChoice, NoMatchRows } from './fallbacks';
 import type { FaviconSource } from './favicons';
+import type { BluetoothSleepStatus } from './bluetoothSleep';
+import type { AlertSettings } from '../system/alerts';
+import type { GaugeId } from '../system/gauges';
+import type { SwitchStatus } from './lastWindow';
 import type { InputSource } from './inputSource';
 import type { EscapeKey, InterfaceSize, ReturnAfter, ShowOn } from './panel';
 import type { Strictness } from './rank';
@@ -45,16 +50,32 @@ export type Source =
   | 'script'
   | 'held'
   | 'run'
-  | 'hint';
+  | 'hint'
+  | 'translation'
+  | 'translate-pair'
+  | 'character'
+  | 'capture'
+  | 'menu'
+  | 'window-layout'
+  | 'window'
+  | 'travel';
 
 /** What can be done to an item: a tool opens (now, or in a background
- *  tab), a command runs, an app opens, shows in Finder or has its path
- *  copied, a file those and more, an answer and what it answers are copied,
+ *  tab), a command runs, an app opens, shows in Finder, has its path
+ *  copied or says what it is, is removed with what it left, and while it
+ *  runs is hidden, quit, quit by force or quit and opened again, a file
+ *  those and more, an answer and what it answers are copied,
  *  a quicklink is filled in, changed or deleted, or added from the library,
  *  a timer is started or cancelled, a copy kept in clipboard history is
  *  pinned or deleted, a snippet inserted, copied, changed or deleted, a
- *  row offered for held files done or opened to adjust, and any but a file
- *  can have its ranking reset. Main
+ *  row offered for held files done or opened to adjust, a translation
+ *  pasted, copied or put in place of what was selected, its languages
+ *  swapped or chosen, the two saved as a command, a character pasted or
+ *  copied, given a skin tone or search words of the person's own, a menu
+ *  item of the app in front used, an open window switched to, closed,
+ *  minimised or moved, and any but a file can have its ranking reset. Main
+ *  item of the app in front used, a journey's travel time shown, copied or
+ *  opened in Maps, and any but a file can have its ranking reset. Main
  *  runs each by id, and refuses one the item doesn't have. */
 export type ActionId =
   | 'open'
@@ -64,6 +85,12 @@ export type ActionId =
   | 'copy-file'
   | 'copy-path'
   | 'copy-name'
+  | 'show-info'
+  | 'hide-app'
+  | 'quit-app'
+  | 'restart-app'
+  | 'force-quit-app'
+  | 'remove-app'
   | 'quick-look'
   | 'open-in-tool'
   | 'quick-run'
@@ -107,7 +134,36 @@ export type ActionId =
   | 'try-again'
   | 'change-settings'
   | 'undo'
-  | 'repeat';
+  | 'repeat'
+  | 'replace-selection'
+  | 'paste-translation'
+  | 'copy-translation'
+  | 'swap-languages'
+  | 'choose-source'
+  | 'use-language'
+  | 'save-pair'
+  | 'delete-pair'
+  | 'delete-window-set'
+  | 'paste-character'
+  | 'copy-character'
+  | 'set-skin-tone'
+  | 'use-skin-tone'
+  | 'set-character-words'
+  | 'clear-recent-characters'
+  | 'press-menu-item'
+  | 'allow-accessibility'
+  | 'read-menus-again'
+  | 'switch-to-window'
+  | 'close-window'
+  | 'minimise-window'
+  | 'move-window-to-display'
+  | 'lay-out-window'
+  | 'allow-screen-recording'
+  | 'move-window-here'
+  | 'use-window-layout'
+  | 'show-travel-time'
+  | 'copy-travel-time'
+  | 'open-in-maps';
 
 /** Where an action is in the ⌘K panel, in this order: what is done to the
  *  item itself, to its file, the tools it can go to, and what can't be
@@ -385,6 +441,10 @@ export interface LauncherState {
   /** How the calculator reads and writes numbers: the Region's way, or
    *  with the decimal sign chosen in Settings › Launcher. */
   numbers: NumberStyle;
+  /** The day's exchange rates, which the calculator converts money with;
+   *  none until some have been fetched once. They may be days old where
+   *  the Mac has been offline: an answer says which day they are of. */
+  rates?: Rates;
   /** Whether clipboard history is on: its command and its scope are. */
   clipboardHistory: boolean;
   /** What is pinned to the empty launcher, and what is never listed. */
@@ -467,6 +527,10 @@ export interface LauncherSettings {
   /** Whether a screenshot or download made in the last two minutes is
    *  offered as the launcher shows (Just Now). */
   justNow: boolean;
+  /** Screenshot Finder: whether the screenshots and screen recordings on
+   *  this Mac are listed and the text in them read, to find them by. Off,
+   *  nothing of them is kept. */
+  screenshotFinder: boolean;
   /** The apps Quit All Apps leaves open, besides Finder. Chosen in the
    *  launcher, not in a settings change. */
   quitAllKeep: ExcludedApp[];
@@ -475,6 +539,35 @@ export interface LauncherSettings {
   /** The calculator's decimal sign: a comma, a point, or whichever the
    *  Mac's Region has. */
   decimalSeparator: DecimalSetting;
+  /** Whether Bluetooth is turned off as the Mac goes to sleep, and back on
+   *  as it wakes if it was on. */
+  bluetoothOffAsleep: boolean;
+  /** Window Layouts: the points left between windows laid out side by
+   *  side, and between them and the display's edges. */
+  windowGap: number;
+  screenEdgeGap: number;
+  /** Window Layouts: how many columns and rows the window grid cuts a
+   *  display into. */
+  gridColumns: number;
+  gridRows: number;
+  /** Whether an app on a disk image as it opens is offered to be copied
+   *  to Applications. */
+  installFromDiskImages: boolean;
+  /** The gauges shown in the menu bar beside Offlane's own icon, in the
+   *  order they show in; none as it starts. */
+  menuBarGauges: GaugeId[];
+  /** Which System Alerts are said: the disk nearly full, the battery low
+   *  while unplugged, the CPU busy for a while. All start on. */
+  systemAlerts: AlertSettings;
+  /** Whether an app is quit as its last window is closed. */
+  closeLastWindowQuits: boolean;
+  /** The apps that stay open as their last window closes, besides Finder
+   *  and those in the menu bar. Chosen with an app picker, not in a
+   *  settings change. */
+  lastWindowKeep: ExcludedApp[];
+  /** Whether Dismiss All Notifications may close the notifications on
+   *  screen. */
+  dismissNotifications: boolean;
 }
 
 /** Whether Offlane opens at login: macOS keeps it, and may want the person to
@@ -488,9 +581,13 @@ export type LauncherSettingsPatch = Partial<
     | 'clipboardHistory'
     | 'scriptsFolder'
     | 'quitAllKeep'
+    | 'lastWindowKeep'
     | 'moveKeys'
     | 'noMatchRows'
+    | 'systemAlerts'
   > & {
+    /** Only the alerts named change. */
+    systemAlerts: Partial<AlertSettings>;
     /** Only the list named changes: the order, or which are hidden. */
     noMatchRows: Partial<NoMatchRows>;
     /** Only the sets named change. */
@@ -528,12 +625,34 @@ export interface LauncherSettingsState extends LauncherSettings {
   permissions: PermissionRow[];
   /** Script commands: how many are listed, and why none can be, if so. */
   scripts: { count: number; problem?: string };
+  /** Screenshot Finder: how many captures it lists, and how far reading
+   *  the text in the pictures has got. All zero while it is off. */
+  screenshots: {
+    pictures: number;
+    recordings: number;
+    /** Pictures whose text is still to be read. */
+    waiting: number;
+    /** Pictures that couldn't be read. */
+    failed: number;
+  };
   /** Every row there is to offer for whatever was typed, in the order
    *  kept, each with whether it is listed. */
   noMatchChoices: NoMatchChoice[];
   /** The input sources turned on in System Settings, to choose from; none
    *  where this Mac can't say, and then none can be chosen. */
   inputSources: InputSource[];
+  /** What turning Bluetooth off during sleep needs that macOS hasn't
+   *  given, and why it can't work on this Mac, if it can't. */
+  bluetoothAsleep: BluetoothSleepStatus;
+  /** The gauges this Mac can show: none where its native part isn't
+   *  loaded, and the battery only on a Mac with one. */
+  gaugesAvailable: GaugeId[];
+  /** What quitting an app as its last window closes needs that macOS
+   *  hasn't given, and why it can't work here, if it can't. */
+  lastWindowQuits: SwitchStatus;
+  /** The same for Dismiss All Notifications, which also says when this
+   *  macOS lays notifications out in a way it doesn't know. */
+  notificationDismissal: SwitchStatus;
 }
 
 /** Channels for Settings › Launcher, sent by the main window only. */

@@ -1,5 +1,6 @@
-// Screens pushed inside the launcher panel, over the search: a list or a
-// page of text. Main makes them and the page shows them; Esc goes back. No
+// Screens pushed inside the launcher panel, over the search: a list, a
+// grid of cells or a page of text. Main makes them and the page shows them;
+// Esc goes back. No
 // Electron, Node or React imports, so both sides and the unit tests load it.
 import { MIN_MATCH, matchQuality } from './rank';
 import type { ActionId, LauncherItem, RunResult } from './types';
@@ -43,6 +44,66 @@ export interface ListView {
   detail?: 'side';
   /** A choice of what to list, which main searches by. */
   filter?: ViewFilter;
+  /** What its search field holds as it opens, for one main searches:
+   *  text main found to start with (what was selected). */
+  query?: string;
+  /** The most its search field may hold, where that is more than a search
+   *  takes: a view whose field is for text to work on. */
+  maxLength?: number;
+}
+
+/** One cell of a grid: a character or a picture, with its name. Kept small,
+ *  since a grid may hold a few thousand: what can be done to a cell is said
+ *  once, by its view (`keys`), and by `launcher:actions` for the one
+ *  selected. */
+export interface GridCell {
+  /** Its item id, run and asked about as any row's. */
+  id: string;
+  /** Its name, shown for the cell selected and read out for it. */
+  title: string;
+  /** What is drawn in it: text of a character or two. */
+  glyph?: string;
+  /** Or a picture, as a data: URL. */
+  image?: string;
+  /** Or a picture main makes and keeps, asked for by key with
+   *  `launcher.icons` once its cell shows, as a row's icon is: a grid of
+   *  thumbnails would be too large to send with them all in it. */
+  icon?: { type: 'cached'; key: string };
+}
+
+/** A group of cells under a header; one with no cells isn't shown. */
+export interface GridSection {
+  title?: string;
+  cells: GridCell[];
+}
+
+/** One of a grid's keys: what it does to the selected cell. The footer
+ *  lists them in this order, and then ⌘K, which every grid has. */
+export interface GridKey {
+  /** As symbols: `["↵"]`, `["⌘", "C"]`. */
+  keys: string[];
+  action: ActionId;
+  /** What the footer calls it: "Paste". */
+  label: string;
+}
+
+export interface GridView {
+  type: 'grid';
+  title: string;
+  /** How many cells are in each row. Main says, so that every face lays
+   *  the cells out, and moves between them, alike (grid.ts). */
+  columns: number;
+  sections: GridSection[];
+  /** What ↵ and its other keys do to the selected cell. */
+  keys: GridKey[];
+  /** Main searches it (`launcher.gridSearch`) as what is typed changes. A
+   *  grid without this has no search field: its cells are all there is. */
+  search?: 'main';
+  searchPlaceholder?: string;
+  /** A choice of what to show (⌘P), which main searches by. */
+  filter?: ViewFilter;
+  /** What is said in place of its cells when it has none. */
+  empty?: string;
 }
 
 export interface DetailView {
@@ -95,6 +156,9 @@ export type FormField = FieldBase &
         multiline?: boolean;
         /** The most it may hold, where that is more than usual. */
         maxLength?: number;
+        /** A password: what is typed shows as dots, on one line, and a face
+         *  keeps it nowhere once the form has gone. */
+        secret?: boolean;
       }
     /** Words, with commas between. */
     | { kind: 'tags'; value: string; placeholder?: string }
@@ -168,7 +232,7 @@ export function checkForm(
   return checked;
 }
 
-export type LauncherView = ListView | DetailView | FormView;
+export type LauncherView = ListView | GridView | DetailView | FormView;
 
 /** A change to a view that is open, from main (`launcher:view-patch`). */
 export type ViewPatch = { viewId: string } & (
@@ -177,6 +241,12 @@ export type ViewPatch = { viewId: string } & (
   /** More of a detail view's plain text. */
   | { op: 'append-text'; payload: string }
   | { op: 'set-items'; payload: ViewSection[] }
+  /** A grid's cells, in place of those it had. */
+  | { op: 'set-cells'; payload: GridSection[] }
+  /** What a list's search field holds, and its filter's choice, changed
+   *  by main: the rows for them follow in a patch of their own, so the
+   *  face doesn't search again for it. */
+  | { op: 'set-search'; payload: { query: string; filter?: string } }
 );
 
 /** An open view, with what was typed in it and which row is selected (null
@@ -219,7 +289,7 @@ export function stackReducer(
         {
           viewId: action.viewId,
           view: action.view,
-          query: '',
+          query: action.view.type === 'list' ? (action.view.query ?? '') : '',
           selectedId: null,
         },
       ];
@@ -235,12 +305,26 @@ export function stackReducer(
       return onTop({ values: action.values });
     case 'filter':
       return onTop({ filter: action.filter, selectedId: null });
-    case 'patch':
-      return stack.map((open) =>
-        open.viewId === action.patch.viewId
-          ? { ...open, view: applyPatch(open.view, action.patch) }
-          : open,
-      );
+    case 'patch': {
+      const { patch } = action;
+      return stack.map((open) => {
+        if (open.viewId !== patch.viewId) return open;
+        // What is typed and chosen is the open view's, not the view's own.
+        if (patch.op === 'set-search') {
+          if (open.view.type !== 'list' && open.view.type !== 'grid') {
+            return open;
+          }
+          const { query, filter } = patch.payload;
+          return {
+            ...open,
+            query,
+            ...(filter !== undefined && { filter }),
+            selectedId: null,
+          };
+        }
+        return { ...open, view: applyPatch(open.view, patch) };
+      });
+    }
   }
 }
 
@@ -259,6 +343,11 @@ export function applyPatch(view: LauncherView, patch: ViewPatch): LauncherView {
         : view;
     case 'set-items':
       return view.type === 'list' ? { ...view, sections: patch.payload } : view;
+    case 'set-cells':
+      return view.type === 'grid' ? { ...view, sections: patch.payload } : view;
+    // Nothing of the view itself changes (see stackReducer).
+    case 'set-search':
+      return view;
   }
 }
 

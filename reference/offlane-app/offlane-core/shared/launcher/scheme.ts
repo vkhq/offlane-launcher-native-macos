@@ -1,9 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A colour scheme of the launcher: one set of its colour tokens for light
 // and one for dark, as plain data that a file or a link can carry and that
 // both launchers draw by. What a scheme holds, whether one is well formed,
 // whether its text can be read, and how it is written out, are all decided
-// here. No Electron, Node or React imports, so both pages, main and the
-// unit tests load it.
+// here. No Electron, Node or React imports, so the core, every face's pages
+// and the unit tests load it.
 
 /** The launcher's colour tokens a scheme sets, each `--color-launcher-<name>`
  *  in the launcher's CSS, where what each is for is written. */
@@ -65,7 +66,7 @@ export const isAppearance = (raw: unknown): raw is Appearance =>
 /** The longest name a scheme has. */
 export const MAX_SCHEME_NAME = 40;
 
-/** A scheme's id: a built-in's word, or `custom-` and what main made. */
+/** A scheme's id: a built-in's word, or `custom-` and what the core made. */
 const SCHEME_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export const isSchemeId = (raw: unknown): raw is string =>

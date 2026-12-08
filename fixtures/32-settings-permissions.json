@@ -97,7 +97,39 @@
    "ctrlNP": true,
    "ctrlJK": false
   },
-  "decimalSeparator": "system"
+  "decimalSeparator": "system",
+  "screenshots": {
+   "pictures": 0,
+   "recordings": 0,
+   "waiting": 0,
+   "failed": 0
+  },
+  "bluetoothAsleep": {
+   "missing": []
+  },
+  "gaugesAvailable": [],
+  "lastWindowQuits": {
+   "missing": []
+  },
+  "notificationDismissal": {
+   "missing": []
+  },
+  "screenshotFinder": false,
+  "bluetoothOffAsleep": false,
+  "windowGap": 0,
+  "screenEdgeGap": 0,
+  "gridColumns": 6,
+  "gridRows": 4,
+  "installFromDiskImages": false,
+  "menuBarGauges": [],
+  "systemAlerts": {
+   "disk": true,
+   "battery": true,
+   "cpu": true
+  },
+  "closeLastWindowQuits": false,
+  "lastWindowKeep": [],
+  "dismissNotifications": false
  },
  "viewport": {
   "width": 820,

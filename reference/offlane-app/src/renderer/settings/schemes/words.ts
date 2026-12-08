@@ -3,7 +3,7 @@ import type {
   Appearance,
   SchemeMode,
   SchemeToken,
-} from '../../../shared/launcher/scheme';
+} from 'offlane-core/shared/launcher/scheme';
 
 /** What each colour is called in the editor, in the order they are listed. */
 export const TOKEN_LABELS: Record<SchemeToken, string> = {
