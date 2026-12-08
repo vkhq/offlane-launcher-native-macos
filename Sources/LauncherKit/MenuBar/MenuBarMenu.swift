@@ -15,6 +15,12 @@ public enum MenuBarMenu {
         case cancelTimer(id: String)
         case pauseClipboard
         case resumeClipboard
+        /// Puts every microphone back as it was before they were muted.
+        case unmuteMics
+        /// Lets the Mac sleep again.
+        case stopAwake
+        /// A gauge's Test Connection: `launcher.testConnection`.
+        case testConnection
         case settings
         case quit
     }
@@ -28,6 +34,8 @@ public enum MenuBarMenu {
         case command(String, Command, hotkey: String? = nil)
         /// A timer: its name and what is left, and Cancel in its submenu.
         case timer(String, cancel: Command)
+        /// An entry whose submenu lists `entries`.
+        indirect case submenu(String, [Entry])
         case separator
     }
 
@@ -36,6 +44,35 @@ public enum MenuBarMenu {
     public static let pauseMinutes = 5
 
     public static let productName = "Offlane Launcher"
+
+    /// Beside the icon while every microphone is muted, in red: words, so
+    /// VoiceOver says what it means.
+    public static let micsMutedSign = "Mic Off"
+
+    /// What the icon says when the pointer rests on it, and to VoiceOver.
+    public static func toolTip(micsMuted: Bool) -> String {
+        micsMuted ? "\(productName): Microphones Muted" : productName
+    }
+
+    /// The links the menu's Stop Staying Awake and Unmute All Microphones
+    /// open (`launcher.deepLink`): the core's own commands, run by it.
+    public static let stopAwakeLink = "offlane://run/command:system-stay-awake-stop"
+    public static let unmuteMicsLink = "offlane://run/command:unmute-microphones"
+
+    /// The longest name shown whole in a menu.
+    static let maxName = 40
+
+    /// A long name loses its middle, so its ending still tells what it is.
+    public static func menuName(_ name: String) -> String {
+        let letters = Array(name.unicodeScalars)
+        guard letters.count > maxName else { return name }
+        let half = (maxName - 1) / 2
+        var short = String.UnicodeScalarView()
+        short.append(contentsOf: letters[..<(maxName - 1 - half)])
+        short.append("…")
+        short.append(contentsOf: letters[(letters.count - half)...])
+        return String(short)
+    }
 
     /// The entries, from what the core listed (nil: it hasn't answered),
     /// the launcher's hotkey and whether it is held, and what to say of the
@@ -55,6 +92,15 @@ public enum MenuBarMenu {
                 let title = timer.ends.isEmpty ? timer.name : "\(timer.name) — ends at \(timer.ends)"
                 entries.append(.timer(title, cancel: .cancelTimer(id: timer.id)))
             }
+        }
+        if let awake = menu?.awake, !awake.isEmpty {
+            entries.append(.separator)
+            entries.append(.submenu(menuName(awake), [.command("Stop Staying Awake", .stopAwake)]))
+        }
+        if menu?.micsMuted == true {
+            entries.append(.separator)
+            entries.append(.heading("Microphones Muted"))
+            entries.append(.command("Unmute All Microphones", .unmuteMics))
         }
         switch menu?.clipboard {
         case .paused?:
@@ -80,7 +126,8 @@ extension Contract.LauncherMenu {
     public init(_ state: Contract.LauncherMenuState) {
         self.init(
             downloads: state.downloads, timers: state.timers, clipboard: state.clipboard,
-            hotkey: state.hotkey, runs: state.runs, background: state.background)
+            hotkey: state.hotkey, runs: state.runs, awake: state.awake, micsMuted: state.micsMuted,
+            background: state.background)
     }
 }
 

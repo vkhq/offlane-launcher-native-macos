@@ -69,6 +69,9 @@ writeFileSync(
     `export { forThisShow, sortAnswer } from ${from('shared/launcher/pictures')};`,
     `export { overlayOf, overlayKind, overlaySize, overlayAnchor, overlayBounds, overlayPress, overlayInput, gridKeyOf, gridCoverLabel } from ${from('shared/launcher/overlay')};`,
     `export { cellAt } from 'offlane-core/shared/windows/grid';`,
+    `export { gaugeLinesOf, gaugeMenuOf, gaugeTitle } from ${from('shared/launcher/gauges')};`,
+    `export { gaugeMenuItems } from ${from('main/launcher/screen/gauges')};`,
+    `export { menuName, trayTitle, trayToolTip, MICS_MUTED_SIGN } from ${from('main/launcher/screen/trayMenu')};`,
   ].join('\n'),
 );
 const bundle = join(work, 'rules.mjs');
@@ -912,9 +915,57 @@ const overlays = (() => {
   return { views, keys, labels, cells };
 })();
 
+// The menu bar's gauges, their menus, and the names and sign the menu
+// bar's menus show (gauges.ts, trayMenu.ts).
+const menuBar = (() => {
+  const { gaugeLinesOf, gaugeMenuOf, gaugeTitle, gaugeMenuItems, menuName, trayTitle, trayToolTip, MICS_MUTED_SIGN } = rules;
+  const given = [
+    { id: 'memory', title: '61%', level: 0.61, label: 'Memory 61%' },
+    { id: 'cpu', title: '12%', level: 1.7, label: 'CPU 12%' },
+    { id: 'disk', title: '1%', level: 0, label: 'Disk' },
+    { id: 'cpu', title: '99%', level: 0.99, label: 'CPU again' },
+    { id: 'network', title: '↓ 1.2 MB/s ↑ 4 KB/s'.repeat(3), level: null, label: 'Network '.repeat(20) },
+    { id: 'battery', title: '2:15', level: -1, label: 'Battery 2:15 left' },
+  ];
+  const lines = gaugeLinesOf(given);
+  const titles = lines.map((line) => ({ line, title: gaugeTitle(line) }));
+  const menus = [
+    ['cpu', { id: 'cpu', title: 'CPU', lines: ['System 4%', 'User 8%', 'Idle 88%'], apps: [{ name: 'Safari', value: '12%' }, { name: 'Xcode & Simulator', value: '9%' }, { name: 'a', value: '1' }, { name: 'b', value: '1' }, { name: 'c', value: '1' }, { name: 'd', value: '1' }] }],
+    ['network', { id: 'network', title: 'Network', lines: Array.from({ length: 14 }, (_, i) => `Line ${i}`), apps: [], test: { running: false, last: 'Down 120 Mbps, Up 20 Mbps, 10:02' } }],
+    ['network', { id: 'network', title: 'Network', lines: [], apps: [], test: { running: true, last: null } }],
+    ['memory', { id: 'memory', title: 'Memory', lines: ['Used 9.8 GB of 16 GB'], apps: [], test: { running: false, last: null } }],
+    ['battery', { id: 'cpu', title: 'CPU', lines: [], apps: [] }],
+  ].map(([id, data]) => {
+    const menu = gaugeMenuOf(data, id);
+    const items = gaugeMenuItems(id, menu, { testConnection() {}, openSettings() {} }).map(({ type, label, enabled, click }) => ({
+      type: type ?? 'normal',
+      ...(label !== undefined && { label: label.replaceAll('&&', '&') }),
+      enabled: enabled ?? true,
+      click: click !== undefined,
+    }));
+    return { id, data, menu, items };
+  });
+  const unread = gaugeMenuItems('battery', null, { testConnection() {}, openSettings() {} }).map(({ type, label }) => ({ type: type ?? 'normal', label }));
+  const names = ['Short', 'A Very Long Name Of A Timer That Goes On And On', '😀'.repeat(45), 'x'.repeat(40), 'y'.repeat(41)].map((name) => ({
+    name,
+    short: menuName(name).replaceAll('&&', '&'),
+  }));
+  return {
+    lines,
+    titles,
+    menus,
+    unread,
+    names,
+    sign: MICS_MUTED_SIGN,
+    titlesBeside: [['', false], ['', true], ['4:59', true]].map(([text, muted]) => ({ text, muted, title: trayTitle(text, muted) })),
+    toolTips: [false, true].map((muted) => ({ muted, tip: trayToolTip('Offlane Launcher', muted) })),
+  };
+})();
+
 const golden = {
   generatedBy: 'scripts/gen-golden-keys.mjs',
   overlays,
+  menuBar,
   pictures,
   grid,
   listField,

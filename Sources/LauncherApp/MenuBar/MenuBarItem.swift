@@ -28,11 +28,15 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
     private var away: String?
     private var asking: Task<Void, Never>?
 
+    /// Whether every microphone is muted: the red sign beside the icon.
+    private(set) var micsMuted = false
+
     init(statusBar: NSStatusBar = .system) {
-        statusItem = statusBar.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = statusBar.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         if let button = statusItem.button {
             button.image = Self.icon()
+            button.imagePosition = .imageOnly
             button.toolTip = Self.productName
             button.setAccessibilityLabel(Self.productName)
         }
@@ -79,18 +83,64 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
     /// The core's answer: drawn if it changed anything (the menu may still
     /// be open).
     func take(_ answer: Contract.LauncherMenu) {
+        setMicsMuted(answer.micsMuted == true)
         guard answer != listed else { return }
         listed = answer
         rebuild()
     }
 
+    /// The red "Mic Off" beside the icon while every microphone is muted
+    /// (in the menu bar's own font, as the title a menu bar item takes),
+    /// and the tooltip that says so.
+    func setMicsMuted(_ muted: Bool) {
+        guard muted != micsMuted || statusItem.button?.toolTip == nil else { return }
+        micsMuted = muted
+        guard let button = statusItem.button else { return }
+        if muted {
+            button.attributedTitle = NSAttributedString(
+                string: " \(MenuBarMenu.micsMutedSign)",
+                attributes: [.foregroundColor: NSColor.systemRed, .font: NSFont.menuBarFont(ofSize: 0)])
+            button.imagePosition = .imageLeading
+        } else {
+            button.title = ""
+            button.imagePosition = .imageOnly
+        }
+        let tip = MenuBarMenu.toolTip(micsMuted: muted)
+        button.toolTip = tip
+        button.setAccessibilityLabel(tip)
+    }
+
     /// The menu's items from the entries.
     private func rebuild() {
         menu.removeAllItems()
-        for entry in entries { menu.addItem(item(entry)) }
+        for item in builder.items(entries) { menu.addItem(item) }
     }
 
-    private func item(_ entry: MenuBarMenu.Entry) -> NSMenuItem {
+    private lazy var builder = MenuBuilder { [weak self] command in self?.onCommand(command) }
+
+    /// Black on transparent and marked as a template, so macOS draws it to
+    /// suit the menu bar. Loaded from the app's resources, where the @2x
+    /// beside it is found by name.
+    static func icon(bundle: Bundle = .main) -> NSImage? {
+        let image = bundle.image(forResource: "trayTemplate")
+            ?? NSImage(systemSymbolName: "command", accessibilityDescription: productName)
+        image?.isTemplate = true
+        return image
+    }
+}
+
+/// Menu items from the menus' entries, each command handed to `chosen`.
+@MainActor
+final class MenuBuilder: NSObject {
+    private let chosen: (MenuBarMenu.Command) -> Void
+
+    init(_ chosen: @escaping (MenuBarMenu.Command) -> Void) {
+        self.chosen = chosen
+    }
+
+    func items(_ entries: [MenuBarMenu.Entry]) -> [NSMenuItem] { entries.map(item) }
+
+    func item(_ entry: MenuBarMenu.Entry) -> NSMenuItem {
         switch entry {
         case .separator:
             return .separator()
@@ -101,7 +151,7 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         case .heading(let text):
             return .sectionHeader(title: text)
         case .command(let title, let command, let hotkey):
-            let item = NSMenuItem(title: title, action: #selector(chosen(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: title, action: #selector(picked(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = Box(command)
             if let hotkey, let key = MenuBarKey.equivalent(hotkey) {
@@ -121,35 +171,32 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         case .timer(let title, let cancel):
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             let submenu = NSMenu(title: title)
-            let cancelItem = NSMenuItem(title: "Cancel", action: #selector(chosen(_:)), keyEquivalent: "")
+            let cancelItem = NSMenuItem(title: "Cancel", action: #selector(picked(_:)), keyEquivalent: "")
             cancelItem.target = self
             cancelItem.representedObject = Box(cancel)
             cancelItem.setAccessibilityLabel("Cancel \(title)")
             submenu.addItem(cancelItem)
             item.submenu = submenu
             return item
+        case .submenu(let title, let entries):
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            let submenu = NSMenu(title: title)
+            submenu.autoenablesItems = false
+            for one in items(entries) { submenu.addItem(one) }
+            item.submenu = submenu
+            return item
         }
     }
 
-    @objc private func chosen(_ sender: NSMenuItem) {
+    @objc private func picked(_ sender: NSMenuItem) {
         guard let command = (sender.representedObject as? Box)?.command else { return }
-        onCommand(command)
+        chosen(command)
     }
 
     /// A command kept on its menu item.
     private final class Box: NSObject {
         let command: MenuBarMenu.Command
         init(_ command: MenuBarMenu.Command) { self.command = command }
-    }
-
-    /// Black on transparent and marked as a template, so macOS draws it to
-    /// suit the menu bar. Loaded from the app's resources, where the @2x
-    /// beside it is found by name.
-    static func icon(bundle: Bundle = .main) -> NSImage? {
-        let image = bundle.image(forResource: "trayTemplate")
-            ?? NSImage(systemSymbolName: "command", accessibilityDescription: productName)
-        image?.isTemplate = true
-        return image
     }
 }
 

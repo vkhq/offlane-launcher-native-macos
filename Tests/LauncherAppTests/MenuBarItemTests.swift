@@ -91,6 +91,51 @@ final class MenuBarItemTests: XCTestCase {
         XCTAssertNil(MenuBarKey.equivalent("Hyper+K"))
     }
 
+    /// While every microphone is muted: the red sign beside the icon, the
+    /// tooltip that says so, and Unmute All Microphones in the menu.
+    func testTheSignWhileMicrophonesAreMuted() throws {
+        let item = MenuBarItem()
+        defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
+        var commands: [MenuBarMenu.Command] = []
+        item.onCommand = { commands.append($0) }
+        var muted = FakeScenario.sampleMenu
+        muted.micsMuted = true
+        item.take(muted)
+        let button = try XCTUnwrap(item.statusItem.button)
+        XCTAssertEqual(button.title, " Mic Off")
+        XCTAssertEqual(button.toolTip, "Offlane Launcher: Microphones Muted")
+        let unmute = try XCTUnwrap(item.menu.items.first { $0.title == "Unmute All Microphones" })
+        _ = unmute.target?.perform(unmute.action, with: unmute)
+        XCTAssertEqual(commands, [.unmuteMics])
+        item.take(FakeScenario.sampleMenu)
+        XCTAssertEqual(button.title, "")
+        XCTAssertEqual(button.toolTip, "Offlane Launcher")
+        XCTAssertFalse(item.menu.items.contains { $0.title == "Unmute All Microphones" })
+    }
+
+    /// The gauges: an item each, in the core's order, saying its name and
+    /// reading; its menu as the core answers, with Test Connection for the
+    /// network's.
+    func testTheGauges() throws {
+        let gauges = GaugeItems()
+        defer { gauges.clear() }
+        gauges.sync([
+            Contract.GaugeLine(id: "cpu", title: "12%", label: "CPU 12%", level: 0.12),
+            Contract.GaugeLine(id: "network", title: "↓ 1 MB/s ↑ 4 KB/s", label: "Network"),
+            Contract.GaugeLine(id: "disk", title: "1%", label: "Disk"),
+        ])
+        XCTAssertEqual(gauges.ids, ["cpu", "network"])
+        gauges.askMenu = { id in
+            Contract.GaugeMenu(
+                id: Contract.LauncherSettingsStateGaugesAvailable(rawValue: id), title: "Network", lines: ["Wi-Fi"], apps: [],
+                test: Contract.GaugeMenuTest(running: false))
+        }
+        gauges.sync([Contract.GaugeLine(id: "network", title: "↓ 2 MB/s ↑ 4 KB/s", label: "Network")])
+        XCTAssertEqual(gauges.ids, ["network"])
+        gauges.clear()
+        XCTAssertEqual(gauges.ids, [])
+    }
+
     static func titles(_ menu: NSMenu) -> [String] {
         menu.items.map { $0.isSeparatorItem ? "—" : $0.title }
     }

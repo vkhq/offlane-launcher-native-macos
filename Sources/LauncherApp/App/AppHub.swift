@@ -25,6 +25,8 @@ final class AppHub: ScreenHost {
     private(set) var current: Contract.LauncherSettingsState?
     /// The run the core follows, as it last went (no picture of it yet: noted).
     private(set) var followed: Contract.PillView?
+    /// The menu bar's gauges, as the core says them.
+    let gauges = GaugeItems()
     /// The overlays the core asks the screen for.
     private(set) lazy var overlays = makeOverlays()
     /// Says a run's note while the panel isn't up (tests set their own).
@@ -59,7 +61,9 @@ final class AppHub: ScreenHost {
         screen.host = self
         screen.onLauncherHotkey = { panel.toggle() }
         screen.onDetached = { [weak self] in
+            // Nothing would keep them up to date.
             self?.overlays.hideAll()
+            self?.gauges.clear()
             NSLog("Offlane Launcher: another launcher is Offlane's screen now")
         }
         screen.onError = { error in NSLog("Offlane Launcher: \(error)") }
@@ -100,9 +104,13 @@ final class AppHub: ScreenHost {
             let away = self.link.isAway ? self.link.statusLine : nil
             self.menuBar.setAway(away)
             self.settingsModel.setAway(away)
-            if self.link.isAway { self.overlays.hideAll() }
+            if self.link.isAway {
+                self.overlays.hideAll()
+                self.gauges.clear()
+            }
             if case .connected = status {
                 self.settings.load()
+                self.askGauges()
                 self.screen.reattached()
             }
         }
@@ -113,12 +121,19 @@ final class AppHub: ScreenHost {
                 self.menuBar.take(Contract.LauncherMenu(state))
                 return
             }
+            if topic == "launcher:gauges" {
+                if let lines = try? data.decode([Contract.GaugeLine].self) { self.gauges.sync(lines) }
+                return
+            }
             self.settings.event(topic, data: data)
         }
         let away = link.isAway ? link.statusLine : nil
         menuBar.setAway(away)
         settingsModel.setAway(away)
-        if case .connected = link.status { settings.load() }
+        if case .connected = link.status {
+            settings.load()
+            askGauges()
+        }
         screen.report(Contract.LauncherScreenContext(openAtLogin: Self.login(LoginItem.state)))
 
         // The menu.
@@ -128,6 +143,11 @@ final class AppHub: ScreenHost {
             return try? await connection.call(Contract.Methods.Menu.self, Contract.MenuParams(hotkey: hotkey))
         }
         menuBar.onCommand = { [weak self] command in self?.menuCommand(command) }
+        gauges.onCommand = { [weak self] command in self?.menuCommand(command) }
+        gauges.askMenu = { id in
+            try? await connection.call(
+                Contract.Methods.GaugeMenu.self, Contract.GaugeMenuParams(id: Contract.LauncherSettingsStateGaugesAvailable(rawValue: id)))
+        }
         hotkeysChanged()
     }
 
@@ -161,6 +181,19 @@ final class AppHub: ScreenHost {
         settingsModel.refresh()
     }
 
+    /// The gauges as they are now; each change after comes on their topic.
+    private func askGauges() {
+        let connection = link.connection
+        Task { [weak self] in
+            do {
+                let lines = try await connection.call(Contract.Methods.Gauges.self, Contract.Nothing())
+                self?.gauges.sync(lines)
+            } catch {
+                NSLog("Offlane Launcher: the gauges couldn't be asked for: \(error)")
+            }
+        }
+    }
+
     /// The walkthrough's page set a hotkey: the next settings say whether
     /// it was taken.
     private var walkSetHotkey = false
@@ -188,6 +221,12 @@ final class AppHub: ScreenHost {
             call { _ = try await connection.call(Contract.Methods.PauseClipboard.self, Contract.Nothing()) }
         case .resumeClipboard:
             call { _ = try await connection.call(Contract.Methods.ResumeClipboard.self, Contract.Nothing()) }
+        case .unmuteMics:
+            call { _ = try await connection.call(Contract.Methods.DeepLink.self, Contract.DeepLinkParams(url: MenuBarMenu.unmuteMicsLink)) }
+        case .stopAwake:
+            call { _ = try await connection.call(Contract.Methods.DeepLink.self, Contract.DeepLinkParams(url: MenuBarMenu.stopAwakeLink)) }
+        case .testConnection:
+            call { _ = try await connection.call(Contract.Methods.TestConnection.self, Contract.Nothing()) }
         case .settings:
             showSettings()
         case .quit:

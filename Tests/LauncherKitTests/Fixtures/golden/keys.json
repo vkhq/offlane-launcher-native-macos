@@ -1556,6 +1556,583 @@
    }
   ]
  },
+ "menuBar": {
+  "lines": [
+   {
+    "id": "memory",
+    "title": "61%",
+    "level": 0.61,
+    "label": "Memory 61%"
+   },
+   {
+    "id": "cpu",
+    "title": "12%",
+    "level": 1,
+    "label": "CPU 12%"
+   },
+   {
+    "id": "network",
+    "title": "↓ 1.2 MB/s ↑ 4 KB/s↓ 1.2 MB/s ↑ 4 KB/s↓ ",
+    "level": null,
+    "label": "Network Network Network Network Network Network Network Network Network Network Network Network Netw"
+   },
+   {
+    "id": "battery",
+    "title": "2:15",
+    "level": 0,
+    "label": "Battery 2:15 left"
+   }
+  ],
+  "titles": [
+   {
+    "line": {
+     "id": "memory",
+     "title": "61%",
+     "level": 0.61,
+     "label": "Memory 61%"
+    },
+    "title": "Memory 61%"
+   },
+   {
+    "line": {
+     "id": "cpu",
+     "title": "12%",
+     "level": 1,
+     "label": "CPU 12%"
+    },
+    "title": "CPU 12%"
+   },
+   {
+    "line": {
+     "id": "network",
+     "title": "↓ 1.2 MB/s ↑ 4 KB/s↓ 1.2 MB/s ↑ 4 KB/s↓ ",
+     "level": null,
+     "label": "Network Network Network Network Network Network Network Network Network Network Network Network Netw"
+    },
+    "title": "↓ 1.2 MB/s ↑ 4 KB/s↓ 1.2 MB/s ↑ 4 KB/s↓ "
+   },
+   {
+    "line": {
+     "id": "battery",
+     "title": "2:15",
+     "level": 0,
+     "label": "Battery 2:15 left"
+    },
+    "title": "Battery 2:15"
+   }
+  ],
+  "menus": [
+   {
+    "id": "cpu",
+    "data": {
+     "id": "cpu",
+     "title": "CPU",
+     "lines": [
+      "System 4%",
+      "User 8%",
+      "Idle 88%"
+     ],
+     "apps": [
+      {
+       "name": "Safari",
+       "value": "12%"
+      },
+      {
+       "name": "Xcode & Simulator",
+       "value": "9%"
+      },
+      {
+       "name": "a",
+       "value": "1"
+      },
+      {
+       "name": "b",
+       "value": "1"
+      },
+      {
+       "name": "c",
+       "value": "1"
+      },
+      {
+       "name": "d",
+       "value": "1"
+      }
+     ]
+    },
+    "menu": {
+     "id": "cpu",
+     "title": "CPU",
+     "lines": [
+      "System 4%",
+      "User 8%",
+      "Idle 88%"
+     ],
+     "apps": [
+      {
+       "name": "Safari",
+       "value": "12%"
+      },
+      {
+       "name": "Xcode & Simulator",
+       "value": "9%"
+      },
+      {
+       "name": "a",
+       "value": "1"
+      },
+      {
+       "name": "b",
+       "value": "1"
+      },
+      {
+       "name": "c",
+       "value": "1"
+      }
+     ]
+    },
+    "items": [
+     {
+      "type": "header",
+      "label": "CPU",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "System 4%",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "User 8%",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Idle 88%",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "separator",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "header",
+      "label": "Using the Most",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Safari: 12%",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Xcode & Simulator: 9%",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "a: 1",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "b: 1",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "c: 1",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "separator",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Launcher Settings…",
+      "enabled": true,
+      "click": true
+     }
+    ]
+   },
+   {
+    "id": "network",
+    "data": {
+     "id": "network",
+     "title": "Network",
+     "lines": [
+      "Line 0",
+      "Line 1",
+      "Line 2",
+      "Line 3",
+      "Line 4",
+      "Line 5",
+      "Line 6",
+      "Line 7",
+      "Line 8",
+      "Line 9",
+      "Line 10",
+      "Line 11",
+      "Line 12",
+      "Line 13"
+     ],
+     "apps": [],
+     "test": {
+      "running": false,
+      "last": "Down 120 Mbps, Up 20 Mbps, 10:02"
+     }
+    },
+    "menu": {
+     "id": "network",
+     "title": "Network",
+     "lines": [
+      "Line 0",
+      "Line 1",
+      "Line 2",
+      "Line 3",
+      "Line 4",
+      "Line 5",
+      "Line 6",
+      "Line 7",
+      "Line 8",
+      "Line 9",
+      "Line 10",
+      "Line 11"
+     ],
+     "apps": [],
+     "test": {
+      "running": false,
+      "last": "Down 120 Mbps, Up 20 Mbps, 10:02"
+     }
+    },
+    "items": [
+     {
+      "type": "header",
+      "label": "Network",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 0",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 1",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 2",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 3",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 4",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 5",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 6",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 7",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 8",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 9",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 10",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Line 11",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "separator",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Test Connection",
+      "enabled": true,
+      "click": true
+     },
+     {
+      "type": "normal",
+      "label": "Last Test: Down 120 Mbps, Up 20 Mbps, 10:02",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "separator",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Launcher Settings…",
+      "enabled": true,
+      "click": true
+     }
+    ]
+   },
+   {
+    "id": "network",
+    "data": {
+     "id": "network",
+     "title": "Network",
+     "lines": [],
+     "apps": [],
+     "test": {
+      "running": true,
+      "last": null
+     }
+    },
+    "menu": {
+     "id": "network",
+     "title": "Network",
+     "lines": [],
+     "apps": [],
+     "test": {
+      "running": true,
+      "last": null
+     }
+    },
+    "items": [
+     {
+      "type": "header",
+      "label": "Network",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "separator",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Testing Connection…",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "separator",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Launcher Settings…",
+      "enabled": true,
+      "click": true
+     }
+    ]
+   },
+   {
+    "id": "memory",
+    "data": {
+     "id": "memory",
+     "title": "Memory",
+     "lines": [
+      "Used 9.8 GB of 16 GB"
+     ],
+     "apps": [],
+     "test": {
+      "running": false,
+      "last": null
+     }
+    },
+    "menu": {
+     "id": "memory",
+     "title": "Memory",
+     "lines": [
+      "Used 9.8 GB of 16 GB"
+     ],
+     "apps": []
+    },
+    "items": [
+     {
+      "type": "header",
+      "label": "Memory",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Used 9.8 GB of 16 GB",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "separator",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Launcher Settings…",
+      "enabled": true,
+      "click": true
+     }
+    ]
+   },
+   {
+    "id": "battery",
+    "data": {
+     "id": "cpu",
+     "title": "CPU",
+     "lines": [],
+     "apps": []
+    },
+    "menu": null,
+    "items": [
+     {
+      "type": "header",
+      "label": "Battery",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "It couldn’t be read just now.",
+      "enabled": false,
+      "click": false
+     },
+     {
+      "type": "separator",
+      "enabled": true,
+      "click": false
+     },
+     {
+      "type": "normal",
+      "label": "Launcher Settings…",
+      "enabled": true,
+      "click": true
+     }
+    ]
+   }
+  ],
+  "unread": [
+   {
+    "type": "header",
+    "label": "Battery"
+   },
+   {
+    "type": "normal",
+    "label": "It couldn’t be read just now."
+   },
+   {
+    "type": "separator"
+   },
+   {
+    "type": "normal",
+    "label": "Launcher Settings…"
+   }
+  ],
+  "names": [
+   {
+    "name": "Short",
+    "short": "Short"
+   },
+   {
+    "name": "A Very Long Name Of A Timer That Goes On And On",
+    "short": "A Very Long Name Of …That Goes On And On"
+   },
+   {
+    "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "short": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀…😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+   },
+   {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "short": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   {
+    "name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "short": "yyyyyyyyyyyyyyyyyyyy…yyyyyyyyyyyyyyyyyyy"
+   }
+  ],
+  "sign": "Mic Off",
+  "titlesBeside": [
+   {
+    "text": "",
+    "muted": false,
+    "title": ""
+   },
+   {
+    "text": "",
+    "muted": true,
+    "title": " \u001b[31mMic Off\u001b[0m"
+   },
+   {
+    "text": "4:59",
+    "muted": true,
+    "title": " \u001b[31mMic Off\u001b[0m 4:59"
+   }
+  ],
+  "toolTips": [
+   {
+    "muted": false,
+    "tip": "Offlane Launcher"
+   },
+   {
+    "muted": true,
+    "tip": "Offlane Launcher: Microphones Muted"
+   }
+  ]
+ },
  "pictures": {
   "shows": [
    {
