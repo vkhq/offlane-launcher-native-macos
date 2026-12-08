@@ -8,7 +8,8 @@ public struct ChoiceMenu: Equatable, Sendable {
     public struct Option: Equatable, Sendable {
         public let value: String
         public let label: String
-        /// Shown at the right, and ruled off from what follows.
+        /// Shown at the right; a rule ends the choices set apart by one
+        /// (`ruledAfter`).
         public let note: String?
         /// Its picture (an app's icon) before its label, if the options have
         /// pictures (Dropdown.tsx's AppPicture).
@@ -82,7 +83,7 @@ public struct ChoiceMenu: Equatable, Sendable {
     /// Whether a rule follows the option at this index.
     public func ruled(_ index: Int) -> Bool {
         let shown = self.shown
-        return shown.indices.contains(index) && shown[index].note != nil && index < shown.count - 1
+        return FormRules.ruledAfter(shown.map(\.note), index)
     }
 
     /// How tall it wants to be: the filter, the padding, its rows (or "No
@@ -90,7 +91,7 @@ public struct ChoiceMenu: Equatable, Sendable {
     public var height: Double {
         let shown = self.shown
         let rows = shown.isEmpty ? Double(Look.choiceNone) : Double(shown.count) * Double(Look.choiceRow)
-        let rules = Double(shown.dropLast().filter { $0.note != nil }.count) * Double(Look.choiceRule)
+        let rules = Double(FormRules.ruleCount(shown.map(\.note))) * Double(Look.choiceRule)
         return min(
             Double(Look.choiceMaxHeight),
             Double(Look.choiceSearch) + 2 * Double(Look.choicePadding) + rows + rules)

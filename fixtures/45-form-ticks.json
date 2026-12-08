@@ -1,0 +1,48 @@
+{
+ "title": "A form of ticks alone: Remove App…",
+ "pushView": {
+  "viewId": "v14",
+  "view": {
+   "type": "form",
+   "title": "Remove Pixelmator Pro",
+   "submit": "Move to Trash",
+   "fields": [
+    {
+     "id": "app",
+     "kind": "checkbox",
+     "label": "Pixelmator Pro.app",
+     "hint": "/Applications/Pixelmator Pro.app — 812 MB",
+     "value": true
+    },
+    {
+     "id": "caches",
+     "kind": "checkbox",
+     "label": "~/Library/Caches/com.pixelmatorteam.pixelmator.x",
+     "hint": "214 MB",
+     "value": true
+    },
+    {
+     "id": "support",
+     "kind": "checkbox",
+     "label": "~/Library/Application Support/Pixelmator Pro",
+     "hint": "1.2 GB",
+     "value": true
+    },
+    {
+     "id": "prefs",
+     "kind": "checkbox",
+     "label": "~/Library/Preferences/com.pixelmatorteam.pixelmator.x.plist",
+     "hint": "12 KB",
+     "value": true
+    },
+    {
+     "id": "group",
+     "kind": "checkbox",
+     "label": "~/Library/Group Containers/XYZ123.com.pixelmatorteam.shared",
+     "hint": "48 MB · another app may use this",
+     "value": false
+    }
+   ]
+  }
+ }
+}

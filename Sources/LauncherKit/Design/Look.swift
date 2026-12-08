@@ -278,6 +278,13 @@ public enum Look {
     public static let noteInset = S.s0_5
     public static let noteGap = S.s2
     public static let noteLeading = L.Leading.note
+    /// A list of ticks (FormView.tsx's Tick): px-4; each row mb-3 gap-3,
+    /// its box mt-0.5, its note pt-1.
+    public static let tickSide = S.s4
+    public static let tickRowGap = S.s3
+    public static let tickGap = S.s3
+    public static let tickBoxTop = S.s0_5
+    public static let tickNoteTop = S.s1
     /// A checkbox: size-launcher-checkbox rounded-launcher-checkbox, mt-2.
     public static let checkbox = L.Size.checkbox
     public static let checkboxRadius = L.Radius.checkbox

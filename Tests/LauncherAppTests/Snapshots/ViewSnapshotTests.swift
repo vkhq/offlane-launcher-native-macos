@@ -164,6 +164,27 @@ final class ViewSnapshotTests: XCTestCase {
         }
     }
 
+    /// A form whose fields are all ticks (Remove App…): rows across the
+    /// panel, a long path wrapping whole.
+    func testAFormOfTicks() throws {
+        try view("45-form-ticks")
+    }
+
+    /// A menu whose every choice has a note (Restore Backup's sizes): no
+    /// rule anywhere, as nothing is set apart.
+    func testAChoiceMenuOfNotedChoices() throws {
+        let options = [("Today, 09:12", "3.1 MB"), ("Yesterday, 18:40", "3.0 MB"), ("1 December, 08:05", "2.7 MB")]
+        var menu = ChoiceMenu(
+            options: options.enumerated().map { ChoiceMenu.Option(value: "\($0.offset)", label: $0.element.0, note: $0.element.1) },
+            value: "0")
+        menu.move(0)
+        XCTAssertFalse((0..<3).contains { menu.ruled($0) })
+        let size = CGSize(width: KitLook.formField, height: 3 * KitLook.choiceRow + 2 * KitLook.choicePadding + 20)
+        for look in Snapshot.Look.allCases {
+            try Snapshot.check("23-choices-noted", ChoiceRowsView(menu: menu).panelLook(), look: look, size: size)
+        }
+    }
+
     /// Options with pictures: the empty one's grid, an app's icon by its
     /// path, and one without (its room kept).
     static let pictured = [

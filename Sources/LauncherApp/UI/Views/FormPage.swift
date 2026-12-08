@@ -25,6 +25,39 @@ struct FormPage: View {
         let errors = views.top?.errors ?? [:]
         let fields = views.fields
         ScrollView {
+            if FormRules.isTickList(fields) {
+                ticks(fields, errors: errors)
+            } else {
+                rows(fields, errors: errors)
+            }
+        }
+        .scrollIndicators(.automatic)
+        .onAppear { focus = Self.firstText(views.fields) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(form.title)
+    }
+
+    /// A form of ticks alone (`isTickList`): rows across the panel, each
+    /// tick first and its name beside it, wrapping a long path whole.
+    private func ticks(_ fields: [Contract.FormField], errors: [String: String]) -> some View {
+        VStack(alignment: .leading, spacing: Look.tickRowGap) {
+            ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
+                if let id = field.fieldId {
+                    TickRow(
+                        label: field.fieldLabel, note: errors[id] ?? field.fieldHint, wrong: errors[id] != nil,
+                        on: views.bool(id)
+                    ) { views.set(id, .bool($0)) }
+                    .accessibilityIdentifier(PanelControl.formField.rawValue + "." + id)
+                }
+            }
+        }
+        .padding(.horizontal, Look.tickSide)
+        .padding(.top, Look.formTop)
+        .padding(.bottom, Look.formBottom)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func rows(_ fields: [Contract.FormField], errors: [String: String]) -> some View {
             VStack(alignment: .leading, spacing: Look.formRowGap) {
                 ForEach(Array(fields.enumerated()), id: \.offset) { index, field in
                     // A quicklink's icon is drawn at the end of the box before it.
@@ -45,11 +78,6 @@ struct FormPage: View {
             .padding(.top, Look.formTop)
             .padding(.bottom, Look.formBottom)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .scrollIndicators(.automatic)
-        .onAppear { focus = Self.firstText(views.fields) }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(form.title)
     }
 
     /// The first field typed in, which takes the keys as the form opens.
@@ -273,6 +301,46 @@ extension FormRow {
             rest = rest[rest.index(after: close)...]
         }
         return out + Text(rest)
+    }
+}
+
+/// One row of a list of ticks (FormView.tsx's Tick): the box (mt-0.5),
+/// then its name in the body's size, medium, the ink, wrapping anywhere,
+/// and what is wrong or its hint under it (pt-1, the note's font, the
+/// error colour or soft). A click on the name ticks it, as on the box.
+struct TickRow: View {
+    let label: String
+    let note: String?
+    let wrong: Bool
+    let on: Bool
+    let set: (Bool) -> Void
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Look.tickGap) {
+            CheckBox(label: label, note: note, on: on, set: set)
+                .padding(.top, Look.tickBoxTop)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(label)
+                    .font(Look.Font.row.font)
+                    .foregroundStyle(ink.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .cssLines(Look.Font.row)
+                    .contentShape(Rectangle())
+                    .onTapGesture { set(!on) }
+                    .accessibilityHidden(true)
+                if let note {
+                    FormRow<EmptyView>.note(note, hint: !wrong, ink: ink)
+                        .font(Look.Font.note.font)
+                        .foregroundStyle(wrong ? ink.error : ink.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .cssLines(Look.Font.note)
+                        .padding(.top, Look.tickNoteTop)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
