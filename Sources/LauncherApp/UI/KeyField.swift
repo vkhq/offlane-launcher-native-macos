@@ -54,18 +54,17 @@ final class KeyField: NSTextField, NSTextFieldDelegate {
     /// units as a page counts them; nil, no limit.
     var maxLength: Int?
 
-    override func textView(
-        _ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString text: String?
-    ) -> Bool {
-        if let maxLength, let text, !textView.hasMarkedText() {
-            let after = (textView.string as NSString).length - range.length + (text as NSString).length
-            if after > maxLength, !text.isEmpty { return false }
-        }
-        return super.textView(textView, shouldChangeTextIn: range, replacementString: text)
-    }
-
     func controlTextDidChange(_ notification: Notification) {
-        report(notification.userInfo?["NSFieldEditor"] as? NSTextView)
+        let editor = notification.userInfo?["NSFieldEditor"] as? NSTextView
+        if let maxLength, let editor, !editor.hasMarkedText() {
+            let text = editor.string as NSString
+            if text.length > maxLength {
+                // Cut at the limit, not inside a character.
+                let cut = text.rangeOfComposedCharacterSequence(at: maxLength).location
+                editor.string = text.substring(to: cut)
+            }
+        }
+        report(editor)
     }
 
     // MARK: The editor on the field's line
