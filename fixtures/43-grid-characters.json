@@ -1,0 +1,249 @@
+{
+ "title": "A grid view: Character Finder",
+ "pushView": {
+  "viewId": "v12",
+  "view": {
+   "type": "grid",
+   "title": "Character Finder",
+   "columns": 8,
+   "sections": [
+    {
+     "title": "Used Lately",
+     "cells": [
+      {
+       "id": "character-lately:😂",
+       "title": "Face with Tears of Joy",
+       "glyph": "😂"
+      },
+      {
+       "id": "character-lately:👍",
+       "title": "Thumbs Up",
+       "glyph": "👍"
+      },
+      {
+       "id": "character-lately:❤️",
+       "title": "Red Heart",
+       "glyph": "❤️"
+      }
+     ]
+    },
+    {
+     "title": "Smileys & Emotion",
+     "cells": [
+      {
+       "id": "character:😀",
+       "title": "Grinning Face",
+       "glyph": "😀"
+      },
+      {
+       "id": "character:😃",
+       "title": "Grinning Face with Big Eyes",
+       "glyph": "😃"
+      },
+      {
+       "id": "character:😄",
+       "title": "Grinning Face with Smiling Eyes",
+       "glyph": "😄"
+      },
+      {
+       "id": "character:😁",
+       "title": "Beaming Face with Smiling Eyes",
+       "glyph": "😁"
+      },
+      {
+       "id": "character:😆",
+       "title": "Grinning Squinting Face",
+       "glyph": "😆"
+      },
+      {
+       "id": "character:😅",
+       "title": "Grinning Face with Sweat",
+       "glyph": "😅"
+      },
+      {
+       "id": "character:🤣",
+       "title": "Rolling on the Floor Laughing",
+       "glyph": "🤣"
+      },
+      {
+       "id": "character:😂",
+       "title": "Face with Tears of Joy",
+       "glyph": "😂"
+      },
+      {
+       "id": "character:🙂",
+       "title": "Slightly Smiling Face",
+       "glyph": "🙂"
+      },
+      {
+       "id": "character:🙃",
+       "title": "Upside-Down Face",
+       "glyph": "🙃"
+      },
+      {
+       "id": "character:🫠",
+       "title": "Melting Face",
+       "glyph": "🫠"
+      },
+      {
+       "id": "character:😉",
+       "title": "Winking Face",
+       "glyph": "😉"
+      },
+      {
+       "id": "character:😊",
+       "title": "Smiling Face with Smiling Eyes",
+       "glyph": "😊"
+      },
+      {
+       "id": "character:😇",
+       "title": "Smiling Face with Halo",
+       "glyph": "😇"
+      },
+      {
+       "id": "character:🥰",
+       "title": "Smiling Face with Hearts",
+       "glyph": "🥰"
+      },
+      {
+       "id": "character:😍",
+       "title": "Smiling Face with Heart-Eyes",
+       "glyph": "😍"
+      },
+      {
+       "id": "character:🤩",
+       "title": "Star-Struck",
+       "glyph": "🤩"
+      },
+      {
+       "id": "character:😘",
+       "title": "Face Blowing a Kiss",
+       "glyph": "😘"
+      },
+      {
+       "id": "character:😗",
+       "title": "Kissing Face",
+       "glyph": "😗"
+      },
+      {
+       "id": "character:☺️",
+       "title": "Smiling Face",
+       "glyph": "☺️"
+      }
+     ]
+    },
+    {
+     "title": "Symbols",
+     "cells": [
+      {
+       "id": "character:→",
+       "title": "Rightwards Arrow",
+       "glyph": "→"
+      },
+      {
+       "id": "character:←",
+       "title": "Leftwards Arrow",
+       "glyph": "←"
+      },
+      {
+       "id": "character:↑",
+       "title": "Upwards Arrow",
+       "glyph": "↑"
+      },
+      {
+       "id": "character:↓",
+       "title": "Downwards Arrow",
+       "glyph": "↓"
+      },
+      {
+       "id": "character:⌘",
+       "title": "Place of Interest Sign",
+       "glyph": "⌘"
+      },
+      {
+       "id": "character:⌥",
+       "title": "Option Key",
+       "glyph": "⌥"
+      },
+      {
+       "id": "character:✓",
+       "title": "Check Mark",
+       "glyph": "✓"
+      },
+      {
+       "id": "character:©",
+       "title": "Copyright Sign",
+       "glyph": "©"
+      }
+     ]
+    }
+   ],
+   "keys": [
+    {
+     "keys": [
+      "↵"
+     ],
+     "action": "paste-character",
+     "label": "Paste"
+    },
+    {
+     "keys": [
+      "⌘",
+      "C"
+     ],
+     "action": "copy-character",
+     "label": "Copy"
+    }
+   ],
+   "search": "main",
+   "searchPlaceholder": "Search Characters…",
+   "filter": {
+    "label": "Group",
+    "options": [
+     {
+      "value": "all",
+      "label": "All Characters"
+     },
+     {
+      "value": "0",
+      "label": "Smileys & Emotion"
+     },
+     {
+      "value": "1",
+      "label": "People & Body"
+     },
+     {
+      "value": "2",
+      "label": "Animals & Nature"
+     },
+     {
+      "value": "3",
+      "label": "Food & Drink"
+     },
+     {
+      "value": "4",
+      "label": "Travel & Places"
+     },
+     {
+      "value": "5",
+      "label": "Activities"
+     },
+     {
+      "value": "6",
+      "label": "Objects"
+     },
+     {
+      "value": "7",
+      "label": "Symbols"
+     },
+     {
+      "value": "8",
+      "label": "Flags"
+     }
+    ],
+    "value": "all"
+   },
+   "empty": "No Characters Found"
+  }
+ }
+}

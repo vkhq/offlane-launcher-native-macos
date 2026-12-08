@@ -121,7 +121,7 @@ public struct FakeScenario: Sendable, Equatable {
     /// then repeated; none: "", nothing to undo.
     public var undo: [String]
     /// What the methods of the core's views answer (`launcher.viewSearch`,
-    /// `launcher.submitForm`, `launcher.resolveForm`, `launcher.formTool`), by
+    /// `launcher.gridSearch`, `launcher.submitForm`, `launcher.resolveForm`, `launcher.formTool`), by
     /// `"<method> <view id> <query, text or tool>"`, `"<method> <view id>"` or
     /// `"<method>"`, used in turn, the last then repeated. A search not
     /// found finds nothing; a form not found is done and hides; a form's
@@ -637,14 +637,14 @@ public actor FakeCore {
             let turn = turns["\tundo", default: 0]
             turns["\tundo"] = turn + 1
             return .success(.string(scenario.undo[min(turn, scenario.undo.count - 1)]))
-        case Contract.Methods.ViewSearch.name, Contract.Methods.SubmitForm.name, Contract.Methods.ResolveForm.name,
-             Contract.Methods.FormTool.name:
+        case Contract.Methods.ViewSearch.name, Contract.Methods.GridSearch.name, Contract.Methods.SubmitForm.name,
+             Contract.Methods.ResolveForm.name, Contract.Methods.FormTool.name:
             let viewId = text("viewId")
             let said = params["query"]?.stringValue ?? params["text"]?.stringValue ?? params["tool"]?.stringValue
             let keys = [said.map { "\(request.method) \(viewId) \($0)" }, "\(request.method) \(viewId)", request.method]
             if let answer = next(from: scenario.views, keys: keys.compactMap { $0 }) { return .success(answer) }
             switch request.method {
-            case Contract.Methods.ViewSearch.name: return .success([])
+            case Contract.Methods.ViewSearch.name, Contract.Methods.GridSearch.name: return .success([])
             case Contract.Methods.ResolveForm.name: return .success(.object([:]))
             case Contract.Methods.FormTool.name: return encoded(Contract.FormToolResultText(text: ""))
             default: return encoded(Contract.RunDone(hide: true))

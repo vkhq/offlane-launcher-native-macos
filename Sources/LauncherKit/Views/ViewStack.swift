@@ -21,6 +21,10 @@ public struct OpenView: Sendable, Equatable {
     public var searchedCells: [Contract.GridSection]?
     /// What a form has filled in, by field.
     public var values: Contract.FormValues?
+    /// The core has been asked for the rows or cells since the view
+    /// opened: from then on it is asked at every change, back to how the
+    /// view opened too (`listField.ts`).
+    public var asked = false
     /// What the core said is wrong with a form, by field.
     public var errors: [String: String] = [:]
 
@@ -38,8 +42,29 @@ public struct OpenView: Sendable, Equatable {
         return nil
     }
 
+    /// The grid view, if it is one.
+    public var grid: Contract.GridView? {
+        if case .grid(let grid) = view { return grid }
+        return nil
+    }
+
+    /// The view's own filter, a list's or a grid's.
+    public var viewFilter: Contract.ViewFilter? { list?.filter ?? grid?.filter }
+
     /// The filter chosen now: the one changed to, else the view's first.
-    public var chosenFilter: String? { filter ?? list?.filter?.value }
+    public var chosenFilter: String? { filter ?? viewFilter?.value }
+
+    /// A grid's sections as shown: the searched ones, else its own.
+    public var cellSections: [Contract.GridSection] { searchedCells ?? grid?.sections ?? [] }
+
+    /// How many cells a grid's rows hold.
+    public var columns: Int { GridRules.columns(grid?.columns ?? 1) }
+
+    /// A grid's selected cell: the one with `selectedId`, else the first.
+    public var selectedCell: Contract.GridCell? { GridRules.selected(cellSections, selectedId: selectedId) }
+
+    /// Whether the grid's field takes typing: the core searches it.
+    public var gridSearched: Bool { grid?.search == "main" }
 
     /// A list's sections as shown: the searched ones, else its own; with no
     /// rows, none.
@@ -56,8 +81,11 @@ public struct OpenView: Sendable, Equatable {
         return index
     }
 
-    /// The selected row, if any.
+    /// The selected row, if any; in a grid, the selected cell as a row.
     public var selectedItem: Contract.LauncherItem? {
+        if let grid {
+            return selectedCell.map { GridRules.item($0, keys: grid.keys) }
+        }
         let rows = rows
         return rows.indices.contains(selected) ? rows[selected] : nil
     }
@@ -74,6 +102,13 @@ public struct OpenView: Sendable, Equatable {
     /// ⌘K when the row has actions, as ListView.tsx's footer); and the note
     /// a run left.
     public func footer(note: String?) -> FooterShown {
+        if let grid {
+            // GridFooter: the note, else the cell's name; with a cell, its
+            // keys, then Actions ⌘K.
+            guard let cell = selectedCell else { return FooterShown(said: note) }
+            let entries = grid.keys.map { FooterShown.Entry(label: $0.label, keys: $0.keys) }
+            return FooterShown(said: note ?? cell.title, entries: entries + [FooterShown.Entry(label: "Actions", keys: ["⌘", "K"])])
+        }
         if case .form(let form) = view {
             return FooterShown(said: note, entries: [FooterShown.Entry(label: form.submit, keys: ["⌘", "↵"])])
         }
@@ -113,10 +148,17 @@ public struct OpenView: Sendable, Equatable {
     /// typed or the filter changed from its first; else the view's own
     /// rows stand (as the reference asks).
     public var asksCore: Bool {
-        guard let list else { return false }
-        let typed = !query.trimmingCharacters(in: .whitespaces).isEmpty
-        return typed || (filter != nil && filter != list.filter?.value)
+        if let list {
+            return ListField.asksCore(opened: (list.query, list.filter?.value), query: query, filter: chosenFilter, asked: asked)
+        }
+        if let grid {
+            return ListField.asksCore(opened: (nil, grid.filter?.value), query: query, filter: chosenFilter, asked: asked)
+        }
+        return false
     }
+
+    /// What the field shows of what is typed: a space for each line break.
+    public var fieldText: String { ListField.fieldText(query) }
 
     /// A form's fields, a dropdown's option replaced by what the core
     /// resolved for it (by field id), merged as the reference merges it.
@@ -169,6 +211,12 @@ public struct ViewStack: Sendable, Equatable {
     public var isEmpty: Bool { views.isEmpty }
 
     public mutating func push(viewId: String, view: Contract.LauncherView) {
+        // A form under another screen keeps what it had, but not a
+        // password (`valuesToKeep`).
+        onTop { open in
+            guard case .form(let form) = open.view, let values = open.values else { return }
+            open.values = FormRules.valuesToKeep(form.fields, values)
+        }
         views.append(OpenView(viewId: viewId, view: view))
     }
 
@@ -202,6 +250,31 @@ public struct ViewStack: Sendable, Equatable {
         select(top.rows[next].id)
     }
 
+    /// ←→↑↓, ⌘↑ ⌘↓, the ⌃ keys and the page keys in the grid on top: the
+    /// selection moves as the core's rules say; nothing wraps.
+    public mutating func move(_ move: GridRules.Move) {
+        guard let top, top.grid != nil,
+              let to = GridRules.moved(top.cellSections, columns: top.columns, selectedId: top.selectedCell?.id, move: move)
+        else { return }
+        select(to)
+    }
+
+    /// The core was asked for the rows or cells of the view on top.
+    public mutating func markAsked() {
+        onTop { $0.asked = true }
+    }
+
+    /// The core's cells for the grid `viewId`'s query and filter; the
+    /// selection stays on its cell if it is still there.
+    public mutating func searchedCells(viewId: String, _ sections: [Contract.GridSection]?) {
+        update(viewId) { open in
+            open.searchedCells = sections
+            if let id = open.selectedId, !open.cellSections.contains(where: { $0.cells.contains { $0.id == id } }) {
+                open.selectedId = nil
+            }
+        }
+    }
+
     /// The core's rows for the view `viewId`'s query and filter; the
     /// selection stays on its row if it is still there.
     public mutating func searched(viewId: String, _ sections: [Contract.ViewSection]?) {
@@ -228,6 +301,7 @@ public struct ViewStack: Sendable, Equatable {
             update(p.viewId) { open in
                 open.view = p.payload
                 open.searched = nil
+                open.searchedCells = nil
             }
         case .appendMarkdown(let p):
             update(p.viewId) { open in
@@ -263,7 +337,7 @@ public struct ViewStack: Sendable, Equatable {
             // What is typed and chosen changed by the core: its rows
             // follow in a patch of their own, so nothing is searched again.
             update(p.viewId) { open in
-                guard open.list != nil else { return }
+                guard open.list != nil || open.grid != nil else { return }
                 open.query = p.payload.query
                 if let filter = p.payload.filter { open.filter = filter }
             }

@@ -12,6 +12,7 @@ public final class ViewDriver {
     public private(set) var stack = ViewStack()
     private let core: any CoreCaller
     private let searchCall = LatestCall<(viewId: String, sections: [Contract.ViewSection])>()
+    private let gridCall = LatestCall<(viewId: String, sections: [Contract.GridSection])>()
     private let resolveCall = LatestCall<(viewId: String, options: [String: Contract.FormOption])>()
     /// What the form's `resolvesFrom` field held when the core was last asked.
     private var resolvedFrom: [String: String] = [:]
@@ -37,6 +38,12 @@ public final class ViewDriver {
             self.changed()
         }
         searchCall.onError = { [weak self] error in self?.onError(error) }
+        gridCall.onAnswer = { [weak self] answer in
+            guard let self, self.stack.top?.viewId == answer.viewId else { return }
+            self.stack.searchedCells(viewId: answer.viewId, answer.sections)
+            self.changed()
+        }
+        gridCall.onError = { [weak self] error in self?.onError(error) }
         resolveCall.onAnswer = { [weak self] answer in
             self?.resolved[answer.viewId] = answer.options
             self?.changed()
@@ -92,6 +99,7 @@ public final class ViewDriver {
     public func back() -> Bool {
         guard let gone = stack.top else { return false }
         searchCall.stop()
+        gridCall.stop()
         resolved[gone.viewId] = nil
         resolvedFrom[gone.viewId] = nil
         stack.pop()
@@ -103,6 +111,7 @@ public final class ViewDriver {
     public func clear() {
         guard !stack.isEmpty else { return }
         searchCall.stop()
+        gridCall.stop()
         resolveCall.stop()
         resolved = [:]
         resolvedFrom = [:]
@@ -111,9 +120,13 @@ public final class ViewDriver {
         changed()
     }
 
-    /// What is typed in the list view on top changed: the core searches it.
+    /// What is typed in the list view (or searched grid) on top changed: the
+    /// core searches it. The field shows a line break as a space, so text
+    /// the core handed it with lines stays as it was until it is changed.
     public func typed(_ text: String) {
-        guard let top = stack.top, top.list != nil, text != top.query else { return }
+        guard let top = stack.top, top.list != nil || top.gridSearched,
+              text != top.query, text != top.fieldText
+        else { return }
         stack.setQuery(text)
         askSearch()
         changed()
@@ -121,22 +134,44 @@ public final class ViewDriver {
 
     /// The list view's filter was changed: the core searches by it.
     public func choose(filter: String) {
-        guard let top = stack.top, top.list?.filter != nil, filter != top.chosenFilter else { return }
+        guard let top = stack.top, top.viewFilter != nil, filter != top.chosenFilter else { return }
         stack.setFilter(filter)
         askSearch()
         changed()
     }
 
-    /// ↑/↓ in the list view on top.
+    /// ↑/↓ in the list view on top (in a grid, a row up or down).
     public func move(_ step: Int) {
+        if stack.top?.grid != nil { return move(step > 0 ? GridRules.Move.down : .up) }
         let before = stack
         stack.move(step)
         if stack != before { changed() }
     }
 
+    /// A move in the grid on top, as the core's rules say.
+    public func move(_ move: GridRules.Move) {
+        let before = stack
+        stack.move(move)
+        if stack != before { changed() }
+    }
+
+    /// A key in the grid on top: one of the view's own keys does its action
+    /// to the selected cell (true); any other is not the grid's.
+    @discardableResult
+    public func gridKey(_ press: GridRules.Press) -> Bool {
+        guard let top = stack.top, let grid = top.grid,
+              let action = GridRules.keyAction(press, keys: grid.keys) else { return false }
+        if let cell = top.selectedCell { onRun(cell.id, action.rawValue, top.query) }
+        return true
+    }
+
     /// A move by one of the keys that move (the ⌃ sets, the page keys): a
     /// row at a time goes round, a page at a time stops at the ends.
     public func move(_ move: KeyRules.Move) {
+        if stack.top?.grid != nil {
+            let grid: [KeyRules.Move: GridRules.Move] = [.down: .down, .up: .up, .pageDown: .pageDown, .pageUp: .pageUp]
+            return self.move(grid[move]!)
+        }
         if move.lineStep != 0 { return self.move(move.lineStep) }
         guard let top = stack.top, !top.rows.isEmpty else { return }
         let at = top.rows.firstIndex { $0.id == top.selectedId } ?? 0
@@ -155,6 +190,12 @@ public final class ViewDriver {
     /// `secondary`), else nothing.
     public func enter(secondary: Bool = false) {
         guard let top = stack.top, let item = top.selectedItem else { return }
+        if top.grid != nil {
+            // ↵ that the view's keys don't name does what its first does;
+            // ⌘↵ only as one of its keys.
+            if !secondary { onRun(item.id, item.actions.first?.rawValue, top.query) }
+            return
+        }
         let action = secondary ? top.secondary(for: item.id) : item.actions.first
         guard let action else { return }
         onRun(item.id, action.rawValue, top.query)
@@ -162,6 +203,13 @@ public final class ViewDriver {
 
     /// A row was clicked: it runs.
     public func clicked(_ itemId: String) {
+        if let top = stack.top, let grid = top.grid {
+            guard let cell = top.cellSections.flatMap(\.cells).first(where: { $0.id == itemId }) else { return }
+            stack.select(itemId)
+            changed()
+            onRun(itemId, GridRules.item(cell, keys: grid.keys).actions.first?.rawValue, top.query)
+            return
+        }
         guard let top = stack.top, let item = top.rows.first(where: { $0.id == itemId }) else { return }
         stack.select(itemId)
         changed()
@@ -251,10 +299,20 @@ public final class ViewDriver {
         guard let top = stack.top else { return }
         guard top.asksCore else {
             searchCall.stop()
+            gridCall.stop()
             stack.searched(viewId: top.viewId, nil)
+            stack.searchedCells(viewId: top.viewId, nil)
             return
         }
+        stack.markAsked()
         let core = core
+        if top.grid != nil {
+            let params = Contract.GridSearchParams(viewId: top.viewId, query: top.query, filter: top.viewFilter == nil ? nil : top.chosenFilter)
+            gridCall.ask {
+                (params.viewId, try await core.call(Contract.Methods.GridSearch.self, params))
+            }
+            return
+        }
         let params = Contract.ViewSearchParams(viewId: top.viewId, query: top.query, filter: top.chosenFilter)
         searchCall.ask {
             (params.viewId, try await core.call(Contract.Methods.ViewSearch.self, params))

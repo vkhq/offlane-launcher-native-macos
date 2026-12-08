@@ -149,10 +149,13 @@ import Testing
         let asked = await rig.requests("launcher.viewSearch")
         #expect(asked.first?["viewId"]?.stringValue == "v1")
         #expect(asked.first?["query"]?.stringValue == "add")
-        // Nothing typed: the view's own rows, without asking.
+        // Emptied again: the core is asked again, as it may be working on
+        // what was typed and must hear it has gone (listField.ts).
         rig.views.typed("")
-        #expect(rig.titles.count == 4)
-        #expect(await rig.requests("launcher.viewSearch").count == 1)
+        #expect(rig.views.top?.asksCore == true)
+        await rig.until("asked again") { await rig.requests("launcher.viewSearch").count == 2 }
+        let again = await rig.requests("launcher.viewSearch")
+        #expect(again.last?["query"]?.stringValue == "")
         await rig.close()
     }
 
@@ -175,10 +178,118 @@ import Testing
         await rig.until("the links") { rig.titles == ["clip:2"] }
         let asked = await rig.requests("launcher.viewSearch")
         #expect(asked.first?["filter"]?.stringValue == "link")
-        // Back to the first filter: the view's own rows.
+        // Back to the first filter: asked again, for it.
         rig.views.choose(filter: "all")
-        #expect(rig.titles.count == 4)
+        await rig.until("asked again") { await rig.requests("launcher.viewSearch").count == 2 }
+        let again = await rig.requests("launcher.viewSearch")
+        #expect(again.last?["filter"]?.stringValue == "all")
         await rig.close()
+    }
+
+    /// Character Finder: a grid of eight across under its sections' names;
+    /// the arrows move as the core's rules say, ↵ and ⌘C do the view's keys
+    /// to the selected cell, the bar names it with its keys and ⌘K.
+    @Test func aGridMovesAndDoesItsKeys() async throws {
+        let rig = await Rig()
+        try rig.open("43-grid-characters")
+        let top = try #require(rig.views.top)
+        #expect(top.columns == 8)
+        #expect(top.selectedCell?.title == "Face with Tears of Joy")
+        // From the first of "Used Lately" (three cells): → twice to its end,
+        // → again into the next section's first.
+        rig.views.move(GridRules.Move.right)
+        rig.views.move(GridRules.Move.right)
+        rig.views.move(GridRules.Move.right)
+        #expect(rig.views.top?.selectedCell?.id == "character:😀")
+        // ↓ keeps the column; ⌘↓ goes to the last; nothing wraps.
+        rig.views.move(GridRules.Move.down)
+        #expect(rig.views.top?.selectedCell?.id == "character:🙂")
+        rig.views.move(GridRules.Move.last)
+        #expect(rig.views.top?.selectedCell?.id == "character:©")
+        rig.views.move(GridRules.Move.right)
+        #expect(rig.views.top?.selectedCell?.id == "character:©")
+        // ↑ into a row too short for the column: its last cell.
+        rig.views.move(KeyRules.Move.up)
+        #expect(rig.views.top?.selectedCell?.id == "character:☺️")
+        // The bar: the cell's name, its keys, then Actions ⌘K.
+        let footer = try #require(rig.views.top).footer(note: nil)
+        #expect(footer.said == "Smiling Face")
+        #expect(footer.entries.map(\.label) == ["Paste", "Copy", "Actions"])
+        // ⌘C copies the cell; ⌘⇧C is no key of the view's.
+        #expect(rig.views.gridKey(GridRules.Press(key: "c", command: true)))
+        #expect(!rig.views.gridKey(GridRules.Press(key: "c", command: true, shift: true)))
+        rig.views.enter()
+        rig.views.enter(secondary: true)
+        #expect(rig.runs.map(\.0) == ["character:☺️", "character:☺️"])
+        #expect(rig.runs.map(\.1) == ["copy-character", "paste-character"])
+        // ⌘K asks about the cell as a row: its keys' actions, ↵'s first.
+        #expect(rig.views.top?.selectedItem?.source == "character")
+        #expect(rig.views.top?.selectedItem?.actions == ["paste-character", "copy-character"])
+        await rig.close()
+    }
+
+    /// What is typed in a searched grid, and its filter, are the core's to
+    /// search (`launcher.gridSearch`); the cells it finds stand in for the
+    /// view's own.
+    @Test func aGridIsSearchedByTheCore() async throws {
+        let found: JSONValue = [["cells": [["id": "character:→", "title": "Rightwards Arrow", "glyph": "→"]]]]
+        let rig = await Rig(FakeScenario(name: "views", views: ["launcher.gridSearch v12 arrow": [found]]))
+        try rig.open("43-grid-characters")
+        rig.views.typed("arrow")
+        await rig.until("the core's cells") { rig.views.top?.cellSections.first?.cells.first?.id == "character:→" }
+        rig.views.choose(filter: "7")
+        await rig.until("asked by group") { await rig.requests("launcher.gridSearch").count == 2 }
+        let asked = await rig.requests("launcher.gridSearch")
+        #expect(asked.first?["query"]?.stringValue == "arrow")
+        #expect(asked.first?["filter"]?.stringValue == "all")
+        #expect(asked.last?["filter"]?.stringValue == "7")
+        #expect(await rig.requests("launcher.viewSearch").isEmpty)
+        await rig.close()
+    }
+
+    /// Window List's thumbnails: a cell is a window's row, ↵ switches to it,
+    /// and a click runs it as ↵ does.
+    @Test func aWindowsCellIsAWindowsRow() async throws {
+        let rig = await Rig()
+        try rig.open("44-grid-windows")
+        #expect(rig.views.top?.selectedItem?.source == "window")
+        rig.views.clicked("window:w2")
+        #expect(rig.runs.map(\.1) == ["switch-to-window"])
+        #expect(rig.views.top?.selectedCell?.id == "window:w2")
+        await rig.close()
+    }
+
+    /// Text the core handed a list's field with line breaks shows a space
+    /// for each; it is kept as it was until it is changed.
+    @Test func aListsFieldShowsLinesAsSpaces() async throws {
+        let rig = await Rig()
+        try rig.open("19-list-view")
+        rig.views.typed("one\ntwo")
+        #expect(rig.views.top?.fieldText == "one two")
+        // The field reporting what it shows is no change.
+        rig.views.typed("one two")
+        #expect(rig.views.top?.query == "one\ntwo")
+        rig.views.typed("one tw")
+        #expect(rig.views.top?.query == "one tw")
+        await rig.close()
+    }
+
+    /// A password isn't kept while another screen is over its form.
+    @Test func aPasswordIsntKeptUnderAnotherView() throws {
+        var stack = ViewStack()
+        let form = Contract.FormView(
+            title: "Open Backup",
+            fields: [
+                .text(Contract.FormFieldText(id: "name", label: "Name", value: "")),
+                .text(Contract.FormFieldText(id: "password", label: "Password", value: "", secret: true)),
+            ],
+            submit: "Open")
+        stack.push(viewId: "f1", view: .form(form))
+        stack.keep(["name": .string("Backup"), "password": .string("hunter2")])
+        stack.push(viewId: "v2", view: .detail(Contract.DetailView(title: "Contents", markdown: "")))
+        stack.pop()
+        #expect(stack.top?.formValues["name"] == .string("Backup"))
+        #expect(stack.top?.formValues["password"] == .string(""))
     }
 
     @Test func backGoesOneViewAndHidingClosesThemAll() async throws {

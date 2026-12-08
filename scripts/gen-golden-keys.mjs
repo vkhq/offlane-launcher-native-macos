@@ -62,6 +62,11 @@ writeFileSync(
     `export { menuKey } from ${from('shared/launcher/menuKeys')};`,
     `export { spansOf } from ${from('shared/launcher/calcSpans')};`,
     `export { swatchOf } from ${from('shared/launcher/swatch')};`,
+    `export { gridMoveOf, moveInGrid, GRID_PAGE_ROWS } from ${from('shared/launcher/grid')};`,
+    `export { gridColumns, gridKeyAction, cellItem, selectedCell, MAX_GRID_COLUMNS } from ${from('shared/launcher/gridView')};`,
+    `export { asksMain, fieldText } from ${from('shared/launcher/listField')};`,
+    `export { valuesToKeep, isTickList, ruledAfter, ruleCount } from ${from('shared/launcher/formRules')};`,
+    `export { forThisShow, sortAnswer } from ${from('shared/launcher/pictures')};`,
   ].join('\n'),
 );
 const bundle = join(work, 'rules.mjs');
@@ -716,8 +721,133 @@ const walkRefused = rules.hotkeyAnswer({ rejected: 'Alt+Space', hotkey: 'Control
 // What the page's secondaryOf said for each row: the core says it now.
 const secondaryRef = Object.fromEntries(Object.entries(ROWS).map(([name, item]) => [name, secondaryOf(item)]));
 
+// A grid view: moves, the number across, the view's keys, a cell as a row
+// (grid.ts, gridView.ts); a list view's field (listField.ts); what a form
+// keeps and how its menus are ruled (formRules.ts).
+const grid = (() => {
+  const { gridMoveOf, moveInGrid, GRID_PAGE_ROWS, gridColumns, gridKeyAction, cellItem, selectedCell, MAX_GRID_COLUMNS } = rules;
+  const moves = [];
+  for (const sets of SETS)
+    for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageDown', 'PageUp', 'n', 'p', 'j', 'k', 'Home', 'a'])
+      for (const ctrl of [false, true])
+        for (const shift of [false, true])
+          for (const meta of [false, true])
+            for (const alt of [false, true]) {
+              const e = { key: k, ctrlKey: ctrl, shiftKey: shift, metaKey: meta, altKey: alt };
+              moves.push({ sets, key: k, ctrl, shift, meta, alt, move: gridMoveOf(e, sets) });
+            }
+  const cells = (prefix, n) => Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i}`, title: `${prefix}${i}` }));
+  const layouts = [
+    [],
+    [{ cells: [] }],
+    [{ title: 'Recent', cells: cells('r', 3) }, { title: 'Smileys', cells: cells('s', 17) }],
+    [{ cells: cells('a', 1) }],
+    [{ cells: cells('a', 8) }, { cells: [] }, { cells: cells('b', 5) }, { cells: cells('c', 2) }],
+    [{ cells: cells('w', 25) }],
+  ];
+  const moved = [];
+  for (const sections of layouts)
+    for (const columns of [1, 3, 8])
+      for (const selectedId of [null, 'gone', ...sections.flatMap(({ cells: c }) => c.map(({ id }) => id)).filter((_, i) => i % 3 === 0 || i === 7)])
+        for (const move of ['left', 'right', 'up', 'down', 'page-up', 'page-down', 'first', 'last'])
+          moved.push({ layout: layouts.indexOf(sections), columns, selectedId, move, to: moveInGrid(sections, columns, selectedId, move) });
+  const columns = [-1, 0, 0.5, 1, 4, 8, 12, 13, 100, 1e300, Number.NaN, Infinity].map((n) => ({ n: Number.isFinite(n) ? n : String(n), columns: gridColumns(n) }));
+  columns.push({ n: 'eight', columns: gridColumns('eight') });
+  const keys = [
+    { keys: ['↵'], action: 'paste-character', label: 'Paste' },
+    { keys: ['⌘', 'C'], action: 'copy-character', label: 'Copy' },
+    { keys: ['⌘', '⇧', 'C'], action: 'copy-name', label: 'Copy Name' },
+    { keys: ['⌃', '⌥', '⌫'], action: 'clear-recent-characters', label: 'Clear' },
+    { keys: ['⌥', 'x'], action: 'never', label: 'Lower' },
+    { keys: ['␣'], action: 'quick-look', label: 'Space' },
+    { keys: ['F', '1'], action: 'never', label: 'Odd' },
+    { keys: [], action: 'never', label: 'None' },
+  ];
+  const presses = [];
+  for (const k of ['Enter', 'c', 'C', 'Backspace', ' ', 'x', 'X', 'Tab', '1', 'é'])
+    for (const meta of [false, true])
+      for (const shift of [false, true])
+        for (const ctrl of [false, true])
+          for (const alt of [false, true]) {
+            const e = { key: k, metaKey: meta, shiftKey: shift, ctrlKey: ctrl, altKey: alt };
+            presses.push({ key: k, meta, shift, ctrl, alt, action: gridKeyAction(e, keys) });
+          }
+  const items = [
+    { cell: { id: 'character:1F600', title: 'Grinning Face', glyph: '😀' }, keys },
+    { cell: { id: 'capture:abc', title: 'Screenshot' }, keys: [{ keys: ['⌘', 'C'], action: 'copy-file', label: 'Copy' }, { keys: ['↵'], action: 'open', label: 'Open' }] },
+    { cell: { id: 'window:abc-12', title: 'Mail' }, keys: [] },
+    { cell: { id: 'window:ABC', title: 'Odd' }, keys: [{ keys: ['↵'], action: 'run', label: 'Run' }, { keys: ['↵'], action: 'run', label: 'Again' }] },
+    { cell: { id: 'other', title: 'Other' }, keys: [{ keys: ['⌘', '↵'], action: 'run', label: 'Run' }] },
+  ].map(({ cell, keys: k }) => ({ cell, keys: k, item: cellItem(cell, k) }));
+  const selected = [];
+  for (const sections of layouts)
+    for (const selectedId of [null, 'gone', 's4', 'b0', 'w24'])
+      selected.push({ layout: layouts.indexOf(sections), selectedId, id: selectedCell(sections, selectedId)?.id ?? null });
+  return { pageRows: GRID_PAGE_ROWS, maxColumns: MAX_GRID_COLUMNS, layouts, moves, moved, columns, keys, presses, items, selected };
+})();
+
+const listField = (() => {
+  const { asksMain, fieldText } = rules;
+  const asks = [];
+  const views = [
+    { search: 'main' },
+    { search: 'main', query: 'Bonjour' },
+    { search: 'main', filter: { label: 'To', value: 'en', options: [] } },
+  ];
+  for (const view of views)
+    for (const query of ['', 'Bonjour', ' '])
+      for (const filter of [undefined, 'en', 'fr'])
+        for (const asked of [false, true])
+          asks.push({ query: view.query ?? null, filter: view.filter?.value ?? null, typed: query, chosen: filter ?? null, asked, asks: asksMain(view, query, filter, asked) });
+  const texts = ['one line', 'two\nlines', 'dos\r\nlines', 'old\rmac', 'a\u2028b\u2029c', '\n\n', '', 'tab\there'].map((text) => ({ text, shown: fieldText(text) }));
+  return { asks, texts };
+})();
+
+const formRules = (() => {
+  const { valuesToKeep, isTickList, ruledAfter, ruleCount } = rules;
+  const text = (id, more = {}) => ({ id, kind: 'text', label: id, value: '', ...more });
+  const tick = (id) => ({ id, kind: 'checkbox', label: id, value: false });
+  const forms = [
+    { fields: [], values: {} },
+    { fields: [text('name'), text('password', { secret: true })], values: { name: 'Backup', password: 'hunter2' } },
+    { fields: [text('a', { secret: false }), tick('b')], values: { a: 'x', b: true } },
+    { fields: [tick('a'), tick('b')], values: { a: true, b: false } },
+    { fields: [text('pin', { secret: true })], values: { other: 'kept' } },
+  ].map(({ fields, values }) => ({ fields, values, kept: valuesToKeep(fields, values), tickList: isTickList(fields) }));
+  const menus = [
+    [],
+    [{ note: 'Default' }, {}, {}],
+    [{ note: '1 MB' }, { note: '2 MB' }, { note: '3 MB' }],
+    [{}, { note: 'x' }, {}, { note: 'y' }],
+    [{ note: 'Default' }, { note: 'Also' }, {}],
+    [{}],
+  ].map((options) => ({ options, ruled: options.map((_, i) => ruledAfter(options, i)), count: ruleCount(options) }));
+  return { forms, menus };
+})();
+
+// Which pictures are good only for this show, and what is done with an
+// answer (pictures.ts).
+const pictures = (() => {
+  const { forThisShow, sortAnswer } = rules;
+  const keys = ['window-shot:1', 'window-shot:123456789', 'window-shot:1234567890', 'window-shot:', 'window-shot:x1', 'app:com.apple.Safari', '/Applications/Mail.app', 'window:abc'];
+  const shows = keys.map((key) => ({ key, forThisShow: forThisShow(key) }));
+  const url = 'data:image/png;base64,AA==';
+  const answers = [
+    { batch: ['window-shot:1', 'window-shot:2', 'app:x'], answer: { 'window-shot:1': url } },
+    { batch: ['window-shot:1', 'window-shot:2', 'app:x'], answer: { 'app:x': url } },
+    { batch: ['window-shot:1', 'window-shot:1', 'app:y'], answer: {} },
+    { batch: ['window-shot:3', 'window-shot:4'], answer: { 'window-shot:3': '', 'window-shot:4': url } },
+    { batch: [], answer: {} },
+  ].map(({ batch, answer }) => ({ batch, answer, sorted: sortAnswer(batch, answer) }));
+  return { shows, answers };
+})();
+
 const golden = {
   generatedBy: 'scripts/gen-golden-keys.mjs',
+  pictures,
+  grid,
+  listField,
+  formRules,
   constants: {
     commandHoldMs: COMMAND_HOLD_MS,
     confirmMs: CONFIRM_MS,

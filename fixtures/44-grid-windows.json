@@ -1,0 +1,68 @@
+{
+ "title": "A grid view: Window List's thumbnails",
+ "pushView": {
+  "viewId": "v13",
+  "view": {
+   "type": "grid",
+   "title": "Window List",
+   "columns": 3,
+   "sections": [
+    {
+     "cells": [
+      {
+       "id": "window:w1",
+       "title": "Inbox — 3 Unread — Mail",
+       "icon": {
+        "type": "cached",
+        "key": "window-shot:101"
+       }
+      },
+      {
+       "id": "window:w2",
+       "title": "Offlane — Home — Safari",
+       "icon": {
+        "type": "cached",
+        "key": "window-shot:102"
+       }
+      },
+      {
+       "id": "window:w3",
+       "title": "Shopping — Notes",
+       "icon": {
+        "type": "cached",
+        "key": "window-shot:103"
+       }
+      },
+      {
+       "id": "window:w4",
+       "title": "Downloads — Finder",
+       "icon": {
+        "type": "cached",
+        "key": "window-shot:104"
+       }
+      },
+      {
+       "id": "window:w5",
+       "title": "zsh — 80×24 — Terminal",
+       "icon": {
+        "type": "cached",
+        "key": "window-shot:105"
+       }
+      }
+     ]
+    }
+   ],
+   "keys": [
+    {
+     "keys": [
+      "↵"
+     ],
+     "action": "switch-to-window",
+     "label": "Switch to Window"
+    }
+   ],
+   "search": "main",
+   "searchPlaceholder": "Search Windows…"
+  }
+ }
+}
