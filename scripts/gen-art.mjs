@@ -294,6 +294,30 @@ const quicklinkIcons = Object.fromEntries(
 );
 for (const name of Object.values(quicklinkIcons)) if (!iconSet[name]) iconSet[name] = parts[name];
 
+// Each tool's own line icon, by the tool's id, as its manifest in the core
+// names it (⌘K draws it for what is done in that tool).
+const toolIcons = {};
+const toolsDir = join(ref, 'offlane-core/tools');
+for (const group of readdirSync(toolsDir)) {
+  const groupDir = join(toolsDir, group);
+  if (!statSync(groupDir).isDirectory()) continue;
+  for (const tool of readdirSync(groupDir)) {
+    let text;
+    try {
+      text = readFileSync(join(groupDir, tool, 'manifest.ts'), 'utf8');
+    } catch {
+      continue;
+    }
+    const id = text.match(/^\s*id: '([^']+)'/m)?.[1];
+    const icon = text.match(/^\s*icon: '([^']+)'/m)?.[1];
+    if (!id || !icon) fail(`tool ${group}/${tool}: no id or icon in its manifest`);
+    if (!parts[icon]) fail(`tool ${id}: icon ${icon} is not made by makeIcon`);
+    toolIcons[id] = icon;
+    if (!iconSet[icon]) iconSet[icon] = parts[icon];
+  }
+}
+if (Object.keys(toolIcons).length === 0) fail('no tools found in the core');
+
 const glyphTree = mod.actionGlyph.ActionGlyph({ id: 'open' });
 const glyphSvg = find(glyphTree, 'svg')[0];
 const glyphs = {
@@ -329,6 +353,7 @@ const art = {
   rows,
   icons,
   quicklinkIcons,
+  toolIcons,
   glyphs,
   placeholders,
 };

@@ -27,7 +27,14 @@ final class ViewSnapshotTests: XCTestCase {
     func view(_ name: String, variant: String? = nil, change: (inout OpenView) -> Void = { _ in }) throws {
         let fixture = try Self.fixture(name)
         let push: Contract.PushViewData = try XCTUnwrap(fixture["pushView"]).decode()
-        var open = OpenView(viewId: push.viewId, view: push.view)
+        try view(name, variant: variant, open: OpenView(viewId: push.viewId, view: push.view), fixture: fixture, change: change)
+    }
+
+    func view(
+        _ name: String, variant: String? = nil, open: OpenView, fixture: JSONObject = [:],
+        change: (inout OpenView) -> Void = { _ in }
+    ) throws {
+        var open = open
         if let errors = fixture["submit"]?.objectValue?["errors"]?.objectValue {
             open.errors = errors.reduce(into: [:]) { $0[$1.key] = $1.value.stringValue ?? "" }
         }
@@ -80,6 +87,18 @@ final class ViewSnapshotTests: XCTestCase {
         // then with the picture row's sample.
         try view("20-list-detail")
         try view("20-list-detail", variant: "image") { $0.selectedId = "clip:3" }
+    }
+
+    /// A list with nothing in it: the words in its rows' place.
+    func testAnEmptyList() throws {
+        try view("42-empty-list")
+    }
+
+    /// The launcher's own keys (⌘/), as a page: the keys it answers, by
+    /// group, and the sets of ⌃ keys at the side.
+    func testTheKeysPage() throws {
+        let page = LauncherKeys.view(sets: KeyRules.defaultMoveKeys)
+        try view("41-keys", open: OpenView(viewId: LauncherKeysTable.viewId, view: .detail(page)))
     }
 
     func testADetailView() throws {

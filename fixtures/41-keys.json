@@ -1,0 +1,9 @@
+{
+ "title": "Launcher Keys (⌘/)",
+ "steps": [
+  {
+   "press": "Meta+/",
+   "settle": 150
+  }
+ ]
+}

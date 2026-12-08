@@ -69,11 +69,16 @@ public final class PanelDriver {
     /// A walkthrough's call failed: said in its bar.
     public var onWalkNote: (String) -> Void = { _ in }
 
+    /// A view is open over the search (the panel's host says so).
+    public var viewsOpen = false {
+        didSet { if viewsOpen != oldValue { changed() } }
+    }
+
     /// Only the search field is to show (Slim Start, as the core decides
     /// it for what it knows: `showsSlim`): nothing typed, and nothing here
     /// that has to be seen, a view, the walkthrough or a note.
     public var slim: Bool {
-        guard face.slimStart, presentation.query.isEmpty, presentation.views == 0, face.walkthrough == nil else {
+        guard face.slimStart, presentation.query.isEmpty, !viewsOpen, face.walkthrough == nil else {
             return false
         }
         if let note, now() < note.until { return false }

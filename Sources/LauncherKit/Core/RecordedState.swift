@@ -6,7 +6,7 @@ extension Item {
         Item(
             id: id, source: source, title: title, subtitle: subtitle, symbol: symbol, kind: kind, confirm: confirm,
             clip: clip, alias: alias, detail: detail, folder: folder, does: does, dimmed: reason, icon: icon,
-            actions: actions)
+            calc: calc, actions: actions)
     }
 }
 
@@ -83,7 +83,16 @@ extension FakeScenario {
             return section.actions.map {
                 Contract.ActionDescriptor(
                     id: Contract.ActionId(rawValue: $0.id), title: $0.title, group: Contract.ActionGroup(rawValue: group),
-                    shortcut: $0.shortcut, destructive: $0.destructive)
+                    shortcut: $0.shortcut, destructive: $0.destructive, toolId: $0.toolId, choice: $0.choice,
+                    index: $0.index,
+                    submenu: $0.submenu.map { inside in
+                        inside.map {
+                            Contract.SubAction(
+                                id: Contract.ActionId(rawValue: $0.id), title: $0.title,
+                                group: Contract.ActionGroup(rawValue: group), index: $0.index, toolId: $0.toolId,
+                                choice: $0.choice, shortcut: $0.shortcut, destructive: $0.destructive)
+                        }
+                    })
             }
         }
     }

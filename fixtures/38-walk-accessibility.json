@@ -1,0 +1,15 @@
+{
+ "title": "The walkthrough's second step: Accessibility",
+ "state": {
+  "walkthrough": {
+   "number": 2,
+   "count": 3,
+   "next": "Continue",
+   "skip": "Skip",
+   "step": "accessibility",
+   "title": "Allow Accessibility",
+   "detail": "With it, what you pick is pasted straight into the app you are in. Without it, it is only copied.",
+   "accessibility": "denied"
+  }
+ }
+}

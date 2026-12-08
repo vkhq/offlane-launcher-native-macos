@@ -1,0 +1,76 @@
+{
+ "title": "⌘K: a row's own menu open beside the panel",
+ "actions": {
+  "app:/Applications/Safari.app": [
+   {
+    "id": "open",
+    "title": "Open Application",
+    "group": "main",
+    "shortcut": "↵"
+   },
+   {
+    "id": "open-in-tool",
+    "title": "Open With",
+    "group": "tools",
+    "submenu": [
+     {
+      "id": "open-in-tool",
+      "title": "Trim Video",
+      "group": "tools",
+      "toolId": "trim-video"
+     },
+     {
+      "id": "open-in-tool",
+      "title": "Convert Video",
+      "group": "tools",
+      "toolId": "convert-video"
+     },
+     {
+      "id": "open-in-tool",
+      "title": "Compress Video",
+      "group": "tools",
+      "toolId": "compress-video"
+     },
+     {
+      "id": "open-in-tool",
+      "title": "Video to GIF",
+      "group": "tools",
+      "toolId": "video-to-gif"
+     }
+    ]
+   },
+   {
+    "id": "reveal",
+    "title": "Reveal in Finder",
+    "group": "file",
+    "shortcut": "⌘↵"
+   },
+   {
+    "id": "copy-deep-link",
+    "title": "Copy Deep Link",
+    "group": "file"
+   },
+   {
+    "id": "hide-item",
+    "title": "Disable Command",
+    "group": "danger"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "type": "saf"
+  },
+  {
+   "press": "Meta+k",
+   "settle": 150
+  },
+  {
+   "press": "ArrowDown"
+  },
+  {
+   "press": "ArrowRight",
+   "settle": 150
+  }
+ ]
+}

@@ -58,6 +58,10 @@ export interface Fixture {
   submit?: FormResult;
   /** Settings › Launcher's state. */
   settings?: LauncherSettingsState;
+  /** The walkthrough's step after each one, by the step it comes from. */
+  walkNext?: Record<string, LauncherState['walkthrough']>;
+  /** The colour scheme in use, as main would give it. */
+  scheme?: unknown;
   /** Every row the list draws dimmed for this reason, as the native launcher
    *  dims them while the core is away. */
   dimAll?: string;
@@ -74,12 +78,20 @@ const DEFAULT_STATE: LauncherState = {
   aliases: {},
   quicklinks: [],
   locale: 'en-US',
+  numbers: { decimal: '.', group: ',' },
   clipboardHistory: true,
   pins: { pinned: [], hidden: [] },
   returnOnFile: 'open',
   confirmMs: 2000,
+  moveKeys: { ctrlNP: true, ctrlJK: false },
+  escapeKey: 'clear-first',
+  interfaceSize: 'default',
+  slimStart: false,
+  matchStrictness: 'forgiving',
+  noMatchRows: { order: [], hidden: [] },
   past: [],
   hints: [],
+  walkthrough: null,
 };
 const state: LauncherState = { ...DEFAULT_STATE, ...fixture.state };
 
@@ -245,6 +257,28 @@ const launcher = {
   icons: async (keys: string[]) =>
     later(Object.fromEntries(keys.map((key) => [key, fixture.icons?.[key] ?? placeholderIcon(key)]))),
   state: async () => later(state),
+  walkthroughNext: async (from: string) => {
+    called('walkthroughNext', from);
+    state.walkthrough = fixture.walkNext?.[from] ?? null;
+    return later(state.walkthrough);
+  },
+  walkthroughSkip: async () => {
+    called('walkthroughSkip');
+    state.walkthrough = null;
+  },
+  walkthroughHotkey: async (accelerator: string) => {
+    called('walkthroughHotkey', accelerator);
+    return { set: true as const };
+  },
+  walkthroughAllow: async () => called('walkthroughAllow'),
+  slim: (on: boolean) => {
+    called('slim', on);
+    (window as unknown as { __slim: boolean }).__slim = on;
+  },
+  onForget: on('forget'),
+  onCoreAway: on('coreAway'),
+  scheme: async () => later(fixture.scheme ?? { mode: 'dark', colours: null }),
+  onScheme: on('scheme'),
   onShown: on('shown'),
   onContext: on('context'),
   onHeld: on('held'),
@@ -282,7 +316,11 @@ const harness = {
   calls,
   /** The panel shows: as main sends it, then what it noticed. */
   show() {
-    emit('shown');
+    emit('shown', {
+      kept: false,
+      interfaceSize: state.interfaceSize,
+      slimStart: state.slimStart,
+    });
     if (fixture.context) emit('context', fixture.context);
     if (fixture.keptOpen) emit('keptOpen', true);
     if (fixture.pushView) emit('pushView', fixture.pushView);

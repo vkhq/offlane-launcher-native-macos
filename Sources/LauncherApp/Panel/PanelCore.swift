@@ -59,9 +59,29 @@ final class PanelCore {
             // Said to VoiceOver as it changes, as the bar's notes are.
             if let notice, notice != panel.state.notice, panel.isShown { panel.results.announce(notice.title) }
             panel.state.notice = notice
+            panel.refit()
         }
         panel.state.onOpenOfflane = { [weak self] in self?.openOfflaneAsked() }
-        driver.onChange = { [weak self] shown in self?.panel.results.update(shown) }
+        driver.onChange = { [weak self] shown in
+            guard let self else { return }
+            panel.results.update(shown)
+            panel.setFace(size: driver.face.interfaceSize, slim: driver.slim)
+        }
+        driver.onFace = { [weak self] face in self?.faceChanged(face) }
+        driver.onWalkNote = { [weak self] note in self?.panel.state.walk.note = note }
+        // The launcher's own keys, as a page (its rows are the launcher's
+        // to say: they are the keys it answers).
+        driver.onKeys = { [weak self] in
+            guard let self else { return }
+            viewDriver.push(
+                viewId: LauncherKeysTable.viewId, view: .detail(LauncherKeys.view(sets: driver.presentation.moveKeys)))
+        }
+        let walk = panel.state.walk
+        walk.onNext = { driver.walkNext() }
+        walk.onSkip = { driver.walkSkip() }
+        walk.onToField = { [weak self] in self?.panel.focus() }
+        // Back from System Settings: Accessibility may be allowed now.
+        panel.onBecomeKey.append { driver.walkRefresh() }
         driver.onActions = { [weak self] change in self?.actions(change) }
         driver.onSetText = { [weak self] text in self?.panel.field.setText(text) }
         driver.onHide = { [weak self] in self?.panel.hide() }
@@ -236,6 +256,10 @@ final class PanelCore {
         let top = stack.top
         panel.views.show(top, resolved: top.flatMap { viewDriver.resolved[$0.viewId] } ?? [:])
         guard top?.viewId != before else { return }
+        // A view is never slim: the panel is whole for it.
+        driver.viewsOpen = top != nil
+        panel.setFace(size: driver.face.interfaceSize, slim: driver.slim)
+        panel.refit()
         // ⌘K was for a row of the view that went.
         if panel.actions.isOpen { panel.actions.close() }
         let field = panel.field
@@ -258,6 +282,81 @@ final class PanelCore {
         if panel.isShown, let title = top.flatMap({ SearchRow.title($0.view) }) { panel.results.announce(title) }
     }
 
+    /// The size or the walkthrough's step changed: drawn, said to
+    /// VoiceOver, and the keys given to the field again when the step's
+    /// page (which hides it) went.
+    private func faceChanged(_ face: PanelDriver.Face) {
+        let walk = panel.state.walk
+        let before = walk.walkthrough
+        let wasPage = walkPage
+        if face.walkthrough?.step != before?.step {
+            walk.note = nil
+            walk.problem = nil
+            walk.recording = false
+        }
+        walk.walkthrough = face.walkthrough
+        panel.setFace(size: face.interfaceSize, slim: driver.slim)
+        guard panel.isShown else { return }
+        if let now = face.walkthrough, now.step != before?.step {
+            panel.results.announce(WalkRules.announcement(now))
+        }
+        if wasPage, !walkPage { panel.focus() }
+    }
+
+    /// The walkthrough's step fills the panel now, in place of the search.
+    private var walkPage: Bool {
+        guard panel.state.notice == nil else { return false }
+        return WalkRules.place(
+            step: panel.state.walk.walkthrough?.step.rawValue, view: viewDriver.isOpen, held: driver.held != nil) == .page
+    }
+
+    /// The key's name as the key rules know it: the arrows and page keys
+    /// by name, any other by its letter.
+    static func keyName(_ event: NSEvent) -> String {
+        switch event.keyCode {
+        case 125: return "ArrowDown"
+        case 126: return "ArrowUp"
+        case 121: return "PageDown"
+        case 116: return "PageUp"
+        case 53: return "Escape"
+        case 36, 76: return "Enter"
+        default: return event.charactersIgnoringModifiers?.lowercased() ?? ""
+        }
+    }
+
+    /// The ⌃ keys that move the selection (the sets the person turned on)
+    /// and the page keys, in the search, a view's list and ⌘K. ↑ and ↓
+    /// alone stay the field's commands. True if taken.
+    private func moveKey(_ event: NSEvent, flags: NSEvent.ModifierFlags) -> Bool {
+        let others = flags.subtracting([.numericPad, .function, .capsLock])
+        let name = Self.keyName(event)
+        let paging = name == "PageDown" || name == "PageUp"
+        let letter = ["n", "p", "j", "k"].contains(name)
+        guard (paging && others.isEmpty) || (letter && others == .control) else { return false }
+        if case .form? = viewDriver.top?.view { return false }
+        if viewDriver.isOpen, viewDriver.top?.list == nil { return false }
+        guard let move = KeyRules.move(
+            key: name, control: others == .control, command: false, option: false, shift: false,
+            sets: driver.presentation.moveKeys)
+        else {
+            // ⌃N and ⌃P turned off move nothing; ⌃J and ⌃K are the
+            // field's own then.
+            return name == "n" || name == "p"
+        }
+        if panel.actions.isOpen {
+            if move.lineStep != 0 { _ = panel.actions.command(move.lineStep > 0 ? .down : .up, isRepeat: event.isARepeat) }
+            return true
+        }
+        if viewDriver.isOpen {
+            viewDriver.move(move)
+            return true
+        }
+        let key: Presentation.Key = move.lineStep != 0
+            ? .controlMove(move.lineStep) : .page(move == .pageDown ? 1 : -1)
+        driver.key(key, isRepeat: event.isARepeat)
+        return true
+    }
+
     /// A key while a view is up, before what has the keys sees it: Esc and
     /// ⌘[ go back, ⌘↵ runs a list's row's second action or sends a form.
     /// True if taken.
@@ -267,7 +366,7 @@ final class PanelCore {
         let others = flags.subtracting([.numericPad, .function, .capsLock])
         if event.keyCode == 53, others.isEmpty {
             if panel.field.isComposing { return false }
-            if !event.isARepeat { viewDriver.back() }
+            if !event.isARepeat { viewEscape(top) }
             return true
         }
         if others == .command, event.charactersIgnoringModifiers == "[" {
@@ -286,6 +385,19 @@ final class PanelCore {
             return true
         }
         return false
+    }
+
+    /// Esc in a view: what is typed in its list goes first (unless Esc is
+    /// set to close at once), then the view.
+    private func viewEscape(_ top: OpenView) {
+        let text = top.list != nil ? top.query : ""
+        if KeyRules.escapeStep(panel: false, view: true, text: text, closes: driver.presentation.escapeCloses)
+            == .clearText {
+            panel.field.setText("")
+            viewDriver.typed("")
+        } else {
+            viewDriver.back()
+        }
     }
 
     /// Tells the core whether macOS lets this launcher paste (it is
@@ -310,8 +422,10 @@ final class PanelCore {
         case .leftMouseDown:
             lastDrag = nil
             dragAsked = false
-            let height = panel.panel.contentView?.bounds.height ?? panel.panel.frame.height
-            let listY = PanelLayout.listY(fromPanelTop: height - event.locationInWindow.y, panelHeight: height)
+            // In the design's measures, whatever size the panel is drawn at.
+            let scale = panel.panel.scale
+            let height = (panel.panel.contentView?.bounds.height ?? panel.panel.frame.height) / scale
+            let listY = PanelLayout.listY(fromPanelTop: height - event.locationInWindow.y / scale, panelHeight: height)
             press = panel.actions.isOpen ? nil
                 : listY.flatMap { panel.results.row(atListY: CGFloat($0)) }.map { (item: $0, at: event.locationInWindow) }
         case .leftMouseDragged:
@@ -338,7 +452,7 @@ final class PanelCore {
             case .up: viewDriver.move(-1)
             case .down: viewDriver.move(1)
             case .enter: viewDriver.enter()
-            case .escape: viewDriver.back()
+            case .escape: if let top = viewDriver.top { viewEscape(top) }
             case .tab, .backtab: break
             case .backspace: return false
             }
@@ -360,7 +474,8 @@ final class PanelCore {
         // With nothing typed, Esc lets go of what is held, and ⌫ of the
         // file added last (not while held down to clear the text).
         if driver.held != nil, driver.query.isEmpty, !panel.actions.isOpen {
-            if command == .escape {
+            // Esc set to close hides the panel, holding on to it.
+            if command == .escape, !driver.presentation.escapeCloses {
                 driver.release()
                 return true
             }
@@ -403,6 +518,26 @@ final class PanelCore {
         if !viewDriver.isOpen, driver.held != nil, Self.isQuickLook(event, flags: flags) {
             if !event.isARepeat { driver.previewHeld() }
             return true
+        }
+        // The walkthrough's page has the panel: ↵ is its button, Esc
+        // hides; while its hotkey field records, every key is the field's.
+        if walkPage {
+            let walk = panel.state.walk
+            if walk.recording { return false }
+            let plain = flags.subtracting([.numericPad, .function, .capsLock]).isEmpty
+            switch WalkRules.pageKey(
+                key: Self.keyName(event), plain: plain, isRepeat: event.isARepeat, recording: false, onButton: false) {
+            case .next?: driver.walkNext()
+            case .hide?: panel.hide()
+            case .stopRecording?, nil: return false
+            }
+            return true
+        }
+        if moveKey(event, flags: flags) { return true }
+        // ← and → in ⌘K: a row's own menu, opened and closed.
+        if panel.actions.isOpen, flags.subtracting([.numericPad, .function, .capsLock]).isEmpty,
+           event.keyCode == 123 || event.keyCode == 124 {
+            return panel.actions.sideways(right: event.keyCode == 124)
         }
         if viewDriver.isOpen {
             // The search's own keys (⌘1–⌘9, ⌘Z, the numbers) aren't the view's.

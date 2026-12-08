@@ -1,0 +1,9 @@
+{
+ "title": "Slim Start: the search field alone",
+ "state": {
+  "slimStart": true
+ },
+ "viewport": {
+  "height": 64
+ }
+}

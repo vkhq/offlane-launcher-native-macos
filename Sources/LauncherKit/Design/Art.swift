@@ -164,6 +164,8 @@ public struct Art: Sendable, Decodable {
     public let quicklinkIcons: [String: String]
     public let glyphs: Glyphs
     public let placeholders: Placeholders
+    /// Each tool's own line icon, by the tool's id.
+    public let toolIcons: [String: String]
 
     public init(data: Data) throws {
         self = try JSONDecoder().decode(Art.self, from: data)

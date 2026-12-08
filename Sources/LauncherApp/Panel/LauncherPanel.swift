@@ -95,8 +95,33 @@ final class LauncherPanel: NSPanel {
 
     override func setFrame(_ frameRect: NSRect, display flag: Bool) {
         super.setFrame(frameRect, display: flag)
+        fitContent()
         // The shadow is worked out from what is drawn: again at a new size.
         if hasShadow { invalidateShadow() }
+    }
+
+    /// How much larger than its design everything in the panel is drawn
+    /// (the person's interface size): the content keeps the design's own
+    /// measures and is scaled whole, as the page's `zoom` scales it, and
+    /// the corner with it.
+    var scale: CGFloat = 1 {
+        didSet {
+            guard scale != oldValue else { return }
+            fitContent()
+            if hasShadow { invalidateShadow() }
+        }
+    }
+
+    /// The content fills the panel, laid out in the design's measures.
+    private func fitContent() {
+        guard let content, let root = contentView, scale > 0 else { return }
+        if content.frame != root.bounds { content.frame = root.bounds }
+        let size = CGSize(width: root.bounds.width / scale, height: root.bounds.height / scale)
+        if content.bounds.size != size { content.setBoundsSize(size) }
+        if case .radius(let radius) = corners {
+            root.layer?.cornerRadius = radius * scale
+            material?.layer?.cornerRadius = radius * scale
+        }
     }
 
     /// What is drawn over the material, once set.

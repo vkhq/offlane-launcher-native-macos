@@ -1,0 +1,1680 @@
+{
+ "name": "37-walk-hotkey",
+ "title": "The walkthrough's first step: the hotkey",
+ "page": "launcher",
+ "viewport": {
+  "width": 750,
+  "height": 475
+ },
+ "scale": 2,
+ "backdrop": "#1e1e1e",
+ "probes": {
+  "named": {
+   "scroller": {
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   "note-0": {
+    "tag": "p",
+    "rect": {
+     "x": 20,
+     "y": 95.5,
+     "w": 480,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "⌥Space opens the launcher from anywhere. Keep it, or record another."
+   },
+   "note-1": {
+    "tag": "p",
+    "rect": {
+     "x": 20,
+     "y": 170.63,
+     "w": 710,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "14px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Click to record another."
+   },
+   "keycap-0": {
+    "tag": "kbd",
+    "rect": {
+     "x": 713,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px",
+     "text-align": "center"
+    },
+    "text": "↵"
+   }
+  },
+  "elements": [
+   {
+    "path": "body",
+    "tag": "body",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]",
+    "tag": "section",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 64
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "18px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Step 1 of 3"
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/h1[1]",
+    "tag": "h1",
+    "rect": {
+     "x": 20,
+     "y": 64,
+     "w": 710,
+     "h": 25.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "17px",
+     "font-weight": "600",
+     "line-height": "25.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Choose Your Hotkey"
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 20,
+     "y": 95.5,
+     "w": 480,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "⌥Space opens the launcher from anywhere. Keep it, or record another."
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 20,
+     "y": 136.63,
+     "w": 710,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/div[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 20,
+     "y": 144.63,
+     "w": 40.45,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "18px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Hotkey"
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/div[1]/button[1]",
+    "tag": "button",
+    "rect": {
+     "x": 72.45,
+     "y": 136.63,
+     "w": 160,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgba(255, 255, 255, 0.04)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "15.4px",
+     "text-align": "left"
+    },
+    "text": "⌥Space"
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/p[2]",
+    "tag": "p",
+    "rect": {
+     "x": 20,
+     "y": 170.63,
+     "w": 710,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "14px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Click to record another."
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/h2[1]",
+    "tag": "h2",
+    "rect": {
+     "x": 20,
+     "y": 212.63,
+     "w": 710,
+     "h": 21
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "14px",
+     "font-weight": "600",
+     "line-height": "21px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "To Use ⌘Space"
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/ol[1]",
+    "tag": "ol",
+    "rect": {
+     "x": 20,
+     "y": 239.63,
+     "w": 480,
+     "h": 63.38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/ol[1]/li[1]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 239.63,
+     "w": 460,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Open System Settings › Keyboard › Keyboard Shortcuts."
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/ol[1]/li[2]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 260.75,
+     "w": 460,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Choose Spotlight, and untick Show Spotlight Search."
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[1]/ol[1]/li[3]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 281.88,
+     "w": 460,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Come back here and press ⌘Space as the new hotkey."
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/p[2]",
+    "tag": "p",
+    "rect": {
+     "x": -1,
+     "y": -1,
+     "w": 1,
+     "h": 1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Step 1 of 3: Choose Your Hotkey"
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 431,
+     "w": 750,
+     "h": 44
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[2]/button[1]",
+    "tag": "button",
+    "rect": {
+     "x": 8,
+     "y": 431,
+     "w": 56.98,
+     "h": 36
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "background-color": "oklab(0.301182 0.0000137091 0.00000602007 / 0.9)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "13998.6px",
+     "text-align": "center"
+    },
+    "text": "Skip"
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[2]/button[2]",
+    "tag": "button",
+    "rect": {
+     "x": 633.81,
+     "y": 431,
+     "w": 108.19,
+     "h": 36
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "oklab(0.301182 0.0000137091 0.00000602007 / 0.9)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.7)",
+     "border-top-left-radius": "13998.6px",
+     "text-align": "center"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[2]/button[2]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 648.81,
+     "y": 439.25,
+     "w": 56.19,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "text-align": "center"
+    },
+    "text": "Continue"
+   },
+   {
+    "path": "body/div[1]/div[1]/section[1]/div[2]/button[2]/kbd[1]",
+    "tag": "kbd",
+    "rect": {
+     "x": 713,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px",
+     "text-align": "center"
+    },
+    "text": "↵"
+   }
+  ]
+ },
+ "shown": {
+  "query": "",
+  "sections": [
+   {
+    "heading": "Suggestions",
+    "items": [
+     {
+      "id": "command:settings",
+      "source": "command",
+      "title": "Settings",
+      "subtitle": "Offlane",
+      "keywords": [
+       "preferences",
+       "options"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Commands",
+    "items": [
+     {
+      "id": "command:open-offlane",
+      "source": "command",
+      "title": "Open Offlane",
+      "subtitle": "Offlane",
+      "keywords": [
+       "home",
+       "main window",
+       "show"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:history",
+      "source": "command",
+      "title": "History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "recent",
+       "past"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:show-save-folder",
+      "source": "command",
+      "title": "Show Save Folder",
+      "subtitle": "Offlane",
+      "keywords": [
+       "downloads",
+       "output",
+       "finder",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pause-downloads",
+      "source": "command",
+      "title": "Pause All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "stop",
+       "hold"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:resume-downloads",
+      "source": "command",
+      "title": "Resume All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "continue",
+       "start",
+       "unpause"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:calc-history",
+      "source": "command",
+      "title": "Calculator History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "sums",
+       "maths",
+       "answers",
+       "results"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-quicklink",
+      "source": "command",
+      "title": "Create Quicklink",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new link",
+       "bookmark",
+       "url",
+       "website"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:edit-quicklinks",
+      "source": "command",
+      "title": "Edit Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "delete",
+       "change",
+       "manage",
+       "links",
+       "alias"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:quicklink-library",
+      "source": "command",
+      "title": "Add Quicklink from Library",
+      "subtitle": "Offlane",
+      "keywords": [
+       "google",
+       "youtube",
+       "wikipedia",
+       "search engines"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:export-quicklinks",
+      "source": "command",
+      "title": "Export Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "backup",
+       "json",
+       "save",
+       "links file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:import-quicklinks",
+      "source": "command",
+      "title": "Import Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "restore",
+       "json",
+       "load",
+       "links file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:start-timer",
+      "source": "command",
+      "title": "Start Timer",
+      "subtitle": "Offlane",
+      "keywords": [
+       "countdown",
+       "alarm",
+       "remind",
+       "stopwatch"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pomodoro",
+      "source": "command",
+      "title": "Start Pomodoro",
+      "subtitle": "Offlane",
+      "keywords": [
+       "focus",
+       "timer",
+       "break",
+       "work"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:timers",
+      "source": "command",
+      "title": "Timers",
+      "subtitle": "Offlane",
+      "keywords": [
+       "running",
+       "cancel timer",
+       "stop timer",
+       "countdown"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:paste-plain-text",
+      "source": "command",
+      "title": "Paste as Plain Text",
+      "subtitle": "Offlane",
+      "keywords": [
+       "unformatted",
+       "formatting",
+       "strip",
+       "style",
+       "clipboard"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-snippets",
+      "source": "command",
+      "title": "Search Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "text",
+       "insert",
+       "paste",
+       "saved text",
+       "templates"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-snippet",
+      "source": "command",
+      "title": "Create Snippet",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new snippet",
+       "save text",
+       "template"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:new-script",
+      "source": "command",
+      "title": "New Script",
+      "subtitle": "Offlane",
+      "keywords": [
+       "create script",
+       "script command",
+       "shell",
+       "template"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:import-snippets",
+      "source": "command",
+      "title": "Import Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "json",
+       "load",
+       "snippets file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:choose-file",
+      "source": "command",
+      "title": "Choose a File…",
+      "subtitle": "Offlane",
+      "keywords": [
+       "open",
+       "pick",
+       "browse",
+       "hold",
+       "file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-file-contents",
+      "source": "command",
+      "title": "Search File Contents",
+      "subtitle": "Offlane",
+      "keywords": [
+       "inside",
+       "text",
+       "words",
+       "find in files",
+       "contains"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:keep-open",
+      "source": "command",
+      "title": "Keep Launcher Open",
+      "subtitle": "Offlane",
+      "keywords": [
+       "pin",
+       "stay",
+       "lock",
+       "on top"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:about-launcher",
+      "source": "command",
+      "title": "About Launcher",
+      "subtitle": "Offlane",
+      "keywords": [
+       "help",
+       "shortcuts",
+       "keys",
+       "version"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-sleep",
+      "source": "command",
+      "title": "Sleep",
+      "subtitle": "System",
+      "keywords": [
+       "suspend",
+       "standby"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-lock",
+      "source": "command",
+      "title": "Lock Screen",
+      "subtitle": "System",
+      "keywords": [
+       "away",
+       "display off",
+       "turn off screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-empty-trash",
+      "source": "command",
+      "title": "Empty Trash",
+      "subtitle": "System",
+      "keywords": [
+       "bin",
+       "delete",
+       "rubbish"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-eject",
+      "source": "command",
+      "title": "Eject All Disks",
+      "subtitle": "System",
+      "keywords": [
+       "unmount",
+       "usb",
+       "drive",
+       "dmg",
+       "disk image"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-up",
+      "source": "command",
+      "title": "Volume Up",
+      "subtitle": "System",
+      "keywords": [
+       "louder",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-down",
+      "source": "command",
+      "title": "Volume Down",
+      "subtitle": "System",
+      "keywords": [
+       "quieter",
+       "softer",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-mute",
+      "source": "command",
+      "title": "Toggle Mute",
+      "subtitle": "System",
+      "keywords": [
+       "unmute",
+       "silence",
+       "sound",
+       "volume"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dark-mode",
+      "source": "command",
+      "title": "Toggle Dark Mode",
+      "subtitle": "System",
+      "keywords": [
+       "light mode",
+       "appearance",
+       "theme"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-hidden-files",
+      "source": "command",
+      "title": "Toggle Hidden Files",
+      "subtitle": "System",
+      "keywords": [
+       "show dotfiles",
+       "finder",
+       "invisible"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-restart",
+      "source": "command",
+      "title": "Restart",
+      "subtitle": "System",
+      "keywords": [
+       "reboot"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-shut-down",
+      "source": "command",
+      "title": "Shut Down",
+      "subtitle": "System",
+      "keywords": [
+       "power off",
+       "turn off"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-log-out",
+      "source": "command",
+      "title": "Log Out",
+      "subtitle": "System",
+      "keywords": [
+       "sign out"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-quit-all",
+      "source": "command",
+      "title": "Quit All Apps",
+      "subtitle": "System",
+      "keywords": [
+       "close everything",
+       "exit"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-quit-all-keep",
+      "source": "command",
+      "title": "Quit All Apps: Apps to Keep",
+      "subtitle": "System",
+      "keywords": [
+       "exceptions",
+       "except",
+       "leave open"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-hide-all",
+      "source": "command",
+      "title": "Hide All Apps",
+      "subtitle": "System",
+      "keywords": [
+       "windows",
+       "clear screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-show-desktop",
+      "source": "command",
+      "title": "Show Desktop",
+      "subtitle": "System",
+      "keywords": [
+       "windows aside",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-screen-saver",
+      "source": "command",
+      "title": "Start Screen Saver",
+      "subtitle": "System",
+      "keywords": [
+       "screensaver"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-sleep-displays",
+      "source": "command",
+      "title": "Sleep Displays",
+      "subtitle": "System",
+      "keywords": [
+       "screen off",
+       "monitor"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-desktop-icons",
+      "source": "command",
+      "title": "Toggle Desktop Icons",
+      "subtitle": "System",
+      "keywords": [
+       "hide",
+       "show",
+       "finder",
+       "clean desktop"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-wifi",
+      "source": "command",
+      "title": "Toggle Wi-Fi",
+      "subtitle": "System",
+      "keywords": [
+       "on",
+       "off",
+       "wireless",
+       "network",
+       "internet",
+       "wifi"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake",
+      "source": "command",
+      "title": "Stay Awake",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-15m",
+      "source": "command",
+      "title": "Stay Awake for 15 Minutes",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-1h",
+      "source": "command",
+      "title": "Stay Awake for 1 Hour",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-3h",
+      "source": "command",
+      "title": "Stay Awake for 3 Hours",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-app",
+      "source": "command",
+      "title": "Stay Awake While an App Runs",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep",
+       "until quit"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-stop",
+      "source": "command",
+      "title": "Stop Staying Awake",
+      "subtitle": "System",
+      "keywords": [
+       "allow sleep",
+       "keep awake off"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dnd-on",
+      "source": "command",
+      "title": "Do Not Disturb On",
+      "subtitle": "System",
+      "keywords": [
+       "focus",
+       "dnd",
+       "silence notifications",
+       "quiet"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dnd-off",
+      "source": "command",
+      "title": "Do Not Disturb Off",
+      "subtitle": "System",
+      "keywords": [
+       "focus",
+       "dnd",
+       "notifications"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-auto-dark",
+      "source": "command",
+      "title": "Toggle Automatic Dark Mode",
+      "subtitle": "System",
+      "keywords": [
+       "sunrise",
+       "sunset",
+       "night",
+       "appearance",
+       "theme"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     }
+    ]
+   }
+  ],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [
+   {
+    "text": "⌥Space opens the launcher from anywhere. Keep it, or record another.",
+    "kind": "note"
+   },
+   {
+    "text": "Click to record another.",
+    "kind": "note"
+   }
+  ],
+  "scrollTop": 0,
+  "footer": null,
+  "actions": null
+ },
+ "problems": []
+}

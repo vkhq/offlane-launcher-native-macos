@@ -65,6 +65,33 @@ final class PanelControllerBehaviourTests: XCTestCase {
         SpikeLog.note("panel placed at \(controller.panel.frame) on \(screen.visibleFrame)")
     }
 
+    /// The size the person chose scales the panel and what is in it; Slim
+    /// Start leaves only the search field's height, the top where it was,
+    /// until a view or a notice has to be seen.
+    func testSizedAndSlimAsAsked() throws {
+        let screen = try XCTUnwrap(NSScreen.screens.first)
+        controller.showAt = { CGPoint(x: screen.frame.midX, y: screen.frame.midY) }
+        controller.show()
+        let whole = controller.panel.frame
+        controller.setFace(size: InterfaceSize.large, slim: false)
+        let large = PanelPlacement.frame(in: screen.visibleFrame, size: InterfaceSize.large, slim: false)
+        XCTAssertEqual(controller.panel.frame, large)
+        XCTAssertEqual(controller.panel.scale, CGFloat(InterfaceSize.scale(InterfaceSize.large)))
+        let content = try XCTUnwrap(controller.panel.content)
+        XCTAssertEqual(content.frame.width, large.width, accuracy: 0.01)
+        XCTAssertEqual(content.bounds.width, KitLook.panelWidth, accuracy: 0.01, "laid out in the design's measures")
+        controller.setFace(size: InterfaceSize.standard, slim: true)
+        XCTAssertEqual(controller.panel.frame.height, CGFloat(PanelPlacement.slimHeight))
+        XCTAssertEqual(controller.panel.frame.maxY, whole.maxY)
+        XCTAssertEqual(controller.panel.frame.width, whole.width)
+        controller.state.notice = AwayNotice(kind: .notRunning)
+        controller.refit()
+        XCTAssertEqual(controller.panel.frame, whole, "a notice is never slim")
+        controller.state.notice = nil
+        controller.setFace(size: InterfaceSize.standard, slim: false)
+        XCTAssertEqual(controller.panel.frame, whole)
+    }
+
     func testHidesWhenAnotherTakesTheKeysAndIgnoresThatPress() {
         controller.show()
         controller.field.stringValue = "saf"

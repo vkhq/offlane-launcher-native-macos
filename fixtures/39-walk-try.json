@@ -1,0 +1,34 @@
+{
+ "title": "The walkthrough's last step: a card over the rows",
+ "state": {
+  "walkthrough": {
+   "number": 3,
+   "count": 3,
+   "next": "Done",
+   "skip": "Skip",
+   "step": "try",
+   "title": "Try Three Things",
+   "detail": "Each is ticked once you have done it.",
+   "tries": [
+    {
+     "id": "app",
+     "title": "Open an App",
+     "detail": "Type the start of its name, then press ↵.",
+     "done": true
+    },
+    {
+     "id": "sum",
+     "title": "Work Out a Sum",
+     "detail": "Type 12 * 7, then press ↵ to copy the answer.",
+     "done": false
+    },
+    {
+     "id": "tool",
+     "title": "Use a Tool on a File",
+     "detail": "Drop a file here, then pick what to do with it.",
+     "done": false
+    }
+   ]
+  }
+ }
+}

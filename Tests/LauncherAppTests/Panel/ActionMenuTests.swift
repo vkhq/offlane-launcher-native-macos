@@ -95,7 +95,7 @@ final class ActionMenuTests: XCTestCase {
         XCTAssertEqual(ran, ["quick-look"])
     }
 
-    /// The filter's keys: ↓ ↑ go round, ↵ runs the selected one, a click
+    /// The filter's keys: ↓ ↑ stop at the ends, ↵ runs the selected one, a click
     /// runs one; Esc closes it.
     func testTheKeysAndClicks() throws {
         let model = ActionMenuModel()
@@ -111,9 +111,12 @@ final class ActionMenuTests: XCTestCase {
         let count = list.rows.count
         XCTAssertEqual(model.selected, 0)
         XCTAssertTrue(model.command(.up))
-        XCTAssertEqual(model.selected, count - 1)
-        XCTAssertTrue(model.command(.down))
+        XCTAssertEqual(model.selected, 0, "↑ stops at the first")
+        for _ in 0..<count + 2 { XCTAssertTrue(model.command(.down)) }
+        XCTAssertEqual(model.selected, count - 1, "↓ stops at the last")
+        for _ in 0..<count { XCTAssertTrue(model.command(.up)) }
         XCTAssertEqual(model.selected, 0)
+        XCTAssertFalse(model.sideways(right: true), "→ is the filter's where the row holds no menu")
         XCTAssertTrue(model.command(.down))
         XCTAssertTrue(model.command(.enter))
         XCTAssertEqual(ran.items, [list.rows[1].id])
@@ -127,6 +130,64 @@ final class ActionMenuTests: XCTestCase {
         XCTAssertFalse(model.isOpen)
         XCTAssertEqual(closed.items.count, 1)
         XCTAssertEqual(dismissed.items.count, 1)
+    }
+
+    /// A row that holds a menu of its own ("Open With"): → or ↵ opens it
+    /// beside the panel, ↑ ↓ move in it, ↵ runs its row with its tool, ←
+    /// or Esc closes it and Esc again the panel. And a picture of it.
+    func testARowsOwnMenu() throws {
+        let model = ActionMenuModel()
+        var ran: [ActionsShown.Action] = []
+        var view: ActionPanelView?
+        model.present = { view = $0 }
+        model.onRun = { ran.append($0) }
+        let list = try Self.actions("36-actions-submenu")
+        model.show(list)
+        let panel = try XCTUnwrap(view)
+        let holder = try XCTUnwrap(list.rows.firstIndex(where: \.holds))
+        let inside = list.rows[holder].inside
+        XCTAssertGreaterThan(inside.count, 1)
+        XCTAssertTrue(panel.submenu.isHidden)
+        for _ in 0..<holder { XCTAssertTrue(model.command(.down)) }
+        XCTAssertTrue(model.sideways(right: true))
+        XCTAssertEqual(model.inside, inside)
+        XCTAssertFalse(panel.submenu.isHidden)
+        XCTAssertEqual(panel.submenu.size.width, 320)
+        XCTAssertEqual(Double(panel.submenu.size.height), ActionSubmenuLayout.height(inside.count))
+        XCTAssertEqual(panel.submenu.frame.maxY, panel.bounds.maxY, "their bottoms level")
+        XCTAssertEqual(panel.submenu.frame.maxX, -4, "beside it, 4 pt away")
+        XCTAssertEqual(panel.submenu.box.layer?.cornerCurve, .continuous)
+        XCTAssertTrue(model.command(.down))
+        XCTAssertEqual(model.menu, ActionMenuState(selected: holder, open: true, sub: 1))
+        XCTAssertTrue(model.command(.enter))
+        XCTAssertEqual(ran.last, inside[1])
+        XCTAssertNotNil(ran.last?.toolId)
+        XCTAssertTrue(model.command(.enter, isRepeat: true), "held down, ↵ isn't a second press")
+        XCTAssertEqual(ran.count, 1)
+        XCTAssertTrue(model.sideways(right: false))
+        XCTAssertTrue(panel.submenu.isHidden)
+        XCTAssertTrue(model.command(.enter), "↵ opens it too")
+        XCTAssertEqual(model.inside, inside)
+        XCTAssertEqual(ran.count, 1)
+        // A picture of both boxes, as they sit over the launcher.
+        let both = NSView(frame: CGRect(
+            x: 0, y: 0, width: panel.size.width * 2 + 4, height: max(panel.size.height, panel.submenu.size.height)))
+        panel.setFrameOrigin(CGPoint(x: panel.size.width + 4, y: 0))
+        both.addSubview(panel)
+        for look in Snapshot.Look.allCases {
+            try Snapshot.check("36-actions-submenu", both, look: look, size: both.frame.size)
+        }
+        XCTAssertTrue(model.command(.escape))
+        XCTAssertTrue(model.isOpen, "Esc closes the row's menu first")
+        XCTAssertTrue(panel.submenu.isHidden)
+        model.clicked(holder)
+        XCTAssertEqual(model.inside, inside, "a click opens it")
+        model.clickedInside(0)
+        XCTAssertEqual(ran.last, inside[0])
+        model.clicked(holder)
+        XCTAssertTrue(model.inside.isEmpty, "and a click closes it")
+        XCTAssertTrue(model.command(.escape))
+        XCTAssertFalse(model.isOpen)
     }
 
     /// Typing asks the core; its list for what is typed selects the first

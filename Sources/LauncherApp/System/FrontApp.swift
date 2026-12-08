@@ -48,5 +48,17 @@ enum FrontApp {
         else { return nil }
         return CGPoint(x: bounds.midX, y: main.frame.maxY - bounds.midY)
     }
+
+    /// The front app's front window, in AppKit's screen coordinates; nil
+    /// when there is none.
+    @MainActor
+    static func frontWindowFrame() -> CGRect? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+              let bounds = frontWindow(of: app.processIdentifier),
+              let main = NSScreen.screens.first
+        else { return nil }
+        return CGRect(x: bounds.minX, y: main.frame.maxY - bounds.maxY, width: bounds.width, height: bounds.height)
+    }
 }
 #endif

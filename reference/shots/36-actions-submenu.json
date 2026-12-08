@@ -1,0 +1,5596 @@
+{
+ "name": "36-actions-submenu",
+ "title": "⌘K: a row's own menu open beside the panel",
+ "page": "launcher",
+ "viewport": {
+  "width": 750,
+  "height": 475
+ },
+ "scale": 2,
+ "backdrop": "#1e1e1e",
+ "probes": {
+  "named": {
+   "search-row": {
+    "tag": "label",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 64
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   "glyph": {
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 21,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "opacity": "0.4"
+    }
+   },
+   "field": {
+    "tag": "input",
+    "rect": {
+     "x": 50,
+     "y": 19.25,
+     "w": 684,
+     "h": 25.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "17px",
+     "font-weight": "500",
+     "line-height": "25.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "saf",
+    "placeholder": "Search, or drop a file…",
+    "role": "combobox",
+    "aria-label": "Search Offlane"
+   },
+   "scroller": {
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   "list": {
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 600
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "role": "listbox",
+    "aria-label": "Results"
+   },
+   "heading-0": {
+    "tag": "p",
+    "rect": {
+     "x": 8,
+     "y": 64,
+     "w": 734,
+     "h": 32
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Results",
+    "role": "presentation"
+   },
+   "heading-1": {
+    "tag": "p",
+    "rect": {
+     "x": 8,
+     "y": 362,
+     "w": 734,
+     "h": 32
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Use “saf” with…",
+    "role": "presentation"
+   },
+   "row-0": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 96,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgba(255, 255, 255, 0.1)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "true",
+    "data-item": "app:/Applications/Safari.app"
+   },
+   "row-1": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 134,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:system-stay-awake-1h"
+   },
+   "row-2": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 172,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:system-stay-awake-15m"
+   },
+   "row-3": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 210,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:system-stay-awake-3h"
+   },
+   "row-4": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 248,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:show-save-folder"
+   },
+   "row-5": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 286,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:search-file-contents"
+   },
+   "row-6": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 324,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:system-lock"
+   },
+   "row-7": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 394,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:files"
+   },
+   "row-8": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 432,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:google"
+   },
+   "row-9": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 470,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:define"
+   },
+   "row-10": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 508,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:duckduckgo"
+   },
+   "row-11": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 546,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:youtube"
+   },
+   "row-12": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 584,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:wikipedia"
+   },
+   "row-13": {
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 622,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:maps"
+   },
+   "row-icon-0": {
+    "tag": "span",
+    "rect": {
+     "x": 14,
+     "y": 102,
+     "w": 26,
+     "h": 26
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   "row-icon-1": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 142,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-2": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 180,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-3": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 218,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-4": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 256,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)",
+     "background-image": "linear-gradient(oklch(0.746 0.16 232.661) 0%, oklch(0.588 0.158 241.966) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-5": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 294,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.541 0.281 293.009)",
+     "background-image": "linear-gradient(oklch(0.702 0.183 293.541) 0%, oklch(0.541 0.281 293.009) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-6": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 332,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-7": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 402,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)",
+     "background-image": "linear-gradient(oklch(0.746 0.16 232.661) 0%, oklch(0.588 0.158 241.966) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-8": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 440,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.546 0.245 262.881)",
+     "background-image": "linear-gradient(oklch(0.707 0.165 254.624) 0%, oklch(0.546 0.245 262.881) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-9": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 478,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.555 0.163 48.998)",
+     "background-image": "linear-gradient(oklch(0.828 0.189 84.429) 0%, oklch(0.666 0.179 58.318) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-10": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 516,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.646 0.222 41.116)",
+     "background-image": "linear-gradient(oklch(0.75 0.183 55.934) 0%, oklch(0.646 0.222 41.116) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-11": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 554,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.577 0.245 27.325)",
+     "background-image": "linear-gradient(oklch(0.704 0.191 22.216) 0%, oklch(0.577 0.245 27.325) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-12": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 592,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-icon-13": {
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 630,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.596 0.145 163.225)",
+     "background-image": "linear-gradient(oklch(0.765 0.177 163.223) 0%, oklch(0.596 0.145 163.225) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   "row-kind-0": {
+    "tag": "span",
+    "rect": {
+     "x": 651.77,
+     "y": 105.25,
+     "w": 82.23,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-1": {
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 143.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-2": {
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 181.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-3": {
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 219.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-4": {
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 257.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-5": {
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 295.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-6": {
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 333.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-7": {
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 403.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-8": {
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 441.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-9": {
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 479.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-10": {
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 517.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-11": {
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 555.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-12": {
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 593.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "row-kind-13": {
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 631.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   "footer-actions": {
+    "tag": "div",
+    "rect": {
+     "x": 328.53,
+     "y": 431,
+     "w": 413.47,
+     "h": 36
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "18px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgb(46, 46, 46)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "13998.6px"
+    }
+   },
+   "keycap-0": {
+    "tag": "kbd",
+    "rect": {
+     "x": 450.44,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "↵"
+   },
+   "keycap-1": {
+    "tag": "kbd",
+    "rect": {
+     "x": 583.61,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "⌘"
+   },
+   "keycap-2": {
+    "tag": "kbd",
+    "rect": {
+     "x": 605.61,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "↵"
+   },
+   "keycap-3": {
+    "tag": "kbd",
+    "rect": {
+     "x": 691,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "⌘"
+   },
+   "keycap-4": {
+    "tag": "kbd",
+    "rect": {
+     "x": 713,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "K"
+   },
+   "action-panel": {
+    "tag": "div",
+    "rect": {
+     "x": 422,
+     "y": 114.5,
+     "w": 320,
+     "h": 312.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgb(46, 46, 46)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "16.8px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.18) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.22) 0px 18px 50px 0px"
+    }
+   },
+   "action-title": {
+    "tag": "p",
+    "rect": {
+     "x": 423,
+     "y": 115.5,
+     "w": 318,
+     "h": 30.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Safari"
+   },
+   "action-heading-0": {
+    "tag": "p",
+    "rect": {
+     "x": 429,
+     "y": 189,
+     "w": 306,
+     "h": 22.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Tools",
+    "role": "presentation"
+   },
+   "action-heading-1": {
+    "tag": "p",
+    "rect": {
+     "x": 429,
+     "y": 254.5,
+     "w": 306,
+     "h": 22.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "File",
+    "role": "presentation"
+   },
+   "action-row-0": {
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 146,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   "action-row-1": {
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 211.5,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgba(255, 255, 255, 0.1)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   "action-row-2": {
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 277,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   "action-row-3": {
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 311,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   "action-row-4": {
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 354,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   "action-subpanel": {
+    "tag": "div",
+    "rect": {
+     "x": 98,
+     "y": 277,
+     "w": 320,
+     "h": 150
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgb(46, 46, 46)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "16.8px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.18) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.22) 0px 18px 50px 0px"
+    }
+   },
+   "action-subrow-0": {
+    "tag": "div",
+    "rect": {
+     "x": 105,
+     "y": 284,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgba(255, 255, 255, 0.1)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   "action-subrow-1": {
+    "tag": "div",
+    "rect": {
+     "x": 105,
+     "y": 318,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   "action-subrow-2": {
+    "tag": "div",
+    "rect": {
+     "x": 105,
+     "y": 352,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   "action-subrow-3": {
+    "tag": "div",
+    "rect": {
+     "x": 105,
+     "y": 386,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   "action-filter": {
+    "tag": "input",
+    "rect": {
+     "x": 423,
+     "y": 386,
+     "w": 318,
+     "h": 40
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)"
+    },
+    "value": "",
+    "placeholder": "Search for actions…",
+    "aria-label": "Filter Actions"
+   }
+  },
+  "elements": [
+   {
+    "path": "body",
+    "tag": "body",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]",
+    "tag": "label",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 64
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 21,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "opacity": "0.4"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 19.21,
+     "y": 24.21,
+     "w": 12.83,
+     "h": 12.83
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 23.1,
+     "y": 28.1,
+     "w": 2.52,
+     "h": 2.52
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/svg[1]/path[3]",
+    "tag": "path",
+    "rect": {
+     "x": 30.44,
+     "y": 35.44,
+     "w": 4.35,
+     "h": 4.35
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/label[1]/input[1]",
+    "tag": "input",
+    "rect": {
+     "x": 50,
+     "y": 19.25,
+     "w": 684,
+     "h": 25.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "17px",
+     "font-weight": "500",
+     "line-height": "25.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "value": "saf",
+    "placeholder": "Search, or drop a file…",
+    "role": "combobox",
+    "aria-label": "Search Offlane"
+   },
+   {
+    "path": "body/div[1]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": -1,
+     "y": -1,
+     "w": 1,
+     "h": 1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 600
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "role": "listbox",
+    "aria-label": "Results"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 64,
+     "w": 734,
+     "h": 298
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "role": "group"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 8,
+     "y": 64,
+     "w": 734,
+     "h": 32
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Results",
+    "role": "presentation"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 96,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgba(255, 255, 255, 0.1)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "true",
+    "data-item": "app:/Applications/Safari.app"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 14,
+     "y": 102,
+     "w": 26,
+     "h": 26
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/span[1]/img[1]",
+    "tag": "img",
+    "rect": {
+     "x": 14,
+     "y": 102,
+     "w": 26,
+     "h": 26
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 105.25,
+     "w": 36.3,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Safari"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 651.77,
+     "y": 105.25,
+     "w": 82.23,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/span[3]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 663.77,
+     "y": 105.25,
+     "w": 70.23,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Application"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 134,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:system-stay-awake-1h"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 142,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 142,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 21,
+     "y": 150.5,
+     "w": 10,
+     "h": 8.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 31,
+     "y": 151.75,
+     "w": 3,
+     "h": 4
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[1]/svg[1]/path[3]",
+    "tag": "path",
+    "rect": {
+     "x": 24,
+     "y": 145.5,
+     "w": 4,
+     "h": 2.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[1]/svg[1]/g[1]",
+    "tag": "g",
+    "rect": {
+     "x": 27.6,
+     "y": 153.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[1]/svg[1]/g[1]/circle[1]",
+    "tag": "circle",
+    "rect": {
+     "x": 27.6,
+     "y": 153.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[1]/svg[1]/g[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 32.5,
+     "y": 156.6,
+     "w": 1.5,
+     "h": 2.1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 143.25,
+     "w": 135.75,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Stay Awake for 1 Hour"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 197.75,
+     "y": 143.25,
+     "w": 46.36,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "System"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[4]",
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 143.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/span[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 670.28,
+     "y": 143.25,
+     "w": 63.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Command"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 172,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:system-stay-awake-15m"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 180,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 180,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 21,
+     "y": 188.5,
+     "w": 10,
+     "h": 8.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 31,
+     "y": 189.75,
+     "w": 3,
+     "h": 4
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[1]/svg[1]/path[3]",
+    "tag": "path",
+    "rect": {
+     "x": 24,
+     "y": 183.5,
+     "w": 4,
+     "h": 2.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[1]/svg[1]/g[1]",
+    "tag": "g",
+    "rect": {
+     "x": 27.6,
+     "y": 191.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[1]/svg[1]/g[1]/circle[1]",
+    "tag": "circle",
+    "rect": {
+     "x": 27.6,
+     "y": 191.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[1]/svg[1]/g[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 32.5,
+     "y": 194.6,
+     "w": 1.5,
+     "h": 2.1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 181.25,
+     "w": 162.92,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Stay Awake for 15 Minutes"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 224.92,
+     "y": 181.25,
+     "w": 46.36,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "System"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[4]",
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 181.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/span[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 670.28,
+     "y": 181.25,
+     "w": 63.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Command"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 210,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:system-stay-awake-3h"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 218,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 218,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 21,
+     "y": 226.5,
+     "w": 10,
+     "h": 8.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 31,
+     "y": 227.75,
+     "w": 3,
+     "h": 4
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[1]/svg[1]/path[3]",
+    "tag": "path",
+    "rect": {
+     "x": 24,
+     "y": 221.5,
+     "w": 4,
+     "h": 2.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[1]/svg[1]/g[1]",
+    "tag": "g",
+    "rect": {
+     "x": 27.6,
+     "y": 229.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[1]/svg[1]/g[1]/circle[1]",
+    "tag": "circle",
+    "rect": {
+     "x": 27.6,
+     "y": 229.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[1]/svg[1]/g[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 32.5,
+     "y": 232.6,
+     "w": 1.5,
+     "h": 2.1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 219.25,
+     "w": 145.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Stay Awake for 3 Hours"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 207.5,
+     "y": 219.25,
+     "w": 46.36,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "System"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[4]",
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 219.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[4]/span[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 670.28,
+     "y": 219.25,
+     "w": 63.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Command"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 248,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:show-save-folder"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 256,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)",
+     "background-image": "linear-gradient(oklch(0.746 0.16 232.661) 0%, oklch(0.588 0.158 241.966) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 256,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 19.5,
+     "y": 260.5,
+     "w": 15,
+     "h": 9
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.55)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 19.5,
+     "y": 264.5,
+     "w": 15,
+     "h": 9
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]/span[1]/svg[1]/path[3]",
+    "tag": "path",
+    "rect": {
+     "x": 25,
+     "y": 266.25,
+     "w": 4,
+     "h": 4.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 257.25,
+     "w": 111.03,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Show Save Folder"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 173.03,
+     "y": 257.25,
+     "w": 45.44,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Offlane"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]/span[4]",
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 257.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[5]/span[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 670.28,
+     "y": 257.25,
+     "w": 63.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Command"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 286,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:search-file-contents"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 294,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.541 0.281 293.009)",
+     "background-image": "linear-gradient(oklch(0.702 0.183 293.541) 0%, oklch(0.541 0.281 293.009) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 294,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.541 0.281 293.009)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 21,
+     "y": 297,
+     "w": 12,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.541 0.281 293.009)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 29,
+     "y": 297.4,
+     "w": 3.6,
+     "h": 3.6
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.541 0.281 293.009)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[1]/svg[1]/path[3]",
+    "tag": "path",
+    "rect": {
+     "x": 24,
+     "y": 304.5,
+     "w": 6,
+     "h": 3
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.541 0.281 293.009)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[1]/svg[1]/g[1]",
+    "tag": "g",
+    "rect": {
+     "x": 27.6,
+     "y": 305.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.541 0.281 293.009)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[1]/svg[1]/g[1]/circle[1]",
+    "tag": "circle",
+    "rect": {
+     "x": 27.6,
+     "y": 305.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.541 0.281 293.009)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[1]/svg[1]/g[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 30.3,
+     "y": 308.3,
+     "w": 4.1,
+     "h": 4.1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.541 0.281 293.009)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 295.25,
+     "w": 128.7,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Search File Contents"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 190.7,
+     "y": 295.25,
+     "w": 45.44,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Offlane"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[4]",
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 295.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[6]/span[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 670.28,
+     "y": 295.25,
+     "w": 63.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Command"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[7]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 324,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "command:system-lock"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[7]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 332,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[7]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 332,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[7]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 23.25,
+     "y": 335.75,
+     "w": 7.5,
+     "h": 6.25
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[7]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 20.75,
+     "y": 341.5,
+     "w": 12.5,
+     "h": 9
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[7]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 333.25,
+     "w": 77.22,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Lock Screen"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[7]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 139.22,
+     "y": 333.25,
+     "w": 46.36,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "System"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[7]/span[4]",
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 333.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[1]/div[7]/span[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 670.28,
+     "y": 333.25,
+     "w": 63.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Command"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 362,
+     "w": 734,
+     "h": 298
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "role": "group"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 8,
+     "y": 362,
+     "w": 734,
+     "h": 32
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Use “saf” with…",
+    "role": "presentation"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 394,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:files"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 402,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)",
+     "background-image": "linear-gradient(oklch(0.746 0.16 232.661) 0%, oklch(0.588 0.158 241.966) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 402,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 19.5,
+     "y": 406.5,
+     "w": 15,
+     "h": 9
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.55)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 19.5,
+     "y": 410.5,
+     "w": 15,
+     "h": 9
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[1]/svg[1]/g[1]",
+    "tag": "g",
+    "rect": {
+     "x": 27.6,
+     "y": 413.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[1]/svg[1]/g[1]/circle[1]",
+    "tag": "circle",
+    "rect": {
+     "x": 27.6,
+     "y": 413.6,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[1]/svg[1]/g[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 30.3,
+     "y": 416.3,
+     "w": 4.1,
+     "h": 4.1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.588 0.158 241.966)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 403.25,
+     "w": 75.97,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Search Files"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 137.97,
+     "y": 403.25,
+     "w": 68.97,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "File Search"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[4]",
+    "tag": "span",
+    "rect": {
+     "x": 658.28,
+     "y": 403.25,
+     "w": 75.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[1]/span[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 670.28,
+     "y": 403.25,
+     "w": 63.72,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Command"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 432,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:google"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 440,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.546 0.245 262.881)",
+     "background-image": "linear-gradient(oklch(0.707 0.165 254.624) 0%, oklch(0.546 0.245 262.881) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 440,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.546 0.245 262.881)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 29.4,
+     "y": 453.4,
+     "w": 4.1,
+     "h": 4.1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.546 0.245 262.881)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 20.7,
+     "y": 444.7,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.546 0.245 262.881)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 441.25,
+     "w": 91.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Search Google"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 441.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]/span[3]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 676.5,
+     "y": 441.25,
+     "w": 57.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Quicklink"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[3]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 470,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:define"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[3]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 478,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.555 0.163 48.998)",
+     "background-image": "linear-gradient(oklch(0.828 0.189 84.429) 0%, oklch(0.666 0.179 58.318) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[3]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 478,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.555 0.163 48.998)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[3]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 19,
+     "y": 482.5,
+     "w": 16,
+     "h": 13.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.555 0.163 48.998)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[3]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 479.25,
+     "w": 77.23,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Define Word"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[3]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 139.23,
+     "y": 479.25,
+     "w": 63.63,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Dictionary"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[3]/span[4]",
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 479.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[3]/span[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 676.5,
+     "y": 479.25,
+     "w": 57.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Quicklink"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[4]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 508,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:duckduckgo"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 516,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.646 0.222 41.116)",
+     "background-image": "linear-gradient(oklch(0.75 0.183 55.934) 0%, oklch(0.646 0.222 41.116) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[4]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 516,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.646 0.222 41.116)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[4]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 29.4,
+     "y": 529.4,
+     "w": 4.1,
+     "h": 4.1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.646 0.222 41.116)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[4]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 20.7,
+     "y": 520.7,
+     "w": 9.8,
+     "h": 9.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.646 0.222 41.116)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[4]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 517.25,
+     "w": 128.64,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Search DuckDuckGo"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[4]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 517.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[4]/span[3]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 676.5,
+     "y": 517.25,
+     "w": 57.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Quicklink"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[5]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 546,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:youtube"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[5]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 554,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.577 0.245 27.325)",
+     "background-image": "linear-gradient(oklch(0.704 0.191 22.216) 0%, oklch(0.577 0.245 27.325) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[5]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 554,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.577 0.245 27.325)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[5]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 19,
+     "y": 559,
+     "w": 16,
+     "h": 12
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.577 0.245 27.325)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[5]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 25.5,
+     "y": 562.6,
+     "w": 3.9,
+     "h": 4.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.577 0.245 27.325)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[5]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 555.25,
+     "w": 101.06,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Search YouTube"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[5]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 555.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[5]/span[3]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 676.5,
+     "y": 555.25,
+     "w": 57.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Quicklink"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[6]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 584,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:wikipedia"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[6]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 592,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)",
+     "background-image": "linear-gradient(oklch(0.705 0.015 286.067) 0%, oklch(0.442 0.017 285.786) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[6]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 592,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[6]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 19.75,
+     "y": 595.75,
+     "w": 14.5,
+     "h": 14.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[6]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 20,
+     "y": 596,
+     "w": 14,
+     "h": 14
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.442 0.017 285.786)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[6]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 593.25,
+     "w": 108.34,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Search Wikipedia"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[6]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 593.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[6]/span[3]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 676.5,
+     "y": 593.25,
+     "w": 57.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Quicklink"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[7]",
+    "tag": "div",
+    "rect": {
+     "x": 8,
+     "y": 622,
+     "w": 734,
+     "h": 38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "15.4px"
+    },
+    "role": "option",
+    "aria-selected": "false",
+    "data-item": "fallback:maps"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[7]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 16,
+     "y": 630,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.596 0.145 163.225)",
+     "background-image": "linear-gradient(oklch(0.765 0.177 163.223) 0%, oklch(0.596 0.145 163.225) 100%)",
+     "border-top-left-radius": "8.4px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.35) 0px 0.5px 0px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 0.5px inset"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[7]/span[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 16,
+     "y": 630,
+     "w": 22,
+     "h": 22
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.596 0.145 163.225)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[7]/span[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 20.75,
+     "y": 632.75,
+     "w": 12.5,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.596 0.145 163.225)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[7]/span[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 24.6,
+     "y": 636.6,
+     "w": 4.8,
+     "h": 4.8
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "oklch(0.596 0.145 163.225)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[7]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 50,
+     "y": 631.25,
+     "w": 81.41,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Search Maps"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[7]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 664.5,
+     "y": 631.25,
+     "w": 69.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/div[1]/div[2]/div[7]/span[3]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 676.5,
+     "y": 631.25,
+     "w": 57.5,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Quicklink"
+   },
+   {
+    "path": "body/div[1]/div[1]/p[2]",
+    "tag": "p",
+    "rect": {
+     "x": -1,
+     "y": -1,
+     "w": 1,
+     "h": 1
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 431,
+     "w": 750,
+     "h": 44
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 328.53,
+     "y": 431,
+     "w": 413.47,
+     "h": 36
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "18px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgb(46, 46, 46)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "13998.6px"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 343.53,
+     "y": 440,
+     "w": 98.91,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "18px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Open Application"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/kbd[1]",
+    "tag": "kbd",
+    "rect": {
+     "x": 450.44,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "↵"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/span[2]",
+    "tag": "span",
+    "rect": {
+     "x": 484.44,
+     "y": 440,
+     "w": 91.17,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "18px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Reveal in Finder"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/kbd[2]",
+    "tag": "kbd",
+    "rect": {
+     "x": 583.61,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "⌘"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/kbd[3]",
+    "tag": "kbd",
+    "rect": {
+     "x": 605.61,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "↵"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/span[3]",
+    "tag": "span",
+    "rect": {
+     "x": 639.61,
+     "y": 440,
+     "w": 43.39,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "18px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Actions"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/kbd[4]",
+    "tag": "kbd",
+    "rect": {
+     "x": 691,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "⌘"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/kbd[5]",
+    "tag": "kbd",
+    "rect": {
+     "x": 713,
+     "y": 440,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "7px"
+    },
+    "text": "K"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]",
+    "tag": "div",
+    "rect": {
+     "x": 98,
+     "y": 114.5,
+     "w": 644,
+     "h": 312.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 98,
+     "y": 277,
+     "w": 320,
+     "h": 150
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgb(46, 46, 46)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "16.8px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.18) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.22) 0px 18px 50px 0px"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 99,
+     "y": 278,
+     "w": 318,
+     "h": 148
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "role": "menu",
+    "aria-label": "Open With"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 105,
+     "y": 284,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgba(255, 255, 255, 0.1)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 114,
+     "y": 292,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 116.81,
+     "y": 294.81,
+     "w": 4.13,
+     "h": 12.38
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[1]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 120.56,
+     "y": 296.5,
+     "w": 8.44,
+     "h": 9
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 139,
+     "y": 291.25,
+     "w": 262,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Trim Video"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 105,
+     "y": 318,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[2]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 114,
+     "y": 326,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[2]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 117,
+     "y": 328.49,
+     "w": 12,
+     "h": 13.02
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[2]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 139,
+     "y": 325.25,
+     "w": 262,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Convert Video"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[3]",
+    "tag": "div",
+    "rect": {
+     "x": 105,
+     "y": 352,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[3]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 114,
+     "y": 360,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[3]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 117,
+     "y": 363,
+     "w": 12,
+     "h": 12
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[3]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 139,
+     "y": 359.25,
+     "w": 262,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Compress Video"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[4]",
+    "tag": "div",
+    "rect": {
+     "x": 105,
+     "y": 386,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[4]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 114,
+     "y": 394,
+     "w": 18,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[4]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 116.63,
+     "y": 396.62,
+     "w": 12.75,
+     "h": 12.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[4]/svg[1]/path[2]",
+    "tag": "path",
+    "rect": {
+     "x": 121.13,
+     "y": 401.13,
+     "w": 3.75,
+     "h": 3.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[1]/div[1]/div[4]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 139,
+     "y": 393.25,
+     "w": 262,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Video to GIF"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 422,
+     "y": 114.5,
+     "w": 320,
+     "h": 312.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgb(46, 46, 46)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)",
+     "border-top-left-radius": "16.8px",
+     "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.18) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.22) 0px 18px 50px 0px"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 423,
+     "y": 115.5,
+     "w": 318,
+     "h": 30.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Safari"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 423,
+     "y": 146,
+     "w": 318,
+     "h": 240
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "role": "menu",
+    "aria-label": "Actions for Safari"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 146,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "role": "group"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 146,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[1]/div[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 439,
+     "y": 155,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[1]/div[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 441.75,
+     "y": 157,
+     "w": 11.25,
+     "h": 11.25
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[1]/div[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 463,
+     "y": 153.25,
+     "w": 242.05,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Open Application"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[1]/div[1]/kbd[1]",
+    "tag": "kbd",
+    "rect": {
+     "x": 713.05,
+     "y": 154,
+     "w": 11.95,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "18px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "↵"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 184,
+     "w": 306,
+     "h": 61.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)"
+    },
+    "role": "group"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[2]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 429,
+     "y": 189,
+     "w": 306,
+     "h": 22.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "Tools",
+    "role": "presentation"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[2]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 211.5,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgba(255, 255, 255, 0.1)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[2]/div[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 439,
+     "y": 220.5,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[2]/div[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 441.75,
+     "y": 222.5,
+     "w": 11.25,
+     "h": 11.25
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[2]/div[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 463,
+     "y": 218.75,
+     "w": 238,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Open With"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[2]/div[1]/svg[2]",
+    "tag": "svg",
+    "rect": {
+     "x": 709,
+     "y": 220.5,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[2]/div[1]/svg[2]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 715,
+     "y": 224,
+     "w": 4.5,
+     "h": 9
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]",
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 249.5,
+     "w": 306,
+     "h": 95.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)"
+    },
+    "role": "group"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/p[1]",
+    "tag": "p",
+    "rect": {
+     "x": 429,
+     "y": 254.5,
+     "w": 306,
+     "h": 22.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "11px",
+     "font-weight": "500",
+     "line-height": "16.5px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "File",
+    "role": "presentation"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 277,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/div[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 439,
+     "y": 286,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/div[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 440.75,
+     "y": 288.75,
+     "w": 12.5,
+     "h": 10.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/div[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 463,
+     "y": 284.25,
+     "w": 230.16,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Reveal in Finder"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/div[1]/kbd[1]",
+    "tag": "kbd",
+    "rect": {
+     "x": 701.16,
+     "y": 285,
+     "w": 23.84,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "500",
+     "line-height": "18px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "⌘↵"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 311,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/div[2]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 439,
+     "y": 320,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/div[2]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 441.32,
+     "y": 322.32,
+     "w": 11.36,
+     "h": 11.36
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[3]/div[2]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 463,
+     "y": 318.25,
+     "w": 262,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Copy Deep Link"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[4]",
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 349,
+     "w": 306,
+     "h": 39
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)"
+    },
+    "role": "group",
+    "aria-label": "Can’t be undone"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[4]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 429,
+     "y": 354,
+     "w": 306,
+     "h": 34
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-left-radius": "11.2px"
+    },
+    "role": "menuitem"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[4]/div[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 439,
+     "y": 363,
+     "w": 16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[4]/div[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 440.5,
+     "y": 365.25,
+     "w": 13,
+     "h": 11.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/div[1]/div[4]/div[1]/span[1]",
+    "tag": "span",
+    "rect": {
+     "x": 463,
+     "y": 361.25,
+     "w": 262,
+     "h": 19.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "500",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Disable Command"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[3]/div[2]/input[1]",
+    "tag": "input",
+    "rect": {
+     "x": 423,
+     "y": 386,
+     "w": 318,
+     "h": 40
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "border-top-width": "1px",
+     "border-top-color": "rgba(255, 255, 255, 0.2)"
+    },
+    "value": "",
+    "placeholder": "Search for actions…",
+    "aria-label": "Filter Actions"
+   }
+  ]
+ },
+ "shown": {
+  "query": "saf",
+  "sections": [
+   {
+    "heading": "Results",
+    "items": [
+     {
+      "id": "app:/Applications/Safari.app",
+      "source": "app",
+      "title": "Safari",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Safari.app"
+      }
+     },
+     {
+      "id": "command:system-stay-awake-1h",
+      "source": "command",
+      "title": "Stay Awake for 1 Hour",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-15m",
+      "source": "command",
+      "title": "Stay Awake for 15 Minutes",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-3h",
+      "source": "command",
+      "title": "Stay Awake for 3 Hours",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:show-save-folder",
+      "source": "command",
+      "title": "Show Save Folder",
+      "subtitle": "Offlane",
+      "keywords": [
+       "downloads",
+       "output",
+       "finder",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-file-contents",
+      "source": "command",
+      "title": "Search File Contents",
+      "subtitle": "Offlane",
+      "keywords": [
+       "inside",
+       "text",
+       "words",
+       "find in files",
+       "contains"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-lock",
+      "source": "command",
+      "title": "Lock Screen",
+      "subtitle": "System",
+      "keywords": [
+       "away",
+       "display off",
+       "turn off screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Use “saf” with…",
+    "items": [
+     {
+      "id": "fallback:files",
+      "source": "fallback",
+      "title": "Search Files",
+      "subtitle": "File Search",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:google",
+      "source": "fallback",
+      "title": "Search Google",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:define",
+      "source": "fallback",
+      "title": "Define Word",
+      "subtitle": "Dictionary",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:duckduckgo",
+      "source": "fallback",
+      "title": "Search DuckDuckGo",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:youtube",
+      "source": "fallback",
+      "title": "Search YouTube",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:wikipedia",
+      "source": "fallback",
+      "title": "Search Wikipedia",
+      "actions": [
+       "open"
+      ]
+     },
+     {
+      "id": "fallback:maps",
+      "source": "fallback",
+      "title": "Search Maps",
+      "actions": [
+       "open"
+      ]
+     }
+    ]
+   }
+  ],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [],
+  "scrollTop": 0,
+  "footer": {
+   "said": null,
+   "entries": [
+    {
+     "label": "Open Application",
+     "keys": [
+      "↵"
+     ]
+    },
+    {
+     "label": "Reveal in Finder",
+     "keys": [
+      "⌘",
+      "↵"
+     ]
+    },
+    {
+     "label": "Actions",
+     "keys": [
+      "⌘",
+      "K"
+     ]
+    }
+   ]
+  },
+  "actions": {
+   "title": "Safari",
+   "filter": "",
+   "sections": [
+    {
+     "heading": null,
+     "actions": [
+      {
+       "id": "open",
+       "title": "Open Application",
+       "shortcut": "↵"
+      }
+     ]
+    },
+    {
+     "heading": "Tools",
+     "actions": [
+      {
+       "id": "open-in-tool",
+       "title": "Open With",
+       "submenu": [
+        {
+         "id": "open-in-tool",
+         "title": "Trim Video",
+         "toolId": "trim-video"
+        },
+        {
+         "id": "open-in-tool",
+         "title": "Convert Video",
+         "toolId": "convert-video"
+        },
+        {
+         "id": "open-in-tool",
+         "title": "Compress Video",
+         "toolId": "compress-video"
+        },
+        {
+         "id": "open-in-tool",
+         "title": "Video to GIF",
+         "toolId": "video-to-gif"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "File",
+     "actions": [
+      {
+       "id": "reveal",
+       "title": "Reveal in Finder",
+       "shortcut": "⌘↵"
+      },
+      {
+       "id": "copy-deep-link",
+       "title": "Copy Deep Link"
+      }
+     ]
+    },
+    {
+     "heading": null,
+     "actions": [
+      {
+       "id": "hide-item",
+       "title": "Disable Command"
+      }
+     ]
+    }
+   ],
+   "more": 0,
+   "selected": 1,
+   "confirming": null,
+   "scrollTop": 0
+  }
+ },
+ "problems": []
+}

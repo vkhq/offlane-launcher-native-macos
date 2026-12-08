@@ -101,7 +101,7 @@ public struct OpenView: Sendable, Equatable {
         var notes: [ResultsShown.Note] = []
         if sections.isEmpty {
             let typed = !query.trimmingCharacters(in: .whitespaces).isEmpty
-            notes = [ResultsShown.Note(text: typed ? "No Results" : "Nothing Here Yet", kind: .empty)]
+            notes = [ResultsShown.Note(text: typed ? "No results" : "Nothing here yet", kind: .empty)]
         }
         return ResultsShown(query: query, sections: sections, selected: selected, notes: notes)
     }

@@ -41,12 +41,39 @@ struct PanelBody: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Look.panelRadius, style: .continuous)
         let open = state.notice == nil ? views.top : nil
+        // The walkthrough's step: a page in place of everything, or a card
+        // over the rows (walkPlace).
+        let walk = state.notice == nil ? state.walk.walkthrough : nil
+        let place = WalkRules.place(step: walk?.step.rawValue, view: open != nil, held: state.held != nil)
+        // Slim Start: neither list nor bar, only the field.
+        let slim = state.slim && state.notice == nil && open == nil
+        ZStack(alignment: .bottom) {
+            if place == .page, let walk {
+                WalkPageView(walk: state.walk, walkthrough: walk)
+            } else {
+                rows(open: open, card: place == .card ? walk : nil, slim: slim)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .contain)
+        .background(shape.fill(ink.tint))
+        .clipShape(shape)
+    }
+
+    /// The search row, what is under it and the bar over that.
+    @ViewBuilder
+    private func rows(open: OpenView?, card: Contract.Walkthrough?, slim: Bool) -> some View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 SearchRow(
                     field: field, state: state, view: open, views: views, onUnpin: onUnpin, onBack: { views.onBack() },
                     onPreviewHeld: { state.onPreviewHeld() }, onReleaseHeld: { state.onReleaseHeld() })
-                if let notice = state.notice {
+                if let card {
+                    WalkCardView(walk: state.walk, walkthrough: card)
+                }
+                if slim {
+                    Spacer(minLength: 0)
+                } else if let notice = state.notice {
                     AwayNoticeView(notice: notice, onOpen: state.onOpenOfflane)
                 } else if let open {
                     ViewBody(views: views, open: open, isKey: state.isKey)
@@ -58,7 +85,7 @@ struct PanelBody: View {
             }
             // VoiceOver reads the field and the rows, then the bar over them.
             .accessibilitySortPriority(1)
-            if state.notice == nil {
+            if state.notice == nil, !slim {
                 if let open {
                     if case .form = open.view {
                         FormBar(views: views, open: open, note: results.shown.footer?.said)
@@ -71,9 +98,6 @@ struct PanelBody: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityElement(children: .contain)
-        .background(shape.fill(ink.tint))
-        .clipShape(shape)
     }
 }
 

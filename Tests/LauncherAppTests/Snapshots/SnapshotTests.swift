@@ -59,7 +59,8 @@ final class SnapshotTests: XCTestCase {
     /// (⌘K's list is played too, but it is a menu, drawn by the system.)
     func launcher(
         _ name: String, keptOpen: Bool = false, away: Bool = false, looks: [Snapshot.Look] = SnapshotTests.looks,
-        isKey: Bool = true, variant: String? = nil, focused: Bool = false
+        isKey: Bool = true, variant: String? = nil, focused: Bool = false,
+        prepare: (PanelState) throws -> Void = { _ in }
     ) async throws {
         let shot = try Self.shot(name)
         let recorded = try XCTUnwrap(shot.shown, "\(name): no `shown` recorded for this state")
@@ -69,6 +70,7 @@ final class SnapshotTests: XCTestCase {
         let state = PanelState()
         state.keptOpen = keptOpen
         state.isKey = isKey
+        try prepare(state)
         let results = ResultsModel()
         var rows = played
         rows.actions = nil
@@ -97,6 +99,47 @@ final class SnapshotTests: XCTestCase {
                 try Snapshot.check("away-\(kind)", view, look: look)
             }
         }
+    }
+
+    /// A step of the first-run walkthrough, as its fixture's core gives it.
+    static func walkthrough(_ name: String) throws -> Contract.Walkthrough {
+        let fixture = try ViewSnapshotTests.fixture(name)
+        return try XCTUnwrap(fixture["state"]?.objectValue?["walkthrough"]).decode()
+    }
+
+    /// A colour worked out: its swatch in the picture's place, the parts
+    /// of both lines coloured.
+    func testCalculatorColour() async throws { try await launcher("34-calc-colour") }
+    /// Units and operators coloured in the answer and what was typed.
+    func testCalculatorUnits() async throws { try await launcher("35-calc-units") }
+
+    /// The walkthrough's first two steps: a page in place of the search,
+    /// with the hotkey's field, then Accessibility's button.
+    func testWalkthroughPages() throws {
+        for name in ["37-walk-hotkey", "38-walk-accessibility"] {
+            let state = PanelState()
+            state.isKey = true
+            state.walk.walkthrough = try Self.walkthrough(name)
+            let view = PanelView(field: KeyField.search(), state: state, results: ResultsModel())
+            for look in Self.looks { try Snapshot.check(name, view, look: look) }
+        }
+    }
+
+    /// Its last step: a card between the field and the rows, the first of
+    /// the three things ticked.
+    func testWalkthroughCard() async throws {
+        let walkthrough = try Self.walkthrough("39-walk-try")
+        try await launcher("39-walk-try") { $0.walk.walkthrough = walkthrough }
+    }
+
+    /// Slim Start: the search field alone, the panel its height.
+    func testSlimStart() throws {
+        let state = PanelState()
+        state.isKey = true
+        state.slim = true
+        let view = PanelView(field: KeyField.search(), state: state, results: ResultsModel())
+        let size = CGSize(width: KitLook.panelWidth, height: CGFloat(PanelPlacement.slimHeight))
+        for look in Self.looks { try Snapshot.check("40-slim", view, look: look, size: size) }
     }
 
     /// Nothing typed: pinned items, suggestions, the commands and a hint.

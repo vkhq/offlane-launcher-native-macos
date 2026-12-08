@@ -20,6 +20,8 @@ struct RowPicture: View {
                 .padding(-Look.appIconOutset)
         case .clipSample(let image, let colour):
             ClipSample(image: image, colour: colour)
+        case .swatch(let ground, let text):
+            CalcSwatch(ground: ground, text: text)
         case .tile(let group, let id):
             if let art = ArtStore.shared?.row(group, id) { TileView(art: art) } else { Color.clear.frame(width: tile, height: tile) }
         case .lineIcon(let name, let tile):
@@ -183,6 +185,31 @@ struct ClipSample: View {
         .frame(width: size, height: size)
         .clipShape(shape)
         .overlay(shape.strokeBorder(ink.line, lineWidth: Look.line))
+    }
+}
+
+/// A calculation's colour in its row's tile, in place of the calculator's
+/// picture (ResultList.tsx's CalcSwatch): the colour fills the tile; a
+/// contrast shows the text's colour as a dot on its ground, a quarter of
+/// the tile in radius. The tile's corner and line are a clip sample's.
+struct CalcSwatch: View {
+    let ground: String
+    let text: String?
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        let size = Look.tile
+        let shape = RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
+        ZStack {
+            Rectangle().fill(CSSColour.parse(ground) ?? .clear)
+            if let text, let dot = CSSColour.parse(text) {
+                Circle().fill(dot).frame(width: size / 2, height: size / 2)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(ink.line, lineWidth: Look.line))
+        .accessibilityHidden(true)
     }
 }
 

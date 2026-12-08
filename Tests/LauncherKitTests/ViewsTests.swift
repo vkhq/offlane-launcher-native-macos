@@ -162,7 +162,7 @@ import Testing
         rig.views.typed("zzz")
         await rig.until("no rows") { rig.views.top?.searched != nil }
         #expect(rig.views.top?.shown.rows.isEmpty == true)
-        #expect(rig.views.top?.shown.notes == [ResultsShown.Note(text: "No Results", kind: .empty)])
+        #expect(rig.views.top?.shown.notes == [ResultsShown.Note(text: "No results", kind: .empty)])
         await rig.close()
     }
 

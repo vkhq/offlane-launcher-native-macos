@@ -23,10 +23,13 @@ export const PROBES = [
   ['footer-actions', 'div.absolute.bottom-0 > div.rounded-launcher-pill-css:not(:has(> span.truncate:only-child))'],
   ['keycap', 'kbd.size-launcher-keycap', true],
   // The ⌘K panel.
-  ['action-panel', 'div.w-launcher-menu:has([role=menu])'],
+  // The panel itself, not a row's own menu open beside it.
+  ['action-panel', 'div.w-launcher-menu:has([role=menu][aria-label^="Actions for"])'],
   ['action-title', 'div.w-launcher-menu > p[aria-hidden]'],
   ['action-heading', '[role=menu] [role=group] > p', true],
-  ['action-row', '[role=menu] [role=menuitem]:not([aria-disabled])', true],
+  ['action-row', '[role=menu][aria-label^="Actions for"] [role=menuitem]:not([aria-disabled])', true],
+  ['action-subpanel', 'div.w-launcher-menu:has(> #launcher-subactions)'],
+  ['action-subrow', '#launcher-subactions [role=menuitem]', true],
   ['action-filter', 'input[aria-label="Filter Actions"]'],
   // Views.
   ['view-header', 'div.h-16:has(> button[aria-label="Back"])'],

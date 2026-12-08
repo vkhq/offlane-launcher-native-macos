@@ -1,0 +1,3137 @@
+{
+ "name": "41-keys",
+ "title": "Launcher Keys (⌘/)",
+ "page": "launcher",
+ "viewport": {
+  "width": 750,
+  "height": 475
+ },
+ "scale": 2,
+ "backdrop": "#1e1e1e",
+ "probes": {
+  "named": {
+   "back": {
+    "tag": "button",
+    "rect": {
+     "x": 16,
+     "y": 19,
+     "w": 26,
+     "h": 26
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgba(255, 255, 255, 0.13)",
+     "border-top-left-radius": "8.4px",
+     "text-align": "center"
+    },
+    "aria-label": "Back"
+   }
+  },
+  "elements": [
+   {
+    "path": "body",
+    "tag": "body",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 475
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 750,
+     "h": 64
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/button[1]",
+    "tag": "button",
+    "rect": {
+     "x": 16,
+     "y": 19,
+     "w": 26,
+     "h": 26
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "background-color": "rgba(255, 255, 255, 0.13)",
+     "border-top-left-radius": "8.4px",
+     "text-align": "center"
+    },
+    "aria-label": "Back"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/button[1]/svg[1]",
+    "tag": "svg",
+    "rect": {
+     "x": 22,
+     "y": 25,
+     "w": 14,
+     "h": 14
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "text-align": "center"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/button[1]/svg[1]/path[1]",
+    "tag": "path",
+    "rect": {
+     "x": 26.96,
+     "y": 28.5,
+     "w": 3.5,
+     "h": 7
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)",
+     "text-align": "center"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[1]/h1[1]",
+    "tag": "h1",
+    "rect": {
+     "x": 54,
+     "y": 20.75,
+     "w": 106.3,
+     "h": 22.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "15px",
+     "font-weight": "500",
+     "line-height": "22.5px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Launcher Keys"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 750,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "19.5px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 542,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "aria-label": "Launcher Keys"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/h2[1]",
+    "tag": "h2",
+    "rect": {
+     "x": 20,
+     "y": 80,
+     "w": 502,
+     "h": 22.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "14px",
+     "font-weight": "600",
+     "line-height": "22.75px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Moving"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]",
+    "tag": "ul",
+    "rect": {
+     "x": 20,
+     "y": 110.75,
+     "w": 502,
+     "h": 243.25
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[1]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 110.75,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Moves down a row"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[1]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 112.75,
+     "w": 11.78,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "↓"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[2]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 135.88,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Moves up a row"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[2]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 137.88,
+     "w": 11.78,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "↑"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[3]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 161,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Moves down a row"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[3]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 163,
+     "w": 20.39,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌃N"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[4]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 186.13,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Moves up a row"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[4]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 188.13,
+     "w": 18.89,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌃P"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[5]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 211.25,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Moves down a row (off: Settings › Launcher)"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[5]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 213.25,
+     "w": 18.08,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌃J"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[6]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 236.38,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Moves up a row (off: Settings › Launcher)"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[6]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 238.38,
+     "w": 19.83,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌃K"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[7]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 261.5,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Page Down: moves down a page"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[7]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 263.5,
+     "w": 8.27,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⇟"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[8]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 286.63,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Page Up: moves up a page"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[8]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 288.63,
+     "w": 8.27,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⇞"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[9]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 311.75,
+     "w": 482,
+     "h": 42.25
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "In the empty field, on the first row, goes back through what was searched lately; ↓ comes forward again"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[1]/li[9]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 313.75,
+     "w": 11.78,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "↑"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/h2[2]",
+    "tag": "h2",
+    "rect": {
+     "x": 20,
+     "y": 370,
+     "w": 502,
+     "h": 22.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "14px",
+     "font-weight": "600",
+     "line-height": "22.75px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Rows"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]",
+    "tag": "ul",
+    "rect": {
+     "x": 20,
+     "y": 400.75,
+     "w": 502,
+     "h": 218.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[1]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 400.75,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Lists everything that can be done with the selected row"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[1]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 402.75,
+     "w": 21.94,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘K"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[2]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 425.88,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Does the main thing with the selected row"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[2]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 427.88,
+     "w": 13.16,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "↵"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[3]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 451,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Does the second thing with the selected row"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[3]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 453,
+     "w": 25.75,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘↵"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[4]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 476.13,
+     "w": 482,
+     "h": 42.25
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Does what ↵ does on one of the first nine rows; hold ⌘ to see their numbers"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[4]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 478.13,
+     "w": 39.5,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘1…9"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[5]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 522.38,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Holds the selected file, fills in what a link takes, or picks a tool first"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[5]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 524.38,
+     "w": 13.66,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⇥"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[6]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 547.5,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Lets go of what is held, or of the tool picked"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[6]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 549.5,
+     "w": 27.95,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⇧⇥"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[7]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 572.63,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Pins the selected row to the empty launcher, or unpins it"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[7]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 574.63,
+     "w": 35.31,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘⇧P"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[8]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 597.75,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Deletes the selected copy from Clipboard History"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[2]/li[8]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 599.75,
+     "w": 20.08,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌃X"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/h2[3]",
+    "tag": "h2",
+    "rect": {
+     "x": 20,
+     "y": 634.88,
+     "w": 502,
+     "h": 22.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "14px",
+     "font-weight": "600",
+     "line-height": "22.75px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Files"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]",
+    "tag": "ul",
+    "rect": {
+     "x": 20,
+     "y": 665.63,
+     "w": 502,
+     "h": 171.88
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[1]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 665.63,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Shows a file, or what is held, in Quick Look"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[1]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 667.63,
+     "w": 22.09,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘Y"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[2]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 690.75,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Chooses files to hold, or to add to those held"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[2]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 692.75,
+     "w": 22.61,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘O"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[3]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 715.88,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Searches for files to add to those held"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[3]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 717.88,
+     "w": 36.91,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘⇧O"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[4]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 741,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "At the end of the text, holds the selected file, as ⇥ does"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[4]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 743,
+     "w": 12.41,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "→"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[5]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 766.13,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "or  Chooses several files, to hold together"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[5]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 768.13,
+     "w": 26.08,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⇧↓"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[5]/strong[2]",
+    "tag": "strong",
+    "rect": {
+     "x": 86.09,
+     "y": 768.13,
+     "w": 26.08,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⇧↑"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[6]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 791.25,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "In the empty field, lets go of the file added last, or of the tool picked"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[6]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 793.25,
+     "w": 15.81,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌫"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[7]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 816.38,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Copies the selected file, or the files held, to paste elsewhere"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[3]/li[7]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 818.38,
+     "w": 22.22,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘C"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/h2[4]",
+    "tag": "h2",
+    "rect": {
+     "x": 20,
+     "y": 853.5,
+     "w": 502,
+     "h": 22.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "14px",
+     "font-weight": "600",
+     "line-height": "22.75px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Runs"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[4]",
+    "tag": "ul",
+    "rect": {
+     "x": 20,
+     "y": 884.25,
+     "w": 502,
+     "h": 138.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[4]/li[1]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 884.25,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Does again what was last done to files like those held"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[4]/li[1]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 886.25,
+     "w": 21.13,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘R"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[4]/li[2]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 909.38,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Cancels a run under way"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[4]/li[2]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 911.38,
+     "w": 16.94,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘."
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[4]/li[3]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 934.5,
+     "w": 482,
+     "h": 42.25
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "With nothing typed, undoes the run that just ended, or brings back a row just hidden"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[4]/li[3]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 936.5,
+     "w": 21.23,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘Z"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[4]/li[4]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 980.75,
+     "w": 482,
+     "h": 42.25
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "With runs showing and nothing to hold, goes to their buttons; the arrows move between them"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[4]/li[4]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 982.75,
+     "w": 13.66,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⇥"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/h2[5]",
+    "tag": "h2",
+    "rect": {
+     "x": 20,
+     "y": 1039,
+     "w": 502,
+     "h": 22.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "14px",
+     "font-weight": "600",
+     "line-height": "22.75px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Launcher"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[5]",
+    "tag": "ul",
+    "rect": {
+     "x": 20,
+     "y": 1069.75,
+     "w": 502,
+     "h": 96.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[5]/li[1]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 1069.75,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Keeps the launcher open, or stops keeping it open"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[5]/li[1]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 1071.75,
+     "w": 34.25,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘⇧L"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[5]/li[2]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 1094.88,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Opens Settings › Launcher"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[5]/li[2]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 1096.88,
+     "w": 16.94,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘,"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[5]/li[3]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 1120,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Shows this list"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[5]/li[3]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 1122,
+     "w": 17.64,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘/"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[5]/li[4]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 1145.13,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Steps back: clears the text, lets go of what is held, then closes the launcher"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[5]/li[4]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 1147.13,
+     "w": 12.41,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⎋"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/h2[6]",
+    "tag": "h2",
+    "rect": {
+     "x": 20,
+     "y": 1182.25,
+     "w": 502,
+     "h": 22.75
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "14px",
+     "font-weight": "600",
+     "line-height": "22.75px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Actions Menu and Lists"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]",
+    "tag": "ul",
+    "rect": {
+     "x": 20,
+     "y": 1213,
+     "w": 502,
+     "h": 96.5
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]/li[1]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 1213,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "In a list that has kinds, chooses which kind to list"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]/li[1]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 1215,
+     "w": 21.02,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘P"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]/li[2]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 1238.13,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "or  In the actions menu, opens a sub-menu and closes it"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]/li[2]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 1240.13,
+     "w": 12.41,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "→"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]/li[2]/strong[2]",
+    "tag": "strong",
+    "rect": {
+     "x": 72.42,
+     "y": 1240.13,
+     "w": 12.41,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "←"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]/li[3]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 1263.25,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Closes a menu, or goes back from a list or a page"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]/li[3]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 1265.25,
+     "w": 12.41,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⎋"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]/li[4]",
+    "tag": "li",
+    "rect": {
+     "x": 40,
+     "y": 1288.38,
+     "w": 482,
+     "h": 21.13
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "In a form, saves it from any field"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/div[1]/ul[6]/li[4]/strong[1]",
+    "tag": "strong",
+    "rect": {
+     "x": 40,
+     "y": 1290.38,
+     "w": 25.75,
+     "h": 16
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "13px",
+     "font-weight": "700",
+     "line-height": "21.125px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "⌘↵"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/dl[1]",
+    "tag": "dl",
+    "rect": {
+     "x": 542,
+     "y": 64,
+     "w": 208,
+     "h": 411
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "400",
+     "line-height": "18px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/dl[1]/div[1]",
+    "tag": "div",
+    "rect": {
+     "x": 559,
+     "y": 64,
+     "w": 175,
+     "h": 52
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "400",
+     "line-height": "18px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/dl[1]/div[1]/dt[1]",
+    "tag": "dt",
+    "rect": {
+     "x": 559,
+     "y": 72,
+     "w": 175,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "400",
+     "line-height": "18px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "⌃N and ⌃P"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/dl[1]/div[1]/dd[1]",
+    "tag": "dd",
+    "rect": {
+     "x": 559,
+     "y": 90,
+     "w": 175,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "400",
+     "line-height": "18px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "On"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/dl[1]/div[2]",
+    "tag": "div",
+    "rect": {
+     "x": 559,
+     "y": 116,
+     "w": 175,
+     "h": 52
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "400",
+     "line-height": "18px",
+     "color": "rgb(255, 255, 255)"
+    }
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/dl[1]/div[2]/dt[1]",
+    "tag": "dt",
+    "rect": {
+     "x": 559,
+     "y": 124,
+     "w": 175,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "400",
+     "line-height": "18px",
+     "color": "rgba(255, 255, 255, 0.6)"
+    },
+    "text": "⌃J and ⌃K"
+   },
+   {
+    "path": "body/div[1]/div[1]/div[2]/dl[1]/div[2]/dd[1]",
+    "tag": "dd",
+    "rect": {
+     "x": 559,
+     "y": 142,
+     "w": 175,
+     "h": 18
+    },
+    "style": {
+     "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+     "font-size": "12px",
+     "font-weight": "400",
+     "line-height": "18px",
+     "color": "rgb(255, 255, 255)"
+    },
+    "text": "Off"
+   }
+  ]
+ },
+ "shown": {
+  "query": "",
+  "sections": [
+   {
+    "heading": "Suggestions",
+    "items": [
+     {
+      "id": "app:/Applications/Safari.app",
+      "source": "app",
+      "title": "Safari",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Safari.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Mail.app",
+      "source": "app",
+      "title": "Mail",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Mail.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Notes.app",
+      "source": "app",
+      "title": "Notes",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Notes.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Calendar.app",
+      "source": "app",
+      "title": "Calendar",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Calendar.app"
+      }
+     },
+     {
+      "id": "app:/Applications/Terminal.app",
+      "source": "app",
+      "title": "Terminal",
+      "actions": [
+       "open",
+       "reveal",
+       "copy-path",
+       "set-alias",
+       "set-hotkey",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "icon": {
+       "type": "cached",
+       "key": "/Applications/Terminal.app"
+      }
+     }
+    ]
+   },
+   {
+    "heading": "Commands",
+    "items": [
+     {
+      "id": "command:open-offlane",
+      "source": "command",
+      "title": "Open Offlane",
+      "subtitle": "Offlane",
+      "keywords": [
+       "home",
+       "main window",
+       "show"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:history",
+      "source": "command",
+      "title": "History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "recent",
+       "past"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:settings",
+      "source": "command",
+      "title": "Settings",
+      "subtitle": "Offlane",
+      "keywords": [
+       "preferences",
+       "options"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:show-save-folder",
+      "source": "command",
+      "title": "Show Save Folder",
+      "subtitle": "Offlane",
+      "keywords": [
+       "downloads",
+       "output",
+       "finder",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pause-downloads",
+      "source": "command",
+      "title": "Pause All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "stop",
+       "hold"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:resume-downloads",
+      "source": "command",
+      "title": "Resume All Downloads",
+      "subtitle": "Offlane",
+      "keywords": [
+       "continue",
+       "start",
+       "unpause"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:calc-history",
+      "source": "command",
+      "title": "Calculator History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "sums",
+       "maths",
+       "answers",
+       "results"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-quicklink",
+      "source": "command",
+      "title": "Create Quicklink",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new link",
+       "bookmark",
+       "url",
+       "website"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:edit-quicklinks",
+      "source": "command",
+      "title": "Edit Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "delete",
+       "change",
+       "manage",
+       "links",
+       "alias"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:quicklink-library",
+      "source": "command",
+      "title": "Add Quicklink from Library",
+      "subtitle": "Offlane",
+      "keywords": [
+       "google",
+       "youtube",
+       "wikipedia",
+       "search engines"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:export-quicklinks",
+      "source": "command",
+      "title": "Export Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "backup",
+       "json",
+       "save",
+       "links file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:import-quicklinks",
+      "source": "command",
+      "title": "Import Quicklinks",
+      "subtitle": "Offlane",
+      "keywords": [
+       "restore",
+       "json",
+       "load",
+       "links file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:start-timer",
+      "source": "command",
+      "title": "Start Timer",
+      "subtitle": "Offlane",
+      "keywords": [
+       "countdown",
+       "alarm",
+       "remind",
+       "stopwatch"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:pomodoro",
+      "source": "command",
+      "title": "Start Pomodoro",
+      "subtitle": "Offlane",
+      "keywords": [
+       "focus",
+       "timer",
+       "break",
+       "work"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:timers",
+      "source": "command",
+      "title": "Timers",
+      "subtitle": "Offlane",
+      "keywords": [
+       "running",
+       "cancel timer",
+       "stop timer",
+       "countdown"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:clipboard-history",
+      "source": "command",
+      "title": "Clipboard History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "copied",
+       "copy",
+       "paste",
+       "pasteboard"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:paste-plain-text",
+      "source": "command",
+      "title": "Paste as Plain Text",
+      "subtitle": "Offlane",
+      "keywords": [
+       "unformatted",
+       "formatting",
+       "strip",
+       "style",
+       "clipboard"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-snippets",
+      "source": "command",
+      "title": "Search Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "text",
+       "insert",
+       "paste",
+       "saved text",
+       "templates"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:create-snippet",
+      "source": "command",
+      "title": "Create Snippet",
+      "subtitle": "Offlane",
+      "keywords": [
+       "new snippet",
+       "save text",
+       "template"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:new-script",
+      "source": "command",
+      "title": "New Script",
+      "subtitle": "Offlane",
+      "keywords": [
+       "create script",
+       "script command",
+       "shell",
+       "template"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:import-snippets",
+      "source": "command",
+      "title": "Import Snippets",
+      "subtitle": "Offlane",
+      "keywords": [
+       "json",
+       "load",
+       "snippets file"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:search-file-contents",
+      "source": "command",
+      "title": "Search File Contents",
+      "subtitle": "Offlane",
+      "keywords": [
+       "inside",
+       "text",
+       "words",
+       "find in files",
+       "contains"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:keep-open",
+      "source": "command",
+      "title": "Keep Launcher Open",
+      "subtitle": "Offlane",
+      "keywords": [
+       "pin",
+       "stay",
+       "lock",
+       "on top"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:about-launcher",
+      "source": "command",
+      "title": "About Launcher",
+      "subtitle": "Offlane",
+      "keywords": [
+       "help",
+       "shortcuts",
+       "keys",
+       "version"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-sleep",
+      "source": "command",
+      "title": "Sleep",
+      "subtitle": "System",
+      "keywords": [
+       "suspend",
+       "standby"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-lock",
+      "source": "command",
+      "title": "Lock Screen",
+      "subtitle": "System",
+      "keywords": [
+       "away",
+       "display off",
+       "turn off screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-empty-trash",
+      "source": "command",
+      "title": "Empty Trash",
+      "subtitle": "System",
+      "keywords": [
+       "bin",
+       "delete",
+       "rubbish"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-eject",
+      "source": "command",
+      "title": "Eject All Disks",
+      "subtitle": "System",
+      "keywords": [
+       "unmount",
+       "usb",
+       "drive",
+       "dmg",
+       "disk image"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-up",
+      "source": "command",
+      "title": "Volume Up",
+      "subtitle": "System",
+      "keywords": [
+       "louder",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-volume-down",
+      "source": "command",
+      "title": "Volume Down",
+      "subtitle": "System",
+      "keywords": [
+       "quieter",
+       "softer",
+       "sound"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-mute",
+      "source": "command",
+      "title": "Toggle Mute",
+      "subtitle": "System",
+      "keywords": [
+       "unmute",
+       "silence",
+       "sound",
+       "volume"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dark-mode",
+      "source": "command",
+      "title": "Toggle Dark Mode",
+      "subtitle": "System",
+      "keywords": [
+       "light mode",
+       "appearance",
+       "theme"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-hidden-files",
+      "source": "command",
+      "title": "Toggle Hidden Files",
+      "subtitle": "System",
+      "keywords": [
+       "show dotfiles",
+       "finder",
+       "invisible"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-restart",
+      "source": "command",
+      "title": "Restart",
+      "subtitle": "System",
+      "keywords": [
+       "reboot"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-shut-down",
+      "source": "command",
+      "title": "Shut Down",
+      "subtitle": "System",
+      "keywords": [
+       "power off",
+       "turn off"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-log-out",
+      "source": "command",
+      "title": "Log Out",
+      "subtitle": "System",
+      "keywords": [
+       "sign out"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-quit-all",
+      "source": "command",
+      "title": "Quit All Apps",
+      "subtitle": "System",
+      "keywords": [
+       "close everything",
+       "exit"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-quit-all-keep",
+      "source": "command",
+      "title": "Quit All Apps: Apps to Keep",
+      "subtitle": "System",
+      "keywords": [
+       "exceptions",
+       "except",
+       "leave open"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-hide-all",
+      "source": "command",
+      "title": "Hide All Apps",
+      "subtitle": "System",
+      "keywords": [
+       "windows",
+       "clear screen"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-show-desktop",
+      "source": "command",
+      "title": "Show Desktop",
+      "subtitle": "System",
+      "keywords": [
+       "windows aside",
+       "reveal"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-screen-saver",
+      "source": "command",
+      "title": "Start Screen Saver",
+      "subtitle": "System",
+      "keywords": [
+       "screensaver"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-sleep-displays",
+      "source": "command",
+      "title": "Sleep Displays",
+      "subtitle": "System",
+      "keywords": [
+       "screen off",
+       "monitor"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-desktop-icons",
+      "source": "command",
+      "title": "Toggle Desktop Icons",
+      "subtitle": "System",
+      "keywords": [
+       "hide",
+       "show",
+       "finder",
+       "clean desktop"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:system-wifi",
+      "source": "command",
+      "title": "Toggle Wi-Fi",
+      "subtitle": "System",
+      "keywords": [
+       "on",
+       "off",
+       "wireless",
+       "network",
+       "internet",
+       "wifi"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake",
+      "source": "command",
+      "title": "Stay Awake",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-15m",
+      "source": "command",
+      "title": "Stay Awake for 15 Minutes",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-1h",
+      "source": "command",
+      "title": "Stay Awake for 1 Hour",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-3h",
+      "source": "command",
+      "title": "Stay Awake for 3 Hours",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-app",
+      "source": "command",
+      "title": "Stay Awake While an App Runs",
+      "subtitle": "System",
+      "keywords": [
+       "keep awake",
+       "no sleep",
+       "prevent sleep",
+       "until quit"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-stay-awake-stop",
+      "source": "command",
+      "title": "Stop Staying Awake",
+      "subtitle": "System",
+      "keywords": [
+       "allow sleep",
+       "keep awake off"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dnd-on",
+      "source": "command",
+      "title": "Do Not Disturb On",
+      "subtitle": "System",
+      "keywords": [
+       "focus",
+       "dnd",
+       "silence notifications",
+       "quiet"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-dnd-off",
+      "source": "command",
+      "title": "Do Not Disturb Off",
+      "subtitle": "System",
+      "keywords": [
+       "focus",
+       "dnd",
+       "notifications"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:system-auto-dark",
+      "source": "command",
+      "title": "Toggle Automatic Dark Mode",
+      "subtitle": "System",
+      "keywords": [
+       "sunrise",
+       "sunset",
+       "night",
+       "appearance",
+       "theme"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     }
+    ]
+   }
+  ],
+  "selected": 0,
+  "numbers": false,
+  "aliases": {},
+  "notes": [],
+  "scrollTop": 0,
+  "footer": null,
+  "actions": null
+ },
+ "problems": []
+}

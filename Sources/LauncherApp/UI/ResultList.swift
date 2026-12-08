@@ -293,7 +293,7 @@ struct ResultRow: View {
             title(answer: answer, leads: leads)
             if let subtitle = item.subtitle, !subtitle.isEmpty {
                 // The subtitle gives way first (a long link stays one line).
-                Text(subtitle)
+                line(subtitle, parts: item.calc?.subtitle)
                     .launcherText(Look.Font.row, ink.soft)
                     .truncationMode(leads ? .middle : .tail)
                     .layoutPriority(0)
@@ -335,7 +335,7 @@ struct ResultRow: View {
     /// held to its share of the row at most; others give way.
     @ViewBuilder
     private func title(answer: Bool, leads: Bool) -> some View {
-        let text = Text(item.title)
+        let text = line(item.title, parts: item.calc?.title)
             .launcherText(answer ? Look.Font.answer : Look.Font.row, ink.ink)
             .truncationMode(leads ? .middle : .tail)
         if leads {
@@ -345,6 +345,23 @@ struct ResultRow: View {
                 .layoutPriority(1)
         } else {
             text.layoutPriority(1)
+        }
+    }
+}
+
+extension ResultRow {
+    /// A row's line: a calculation's with its units and operators in
+    /// their colours (ResultList.tsx's CalcLine), any other as it is. The
+    /// colours add nothing that isn't in the words; numbers and plain
+    /// text keep the line's own colour.
+    func line(_ line: String, parts: [Item.Calc.Span]?) -> Text {
+        guard let spans = RowLook.spans(of: line, parts: parts) else { return Text(line) }
+        return spans.reduce(Text("")) { whole, span in
+            switch span.colour {
+            case .line: return whole + Text(span.text)
+            case .unit: return whole + Text(span.text).foregroundColor(ink.token("calcUnit").color)
+            case .operator: return whole + Text(span.text).foregroundColor(ink.token("calcOperator").color)
+            }
         }
     }
 }

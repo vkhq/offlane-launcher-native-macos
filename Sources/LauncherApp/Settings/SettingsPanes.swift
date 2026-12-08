@@ -172,10 +172,11 @@ struct LauncherPane: View {
                 }
             }
             Picker(selection: Binding(get: { state.showOn }, set: { model.set(.init(showOn: $0)) })) {
-                Text("The Pointer’s Display").tag(Contract.LauncherSettingsStateShowOn.cursor)
-                Text("The Front Window’s Display").tag(Contract.LauncherSettingsStateShowOn.keyWindow)
+                Text("Display with the Pointer").tag(Contract.LauncherSettingsStateShowOn.cursor)
+                Text("Main Display").tag(Contract.LauncherSettingsStateShowOn.main)
+                Text("Display with the Front Window").tag(Contract.LauncherSettingsStateShowOn.keyWindow)
             } label: {
-                RowLabel(title: "Show On")
+                RowLabel(title: "Show On", note: "Which display the launcher opens on, if you have several.")
             }
             // Its label is two lines of text: VoiceOver gets the first.
             .accessibilityLabel("Show On")
@@ -190,6 +191,77 @@ struct LauncherPane: View {
             // Its label is two lines of text: VoiceOver gets the first.
             .accessibilityLabel("Notify When Done")
             LoginRow(model: model)
+        }
+        Section("Panel") {
+            Picker(selection: Binding(get: { state.escapeKey }, set: { model.set(.init(escapeKey: $0)) })) {
+                Text("Clear What Is Typed First").tag(Contract.LauncherSettingsStateEscapeKey.clearFirst)
+                Text("Close the Launcher").tag(Contract.LauncherSettingsStateEscapeKey.close)
+            } label: {
+                RowLabel(
+                    title: "Escape Key",
+                    note: "What Esc does when something is typed. With nothing typed it goes back a step, then closes the launcher.")
+            }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Escape Key")
+            Picker(selection: Binding(get: { state.interfaceSize }, set: { model.set(.init(interfaceSize: $0)) })) {
+                Text("Small").tag(Contract.LauncherSettingsStateInterfaceSize.small)
+                Text("Default").tag(Contract.LauncherSettingsStateInterfaceSize.default)
+                Text("Large").tag(Contract.LauncherSettingsStateInterfaceSize.large)
+            } label: {
+                RowLabel(title: "Interface Size", note: "How large the launcher and its text are drawn.")
+            }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Interface Size")
+            Toggle(isOn: toggle(state.slimStart) { .init(slimStart: $0) }) {
+                RowLabel(
+                    title: "Slim Start",
+                    note: "The launcher opens as its search field alone. The rest shows as you type, or when there is something to see.")
+            }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Slim Start")
+        }
+        Section("Search") {
+            Picker(selection: Binding(get: { state.faviconSource }, set: { model.set(.init(faviconSource: $0)) })) {
+                Text("None").tag(Contract.LauncherSettingsStateFaviconSource.none)
+                Text("From the Site").tag(Contract.LauncherSettingsStateFaviconSource.site)
+            } label: {
+                RowLabel(
+                    title: "Site Icons",
+                    note: "A saved link can show its site’s own icon. None asks nothing over the network. From the Site asks each site, which tells it you have it saved.")
+            }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Site Icons")
+            Picker(selection: Binding(
+                get: { state.decimalSeparator.rawValue },
+                set: { model.set(.init(decimalSeparator: .init(rawValue: $0))) })) {
+                Text("Same as Region").tag("system")
+                Text("Comma").tag("comma")
+                Text("Point").tag("point")
+            } label: {
+                RowLabel(
+                    title: "Decimal Separator",
+                    note: "How the calculator reads what you type and writes its answers, copied ones too: 1,5 with a comma, 1.5 with a point.")
+            }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Decimal Separator")
+        }
+        Section {
+            Toggle(isOn: toggle(state.moveKeys.ctrlNP) { .init(moveKeys: .init(ctrlNP: $0)) }) {
+                RowLabel(title: "⌃N and ⌃P", note: "Move down and up through the launcher’s rows, as ↓ and ↑ do.")
+            }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Control N and Control P")
+            Toggle(isOn: toggle(state.moveKeys.ctrlJK) { .init(moveKeys: .init(ctrlJK: $0)) }) {
+                RowLabel(
+                    title: "⌃J and ⌃K",
+                    note: "Move down and up as well. While this is on, ⌃K no longer deletes to the end of the line in the launcher’s search field.")
+            }
+            // Its label is two lines of text: VoiceOver gets the first.
+            .accessibilityLabel("Control J and Control K")
+        } header: {
+            Text("Keys")
+        } footer: {
+            Text("⌘/ in the launcher lists every key.")
         }
         Section("Finder") {
             Toggle(isOn: toggle(state.useFinderSelection) { .init(useFinderSelection: $0) }) {

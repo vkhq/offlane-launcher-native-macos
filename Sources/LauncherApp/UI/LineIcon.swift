@@ -12,6 +12,8 @@ struct LineIcon: View {
     /// The line's width on the grid (the reference's `strokeWidth`).
     var lineWidth: Double?
     var color: TokenColor = Tokens.Color.white
+    /// In place of `color`, where the icon takes its words' colour.
+    var paint: Color?
 
     /// The line's width on the icons' grid that draws `stroke` points at
     /// `size` points.
@@ -27,7 +29,7 @@ struct LineIcon: View {
         let grid = icons.map { $0.viewBox[2] } ?? 0
         let width = lineWidth ?? icons?.lineWidth ?? 0
         let dot = width * (icons?.dotFactor ?? 1)
-        let paint = color.color
+        let paint = paint ?? color.color
         // Parsed here, on the main actor: the canvas draws them anywhere.
         let strokes = [parts?.body, parts?.cut, parts?.lines].compactMap { $0 }.map { ArtStore.path($0) }
         let dots = [parts?.cutDots, parts?.dots].compactMap { $0 }.map { ArtStore.path($0) }

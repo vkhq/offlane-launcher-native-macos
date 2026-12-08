@@ -76,6 +76,10 @@ public enum PanelControl: String, CaseIterable, Sendable {
     /// The ⌘K panel's menu of actions, and its filter, which has the keys.
     case actionsMenu = "panel.actions-menu"
     case actionsFilter = "panel.actions-filter"
+    /// The menu a row of ⌘K holds ("Open With"), beside the panel.
+    case actionsSubmenu = "panel.actions-submenu"
+    /// The first-run walkthrough's step: its buttons.
+    case walkthrough = "panel.walkthrough"
     /// A form's choice menu, and its filter, which has the keys.
     case choiceMenu = "panel.choice-menu"
     case choiceFilter = "panel.choice-filter"
@@ -96,6 +100,8 @@ public enum PanelControl: String, CaseIterable, Sendable {
         case .openOfflane: "↩"
         case .formField: "⇥ and ⇧⇥"
         case .actionsMenu: "⌘K, then ↑ ↓ and ↩ from its filter"
+        case .actionsSubmenu: "→ or ↩ on its row, then ↑ ↓ and ↩; ← or ⎋ closes it"
+        case .walkthrough: "↩ for its main button; ⇥ through its buttons, or ↑ from the first row"
         case .actionsFilter: "Typing (it has the keys while ⌘K is open); ⎋ or ⌘K closes it"
         case .choiceMenu: "↩, Space, ↑ or ↓ on its field, then ↑ ↓ and ↩ from its filter"
         case .choiceFilter: "Typing (it has the keys while the menu is open); ⎋ closes it"

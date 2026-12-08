@@ -134,6 +134,15 @@ public final class ViewDriver {
         if stack != before { changed() }
     }
 
+    /// A move by one of the keys that move (the ⌃ sets, the page keys): a
+    /// row at a time goes round, a page at a time stops at the ends.
+    public func move(_ move: KeyRules.Move) {
+        if move.lineStep != 0 { return self.move(move.lineStep) }
+        guard let top = stack.top, !top.rows.isEmpty else { return }
+        let at = top.rows.firstIndex { $0.id == top.selectedId } ?? 0
+        select(top.rows[KeyRules.movedIndex(move, selected: at, count: top.rows.count)].id)
+    }
+
     /// A row was pointed at (the pointer moved onto it).
     public func select(_ itemId: String) {
         guard stack.top?.selectedId != itemId else { return }

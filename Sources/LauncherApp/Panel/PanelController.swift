@@ -21,6 +21,10 @@ final class PanelState {
     /// Its chip clicked: Quick Look on it; its ✕: let go of it.
     @ObservationIgnored var onPreviewHeld: () -> Void = {}
     @ObservationIgnored var onReleaseHeld: () -> Void = {}
+    /// Slim Start: only the search field shows (the core says when).
+    var slim = false
+    /// The first-run walkthrough's step, and what its page says.
+    @ObservationIgnored let walk = WalkModel()
 }
 
 /// Shows, places and hides the panel, as the reference's `window.ts` does:
@@ -44,6 +48,14 @@ final class PanelController {
     /// A point on the display to show on, when the core's Show On setting
     /// says the front window's; nil for the pointer's.
     var showAt: () -> CGPoint? = { nil }
+    /// Which display it shows on, as the person set it (cursor, main or
+    /// key-window), and the front app's front window, for the last.
+    var showOn: () -> String = { "cursor" }
+    var frontWindow: () -> CGRect? = { nil }
+    /// The size everything is drawn at, as the person set it.
+    private(set) var interfaceSize = InterfaceSize.standard
+    /// The work area of the display it last showed on.
+    private var area: CGRect?
     /// The mouse buttons down and the drag pasteboard's count, as macOS has
     /// them now.
     var dragLook: () -> DragLook = {
@@ -62,6 +74,8 @@ final class PanelController {
     var onActionsKey: (() -> Void)?
     /// It lost the keys.
     var onResignKey: [() -> Void] = []
+    /// The panel has the keys (again).
+    var onBecomeKey: [() -> Void] = []
     /// A key the bar's button stands for (↵, ⌘↵), clicked.
     var onFooterKey: (Presentation.Key) -> Void = { _ in }
 
@@ -115,7 +129,7 @@ final class PanelController {
         panel.onKeyEquivalent = { [weak self] key in
             guard let self else { return false }
             // A form's hotkey field takes every key pressed.
-            if views.recording { return false }
+            if views.recording || state.walk.recording { return false }
             switch key {
             case .close: hide()
             case .keepOpen: keepOpen(!state.keptOpen)
@@ -146,7 +160,11 @@ final class PanelController {
         observers.append(center.addObserver(
             forName: NSWindow.didBecomeKeyNotification, object: panel, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.state.isKey = true }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.state.isKey = true
+                for call in self.onBecomeKey { call() }
+            }
         })
         // A display added, removed or rearranged may leave the panel off
         // screen or on the wrong one: it hides, and shows on the right one
@@ -185,12 +203,18 @@ final class PanelController {
     }
 
     func show() {
-        let point = showAt() ?? NSEvent.mouseLocation
         let screens = NSScreen.screens
-        if let index = PanelPlacement.display(nearest: point, among: screens.map(\.frame)) {
-            panel.setFrame(PanelPlacement.frame(in: screens[index].visibleFrame), display: false)
+        let frames = screens.map(\.frame)
+        // The first screen is the main one (the menu bar's).
+        let index = showAt().map { PanelPlacement.display(nearest: $0, among: frames) }
+            ?? PanelPlacement.display(
+                showOn: showOn(), displays: frames, main: 0, cursor: NSEvent.mouseLocation, frontWindow: frontWindow())
+        if let index {
+            area = screens[index].visibleFrame
+            fit(display: false)
+        } else {
+            results.viewport = PanelLayout.viewport(panelHeight: panel.frame.height / panel.scale)
         }
-        results.viewport = PanelLayout.viewport(panelHeight: panel.frame.height)
         // No motion: it is there at once, its shadow with it.
         if !panel.isVisible {
             panel.alphaValue = 1
@@ -198,6 +222,37 @@ final class PanelController {
         focus()
         results.speak()
         for call in onShow { call() }
+    }
+
+    /// The size and whether only the search field shows, as they are now:
+    /// the panel is sized for them at once if it is up, its top where it
+    /// was.
+    func setFace(size: String, slim: Bool) {
+        guard size != interfaceSize || slim != state.slim else { return }
+        interfaceSize = size
+        state.slim = slim
+        panel.scale = CGFloat(InterfaceSize.scale(size))
+        if isShown { fit(display: true) }
+    }
+
+    /// Whether only the search field shows now: not while a notice or a
+    /// view has to be seen.
+    var showsSlim: Bool { state.slim && state.notice == nil && views.top == nil }
+
+    /// Sizes the panel again for what it shows (a notice or a view came
+    /// or went while it was slim).
+    func refit() {
+        if isShown { fit(display: true) }
+    }
+
+    private func fit(display: Bool) {
+        guard let area else { return }
+        panel.scale = CGFloat(InterfaceSize.scale(interfaceSize))
+        let frame = PanelPlacement.frame(in: area, size: interfaceSize, slim: showsSlim)
+        if frame != panel.frame { panel.setFrame(frame, display: display) }
+        // The list's own height is the whole panel's, slim or not.
+        let whole = PanelPlacement.height(workAreaHeight: Double(area.height), size: interfaceSize)
+        results.viewport = PanelLayout.viewport(panelHeight: CGFloat(whole) / panel.scale)
     }
 
     /// Gives the panel the keys, in its field. Laid out first, so the rows
@@ -220,10 +275,13 @@ final class PanelController {
     private func place(_ view: ActionPanelView) {
         guard let root = panel.contentView else { return }
         let size = view.size
-        // The root isn't flipped: y up from the panel's bottom.
+        let scale = panel.scale
+        // The root isn't flipped: y up from the panel's bottom. At another
+        // interface size it is scaled as the panel's content is.
         view.frame = CGRect(
-            x: root.bounds.width - Look.menuRight - size.width, y: Look.menuBottom,
-            width: size.width, height: size.height)
+            x: root.bounds.width - (Look.menuRight + size.width) * scale, y: Look.menuBottom * scale,
+            width: size.width * scale, height: size.height * scale)
+        if scale != 1 { view.setBoundsSize(size) }
         view.autoresizingMask = [.minXMargin, .maxYMargin]
         if view.superview !== root { root.addSubview(view, positioned: .above, relativeTo: nil) }
         panel.makeFirstResponder(view.filter)
@@ -255,9 +313,10 @@ final class PanelController {
         onPick: @escaping (String) -> Void, back: (() -> Void)? = nil
     ) {
         choiceMenu?.finish(back: false)
+        let scale = panel.scale
         let onScreen = CGRect(
-            x: panel.frame.minX + anchor.minX, y: panel.frame.maxY - anchor.maxY,
-            width: anchor.width, height: anchor.height)
+            x: panel.frame.minX + anchor.minX * scale, y: panel.frame.maxY - anchor.maxY * scale,
+            width: anchor.width * scale, height: anchor.height * scale)
         let menu = ChoiceMenuWindow(options: options, value: value, label: label, anchor: onScreen, wide: wide)
         menu.onPick = onPick
         menu.onClose = { [weak self, weak menu] returning in

@@ -1,0 +1,12 @@
+{
+ "title": "A list view with nothing in it",
+ "pushView": {
+  "viewId": "v9",
+  "view": {
+   "type": "list",
+   "title": "Snippets",
+   "searchPlaceholder": "Search Snippets…",
+   "sections": []
+  }
+ }
+}

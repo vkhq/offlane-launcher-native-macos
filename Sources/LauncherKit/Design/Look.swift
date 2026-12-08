@@ -97,6 +97,44 @@ public enum Look {
     public static let emptyTop = S.s3
     public static let emptyBottom = S.s6
 
+    // MARK: The walkthrough (Walkthrough.tsx)
+
+    /// A step's page: its "Step 1 of 3" row h-launcher-header px-5; its
+    /// text px-5, the detail mt-1.5 max-w-launcher-walk-text; the hotkey
+    /// and Accessibility rows mt-5; its bar's buttons px-3.5 (the main
+    /// one pr-2.5).
+    public static let walkSide = S.s5
+    public static let walkDetailTop = S.s1_5
+    public static let walkText = L.Size.walkText
+    public static let walkRowTop = S.s5
+    public static let walkRowGap = S.s3
+    public static let walkHotkey = L.Size.walkHotkey
+    public static let walkHotkeySide = S.s3
+    public static let walkNoteTop = S.s2
+    public static let walkListIndent = S.s5
+    public static let walkAllowedGap = S.s2
+    public static let walkCheck = S.s4
+    public static let walkBarSide = S.s3_5
+    public static let walkBarMainTrailing = S.s2_5
+    /// The card over the rows: px-2 pb-1.5 round it; rounded-launcher-card
+    /// px-3 py-2; its buttons h-launcher-card-button
+    /// rounded-launcher-card-button px-2.5 gap-1.5; its rows mt-2 gap-1.5,
+    /// each gap-2.5 with a size-launcher-walk-tick ring, m-px.
+    public static let walkCardSide = S.s2
+    public static let walkCardBottom = S.s1_5
+    public static let walkCardRadius = L.Radius.card
+    public static let walkCardPadSide = S.s3
+    public static let walkCardPadTop = S.s2
+    public static let walkCardGap = S.s3
+    public static let walkCardButton = L.Size.cardButton
+    public static let walkCardButtonRadius = L.Radius.cardButton
+    public static let walkCardButtonSide = S.s2_5
+    public static let walkCardButtonGap = S.s1_5
+    public static let walkTriesTop = S.s2
+    public static let walkTriesGap = S.s1_5
+    public static let walkTryGap = S.s2_5
+    public static let walkTick = L.Size.walkTick
+
     // MARK: The footer (Footer: px-2 pb-2 gap-3; pills h-launcher-bar)
 
     public static let footerSide = S.s2
@@ -187,6 +225,8 @@ public enum Look {
     /// icon 18 (`size={18}`, -m-px).
     public static let menuGlyph = S.s4
     public static let menuToolIcon = S.s4_5
+    /// The menu a row holds, beside the panel: flex gap-1.
+    public static let menuSubGap = S.s1
     /// "N more" (py-1.5) and "No actions" (py-2): px-2.5.
     public static let menuNoteSide = S.s2_5
     public static let menuMoreTop = S.s1_5

@@ -68,9 +68,18 @@ final class AppHub: ScreenHost {
         panel.views.onRecording = { [weak self] on in self?.recording(on) }
         driver.onNotice = { [weak self] text in self?.notice(text) }
         panelCore.effects.onMenuBarNote = { [weak self] text in self?.notice(text) }
-        panel.showAt = { [weak self] in
-            self?.current?.showOn == .keyWindow ? FrontApp.frontWindowCentre() : nil
+        panel.showOn = { [weak self] in self?.current?.showOn.rawValue ?? "cursor" }
+        panel.frontWindow = { FrontApp.frontWindowFrame() }
+        // The walkthrough's own controls: its hotkey is set as Settings'
+        // is, and Accessibility asked for as there.
+        let walk = panel.state.walk
+        walk.onHotkey = { [weak self] accelerator in
+            self?.panel.state.walk.problem = nil
+            self?.walkSetHotkey = true
+            self?.settingsModel.setHotkey(accelerator)
         }
+        walk.onAllow = { [weak self] in self?.settingsModel.request(.accessibility) }
+        walk.onRecording = { [weak self] on in self?.recording(on) }
         // Apps' icons, from the core.
         IconStore.shared.fetch = { keys in
             try await connection.call(Contract.Methods.Icons.self, Contract.IconsParams(keys: keys))
@@ -131,12 +140,24 @@ final class AppHub: ScreenHost {
     /// ask for, on `launcher:screen`.)
     private func take(_ state: Contract.LauncherSettingsState) {
         current = state
+        driver.take(settings: state)
+        if walkSetHotkey {
+            // The walkthrough's hotkey was taken or not: said on its page,
+            // and the step asked for again (it shows the hotkey kept).
+            walkSetHotkey = false
+            panel.state.walk.problem = state.rejected.map { WalkRules.refused($0, stillWorks: state.hotkey) }
+            driver.walkRefresh()
+        }
         let shown = state.enabled && state.showInMenuBar
         menuBar.setShown(shown)
         if shown != screen.told.menuBar { screen.report(Contract.LauncherScreenContext(menuBar: shown)) }
         if !state.enabled { panel.hide() }
         settingsModel.refresh()
     }
+
+    /// The walkthrough's page set a hotkey: the next settings say whether
+    /// it was taken.
+    private var walkSetHotkey = false
 
     private func hotkeysChanged() {
         let hotkey = hotkeys.wanted[.launcher]

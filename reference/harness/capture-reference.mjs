@@ -154,17 +154,31 @@ function shown() {
       filter,
       sections: sections.map((section) => ({
         heading: (section.group && window.__groupHeadings[section.group]) || null,
-        actions: section.actions.map(({ id, title, shortcut, destructive }) => ({
-          id,
-          title,
-          ...(shortcut ? { shortcut } : {}),
-          ...(destructive ? { destructive } : {}),
-        })),
+        actions: section.actions.map(action),
       })),
       more,
-      selected: Number(active.match(/(\d+)$/)?.[1] ?? 0),
+      // A row's own menu open beside the panel: the row that holds it.
+      selected: active.startsWith('launcher-subaction-')
+        ? Math.max(0, [...menu.querySelectorAll('[role=menuitem]:not([aria-disabled])')].findIndex(
+            (row) => row.getAttribute('aria-expanded') === 'true'))
+        : Number(active.match(/(\d+)$/)?.[1] ?? 0),
       confirming: given.confirming ?? null,
       scrollTop: menu.scrollTop ?? 0,
+    };
+  }
+
+  /** An action as the native menu is given it: what it shows, what it is
+   *  run with, and the actions in a menu of its own. */
+  function action({ id, title, shortcut, destructive, toolId, choice, index, submenu }) {
+    return {
+      id,
+      title,
+      ...(shortcut ? { shortcut } : {}),
+      ...(destructive ? { destructive } : {}),
+      ...(toolId ? { toolId } : {}),
+      ...(choice ? { choice } : {}),
+      ...(index !== undefined ? { index } : {}),
+      ...(submenu ? { submenu: submenu.map(action) } : {}),
     };
   }
 }

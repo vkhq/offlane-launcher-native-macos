@@ -1,0 +1,25 @@
+{
+ "title": "The walkthrough's first step: the hotkey",
+ "state": {
+  "walkthrough": {
+   "number": 1,
+   "count": 3,
+   "next": "Continue",
+   "skip": "Skip",
+   "step": "hotkey",
+   "title": "Choose Your Hotkey",
+   "detail": "⌥Space opens the launcher from anywhere. Keep it, or record another.",
+   "hotkey": {
+    "shown": "⌥Space",
+    "freeing": {
+     "title": "To Use ⌘Space",
+     "steps": [
+      "Open System Settings › Keyboard › Keyboard Shortcuts.",
+      "Choose Spotlight, and untick Show Spotlight Search.",
+      "Come back here and press ⌘Space as the new hotkey."
+     ]
+    }
+   }
+  }
+ }
+}
