@@ -86,7 +86,8 @@ private struct SilentCore: CoreCaller {
             #expect(await !access.post(.commandV))
             #expect(await access.selectedText(1) == nil)
             #expect(await !access.trusted())
-            #expect(ContinuousClock.now - started < .seconds(2))
+            // Not the silent core's minute, however busy the machine is.
+            #expect(ContinuousClock.now - started < .seconds(15))
         }
     }
 

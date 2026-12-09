@@ -41,7 +41,11 @@ final class SettingsSnapshotTests: XCTestCase {
         model.coreAccessibility = { _ in true }
         model.reload()
         await driver.settled()
-        for _ in 0..<100 where !model.accessibility { await Task.yield() }
+        // The core's word on Accessibility comes in its own task: in before
+        // anything is drawn, so no pane changes under the snapshot.
+        for _ in 0..<500 where !model.accessibility { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(model.accessibility, "the core's Accessibility never came")
+        try await Task.sleep(for: .milliseconds(100))
         return model
     }
 
