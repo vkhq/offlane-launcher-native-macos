@@ -1226,7 +1226,7 @@ every row of section 9. `[owner]`
 | 22 ✅ | `CORE_PIN` v1.7.0 and the wire types regenerated from its schema (the core's new `usage` scope, methods and topic appear in it; the launcher calls none of them, as the core counts the panel's use itself and marks it `face: native`, which the core's own parity test checks); the codec checked against v1.7.0's golden frames and recorded session; the Mac run with tests green, the end-to-end tests against v1.7.0's test server included. Nothing else was expected to change, but one thing did: v1.7.0's menu state no longer has `outputs`, which 0.2.2 requires, so the regenerated types are what lets the menu bar read a v1.7.0 core; version 0.2.3, **you tag `v0.2.3`** (see Batch 22 in Native findings) | Core release v1.7.0 |
 | 23 ✅ | `CORE_PIN` v1.11.0 and `APP_PIN` offlane-app `9fcbcbc`; the wire types regenerated from v1.11.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `cc2ab76`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the calculator row's colour swatch and its decimal separator and highlighting; a saved link's tag field and app picker, and `#tag` results; ⌘K's filter, sub-menus, Copy Deep Link and Disable Command (and ⌘Z after it); both ⌃ key sets and page keys, and the keys list view; the first-run walkthrough; Slim Start, interface size, display and Escape behaviour; site icons (None or From the Site only); the empty files view; colour schemes read from the same tokens as Electron. Whatever the core decides stays in the core: draw only. Version 0.3.0; tag it when green (see Batch 23 in Native findings) | Core release v1.11.0 |
 | 24 ✅ | `CORE_PIN` v1.13.0 and `APP_PIN` offlane-app `8160529`; the wire types regenerated from v1.13.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `9fcbcbc`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the `grid` view (Character Finder's cells, Window List's thumbnails); a list view's field that takes the text an action works on; forms (a password field that isn't kept, a form of ticks alone drawn as a list of ticks); the overlay panel over a display (Pick Colour from Screen, the window grid with its keys and drags); the menu bar's gauges and their menus, and its sign while every microphone is muted; the new rows' pictures, kinds and ⌘K glyphs (menu items, windows, saved layouts and window commands, travel time). Whatever the core decides stays in the core: draw only. Version 0.4.0; tag it when green (see Batch 24 in Native findings) | Core release v1.13.0 |
-| 25 | `CORE_PIN` v1.16.0 and `APP_PIN` offlane-app `2e9b451`; the wire types regenerated from v1.16.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `8160529`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: a screenshot dragged out of its grid; a grid's cell that shows more taking only ↵; a form's plain ↵ answering main's question to send again; the placeholders for the browser tab's title and domain; the Top-Edge Tray for files dragged to the top of the screen; the overlays the core asks for: the keyboard lock over every display with its Unlock button, Window Cycler's strip of windows, the snap preview where a dragged window will go, and the characters a typed name finds under the caret; Combo Key's modifiers drawn as ✦ in the hotkey field; Work Sessions in the menu bar; the new rows' pictures, kinds and ⌘K glyphs (Pad pages, Work Sessions, brightness, Shelve and Restore, the Top-Edge Tray, Wipe-Down Lock). Whatever the core decides stays in the core: draw only. Version 0.5.0; tag it when green | Core release v1.16.0 |
+| 25 ✅ | `CORE_PIN` v1.16.0 and `APP_PIN` offlane-app `2e9b451`; the wire types regenerated from v1.16.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `8160529`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: a screenshot dragged out of its grid; a grid's cell that shows more taking only ↵; a form's plain ↵ answering main's question to send again; the placeholders for the browser tab's title and domain; the Top-Edge Tray for files dragged to the top of the screen; the overlays the core asks for: the keyboard lock over every display with its Unlock button, Window Cycler's strip of windows, the snap preview where a dragged window will go, and the characters a typed name finds under the caret; Combo Key's modifiers drawn as ✦ in the hotkey field; Work Sessions in the menu bar; the new rows' pictures, kinds and ⌘K glyphs (Pad pages, Work Sessions, brightness, Shelve and Restore, the Top-Edge Tray, Wipe-Down Lock). Whatever the core decides stays in the core: draw only. Version 0.5.0; tag it when green | Core release v1.16.0 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -4214,7 +4214,22 @@ What the batches learned, newest last.
 
 **Batch 25 (core v1.16.0, app `2e9b451`, the screens since), 9 Dec 2026**
 
-- **Rounds.** ROUNDS_PLACEHOLDER
+- **Rounds.** Seven Mac runs, the last green
+  ([48247060329](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48247060329)):
+  48240501890 built, failing on the goldens not yet recorded, the hotkey
+  note's test (the menu bar's title now carries the note beside the
+  icon; the test reads either) and a drag test that passed untouched the
+  next time; 48241877449 only the goldens (new ones, the snap outline,
+  the new art, and the character grid whose cells are wider at the new
+  pin, as Electron's); 48243166362 recorded them (48242642426 was
+  cancelled for the tray's fix); 48244584335 failed only on the
+  character grid, recorded narrow: a runner's legacy scroller had taken
+  room before the snapshots' pinned style held. The pin now also listens
+  for the system putting its style back and re-tiles at once
+  (48245536737 failed to build that, a deinit Swift 6 refuses, put
+  right); 48245880009 failed only on that grid's light golden, which had
+  been put back to batch 24's; it is now the wide one, like the dark one
+  and Electron's.
 - **Pinned.** `CORE_PIN` v1.16.0 and `APP_PIN` `2e9b451` (the full
   commit), by the two scripts; `update-reference.sh` now also copies the
   tray's main files and the Work Sessions and speak-to-type history
@@ -4301,7 +4316,7 @@ What the batches learned, newest last.
   their fade-in (dim), so overlays and the tray are now taken with
   reduced motion, as they end up.
 - **Checked.** Linux: LauncherKit's 345 tests and the generators; the
-  harness captured 49–54. Mac: the runs above, each new golden looked
+  harness captured 43 and 49–54 again. Mac: the runs above, each new golden looked
   at beside its Electron shot.
 - **Version 0.5.0** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.5.0` from `main` after merge.
