@@ -3,7 +3,7 @@
   "$id": "https://github.com/vkhq/offlane-core/core-api.schema.json",
   "title": "Offlane's core API",
   "description": "Every method, topic and message of the socket protocol, generated from the code. Messages are JSON-RPC 2.0 without batches; a client says hello before anything else.",
-  "version": "1.16.0",
+  "version": "1.18.0",
   "protocol": {
     "lowest": 1,
     "highest": 1
@@ -1511,6 +1511,28 @@
         "type": "string"
       }
     },
+    "launcher.accessibility": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "ask": {
+            "type": "boolean"
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "trusted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "trusted"
+        ]
+      }
+    },
     "launcher.actions": {
       "scope": "launcher",
       "params": {
@@ -1756,10 +1778,10 @@
         "properties": {
           "action": {
             "enum": [
-              "open",
-              "reveal",
               "drag",
               "tool",
+              "open",
+              "reveal",
               "airdrop"
             ]
           },
@@ -1945,9 +1967,9 @@
         "properties": {
           "id": {
             "enum": [
-              "memory",
               "battery",
               "cpu",
+              "memory",
               "network"
             ]
           }
@@ -2048,8 +2070,8 @@
           },
           "via": {
             "enum": [
-              "drop",
               "app",
+              "drop",
               "dock"
             ]
           }
@@ -2488,9 +2510,9 @@
             "enum": [
               "finder",
               "accessibility",
+              "screen-recording",
               "bluetooth",
-              "system-events",
-              "screen-recording"
+              "system-events"
             ]
           }
         },
@@ -2555,6 +2577,39 @@
       },
       "result": {
         "$ref": "#/$defs/LauncherSettingsState"
+      }
+    },
+    "launcher.postKeys": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "enum": [
+              "left",
+              "delete",
+              "space",
+              "tab",
+              "cmd+v",
+              "cmd+c",
+              "return"
+            ]
+          }
+        },
+        "required": [
+          "keys"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "posted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "posted"
+        ]
       }
     },
     "launcher.release": {
@@ -2806,6 +2861,38 @@
         "type": "null"
       }
     },
+    "launcher.selectedText": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "pid": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "pid"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
     "launcher.setBrightness": {
       "scope": "launcher",
       "params": {
@@ -2887,8 +2974,8 @@
           },
           "interfaceSize": {
             "enum": [
-              "small",
               "default",
+              "small",
               "large"
             ]
           },
@@ -2897,8 +2984,8 @@
           },
           "matchStrictness": {
             "enum": [
-              "default",
               "loose",
+              "default",
               "strict"
             ]
           },
@@ -2977,9 +3064,9 @@
             "type": "array",
             "items": {
               "enum": [
-                "memory",
                 "battery",
                 "cpu",
+                "memory",
                 "network"
               ]
             }
@@ -3105,8 +3192,8 @@
               },
               "persist": {
                 "enum": [
-                  "memory",
-                  "disk"
+                  "disk",
+                  "memory"
                 ]
               },
               "clearOnLock": {
@@ -5311,8 +5398,8 @@
         "properties": {
           "id": {
             "enum": [
-              "media",
               "pdf",
+              "media",
               "ocr",
               "ai"
             ]
@@ -5342,8 +5429,8 @@
         "properties": {
           "id": {
             "enum": [
-              "media",
               "pdf",
+              "media",
               "ocr",
               "ai"
             ]
@@ -5379,8 +5466,8 @@
         "properties": {
           "id": {
             "enum": [
-              "media",
               "pdf",
+              "media",
               "ocr",
               "ai"
             ]
@@ -5719,8 +5806,8 @@
         "properties": {
           "status": {
             "enum": [
-              "unknown",
               "checking",
+              "unknown",
               "known"
             ]
           },
@@ -5856,7 +5943,7 @@
             "method": "challenge",
             "params": {
               "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
-              "connection": "Mk1y5o0uaA85ox-U"
+              "connection": "rJ5TU-g-2cO-SfSD"
             }
           }
         },
@@ -5885,7 +5972,7 @@
             "id": 1,
             "result": {
               "protocol": 1,
-              "core": "1.16.0",
+              "core": "1.18.0",
               "principal": {
                 "kind": "launcher",
                 "name": "Offlane Launcher"
@@ -5894,7 +5981,7 @@
                 "catalog.read",
                 "launcher"
               ],
-              "connection": "Mk1y5o0uaA85ox-U"
+              "connection": "rJ5TU-g-2cO-SfSD"
             }
           }
         },
@@ -5961,7 +6048,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "holdHotkey",
-                "id": "-20VAwp3WDsa",
+                "id": "B6s0m9BREIey",
                 "accelerator": "Alt+Space"
               }
             }
@@ -5980,9 +6067,9 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "1673d6b3-3851-4005-9703-bb416216e1b0",
+                    "id": "bad66ad8-fabe-4072-96c6-3abf85350ad4",
                     "name": "bread",
-                    "ends": "21:13"
+                    "ends": "7:07"
                   }
                 ],
                 "clipboard": "on",
@@ -5991,7 +6078,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796830986833
+                "nextTimer": 1796866651467
               }
             }
           }
@@ -6208,7 +6295,7 @@
             "id": 4,
             "method": "launcher.hotkeyResult",
             "params": {
-              "id": "-20VAwp3WDsa",
+              "id": "B6s0m9BREIey",
               "ok": true
             }
           }
@@ -7367,7 +7454,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "97663805-e920-4c42-af73-7bead282ad12",
+                "viewId": "a1a8ae0b-09dc-44e0-a860-303faafed4ba",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -7437,7 +7524,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "0272a443-55e1-437a-a1ae-bce34e482968",
+                "viewId": "f29aea30-f616-4ff9-aa4f-cf6a3bcf7edc",
                 "view": {
                   "type": "form",
                   "title": "Create Quicklink",
@@ -7531,10 +7618,10 @@
             "id": 11,
             "method": "launcher.submitForm",
             "params": {
-              "viewId": "0272a443-55e1-437a-a1ae-bce34e482968",
+              "viewId": "f29aea30-f616-4ff9-aa4f-cf6a3bcf7edc",
               "values": {
                 "template": "https://example.com/?q={query}",
-                "alias": "e2e44ad3e",
+                "alias": "e2e827f62",
                 "icon": "",
                 "openWith": "",
                 "tags": ""
@@ -7562,7 +7649,7 @@
             "id": 12,
             "method": "launcher.native.search",
             "params": {
-              "text": "e2e44ad3e",
+              "text": "e2e827f62",
               "seq": 4
             }
           }
@@ -7581,11 +7668,11 @@
                   "heading": "Results",
                   "items": [
                     {
-                      "id": "quicklink:6cca9831-e127-4e00-b0e1-88ae39f23084",
+                      "id": "quicklink:6d4d0885-6320-4c1d-8bba-cd4caaf61fda",
                       "source": "quicklink",
-                      "title": "e2e44ad3e",
+                      "title": "e2e827f62",
                       "keywords": [
-                        "e2e44ad3e"
+                        "e2e827f62"
                       ],
                       "symbol": "globe",
                       "actions": [
@@ -7602,7 +7689,7 @@
                   ]
                 },
                 {
-                  "heading": "Use “e2e44ad3e” with…",
+                  "heading": "Use “e2e827f62” with…",
                   "items": [
                     {
                       "id": "fallback:files",
@@ -7667,10 +7754,10 @@
               ],
               "notes": [],
               "aliases": {
-                "quicklink:6cca9831-e127-4e00-b0e1-88ae39f23084": "e2e44ad3e"
+                "quicklink:6d4d0885-6320-4c1d-8bba-cd4caaf61fda": "e2e827f62"
               },
               "footers": {
-                "quicklink:6cca9831-e127-4e00-b0e1-88ae39f23084": [
+                "quicklink:6d4d0885-6320-4c1d-8bba-cd4caaf61fda": [
                   {
                     "label": "Open Quicklink",
                     "keys": [
@@ -8049,14 +8136,14 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "f1fff79e-17fd-431d-b7c9-ae3a480650c5",
+                    "id": "76169c5f-921c-44df-8a46-fa9cdc5fe5c6",
                     "name": "e2e tea",
-                    "ends": "9:18"
+                    "ends": "19:12"
                   },
                   {
-                    "id": "1673d6b3-3851-4005-9703-bb416216e1b0",
+                    "id": "bad66ad8-fabe-4072-96c6-3abf85350ad4",
                     "name": "bread",
-                    "ends": "21:13"
+                    "ends": "7:07"
                   }
                 ],
                 "clipboard": "on",
@@ -8065,7 +8152,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796788087036
+                "nextTimer": 1796823751674
               }
             }
           }
@@ -8079,7 +8166,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "vNp2s94onSNW",
+                "id": "8g_H-vrbR44w",
                 "effects": [
                   {
                     "kind": "hide"
@@ -8096,7 +8183,7 @@
             "id": 15,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "vNp2s94onSNW",
+              "id": "8g_H-vrbR44w",
               "ok": true
             }
           }
@@ -8145,7 +8232,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "5oY2ITN5AuBA",
+                "id": "grOo3IG-HF4Q",
                 "effects": [
                   {
                     "kind": "show"
@@ -8162,7 +8249,7 @@
             "id": 17,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "5oY2ITN5AuBA",
+              "id": "grOo3IG-HF4Q",
               "ok": true
             }
           }
@@ -8176,7 +8263,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "choose",
-                "id": "rqnLRufPzgVH",
+                "id": "tNdGPZXeyPqL",
                 "choice": "files"
               }
             }
@@ -8197,7 +8284,7 @@
             "id": 18,
             "method": "launcher.chosen",
             "params": {
-              "id": "rqnLRufPzgVH",
+              "id": "tNdGPZXeyPqL",
               "cancelled": true
             }
           }
@@ -8464,7 +8551,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "15914f0e-6cdc-4b8a-8c02-74e5cc55643b",
+                "viewId": "b8d747bc-827f-4b7b-92aa-a1743ee14323",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -8509,7 +8596,7 @@
                           "id": "clip:1",
                           "source": "clip",
                           "clip": "text",
-                          "title": "offlane e2e caf2f68c",
+                          "title": "offlane e2e 47c97a2f",
                           "actions": [
                             "copy-clip",
                             "pin",
@@ -8517,7 +8604,7 @@
                             "delete-all-clips"
                           ],
                           "detail": {
-                            "text": "offlane e2e caf2f68c",
+                            "text": "offlane e2e 47c97a2f",
                             "metadata": [
                               {
                                 "label": "Type",
@@ -8525,7 +8612,7 @@
                               },
                               {
                                 "label": "Copied",
-                                "value": "Today at 09:13"
+                                "value": "Today at 19:07"
                               },
                               {
                                 "label": "Size",
@@ -8809,7 +8896,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:64b63774-49d7-4800-bb08-3e27ae0d5e94",
+                    "itemId": "quicklink:197cab11-1b22-46b1-bc72-226b601f246f",
                     "kind": "quicklink",
                     "title": "docs",
                     "can": {
@@ -8821,19 +8908,19 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:6cca9831-e127-4e00-b0e1-88ae39f23084",
+                    "itemId": "quicklink:6d4d0885-6320-4c1d-8bba-cd4caaf61fda",
                     "kind": "quicklink",
-                    "title": "e2e44ad3e",
+                    "title": "e2e827f62",
                     "can": {
                       "alias": true,
                       "hotkey": true,
                       "remove": true
                     },
-                    "alias": "e2e44ad3e",
+                    "alias": "e2e827f62",
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:d7a7bfa2-4d79-4ff7-ae3a-91ee2cb3b6e2",
+                    "itemId": "quicklink:fc968cd5-6fcc-48e1-8c6b-3d015c8000d8",
                     "kind": "quicklink",
                     "title": "wiki",
                     "can": {
@@ -8845,7 +8932,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:8fff595c73ed3348fd0ab382fc979fd2",
+                    "itemId": "snippet:6136cb5a1e764eecb370f0c8d9be855b",
                     "kind": "snippet",
                     "title": "Address",
                     "alias": "addr!",
@@ -8857,7 +8944,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:2278d7a0ba54cf265621de14b6febcfe",
+                    "itemId": "snippet:ca1c2a5519936f065a9beaaa9a0c1ba1",
                     "kind": "snippet",
                     "title": "Greeting",
                     "alias": "hi!",
@@ -8938,7 +9025,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:64b63774-49d7-4800-bb08-3e27ae0d5e94",
+                  "itemId": "quicklink:197cab11-1b22-46b1-bc72-226b601f246f",
                   "kind": "quicklink",
                   "title": "docs",
                   "can": {
@@ -8950,19 +9037,19 @@
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:6cca9831-e127-4e00-b0e1-88ae39f23084",
+                  "itemId": "quicklink:6d4d0885-6320-4c1d-8bba-cd4caaf61fda",
                   "kind": "quicklink",
-                  "title": "e2e44ad3e",
+                  "title": "e2e827f62",
                   "can": {
                     "alias": true,
                     "hotkey": true,
                     "remove": true
                   },
-                  "alias": "e2e44ad3e",
+                  "alias": "e2e827f62",
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:d7a7bfa2-4d79-4ff7-ae3a-91ee2cb3b6e2",
+                  "itemId": "quicklink:fc968cd5-6fcc-48e1-8c6b-3d015c8000d8",
                   "kind": "quicklink",
                   "title": "wiki",
                   "can": {
@@ -8974,7 +9061,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "snippet:8fff595c73ed3348fd0ab382fc979fd2",
+                  "itemId": "snippet:6136cb5a1e764eecb370f0c8d9be855b",
                   "kind": "snippet",
                   "title": "Address",
                   "alias": "addr!",
@@ -8986,7 +9073,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "snippet:2278d7a0ba54cf265621de14b6febcfe",
+                  "itemId": "snippet:ca1c2a5519936f065a9beaaa9a0c1ba1",
                   "kind": "snippet",
                   "title": "Greeting",
                   "alias": "hi!",
@@ -9256,7 +9343,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:64b63774-49d7-4800-bb08-3e27ae0d5e94",
+                    "itemId": "quicklink:197cab11-1b22-46b1-bc72-226b601f246f",
                     "kind": "quicklink",
                     "title": "docs",
                     "can": {
@@ -9268,19 +9355,19 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:6cca9831-e127-4e00-b0e1-88ae39f23084",
+                    "itemId": "quicklink:6d4d0885-6320-4c1d-8bba-cd4caaf61fda",
                     "kind": "quicklink",
-                    "title": "e2e44ad3e",
+                    "title": "e2e827f62",
                     "can": {
                       "alias": true,
                       "hotkey": true,
                       "remove": true
                     },
-                    "alias": "e2e44ad3e",
+                    "alias": "e2e827f62",
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:d7a7bfa2-4d79-4ff7-ae3a-91ee2cb3b6e2",
+                    "itemId": "quicklink:fc968cd5-6fcc-48e1-8c6b-3d015c8000d8",
                     "kind": "quicklink",
                     "title": "wiki",
                     "can": {
@@ -9292,7 +9379,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:8fff595c73ed3348fd0ab382fc979fd2",
+                    "itemId": "snippet:6136cb5a1e764eecb370f0c8d9be855b",
                     "kind": "snippet",
                     "title": "Address",
                     "alias": "addr!",
@@ -9304,7 +9391,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:2278d7a0ba54cf265621de14b6febcfe",
+                    "itemId": "snippet:ca1c2a5519936f065a9beaaa9a0c1ba1",
                     "kind": "snippet",
                     "title": "Greeting",
                     "alias": "hi!",
@@ -9567,12 +9654,15 @@
         "fill",
         "try-again",
         "repeat",
-        "open",
-        "open-background",
         "run",
+        "adjust",
+        "open",
         "reveal",
+        "quick-look",
         "copy-file",
         "copy-path",
+        "open-link",
+        "open-background",
         "copy-name",
         "show-info",
         "hide-app",
@@ -9580,7 +9670,6 @@
         "restart-app",
         "force-quit-app",
         "remove-app",
-        "quick-look",
         "open-in-tool",
         "quick-run",
         "trash",
@@ -9602,7 +9691,6 @@
         "reset-ranking",
         "paste-clip",
         "copy-clip",
-        "open-link",
         "download-video",
         "pin",
         "unpin",
@@ -9616,7 +9704,6 @@
         "delete-snippet",
         "run-script",
         "do",
-        "adjust",
         "hold",
         "dismiss",
         "change-settings",
@@ -10647,8 +10734,8 @@
         },
         "outcome": {
           "enum": [
-            "done",
             "failed",
+            "done",
             "refused"
           ]
         }
@@ -10956,8 +11043,8 @@
     "CalcSpanKind": {
       "enum": [
         "number",
-        "unit",
         "text",
+        "unit",
         "operator"
       ]
     },
@@ -11042,8 +11129,8 @@
     },
     "ClipPersist": {
       "enum": [
-        "memory",
-        "disk"
+        "disk",
+        "memory"
       ]
     },
     "ClipboardSettings": {
@@ -11133,13 +11220,13 @@
         "sizes": {
           "type": "object",
           "properties": {
-            "best": {},
             "smaller": {},
+            "best": {},
             "balanced": {}
           },
           "required": [
-            "best",
             "smaller",
+            "best",
             "balanced"
           ]
         }
@@ -11194,6 +11281,7 @@
             "unknown",
             "unavailable",
             "network",
+            "permission",
             "unsupported_url",
             "auth_required",
             "bot_check",
@@ -11202,7 +11290,6 @@
             "rate_limited",
             "format_unavailable",
             "disk_full",
-            "permission",
             "postprocess",
             "missing_codec",
             "extractor_broken",
@@ -11225,8 +11312,8 @@
         },
         "toolkit": {
           "enum": [
-            "media",
             "pdf",
+            "media",
             "ocr",
             "ai"
           ]
@@ -11413,8 +11500,8 @@
         },
         "role": {
           "enum": [
-            "model",
             "language",
+            "model",
             "program"
           ]
         },
@@ -11569,9 +11656,9 @@
     },
     "DuplicatePlaceState": {
       "enum": [
-        "found",
         "empty",
-        "blocked"
+        "blocked",
+        "found"
       ]
     },
     "DuplicateReport": {
@@ -12565,6 +12652,7 @@
         "unknown",
         "unavailable",
         "network",
+        "permission",
         "unsupported_url",
         "auth_required",
         "bot_check",
@@ -12573,7 +12661,6 @@
         "rate_limited",
         "format_unavailable",
         "disk_full",
-        "permission",
         "postprocess",
         "missing_codec",
         "extractor_broken",
@@ -12712,8 +12799,8 @@
       "properties": {
         "state": {
           "enum": [
-            "ready",
             "failed",
+            "ready",
             "off",
             "waiting",
             "starting",
@@ -12749,10 +12836,10 @@
     },
     "FileKind": {
       "enum": [
-        "pdf",
-        "audio",
-        "video",
         "image",
+        "video",
+        "audio",
+        "pdf",
         "file"
       ]
     },
@@ -13392,9 +13479,9 @@
       "properties": {
         "id": {
           "enum": [
-            "memory",
             "battery",
             "cpu",
+            "memory",
             "network"
           ]
         },
@@ -13427,9 +13514,9 @@
       "properties": {
         "id": {
           "enum": [
-            "memory",
             "battery",
             "cpu",
+            "memory",
             "network"
           ]
         },
@@ -13481,10 +13568,10 @@
     "GrantView": {
       "type": "object",
       "properties": {
-        "name": {
+        "id": {
           "type": "string"
         },
-        "id": {
+        "name": {
           "type": "string"
         },
         "tools": {
@@ -13568,8 +13655,8 @@
         }
       },
       "required": [
-        "name",
         "id",
+        "name",
         "tools",
         "createdAt",
         "outputs",
@@ -13751,10 +13838,10 @@
     },
     "GridArrow": {
       "enum": [
-        "up",
-        "down",
         "left",
-        "right"
+        "right",
+        "up",
+        "down"
       ]
     },
     "GridCell": {
@@ -13815,8 +13902,8 @@
           "properties": {
             "key": {
               "enum": [
-                "escape",
-                "enter"
+                "enter",
+                "escape"
               ]
             }
           },
@@ -13958,9 +14045,9 @@
     },
     "HeldOrigin": {
       "enum": [
+        "app",
         "drop",
         "search",
-        "app",
         "paste",
         "finder",
         "choose",
@@ -13983,11 +14070,11 @@
           "enum": [
             "open",
             "reveal",
+            "quick-look",
             "copy-file",
             "copy-path",
-            "quick-look",
-            "open-link",
             "privacy",
+            "open-link",
             "copy-link"
           ]
         },
@@ -14000,14 +14087,14 @@
         "section": {
           "enum": [
             "file",
-            "adjust",
-            "now"
+            "now",
+            "adjust"
           ]
         },
         "does": {
           "enum": [
-            "open",
-            "run"
+            "run",
+            "open"
           ]
         },
         "blocked": {
@@ -14041,10 +14128,10 @@
         },
         "inside": {
           "enum": [
-            "pdf",
-            "audio",
-            "video",
             "image",
+            "video",
+            "audio",
+            "pdf",
             "file",
             "all"
           ]
@@ -14224,8 +14311,8 @@
         },
         "role": {
           "enum": [
-            "model",
             "language",
+            "model",
             "program"
           ]
         },
@@ -14423,8 +14510,8 @@
         },
         "toolkit": {
           "enum": [
-            "media",
             "pdf",
+            "media",
             "ocr",
             "ai"
           ]
@@ -14440,8 +14527,8 @@
     },
     "JobStatus": {
       "enum": [
-        "downloading",
         "failed",
+        "downloading",
         "queued",
         "probing",
         "processing",
@@ -14603,8 +14690,8 @@
         },
         "why": {
           "enum": [
-            "system",
             "same",
+            "system",
             "refused",
             "unusable"
           ]
@@ -14633,11 +14720,11 @@
         },
         "kind": {
           "enum": [
+            "command",
             "script",
             "gone",
             "setting",
             "tool",
-            "command",
             "app",
             "quicklink",
             "snippet",
@@ -14829,10 +14916,10 @@
         },
         "kind": {
           "enum": [
-            "pdf",
-            "audio",
-            "video",
             "image",
+            "video",
+            "audio",
+            "pdf",
             "file"
           ]
         },
@@ -14841,8 +14928,8 @@
         },
         "clip": {
           "enum": [
-            "text",
             "image",
+            "text",
             "colour",
             "link"
           ]
@@ -14861,8 +14948,8 @@
         },
         "does": {
           "enum": [
-            "open",
-            "run"
+            "run",
+            "open"
           ]
         },
         "dimmed": {
@@ -15558,9 +15645,9 @@
           "type": "array",
           "items": {
             "enum": [
-              "memory",
               "battery",
               "cpu",
+              "memory",
               "network"
             ]
           }
@@ -15612,8 +15699,8 @@
         },
         "interfaceSize": {
           "enum": [
-            "small",
             "default",
+            "small",
             "large"
           ]
         },
@@ -15622,8 +15709,8 @@
         },
         "matchStrictness": {
           "enum": [
-            "default",
             "loose",
+            "default",
             "strict"
           ]
         },
@@ -15729,9 +15816,9 @@
           "type": "array",
           "items": {
             "enum": [
-              "memory",
               "battery",
               "cpu",
+              "memory",
               "network"
             ]
           }
@@ -15951,8 +16038,8 @@
         },
         "interfaceSize": {
           "enum": [
-            "small",
             "default",
+            "small",
             "large"
           ]
         },
@@ -15961,8 +16048,8 @@
         },
         "matchStrictness": {
           "enum": [
-            "default",
             "loose",
+            "default",
             "strict"
           ]
         },
@@ -16272,8 +16359,8 @@
       "properties": {
         "status": {
           "enum": [
-            "unknown",
             "checking",
+            "unknown",
             "known"
           ]
         },
@@ -17860,9 +17947,9 @@
           "enum": [
             "finder",
             "accessibility",
+            "screen-recording",
             "bluetooth",
-            "system-events",
-            "screen-recording"
+            "system-events"
           ]
         },
         "state": {
@@ -17890,8 +17977,8 @@
         },
         "state": {
           "enum": [
-            "done",
             "failed",
+            "done",
             "running"
           ]
         },
@@ -17930,10 +18017,10 @@
         },
         "kind": {
           "enum": [
-            "pdf",
-            "audio",
-            "video",
             "image",
+            "video",
+            "audio",
+            "pdf",
             "file"
           ]
         }
@@ -18427,10 +18514,10 @@
           "type": "string"
         },
         {
-          "const": "best"
+          "const": "audio"
         },
         {
-          "const": "audio"
+          "const": "best"
         }
       ]
     },
@@ -18454,8 +18541,8 @@
         },
         "state": {
           "enum": [
-            "done",
             "failed",
+            "done",
             "running"
           ]
         },
@@ -18498,9 +18585,9 @@
     },
     "QuickJobAction": {
       "enum": [
-        "copy",
         "open",
         "reveal",
+        "copy",
         "dismiss",
         "settings",
         "background",
@@ -18529,11 +18616,11 @@
         },
         "icon": {
           "enum": [
-            "languages",
-            "calendar",
-            "download",
             "image",
             "file",
+            "calendar",
+            "languages",
+            "download",
             "link",
             "play",
             "lock",
@@ -18630,8 +18717,8 @@
     },
     "ReasonCode": {
       "enum": [
-        "unknown",
         "checking",
+        "unknown",
         "language-missing",
         "language-unsupported",
         "translation-language-missing",
@@ -19008,8 +19095,8 @@
       "type": "object",
       "properties": {
         "done": {},
-        "error": {},
         "menu": {},
+        "error": {},
         "line": {},
         "insert": {},
         "field": {},
@@ -19031,8 +19118,8 @@
       },
       "required": [
         "done",
-        "error",
         "menu",
+        "error",
         "line",
         "insert",
         "field",
@@ -19261,8 +19348,8 @@
     },
     "SessionStatus": {
       "enum": [
-        "done",
         "failed",
+        "done",
         "draft",
         "running",
         "cancelled",
@@ -19846,13 +19933,12 @@
     },
     "Source": {
       "enum": [
-        "translation",
-        "script",
-        "file",
-        "setting",
-        "run",
-        "tool",
         "command",
+        "file",
+        "script",
+        "translation",
+        "setting",
+        "tool",
         "app",
         "output",
         "fallback",
@@ -19865,6 +19951,7 @@
         "clip",
         "snippet",
         "held",
+        "run",
         "hint",
         "translate-pair",
         "character",
@@ -20244,9 +20331,6 @@
     "SubAction": {
       "type": "object",
       "properties": {
-        "group": {
-          "$ref": "#/$defs/ActionGroup"
-        },
         "id": {
           "$ref": "#/$defs/ActionId"
         },
@@ -20255,9 +20339,6 @@
         },
         "index": {
           "type": "number"
-        },
-        "toolId": {
-          "type": "string"
         },
         "keywords": {
           "type": "array",
@@ -20268,6 +20349,12 @@
         "choice": {
           "type": "string"
         },
+        "toolId": {
+          "type": "string"
+        },
+        "group": {
+          "$ref": "#/$defs/ActionGroup"
+        },
         "shortcut": {
           "type": "string"
         },
@@ -20276,9 +20363,9 @@
         }
       },
       "required": [
-        "group",
         "id",
-        "title"
+        "title",
+        "group"
       ]
     },
     "SwitchStatus": {
@@ -20373,9 +20460,9 @@
     },
     "TidyGroupState": {
       "enum": [
-        "found",
         "empty",
-        "blocked"
+        "blocked",
+        "found"
       ]
     },
     "TidyItem": {
@@ -20640,8 +20727,8 @@
     },
     "ToolJobStatus": {
       "enum": [
-        "done",
         "failed",
+        "done",
         "running",
         "cancelled",
         "queued"
@@ -20760,8 +20847,8 @@
       "properties": {
         "id": {
           "enum": [
-            "media",
             "pdf",
+            "media",
             "ocr",
             "ai"
           ]
@@ -21036,8 +21123,8 @@
               "camera",
               "accessibility",
               "input-monitoring",
-              "bluetooth",
               "screen-recording",
+              "bluetooth",
               "full-disk"
             ]
           }
@@ -21076,8 +21163,8 @@
               "camera",
               "accessibility",
               "input-monitoring",
-              "bluetooth",
               "screen-recording",
+              "bluetooth",
               "full-disk"
             ]
           }
@@ -21198,9 +21285,9 @@
         "face": {
           "enum": [
             "window",
+            "core",
             "classic",
-            "native",
-            "core"
+            "native"
           ]
         },
         "at": {
@@ -21701,11 +21788,11 @@
           "enum": [
             "open",
             "reveal",
+            "quick-look",
             "copy-file",
             "copy-path",
-            "quick-look",
-            "open-link",
             "privacy",
+            "open-link",
             "copy-link"
           ]
         },
@@ -21718,14 +21805,14 @@
         "section": {
           "enum": [
             "file",
-            "adjust",
-            "now"
+            "now",
+            "adjust"
           ]
         },
         "does": {
           "enum": [
-            "open",
-            "run"
+            "run",
+            "open"
           ]
         },
         "blocked": {
@@ -21759,10 +21846,10 @@
         },
         "inside": {
           "enum": [
-            "pdf",
-            "audio",
-            "video",
             "image",
+            "video",
+            "audio",
+            "pdf",
             "file",
             "all"
           ]

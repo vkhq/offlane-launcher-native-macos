@@ -37,11 +37,12 @@
     "start-time": "tsx scripts/start-time/run.ts",
     "banners": "node scripts/bake-banners.mjs",
     "icons": "node scripts/make-icons.mjs",
+    "icons:dev": "node scripts/make-dev-icons.mjs",
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "nativeLauncher": {
-    "version": "0.4.0",
-    "sha256": "278fa12c3a1eb6acad9f01c5f094050fc13f63342b1a56ccd1c3a45ed0ee92f1"
+    "version": "0.5.0",
+    "sha256": "2ea7a370386ba912625f3f1121c9aa1bed913845016c342e9e29adb45c686f38"
   },
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
@@ -61,7 +62,7 @@
     "@types/react-dom": "^19.3.0",
     "@vercel/webpack-asset-relocator-loader": "^1.7.3",
     "css-loader": "^6.11.0",
-    "electron": "44.7.0",
+    "electron": "44.12.2",
     "esbuild": "0.28.2",
     "fork-ts-checker-webpack-plugin": "^7.3.0",
     "node-loader": "^2.1.0",
@@ -90,7 +91,7 @@
     "markdown-it": "14.3.3",
     "mathjs": "15.3.0",
     "mupdf": "1.28.6",
-    "offlane-core": "https://github.com/vkhq/offlane-core/releases/download/v1.16.0/offlane-core-1.16.0.tgz",
+    "offlane-core": "https://github.com/vkhq/offlane-core/releases/download/v1.17.1/offlane-core-1.17.1.tgz",
     "prosemirror-commands": "1.7.2",
     "prosemirror-history": "1.5.2",
     "prosemirror-inputrules": "1.7.0",

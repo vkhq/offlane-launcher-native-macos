@@ -503,6 +503,15 @@ const wipeMarks: readonly Mark[] = [
   ['white', spark(16.75, 4.25, 2.6)],
 ];
 
+/** A shield with a tick cut out of it: what macOS has allowed, checked. */
+const permissionMarks: readonly Mark[] = [
+  [
+    'white',
+    'M11 3.5l6.25 2.5v4.75c0 4-2.7 6.9-6.25 8.25-3.55-1.35-6.25-4.25-6.25-8.25V6Z',
+  ],
+  ['cut', 'M8 11.25l2.1 2.1 4-4.1', 1.8],
+];
+
 /** Each command's. */
 export const commandArt: Record<CommandId, RowArt> = {
   'command:open-offlane': {
@@ -928,6 +937,13 @@ export const commandArt: Record<CommandId, RowArt> = {
     badge: 'cross',
   },
   'command:wipe-down-lock': { tile: 'system', marks: wipeMarks },
+  // Asking for each permission, and the list of what it found.
+  'command:permission-check': { tile: 'system', marks: permissionMarks },
+  'command:permission-check-results': {
+    tile: 'system',
+    marks: permissionMarks,
+    badge: 'list',
+  },
   // An external display made brighter or dimmer.
   'command:brighter-display': {
     tile: 'system',
