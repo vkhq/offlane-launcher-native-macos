@@ -49,11 +49,41 @@ private struct SilentCore: CoreCaller {
         for keys in [PostedKeys.commandV, .commandC, .left, .delete, .space, .tab, .return] {
             #expect(await access.post(keys))
         }
-        #expect(await core.posted == [.cmdV, .cmdC, .left, .delete, .space, .tab, .return])
+        #expect(await core.posted == [.commandV, .commandC, .left, .delete, .space, .tab, .return])
         #expect(await access.selectedText(42) == "a word")
         #expect(await core.selectionAsked == [42])
         // Every message as the core's schema says.
         #expect(await core.problems.isEmpty)
+    }
+
+    /// Several keys go in one call, the list form, answered with how many
+    /// were posted; one key in the one-key form; more than the core takes
+    /// in one call, none.
+    @Test func severalKeysInOneCall() async throws {
+        let (core, session) = try await greeted(.init(trusted: true))
+        let access = CoreAccess(session)
+        let keys: [PostedKeys] = [.delete, .delete, .commandV, .space, .left]
+        #expect(await access.post(keys) == 5)
+        #expect(await access.post([.tab]) == 1)
+        #expect(await access.post([]) == 0)
+        #expect(await access.post(Array(repeating: .left, count: CoreAccess.maxKeys + 1)) == 0)
+        #expect(await access.post(Array(repeating: .left, count: CoreAccess.maxKeys)) == CoreAccess.maxKeys)
+        let calls = await core.postCalls
+        #expect(calls.map(\.count) == [5, 1, CoreAccess.maxKeys])
+        #expect(calls.map(\.list) == [true, false, true])
+        #expect(await core.posted.prefix(6) == [.delete, .delete, .commandV, .space, .left, .tab])
+        #expect(await core.problems.isEmpty)
+    }
+
+    /// The answer's count, read as at most what was sent; a yes for one
+    /// key is one.
+    @Test func whatTheAnswerCounts() {
+        #expect(CoreAccess.posted(.number(3), of: 5) == 3)
+        #expect(CoreAccess.posted(.number(9), of: 5) == 5)
+        #expect(CoreAccess.posted(.number(-1), of: 5) == 0)
+        #expect(CoreAccess.posted(.bool(true), of: 1) == 1)
+        #expect(CoreAccess.posted(.bool(false), of: 1) == 0)
+        #expect(CoreAccess.posted(.string("yes"), of: 1) == 0)
     }
 
     @Test func withoutTheGrantNothingIsPostedOrRead() async throws {

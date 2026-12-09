@@ -112,6 +112,18 @@ public struct FakeScenario: Sendable, Equatable {
         }
     }
 
+    /// What would stop if Offlane quit now (`core.quit`): with none, it
+    /// quits when asked; with some, only when forced.
+    public struct Work: Sendable, Equatable {
+        public var jobs: Int
+        public var downloads: Int
+
+        public init(jobs: Int = 0, downloads: Int = 0) {
+            self.jobs = jobs
+            self.downloads = downloads
+        }
+    }
+
     public var name: String
     /// `hello` is answered "unauthenticated" instead.
     public var refuseHello: Bool
@@ -173,6 +185,8 @@ public struct FakeScenario: Sendable, Equatable {
     /// What `launcher.postKeys`, `launcher.selectedText` and
     /// `launcher.accessibility` find.
     public var access: Access
+    /// What is running that quitting would stop.
+    public var work: Work
 
     public init(
         name: String, refuseHello: Bool = false,
@@ -184,7 +198,7 @@ public struct FakeScenario: Sendable, Equatable {
         settings: Contract.LauncherSettingsState? = nil, menu: Contract.LauncherMenu? = nil,
         hotkeys: [String: [Contract.Effect]] = [:], pills: [String: [Contract.PillView?]] = [:],
         follows: [String: Follow] = [:], held: Contract.HeldState? = nil, launcherSecret: [UInt8]? = nil,
-        access: Access = Access()
+        access: Access = Access(), work: Work = Work()
     ) {
         self.name = name
         self.refuseHello = refuseHello
@@ -207,6 +221,7 @@ public struct FakeScenario: Sendable, Equatable {
         self.follows = follows
         self.held = held
         self.access = access
+        self.work = work
     }
 }
 
@@ -254,7 +269,14 @@ public actor FakeCore {
     /// What the screen told with `launcher.context`, merged.
     public private(set) var context = Contract.LauncherScreenContext()
     /// The keys posted for the launcher (`launcher.postKeys`), in order.
-    public private(set) var posted: [Contract.PostKeysParamsKeys] = []
+    public private(set) var posted: [PostedKeys] = []
+    /// The calls to `launcher.postKeys`: how many keys each carried, and
+    /// whether in the list form.
+    public private(set) var postCalls: [(count: Int, list: Bool)] = []
+    /// `core.quit` as asked: whether each was forced.
+    public private(set) var quitAsks: [Bool] = []
+    /// Whether it has said `core:quitting`, as it does once it stops.
+    public private(set) var quitting = false
     /// The processes whose selection was asked for (`launcher.selectedText`).
     public private(set) var selectionAsked: [Int] = []
     /// How many times `launcher.accessibility` was asked to ask macOS.
@@ -717,12 +739,33 @@ public actor FakeCore {
             }
             return .success(.null)
         case Contract.Methods.PostKeys.name:
-            guard let keys = try? (request.params ?? .null).decode(Contract.PostKeysParams.self).keys,
-                  keys.isKnown
+            // One key's name, or a list of them (up to 1024), answered
+            // yes or no for one, how many for a list.
+            guard let given = try? (request.params ?? .null).decode(Contract.PostKeysParams.self).keys
             else { return .failure(CoreError(code: ErrorCode.badParams, message: "Those keys aren't posted.")) }
-            guard scenario.access.trusted else { return encoded(Contract.PostKeysAnswer(posted: false)) }
-            posted.append(keys)
-            return encoded(Contract.PostKeysAnswer(posted: true))
+            let list = given.arrayValue != nil
+            let names = given.arrayValue ?? [given]
+            let keys = names.compactMap { $0.stringValue.flatMap(PostedKeys.init(wire:)) }
+            guard keys.count == names.count, !(list && keys.count > CoreAccess.maxKeys) else {
+                return .failure(CoreError(code: ErrorCode.badParams, message: "Those keys aren't posted."))
+            }
+            postCalls.append((keys.count, list))
+            guard scenario.access.trusted else {
+                return encoded(Contract.PostKeysAnswer(posted: list ? .number(0) : .bool(false)))
+            }
+            posted += keys
+            return encoded(Contract.PostKeysAnswer(posted: list ? .number(Double(keys.count)) : .bool(true)))
+        case Contract.Methods.CoreQuit.name:
+            let force = params["force"]?.boolValue == true
+            quitAsks.append(force)
+            let work = scenario.work
+            if !force && (work.jobs > 0 || work.downloads > 0) {
+                return encoded(Contract.QuitAnswer(stopped: false, jobs: Double(work.jobs), downloads: Double(work.downloads)))
+            }
+            // Said before it stops, to everyone following it.
+            quitting = true
+            publish(.coreQuitting([:]))
+            return encoded(Contract.QuitAnswer(stopped: true))
         case Contract.Methods.SelectedText.name:
             guard let pid = params["pid"]?.safeInteger, pid > 0 else {
                 return .failure(CoreError(code: ErrorCode.badParams, message: "No process."))

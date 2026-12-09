@@ -227,7 +227,7 @@ final class AppEffectsTests: XCTestCase {
         XCTAssertTrue(pasted)
         XCTAssertFalse(controller.isShown)
         var posted = await core.fake.posted
-        XCTAssertEqual(posted, [.cmdV])
+        XCTAssertEqual(posted, [.commandV])
         // Nothing took the paste: the clipboard is put back.
         XCTAssertEqual(board.string(forType: .string), "mine")
 
@@ -235,7 +235,7 @@ final class AppEffectsTests: XCTestCase {
             erase: 2, content: Contract.ExpansionContent(text: "Hello"), retype: .space, cursorBack: 1))
         XCTAssertTrue(expanded)
         posted = await core.fake.posted
-        XCTAssertEqual(posted, [.cmdV, .delete, .delete, .cmdV, .space, .left])
+        XCTAssertEqual(posted, [.commandV, .delete, .delete, .commandV, .space, .left])
         XCTAssertEqual(board.string(forType: .string), "mine")
 
         let selected = await effects.selectedText()

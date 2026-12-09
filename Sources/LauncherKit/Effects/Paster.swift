@@ -34,8 +34,11 @@ public protocol PasteSystem: AnyObject {
     func activate(_ pid: Int) -> Bool
     /// What is selected in an app's focused field; nil if it doesn't say.
     func selectedText(_ pid: Int) async -> String?
-    /// Presses keys in the app in front.
+    /// Presses a key in the app in front.
     func post(_ keys: PostedKeys) async -> Bool
+    /// Presses keys in the app in front, in order, in one go; how many of
+    /// the first were pressed.
+    func post(_ keys: [PostedKeys]) async -> Int
     /// Whether a password field, say, has the keyboard to itself.
     var secureInput: Bool { get }
     /// Whether Offlane has Accessibility, which does what needs it.
@@ -191,43 +194,56 @@ public final class Paster {
     /// Replaces a keyword just typed in the app in front with its snippet,
     /// in the order the core's carryOutExpansion keeps: ⌫ takes back what
     /// was typed, the snippet is pasted through the clipboard (plain text,
-    /// with a formatted snippet's HTML and RTF beside it), the clipboard is
-    /// put back unless something else was copied meanwhile, then the
-    /// delimiter is typed again and ← pressed `cursorBack` times. The panel
-    /// has no part in it. Whether it was pasted; nothing is pressed while a
-    /// password field has the keys, which is checked before each press.
+    /// with a formatted snippet's HTML and RTF beside it), the delimiter is
+    /// typed again and ← pressed `cursorBack` times, then the clipboard is
+    /// put back unless something else was copied meanwhile. The keys go to
+    /// the core in one call (`expandKeys`), so a long snippet can't stop
+    /// part way between them; the snippet is on the clipboard before, and
+    /// the app takes the keys in order. The panel has no part in it.
+    /// Whether it was pasted; nothing is pressed while a password field has
+    /// the keys.
     public func expand(_ effect: Contract.EffectExpand) async -> Bool {
         guard let system = system(), !busy else { return false }
-        let erase = Int(effect.erase)
-        guard effect.erase >= 0, effect.erase == Double(erase), erase <= Self.maxErase else { return false }
+        guard let keys = Self.expandKeys(effect) else { return false }
         busy = true
         defer { busy = false }
         guard await ready(system) else { return false }
-        func press(_ keys: PostedKeys) async -> Bool {
-            if system.secureInput { return false }
-            return await system.post(keys)
-        }
         guard let saved = system.readItems(maxBytes: Self.maxSaved) else { return false }
-        for _ in 0..<erase where !(await press(.delete)) { return false }
         var own = [PasteboardEntry(Self.textType, Data(effect.content.text.utf8))]
         if let html = effect.content.html { own.append(PasteboardEntry(Self.htmlType, Data(html.utf8))) }
         if let rtf = effect.content.rtf { own.append(PasteboardEntry(Self.rtfType, Data(rtf.utf8))) }
-        let count = system.writeItems([own + Self.passing])
-        let pasted = count != nil ? await press(.commandV) : false
+        guard let count = system.writeItems([own + Self.passing]) else {
+            _ = system.writeItems(saved)
+            return false
+        }
+        // ⌫s and ⌘V must all go for it to be pasted; the delimiter and ←s
+        // after it may fall short.
+        let upTo = Int(effect.erase) + 1
+        let pressed = system.secureInput ? 0 : await system.post(keys)
+        let pasted = pressed >= upTo
         if pasted { await wait(Self.expandSettleMs) }
-        if count == nil || system.changeCount == count { _ = system.writeItems(saved) }
-        guard pasted else { return false }
+        if system.changeCount == count { _ = system.writeItems(saved) }
+        return pasted
+    }
+
+    /// The keys an expansion presses, in order: ⌫ `erase` times, ⌘V, the
+    /// delimiter typed again, ← `cursorBack` times (none past
+    /// `maxCursorBack`). Nil if `erase` isn't a whole number up to
+    /// `maxErase`.
+    public static func expandKeys(_ effect: Contract.EffectExpand) -> [PostedKeys]? {
+        let erase = Int(effect.erase)
+        guard effect.erase >= 0, effect.erase == Double(erase), erase <= maxErase else { return nil }
+        var keys = [PostedKeys](repeating: .delete, count: erase)
+        keys.append(.commandV)
         switch effect.retype {
-        case .space?: _ = await press(.space)
-        case .tab?: _ = await press(.tab)
-        case .return?: _ = await press(.return)
+        case .space?: keys.append(.space)
+        case .tab?: keys.append(.tab)
+        case .return?: keys.append(.return)
         default: break
         }
         let back = effect.cursorBack ?? 0
-        if back > 0 && back <= Self.maxCursorBack {
-            for _ in 0..<back where !(await press(.left)) { break }
-        }
-        return true
+        if back > 0 && back <= maxCursorBack { keys += Array(repeating: .left, count: back) }
+        return keys
     }
 
     /// What is selected in the app in front, and how it was found: asked of

@@ -76,6 +76,13 @@ final class MacPasteSystem: PasteSystem {
         return await access.post(keys)
     }
 
+    /// Several, in order, in one call to the core (a long snippet's ⌫s,
+    /// ⌘V, delimiter and ←s); how many of the first were posted.
+    func post(_ keys: [PostedKeys]) async -> Int {
+        guard !IsSecureEventInputEnabled() else { return 0 }
+        return await access.post(keys)
+    }
+
     var secureInput: Bool { IsSecureEventInputEnabled() }
     /// Whether Offlane has Accessibility, as its core says.
     var trusted: Bool {

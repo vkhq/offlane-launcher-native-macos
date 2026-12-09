@@ -109,6 +109,22 @@ extension JSONObject: ExpressibleByDictionaryLiteral {
     public init(dictionaryLiteral elements: (String, JSONValue)...) { self.init(elements) }
 }
 
+/// An object with nothing said of its fields (a topic's `{}`), read and
+/// written as it came.
+extension JSONObject: Codable {
+    public init(from decoder: Decoder) throws {
+        guard case .object(let object) = try JSONValue(from: decoder) else {
+            throw DecodingError.typeMismatch(
+                JSONObject.self, .init(codingPath: decoder.codingPath, debugDescription: "Not an object."))
+        }
+        self = object
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        try JSONValue.object(self).encode(to: encoder)
+    }
+}
+
 // MARK: - Codable
 
 /// Any key, for reading and writing objects whose keys aren't known ahead.

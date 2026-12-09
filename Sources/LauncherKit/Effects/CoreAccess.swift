@@ -24,13 +24,39 @@ public struct CoreAccess: Sendable {
         self.init(core: { core }, answerMs: answerMs)
     }
 
-    /// Presses keys in the app in front; whether they were posted.
-    public func post(_ keys: PostedKeys) async -> Bool {
+    /// The most keys one `launcher.postKeys` takes in its list form.
+    public static let maxKeys = 1024
+
+    /// Presses a key in the app in front (the one-key form); whether it
+    /// was posted.
+    public func post(_ key: PostedKeys) async -> Bool {
         guard let core = core() else { return false }
         let answer = await within(answerMs) {
-            try await core.call(Contract.Methods.PostKeys.self, Contract.PostKeysParams(keys: keys.wire))
+            try await core.call(Contract.Methods.PostKeys.self, Contract.PostKeysParams(keys: .string(key.wire)))
         }
-        return answer?.posted ?? false
+        return answer.map { Self.posted($0.posted, of: 1) == 1 } ?? false
+    }
+
+    /// Presses keys in the app in front, in order, in one call (the list
+    /// form, up to `maxKeys`; one key goes in the one-key form); how many
+    /// of the first were posted, 0 if it failed.
+    public func post(_ keys: [PostedKeys]) async -> Int {
+        guard !keys.isEmpty, keys.count <= Self.maxKeys else { return 0 }
+        if keys.count == 1 { return await post(keys[0]) ? 1 : 0 }
+        guard let core = core() else { return 0 }
+        let list = JSONValue.array(keys.map { .string($0.wire) })
+        let answer = await within(answerMs) {
+            try await core.call(Contract.Methods.PostKeys.self, Contract.PostKeysParams(keys: list))
+        }
+        return answer.map { Self.posted($0.posted, of: keys.count) } ?? 0
+    }
+
+    /// How many keys an answer says were posted: a count for a list, a yes
+    /// or no for one key (a yes, all of them); never more than were sent.
+    static func posted(_ answer: JSONValue, of count: Int) -> Int {
+        if let yes = answer.boolValue { return yes ? count : 0 }
+        guard let number = answer.safeInteger else { return 0 }
+        return min(max(number, 0), count)
     }
 
     /// What is selected in the focused field of the app with this process;
@@ -72,16 +98,25 @@ public struct CoreAccess: Sendable {
 }
 
 extension PostedKeys {
-    /// As the core's `launcher.postKeys` names them.
-    public var wire: Contract.PostKeysParamsKeys {
+    /// As the core's `launcher.postKeys` names it.
+    public var wire: String {
         switch self {
-        case .commandV: .cmdV
-        case .commandC: .cmdC
-        case .left: .left
-        case .delete: .delete
-        case .space: .space
-        case .tab: .tab
-        case .return: .return
+        case .commandV: "cmd+v"
+        case .commandC: "cmd+c"
+        case .left: "left"
+        case .delete: "delete"
+        case .space: "space"
+        case .tab: "tab"
+        case .return: "return"
         }
     }
+
+    /// The key a name is, as `launcher.postKeys` takes them; nil for
+    /// another.
+    public init?(wire: String) {
+        guard let key = Self.all.first(where: { $0.wire == wire }) else { return nil }
+        self = key
+    }
+
+    public static let all: [PostedKeys] = [.left, .delete, .space, .tab, .commandV, .commandC, .return]
 }

@@ -61,6 +61,18 @@ private final class FakeMac: PasteSystem {
 
     func post(_ keys: PostedKeys) async -> Bool {
         guard await access.post(keys) else { return false }
+        press(keys)
+        return true
+    }
+
+    /// In one call to the core; the app takes the ones it posted, in order.
+    func post(_ keys: [PostedKeys]) async -> Int {
+        let posted = await access.post(keys)
+        for key in keys.prefix(posted) { press(key) }
+        return posted
+    }
+
+    private func press(_ keys: PostedKeys) {
         switch keys {
         case .commandV:
             pasted.append(text)
@@ -73,7 +85,6 @@ private final class FakeMac: PasteSystem {
             break
         }
         presses.append(keys)
-        return true
     }
 
     var secureInput: Bool { secure }
@@ -109,7 +120,7 @@ private final class Made {
     }
 
     /// The keys the core posted.
-    var posted: [Contract.PostKeysParamsKeys] { get async { await core.posted } }
+    var posted: [PostedKeys] { get async { await core.posted } }
 }
 
 /// The reference's `selection.test.ts`, case for case.
@@ -120,7 +131,7 @@ private final class Made {
         let before = made.mac.board
         #expect(await made.paster.paste(.text("old copy")))
         #expect(made.mac.pasted == ["old copy"])
-        #expect(await made.posted == [.cmdV])
+        #expect(await made.posted == [.commandV])
         #expect(made.hidden == 1)
         #expect(made.mac.board == before)
     }
@@ -241,7 +252,7 @@ private final class Made {
         #expect(found?.text == "a word" && found?.via == .copy)
         #expect(made.mac.text == "mine")
         #expect(made.held == [true, false])
-        #expect(await made.posted == [.cmdC])
+        #expect(await made.posted == [.commandC])
     }
 
     @Test func anAppThatDoesntAnswerCommandCGivesNothing() async {
@@ -278,7 +289,10 @@ private final class Made {
         #expect(await made.paster.expand(effect(back: 2)))
         #expect(made.mac.presses == [.delete, .delete, .delete, .commandV, .space, .left, .left])
         // Each posted by the core, in that order.
-        #expect(await made.posted == [.delete, .delete, .delete, .cmdV, .space, .left, .left])
+        #expect(await made.posted == [.delete, .delete, .delete, .commandV, .space, .left, .left])
+        // All in one call, in the list form.
+        #expect(await made.core.postCalls.map(\.count) == [7])
+        #expect(await made.core.postCalls.map(\.list) == [true])
         #expect(await made.core.problems.isEmpty)
         #expect(made.mac.pasted == ["Hello"])
         #expect(types.contains("public.html"))
@@ -313,5 +327,41 @@ private final class Made {
         #expect(await made.paster.expand(effect(retype: nil)))
         #expect(made.mac.text == "copied since")
         #expect(made.mac.presses.last == .commandV)
+    }
+
+    /// A long snippet: 300 keys (⌫ for a long keyword, ⌘V, the delimiter,
+    /// ← back to its cursor) go to the core in one call, none left out.
+    @Test func aLongSnippetsKeysGoInOneCall() async {
+        let made = await Made()
+        #expect(await made.paster.expand(effect(erase: 200, retype: .tab, back: 98)))
+        let calls = await made.core.postCalls
+        #expect(calls.count == 1)
+        #expect(calls.first?.count == 300)
+        #expect(calls.first?.list == true)
+        let posted = await made.posted
+        #expect(posted.count == 300)
+        #expect(posted == Array(repeating: .delete, count: 200) + [.commandV, .tab] + Array(repeating: .left, count: 98))
+        #expect(made.mac.pasted == ["Hello"])
+        #expect(await made.core.problems.isEmpty)
+    }
+
+    /// Only ⌘V to press: the one-key form, as before.
+    @Test func oneKeyGoesInTheOneKeyForm() async {
+        let made = await Made()
+        #expect(await made.paster.expand(effect(erase: 0, retype: nil)))
+        #expect(await made.core.postCalls.map(\.list) == [false])
+        #expect(await made.posted == [.commandV])
+        #expect(await made.core.problems.isEmpty)
+    }
+
+    /// Without Accessibility the core posts none: nothing pasted, the
+    /// clipboard as it was.
+    @Test func notPastedIfTheCorePostsNone() async {
+        let made = await Made()
+        let before = made.mac.board
+        await made.core.change { $0.access.trusted = false }
+        #expect(await !made.paster.expand(effect()))
+        #expect(made.mac.pasted.isEmpty)
+        #expect(made.mac.board == before)
     }
 }

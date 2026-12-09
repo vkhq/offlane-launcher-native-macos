@@ -265,7 +265,8 @@ private func roundTrip<T: Codable & Equatable>(_ type: T.Type, _ json: JSONValue
         let methods = schema["methods"]?.objectValue ?? [:]
         let launchers = methods.filter { $0.value.objectValue?["scope"] == "launcher" }.map(\.key).sorted()
         #expect(Contract.Methods.names == launchers)
-        let topics = (schema["topics"]?.objectValue ?? [:]).keys.filter { $0.hasPrefix("launcher:") }.sorted()
+        let all = schema["topics"]?.objectValue ?? [:]
+        let topics = all.keys.filter { all[$0]?.objectValue?["scope"] == "launcher" }.sorted()
         #expect(Contract.Topic.names == topics)
     }
 }
