@@ -854,7 +854,7 @@ const formRules = (() => {
 // answer (pictures.ts).
 const pictures = (() => {
   const { forThisShow, sortAnswer } = rules;
-  const keys = ['window-shot:1', 'window-shot:123456789', 'window-shot:1234567890', 'window-shot:', 'window-shot:x1', 'app:com.apple.Safari', '/Applications/Mail.app', 'window:abc'];
+  const keys = ['window-shot:1', 'window-shot:123456789', 'window-shot:1234567890', 'window-shot:', 'window-shot:x1', 'window-cycler:7', 'window-cycler:', 'app:com.apple.Safari', '/Applications/Mail.app', 'window:abc'];
   const shows = keys.map((key) => ({ key, forThisShow: forThisShow(key) }));
   const url = 'data:image/png;base64,AA==';
   const answers = [

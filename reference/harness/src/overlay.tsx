@@ -7,7 +7,9 @@ import { createRoot } from 'react-dom/client';
 import { OverlayView } from '../../offlane-app/src/renderer/launcher/views/OverlayView';
 
 type Overlay = { content: { kind: string } };
-const { overlay } = (window as unknown as { __fixture: { overlay: Overlay } }).__fixture;
+const { overlay, now } = (window as unknown as { __fixture: { overlay: Overlay; now?: number } }).__fixture;
+// A lock counts down from the fixture's own time.
+if (now !== undefined) Date.now = () => now;
 const clear = overlay.content.kind === 'frame' || overlay.content.kind === 'grid';
 if (clear) document.documentElement.dataset.launcherClear = '';
 

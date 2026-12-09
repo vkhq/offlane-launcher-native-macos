@@ -7,8 +7,10 @@ import SwiftUI
 /// makes the launcher the active app, above other windows on every Space
 /// and over full-screen apps. A note's or a list's is on the HUD material,
 /// dark, with the launcher's tint over it and the window's round corner; an
-/// outline's and a grid's are clear, so what is under them shows. Only a
-/// grid's takes the keys, and says when it loses them.
+/// outline's and a grid's are clear, so what is under them shows. A lock's
+/// is on the material too, square and without a shadow, as large as its
+/// display and above the menu bar and the Dock. Only a grid's takes the
+/// keys, and says when it loses them.
 @MainActor
 final class OverlayPanel: NSPanel, OverlayWindow {
     let kind: OverlayRules.Kind
@@ -22,7 +24,7 @@ final class OverlayPanel: NSPanel, OverlayWindow {
         self.lostKeys = lostKeys
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         isFloatingPanel = true
-        level = .popUpMenu
+        level = kind == .lock ? .screenSaver : .popUpMenu
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
@@ -34,14 +36,14 @@ final class OverlayPanel: NSPanel, OverlayWindow {
 
         let host = NSHostingView(rootView: OverlayRoot(model: model).panelLook())
         host.autoresizingMask = [.width, .height]
-        if kind == .material {
+        if kind == .material || kind == .lock {
             let material = NSVisualEffectView()
             material.material = .hudWindow
             material.blendingMode = .behindWindow
             material.state = .active
             material.appearance = NSAppearance(named: .darkAqua)
             material.wantsLayer = true
-            material.layer?.cornerRadius = Look.overlayWindowRadius
+            material.layer?.cornerRadius = kind == .lock ? 0 : Look.overlayWindowRadius
             material.layer?.cornerCurve = .continuous
             material.layer?.masksToBounds = true
             host.frame = material.bounds
@@ -151,6 +153,15 @@ enum OverlayScreen {
     static var pointer: OverlayRules.Point {
         let at = NSEvent.mouseLocation
         return OverlayRules.Point(x: at.x, y: mainHeight - at.y)
+    }
+
+    /// The whole of every display, the one with the pointer first.
+    static var displays: [OverlayRules.Rect] {
+        let at = NSEvent.mouseLocation
+        let screens = NSScreen.screens
+        let first = screens.firstIndex { NSPointInRect(at, $0.frame) } ?? 0
+        let ordered = screens.indices.contains(first) ? [screens[first]] + screens.enumerated().filter { $0.offset != first }.map(\.element) : screens
+        return ordered.map { core($0.frame) }
     }
 
     /// The work area of the display a point is on, or of the nearest.

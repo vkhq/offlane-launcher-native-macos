@@ -5582,6 +5582,14 @@
     "forThisShow": false
    },
    {
+    "key": "window-cycler:7",
+    "forThisShow": true
+   },
+   {
+    "key": "window-cycler:",
+    "forThisShow": false
+   },
+   {
     "key": "app:com.apple.Safari",
     "forThisShow": false
    },

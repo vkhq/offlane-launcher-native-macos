@@ -1,0 +1,53 @@
+{
+ "title": "The characters a typed name finds, under the caret",
+ "page": "overlay",
+ "common": false,
+ "viewport": {
+  "width": 320,
+  "height": 236
+ },
+ "overlay": {
+  "type": "overlay",
+  "id": "type-to-find",
+  "place": {
+   "frame": {
+    "x": 400,
+    "y": 300,
+    "width": 320,
+    "height": 236
+   }
+  },
+  "content": {
+   "kind": "list",
+   "selectedId": "c2",
+   "items": [
+    {
+     "id": "c1",
+     "title": "😀",
+     "detail": "grinning face"
+    },
+    {
+     "id": "c2",
+     "title": "😃",
+     "detail": "grinning face with big eyes"
+    },
+    {
+     "id": "c3",
+     "title": "😄",
+     "detail": "grinning face with smiling eyes"
+    },
+    {
+     "id": "c4",
+     "title": "😁",
+     "detail": "beaming face with smiling eyes"
+    },
+    {
+     "id": "c5",
+     "title": "😆",
+     "detail": "grinning squinting face"
+    }
+   ]
+  },
+  "clickThrough": false
+ }
+}

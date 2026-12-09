@@ -1,5 +1,5 @@
 {
- "title": "An overlay outline of a place on screen",
+ "title": "Where a window dragged to a screen's edge will go",
  "page": "overlay",
  "common": false,
  "viewport": {

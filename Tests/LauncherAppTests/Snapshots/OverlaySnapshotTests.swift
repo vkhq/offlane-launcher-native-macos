@@ -8,8 +8,9 @@ import XCTest
 /// Overlays, as their windows draw them, from their fixtures
 /// (`fixtures/<name>.json`'s `overlay`, at its viewport's size): a note
 /// with its progress, a list with a row selected, the window grid with
-/// cells covered, and an outline. Each in dark and light (overlays are
-/// dark in both).
+/// cells covered, where a window dragged to an edge will go, a lock with
+/// its countdown, Window Cycler's strip and the characters a typed name
+/// finds. Each in dark and light (overlays are dark in both).
 @MainActor
 final class OverlaySnapshotTests: XCTestCase {
     override func setUp() async throws {
@@ -23,7 +24,11 @@ final class OverlaySnapshotTests: XCTestCase {
         let viewport = try XCTUnwrap(fixture["viewport"]?.objectValue)
         let size = CGSize(
             width: try XCTUnwrap(viewport["width"]?.numberValue), height: try XCTUnwrap(viewport["height"]?.numberValue))
-        if let own = OverlayRules.size(view.content) {
+        if let now = fixture["now"]?.numberValue {
+            OverlayLock.clock = { Date(timeIntervalSince1970: now / 1000) }
+        }
+        defer { OverlayLock.clock = Date.init }
+        if !OverlayRules.isPickList(view), let own = OverlayRules.size(view.content) {
             XCTAssertEqual(size, CGSize(width: own.width, height: own.height), "the fixture's viewport is the overlay's size")
         }
         let body = OverlayBody(view: view, press: { _ in }, input: { _ in }).panelLook()
@@ -38,6 +43,12 @@ final class OverlaySnapshotTests: XCTestCase {
 
     func testTheWindowGrid() throws { try overlay("48-overlay-grid") }
 
-    func testAnOutline() throws { try overlay("49-overlay-frame") }
+    func testWhereAWindowWillSnap() throws { try overlay("49-overlay-frame") }
+
+    func testALockedKeyboard() throws { try overlay("50-overlay-lock") }
+
+    func testTheStripOfWindows() throws { try overlay("51-overlay-windows") }
+
+    func testThePickListUnderTheCaret() throws { try overlay("52-overlay-pick") }
 }
 #endif

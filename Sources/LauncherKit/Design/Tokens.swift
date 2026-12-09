@@ -471,6 +471,12 @@ public enum Tokens {
         ]
     }
 
+    /// How long each of the launcher's animations takes (theme.css --animate-*), in seconds; drawn without them under Reduce Motion.
+    public enum Motion {
+        /// `animate-fade-in: fade-in 200ms ease-out`
+        public static let fadeIn: Double = 0.2
+    }
+
     /// Font families, first choice first.
     public enum FontFamily {
         /// `font-mono`

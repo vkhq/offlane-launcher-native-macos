@@ -95,8 +95,10 @@ final class AppHub: ScreenHost {
         walk.onAllow = { [weak self] in self?.settingsModel.request(.accessibility) }
         walk.onRecording = { [weak self] on in self?.recording(on) }
         // Apps' icons, from the core.
-        IconStore.shared.fetch = { keys in
-            try await connection.call(Contract.Methods.Icons.self, Contract.IconsParams(keys: keys))
+        for store in [IconStore.shared, IconStore.overlays] {
+            store.fetch = { keys in
+                try await connection.call(Contract.Methods.Icons.self, Contract.IconsParams(keys: keys))
+            }
         }
         // Until the core says otherwise, the default hotkey.
         hotkeys.want([.launcher: Self.defaultHotkey])
@@ -367,6 +369,7 @@ final class AppHub: ScreenHost {
             },
             pointer: { OverlayScreen.pointer },
             workArea: { OverlayScreen.workArea($0) },
+            displays: { OverlayScreen.displays },
             pressed: { id, itemId in
                 tell { _ = try await connection.call(Contract.Methods.OverlayPressed.self, Contract.OverlayPressedParams(id: id, itemId: itemId)) }
             },

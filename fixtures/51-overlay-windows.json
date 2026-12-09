@@ -1,0 +1,43 @@
+{
+ "title": "Window Cycler's strip: four windows, the second selected",
+ "page": "overlay",
+ "common": false,
+ "viewport": {
+  "width": 560,
+  "height": 140
+ },
+ "overlay": {
+  "type": "overlay",
+  "id": "window-cycler",
+  "place": {
+   "at": "centre"
+  },
+  "content": {
+   "kind": "windows",
+   "pictures": false,
+   "selectedId": "w2",
+   "items": [
+    {
+     "id": "w1",
+     "title": "Offlane",
+     "detail": "Safari"
+    },
+    {
+     "id": "w2",
+     "title": "Inbox (3)",
+     "detail": "Mail"
+    },
+    {
+     "id": "w3",
+     "title": "launcher-plan.md",
+     "detail": "Xcode"
+    },
+    {
+     "id": "w4",
+     "title": "Notes"
+    }
+   ]
+  },
+  "clickThrough": false
+ }
+}

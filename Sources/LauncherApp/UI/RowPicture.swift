@@ -255,6 +255,10 @@ enum IconCache {
 @MainActor
 final class IconStore: ObservableObject {
     static let shared = IconStore()
+    /// The overlays' own, as they show while the panel is hidden, whose
+    /// going takes the panel's thumbnails with it: Window Cycler's
+    /// pictures are let go of as its strip goes.
+    static let overlays = IconStore()
     /// The most keys one call may carry.
     static let batch = 30
 

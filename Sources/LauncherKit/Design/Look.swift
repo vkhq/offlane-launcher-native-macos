@@ -97,6 +97,41 @@ public enum Look {
     public static let overlayCardSide = S.s4
     public static let overlayCardTop = S.s3
     public static let overlayCardGap = S.s1
+    /// Each overlay fades in as it shows: animate-fade-in.
+    public static let overlayFadeIn = Tokens.Motion.fadeIn
+    /// The characters a typed name finds (a pick list): p-launcher-pick-pad;
+    /// rows h-launcher-pick-row px-2 gap-2, rounded-launcher-pick-row; the
+    /// character in a w-launcher-pick-glyph column, text-launcher-large.
+    public static let pickPad = L.Size.pickPad
+    public static let pickRow = L.Size.pickRow
+    public static let pickRowRadius = L.Radius.pickRow
+    public static let pickSide = S.s2
+    public static let pickGap = S.s2
+    public static let pickGlyph = L.Size.pickGlyph
+    /// Window Cycler's strip: p-2; each window w-launcher-window
+    /// h-launcher-window-tall p-2 gap-1, rounded-launcher-cell; its picture
+    /// h-launcher-window-picture (an app's icon size-launcher-window-icon,
+    /// a picture rounded-launcher-cell-image).
+    public static let stripPad = S.s2
+    public static let stripWindow = L.Size.window
+    public static let stripWindowTall = L.Size.windowTall
+    public static let stripWindowPad = S.s2
+    public static let stripWindowGap = S.s1
+    public static let stripPicture = L.Size.windowPicture
+    public static let stripIcon = L.Size.windowIcon
+    /// A lock: gap-3 px-6, centred; `<Lock size={28}>` (7 steps); its
+    /// detail at most max-w-launcher-walk-text; its Unlock button
+    /// h-launcher-card-button rounded-launcher-card-button px-2.5.
+    public static let lockGap = S.s3
+    public static let lockSide = S.s6
+    public static let lockIcon = S.s7
+    /// Where a window dragged to a screen's edge will go: rounded-launcher-snap,
+    /// a snap-edge line of focus-strong, the snap-preview veil and the
+    /// shadow-launcher-snap line inside it.
+    public static let snapRadius = L.Radius.snap
+    public static let snapEdge = L.Size.snapEdge
+    public static let snapShadow = L.Shadow.snap
+    public static let snapShadowStrong = L.IncreaseContrastShadow.snap
 
     // MARK: A grid view (GridView.tsx: px-2 pb-1; a cell h-launcher-cell p-1 rounded-launcher-cell)
 
@@ -417,6 +452,10 @@ public enum Look {
         public static let glyph = LauncherFont(size: L.Text.glyph, lineHeight: L.Text.glyph, weight: Look.regular)
         /// A page's headings: h1 large, h2 heading, h3 body, font-semibold.
         public static let heading1 = f(L.Text.large, Look.semibold)
+        /// A pick list's character: text-launcher-large; a strip window's
+        /// detail: text-launcher-caption (neither font-medium).
+        public static let pickGlyph = f(L.Text.large, Look.regular)
+        public static let stripDetail = f(L.Text.caption, Look.regular)
         public static let heading2 = f(L.Text.heading, Look.semibold)
         public static let heading3 = f(L.Text.body, Look.semibold)
         /// A page's text: text-launcher-body leading-relaxed.

@@ -1,6 +1,6 @@
 {
  "name": "49-overlay-frame",
- "title": "An overlay outline of a place on screen",
+ "title": "Where a window dragged to a screen's edge will go",
  "page": "overlay",
  "viewport": {
   "width": 360,
@@ -94,10 +94,12 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)",
-     "background-color": "rgba(255, 255, 255, 0.1)",
+     "background-color": "color(srgb 0.0470588 0.0470588 0.0470588 / 0.18)",
      "border-top-width": "2px",
-     "border-top-color": "rgba(255, 255, 255, 0.4)",
-     "border-top-left-radius": "15.4px"
+     "border-top-color": "rgba(255, 255, 255, 0.7)",
+     "border-top-left-radius": "15.4px",
+     "opacity": "0.377953",
+     "box-shadow": "rgba(0, 0, 0, 0.3) 0px 0px 0px 0.5px inset"
     }
    }
   ]

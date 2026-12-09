@@ -238,9 +238,18 @@ public enum ShowPictures {
     /// Whether a key's picture is good only for this show: a window's
     /// thumbnail (`window-shot:<number>`), whose key stays while what the
     /// window shows changes. An app's or a site's icon is good all session.
+    /// So is one in Window Cycler's strip (`window-cycler:<number>`), for
+    /// as long as the strip shows.
     public static func forThisShow(_ key: String) -> Bool {
-        guard key.hasPrefix("window-shot:") else { return false }
-        let number = key.dropFirst("window-shot:".count)
+        numbered(key, "window-shot:") || numbered(key, "window-cycler:")
+    }
+
+    /// Whether a key is a strip window's picture, let go of as the strip goes.
+    public static func isCyclerShot(_ key: String) -> Bool { numbered(key, "window-cycler:") }
+
+    private static func numbered(_ key: String, _ prefix: String) -> Bool {
+        guard key.hasPrefix(prefix) else { return false }
+        let number = key.dropFirst(prefix.count)
         return (1...9).contains(number.count) && number.allSatisfy { ("0"..."9").contains($0) }
     }
 

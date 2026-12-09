@@ -125,7 +125,7 @@ struct ShowPicturesGoldenTests {
     @Test func whichPicturesAreForThisShow() {
         let pictures = GridRulesGoldenTests.part("pictures")
         let shows = pictures["shows"] as? [[String: Any]] ?? []
-        #expect(shows.count == 8)
+        #expect(shows.count == 10)
         for c in shows {
             #expect(ShowPictures.forThisShow(c["key"] as! String) == c["forThisShow"] as? Bool, "\(c)")
         }

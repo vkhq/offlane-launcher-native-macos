@@ -626,6 +626,14 @@ section('Shadow', 'Box shadows, outermost layer first, as CSS lists them.',
     ...v.layers.map((l) => `        ShadowLayer(x: ${swiftNumber(l.x)}, y: ${swiftNumber(l.y)}, blur: ${swiftNumber(l.blur)}, spread: ${swiftNumber(l.spread)}, isInset: ${l.inset}, color: ${color(l.color)}),`),
     '    ]',
   ]));
+// How long things take to show (theme.css --animate-*), in seconds.
+const motion = {};
+for (const [name, value] of theme) {
+  const m = name.match(/^--animate-([\w-]+)$/);
+  const ms = value.match(/(\d+(?:\.\d+)?)ms/);
+  if (m && ms) motion[camel(m[1])] = { value: Number(ms[1]) / 1000, source: `animate-${m[1]}: ${value}` };
+}
+numbers('Motion', 'How long each of the launcher\'s animations takes (theme.css --animate-*), in seconds; drawn without them under Reduce Motion.', motion, 'Double');
 section('FontFamily', 'Font families, first choice first.',
   Object.entries(tokens.fontFamily).map(([k, v]) => [doc(v.source), `    public static let ${swiftIdent(k)}: [String] = [${v.value.map((f) => JSON.stringify(f)).join(', ')}]`]));
 section('Panel', 'The panel\'s size: width and height in points, and the most of a display\'s work area it may take.',

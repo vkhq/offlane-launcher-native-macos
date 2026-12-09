@@ -1,0 +1,24 @@
+{
+ "title": "The keyboard locked: one display covered, two minutes left",
+ "page": "overlay",
+ "common": false,
+ "viewport": {
+  "width": 720,
+  "height": 450
+ },
+ "now": 1765000000000,
+ "overlay": {
+  "type": "overlay",
+  "id": "wipe-down",
+  "place": {
+   "at": "centre"
+  },
+  "content": {
+   "kind": "lock",
+   "title": "Keyboard Locked",
+   "detail": "Wipe the keys down: they do nothing until the lock ends or Unlock is clicked.",
+   "until": 1765000125000
+  },
+  "clickThrough": false
+ }
+}
