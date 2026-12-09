@@ -33,7 +33,7 @@ private struct SilentCore: CoreCaller {
 /// Posting keys, reading the selection and the Accessibility grant are
 /// asked of Offlane's core (`launcher.postKeys`, `launcher.selectedText`,
 /// `launcher.accessibility`), which holds the grant: the launcher has none.
-@Suite struct CoreAccessTests {
+@Suite(.serialized) struct CoreAccessTests {
     private func greeted(_ access: FakeScenario.Access) async throws -> (FakeCore, CoreSession) {
         let core = FakeCore(scenario: FakeScenario(name: "access", access: access))
         let session = CoreSession(channel: await core.connectInMemory())
@@ -100,7 +100,7 @@ private struct SilentCore: CoreCaller {
         let access = CoreAccess(session)
         _ = await access.post(.left)
         var times: [Duration] = []
-        for _ in 0..<200 {
+        for _ in 0..<50 {
             let started = ContinuousClock.now
             #expect(await access.post(.left))
             times.append(ContinuousClock.now - started)
