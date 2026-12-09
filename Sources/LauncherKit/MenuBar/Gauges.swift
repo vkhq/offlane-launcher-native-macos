@@ -64,7 +64,8 @@ public enum Gauges {
     }
 
     /// What a gauge's menu lists: its name, its details, the apps that used
-    /// the most, for the network Test Connection, and Launcher Settings….
+    /// the most, for the network Test Connection, the Activity Board (which
+    /// shows the same and more over time) and Launcher Settings….
     /// `menu` is nil when the core couldn't be asked, and the menu says so.
     public static func entries(id: String, menu: Contract.GaugeMenu?) -> [MenuBarMenu.Entry] {
         var entries: [MenuBarMenu.Entry] = [.heading(MenuBarMenu.menuName(menu?.title ?? names[id] ?? id))]
@@ -82,7 +83,7 @@ public enum Gauges {
             entries.append(test.running ? .line("Testing Connection…") : .command("Test Connection", .testConnection))
             if let last = test.last, !last.isEmpty { entries.append(.line("Last Test: \(MenuBarMenu.menuName(last))")) }
         }
-        entries += [.separator, .command("Launcher Settings…", .settings)]
+        entries += [.separator, .command("Open Activity Board", .activityBoard), .command("Launcher Settings…", .settings)]
         return entries
     }
 }

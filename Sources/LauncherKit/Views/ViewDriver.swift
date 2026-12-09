@@ -159,7 +159,8 @@ public final class ViewDriver {
     /// clicked): its action to the selected cell.
     public func gridKeys(_ symbols: [String]) {
         guard let top = stack.top, let grid = top.grid, let key = grid.keys.first(where: { $0.keys == symbols }),
-              let cell = top.selectedCell else { return }
+              let cell = top.selectedCell,
+              GridRules.item(cell, keys: grid.keys).actions.contains(key.action) else { return }
         onRun(cell.id, key.action.rawValue, top.query)
     }
 
@@ -169,7 +170,11 @@ public final class ViewDriver {
     public func gridKey(_ press: GridRules.Press) -> Bool {
         guard let top = stack.top, let grid = top.grid,
               let action = GridRules.keyAction(press, keys: grid.keys) else { return false }
-        if let cell = top.selectedCell { onRun(cell.id, action.rawValue, top.query) }
+        // A key the cell has no such action for does nothing to it (the
+        // screenshot grid's Show More takes only ↵).
+        if let cell = top.selectedCell, GridRules.item(cell, keys: grid.keys).actions.contains(action) {
+            onRun(cell.id, action.rawValue, top.query)
+        }
         return true
     }
 

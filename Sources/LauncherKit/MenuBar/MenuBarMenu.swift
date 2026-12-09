@@ -21,6 +21,13 @@ public enum MenuBarMenu {
         case stopAwake
         /// A gauge's Test Connection: `launcher.testConnection`.
         case testConnection
+        /// Offlane's Activity Board, from a gauge's menu.
+        case activityBoard
+        /// One of the work session's commands, as its link.
+        case workSession(WorkSession.Command)
+        /// Ends the work session; `early` while it has work left, so the
+        /// person is asked first.
+        case endWorkSession(early: Bool)
         case settings
         case quit
     }
@@ -93,6 +100,22 @@ public enum MenuBarMenu {
                 entries.append(.timer(title, cancel: .cancelTimer(id: timer.id)))
             }
         }
+        if let session = WorkSession.line(menu?.workSession) {
+            // Its goal, which shows it in the launcher, what is left of it,
+            // and its commands. Ending it with work left asks first, which
+            // the dots say.
+            let early = WorkSession.endsEarly(session)
+            entries += [
+                .separator,
+                .heading("Work Session"),
+                .command(menuName(session.goal), .workSession(.view)),
+                .line(WorkSession.menuDetail(session)),
+                session.onBreak
+                    ? .command("End Break", .workSession(.resume))
+                    : .command("Take a Break", .workSession(.break)),
+                .command(early ? "End Work Session…" : "End Work Session", .endWorkSession(early: early)),
+            ]
+        }
         if let awake = menu?.awake, !awake.isEmpty {
             entries.append(.separator)
             entries.append(.submenu(menuName(awake), [.command("Stop Staying Awake", .stopAwake)]))
@@ -127,7 +150,7 @@ extension Contract.LauncherMenu {
         self.init(
             downloads: state.downloads, timers: state.timers, clipboard: state.clipboard,
             hotkey: state.hotkey, runs: state.runs, awake: state.awake, micsMuted: state.micsMuted,
-            background: state.background)
+            workSession: state.workSession, brightness: state.brightness, background: state.background)
     }
 }
 

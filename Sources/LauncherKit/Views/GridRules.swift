@@ -164,7 +164,32 @@ public enum GridRules {
         let enter = keys.filter { $0.keys == ["↵"] }
         var actions: [Contract.ActionId] = []
         for key in enter + keys where !actions.contains(key.action) { actions.append(key.action) }
+        // The cell that shows more is no screenshot: ↵ and a click show
+        // more, and no other key does anything to it, so ⌘Y or ⌘C on it
+        // loads nothing by mistake.
+        if cell.id == moreCapturesId { actions = Array(actions.prefix(1)) }
         return Contract.LauncherItem(id: cell.id, source: source(of: cell.id), title: cell.title, actions: actions)
+    }
+
+    /// The screenshot grid's cell that shows more (the core's
+    /// MORE_CAPTURES_ID).
+    public static let moreCapturesId = "capture:more"
+
+    /// Whether a cell can be dragged out as its file: a screenshot's or a
+    /// recording's can (`capture:` and the index's number for it), but not
+    /// the cell that shows more, nor a character or a window. The core
+    /// still finds the file by the id, and only for a cell it handed out.
+    public static func dragsOut(_ cell: Contract.GridCell) -> Bool { dragsOut(id: cell.id) }
+
+    public static func dragsOut(id: String) -> Bool {
+        let prefix = "capture:"
+        guard id.hasPrefix(prefix) else { return false }
+        let digits = id.dropFirst(prefix.count)
+        guard (1...16).contains(digits.count), digits.first != "0",
+              digits.allSatisfy({ $0.isASCII && $0.isNumber }), let number = Int64(digits)
+        else { return false }
+        // Number.isSafeInteger.
+        return number <= 9_007_199_254_740_991
     }
 
     /// The cell selected: the one by that id, else the first.

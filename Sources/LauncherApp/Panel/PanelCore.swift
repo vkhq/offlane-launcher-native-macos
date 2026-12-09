@@ -477,8 +477,29 @@ final class PanelCore {
     /// button is still down by then.
     private func mouse(_ event: NSEvent) {
         // A view's rows aren't dragged out (yet): the search's are under it.
+        // A grid's screenshot is, as its file: the cell under the pointer
+        // is the selected one, as the pointer selects what it moves onto.
         if viewDriver.isOpen {
-            press = nil
+            guard let top = viewDriver.top, let grid = top.grid else {
+                press = nil
+                return
+            }
+            switch event.type {
+            case .leftMouseDown:
+                lastDrag = nil
+                dragAsked = false
+                press = top.selectedCell.flatMap { cell in
+                    GridRules.dragsOut(cell) && !panel.actions.isOpen
+                        ? (item: Item(GridRules.item(cell, keys: grid.keys)), at: event.locationInWindow) : nil
+                }
+            case .leftMouseDragged:
+                lastDrag = event
+                guard let press, !dragAsked, DragOutRules.started(from: press.at, to: event.locationInWindow) else { return }
+                dragAsked = true
+                driver.drag(press.item)
+            default:
+                press = nil
+            }
             return
         }
         switch event.type {

@@ -83,6 +83,12 @@ struct GridRulesGoldenTests {
         }
     }
 
+    @Test func whichCellsDragOutAsTheirFiles() {
+        let drags = Self.part("grid")["drags"] as? [[String: Any]] ?? []
+        #expect(drags.count > 5)
+        for c in drags { #expect(GridRules.dragsOut(id: c["id"] as! String) == c["drags"] as? Bool, "\(c)") }
+    }
+
     @Test func aListViewsField() {
         let field = Self.part("listField")
         let asks = field["asks"] as? [[String: Any]] ?? []

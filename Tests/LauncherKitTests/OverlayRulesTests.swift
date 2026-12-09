@@ -33,7 +33,7 @@ struct OverlayRulesGoldenTests {
 
     @Test func whatAnOverlayMayBeAndWhereItGoes() throws {
         let views = Self.part["views"] as? [[String: Any]] ?? []
-        #expect(views.count == 20)
+        #expect(views.count == 34)
         let area = OverlayRules.Rect(x: 0, y: 25, width: 1440, height: 875)
         let pointers = [
             OverlayRules.Point(x: 700, y: 400), OverlayRules.Point(x: 1430, y: 890), OverlayRules.Point(x: -5, y: 30),
@@ -52,6 +52,7 @@ struct OverlayRulesGoldenTests {
             }
             #expect(Self.same(try Self.object(view), expected), "\(id)")
             #expect(OverlayRules.kind(view).rawValue == c["kind"] as? String, "\(id)")
+            #expect(OverlayRules.isPickList(view) == c["pick"] as? Bool, "\(id)")
             let anchor = OverlayRules.anchor(view.place, pointer: pointers[0])
             #expect(c["anchor"] as? [String: Double] == ["x": anchor.x, "y": anchor.y], "\(id)")
             let bounds = pointers.map { Self.rectObject(OverlayRules.bounds(view, pointer: $0, area: area)) }
@@ -106,6 +107,19 @@ struct OverlayRulesGoldenTests {
                 at: OverlayRules.Point(x: p["x"]!, y: p["y"]!),
                 in: OverlayRules.Rect(x: 0, y: 0, width: 800, height: 600), columns: 6, rows: 4)
             #expect(c["cell"] as? [String: Int] == ["column": cell.column, "row": cell.row], "\(c)")
+        }
+    }
+
+    @Test func aLocksCountDownAndAListsRowsInWords() {
+        let times = Self.part["lockTimes"] as? [[String: Any]] ?? []
+        #expect(times.count == 10)
+        for c in times {
+            let until = c["until"] as! Double, now = c["now"] as! Double
+            #expect(OverlayRules.lockLeft(until: until, now: now) == c["left"] as? String, "\(c)")
+            #expect(OverlayRules.lockLeftLabel(until: until, now: now) == c["label"] as? String, "\(c)")
+        }
+        for c in Self.part["rowLabels"] as? [[String: Any]] ?? [] {
+            #expect(OverlayRules.rowLabel(title: c["title"] as! String, detail: c["detail"] as? String) == c["label"] as? String)
         }
     }
 }
