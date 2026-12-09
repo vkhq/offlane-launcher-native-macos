@@ -91,6 +91,12 @@ final class ChoiceMenuWindow: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
+    /// ⌘Q does nothing over the panel, here too.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.type == .keyDown, LauncherPanel.panelKey(event) == .quit { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
     /// Shows it over `parent`, the keys in its filter.
     func open(over parent: NSWindow) {
         parent.addChildWindow(self, ordered: .above)

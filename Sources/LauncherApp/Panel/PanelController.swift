@@ -135,6 +135,10 @@ final class PanelController {
             case .keepOpen: keepOpen(!state.keptOpen)
             case .actions:
                 if let onActionsKey { onActionsKey() } else { toggleActions() }
+            case .quit:
+                // Does nothing: Esc puts the panel away, and Offlane quits
+                // from the menu bar.
+                break
             }
             return true
         }

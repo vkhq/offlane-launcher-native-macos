@@ -194,6 +194,11 @@ import Testing
         #expect(PanelKey(key: "l", command: true, shift: true, option: false, control: false, isRepeat: true) == nil)
         #expect(PanelKey(key: "k", command: true, shift: false, option: false, control: false) == .actions)
         #expect(PanelKey(key: "k", command: true, shift: true, option: false, control: false) == nil)
+        // ⌘Q, held or not, is the panel's, to do nothing with.
+        #expect(PanelKey(key: "q", command: true, shift: false, option: false, control: false) == .quit)
+        #expect(PanelKey(key: "q", command: true, shift: false, option: false, control: false, isRepeat: true) == .quit)
+        #expect(PanelKey(key: "Q", command: true, shift: true, option: false, control: false) == nil)
+        #expect(PanelKey(key: "q", command: false, shift: false, option: false, control: false) == nil)
     }
 }
 

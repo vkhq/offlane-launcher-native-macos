@@ -139,7 +139,8 @@ final class LauncherPanel: NSPanel {
     /// Never main: the front app keeps its main window.
     override var canBecomeMain: Bool { false }
 
-    /// The keys the panel itself answers (⌘W, ⌘⇧L, ⌘K); true if taken.
+    /// The keys the panel itself answers (⌘W, ⌘⇧L, ⌘K, ⌘Q swallowed);
+    /// true if taken.
     var onKeyEquivalent: ((PanelKey) -> Bool)?
     /// Every other key going down, before whatever has the keys sees it;
     /// true if taken there.
@@ -182,6 +183,12 @@ final class LauncherPanel: NSPanel {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if event.type == .keyDown {
             if panelKeys(event) { return true }
+            // ⌘Q never reaches the main menu's Quit from the panel: a
+            // hotkey field recording may take it, else it is swallowed.
+            if Self.panelKey(event) == .quit {
+                _ = contentView?.performKeyEquivalent(with: event)
+                return true
+            }
             lookedFirst = event
         }
         return super.performKeyEquivalent(with: event)

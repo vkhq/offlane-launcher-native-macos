@@ -51,6 +51,51 @@ extension PanelCoreTests {
         NSApplication.shared.sendEvent(event)
     }
 
+    /// ⌘Q in the panel changes nothing: it never reaches the main menu's
+    /// Quit (here one that only notes it, so the tests go on), held down
+    /// or not; the panel stays with what was typed, and Esc still puts it
+    /// away.
+    func testCommandQInThePanelDoesNothing() async throws {
+        final class Quits: NSObject {
+            var count = 0
+            @objc func quit(_ sender: Any?) { count += 1 }
+        }
+        let quits = Quits()
+        let previous = NSApplication.shared.mainMenu
+        let menu = NSMenu()
+        let app = NSMenuItem(title: "App", action: nil, keyEquivalent: "")
+        app.submenu = NSMenu(title: "App")
+        let quit = NSMenuItem(title: "Quit", action: #selector(Quits.quit(_:)), keyEquivalent: "q")
+        quit.target = quits
+        app.submenu?.addItem(quit)
+        menu.addItem(app)
+        NSApplication.shared.mainMenu = menu
+        defer { NSApplication.shared.mainMenu = previous }
+        _ = try await start(.effectsTour)
+        controller.show()
+        try type("report")
+        let editor = try XCTUnwrap(editor)
+        XCTAssertTrue(controller.panel.isKeyWindow)
+
+        try send("q", keyCode: 12)
+        let held = try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: .command, timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: controller.panel.windowNumber, context: nil, characters: "q",
+            charactersIgnoringModifiers: "q", isARepeat: true, keyCode: 12))
+        NSApplication.shared.sendEvent(held)
+        XCTAssertEqual(quits.count, 0, "⌘Q reached Quit from the panel")
+        XCTAssertTrue(controller.isShown)
+        XCTAssertEqual(editor.string, "report")
+        // Away from the panel the menu's Quit is still there.
+        XCTAssertTrue(menu.performKeyEquivalent(with: held))
+        XCTAssertEqual(quits.count, 1)
+        // Esc's steps: the text, then the panel.
+        try command(#selector(NSResponder.cancelOperation(_:)))
+        XCTAssertEqual(editor.string, "")
+        try command(#selector(NSResponder.cancelOperation(_:)))
+        try await eventually("put away") { !self.controller.isShown }
+    }
+
     func testEditKeysReachTheSearchField() async throws {
         let saved = NSPasteboard.general.string(forType: .string)
         defer {
