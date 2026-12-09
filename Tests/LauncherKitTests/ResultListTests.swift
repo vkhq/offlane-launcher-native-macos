@@ -60,6 +60,7 @@ import Testing
             ("character", "character", "Character"), ("capture", "capture", "Screenshot"),
             ("menu", "menu", "Menu Item"), ("window", "window", "Window"),
             ("window-layout", "windowLayout", "Command"), ("travel", "travel", "Travel Time"),
+            ("pad", "pad", "Pad Page"),
         ]
         for row in rows {
             let item = Item(id: "\(row.source):1", source: row.source, title: "A")

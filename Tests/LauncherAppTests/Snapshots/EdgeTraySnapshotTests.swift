@@ -6,7 +6,7 @@ import XCTest
 @testable import LauncherApp
 
 /// The Top-Edge Tray, as its window draws it, from its fixtures
-/// (`fixtures/<name>.json`'s `state`, what the core says it holds, at its
+/// (`fixtures/<name>.json`'s `tray`, what the core says it holds, at its
 /// viewport's size): three files, the first selected; and empty, as a drag
 /// opens it. Each in dark and light (the tray is dark in both).
 @MainActor
@@ -18,7 +18,7 @@ final class EdgeTraySnapshotTests: XCTestCase {
     func tray(_ name: String, file: StaticString = #filePath, line: UInt = #line) throws {
         let fixture = try ViewSnapshotTests.fixture(name)
         let model = EdgeTrayModel()
-        model.state = try XCTUnwrap(fixture["state"]).decode()
+        model.state = try XCTUnwrap(fixture["tray"]).decode()
         let viewport = try XCTUnwrap(fixture["viewport"]?.objectValue)
         let size = CGSize(
             width: try XCTUnwrap(viewport["width"]?.numberValue), height: try XCTUnwrap(viewport["height"]?.numberValue))
@@ -36,7 +36,7 @@ final class EdgeTraySnapshotTests: XCTestCase {
     func testItsKeys() throws {
         let fixture = try ViewSnapshotTests.fixture("53-edge-tray")
         let model = EdgeTrayModel()
-        model.state = try XCTUnwrap(fixture["state"]).decode()
+        model.state = try XCTUnwrap(fixture["tray"]).decode()
         var did: [String] = []
         model.onAct = { action, ids in did.append("\(action.rawValue) \(ids.joined())") }
         model.onRemove = { did.append("remove \($0.joined())") }

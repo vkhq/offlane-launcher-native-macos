@@ -119,6 +119,8 @@ public enum RowLook {
         case "window": return other("window")
         case "window-layout": return other("windowLayout")
         case "travel": return other("travel")
+        // A page of Pad's.
+        case "pad": return other("pad")
         case "setting": return other("setting")
         case "fallback":
             return art.row("fallback", item.id) != nil ? .tile(group: "fallback", id: item.id) : other("web")
@@ -169,7 +171,7 @@ public enum RowLook {
         "new-timer": "Timer", "clip": "Text", "snippet": "Snippet", "script": "Script",
         "held": "Tool", "run": "Result", "hint": "Tip", "translation": "Translation",
         "translate-pair": "Command", "character": "Character", "capture": "Screenshot", "menu": "Menu Item",
-        "window": "Window", "window-layout": "Command", "travel": "Travel Time",
+        "window": "Window", "window-layout": "Command", "travel": "Travel Time", "pad": "Pad Page",
     ]
 
     /// The alias shown in a capsule beside the row: one the person gave it
