@@ -13,7 +13,8 @@ final class MenuBarItemTests: XCTestCase {
     }
 
     /// The menu as it opens before the core answers: the launcher's own
-    /// entries, the hotkey beside Open Launcher, Quit last.
+    /// entries, the hotkey beside Open Launcher, Quit, then Quit Offlane
+    /// last.
     func testTheLaunchersOwnEntries() throws {
         let item = MenuBarItem()
         defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
@@ -21,11 +22,15 @@ final class MenuBarItemTests: XCTestCase {
         XCTAssertEqual(item.statusItem.button?.toolTip, "Offlane Launcher")
         item.setHotkey("Alt+Space", held: true)
         let menu = item.menu
-        XCTAssertEqual(Self.titles(menu), ["Open Launcher", "—", "Launcher Settings…", "—", "Quit Offlane Launcher"])
+        XCTAssertEqual(Self.titles(menu), [
+            "Open Launcher", "—", "Launcher Settings…", "—", "Quit Offlane Launcher", "Quit Offlane",
+        ])
         let open = menu.items[0]
         XCTAssertEqual(open.keyEquivalent, " ")
         XCTAssertEqual(open.keyEquivalentModifierMask, .option)
-        XCTAssertEqual(menu.items.last?.keyEquivalent, "q")
+        XCTAssertEqual(menu.items[4].keyEquivalent, "q")
+        // ⌘Q is the launcher's own Quit; Offlane's has none.
+        XCTAssertEqual(menu.items.last?.keyEquivalent, "")
         XCTAssertEqual(menu.items[2].keyEquivalent, ",")
     }
 
@@ -41,18 +46,19 @@ final class MenuBarItemTests: XCTestCase {
         let menu = item.menu
         XCTAssertEqual(Self.titles(menu), [
             "Open Launcher", "—", "Timers", "Tea — ends at 14:05", "—", "Pause Clipboard History for 5 Minutes", "—",
-            "Launcher Settings…", "—", "Quit Offlane Launcher",
+            "Launcher Settings…", "—", "Quit Offlane Launcher", "Quit Offlane",
         ])
         let timer = try XCTUnwrap(menu.items.first { $0.title.hasPrefix("Tea") })
         let cancel = try XCTUnwrap(timer.submenu?.items.first)
         XCTAssertEqual(cancel.title, "Cancel")
-        for entry in [cancel, menu.items[0], menu.items[5], menu.items[7], menu.items[9]] {
+        for entry in [cancel, menu.items[0], menu.items[5], menu.items[7], menu.items[9], menu.items[10]] {
             _ = entry.target?.perform(entry.action, with: entry)
         }
         XCTAssertTrue(commands.contains(.cancelTimer(id: "timer:tea")))
         XCTAssertTrue(commands.contains(.pauseClipboard))
         XCTAssertTrue(commands.contains(.settings))
         XCTAssertTrue(commands.contains(.quit))
+        XCTAssertTrue(commands.contains(.quitOfflane))
         XCTAssertTrue(commands.contains(.openLauncher))
     }
 

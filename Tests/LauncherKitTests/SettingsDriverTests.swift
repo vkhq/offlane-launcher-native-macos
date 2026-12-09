@@ -212,6 +212,7 @@ import Testing
             .command("Launcher Settings…", .settings),
             .separator,
             .command("Quit Offlane Launcher", .quit),
+            .command("Quit Offlane", .quitOfflane),
         ])
     }
 
@@ -244,7 +245,7 @@ import Testing
         #expect(entries.contains(.command("Resume Clipboard History", .resumeClipboard)))
         // No answer from the core: the launcher's own entries only.
         let alone = MenuBarMenu.entries(menu: nil, hotkey: nil, hotkeyHeld: true, away: nil)
-        #expect(alone.count == 5)
+        #expect(alone.count == 6)
     }
 
     @Test func pausingIsTheCores() async throws {

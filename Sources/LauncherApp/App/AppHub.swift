@@ -35,6 +35,11 @@ final class AppHub: ScreenHost {
     var notice: (String) -> Void = { NoticeWindow.shared.show($0) }
     /// Open at Login, set by the core (tests set their own).
     var setLogin: (Bool) -> String? = { LoginItem.set($0) }
+    /// Asks whether to quit Offlane though work would stop: true for Quit
+    /// (tests answer for the person).
+    var askQuit: @MainActor (QuitOfflane.Question) -> Bool = { AppHub.askToQuit($0) }
+    /// Ends this app, once the core says it is quitting (tests note it).
+    var quitApp: @MainActor () -> Void = { NSApp.terminate(nil) }
 
     init(
         link: CoreLink, panel: PanelController, panelCore: PanelCore, menuBar: MenuBarItem,
@@ -136,6 +141,12 @@ final class AppHub: ScreenHost {
         }
         link.onRefetch.append { [weak self] _ in self?.settings.load() }
         link.onEvent.append { [weak self] topic, data in
+            // Offlane is quitting: the launcher goes with it (the core
+            // stops after saying so).
+            if topic == "core:quitting" {
+                self?.quitApp()
+                return
+            }
             guard let self, !self.screen.event(topic, data: data), !self.edgeTray.event(topic, data: data) else { return }
             if topic == "launcher:menu", let state = try? data.decode(Contract.LauncherMenuState.self) {
                 self.menuBar.take(state)
@@ -269,7 +280,46 @@ final class AppHub: ScreenHost {
             showSettings()
         case .quit:
             NSApp.terminate(nil)
+        case .quitOfflane:
+            quitOfflane()
         }
+    }
+
+    /// Quit Offlane: the core is asked to stop; if work would stop with
+    /// it, the person is asked first, and only Quit forces it. The app
+    /// itself goes when the core says `core:quitting`.
+    private func quitOfflane() {
+        let connection = link.connection
+        call { [weak self] in
+            _ = try await QuitOfflane.quit(connection) { question in self?.askQuit(question) ?? false }
+        }
+    }
+
+    /// The question as an alert: Cancel the default (↵, and Esc), Quit the
+    /// other button.
+    static func quitAlert(_ question: QuitOfflane.Question) -> NSAlert {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = question.message
+        alert.informativeText = question.detail
+        alert.addButton(withTitle: question.buttons[0])
+        let quit = alert.addButton(withTitle: question.buttons[1])
+        quit.hasDestructiveAction = true
+        return alert
+    }
+
+    static func askToQuit(_ question: QuitOfflane.Question) -> Bool {
+        let alert = quitAlert(question)
+        NSApp.activate()
+        // Esc cancels too: ↵ is Cancel's, so the alert gives Esc to none.
+        let escape = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.keyCode == 53 else { return event }
+            NSApp.stopModal(withCode: .alertFirstButtonReturn)
+            return nil
+        }
+        let answer = alert.runModal()
+        if let escape { NSEvent.removeMonitor(escape) }
+        return answer == .alertSecondButtonReturn
     }
 
     /// Ends the work session from the menu bar: with work left, once the

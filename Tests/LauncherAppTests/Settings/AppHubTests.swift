@@ -187,6 +187,85 @@ extension PanelCoreTests {
         XCTAssertTrue(hub.settingsWindow.window?.isVisible == true)
     }
 
+    /// Quit Offlane with nothing running: the core quits without a
+    /// question, says `core:quitting`, and the launcher quits with it.
+    func testQuitOfflaneWithNothingRunning() async throws {
+        let mac = TestHotkeys()
+        let (core, hub, _) = try await startHub(Self.hubScenario, mac)
+        var asked: [QuitOfflane.Question] = []
+        var quit = 0
+        hub.askQuit = { asked.append($0); return false }
+        hub.quitApp = { quit += 1 }
+        hub.menuCommand(.quitOfflane)
+        try await eventually("the launcher quits") { quit == 1 }
+        XCTAssertTrue(asked.isEmpty)
+        let asks = await core.quitAsks
+        XCTAssertEqual(asks, [false])
+    }
+
+    /// With work running, the person is asked; Cancel keeps Offlane and
+    /// the launcher running, asking the core nothing more.
+    func testQuitOfflaneCancelled() async throws {
+        let mac = TestHotkeys()
+        var scenario = Self.hubScenario
+        scenario.work = FakeScenario.Work(jobs: 2, downloads: 1)
+        let (core, hub, _) = try await startHub(scenario, mac)
+        var asked: [QuitOfflane.Question] = []
+        var quit = 0
+        hub.askQuit = { asked.append($0); return false }
+        hub.quitApp = { quit += 1 }
+        hub.menuCommand(.quitOfflane)
+        try await eventually("asked") { asked.count == 1 }
+        XCTAssertEqual(asked.first?.message, "Quit Offlane?")
+        XCTAssertEqual(asked.first?.detail, "2 jobs and 1 download will stop.")
+        XCTAssertEqual(asked.first?.buttons, ["Cancel", "Quit"])
+        try await Task.sleep(for: .milliseconds(200))
+        let asks = await core.quitAsks
+        XCTAssertEqual(asks, [false])
+        XCTAssertEqual(quit, 0)
+        let quitting = await core.quitting
+        XCTAssertFalse(quitting)
+    }
+
+    /// With work running, Quit asks the core again with `force`; it quits,
+    /// and the launcher with it.
+    func testQuitOfflaneForced() async throws {
+        let mac = TestHotkeys()
+        var scenario = Self.hubScenario
+        scenario.work = FakeScenario.Work(jobs: 1)
+        let (core, hub, _) = try await startHub(scenario, mac)
+        var quit = 0
+        hub.askQuit = { _ in true }
+        hub.quitApp = { quit += 1 }
+        hub.menuCommand(.quitOfflane)
+        try await eventually("the launcher quits") { quit == 1 }
+        let asks = await core.quitAsks
+        XCTAssertEqual(asks, [false, true])
+    }
+
+    /// Offlane quits some other way (its own window, the Dock): the core
+    /// says `core:quitting` and the launcher goes too.
+    func testTheCoreQuittingEndsTheLauncher() async throws {
+        let mac = TestHotkeys()
+        let (core, hub, _) = try await startHub(Self.hubScenario, mac)
+        var quit = 0
+        hub.quitApp = { quit += 1 }
+        // Connected means its topics are followed.
+        await core.publish(.coreQuitting([:]))
+        try await eventually("the launcher quits") { quit == 1 }
+    }
+
+    /// The question as macOS asks it: Cancel the default button, Quit
+    /// beside it, marked as the one that stops work.
+    func testTheQuitAlert() throws {
+        let alert = AppHub.quitAlert(QuitOfflane.question(jobs: 2, downloads: 1))
+        XCTAssertEqual(alert.messageText, "Quit Offlane?")
+        XCTAssertEqual(alert.informativeText, "2 jobs and 1 download will stop.")
+        XCTAssertEqual(alert.buttons.map(\.title), ["Cancel", "Quit"])
+        XCTAssertEqual(alert.buttons[0].keyEquivalent, "\r")
+        XCTAssertTrue(alert.buttons[1].hasDestructiveAction)
+    }
+
     /// The Settings window: its toolbar of panes, the core's settings in
     /// them, a change sent and followed by the launcher's own parts.
     func testTheSettingsWindow() async throws {

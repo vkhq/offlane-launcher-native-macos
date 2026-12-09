@@ -1,0 +1,11 @@
+Open Launcher  ⌥Space
+—
+Timers
+Tea — ends at 14:05 ▸
+—
+Pause Clipboard History for 5 Minutes
+—
+Launcher Settings…  ⌘,
+—
+Quit Offlane Launcher  ⌘Q
+Quit Offlane

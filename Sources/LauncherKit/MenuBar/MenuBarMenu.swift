@@ -2,8 +2,9 @@ import Foundation
 
 /// The menu bar icon's menu, built each time it opens: Open Launcher (with
 /// its hotkey), the timers running with Cancel, Pause Clipboard History for
-/// 5 Minutes (or Resume), Launcher Settings…, and Quit (this app only; the
-/// core keeps running). Above them, a line when something is wrong: the
+/// 5 Minutes (or Resume), Launcher Settings…, Quit (this app only; the
+/// core keeps running), and last Quit Offlane (the core, and this app with
+/// it: `QuitOfflane`). Above them, a line when something is wrong: the
 /// core can't be reached, or the hotkey is taken. What the core lists
 /// (timers, clipboard history's pause) is the core's answer to
 /// `launcher.menu`, and again on `launcher:menu` when it changes.
@@ -30,6 +31,8 @@ public enum MenuBarMenu {
         case endWorkSession(early: Bool)
         case settings
         case quit
+        /// Offlane itself: asked of the core (`core.quit`).
+        case quitOfflane
     }
 
     public enum Entry: Hashable, Sendable {
@@ -140,6 +143,7 @@ public enum MenuBarMenu {
         entries.append(.command("Launcher Settings…", .settings))
         entries.append(.separator)
         entries.append(.command("Quit \(productName)", .quit))
+        entries.append(.command(QuitOfflane.title, .quitOfflane))
         return entries
     }
 }
