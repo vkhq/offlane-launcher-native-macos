@@ -133,6 +133,26 @@ public enum Look {
     public static let snapShadow = L.Shadow.snap
     public static let snapShadowStrong = L.IncreaseContrastShadow.snap
 
+    // MARK: The Top-Edge Tray (EdgeTrayView.tsx)
+
+    /// The tray: p-2 round its rows; a row h-launcher-row px-3 gap-3,
+    /// rounded-launcher-row; a file's icon size-launcher-app-icon, or
+    /// `<File size={18}>`; its remove button size-launcher-icon-tile
+    /// rounded-launcher-button with `<X size={12}>`; its foot h-launcher-bar
+    /// px-3, Clear Tray h-launcher-tag px-2 rounded-launcher-button.
+    public static let trayPad = S.s2
+    public static let trayRowSide = S.s3
+    public static let trayRowGap = S.s3
+    public static let trayFileIcon = S.s4_5
+    public static let trayRemove = L.Size.iconTile
+    public static let trayRemoveIcon = S.s3
+    public static let trayFootSide = S.s3
+    public static let trayClear = L.Size.tag
+    public static let trayClearSide = S.s2
+    /// How far the pointer moves with the button down before a row drags
+    /// out: one step (a click that wobbles stays a click).
+    public static let trayDragStart = S.s1
+
     // MARK: A grid view (GridView.tsx: px-2 pb-1; a cell h-launcher-cell p-1 rounded-launcher-cell)
 
     /// A cell: h-launcher-cell, p-1, rounded-launcher-cell when selected.

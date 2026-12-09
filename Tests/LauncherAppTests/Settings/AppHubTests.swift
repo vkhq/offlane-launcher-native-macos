@@ -136,10 +136,13 @@ extension PanelCoreTests {
     func testAnItemsHotkeyIsTheCores() async throws {
         let mac = TestHotkeys()
         var notices: [String] = []
-        let (core, _, _) = try await startHub(Self.hubScenario, mac) { notices.append($0) }
+        let (core, _, menuBar) = try await startHub(Self.hubScenario, mac) { notices.append($0) }
         try await eventually("held") { mac.holds("Control+Alt+T") }
         mac.press("Control+Alt+T")
-        try await eventually("the note") { notices == ["Opened TextEdit"] }
+        // Beside the menu bar's icon while it shows; else a notice.
+        try await eventually("the note") {
+            menuBar.statusItem.button?.attributedTitle.string.contains("Opened TextEdit") == true || notices == ["Opened TextEdit"]
+        }
         XCTAssertFalse(controller.isShown)
         let pressed = await requests(core, Contract.Methods.HotkeyPressed.name)
         XCTAssertEqual(pressed, [["accelerator": "Control+Alt+T"]])

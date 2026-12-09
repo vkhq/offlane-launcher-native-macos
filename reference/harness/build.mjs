@@ -96,6 +96,7 @@ export async function build() {
       settings: join(here, 'src/settings.tsx'),
       sheets: join(here, 'src/sheets.tsx'),
       overlay: join(here, 'src/overlay.tsx'),
+      edgeTray: join(here, 'src/edgeTray.tsx'),
       fonts: join(here, 'src/fonts.css'),
     },
     bundle: true,
@@ -135,6 +136,11 @@ export async function build() {
   writeFileSync(
     join(out, 'overlay.html'),
     page('launcher').replace('launcher.js', 'overlay.js'),
+  );
+  // The Top-Edge Tray's page, as in Electron.
+  writeFileSync(
+    join(out, 'edgeTray.html'),
+    page('launcher').replace('launcher.js', 'edgeTray.js'),
   );
   return out;
 }

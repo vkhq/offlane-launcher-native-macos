@@ -1,0 +1,17 @@
+{
+ "title": "The Top-Edge Tray empty, as a drag opens it",
+ "page": "edgeTray",
+ "common": false,
+ "viewport": {
+  "width": 360,
+  "height": 54
+ },
+ "edgeTray": {
+  "keys": false,
+  "rows": []
+ },
+ "state": {
+  "full": false,
+  "items": []
+ }
+}

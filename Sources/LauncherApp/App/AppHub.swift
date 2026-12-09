@@ -29,6 +29,8 @@ final class AppHub: ScreenHost {
     let gauges = GaugeItems()
     /// The overlays the core asks the screen for.
     private(set) lazy var overlays = makeOverlays()
+    /// The Top-Edge Tray, watched while the core names its zones.
+    private(set) lazy var edgeTray = makeEdgeTray()
     /// Says a run's note while the panel isn't up (tests set their own).
     var notice: (String) -> Void = { NoticeWindow.shared.show($0) }
     /// Open at Login, set by the core (tests set their own).
@@ -114,16 +116,18 @@ final class AppHub: ScreenHost {
             if self.link.isAway {
                 self.overlays.hideAll()
                 self.gauges.clear()
+                self.edgeTray.attach(nil)
             }
             if case .connected = status {
                 self.settings.load()
                 self.askGauges()
                 self.screen.reattached()
+                self.edgeTray.attach(self.link.connection)
             }
         }
         link.onRefetch.append { [weak self] _ in self?.settings.load() }
         link.onEvent.append { [weak self] topic, data in
-            guard let self, !self.screen.event(topic, data: data) else { return }
+            guard let self, !self.screen.event(topic, data: data), !self.edgeTray.event(topic, data: data) else { return }
             if topic == "launcher:menu", let state = try? data.decode(Contract.LauncherMenuState.self) {
                 self.menuBar.take(state)
                 return
@@ -140,6 +144,16 @@ final class AppHub: ScreenHost {
         if case .connected = link.status {
             settings.load()
             askGauges()
+            edgeTray.attach(link.connection)
+        }
+        // The displays changed: the tray's zones asked for again.
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                Task { await self.edgeTray.askZones() }
+            }
         }
         screen.report(Contract.LauncherScreenContext(openAtLogin: Self.login(LoginItem.state)))
 
@@ -343,6 +357,44 @@ final class AppHub: ScreenHost {
     }
 
     func hideOverlay(_ id: String) { overlays.hide(id) }
+
+    /// The Top-Edge Tray: its window made once, when first opened; what is
+    /// done on it told to the core; the effects the core answers with
+    /// carried out as a run's.
+    private func makeEdgeTray() -> EdgeTray {
+        let driver = panelCore.driver
+        let effects = panelCore.effects
+        weak var made: EdgeTray?
+        weak var window: EdgeTrayPanel?
+        effects.trayDrag = { window?.dragOrigin }
+        effects.trayDragEnded = { window?.dragEnded() }
+        let tray = EdgeTray(EdgeTray.Deps(
+            pointer: { OverlayScreen.pointer },
+            buttons: { NSEvent.pressedMouseButtons },
+            dragCount: { NSPasteboard(name: .drag).changeCount },
+            make: {
+                let panel = EdgeTrayPanel()
+                let model = panel.model
+                model.onDrop = { made?.dropped($0) }
+                model.onAct = { action, ids in made?.act(action, ids: ids) }
+                model.onRemove = { made?.remove($0) }
+                model.onClear = { made?.clear() }
+                model.onHide = { made?.close() }
+                window = panel
+                return panel
+            },
+            later: { ms, run in
+                let timer = Timer.scheduledTimer(withTimeInterval: ms / 1000, repeats: false) { _ in
+                    MainActor.assumeIsolated { run() }
+                }
+                return { timer.invalidate() }
+            },
+            now: { ProcessInfo.processInfo.systemUptime * 1000 },
+            carryOut: { effects in _ = await driver.carryOutForCore(effects) },
+            note: { [weak self] text in self?.notice(text) }))
+        made = tray
+        return tray
+    }
 
     /// Overlays in windows of their own; what is done on them told to the
     /// core, which decides what it means.

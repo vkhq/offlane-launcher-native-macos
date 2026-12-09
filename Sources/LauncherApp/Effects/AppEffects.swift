@@ -43,6 +43,12 @@ final class AppEffects: EffectHost {
     /// The mouse event that last moved the pointer with the button down in
     /// the panel, for a drag out to begin with.
     var dragEvent: @MainActor () -> NSEvent? = { nil }
+    /// Where a drag out of the Top-Edge Tray began, while its button is
+    /// down: the core's drag-out starts from there rather than the panel.
+    var trayDrag: @MainActor () -> (view: NSView, event: NSEvent)? = { nil }
+    /// A drag out of the tray ended.
+    var trayDragEnded: @MainActor () -> Void = {}
+    let trayDragSource = DragOutSource()
 
     init(panel: PanelController, pasteboard: NSPasteboard = .general) {
         self.panel = panel
@@ -53,6 +59,7 @@ final class AppEffects: EffectHost {
         previews.onClose = { [weak panel] window in panel?.removeCompanion(window) }
         panel.panel.previews = previews
         dragSource.onEnded = { [weak panel] point in panel?.dragOutEnded(at: point) }
+        trayDragSource.onEnded = { [weak self] _ in self?.trayDragEnded() }
     }
 
     // MARK: EffectHost
@@ -177,6 +184,16 @@ final class AppEffects: EffectHost {
     }
 
     func dragOut(_ paths: [String]) -> Bool {
+        if let origin = trayDrag() {
+            guard !paths.isEmpty, NSEvent.pressedMouseButtons & 1 != 0,
+                  paths.allSatisfy({ FileManager.default.fileExists(atPath: $0) }),
+                  trayDragSource.begin(paths, with: origin.event, in: origin.view) != nil
+            else {
+                trayDragEnded()
+                return false
+            }
+            return true
+        }
         guard !paths.isEmpty, panel.isShown, NSEvent.pressedMouseButtons & 1 != 0,
               let event = dragEvent(), let view = panel.panel.contentView,
               // All or none: part of them dropped elsewhere would mislead.

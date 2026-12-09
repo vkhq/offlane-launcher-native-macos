@@ -1,0 +1,55 @@
+{
+ "title": "The Top-Edge Tray holding three files, the first selected",
+ "page": "edgeTray",
+ "common": false,
+ "viewport": {
+  "width": 360,
+  "height": 166
+ },
+ "edgeTray": {
+  "keys": false,
+  "rows": [
+   {
+    "id": "a",
+    "name": "Quarterly Report.pdf",
+    "missing": false
+   },
+   {
+    "id": "b",
+    "name": "Holiday photos",
+    "missing": false
+   },
+   {
+    "id": "c",
+    "name": "launcher-plan.md",
+    "missing": false
+   }
+  ]
+ },
+ "state": {
+  "full": false,
+  "items": [
+   {
+    "id": "a",
+    "name": "Quarterly Report.pdf",
+    "kind": "pdf",
+    "folder": false,
+    "added": 1765000000000
+   },
+   {
+    "id": "b",
+    "name": "Holiday photos",
+    "kind": "file",
+    "folder": true,
+    "added": 1765000000001
+   },
+   {
+    "id": "c",
+    "name": "launcher-plan.md",
+    "kind": "file",
+    "folder": false,
+    "added": 1765000000002
+   }
+  ]
+ }
+}
