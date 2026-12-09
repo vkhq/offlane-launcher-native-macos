@@ -4344,15 +4344,22 @@ What the batches learned, newest last.
 
 **Batch 26 (core v1.18.0, app `1f02afe`, Accessibility through the core), 9 Dec 2026**
 
-- **Rounds.** Three Mac runs, the last green
-  ([48324243749](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48324243749)):
+- **Rounds.** Five Mac runs (and two re-runs), the last green
+  ([48332241038](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48332241038)):
   48319685647 failed only on two goldens (Settings' Permissions pane, its
   new words, and the tile sheet, with the re-pin's new pictures);
   48321355380 recorded them, and failed only on the in-memory round-trip
-  test (p95 15.6 ms beside every other test on the runner). The 15 ms
+  test (p95 15.6 ms beside every other test on the runner); 48324243749
+  and its re-runs failed on `settings-launcher-dark` (the switches'
+  knobs, 0.33%, twice the same: the Settings snapshots drew while the
+  core's word on Accessibility, now asked in a task, could still land;
+  they now wait for it), on `showingIsOneRoundTrip` (0.25 s, run at the
+  same moment as the new access tests) and once on the silent-core
+  test's 2 s bound; 48329727817 again on `showingIsOneRoundTrip`, so the
+  access tests now run one at a time with 50 calls, not 200. The 15 ms
   budget is held by the end-to-end test against v1.18.0's test server
-  (p50 1.5 ms, p95 7.3 ms); the in-memory one now only catches a
-  regression (50 ms).
+  (p50 1.4 ms, p95 6.8 ms in the green run); the in-memory one now only
+  catches a regression (50 ms).
 - **Pinned.** `CORE_PIN` v1.18.0 and `APP_PIN` `1f02afe` (the full
   commit), by the two scripts. The schema adds only `launcher.postKeys`,
   `launcher.selectedText` and `launcher.accessibility`; it lists some
