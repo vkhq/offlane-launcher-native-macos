@@ -1726,7 +1726,30 @@ for a failing Mac run.
   Connection runs; VoiceOver reads each. Mute every microphone: the red
   Mic Off shows, the tooltip says so, Unmute All Microphones in the
   menu brings them back. Stay awake from the launcher and stop it from
-  the menu.
+  the menu. From batch 25 (tag `v0.5.0` from `main` after merge; core
+  v1.16.0): with Accessibility allowed, type a snippet's keyword in
+  another app and see it expand there (the keyword erased, the text
+  pasted, the clipboard put back, the cursor where the snippet puts it);
+  send a file by AirDrop from ⌘K. Turn on the Top-Edge Tray in Offlane,
+  drag a file from Finder to the top centre of each display (the notch,
+  and a display without one): the tray opens under it; drop the file,
+  drag it out to the Desktop, double-click one to open it, right-click
+  for Show in Finder, AirDrop… and Remove from Tray, Clear Tray; rest the
+  pointer on the zone with files held and see it open, move away and see
+  it close; VoiceOver reads its rows. Start the Wipe-Down Lock: every
+  display is covered, the countdown runs, the keys do nothing, Unlock on
+  either display ends it. Window Cycler: its strip shows each window's
+  picture (Screen Recording allowed) or its app's icon, a click switches.
+  Drag a window to a screen's edge with snapping on: the outline shows
+  where it will go. Type a character's name with the character finder's
+  typing on: the list shows under the caret and follows the selection,
+  VoiceOver says each. Turn on Combo Key: a quicklink's hotkey field
+  shows ✦ for its modifiers and VoiceOver says them in words. Remove old
+  screenshots from a form that asks "↵ again": a plain ↵ sends it again.
+  Start a work session from the launcher: its countdown shows beside the
+  menu bar icon, its menu has the goal, Take a Break and End Work
+  Session…, which asks first while it has time left. A screenshot in
+  Screenshot Finder drags out as its file; Show More takes only ↵.
 
 ---
 
@@ -4186,6 +4209,89 @@ What the batches learned, newest last.
   shot.
 - **Version 0.4.0** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.4.0` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook.
+
+**Batch 25 (core v1.16.0, app `2e9b451`, the screens since), 9 Dec 2026**
+
+- **Rounds.** ROUNDS_PLACEHOLDER
+- **Pinned.** `CORE_PIN` v1.16.0 and `APP_PIN` `2e9b451` (the full
+  commit), by the two scripts; `update-reference.sh` now also copies the
+  tray's main files and the Work Sessions and speak-to-type history
+  components the reference's bundle needs. The contract is 320 structs,
+  120 methods, 17 topics; the codec passes v1.16.0's golden frames and
+  recorded session. `gen-tokens.mjs` now reads a `color-mix()` over a
+  colour, an Increase Contrast shadow (`--shadow-launcher-snap`) and the
+  animations' times (`Tokens.Motion`, the fade-in's 200 ms). `art.json`
+  holds 235 row pictures and 89 glyphs, with every new command's
+  picture (Work Sessions, brightness, Shelve and Restore, the Top-Edge
+  Tray, the Wipe-Down Lock) and Pad page's ⌘K glyphs; the browser tab's
+  address, title and domain placeholders come with it. `keys.json` also
+  plays the Show More cell, screenshots dragging out, the form's ↵
+  again and Combo Key's hotkeys, the new overlays (lock, strip, pick
+  list), the work session's words and the tray's watch, keys and drops
+  through the reference's code.
+- **Drawn, with goldens (dark and light):** a keyboard lock
+  (`50-overlay-lock`: its title, detail, a countdown each second and
+  Unlock, square on the material over the whole display and above the
+  menu bar; a window on every display, the one under the pointer
+  first); Window Cycler's strip (`51-overlay-windows`: each window's
+  picture or its app's icon, Window List's picture until one comes, its
+  name and app; its pictures, `window-cycler:N`, are an icon store of
+  the overlays' own, let go of as the strip goes); the characters a
+  typed name finds under the caret (`52-overlay-pick`: shorter rows, the
+  character large in its column, the selection said to VoiceOver as it
+  moves); where a dragged window will snap (`49-overlay-frame`, now the
+  snap outline: the strong focus line round the tint's veil with a fine
+  dark line inside, stronger under Increase Contrast); every overlay
+  fades in unless Reduce Motion is on. The Top-Edge Tray
+  (`53-edge-tray`, `54-edge-tray-empty`). A form's hotkey with Combo
+  Key on (`22-form-combo`). The harness gained an `edgeTray` page and a
+  fixture clock for the lock, so the Electron side draws the same
+  fixtures (50–54 captured here).
+- **Behaviour, tested:** the core's `expand` effect types a snippet out
+  in another app (its keyword erased with ⌫, the text pasted as plain,
+  HTML and RTF, the clipboard put back unless changed meanwhile, ← to
+  where the snippet's cursor goes); `airDrop` shares by
+  `NSSharingService`; `sound` plays macOS's Tink or Pop. The grid's
+  Show More takes only ↵, and a screenshot's cell drags out as its file.
+  A form the core answers with `confirm` is sent again by a plain ↵,
+  whichever field has the keys, until a field changes or the "Press ↵
+  Again" time runs out. Combo Key's ✦ and its words match the
+  reference's for 33 hotkeys. The menu bar's work session: the goal and
+  the countdown beside the icon (to a minute, or the break's), its menu
+  (Take a Break, End Break, End Work Session… which asks first while
+  time is left, with Keep Working the default), a note said there for a
+  minute when the core sends one. The tray's watch matches the
+  reference's six scripted drags, hovers and holds. Pad pages are Pad
+  Page rows with Pad's picture.
+- **The Top-Edge Tray on the core's wire.** v1.16.0's wire for the tray
+  is not the Electron app's at `2e9b451`, which runs its own copy in
+  main: the core keeps what it holds without paths (`launcher:edge-tray`,
+  `launcher.edgeTray.state`/`add`/`remove`/`clear`), says each
+  display's hot zone and tray (`launcher.edgeTray.zones`), and does what
+  is asked of a row as effects (`launcher.edgeTray.act`: open, reveal,
+  drag, tool, airdrop). The native tray follows the core: nothing is
+  watched while it names no zone; a row's menu is Open, Show in Finder,
+  AirDrop…, Send To… and Remove from Tray (the core decides what Send
+  To offers); every row has the reference's File icon, as the core
+  sends no path to draw a file's own icon from; it takes the keys once
+  clicked, as no screen request opens it from the launcher.
+  **Request for the core:** a screen request to open the tray with the
+  keys (the reference's `edgeTrayShow`), and an icon key per entry.
+- **Gaps against the Electron launcher, left as they are:**
+  - the Activity Board (Open Activity Board in the menu) is a window of
+    Offlane's: the menu brings Offlane forward, as there is no deep link
+    to the board on the wire;
+  - the speak-to-type and Work Sessions settings pages, brightness and
+    the file index's folders are kept and sent back as they came, with
+    no Settings rows yet;
+  - batch 24's gaps stand (colour schemes, overlays' interface size).
+- **Checked.** Linux: LauncherKit's 345 tests and the generators; the
+  harness captured 49–54. Mac: the runs above, each new golden looked
+  at beside its Electron shot.
+- **Version 0.5.0** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.5.0` from `main` after merge.
 - **This container.** `gitleaks` installed by hand again for the commit
   hook.
 
