@@ -10,7 +10,7 @@ import XCTest
 /// text (`menu-bar.txt`: each item's title, key and submenu, as the menu
 /// holds them), with Quit Offlane last. The question asked when work would
 /// stop is an `NSAlert`, drawn as macOS lays it out
-/// (`55-quit-offlane-<look>.png`).
+/// (`55-quit-offlane-<look>.png`), with a plain square for its icon.
 @MainActor
 final class QuitSnapshotTests: XCTestCase {
     /// The menu as the core's sample fills it, with ⌥Space held.
@@ -25,13 +25,21 @@ final class QuitSnapshotTests: XCTestCase {
     }
 
     func testTheQuestion() throws {
-        let alert = AppHub.quitAlert(QuitOfflane.question(jobs: 2, downloads: 1))
+        let alert = AppHub.quitAlert(QuitOfflane.question(jobs: 2, downloads: 1), icon: Self.icon)
         alert.layout()
         let view = try XCTUnwrap(alert.window.contentView)
         let size = view.frame.size
         for look in Snapshot.Look.allCases {
             try Snapshot.check("55-quit-offlane", view, look: look, size: size)
         }
+    }
+
+    /// A plain square for the alert's icon: the test runner's own (a
+    /// generic folder) isn't drawn the same from run to run.
+    static let icon = NSImage(size: CGSize(width: 64, height: 64), flipped: false) { rect in
+        NSColor(srgbRed: 0.5, green: 0.5, blue: 0.5, alpha: 1).setFill()
+        NSBezierPath(roundedRect: rect.insetBy(dx: 4, dy: 4), xRadius: 14, yRadius: 14).fill()
+        return true
     }
 
     /// A menu as lines: "—" for a separator, else its title, its key

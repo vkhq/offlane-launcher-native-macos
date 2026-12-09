@@ -1228,7 +1228,7 @@ every row of section 9. `[owner]`
 | 24 ✅ | `CORE_PIN` v1.13.0 and `APP_PIN` offlane-app `8160529`; the wire types regenerated from v1.13.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `9fcbcbc`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the `grid` view (Character Finder's cells, Window List's thumbnails); a list view's field that takes the text an action works on; forms (a password field that isn't kept, a form of ticks alone drawn as a list of ticks); the overlay panel over a display (Pick Colour from Screen, the window grid with its keys and drags); the menu bar's gauges and their menus, and its sign while every microphone is muted; the new rows' pictures, kinds and ⌘K glyphs (menu items, windows, saved layouts and window commands, travel time). Whatever the core decides stays in the core: draw only. Version 0.4.0; tag it when green (see Batch 24 in Native findings) | Core release v1.13.0 |
 | 25 ✅ | `CORE_PIN` v1.16.0 and `APP_PIN` offlane-app `2e9b451`; the wire types regenerated from v1.16.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `8160529`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: a screenshot dragged out of its grid; a grid's cell that shows more taking only ↵; a form's plain ↵ answering main's question to send again; the placeholders for the browser tab's title and domain; the Top-Edge Tray for files dragged to the top of the screen; the overlays the core asks for: the keyboard lock over every display with its Unlock button, Window Cycler's strip of windows, the snap preview where a dragged window will go, and the characters a typed name finds under the caret; Combo Key's modifiers drawn as ✦ in the hotkey field; Work Sessions in the menu bar; the new rows' pictures, kinds and ⌘K glyphs (Pad pages, Work Sessions, brightness, Shelve and Restore, the Top-Edge Tray, Wipe-Down Lock). Whatever the core decides stays in the core: draw only. Version 0.5.0; tag it when green | Core release v1.16.0 |
 | 26 ✅ | `CORE_PIN` v1.18.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.18.0's schema, the codec checked against its golden frames and recorded session. Then the launcher stops using Accessibility itself, so Offlane Launcher needs no permission of its own: Offlane's core holds the grant and does the work. `PasteSystem`'s `post`, `selectedText` and `trusted` become async and call the core's `launcher.postKeys` (`{ keys }` → `{ posted }`), `launcher.selectedText` (`{ pid }` → `{ text }`) and `launcher.accessibility` (`{ ask? }` → `{ trusted }`); `Paster`'s paste, typed expansion and selection reading await them. Remove `AXIsProcessTrusted`, `AXIsProcessTrustedWithOptions`, the `AXUIElementCopyAttributeValue` reads and the `CGEvent` posting from the launcher, and imports nothing else needs. Settings' Accessibility button calls `launcher.accessibility` with `ask: true` (the core shows macOS's prompt for Offlane and opens the pane); the row's note becomes "Lets Offlane paste into the app in front and read what is selected there." A failed call, or a core that doesn't know the method, is a paste that failed, never a crash. Tests: the fake core answers the three methods; paste, typed expansion and selection reading go through it; a test that fails if the launcher's sources call any of the removed APIs; the round trip of `launcher.postKeys` timed against the test core, p95 under 15 ms. Clipboard, front app, activation and secure input stay in the launcher. Version 0.6.0; tag it when green (see Batch 26 in Native findings) | Core release v1.18.0 |
-| 27 | `CORE_PIN` v1.20.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.20.0's schema, the codec checked against its golden frames and recorded session. Then how Offlane quits, from the launcher's side. The menu bar item gains **Quit Offlane** as its last item: it calls `core.quit` without `force`; if the core answers `{ stopped: false, jobs, downloads }`, an `NSAlert` asks "Quit Offlane?" with what would stop ("2 jobs and 1 download will stop."), Cancel the default and Quit the other button, and Quit calls `core.quit` with `force: true`; `{ stopped: true }` needs no question. The launcher follows the `core:quitting` topic and quits itself when it comes (the core stops after sending it). ⌘Q in the launcher's panel does nothing: it is swallowed, and Esc still puts the panel away. Typed expansion posts its keys through `launcher.postKeys`'s list form (`{ keys: [...] }`, up to 1024, answered `{ posted: n }`) in one call, so a long snippet no longer stops part way; one key still uses the one-key form. Tests: the fake core's `core.quit` with and without work, Cancel and Quit; `core:quitting` ends the app; ⌘Q in the panel changes nothing; a snippet of 300 keys posted in one call; goldens for the menu's new last item. Version 0.7.0; tag it when green | Core release v1.20.0 |
+| 27 ✅ | `CORE_PIN` v1.20.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.20.0's schema, the codec checked against its golden frames and recorded session. Then how Offlane quits, from the launcher's side. The menu bar item gains **Quit Offlane** as its last item: it calls `core.quit` without `force`; if the core answers `{ stopped: false, jobs, downloads }`, an `NSAlert` asks "Quit Offlane?" with what would stop ("2 jobs and 1 download will stop."), Cancel the default and Quit the other button, and Quit calls `core.quit` with `force: true`; `{ stopped: true }` needs no question. The launcher follows the `core:quitting` topic and quits itself when it comes (the core stops after sending it). ⌘Q in the launcher's panel does nothing: it is swallowed, and Esc still puts the panel away. Typed expansion posts its keys through `launcher.postKeys`'s list form (`{ keys: [...] }`, up to 1024, answered `{ posted: n }`) in one call, so a long snippet no longer stops part way; one key still uses the one-key form. Tests: the fake core's `core.quit` with and without work, Cancel and Quit; `core:quitting` ends the app; ⌘Q in the panel changes nothing; a snippet of 300 keys posted in one call; goldens for the menu's new last item. Version 0.7.0; tag it when green (see Batch 27 in Native findings) | Core release v1.20.0 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1770,6 +1770,19 @@ for a failing Mac run.
   allowed, a paste copies and says so. A long snippet: one whose keyword
   plus cursor moves come to more than about 120 keys (see Batch 26 in
   Native findings) may stop part way.
+- **Batch 27** (tag `v0.7.0` from `main` after merge; Offlane on core
+  v1.20.0 with launcher 0.7.0 pinned): the menu bar icon's menu ends with
+  **Quit Offlane**, after Quit Offlane Launcher. With nothing running it
+  quits Offlane and the launcher's icon goes with it, no question. With a
+  download or a tool's job running it asks "Quit Offlane?" and says what
+  would stop ("1 job and 1 download will stop."): ↵ and Esc cancel and
+  both keep running; Quit stops them and both quit. Quit Offlane from
+  Offlane's own window or the Dock: the launcher quits too. In the
+  launcher's panel ⌘Q does nothing, pressed or held (the panel stays,
+  with what was typed), also with a choice menu open; Esc still puts it
+  away. A long snippet (a keyword of 30 characters, a snippet whose cursor
+  goes back 100 places) expands whole, in Notes, a browser and VS Code,
+  the cursor where it says. VoiceOver reads the question and its buttons.
 
 ---
 
@@ -4422,6 +4435,77 @@ What the batches learned, newest last.
   The owner tags `v0.6.0` from `main` after merge.
 - **This container.** `gitleaks` installed by hand again for the commit
   hook.
+
+**Batch 27 (core v1.20.0, app `1f02afe`, quitting Offlane, keys in one call), 9 Dec 2026**
+
+- **Rounds.** Three Mac runs: 48383146026 failed only on the new alert's
+  golden (none yet) and on Cancel's ↵, which `NSAlert` gives its first
+  button only when it runs (now set when the alert is made);
+  48386509284 recorded the goldens, every test green; RUN_VERIFY.
+- **Pinned.** `CORE_PIN` v1.20.0 by the script; `APP_PIN` stays
+  `1f02afe`. The schema adds `core.quit` (`{ force? }` →
+  `{ stopped: true }` or `{ stopped: false, jobs, downloads }`), the
+  `core:quitting` topic (scope `launcher`, data `{}`) and `app:open`
+  (`core.control`, not the launcher's), and widens `launcher.postKeys`
+  to a key or a list of keys, answered yes or no, or how many. The
+  generator keeps those two unions as JSON (`PostKeysParams.keys`,
+  `PostKeysAnswer.posted`), so `PostKeysParamsKeys` is gone and
+  `PostedKeys.wire` is the key's name; the topic's bare `{}` made
+  `JSONObject` `Codable`. The contract is 328 structs, 124 methods,
+  18 topics; the codec passes v1.20.0's golden frames and recorded
+  session. The contract test now takes the launcher's topics by scope,
+  not by the `launcher:` prefix.
+- **A typed snippet in one call.** `Paster.expand` puts the snippet on
+  the clipboard, then sends every key at once (`expandKeys`: ⌫ ×
+  `erase`, ⌘V, the delimiter, ← × `cursorBack`; at most 512 + 2 + 500,
+  under the core's 1024), waits for the app to take it, and puts the
+  clipboard back. It counts as pasted once the ⌫s and ⌘V are posted.
+  One key alone (⌘V for an expansion with nothing else) goes in the
+  one-key form. Secure input is checked once before the call, not
+  before each key; the core checks again. The batch 26 request for a
+  count with `postKeys` is met by the list form, so a long snippet no
+  longer runs out of the core's burst part way. A paste's own ←s after
+  it stay one call each, as each checks the app is still in front.
+- **Quit Offlane.** The menu bar menu's last item, after the launcher's
+  own Quit (which keeps ⌘Q). It calls `core.quit`; with work running
+  the person is asked ("Quit Offlane?", "2 jobs and 1 download will
+  stop.", Cancel the default for ↵ and Esc, Quit marked destructive),
+  and only Quit asks again with `force: true`. A failed call is said in
+  a notice. `QuitOfflane` (LauncherKit) holds the question and the
+  steps; `AppHub` draws it as an `NSAlert`. The launcher quits on
+  `core:quitting`, however Offlane quits. With nothing to say what is
+  running (`jobs` and `downloads` both 0 but not stopped), it says
+  "What Offlane is doing will stop."
+- **⌘Q in the panel** is `PanelKey.quit`, taken and doing nothing, held
+  (its repeats) or not; a hotkey field recording still gets it first,
+  and a choice menu over the panel swallows it too. Esc's steps are
+  unchanged.
+- **Goldens.** `55-quit-offlane` (dark, light): the question as macOS
+  lays it out. Offscreen the window isn't key, so Cancel isn't tinted
+  as the default, and the icon is the test runner's (in the app, the
+  launcher's own). The menu bar menu is macOS's own and drawn outside
+  the app, so it can't be rendered offscreen: its golden is its text,
+  `menu-bar.txt` (title, key, submenu per item), with Quit Offlane last.
+  Both menus are native in the Electron app too, so there is no CSS to
+  draw them from.
+- **Tested.** The fake core answers `core.quit` with and without work
+  and says `core:quitting` to everyone following; LauncherKit's tests
+  go through nothing running, Cancel and Quit, the question's words, and
+  the menu's order; on the Mac, the hub does each with the alert
+  answered for it, and quits when the core says `core:quitting`. ⌘Q
+  through the app with a stand-in main menu: Quit isn't reached, the
+  panel and its text stay, Esc then clears and hides. Expansion: 300
+  keys in one list call, all posted in order; one key in the one-key
+  form; none posted is not pasted, the clipboard as it was. Against
+  v1.20.0's test server: 300 keys in one call answered with a count;
+  one key's round trip p50 2.2 ms, p95 10.0 ms.
+- **Checked.** Linux: LauncherKit's 361 tests and the generators. Mac:
+  the runs above, the new golden looked at in both looks.
+- **Version 0.7.0** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.7.0` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook; the bootstrap's first LauncherKit build failed once only because
+  the contract had already been regenerated, and built after the fixes.
 
 ## 10. Risks
 

@@ -296,9 +296,11 @@ final class AppHub: ScreenHost {
     }
 
     /// The question as an alert: Cancel the default (↵, and Esc), Quit the
-    /// other button.
-    static func quitAlert(_ question: QuitOfflane.Question) -> NSAlert {
+    /// other button. Its icon is the app's unless one is given (the
+    /// snapshot's, which stays the same from run to run).
+    static func quitAlert(_ question: QuitOfflane.Question, icon: NSImage? = nil) -> NSAlert {
         let alert = NSAlert()
+        if let icon { alert.icon = icon }
         alert.alertStyle = .warning
         alert.messageText = question.message
         alert.informativeText = question.detail
