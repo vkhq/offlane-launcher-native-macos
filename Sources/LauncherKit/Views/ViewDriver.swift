@@ -18,6 +18,11 @@ public final class ViewDriver {
     private var resolvedFrom: [String: String] = [:]
     /// A form is being sent: a second ↵ waits for its answer.
     public private(set) var sending = false
+    /// The core asked for the form on top to be sent again (its answer was
+    /// done with `confirm`), and nothing in it has changed since. How long
+    /// the question stands is the panel's "Press ↵ Again", whose time the
+    /// driver keeps.
+    public private(set) var askedAgain = false
 
     /// The views changed.
     public var onChange: (ViewStack) -> Void = { _ in }
@@ -63,6 +68,7 @@ public final class ViewDriver {
 
     /// A view to show, from a run's answer or the core's `pushView`.
     public func push(viewId: String, view: Contract.LauncherView) {
+        askedAgain = false
         stack.push(viewId: viewId, view: view)
         resolve()
         changed()
@@ -98,6 +104,7 @@ public final class ViewDriver {
     @discardableResult
     public func back() -> Bool {
         guard let gone = stack.top else { return false }
+        askedAgain = false
         searchCall.stop()
         gridCall.stop()
         resolved[gone.viewId] = nil
@@ -116,6 +123,7 @@ public final class ViewDriver {
         resolved = [:]
         resolvedFrom = [:]
         sending = false
+        askedAgain = false
         stack.clear()
         changed()
     }
@@ -234,6 +242,8 @@ public final class ViewDriver {
     public func edited(_ values: Contract.FormValues) {
         guard let top = stack.top, case .form = top.view else { return }
         let before = top.formValues
+        // What was asked about isn't what is filled in now.
+        if values != before { askedAgain = false }
         stack.keep(values)
         let fixed = top.errors.filter { values[$0.key] == before[$0.key] }
         if fixed != top.errors { stack.setErrors(fixed) }
@@ -294,10 +304,12 @@ public final class ViewDriver {
     private func take(_ result: Contract.FormResult, viewId: String) {
         switch result {
         case .errors(let wrong):
+            askedAgain = false
             guard stack.top?.viewId == viewId else { return }
             stack.setErrors(wrong.errors)
             changed()
         case .done(let done):
+            askedAgain = done.confirm == true && stack.top?.viewId == viewId
             onFormResult(.done(done))
         case .push(let push):
             onFormResult(.push(push))

@@ -447,7 +447,28 @@ final class PanelCore {
             if case .form = top.view { viewDriver.submit() } else { viewDriver.enter(secondary: true) }
             return true
         }
+        // ↵ again, as the core's question says, before a field takes it.
+        if case .form = top.view, Self.isReturn(event), !composingInForm,
+           FormRules.sendsAgain(
+               GridRules.Press(
+                   key: "Enter", command: others.contains(.command), control: others.contains(.control),
+                   option: others.contains(.option), shift: others.contains(.shift)),
+               asked: formAskedAgain) {
+            if !event.isARepeat { viewDriver.submit() }
+            return true
+        }
         return false
+    }
+
+    /// The core asked for the form to be sent again, nothing in it has
+    /// changed since, and its "Press ↵ Again" still shows.
+    private var formAskedAgain: Bool {
+        viewDriver.askedAgain && driver.presentation.confirming(at: driver.now()) != nil
+    }
+
+    /// A form's field is putting together what an input method types.
+    private var composingInForm: Bool {
+        (panel.panel.firstResponder as? NSTextView)?.hasMarkedText() == true
     }
 
     /// Esc in a view: what is typed in its list goes first (unless Esc is

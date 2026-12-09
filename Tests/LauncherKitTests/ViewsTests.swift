@@ -364,6 +364,28 @@ import Testing
         await rig.close()
     }
 
+    @Test func aFormTheCoreAsksAgainForIsAskedUntilItChanges() async throws {
+        let ask: JSONValue = ["kind": "done", "hide": false, "confirm": true]
+        let rig = await Rig(FakeScenario(name: "views", views: ["launcher.submitForm v4": [ask, ask]]))
+        try rig.open("22-form")
+        #expect(!rig.views.askedAgain)
+        rig.views.submit()
+        await rig.until("asked") { rig.views.askedAgain }
+        // A field changed: what was asked about isn't what is filled in now.
+        var values = try #require(rig.views.top?.formValues)
+        rig.views.edited(values)
+        #expect(rig.views.askedAgain)
+        values["name"] = .string("GitHub")
+        rig.views.edited(values)
+        #expect(!rig.views.askedAgain)
+        await rig.until("sent") { !rig.views.sending }
+        rig.views.submit()
+        await rig.until("asked again") { rig.views.askedAgain }
+        rig.views.back()
+        #expect(!rig.views.askedAgain)
+        await rig.close()
+    }
+
     @Test func whatFollowsFromAFieldIsAskedOfTheCore() async throws {
         let safari: JSONValue = ["open": ["value": "default", "label": "Default Browser", "note": "Safari"]]
         let rig = await Rig(FakeScenario(name: "views", views: ["launcher.resolveForm": [safari]]))

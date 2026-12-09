@@ -118,6 +118,14 @@ struct GridRulesGoldenTests {
             #expect(notes.indices.map { FormRules.ruledAfter(notes, $0) } == c["ruled"] as? [Bool], "\(c)")
             #expect(FormRules.ruleCount(notes) == c["count"] as? Int, "\(c)")
         }
+        let again = rules["again"] as? [[String: Any]] ?? []
+        #expect(again.count == 96)
+        for c in again {
+            let press = GridRules.Press(
+                key: c["key"] as! String, command: c["meta"] as! Bool, control: c["ctrl"] as! Bool,
+                option: c["alt"] as! Bool, shift: c["shift"] as! Bool)
+            #expect(FormRules.sendsAgain(press, asked: c["asked"] as! Bool) == c["sends"] as? Bool, "\(c)")
+        }
     }
 }
 
