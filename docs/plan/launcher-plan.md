@@ -4286,7 +4286,20 @@ What the batches learned, newest last.
   - the speak-to-type and Work Sessions settings pages, brightness and
     the file index's folders are kept and sent back as they came, with
     no Settings rows yet;
-  - batch 24's gaps stand (colour schemes, overlays' interface size).
+  - batch 24's gaps stand (colour schemes, overlays' interface size);
+  - the snap outline's window is clear, so each side's picture of it
+    shows its backdrop through the veil: the harness's page is dark, a
+    native snapshot's is white. The line, the veil and the fine line
+    inside are the same colours over the same thing;
+  - the launcher's own reference shots (01–45) were taken at an earlier
+    pin and are not taken again here: at `2e9b451` the reference ranks
+    more commands, which would change the rows those snapshots play.
+    Only this batch's states (43, 49–54) were captured again.
+- **Found by the side-by-side sheets and put right:** the tray's File
+  icon sat in an app icon's width, so names began 8 pt further in than
+  Electron's; the harness took the lock and the tray part way through
+  their fade-in (dim), so overlays and the tray are now taken with
+  reduced motion, as they end up.
 - **Checked.** Linux: LauncherKit's 345 tests and the generators; the
   harness captured 49–54. Mac: the runs above, each new golden looked
   at beside its Electron shot.
