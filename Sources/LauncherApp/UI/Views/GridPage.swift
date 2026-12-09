@@ -149,9 +149,23 @@ struct ScrollerStylePin: NSViewRepresentable {
     func updateNSView(_ view: Pin, context: Context) { view.pin() }
 
     final class Pin: NSView {
+        private var watching: NSObjectProtocol?
+
+        deinit {
+            if let watching { NotificationCenter.default.removeObserver(watching) }
+        }
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             pin()
+            // The system puts its own style back when the setting changes
+            // or a mouse comes and goes; pin it again then.
+            guard watching == nil, window != nil else { return }
+            watching = NotificationCenter.default.addObserver(
+                forName: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.pin() }
+            }
         }
 
         override func layout() {
@@ -164,6 +178,9 @@ struct ScrollerStylePin: NSViewRepresentable {
                   scroller.scrollerStyle != style
             else { return }
             scroller.scrollerStyle = style
+            // Give the cells back the room the old scroller took, now.
+            scroller.tile()
+            scroller.documentView?.needsLayout = true
         }
     }
 }
