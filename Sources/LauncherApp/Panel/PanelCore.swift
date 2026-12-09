@@ -29,11 +29,14 @@ final class PanelCore {
     /// The Accessibility last told to the core; nil, not yet on this
     /// connection.
     private var toldAccessibility: Bool?
+    /// Asking the core for it now.
+    private var askingAccessibility = false
     /// Tells the core what only the screen knows (`launcher.context`): the
     /// app's screen driver, set by the hub.
     var report: @MainActor (Contract.LauncherScreenContext) -> Void = { _ in }
-    /// Whether macOS lets the launcher paste (tests set their own).
-    var accessibility: @MainActor () -> Bool = { MacPasteSystem.accessibility }
+    /// Whether Offlane has Accessibility, which pastes for the launcher;
+    /// nil: as its core says (tests set their own).
+    var accessibility: (@MainActor () async -> Bool)?
     /// Opens Offlane; false if it isn't found (tests set their own).
     var openOfflane: @MainActor () -> Bool = { OfflaneApp.open() }
 
@@ -45,6 +48,7 @@ final class PanelCore {
         driver = PanelDriver(core: link.connection)
         viewDriver = ViewDriver(core: link.connection)
         effects = AppEffects(panel: panel)
+        effects.access = CoreAccess(link.connection)
         driver.host = effects
         wire(link: link, fixture: fixture)
     }
@@ -485,13 +489,21 @@ final class PanelCore {
         }
     }
 
-    /// Tells the core whether macOS lets this launcher paste (it is
-    /// trusted for Accessibility), when that changed.
-    private func tellAccessibility() {
-        let now = accessibility()
-        guard now != toldAccessibility else { return }
-        toldAccessibility = now
-        report(Contract.LauncherScreenContext(canPaste: now, trusted: now))
+    /// Tells the core whether the panel can paste, when that changed: it
+    /// can while Offlane has Accessibility, which the core holds and says
+    /// (`launcher.accessibility`), as its keys are the core's to post.
+    func tellAccessibility() {
+        guard !askingAccessibility else { return }
+        askingAccessibility = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let now: Bool
+            if let accessibility { now = await accessibility() } else { now = await effects.access.trusted() }
+            askingAccessibility = false
+            guard now != toldAccessibility else { return }
+            toldAccessibility = now
+            report(Contract.LauncherScreenContext(canPaste: now, trusted: now))
+        }
     }
 
     /// A press on a row that moves far enough becomes a drag: the core is

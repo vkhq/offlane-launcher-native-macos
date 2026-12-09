@@ -114,6 +114,33 @@ extension PanelCoreTests {
         }
     }
 
+    /// Posting keys, the selection and Accessibility are the core's
+    /// (`launcher.postKeys`, `launcher.selectedText`,
+    /// `launcher.accessibility`): the test server knows each, and a key's
+    /// round trip, which a paste and each key of a typed expansion make, is
+    /// quick (whether the server may post or not: the runner grants it no
+    /// Accessibility). The core lets 50 a second through, so the calls are
+    /// spaced as an expansion's are.
+    func testEndToEndAKeysRoundTripThroughTheCoreIsQuick() async throws {
+        _ = try await startEndToEnd()
+        let core = link.connection
+        let pid = Double(ProcessInfo.processInfo.processIdentifier)
+        _ = try await core.call(Contract.Methods.Accessibility.self, Contract.AccessibilityParams())
+        _ = try await core.call(Contract.Methods.SelectedText.self, Contract.SelectedTextParams(pid: pid))
+        _ = try await core.call(Contract.Methods.PostKeys.self, Contract.PostKeysParams(keys: .left))
+        var times: [Duration] = []
+        for _ in 0..<100 {
+            let started = ContinuousClock.now
+            _ = try await core.call(Contract.Methods.PostKeys.self, Contract.PostKeysParams(keys: .left))
+            times.append(ContinuousClock.now - started)
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        times.sort()
+        let p95 = times[94]
+        NSLog("launcher.postKeys round trip: p50 \(times[49]), p95 \(p95)")
+        XCTAssertLessThan(p95, .milliseconds(15), "p95 \(p95)")
+    }
+
     func testEndToEndRunACommand() async throws {
         _ = try await startEndToEnd()
         try await search(EndToEnd.command.typed, for: EndToEnd.command.title)

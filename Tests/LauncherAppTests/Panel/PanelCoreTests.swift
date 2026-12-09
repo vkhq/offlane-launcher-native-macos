@@ -228,12 +228,12 @@ final class PanelCoreTests: XCTestCase {
 
     /// The fake core's tour of the effects, through the panel: ↵ on the app
     /// hides the panel and opens it (macOS is faked); whether the launcher
-    /// can paste is told to the core on show, once.
+    /// can paste is asked of the core (Offlane holds Accessibility) and told
+    /// to it on show, once.
     func testTheTourOpensThroughThePanel() async throws {
         let core = try await start(.effectsTour)
         let opened = Asked<AppEffects.Opening>()
         joined.effects.opener = { opened.items.append($0) }
-        joined.accessibility = { false }
         var told: [Contract.LauncherScreenContext] = []
         joined.report = { told.append($0) }
         controller.show()
@@ -244,7 +244,11 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertFalse(controller.isShown)
         controller.show()
         try await eventually("the tour's rows again") { self.titles.count == 5 }
+        try await eventually("told whether it can paste") { told.contains { $0.canPaste != nil } }
         XCTAssertEqual(told.filter { $0.canPaste != nil }, [Contract.LauncherScreenContext(canPaste: false, trusted: false)])
+        let asked = await requests(core, Contract.Methods.Accessibility.name)
+        XCTAssertFalse(asked.isEmpty, "the core wasn't asked about Accessibility")
+        XCTAssertTrue(asked.allSatisfy { $0.objectValue?["ask"] == nil }, "macOS was asked on show")
         XCTAssertEqual(told.filter { $0.visible != nil }.map(\.visible), [true, false, true])
         let runs = await requests(core, Contract.Methods.Run.name)
         XCTAssertEqual(runs.first?.objectValue?["itemId"], .string("app:\(AppEffectsTests.textEdit)"))

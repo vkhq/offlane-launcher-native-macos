@@ -1,24 +1,22 @@
 #if canImport(AppKit)
 import AppKit
-import ApplicationServices
 import Carbon
 import LauncherKit
 
-/// What pasting and reading the selection ask of macOS, as the reference's
-/// native part does them: the clipboard's items by type, the app in front,
-/// its focused field's selected text (Accessibility), keys posted in the
-/// keyboard layout in use, secure input.
+/// What pasting and reading the selection need on this Mac: the
+/// clipboard's items by type, the app in front and secure input from
+/// macOS, and what needs Accessibility (keys posted in the app in front,
+/// its focused field's selected text, whether it is allowed) from
+/// Offlane's core, which holds the grant: the launcher needs none.
 @MainActor
 final class MacPasteSystem: PasteSystem {
     let pasteboard: NSPasteboard
+    let access: CoreAccess
 
-    init(pasteboard: NSPasteboard = .general) {
+    init(pasteboard: NSPasteboard = .general, access: CoreAccess) {
         self.pasteboard = pasteboard
+        self.access = access
     }
-
-    /// Whether macOS lets this launcher read other apps and post keys; it
-    /// isn't asked.
-    static var accessibility: Bool { AXIsProcessTrusted() }
 
     var changeCount: Int { pasteboard.changeCount }
 
@@ -65,85 +63,23 @@ final class MacPasteSystem: PasteSystem {
     }
 
     /// What is selected in the app's focused field, "" for nothing; nil if
-    /// it doesn't say. An app that hangs must not hang the launcher.
-    func selectedText(_ pid: Int) -> String? {
-        guard AXIsProcessTrusted() else { return nil }
-        let app = AXUIElementCreateApplication(pid_t(pid))
-        AXUIElementSetMessagingTimeout(app, 0.25)
-        var focused: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
-              let focused, CFGetTypeID(focused) == AXUIElementGetTypeID()
-        else { return nil }
-        let element = unsafeBitCast(focused, to: AXUIElement.self)
-        AXUIElementSetMessagingTimeout(element, 0.25)
-        var text: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, kAXSelectedTextAttribute as CFString, &text) == .success,
-              let text, CFGetTypeID(text) == CFStringGetTypeID()
-        else { return nil }
-        return text as? String
+    /// it doesn't say. Offlane's core reads it, as it holds Accessibility.
+    func selectedText(_ pid: Int) async -> String? {
+        await access.selectedText(pid)
     }
 
-    /// Only these keys: nothing the core sends can choose others.
-    func post(_ keys: PostedKeys) -> Bool {
-        guard AXIsProcessTrusted(), !IsSecureEventInputEnabled() else { return false }
-        var code: CGKeyCode
-        var flags = CGEventFlags.maskCommand
-        switch keys {
-        case .commandV: code = Self.key(for: "v") ?? CGKeyCode(kVK_ANSI_V)
-        case .commandC: code = Self.key(for: "c") ?? CGKeyCode(kVK_ANSI_C)
-        case .left:
-            code = CGKeyCode(kVK_LeftArrow)
-            flags = []
-        case .delete:
-            code = CGKeyCode(kVK_Delete)
-            flags = []
-        case .space:
-            code = CGKeyCode(kVK_Space)
-            flags = []
-        case .tab:
-            code = CGKeyCode(kVK_Tab)
-            flags = []
-        case .return:
-            code = CGKeyCode(kVK_Return)
-            flags = []
-        }
-        // Its own state: keys the person still holds (the hotkey's) aren't
-        // added.
-        guard let source = CGEventSource(stateID: .privateState),
-              let down = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: true),
-              let up = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: false)
-        else { return false }
-        down.flags = flags
-        up.flags = flags
-        down.post(tap: .cghidEventTap)
-        up.post(tap: .cghidEventTap)
-        return true
+    /// Only these keys: nothing the core sends can choose others. Offlane's
+    /// core posts them, as it holds Accessibility; never while secure input
+    /// is on.
+    func post(_ keys: PostedKeys) async -> Bool {
+        guard !IsSecureEventInputEnabled() else { return false }
+        return await access.post(keys)
     }
 
     var secureInput: Bool { IsSecureEventInputEnabled() }
-    var trusted: Bool { AXIsProcessTrusted() }
-
-    /// The key that types a letter with ⌘ held, in the keyboard layout in
-    /// use: "v" isn't in the same place on every one.
-    static func key(for letter: Character) -> CGKeyCode? {
-        guard let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
-              let property = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData)
-        else { return nil }
-        let data = Unmanaged<CFData>.fromOpaque(property).takeUnretainedValue() as Data
-        let wanted = Array(String(letter).utf16)
-        return data.withUnsafeBytes { raw -> CGKeyCode? in
-            guard let layout = raw.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return nil }
-            for code in 0..<128 {
-                var dead: UInt32 = 0
-                var typed = [UniChar](repeating: 0, count: 4)
-                var length = 0
-                let status = UCKeyTranslate(
-                    layout, UInt16(code), UInt16(kUCKeyActionDown), UInt32((cmdKey >> 8) & 0xFF),
-                    UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysMask), &dead, 4, &length, &typed)
-                if status == noErr && length == 1 && typed[0] == wanted.first { return CGKeyCode(code) }
-            }
-            return nil
-        }
+    /// Whether Offlane has Accessibility, as its core says.
+    var trusted: Bool {
+        get async { await access.trusted() }
     }
 }
 #endif

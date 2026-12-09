@@ -76,6 +76,15 @@ final class AppHub: ScreenHost {
         settings.onReset = { driver.forgetResting() }
         settingsModel.onRecording = { [weak self] on in self?.recording(on) }
         settingsModel.onLogin = { state in screen.report(Contract.LauncherScreenContext(openAtLogin: Self.login(state))) }
+        // Accessibility is Offlane's: its core says whether it has it and,
+        // asked, shows macOS's prompt for Offlane or opens the pane; then
+        // the core is told whether the panel can paste.
+        let access = CoreAccess(connection)
+        settingsModel.coreAccessibility = { [weak self] ask in
+            let trusted = await access.trusted(ask: ask)
+            if ask { self?.panelCore.tellAccessibility() }
+            return trusted
+        }
         panel.views.onRecording = { [weak self] on in self?.recording(on) }
         driver.onNotice = { [weak self] text in self?.notice(text) }
         // Beside the menu bar icon for a while, as the reference's tray
@@ -340,7 +349,9 @@ final class AppHub: ScreenHost {
         await panelCore.effects.selectedText()
     }
 
-    func askAccessibility() { AccessibilityAsk.ask() }
+    /// The core asks for Accessibility for Offlane: asked of it as
+    /// Settings' button does.
+    func askAccessibility() { settingsModel.readAccessibility(ask: true) }
 
     func setOpenAtLogin(_ on: Bool) {
         if let failed = setLogin(on) { NSLog("Offlane Launcher: Open at Login: \(failed)") }

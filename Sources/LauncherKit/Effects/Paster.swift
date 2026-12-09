@@ -13,9 +13,11 @@ public struct PasteboardEntry: Sendable, Equatable {
     }
 }
 
-/// What pasting into another app and reading what is selected there ask of
-/// macOS (the reference's native part): the clipboard, the app in front,
-/// Accessibility, posting keys. The app's is AppKit's; tests give their own.
+/// What pasting into another app and reading what is selected there need:
+/// the clipboard, the app in front and secure input from macOS, and what
+/// needs Accessibility (posting keys, the selection, whether it is
+/// allowed) from Offlane's core, which holds the grant (`CoreAccess`). The
+/// app's is AppKit's and the core's; tests give their own.
 @MainActor
 public protocol PasteSystem: AnyObject {
     /// Rises each time something is put on the clipboard.
@@ -31,13 +33,13 @@ public protocol PasteSystem: AnyObject {
     /// Brings an app to the front.
     func activate(_ pid: Int) -> Bool
     /// What is selected in an app's focused field; nil if it doesn't say.
-    func selectedText(_ pid: Int) -> String?
+    func selectedText(_ pid: Int) async -> String?
     /// Presses keys in the app in front.
-    func post(_ keys: PostedKeys) -> Bool
+    func post(_ keys: PostedKeys) async -> Bool
     /// Whether a password field, say, has the keyboard to itself.
     var secureInput: Bool { get }
-    /// Whether this launcher has Accessibility.
-    var trusted: Bool { get }
+    /// Whether Offlane has Accessibility, which does what needs it.
+    var trusted: Bool { get async }
 }
 
 public enum PostedKeys: Sendable, Equatable {
@@ -49,7 +51,8 @@ public enum PostedKeys: Sendable, Equatable {
 
 /// Putting text or a picture into the app in front, and reading what is
 /// selected there, as the reference's `selection.ts`. Both need
-/// Accessibility; without it, nothing is posted and the caller does what
+/// Accessibility, which Offlane holds: its core posts the keys and reads
+/// the selection. Without it, nothing is posted and the caller does what
 /// the core said to do otherwise.
 @MainActor
 public final class Paster {
@@ -117,9 +120,14 @@ public final class Paster {
 
     /// Whether it can be done now: it is allowed, and no password field has
     /// the keyboard.
-    public var ready: Bool {
+    public func ready() async -> Bool {
         guard let system = system() else { return false }
-        return system.trusted && !system.secureInput
+        return await ready(system)
+    }
+
+    private func ready(_ system: any PasteSystem) async -> Bool {
+        if system.secureInput { return false }
+        return await system.trusted && !system.secureInput
     }
 
     /// Pastes into the app in front once the panel is out of the way, and
@@ -128,8 +136,12 @@ public final class Paster {
     /// it was. Then ← `cursorBack` times, to put the cursor where a snippet
     /// said.
     public func paste(_ content: Content, cursorBack: Int = 0) async -> Bool {
-        guard let system = system(), !busy, ready, let target = system.frontmostPid else { return false }
+        guard let system = system(), !busy, let target = system.frontmostPid else { return false }
         busy = true
+        guard await ready(system) else {
+            busy = false
+            return false
+        }
         var saved: PasteboardItems?
         var count: Int?
         defer {
@@ -147,20 +159,21 @@ public final class Paster {
         await hidePanel()
         guard await inFront(system, pid: target) else { return false }
         await wait(Self.settleMs)
-        if system.secureInput || !system.post(.commandV) { return false }
+        if system.secureInput { return false }
+        guard await system.post(.commandV) else { return false }
         await wait(Self.pasteMs)
-        moveBack(system, pid: target, count: cursorBack)
+        await moveBack(system, pid: target, count: cursorBack)
         return true
     }
 
     /// Presses ← `count` times in the app that was pasted into: only while
     /// it is still in front and no password field has the keys, which are
     /// checked before each, and not at all for more than `maxCursorBack`.
-    private func moveBack(_ system: any PasteSystem, pid: Int, count: Int) {
+    private func moveBack(_ system: any PasteSystem, pid: Int, count: Int) async {
         guard count > 0, count <= Self.maxCursorBack else { return }
         for _ in 0..<count {
             if system.frontmostPid != pid || system.secureInput { return }
-            if !system.post(.left) { return }
+            if !(await system.post(.left)) { return }
         }
     }
 
@@ -184,31 +197,35 @@ public final class Paster {
     /// has no part in it. Whether it was pasted; nothing is pressed while a
     /// password field has the keys, which is checked before each press.
     public func expand(_ effect: Contract.EffectExpand) async -> Bool {
-        guard let system = system(), !busy, ready else { return false }
+        guard let system = system(), !busy else { return false }
         let erase = Int(effect.erase)
         guard effect.erase >= 0, effect.erase == Double(erase), erase <= Self.maxErase else { return false }
         busy = true
         defer { busy = false }
-        let press = { (keys: PostedKeys) in !system.secureInput && system.post(keys) }
+        guard await ready(system) else { return false }
+        func press(_ keys: PostedKeys) async -> Bool {
+            if system.secureInput { return false }
+            return await system.post(keys)
+        }
         guard let saved = system.readItems(maxBytes: Self.maxSaved) else { return false }
-        for _ in 0..<erase where !press(.delete) { return false }
+        for _ in 0..<erase where !(await press(.delete)) { return false }
         var own = [PasteboardEntry(Self.textType, Data(effect.content.text.utf8))]
         if let html = effect.content.html { own.append(PasteboardEntry(Self.htmlType, Data(html.utf8))) }
         if let rtf = effect.content.rtf { own.append(PasteboardEntry(Self.rtfType, Data(rtf.utf8))) }
         let count = system.writeItems([own + Self.passing])
-        let pasted = count != nil && press(.commandV)
+        let pasted = count != nil ? await press(.commandV) : false
         if pasted { await wait(Self.expandSettleMs) }
         if count == nil || system.changeCount == count { _ = system.writeItems(saved) }
         guard pasted else { return false }
         switch effect.retype {
-        case .space?: _ = press(.space)
-        case .tab?: _ = press(.tab)
-        case .return?: _ = press(.return)
+        case .space?: _ = await press(.space)
+        case .tab?: _ = await press(.tab)
+        case .return?: _ = await press(.return)
         default: break
         }
         let back = effect.cursorBack ?? 0
         if back > 0 && back <= Self.maxCursorBack {
-            for _ in 0..<back where !press(.left) { break }
+            for _ in 0..<back where !(await press(.left)) { break }
         }
         return true
     }
@@ -218,20 +235,23 @@ public final class Paster {
     /// after. The panel must be hidden by then, as ⌘C goes to what has the
     /// keys. Nil for nothing, or if it can't be told.
     public func selectedText() async -> (text: String, via: Via)? {
-        guard let system = system(), let front = system.frontmostPid, !busy, ready else { return nil }
-        // It says nothing is: ⌘C might then copy a whole line.
-        if let said = system.selectedText(front) { return said.isEmpty ? nil : (said, .ax) }
+        guard let system = system(), let front = system.frontmostPid, !busy else { return nil }
         busy = true
-        holdHistory(true)
+        var held = false
         defer {
-            holdHistory(false)
+            if held { holdHistory(false) }
             busy = false
         }
+        guard await ready(system) else { return nil }
+        // It says nothing is: ⌘C might then copy a whole line.
+        if let said = await system.selectedText(front) { return said.isEmpty ? nil : (said, .ax) }
+        held = true
+        holdHistory(true)
         // The panel has just gone: for the app to have the keys.
         await wait(Self.settleMs)
-        guard system.frontmostPid == front, ready else { return nil }
+        guard system.frontmostPid == front, await ready(system) else { return nil }
         let before = system.changeCount
-        guard let saved = system.readItems(maxBytes: Self.maxSaved), system.post(.commandC) else { return nil }
+        guard let saved = system.readItems(maxBytes: Self.maxSaved), await system.post(.commandC) else { return nil }
         var after = before
         var waited = 0.0
         while waited < Self.copyMs {

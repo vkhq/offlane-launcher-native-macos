@@ -38,9 +38,10 @@ final class SettingsSnapshotTests: XCTestCase {
         let driver = SettingsDriver(core: session)
         let model = SettingsModel(driver: driver)
         model.loginState = { .off }
-        model.readAccessibility = { true }
+        model.coreAccessibility = { _ in true }
         model.reload()
         await driver.settled()
+        for _ in 0..<100 where !model.accessibility { await Task.yield() }
         return model
     }
 

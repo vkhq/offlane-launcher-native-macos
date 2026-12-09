@@ -5,7 +5,8 @@ import UniformTypeIdentifiers
 
 /// Carries out the core's effects on this Mac: opening with the app coming
 /// forward, Finder showing files, the clipboard, pasting into the app that
-/// was in front (Accessibility), Quick Look over the panel, dragging files
+/// was in front (its keys posted by Offlane's core, which holds
+/// Accessibility), Quick Look over the panel, dragging files
 /// out; and the dialogs and the selection the core asks of the screen, the
 /// dialogs as sheets on the panel (which stays while they are up). It does
 /// what it is given and decides nothing of what an action does.
@@ -22,8 +23,11 @@ final class AppEffects: EffectHost {
     let previews = Previews()
     let dragSource = DragOutSource()
     var pasteboard: NSPasteboard
+    /// What needs Accessibility, asked of Offlane's core: the panel's link
+    /// to it, set by `PanelCore`; with none, nothing is posted or read.
+    var access = CoreAccess(core: { nil })
     private(set) lazy var paster = Paster(
-        system: { [unowned self] in MacPasteSystem(pasteboard: self.pasteboard) },
+        system: { [unowned self] in MacPasteSystem(pasteboard: self.pasteboard, access: self.access) },
         hidePanel: { [unowned self] in self.panel.hide() },
         holdHistory: { [unowned self] on in self.onClipboardHold(on) })
 

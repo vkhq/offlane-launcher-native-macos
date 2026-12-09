@@ -450,7 +450,8 @@ struct PermissionsPane: View {
     let model: SettingsModel
     let state: Contract.LauncherSettingsState
 
-    /// The core's rows, with Accessibility first as the launcher's own.
+    /// The core's rows, with Accessibility first if the core leaves it out
+    /// (its state is the core's, from `launcher.accessibility`).
     var rows: [Contract.PermissionRow] {
         var rows = state.permissions
         if !rows.contains(where: { $0.name == .accessibility }) {
@@ -479,7 +480,7 @@ struct PermissionsPane: View {
                 }
             }
         } footer: {
-            Text("Accessibility is the launcher’s own; the others are Offlane’s, which does what they allow.")
+            Text("Offlane holds each of these and does what it allows; the launcher needs none of its own.")
                 .foregroundStyle(.secondary)
         }
     }

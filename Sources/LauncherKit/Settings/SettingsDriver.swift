@@ -243,7 +243,7 @@ public enum SettingsText {
     public static func permissionLabel(_ name: Contract.PermissionRowName) -> (label: String, note: String) {
         switch name {
         case .accessibility:
-            ("Accessibility", "Lets the launcher paste into the app in front and read what is selected there.")
+            ("Accessibility", "Lets Offlane paste into the app in front and read what is selected there.")
         case .finder:
             ("Control Finder", "Lets Offlane ask Finder what is selected, for the tools that take files.")
         case .systemEvents:

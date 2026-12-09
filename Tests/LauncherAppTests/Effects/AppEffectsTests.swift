@@ -21,6 +21,7 @@ final class AppEffectsTests: XCTestCase {
     var effects: AppEffects!
     var board: NSPasteboard!
     var folder: URL!
+    var sessions: [CoreSession] = []
 
     override func setUp() async throws {
         NSApplication.shared.setActivationPolicy(.accessory)
@@ -173,36 +174,80 @@ final class AppEffectsTests: XCTestCase {
 
     // MARK: paste
 
-    /// Without Accessibility (the CI Mac grants none), nothing is posted, the
-    /// panel stays and the clipboard is as it was: the launcher then says it
-    /// couldn't paste.
+    /// Offlane's core holds Accessibility: with no core, or one that says
+    /// Offlane isn't allowed, nothing is posted, the panel stays and the
+    /// clipboard is as it was: the launcher then says it couldn't paste.
     func testPasteWithoutAccessibilityLeavesTheClipboard() async throws {
-        try XCTSkipIf(MacPasteSystem.accessibility, "this Mac lets the tests post keys")
-        try effects.copy(Contract.EffectCopy(text: "mine"))
-        let count = board.changeCount
-        controller.show()
-        let pasted = await effects.paste(Contract.EffectPaste(content: Contract.PasteContent(text: "x")))
-        XCTAssertFalse(pasted)
-        XCTAssertEqual(board.changeCount, count)
-        XCTAssertEqual(board.string(forType: .string), "mine")
-        XCTAssertTrue(controller.isShown)
-        let selected = await effects.selectedText()
-        XCTAssertNil(selected)
-        let nothing = await effects.paste(Contract.EffectPaste(content: Contract.PasteContent()))
-        XCTAssertFalse(nothing)
+        let cores: [(fake: FakeCore, session: CoreSession)?] = [
+            nil, try await fakeCore(FakeScenario.Access(trusted: false, selected: "a word")),
+        ]
+        for core in cores {
+            effects.access = core.map { CoreAccess($0.session) } ?? CoreAccess(core: { nil })
+            try effects.copy(Contract.EffectCopy(text: "mine"))
+            let count = board.changeCount
+            controller.show()
+            let pasted = await effects.paste(Contract.EffectPaste(content: Contract.PasteContent(text: "x")))
+            XCTAssertFalse(pasted)
+            XCTAssertEqual(board.changeCount, count)
+            XCTAssertEqual(board.string(forType: .string), "mine")
+            XCTAssertTrue(controller.isShown)
+            let selected = await effects.selectedText()
+            XCTAssertNil(selected)
+            let nothing = await effects.paste(Contract.EffectPaste(content: Contract.PasteContent()))
+            XCTAssertFalse(nothing)
+            if let core {
+                let posted = await core.fake.posted
+                XCTAssertEqual(posted, [])
+            }
+        }
     }
 
-    /// ⌘V's key in the layout in use (the CI Mac's is ABC, where it is
-    /// where the ANSI V is).
-    func testTheLayoutsKeyForALetter() throws {
-        let v = try XCTUnwrap(MacPasteSystem.key(for: "v"), "no layout that types letters")
-        let c = try XCTUnwrap(MacPasteSystem.key(for: "c"))
-        XCTAssertEqual(v, CGKeyCode(kVK_ANSI_V))
-        XCTAssertEqual(c, CGKeyCode(kVK_ANSI_C))
+    /// A fake core over a session, greeted, with what it finds of
+    /// Accessibility.
+    func fakeCore(_ access: FakeScenario.Access) async throws -> (fake: FakeCore, session: CoreSession) {
+        let fake = FakeCore(scenario: FakeScenario(name: "access", access: access))
+        let session = CoreSession(channel: await fake.connectInMemory())
+        await session.start()
+        _ = try await session.call(CoreHello.method, CoreHello(version: "effects").params)
+        sessions.append(session)
+        return (fake, session)
+    }
+
+    /// With Offlane allowed, the keys of a paste, of a typed expansion and of
+    /// reading the selection are posted by the core, and what is selected is
+    /// read by it: the launcher posts nothing itself.
+    func testPasteExpandAndTheSelectionGoThroughTheCore() async throws {
+        try XCTSkipIf(NSWorkspace.shared.frontmostApplication == nil, "no app in front to paste into")
+        try XCTSkipIf(IsSecureEventInputEnabled(), "a password field has the keys")
+        let core = try await fakeCore(FakeScenario.Access(trusted: true, selected: "a word"))
+        effects.access = CoreAccess(core.session)
+        try effects.copy(Contract.EffectCopy(text: "mine"))
+        controller.show()
+        let pasted = await effects.paste(Contract.EffectPaste(content: Contract.PasteContent(text: "x")))
+        XCTAssertTrue(pasted)
+        XCTAssertFalse(controller.isShown)
+        var posted = await core.fake.posted
+        XCTAssertEqual(posted, [.cmdV])
+        // Nothing took the paste: the clipboard is put back.
+        XCTAssertEqual(board.string(forType: .string), "mine")
+
+        let expanded = await effects.expand(Contract.EffectExpand(
+            erase: 2, content: Contract.ExpansionContent(text: "Hello"), retype: .space, cursorBack: 1))
+        XCTAssertTrue(expanded)
+        posted = await core.fake.posted
+        XCTAssertEqual(posted, [.cmdV, .delete, .delete, .cmdV, .space, .left])
+        XCTAssertEqual(board.string(forType: .string), "mine")
+
+        let selected = await effects.selectedText()
+        XCTAssertEqual(selected, "a word")
+        let asked = await core.fake.selectionAsked
+        XCTAssertEqual(asked.count, 1)
+        let problems = await core.fake.problems
+        XCTAssertEqual(problems, [])
     }
 
     func testTheClipboardIsReadAndPutBackAsItWas() throws {
-        let system = MacPasteSystem(pasteboard: board)
+        let system = MacPasteSystem(pasteboard: board, access: CoreAccess(core: { nil }))
         try effects.copy(Contract.EffectCopy(text: "mine"))
         let saved = try XCTUnwrap(system.readItems(maxBytes: Paster.maxSaved))
         XCTAssertNil(system.readItems(maxBytes: 2))

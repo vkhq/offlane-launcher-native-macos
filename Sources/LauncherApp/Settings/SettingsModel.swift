@@ -5,8 +5,9 @@ import Observation
 
 /// What the Settings window shows: the core's settings (through its
 /// `SettingsDriver`), with whether each hotkey is held as the launcher's
-/// word, Open at Login and Accessibility, which are the launcher's own,
-/// and what is wrong or was done. The panes' controls call it.
+/// word, Open at Login, which is the launcher's own, Accessibility, which
+/// Offlane holds and its core says, and what is wrong or was done. The
+/// panes' controls call it.
 @MainActor
 @Observable
 final class SettingsModel {
@@ -17,7 +18,8 @@ final class SettingsModel {
     private(set) var note: String?
     /// Open at Login, the launcher's own (told to the core as it changes).
     private(set) var login: LoginItemState
-    /// Whether macOS lets the launcher paste and read what is selected.
+    /// Whether Offlane has Accessibility, to paste and read what is
+    /// selected for the launcher.
     private(set) var accessibility: Bool
     /// The launcher's hotkey field is recording.
     private(set) var recording = false
@@ -32,8 +34,10 @@ final class SettingsModel {
     @ObservationIgnored var loginState: () -> LoginItemState = { LoginItem.state }
     @ObservationIgnored var setLogin: (Bool) -> String? = { LoginItem.set($0) }
     @ObservationIgnored var openLoginItems: () -> Void = { LoginItem.openSettings() }
-    @ObservationIgnored var readAccessibility: () -> Bool = { MacPasteSystem.accessibility }
-    @ObservationIgnored var askAccessibility: () -> Void = { AccessibilityAsk.ask() }
+    /// Offlane's core says whether it has Accessibility; with `ask`, it
+    /// shows macOS's prompt for Offlane or opens its pane in System
+    /// Settings (`launcher.accessibility`). The hub sets it to the core's.
+    @ObservationIgnored var coreAccessibility: @MainActor (_ ask: Bool) async -> Bool = { _ in false }
     @ObservationIgnored var openOfflane: () -> Void = { _ = OfflaneApp.open() }
 
     init(driver: SettingsDriver) {
@@ -54,7 +58,7 @@ final class SettingsModel {
     /// and Accessibility may have changed in System Settings).
     func reload() {
         login = loginState()
-        accessibility = readAccessibility()
+        readAccessibility()
         driver.load()
     }
 
@@ -85,14 +89,22 @@ final class SettingsModel {
     /// are the core's, as it sends the Apple Events.
     func request(_ name: Contract.PermissionRowName) {
         if name == .accessibility {
-            askAccessibility()
-            accessibility = readAccessibility()
+            readAccessibility(ask: true)
         } else {
             driver.requestPermission(name)
         }
     }
 
-    /// How a permission stands: Accessibility as macOS says it of this app.
+    /// Asks the core whether Offlane has Accessibility (and, with `ask`,
+    /// for it), and shows what it says.
+    func readAccessibility(ask: Bool = false) {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            accessibility = await coreAccessibility(ask)
+        }
+    }
+
+    /// How a permission stands: Accessibility as Offlane's core says it.
     func permissionState(_ row: Contract.PermissionRow) -> Contract.PermissionRowState {
         row.name == .accessibility ? (accessibility ? .granted : .denied) : row.state
     }
@@ -104,17 +116,4 @@ final class SettingsModel {
     func chooseScriptsFolder() { driver.chooseScriptsFolder() }
 }
 
-/// Asks macOS for Accessibility: its prompt the first time, then System
-/// Settings › Privacy & Security › Accessibility.
-@MainActor
-enum AccessibilityAsk {
-    static func ask() {
-        // The value of kAXTrustedCheckOptionPrompt, which Swift 6 sees as shared state.
-        let prompt = "AXTrustedCheckOptionPrompt"
-        if AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary) { return }
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-}
 #endif

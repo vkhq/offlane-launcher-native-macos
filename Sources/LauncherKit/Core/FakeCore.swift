@@ -93,6 +93,25 @@ public struct FakeScenario: Sendable, Equatable {
         }
     }
 
+    /// What the core does that needs Accessibility, which it holds: posting
+    /// keys, reading the selection, saying whether Offlane is allowed.
+    public struct Access: Sendable, Equatable {
+        /// Whether Offlane is allowed; nothing is posted or read if not.
+        public var trusted: Bool
+        /// Asking (`ask: true`) allows it, as the person allowing it in
+        /// System Settings would.
+        public var allowsWhenAsked: Bool
+        /// What `launcher.selectedText` answers, for any app; nil, it
+        /// doesn't say.
+        public var selected: String?
+
+        public init(trusted: Bool = false, allowsWhenAsked: Bool = false, selected: String? = nil) {
+            self.trusted = trusted
+            self.allowsWhenAsked = allowsWhenAsked
+            self.selected = selected
+        }
+    }
+
     public var name: String
     /// `hello` is answered "unauthenticated" instead.
     public var refuseHello: Bool
@@ -151,6 +170,9 @@ public struct FakeScenario: Sendable, Equatable {
     /// `launcher:held` too (a hold's answer has it); nil: nothing is.
     /// `launcher.release` lets go of it.
     public var held: Contract.HeldState?
+    /// What `launcher.postKeys`, `launcher.selectedText` and
+    /// `launcher.accessibility` find.
+    public var access: Access
 
     public init(
         name: String, refuseHello: Bool = false,
@@ -161,7 +183,8 @@ public struct FakeScenario: Sendable, Equatable {
         views: [String: [JSONValue]] = [:], delays: [String: Int] = [:], events: [Event] = [],
         settings: Contract.LauncherSettingsState? = nil, menu: Contract.LauncherMenu? = nil,
         hotkeys: [String: [Contract.Effect]] = [:], pills: [String: [Contract.PillView?]] = [:],
-        follows: [String: Follow] = [:], held: Contract.HeldState? = nil, launcherSecret: [UInt8]? = nil
+        follows: [String: Follow] = [:], held: Contract.HeldState? = nil, launcherSecret: [UInt8]? = nil,
+        access: Access = Access()
     ) {
         self.name = name
         self.refuseHello = refuseHello
@@ -183,6 +206,7 @@ public struct FakeScenario: Sendable, Equatable {
         self.pills = pills
         self.follows = follows
         self.held = held
+        self.access = access
     }
 }
 
@@ -229,6 +253,12 @@ public actor FakeCore {
     public private(set) var menu: Contract.LauncherMenu?
     /// What the screen told with `launcher.context`, merged.
     public private(set) var context = Contract.LauncherScreenContext()
+    /// The keys posted for the launcher (`launcher.postKeys`), in order.
+    public private(set) var posted: [Contract.PostKeysParamsKeys] = []
+    /// The processes whose selection was asked for (`launcher.selectedText`).
+    public private(set) var selectionAsked: [Int] = []
+    /// How many times `launcher.accessibility` was asked to ask macOS.
+    public private(set) var accessibilityAsks = 0
     /// How long a screen's answer is waited for.
     public var answerWait: Duration = .seconds(5)
 
@@ -686,6 +716,26 @@ public actor FakeCore {
                 }
             }
             return .success(.null)
+        case Contract.Methods.PostKeys.name:
+            guard let keys = try? (request.params ?? .null).decode(Contract.PostKeysParams.self).keys,
+                  keys.isKnown
+            else { return .failure(CoreError(code: ErrorCode.badParams, message: "Those keys aren't posted.")) }
+            guard scenario.access.trusted else { return encoded(Contract.PostKeysAnswer(posted: false)) }
+            posted.append(keys)
+            return encoded(Contract.PostKeysAnswer(posted: true))
+        case Contract.Methods.SelectedText.name:
+            guard let pid = params["pid"]?.safeInteger, pid > 0 else {
+                return .failure(CoreError(code: ErrorCode.badParams, message: "No process."))
+            }
+            selectionAsked.append(pid)
+            let text = scenario.access.trusted ? scenario.access.selected : nil
+            return encoded(Contract.SelectedTextAnswer(text: text))
+        case Contract.Methods.Accessibility.name:
+            if params["ask"]?.boolValue == true && !scenario.access.trusted {
+                accessibilityAsks += 1
+                if scenario.access.allowsWhenAsked { scenario.access.trusted = true }
+            }
+            return encoded(Contract.AccessibilityAnswer(trusted: scenario.access.trusted))
         case Contract.Methods.Hidden.name, Contract.Methods.Searched.name,
              Contract.Methods.HoldHistory.name, Contract.Methods.Say.name, Contract.Methods.SettingsResetLearning.name:
             return .success(.null)
