@@ -302,8 +302,10 @@ final class AppHub: ScreenHost {
         alert.alertStyle = .warning
         alert.messageText = question.message
         alert.informativeText = question.detail
-        alert.addButton(withTitle: question.buttons[0])
+        let cancel = alert.addButton(withTitle: question.buttons[0])
+        cancel.keyEquivalent = "\r"
         let quit = alert.addButton(withTitle: question.buttons[1])
+        quit.keyEquivalent = ""
         quit.hasDestructiveAction = true
         return alert
     }
