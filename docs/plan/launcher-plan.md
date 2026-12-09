@@ -1227,7 +1227,7 @@ every row of section 9. `[owner]`
 | 23 ✅ | `CORE_PIN` v1.11.0 and `APP_PIN` offlane-app `9fcbcbc`; the wire types regenerated from v1.11.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `cc2ab76`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the calculator row's colour swatch and its decimal separator and highlighting; a saved link's tag field and app picker, and `#tag` results; ⌘K's filter, sub-menus, Copy Deep Link and Disable Command (and ⌘Z after it); both ⌃ key sets and page keys, and the keys list view; the first-run walkthrough; Slim Start, interface size, display and Escape behaviour; site icons (None or From the Site only); the empty files view; colour schemes read from the same tokens as Electron. Whatever the core decides stays in the core: draw only. Version 0.3.0; tag it when green (see Batch 23 in Native findings) | Core release v1.11.0 |
 | 24 ✅ | `CORE_PIN` v1.13.0 and `APP_PIN` offlane-app `8160529`; the wire types regenerated from v1.13.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `9fcbcbc`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: the `grid` view (Character Finder's cells, Window List's thumbnails); a list view's field that takes the text an action works on; forms (a password field that isn't kept, a form of ticks alone drawn as a list of ticks); the overlay panel over a display (Pick Colour from Screen, the window grid with its keys and drags); the menu bar's gauges and their menus, and its sign while every microphone is muted; the new rows' pictures, kinds and ⌘K glyphs (menu items, windows, saved layouts and window commands, travel time). Whatever the core decides stays in the core: draw only. Version 0.4.0; tag it when green (see Batch 24 in Native findings) | Core release v1.13.0 |
 | 25 ✅ | `CORE_PIN` v1.16.0 and `APP_PIN` offlane-app `2e9b451`; the wire types regenerated from v1.16.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `8160529`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: a screenshot dragged out of its grid; a grid's cell that shows more taking only ↵; a form's plain ↵ answering main's question to send again; the placeholders for the browser tab's title and domain; the Top-Edge Tray for files dragged to the top of the screen; the overlays the core asks for: the keyboard lock over every display with its Unlock button, Window Cycler's strip of windows, the snap preview where a dragged window will go, and the characters a typed name finds under the caret; Combo Key's modifiers drawn as ✦ in the hotkey field; Work Sessions in the menu bar; the new rows' pictures, kinds and ⌘K glyphs (Pad pages, Work Sessions, brightness, Shelve and Restore, the Top-Edge Tray, Wipe-Down Lock). Whatever the core decides stays in the core: draw only. Version 0.5.0; tag it when green | Core release v1.16.0 |
-| 26 | `CORE_PIN` v1.18.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.18.0's schema, the codec checked against its golden frames and recorded session. Then the launcher stops using Accessibility itself, so Offlane Launcher needs no permission of its own: Offlane's core holds the grant and does the work. `PasteSystem`'s `post`, `selectedText` and `trusted` become async and call the core's `launcher.postKeys` (`{ keys }` → `{ posted }`), `launcher.selectedText` (`{ pid }` → `{ text }`) and `launcher.accessibility` (`{ ask? }` → `{ trusted }`); `Paster`'s paste, typed expansion and selection reading await them. Remove `AXIsProcessTrusted`, `AXIsProcessTrustedWithOptions`, the `AXUIElementCopyAttributeValue` reads and the `CGEvent` posting from the launcher, and imports nothing else needs. Settings' Accessibility button calls `launcher.accessibility` with `ask: true` (the core shows macOS's prompt for Offlane and opens the pane); the row's note becomes "Lets Offlane paste into the app in front and read what is selected there." A failed call, or a core that doesn't know the method, is a paste that failed, never a crash. Tests: the fake core answers the three methods; paste, typed expansion and selection reading go through it; a test that fails if the launcher's sources call any of the removed APIs; the round trip of `launcher.postKeys` timed against the test core, p95 under 15 ms. Clipboard, front app, activation and secure input stay in the launcher. Version 0.6.0; tag it when green | Core release v1.18.0 |
+| 26 ✅ | `CORE_PIN` v1.18.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.18.0's schema, the codec checked against its golden frames and recorded session. Then the launcher stops using Accessibility itself, so Offlane Launcher needs no permission of its own: Offlane's core holds the grant and does the work. `PasteSystem`'s `post`, `selectedText` and `trusted` become async and call the core's `launcher.postKeys` (`{ keys }` → `{ posted }`), `launcher.selectedText` (`{ pid }` → `{ text }`) and `launcher.accessibility` (`{ ask? }` → `{ trusted }`); `Paster`'s paste, typed expansion and selection reading await them. Remove `AXIsProcessTrusted`, `AXIsProcessTrustedWithOptions`, the `AXUIElementCopyAttributeValue` reads and the `CGEvent` posting from the launcher, and imports nothing else needs. Settings' Accessibility button calls `launcher.accessibility` with `ask: true` (the core shows macOS's prompt for Offlane and opens the pane); the row's note becomes "Lets Offlane paste into the app in front and read what is selected there." A failed call, or a core that doesn't know the method, is a paste that failed, never a crash. Tests: the fake core answers the three methods; paste, typed expansion and selection reading go through it; a test that fails if the launcher's sources call any of the removed APIs; the round trip of `launcher.postKeys` timed against the test core, p95 under 15 ms. Clipboard, front app, activation and secure input stay in the launcher. Version 0.6.0; tag it when green (see Batch 26 in Native findings) | Core release v1.18.0 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1751,6 +1751,24 @@ for a failing Mac run.
   menu bar icon, its menu has the goal, Take a Break and End Work
   Session…, which asks first while it has time left. A screenshot in
   Screenshot Finder drags out as its file; Show More takes only ↵.
+- **Batch 26** (tag `v0.6.0` from `main` after merge; Offlane on core
+  v1.18.0 with launcher 0.6.0 pinned): Offlane Launcher needs no
+  Accessibility of its own now. In System Settings › Privacy & Security ›
+  Accessibility, remove Offlane Launcher (it may be listed from before)
+  and keep Offlane allowed. Then, over other apps: paste a Clipboard
+  History row into Notes, a browser, VS Code and Mail (the clipboard as
+  it was afterwards); type a snippet's keyword in another app and see it
+  expand (the cursor where the snippet puts it); a quicklink with
+  `{selection}` and Search Selected Text with text selected in Notes or
+  Safari, and in an app that only answers ⌘C; in a password field,
+  nothing is posted. Settings › Permissions: the Accessibility row says
+  Offlane's state with "Lets Offlane paste into the app in front and read
+  what is selected there."; with Offlane not allowed, its button shows
+  macOS's prompt for **Offlane** (not the launcher), or opens the pane;
+  the walkthrough's Accessibility step does the same. With Offlane not
+  allowed, a paste copies and says so. A long snippet: one whose keyword
+  plus cursor moves come to more than about 120 keys (see Batch 26 in
+  Native findings) may stop part way.
 
 ---
 
@@ -4321,6 +4339,79 @@ What the batches learned, newest last.
   at beside its Electron shot.
 - **Version 0.5.0** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.5.0` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook.
+
+**Batch 26 (core v1.18.0, app `1f02afe`, Accessibility through the core), 9 Dec 2026**
+
+- **Rounds.** Three Mac runs, the last green
+  ([48324243749](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48324243749)):
+  48319685647 failed only on two goldens (Settings' Permissions pane, its
+  new words, and the tile sheet, with the re-pin's new pictures);
+  48321355380 recorded them, and failed only on the in-memory round-trip
+  test (p95 15.6 ms beside every other test on the runner). The 15 ms
+  budget is held by the end-to-end test against v1.18.0's test server
+  (p50 1.5 ms, p95 7.3 ms); the in-memory one now only catches a
+  regression (50 ms).
+- **Pinned.** `CORE_PIN` v1.18.0 and `APP_PIN` `1f02afe` (the full
+  commit), by the two scripts. The schema adds only `launcher.postKeys`,
+  `launcher.selectedText` and `launcher.accessibility`; it lists some
+  words and fields in another order, which moved `SubAction`'s memberwise
+  init (one call site). `gen-contract.mjs` now makes `cmd+v` the Swift
+  name `cmdV`. The contract is 326 structs, 123 methods, 17 topics; the
+  codec passes v1.18.0's golden frames and recorded session. `art.json`
+  holds 237 row pictures (Permission Check's two, from the app's core
+  package).
+- **Accessibility is Offlane's.** `PasteSystem`'s `post`, `selectedText`
+  and `trusted` are async and, on the Mac, `CoreAccess` calls the core's
+  three methods; `Paster`'s paste, typed expansion and selection reading
+  await them, and any failure (no core, a core without the method, no
+  answer in 1.5 s) is a no: nothing posted, nothing read. The launcher no
+  longer calls `AXIsProcessTrusted`, `AXIsProcessTrustedWithOptions`,
+  `AXUIElement…` or posts `CGEvent`s, and imports no
+  `ApplicationServices`; a LauncherKit test fails if any of them comes
+  back into `Sources/`. The keyboard layout's ⌘V and ⌘C keys are the
+  core's to find now. Clipboard, front app, activation and secure input
+  stay in the launcher (secure input is checked before each key is
+  asked for, and the core checks again). Settings' Accessibility button,
+  the walkthrough's and the core's own `askAccessibility` request call
+  `launcher.accessibility` with `ask: true`. Settings' footer now says
+  "Offlane holds each of these and does what it allows; the launcher
+  needs none of its own."
+- **What the screen still tells the core.** v1.18.0 still reads
+  `canPaste` and `trusted` from the screen's `launcher.context` (and
+  sends `askAccessibility` as a screen request). The launcher now takes
+  both from the core's own `launcher.accessibility` answer on each show
+  and after asking. **Request for the core:** decide `canPaste` and
+  `trusted` from its own grant, so the launcher stops repeating to the
+  core what the core told it; and ask macOS itself rather than through
+  the screen.
+- **The core's rate limit and long expansions.** The core lets 50 calls
+  a second through to the Accessibility methods, with a burst of 120. A
+  typed expansion is one `postKeys` per key: ⌫ for each character of the
+  keyword, ⌘V, the delimiter and ← for each place the cursor goes back
+  (up to 500). One that needs more than about 120 keys at once is cut
+  off where the bucket runs dry, leaving the keyword part erased.
+  **Request for the core:** a count with `postKeys` (`{ keys, times }`),
+  or an expansion carried out in the core (it holds the grant and the
+  clipboard's words already).
+- **Fixture mode.** Its fake core says Offlane isn't allowed, so paste
+  rows in the effects tour copy and say so; pasting can only be tried
+  with the real core now.
+- **Tested.** The fake core answers the three methods, recording the keys
+  posted and the processes asked about, and holds them to the schema.
+  Paste, typed expansion (⌫ ×3, ⌘V, space, ← ×2, in order) and selection
+  (asked of the app in front; else ⌘C, the clipboard put back) go
+  through it in LauncherKit's tests, and through `AppEffects` on the Mac
+  (`testPasteExpandAndTheSelectionGoThroughTheCore`); without the grant
+  nothing is posted; a core without the methods, none, or one that never
+  answers is a no within the time; asking has the core ask macOS once.
+  The panel's tour test checks the core is asked (without `ask`) and
+  told `canPaste: false` once.
+- **Checked.** Linux: LauncherKit's 351 tests and the generators. Mac:
+  the runs above, both new goldens looked at.
+- **Version 0.6.0** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.6.0` from `main` after merge.
 - **This container.** `gitleaks` installed by hand again for the commit
   hook.
 
