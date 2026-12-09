@@ -263,9 +263,10 @@ describe('a form', () => {
         ],
       } as never,
       kept: undefined,
+      combo: null,
       toast: null,
       onKeep: () => {},
-      onSubmit: async () => ({}),
+      onSubmit: async () => ({ errors: {} }),
       onTool: async () => null,
       onBack: () => {},
     }),
@@ -331,5 +332,47 @@ describe('a form', () => {
     for (const { props } of controls) {
       assert.ok(!props.tabindex || Number(props.tabindex) === 0);
     }
+  });
+});
+
+describe('a hotkey field while Combo Key runs', () => {
+  const draw = (value: string, combo: { shift: boolean } | null) =>
+    renderToStaticMarkup(
+      createElement(FormView, {
+        viewId: 'view',
+        view: {
+          type: 'form',
+          title: 'Set Hotkey',
+          submit: 'Save',
+          fields: [{ kind: 'hotkey', id: 'key', label: 'Hotkey', value }],
+        } as never,
+        kept: undefined,
+        combo,
+        toast: null,
+        onKeep: () => {},
+        onSubmit: async () => ({ errors: {} }),
+        onTool: async () => null,
+        onBack: () => {},
+      }),
+    );
+  /** What the field's button holds, markup and all. */
+  const button = (html: string) =>
+    /<button[^>]*data-field="key"[^>]*>(.*?)<\/button>/.exec(html)?.[1];
+
+  test('writes its modifiers as ✦, and says them in words', () => {
+    const inside = button(draw('Control+Alt+Command+L', { shift: false }));
+    assert.equal(
+      inside,
+      '<span aria-hidden="true">✦L</span>' +
+        '<span class="sr-only">Control Option Command L</span>',
+    );
+  });
+
+  test('writes a hotkey as it is while Combo Key is off', () => {
+    assert.equal(button(draw('Control+Alt+Command+L', null)), '⌃⌥⌘L');
+  });
+
+  test('writes a hotkey without all its modifiers as it is', () => {
+    assert.equal(button(draw('Control+Alt+L', { shift: false })), '⌃⌥L');
   });
 });

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // An overlay's window: a small borderless one that never takes the keys,
 // above everything, on every Space; a grid's alone takes them, as the
-// person covers its cells with the arrow keys. Its page is the launcher's, drawn as
+// person covers its cells with the arrow keys. A lock's covers a whole
+// display, menu bar and Dock too. Its page is the launcher's, drawn as
 // only the overlay (see renderer/launcher/views/OverlayView.tsx). Which
 // overlays show and where is decided in overlay.ts; this only makes the
 // window.
@@ -20,7 +21,8 @@ declare const LAUNCHER_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
 /**
  * Makes an overlay's window of a kind, hidden. A note's or a list's is
- * drawn on macOS's HUD material, as the pill is; an outline's and a grid's
+ * drawn on macOS's HUD material, as the pill is, and so is a lock's, square
+ * and without a shadow as it fills a display; an outline's and a grid's
  * are clear. It shows only once its page has loaded and been told what to
  * draw: never an empty window. A grid's takes the keys as it shows, and
  * calls `lostKeys` if another window takes them while it shows.
@@ -30,7 +32,8 @@ export function makeOverlayWindow(
   dark: boolean,
   lostKeys: () => void,
 ): OverlayWindow {
-  const material = kind === 'material';
+  const lock = kind === 'lock';
+  const material = kind === 'material' || lock;
   const keys = kind === 'grid';
   const window = new BrowserWindow({
     // A panel takes the keys over another app without bringing Offlane to
@@ -47,8 +50,10 @@ export function makeOverlayWindow(
     fullscreenable: false,
     skipTaskbar: true,
     hiddenInMissionControl: true,
-    hasShadow: material,
-    roundedCorners: material,
+    hasShadow: material && !lock,
+    roundedCorners: material && !lock,
+    // A lock's is as large as the display, over the menu bar.
+    enableLargerThanScreen: lock,
     transparent: !material,
     ...(material && {
       vibrancy: 'hud' as const,
@@ -66,7 +71,8 @@ export function makeOverlayWindow(
     },
   });
   if (material && dark) setDarkAppearance(window);
-  window.setAlwaysOnTop(true, 'pop-up-menu');
+  // A lock is above the menu bar and the Dock too, as it covers them.
+  window.setAlwaysOnTop(true, lock ? 'screen-saver' : 'pop-up-menu');
   window.setVisibleOnAllWorkspaces(true, {
     visibleOnFullScreen: true,
     skipTransformProcessType: true,

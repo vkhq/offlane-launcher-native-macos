@@ -466,6 +466,7 @@ for (const node of css.children) {
 const launcher = {
   color: {},
   contrastColor: {},
+  contrastShadow: {},
   text: {},
   leading: {},
   size: {},
@@ -527,6 +528,13 @@ const launcher = {
     for (const r of c.children) {
       if (!/^:root$/.test(r.prelude)) continue;
       for (const [prop, raw] of r.decls) {
+        const sh = prop.match(/^--shadow-launcher-([\w-]+)$/);
+        if (sh) {
+          const name = camel(sh[1]);
+          if (!launcher.shadow[name]) fail(`Increase Contrast changes ${prop}, which @theme lacks`);
+          launcher.contrastShadow[name] = { layers: parseShadows(resolve(raw)), source: `${prop} (prefers-contrast: more)` };
+          continue;
+        }
         const m = prop.match(/^--color-launcher-([\w-]+)$/);
         if (!m) fail(`Increase Contrast changes ${prop}, which the generator doesn't take`);
         const name = camel(m[1]);
@@ -656,6 +664,13 @@ section('Panel', 'The panel\'s size: width and height in points, and the most of
   sub('Blur', 'Blur radii, in points (CSS blur()).', nums(launcher.blur));
   sub('Shadow', 'Box shadows, outermost layer first, as CSS lists them.',
     Object.entries(launcher.shadow).map(([k, v]) => [
+      doc(v.source),
+      `    public static let ${swiftIdent(k)}: [ShadowLayer] = [`,
+      ...v.layers.map((l) => `        ShadowLayer(x: ${swiftNumber(l.x)}, y: ${swiftNumber(l.y)}, blur: ${swiftNumber(l.blur)}, spread: ${swiftNumber(l.spread)}, isInset: ${l.inset}, color: ${color(l.color)}),`),
+      '    ]',
+    ]));
+  sub('IncreaseContrastShadow', 'The shadows Increase Contrast changes, by the same names.',
+    Object.entries(launcher.contrastShadow).map(([k, v]) => [
       doc(v.source),
       `    public static let ${swiftIdent(k)}: [ShadowLayer] = [`,
       ...v.layers.map((l) => `        ShadowLayer(x: ${swiftNumber(l.x)}, y: ${swiftNumber(l.y)}, blur: ${swiftNumber(l.blur)}, spread: ${swiftNumber(l.spread)}, isInset: ${l.inset}, color: ${color(l.color)}),`),

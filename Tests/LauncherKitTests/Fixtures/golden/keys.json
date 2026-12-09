@@ -60,6 +60,7 @@
       "height": 64
      }
     ],
+    "pick": false,
     "presses": [
      {
       "itemId": null,
@@ -79,6 +80,14 @@
      },
      {
       "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
       "press": "none"
      }
     ],
@@ -180,6 +189,7 @@
       "height": 64
      }
     ],
+    "pick": false,
     "presses": [
      {
       "itemId": null,
@@ -199,6 +209,14 @@
      },
      {
       "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
       "press": "none"
      }
     ],
@@ -392,6 +410,7 @@
       "height": 320
      }
     ],
+    "pick": false,
     "presses": [
      {
       "itemId": null,
@@ -411,6 +430,14 @@
      },
      {
       "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
       "press": "none"
      }
     ],
@@ -512,6 +539,7 @@
       "height": 64
      }
     ],
+    "pick": false,
     "presses": [
      {
       "itemId": null,
@@ -531,6 +559,14 @@
      },
      {
       "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
       "press": "none"
      }
     ],
@@ -638,6 +674,7 @@
       "height": 600
      }
     ],
+    "pick": false,
     "presses": [
      {
       "itemId": null,
@@ -657,6 +694,14 @@
      },
      {
       "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
       "press": "none"
      }
     ],
@@ -782,6 +827,7 @@
       "height": 600
      }
     ],
+    "pick": false,
     "presses": [
      {
       "itemId": null,
@@ -801,6 +847,14 @@
      },
      {
       "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
       "press": "none"
      }
     ],
@@ -931,24 +985,25 @@
     },
     "bounds": [
      {
-      "x": 341,
-      "y": 286,
+      "x": 100,
+      "y": 51,
       "width": 320,
-      "height": 130
+      "height": 236
      },
      {
-      "x": 341,
-      "y": 286,
+      "x": 100,
+      "y": 51,
       "width": 320,
-      "height": 130
+      "height": 236
      },
      {
-      "x": 341,
-      "y": 286,
+      "x": 100,
+      "y": 51,
       "width": 320,
-      "height": 130
+      "height": 236
      }
     ],
+    "pick": true,
     "presses": [
      {
       "itemId": null,
@@ -968,6 +1023,14 @@
      },
      {
       "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
       "press": "none"
      }
     ],
@@ -1330,6 +1393,1539 @@
      "clickThrough": true
     },
     "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "t",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "windows",
+      "items": [
+       {
+        "id": "w0",
+        "title": "Window 0"
+       },
+       {
+        "id": "w1",
+        "title": "Window 1",
+        "detail": "Safari",
+        "image": "window-cycler:1"
+       },
+       {
+        "id": "w2",
+        "title": "Window 2",
+        "image": "window-cycler:2"
+       },
+       {
+        "id": "w3",
+        "title": "Window 3",
+        "detail": "Safari"
+       },
+       {
+        "id": "w4",
+        "title": "Window 4",
+        "image": "window-cycler:4"
+       },
+       {
+        "id": "w5",
+        "title": "Window 5",
+        "detail": "Safari",
+        "image": "window-cycler:5"
+       },
+       {
+        "id": "w6",
+        "title": "Window 6"
+       },
+       {
+        "id": "w7",
+        "title": "Window 7",
+        "detail": "Safari",
+        "image": "window-cycler:7"
+       }
+      ],
+      "selectedId": "w1",
+      "pictures": true
+     },
+     "clickThrough": false
+    },
+    "view": {
+     "type": "overlay",
+     "id": "t",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "windows",
+      "items": [
+       {
+        "id": "w0",
+        "title": "Window 0"
+       },
+       {
+        "id": "w1",
+        "title": "Window 1",
+        "detail": "Safari",
+        "image": "window-cycler:1"
+       },
+       {
+        "id": "w2",
+        "title": "Window 2",
+        "image": "window-cycler:2"
+       },
+       {
+        "id": "w3",
+        "title": "Window 3",
+        "detail": "Safari"
+       },
+       {
+        "id": "w4",
+        "title": "Window 4",
+        "image": "window-cycler:4"
+       },
+       {
+        "id": "w5",
+        "title": "Window 5",
+        "detail": "Safari",
+        "image": "window-cycler:5"
+       },
+       {
+        "id": "w6",
+        "title": "Window 6"
+       },
+       {
+        "id": "w7",
+        "title": "Window 7",
+        "detail": "Safari",
+        "image": "window-cycler:7"
+       }
+      ],
+      "selectedId": "w1",
+      "pictures": true
+     },
+     "clickThrough": false
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 700,
+     "y": 400
+    },
+    "bounds": [
+     {
+      "x": 304,
+      "y": 331,
+      "width": 832,
+      "height": 264
+     },
+     {
+      "x": 304,
+      "y": 331,
+      "width": 832,
+      "height": 264
+     },
+     {
+      "x": 304,
+      "y": 331,
+      "width": 832,
+      "height": 264
+     }
+    ],
+    "pick": false,
+    "presses": [
+     {
+      "itemId": null,
+      "press": null
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "w2"
+     },
+     {
+      "itemId": "unlock",
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "u",
+     "place": {
+      "frame": {
+       "x": 100.4,
+       "y": 50.6,
+       "width": 801.5,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "windows",
+      "items": [
+       {
+        "id": "w0",
+        "title": "Window 0"
+       },
+       {
+        "id": "w1",
+        "title": "Window 1",
+        "detail": "Safari",
+        "image": "window-cycler:1"
+       },
+       {
+        "id": "w2",
+        "title": "Window 2",
+        "image": "window-cycler:2"
+       }
+      ],
+      "selectedId": "w1",
+      "pictures": false
+     },
+     "clickThrough": false
+    },
+    "view": {
+     "type": "overlay",
+     "id": "u",
+     "place": {
+      "frame": {
+       "x": 100,
+       "y": 51,
+       "width": 802,
+       "height": 600
+      }
+     },
+     "content": {
+      "kind": "windows",
+      "items": [
+       {
+        "id": "w0",
+        "title": "Window 0"
+       },
+       {
+        "id": "w1",
+        "title": "Window 1",
+        "detail": "Safari",
+        "image": "window-cycler:1"
+       },
+       {
+        "id": "w2",
+        "title": "Window 2",
+        "image": "window-cycler:2"
+       }
+      ],
+      "selectedId": "w1",
+      "pictures": false
+     },
+     "clickThrough": false
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 501,
+     "y": 351
+    },
+    "bounds": [
+     {
+      "x": 289,
+      "y": 281,
+      "width": 424,
+      "height": 140
+     },
+     {
+      "x": 289,
+      "y": 281,
+      "width": 424,
+      "height": 140
+     },
+     {
+      "x": 289,
+      "y": 281,
+      "width": 424,
+      "height": 140
+     }
+    ],
+    "pick": false,
+    "presses": [
+     {
+      "itemId": null,
+      "press": null
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "w2"
+     },
+     {
+      "itemId": "unlock",
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "v",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "windows",
+      "items": [
+       {
+        "id": "w0",
+        "title": "Window 0"
+       },
+       {
+        "id": "w1",
+        "title": "Window 1",
+        "detail": "Safari",
+        "image": "window-cycler:1"
+       },
+       {
+        "id": "w2",
+        "title": "Window 2",
+        "image": "window-cycler:2"
+       },
+       {
+        "id": "w3",
+        "title": "Window 3",
+        "detail": "Safari"
+       },
+       {
+        "id": "w4",
+        "title": "Window 4",
+        "image": "window-cycler:4"
+       },
+       {
+        "id": "w5",
+        "title": "Window 5",
+        "detail": "Safari",
+        "image": "window-cycler:5"
+       },
+       {
+        "id": "w6",
+        "title": "Window 6"
+       },
+       {
+        "id": "w7",
+        "title": "Window 7",
+        "detail": "Safari",
+        "image": "window-cycler:7"
+       },
+       {
+        "id": "w8",
+        "title": "Window 8",
+        "image": "window-cycler:8"
+       },
+       {
+        "id": "w9",
+        "title": "Window 9",
+        "detail": "Safari"
+       },
+       {
+        "id": "w10",
+        "title": "Window 10",
+        "image": "window-cycler:10"
+       },
+       {
+        "id": "w11",
+        "title": "Window 11",
+        "detail": "Safari",
+        "image": "window-cycler:11"
+       },
+       {
+        "id": "w12",
+        "title": "Window 12"
+       },
+       {
+        "id": "w13",
+        "title": "Window 13",
+        "detail": "Safari",
+        "image": "window-cycler:13"
+       },
+       {
+        "id": "w14",
+        "title": "Window 14",
+        "image": "window-cycler:14"
+       },
+       {
+        "id": "w15",
+        "title": "Window 15",
+        "detail": "Safari"
+       },
+       {
+        "id": "w16",
+        "title": "Window 16",
+        "image": "window-cycler:16"
+       },
+       {
+        "id": "w17",
+        "title": "Window 17",
+        "detail": "Safari",
+        "image": "window-cycler:17"
+       },
+       {
+        "id": "w18",
+        "title": "Window 18"
+       },
+       {
+        "id": "w19",
+        "title": "Window 19",
+        "detail": "Safari",
+        "image": "window-cycler:19"
+       },
+       {
+        "id": "w20",
+        "title": "Window 20",
+        "image": "window-cycler:20"
+       },
+       {
+        "id": "w21",
+        "title": "Window 21",
+        "detail": "Safari"
+       },
+       {
+        "id": "w22",
+        "title": "Window 22",
+        "image": "window-cycler:22"
+       },
+       {
+        "id": "w23",
+        "title": "Window 23",
+        "detail": "Safari",
+        "image": "window-cycler:23"
+       },
+       {
+        "id": "w24",
+        "title": "Window 24"
+       },
+       {
+        "id": "w25",
+        "title": "Window 25",
+        "detail": "Safari",
+        "image": "window-cycler:25"
+       },
+       {
+        "id": "w26",
+        "title": "Window 26",
+        "image": "window-cycler:26"
+       },
+       {
+        "id": "w27",
+        "title": "Window 27",
+        "detail": "Safari"
+       },
+       {
+        "id": "w28",
+        "title": "Window 28",
+        "image": "window-cycler:28"
+       },
+       {
+        "id": "w29",
+        "title": "Window 29",
+        "detail": "Safari",
+        "image": "window-cycler:29"
+       }
+      ],
+      "selectedId": "w1",
+      "pictures": true
+     },
+     "clickThrough": false
+    },
+    "view": {
+     "type": "overlay",
+     "id": "v",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "windows",
+      "items": [
+       {
+        "id": "w0",
+        "title": "Window 0"
+       },
+       {
+        "id": "w1",
+        "title": "Window 1",
+        "detail": "Safari",
+        "image": "window-cycler:1"
+       },
+       {
+        "id": "w2",
+        "title": "Window 2",
+        "image": "window-cycler:2"
+       },
+       {
+        "id": "w3",
+        "title": "Window 3",
+        "detail": "Safari"
+       },
+       {
+        "id": "w4",
+        "title": "Window 4",
+        "image": "window-cycler:4"
+       },
+       {
+        "id": "w5",
+        "title": "Window 5",
+        "detail": "Safari",
+        "image": "window-cycler:5"
+       },
+       {
+        "id": "w6",
+        "title": "Window 6"
+       },
+       {
+        "id": "w7",
+        "title": "Window 7",
+        "detail": "Safari",
+        "image": "window-cycler:7"
+       },
+       {
+        "id": "w8",
+        "title": "Window 8",
+        "image": "window-cycler:8"
+       },
+       {
+        "id": "w9",
+        "title": "Window 9",
+        "detail": "Safari"
+       },
+       {
+        "id": "w10",
+        "title": "Window 10",
+        "image": "window-cycler:10"
+       },
+       {
+        "id": "w11",
+        "title": "Window 11",
+        "detail": "Safari",
+        "image": "window-cycler:11"
+       },
+       {
+        "id": "w12",
+        "title": "Window 12"
+       },
+       {
+        "id": "w13",
+        "title": "Window 13",
+        "detail": "Safari",
+        "image": "window-cycler:13"
+       },
+       {
+        "id": "w14",
+        "title": "Window 14",
+        "image": "window-cycler:14"
+       },
+       {
+        "id": "w15",
+        "title": "Window 15",
+        "detail": "Safari"
+       },
+       {
+        "id": "w16",
+        "title": "Window 16",
+        "image": "window-cycler:16"
+       },
+       {
+        "id": "w17",
+        "title": "Window 17",
+        "detail": "Safari",
+        "image": "window-cycler:17"
+       },
+       {
+        "id": "w18",
+        "title": "Window 18"
+       },
+       {
+        "id": "w19",
+        "title": "Window 19",
+        "detail": "Safari",
+        "image": "window-cycler:19"
+       },
+       {
+        "id": "w20",
+        "title": "Window 20",
+        "image": "window-cycler:20"
+       },
+       {
+        "id": "w21",
+        "title": "Window 21",
+        "detail": "Safari"
+       },
+       {
+        "id": "w22",
+        "title": "Window 22",
+        "image": "window-cycler:22"
+       },
+       {
+        "id": "w23",
+        "title": "Window 23",
+        "detail": "Safari",
+        "image": "window-cycler:23"
+       },
+       {
+        "id": "w24",
+        "title": "Window 24"
+       },
+       {
+        "id": "w25",
+        "title": "Window 25",
+        "detail": "Safari",
+        "image": "window-cycler:25"
+       },
+       {
+        "id": "w26",
+        "title": "Window 26",
+        "image": "window-cycler:26"
+       },
+       {
+        "id": "w27",
+        "title": "Window 27",
+        "detail": "Safari"
+       },
+       {
+        "id": "w28",
+        "title": "Window 28",
+        "image": "window-cycler:28"
+       },
+       {
+        "id": "w29",
+        "title": "Window 29",
+        "detail": "Safari",
+        "image": "window-cycler:29"
+       }
+      ],
+      "selectedId": "w1",
+      "pictures": true
+     },
+     "clickThrough": false
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 700,
+     "y": 400
+    },
+    "bounds": [
+     {
+      "x": 304,
+      "y": 269,
+      "width": 832,
+      "height": 388
+     },
+     {
+      "x": 304,
+      "y": 269,
+      "width": 832,
+      "height": 388
+     },
+     {
+      "x": 304,
+      "y": 269,
+      "width": 832,
+      "height": 388
+     }
+    ],
+    "pick": false,
+    "presses": [
+     {
+      "itemId": null,
+      "press": null
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "w2"
+     },
+     {
+      "itemId": "unlock",
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "w",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "lock",
+      "title": "Keyboard Locked",
+      "detail": "Wipe it down; Unlock ends it early.",
+      "until": 1765000065400.6
+     },
+     "clickThrough": false
+    },
+    "view": {
+     "type": "overlay",
+     "id": "w",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "lock",
+      "title": "Keyboard Locked",
+      "detail": "Wipe it down; Unlock ends it early.",
+      "until": 1765000065401
+     },
+     "clickThrough": false
+    },
+    "kind": "lock",
+    "anchor": {
+     "x": 700,
+     "y": 400
+    },
+    "bounds": [
+     {
+      "x": 0,
+      "y": 25,
+      "width": 1440,
+      "height": 875
+     },
+     {
+      "x": 0,
+      "y": 25,
+      "width": 1440,
+      "height": 875
+     },
+     {
+      "x": 0,
+      "y": 25,
+      "width": 1440,
+      "height": 875
+     }
+    ],
+    "pick": false,
+    "presses": [
+     {
+      "itemId": null,
+      "press": "none"
+     },
+     {
+      "itemId": "i3",
+      "press": "none"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
+      "press": "unlock"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "x",
+     "place": {
+      "frame": {
+       "x": 400,
+       "y": 300,
+       "width": 320,
+       "height": 236
+      }
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "i0",
+        "title": "Item 0"
+       },
+       {
+        "id": "i1",
+        "title": "Item 1",
+        "detail": "1"
+       },
+       {
+        "id": "i2",
+        "title": "Item 2"
+       },
+       {
+        "id": "i3",
+        "title": "Item 3",
+        "detail": "3"
+       }
+      ],
+      "selectedId": "i1"
+     },
+     "clickThrough": false
+    },
+    "view": {
+     "type": "overlay",
+     "id": "x",
+     "place": {
+      "frame": {
+       "x": 400,
+       "y": 300,
+       "width": 320,
+       "height": 236
+      }
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "i0",
+        "title": "Item 0"
+       },
+       {
+        "id": "i1",
+        "title": "Item 1",
+        "detail": "1"
+       },
+       {
+        "id": "i2",
+        "title": "Item 2"
+       },
+       {
+        "id": "i3",
+        "title": "Item 3",
+        "detail": "3"
+       }
+      ],
+      "selectedId": "i1"
+     },
+     "clickThrough": false
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 560,
+     "y": 418
+    },
+    "bounds": [
+     {
+      "x": 400,
+      "y": 300,
+      "width": 320,
+      "height": 236
+     },
+     {
+      "x": 400,
+      "y": 300,
+      "width": 320,
+      "height": 236
+     },
+     {
+      "x": 400,
+      "y": 300,
+      "width": 320,
+      "height": 236
+     }
+    ],
+    "pick": true,
+    "presses": [
+     {
+      "itemId": null,
+      "press": null
+     },
+     {
+      "itemId": "i3",
+      "press": "i3"
+     },
+     {
+      "itemId": "i9",
+      "press": "none"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "y",
+     "place": {
+      "frame": {
+       "x": 1300,
+       "y": 820,
+       "width": 500,
+       "height": 900
+      }
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "i0",
+        "title": "Item 0"
+       },
+       {
+        "id": "i1",
+        "title": "Item 1",
+        "detail": "1"
+       },
+       {
+        "id": "i2",
+        "title": "Item 2"
+       },
+       {
+        "id": "i3",
+        "title": "Item 3",
+        "detail": "3"
+       },
+       {
+        "id": "i4",
+        "title": "Item 4"
+       },
+       {
+        "id": "i5",
+        "title": "Item 5",
+        "detail": "5"
+       },
+       {
+        "id": "i6",
+        "title": "Item 6"
+       },
+       {
+        "id": "i7",
+        "title": "Item 7",
+        "detail": "7"
+       },
+       {
+        "id": "i8",
+        "title": "Item 8"
+       },
+       {
+        "id": "i9",
+        "title": "Item 9",
+        "detail": "9"
+       }
+      ]
+     },
+     "clickThrough": false
+    },
+    "view": {
+     "type": "overlay",
+     "id": "y",
+     "place": {
+      "frame": {
+       "x": 1300,
+       "y": 820,
+       "width": 500,
+       "height": 900
+      }
+     },
+     "content": {
+      "kind": "list",
+      "items": [
+       {
+        "id": "i0",
+        "title": "Item 0"
+       },
+       {
+        "id": "i1",
+        "title": "Item 1",
+        "detail": "1"
+       },
+       {
+        "id": "i2",
+        "title": "Item 2"
+       },
+       {
+        "id": "i3",
+        "title": "Item 3",
+        "detail": "3"
+       },
+       {
+        "id": "i4",
+        "title": "Item 4"
+       },
+       {
+        "id": "i5",
+        "title": "Item 5",
+        "detail": "5"
+       },
+       {
+        "id": "i6",
+        "title": "Item 6"
+       },
+       {
+        "id": "i7",
+        "title": "Item 7",
+        "detail": "7"
+       },
+       {
+        "id": "i8",
+        "title": "Item 8"
+       },
+       {
+        "id": "i9",
+        "title": "Item 9",
+        "detail": "9"
+       }
+      ]
+     },
+     "clickThrough": false
+    },
+    "kind": "material",
+    "anchor": {
+     "x": 1550,
+     "y": 1270
+    },
+    "bounds": [
+     {
+      "x": 1120,
+      "y": 664,
+      "width": 320,
+      "height": 236
+     },
+     {
+      "x": 1120,
+      "y": 664,
+      "width": 320,
+      "height": 236
+     },
+     {
+      "x": 1120,
+      "y": 664,
+      "width": 320,
+      "height": 236
+     }
+    ],
+    "pick": true,
+    "presses": [
+     {
+      "itemId": null,
+      "press": null
+     },
+     {
+      "itemId": "i3",
+      "press": "i3"
+     },
+     {
+      "itemId": "i9",
+      "press": "i9"
+     },
+     {
+      "itemId": "zz",
+      "press": "none"
+     },
+     {
+      "itemId": 7,
+      "press": "none"
+     },
+     {
+      "itemId": "w2",
+      "press": "none"
+     },
+     {
+      "itemId": "unlock",
+      "press": "none"
+     }
+    ],
+    "inputs": [
+     {
+      "input": {
+       "key": "left",
+       "shift": true
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "enter"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "key": "up"
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "start",
+       "x": 10.4,
+       "y": 20.5
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "move",
+       "x": 1000000000,
+       "y": 0
+      },
+      "told": null
+     },
+     {
+      "input": {
+       "drag": "fling",
+       "x": 1,
+       "y": 1
+      },
+      "told": null
+     }
+    ]
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "z1",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "windows",
+      "items": [
+       {
+        "id": "w0",
+        "title": "Window 0"
+       },
+       {
+        "id": "w1",
+        "title": "Window 1",
+        "detail": "Safari",
+        "image": "window-cycler:1"
+       }
+      ],
+      "selectedId": "zz",
+      "pictures": true
+     },
+     "clickThrough": false
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "z2",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "windows",
+      "items": [
+       {
+        "id": "w0",
+        "title": "Window 0"
+       },
+       {
+        "id": "w1",
+        "title": "Window 1",
+        "detail": "Safari",
+        "image": "window-cycler:1"
+       }
+      ],
+      "selectedId": "w1",
+      "pictures": "yes"
+     },
+     "clickThrough": false
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "z3",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "windows",
+      "items": [
+       {
+        "id": "w0",
+        "title": "A",
+        "image": "a\nb"
+       }
+      ],
+      "selectedId": "w0",
+      "pictures": true
+     },
+     "clickThrough": false
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "z4",
+     "place": {
+      "at": "top"
+     },
+     "content": {
+      "kind": "lock",
+      "title": "Keyboard Locked",
+      "detail": "Wipe it down; Unlock ends it early.",
+      "until": 1765000065400.6
+     },
+     "clickThrough": false
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "z5",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "lock",
+      "title": "Keyboard Locked",
+      "detail": "Wipe it down; Unlock ends it early.",
+      "until": 1765000065400.6
+     },
+     "clickThrough": true
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "z6",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "lock",
+      "title": "Keyboard Locked",
+      "detail": "Wipe it down; Unlock ends it early.",
+      "until": 1765000065400.6
+     },
+     "clickThrough": false,
+     "ms": 5000
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "z7",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "lock",
+      "title": "Keyboard Locked",
+      "detail": "Wipe it down; Unlock ends it early.",
+      "until": -1
+     },
+     "clickThrough": false
+    },
+    "view": null
+   },
+   {
+    "data": {
+     "type": "overlay",
+     "id": "z8",
+     "place": {
+      "at": "centre"
+     },
+     "content": {
+      "kind": "windows",
+      "items": [],
+      "selectedId": "w0",
+      "pictures": true
+     },
+     "clickThrough": false
+    },
+    "view": null
    }
   ],
   "keys": [
@@ -1554,7 +3150,1583 @@
      "row": 0
     }
    }
+  ],
+  "lockTimes": [
+   {
+    "until": 1765000065400.6,
+    "now": 1765000000000,
+    "left": "1:06",
+    "label": "1 minute 6 seconds left"
+   },
+   {
+    "until": 1765000065000,
+    "now": 1765000000000,
+    "left": "1:05",
+    "label": "1 minute 5 seconds left"
+   },
+   {
+    "until": 1765000060000,
+    "now": 1765000000000,
+    "left": "1:00",
+    "label": "1 minute left"
+   },
+   {
+    "until": 1765000059001,
+    "now": 1765000000000,
+    "left": "1:00",
+    "label": "1 minute left"
+   },
+   {
+    "until": 1765000001000,
+    "now": 1765000000000,
+    "left": "0:01",
+    "label": "1 second left"
+   },
+   {
+    "until": 1765000000001,
+    "now": 1765000000000,
+    "left": "0:01",
+    "label": "1 second left"
+   },
+   {
+    "until": 1765000000000,
+    "now": 1765000000000,
+    "left": "0:00",
+    "label": "0 seconds left"
+   },
+   {
+    "until": 1764999995000,
+    "now": 1765000000000,
+    "left": "0:00",
+    "label": "0 seconds left"
+   },
+   {
+    "until": 1765003600000,
+    "now": 1765000000000,
+    "left": "60:00",
+    "label": "60 minutes left"
+   },
+   {
+    "until": 1765000061000,
+    "now": 1765000000000,
+    "left": "1:01",
+    "label": "1 minute 1 second left"
+   }
+  ],
+  "rowLabels": [
+   {
+    "title": "😀",
+    "detail": "grinning face",
+    "label": "😀, grinning face"
+   },
+   {
+    "title": "A",
+    "label": "A"
+   },
+   {
+    "title": "B",
+    "detail": "",
+    "label": "B"
+   }
   ]
+ },
+ "edgeTray": {
+  "states": [
+   {
+    "given": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "/Users/me/Desktop/a.pdf"
+      },
+      {
+       "id": "b",
+       "name": "b.pdf",
+       "path": "/Users/me/Desktop/b.pdf",
+       "missing": true,
+       "sendTo": [
+        {
+         "id": "compress",
+         "title": "Compress"
+        },
+        {
+         "id": "resize",
+         "title": "Resize Images"
+        }
+       ]
+      },
+      {
+       "id": "c",
+       "name": "c.pdf",
+       "path": "/Users/me/Desktop/c.pdf",
+       "sendTo": [
+        {
+         "id": "compress",
+         "title": "Compress"
+        },
+        {
+         "id": "resize",
+         "title": "Resize Images"
+        }
+       ]
+      }
+     ]
+    },
+    "state": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "/Users/me/Desktop/a.pdf"
+      },
+      {
+       "id": "b",
+       "name": "b.pdf",
+       "path": "/Users/me/Desktop/b.pdf",
+       "missing": true
+      },
+      {
+       "id": "c",
+       "name": "c.pdf",
+       "path": "/Users/me/Desktop/c.pdf",
+       "sendTo": [
+        {
+         "id": "compress",
+         "title": "Compress"
+        },
+        {
+         "id": "resize",
+         "title": "Resize Images"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "given": {
+     "on": false,
+     "items": []
+    },
+    "state": {
+     "on": false,
+     "items": []
+    }
+   },
+   {
+    "given": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "/Users/me/Desktop/a.pdf",
+       "extra": 1
+      }
+     ]
+    },
+    "state": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "/Users/me/Desktop/a.pdf"
+      }
+     ]
+    }
+   },
+   {
+    "given": {
+     "on": "yes",
+     "items": []
+    },
+    "state": null
+   },
+   {
+    "given": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "/Users/me/Desktop/a.pdf"
+      },
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "/Users/me/Desktop/a.pdf"
+      }
+     ]
+    },
+    "state": null
+   },
+   {
+    "given": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "relative/a.pdf"
+      }
+     ]
+    },
+    "state": null
+   },
+   {
+    "given": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "/Users/me/../a.pdf"
+      }
+     ]
+    },
+    "state": null
+   },
+   {
+    "given": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "/Users/me/Desktop/a.pdf",
+       "missing": false
+      }
+     ]
+    },
+    "state": null
+   },
+   {
+    "given": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "a.pdf",
+       "path": "/Users/me/Desktop/a.pdf",
+       "sendTo": [
+        {
+         "id": "x",
+         "title": ""
+        }
+       ]
+      }
+     ]
+    },
+    "state": null
+   },
+   {
+    "given": {
+     "on": true,
+     "items": [
+      {
+       "id": "",
+       "name": ".pdf",
+       "path": "/Users/me/Desktop/.pdf"
+      }
+     ]
+    },
+    "state": null
+   },
+   {
+    "given": {
+     "on": true,
+     "items": [
+      {
+       "id": "a",
+       "name": "",
+       "path": "/Users/me/Desktop/a.pdf"
+      }
+     ]
+    },
+    "state": null
+   },
+   {
+    "given": null,
+    "state": null
+   }
+  ],
+  "rows": [
+   {
+    "id": "a",
+    "name": "a.pdf",
+    "missing": false,
+    "icon": "data:image/png;base64,AA=="
+   },
+   {
+    "id": "b",
+    "name": "b.pdf",
+    "missing": true
+   },
+   {
+    "id": "c",
+    "name": "c.pdf",
+    "missing": false
+   }
+  ],
+  "menus": [
+   {
+    "id": "a",
+    "menu": [
+     {
+      "id": "open",
+      "label": "Open",
+      "enabled": true
+     },
+     {
+      "id": "reveal",
+      "label": "Show in Finder",
+      "enabled": true
+     },
+     {
+      "id": "share",
+      "label": "Share…",
+      "enabled": true
+     },
+     {
+      "id": "send",
+      "label": "Send To",
+      "enabled": false,
+      "submenu": []
+     },
+     {
+      "id": "remove",
+      "label": "Remove from Tray",
+      "enabled": true
+     }
+    ]
+   },
+   {
+    "id": "b",
+    "menu": [
+     {
+      "id": "open",
+      "label": "Open",
+      "enabled": false
+     },
+     {
+      "id": "reveal",
+      "label": "Show in Finder",
+      "enabled": false
+     },
+     {
+      "id": "share",
+      "label": "Share…",
+      "enabled": false
+     },
+     {
+      "id": "send",
+      "label": "Send To",
+      "enabled": false,
+      "submenu": []
+     },
+     {
+      "id": "remove",
+      "label": "Remove from Tray",
+      "enabled": true
+     }
+    ]
+   },
+   {
+    "id": "c",
+    "menu": [
+     {
+      "id": "open",
+      "label": "Open",
+      "enabled": true
+     },
+     {
+      "id": "reveal",
+      "label": "Show in Finder",
+      "enabled": true
+     },
+     {
+      "id": "share",
+      "label": "Share…",
+      "enabled": true
+     },
+     {
+      "id": "send",
+      "label": "Send To",
+      "enabled": true,
+      "submenu": [
+       {
+        "id": "send:compress",
+        "label": "Compress",
+        "enabled": true
+       },
+       {
+        "id": "send:resize",
+        "label": "Resize Images",
+        "enabled": true
+       }
+      ]
+     },
+     {
+      "id": "remove",
+      "label": "Remove from Tray",
+      "enabled": true
+     }
+    ]
+   }
+  ],
+  "acts": [
+   {
+    "given": {
+     "do": "open",
+     "id": "a"
+    },
+    "act": {
+     "do": "open",
+     "id": "a"
+    },
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "open",
+     "id": "b"
+    },
+    "act": null,
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "open",
+     "id": "zz"
+    },
+    "act": null,
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "menu",
+     "id": "b"
+    },
+    "act": {
+     "do": "menu",
+     "id": "b"
+    },
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "dragOut",
+     "ids": [
+      "a",
+      "c",
+      "a"
+     ]
+    },
+    "act": {
+     "do": "dragOut",
+     "ids": [
+      "a",
+      "c"
+     ]
+    },
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "dragOut",
+     "ids": [
+      "a",
+      "b"
+     ]
+    },
+    "act": null,
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "dragOut",
+     "ids": []
+    },
+    "act": null,
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "remove",
+     "ids": [
+      "b"
+     ]
+    },
+    "act": {
+     "do": "remove",
+     "ids": [
+      "b"
+     ]
+    },
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "remove",
+     "ids": [
+      "zz"
+     ]
+    },
+    "act": null,
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "clear"
+    },
+    "act": {
+     "do": "clear"
+    },
+    "whenEmpty": null
+   },
+   {
+    "given": {
+     "do": "hide"
+    },
+    "act": {
+     "do": "hide"
+    },
+    "whenEmpty": {
+     "do": "hide"
+    }
+   },
+   {
+    "given": {
+     "do": "fly"
+    },
+    "act": null,
+    "whenEmpty": null
+   },
+   {
+    "given": "open",
+    "act": null,
+    "whenEmpty": null
+   }
+  ],
+  "drops": [
+   {
+    "given": [
+     "/a",
+     "/b",
+     "/a"
+    ],
+    "paths": [
+     "/a",
+     "/b"
+    ]
+   },
+   {
+    "given": [],
+    "paths": null
+   },
+   {
+    "given": [
+     "a"
+    ],
+    "paths": null
+   },
+   {
+    "given": [
+     "/x/../y"
+    ],
+    "paths": null
+   },
+   {
+    "given": [
+     1
+    ],
+    "paths": null
+   },
+   {
+    "given": [
+     "/f0",
+     "/f1",
+     "/f2",
+     "/f3",
+     "/f4",
+     "/f5",
+     "/f6",
+     "/f7",
+     "/f8",
+     "/f9",
+     "/f10",
+     "/f11",
+     "/f12",
+     "/f13",
+     "/f14",
+     "/f15",
+     "/f16",
+     "/f17",
+     "/f18",
+     "/f19",
+     "/f20",
+     "/f21",
+     "/f22",
+     "/f23",
+     "/f24",
+     "/f25",
+     "/f26",
+     "/f27",
+     "/f28",
+     "/f29",
+     "/f30",
+     "/f31",
+     "/f32",
+     "/f33",
+     "/f34",
+     "/f35",
+     "/f36",
+     "/f37",
+     "/f38",
+     "/f39",
+     "/f40",
+     "/f41",
+     "/f42",
+     "/f43",
+     "/f44",
+     "/f45",
+     "/f46",
+     "/f47",
+     "/f48",
+     "/f49",
+     "/f50",
+     "/f51",
+     "/f52",
+     "/f53",
+     "/f54",
+     "/f55",
+     "/f56",
+     "/f57",
+     "/f58",
+     "/f59",
+     "/f60",
+     "/f61",
+     "/f62",
+     "/f63",
+     "/f64",
+     "/f65",
+     "/f66",
+     "/f67",
+     "/f68",
+     "/f69",
+     "/f70",
+     "/f71",
+     "/f72",
+     "/f73",
+     "/f74",
+     "/f75",
+     "/f76",
+     "/f77",
+     "/f78",
+     "/f79",
+     "/f80",
+     "/f81",
+     "/f82",
+     "/f83",
+     "/f84",
+     "/f85",
+     "/f86",
+     "/f87",
+     "/f88",
+     "/f89",
+     "/f90",
+     "/f91",
+     "/f92",
+     "/f93",
+     "/f94",
+     "/f95",
+     "/f96",
+     "/f97",
+     "/f98",
+     "/f99",
+     "/f100"
+    ],
+    "paths": null
+   },
+   {
+    "given": "x",
+    "paths": null
+   }
+  ],
+  "places": [
+   {
+    "display": {
+     "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1512,
+      "height": 982
+     },
+     "workArea": {
+      "x": 0,
+      "y": 38,
+      "width": 1512,
+      "height": 944
+     }
+    },
+    "menuBar": 38,
+    "zone": {
+     "x": 616,
+     "y": 0,
+     "width": 280,
+     "height": 38
+    },
+    "bounds": [
+     {
+      "count": 0,
+      "bounds": {
+       "x": 576,
+       "y": 38,
+       "width": 360,
+       "height": 54
+      }
+     },
+     {
+      "count": 1,
+      "bounds": {
+       "x": 576,
+       "y": 38,
+       "width": 360,
+       "height": 90
+      }
+     },
+     {
+      "count": 3,
+      "bounds": {
+       "x": 576,
+       "y": 38,
+       "width": 360,
+       "height": 166
+      }
+     },
+     {
+      "count": 6,
+      "bounds": {
+       "x": 576,
+       "y": 38,
+       "width": 360,
+       "height": 280
+      }
+     },
+     {
+      "count": 9,
+      "bounds": {
+       "x": 576,
+       "y": 38,
+       "width": 360,
+       "height": 280
+      }
+     }
+    ]
+   },
+   {
+    "display": {
+     "bounds": {
+      "x": 1512,
+      "y": -200,
+      "width": 2560,
+      "height": 1440
+     },
+     "workArea": {
+      "x": 1512,
+      "y": -175,
+      "width": 2560,
+      "height": 1340
+     }
+    },
+    "menuBar": 25,
+    "zone": {
+     "x": 2652,
+     "y": -200,
+     "width": 280,
+     "height": 25
+    },
+    "bounds": [
+     {
+      "count": 0,
+      "bounds": {
+       "x": 2612,
+       "y": -175,
+       "width": 360,
+       "height": 54
+      }
+     },
+     {
+      "count": 1,
+      "bounds": {
+       "x": 2612,
+       "y": -175,
+       "width": 360,
+       "height": 90
+      }
+     },
+     {
+      "count": 3,
+      "bounds": {
+       "x": 2612,
+       "y": -175,
+       "width": 360,
+       "height": 166
+      }
+     },
+     {
+      "count": 6,
+      "bounds": {
+       "x": 2612,
+       "y": -175,
+       "width": 360,
+       "height": 280
+      }
+     },
+     {
+      "count": 9,
+      "bounds": {
+       "x": 2612,
+       "y": -175,
+       "width": 360,
+       "height": 280
+      }
+     }
+    ]
+   },
+   {
+    "display": {
+     "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+     },
+     "workArea": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+     }
+    },
+    "menuBar": 24,
+    "zone": {
+     "x": 580,
+     "y": 0,
+     "width": 280,
+     "height": 24
+    },
+    "bounds": [
+     {
+      "count": 0,
+      "bounds": {
+       "x": 540,
+       "y": 24,
+       "width": 360,
+       "height": 54
+      }
+     },
+     {
+      "count": 1,
+      "bounds": {
+       "x": 540,
+       "y": 24,
+       "width": 360,
+       "height": 90
+      }
+     },
+     {
+      "count": 3,
+      "bounds": {
+       "x": 540,
+       "y": 24,
+       "width": 360,
+       "height": 166
+      }
+     },
+     {
+      "count": 6,
+      "bounds": {
+       "x": 540,
+       "y": 24,
+       "width": 360,
+       "height": 280
+      }
+     },
+     {
+      "count": 9,
+      "bounds": {
+       "x": 540,
+       "y": 24,
+       "width": 360,
+       "height": 280
+      }
+     }
+    ]
+   },
+   {
+    "display": {
+     "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 300
+     },
+     "workArea": {
+      "x": 0,
+      "y": 100,
+      "width": 200,
+      "height": 200
+     }
+    },
+    "menuBar": 24,
+    "zone": {
+     "x": 0,
+     "y": 0,
+     "width": 200,
+     "height": 24
+    },
+    "bounds": [
+     {
+      "count": 0,
+      "bounds": {
+       "x": 0,
+       "y": 24,
+       "width": 200,
+       "height": 54
+      }
+     },
+     {
+      "count": 1,
+      "bounds": {
+       "x": 0,
+       "y": 24,
+       "width": 200,
+       "height": 90
+      }
+     },
+     {
+      "count": 3,
+      "bounds": {
+       "x": 0,
+       "y": 24,
+       "width": 200,
+       "height": 166
+      }
+     },
+     {
+      "count": 6,
+      "bounds": {
+       "x": 0,
+       "y": 24,
+       "width": 200,
+       "height": 280
+      }
+     },
+     {
+      "count": 9,
+      "bounds": {
+       "x": 0,
+       "y": 24,
+       "width": 200,
+       "height": 280
+      }
+     }
+    ]
+   }
+  ],
+  "keys": [
+   {
+    "key": "ArrowUp",
+    "does": "up"
+   },
+   {
+    "key": "ArrowDown",
+    "does": "down"
+   },
+   {
+    "key": "Enter",
+    "does": "open"
+   },
+   {
+    "key": "Backspace",
+    "does": "remove"
+   },
+   {
+    "key": "Delete",
+    "does": "remove"
+   },
+   {
+    "key": "Escape",
+    "does": "hide"
+   },
+   {
+    "key": "a",
+    "does": null
+   },
+   {
+    "key": "Tab",
+    "does": null
+   }
+  ],
+  "watches": {
+   "drag": {
+    "zone": {
+     "x": 616,
+     "y": 0,
+     "width": 280,
+     "height": 38
+    },
+    "tray": {
+     "x": 576,
+     "y": 38,
+     "width": 360,
+     "height": 128
+    },
+    "steps": [
+     {
+      "ms": 0,
+      "buttons": 0,
+      "dragCount": 5,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 200
+     },
+     {
+      "ms": 50,
+      "buttons": 1,
+      "dragCount": 5,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 100,
+      "buttons": 1,
+      "dragCount": 6,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": true,
+      "next": 50
+     },
+     {
+      "ms": 150,
+      "buttons": 1,
+      "dragCount": 6,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": "open",
+      "dragging": true,
+      "next": 50
+     },
+     {
+      "ms": 200,
+      "buttons": 1,
+      "dragCount": 6,
+      "pointer": {
+       "x": 596,
+       "y": 58
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": true,
+      "step": null,
+      "dragging": true,
+      "next": 50
+     },
+     {
+      "ms": 250,
+      "buttons": 0,
+      "dragCount": 6,
+      "pointer": {
+       "x": 596,
+       "y": 58
+      },
+      "count": 1,
+      "held": false,
+      "wasShown": true,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 300,
+      "buttons": 0,
+      "dragCount": 6,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 1,
+      "held": false,
+      "wasShown": true,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 700,
+      "buttons": 0,
+      "dragCount": 6,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 1,
+      "held": false,
+      "wasShown": true,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 1000,
+      "buttons": 0,
+      "dragCount": 6,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 1,
+      "held": false,
+      "wasShown": true,
+      "step": "close",
+      "dragging": false,
+      "next": 200
+     },
+     {
+      "ms": 1100,
+      "buttons": 0,
+      "dragCount": 6,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     }
+    ]
+   },
+   "noDrag": {
+    "zone": {
+     "x": 616,
+     "y": 0,
+     "width": 280,
+     "height": 38
+    },
+    "tray": {
+     "x": 576,
+     "y": 38,
+     "width": 360,
+     "height": 128
+    },
+    "steps": [
+     {
+      "ms": 0,
+      "buttons": 0,
+      "dragCount": 3,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 200
+     },
+     {
+      "ms": 50,
+      "buttons": 1,
+      "dragCount": 3,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 500,
+      "buttons": 1,
+      "dragCount": 3,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 550,
+      "buttons": 0,
+      "dragCount": 3,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     }
+    ]
+   },
+   "hover": {
+    "zone": {
+     "x": 616,
+     "y": 0,
+     "width": 280,
+     "height": 38
+    },
+    "tray": {
+     "x": 576,
+     "y": 38,
+     "width": 360,
+     "height": 128
+    },
+    "steps": [
+     {
+      "ms": 0,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 300,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 400,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": false,
+      "step": "open",
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 450,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": true,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 500,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": true,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 1300,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": true,
+      "step": "close",
+      "dragging": false,
+      "next": 200
+     }
+    ]
+   },
+   "hoverEmpty": {
+    "zone": {
+     "x": 616,
+     "y": 0,
+     "width": 280,
+     "height": 38
+    },
+    "tray": {
+     "x": 576,
+     "y": 38,
+     "width": 360,
+     "height": 128
+    },
+    "steps": [
+     {
+      "ms": 0,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 1000,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     }
+    ]
+   },
+   "between": {
+    "zone": {
+     "x": 616,
+     "y": 0,
+     "width": 280,
+     "height": 38
+    },
+    "tray": {
+     "x": 576,
+     "y": 38,
+     "width": 360,
+     "height": 128
+    },
+    "steps": [
+     {
+      "ms": 0,
+      "buttons": 0,
+      "dragCount": 7,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 200
+     },
+     {
+      "ms": 50,
+      "buttons": 1,
+      "dragCount": 8,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 0,
+      "held": false,
+      "wasShown": false,
+      "step": "open",
+      "dragging": true,
+      "next": 50
+     }
+    ]
+   },
+   "heldOpen": {
+    "zone": {
+     "x": 616,
+     "y": 0,
+     "width": 280,
+     "height": 38
+    },
+    "tray": {
+     "x": 576,
+     "y": 38,
+     "width": 360,
+     "height": 128
+    },
+    "steps": [
+     {
+      "ms": 0,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": false,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 400,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 626,
+       "y": 5
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": false,
+      "step": "open",
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 450,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 2,
+      "held": true,
+      "wasShown": true,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 2000,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 2,
+      "held": true,
+      "wasShown": true,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 2050,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": true,
+      "step": null,
+      "dragging": false,
+      "next": 50
+     },
+     {
+      "ms": 2800,
+      "buttons": 0,
+      "dragCount": 1,
+      "pointer": {
+       "x": 100,
+       "y": 600
+      },
+      "count": 2,
+      "held": false,
+      "wasShown": true,
+      "step": "close",
+      "dragging": false,
+      "next": 200
+     }
+    ]
+   }
+  },
+  "times": {
+   "hover": 400,
+   "leave": 700,
+   "tick": 50,
+   "idle": 200
+  }
  },
  "menuBar": {
   "lines": [
@@ -1763,6 +4935,12 @@
      },
      {
       "type": "normal",
+      "label": "Open Activity Board",
+      "enabled": true,
+      "click": true
+     },
+     {
+      "type": "normal",
       "label": "Launcher Settings…",
       "enabled": true,
       "click": true
@@ -1922,6 +5100,12 @@
      },
      {
       "type": "normal",
+      "label": "Open Activity Board",
+      "enabled": true,
+      "click": true
+     },
+     {
+      "type": "normal",
       "label": "Launcher Settings…",
       "enabled": true,
       "click": true
@@ -1975,6 +5159,12 @@
      },
      {
       "type": "normal",
+      "label": "Open Activity Board",
+      "enabled": true,
+      "click": true
+     },
+     {
+      "type": "normal",
       "label": "Launcher Settings…",
       "enabled": true,
       "click": true
@@ -2023,6 +5213,12 @@
      },
      {
       "type": "normal",
+      "label": "Open Activity Board",
+      "enabled": true,
+      "click": true
+     },
+     {
+      "type": "normal",
       "label": "Launcher Settings…",
       "enabled": true,
       "click": true
@@ -2058,6 +5254,12 @@
      },
      {
       "type": "normal",
+      "label": "Open Activity Board",
+      "enabled": true,
+      "click": true
+     },
+     {
+      "type": "normal",
       "label": "Launcher Settings…",
       "enabled": true,
       "click": true
@@ -2076,6 +5278,10 @@
    },
    {
     "type": "separator"
+   },
+   {
+    "type": "normal",
+    "label": "Open Activity Board"
    },
    {
     "type": "normal",
@@ -2131,7 +5337,227 @@
     "muted": true,
     "tip": "Offlane Launcher: Microphones Muted"
    }
-  ]
+  ],
+  "sessions": [
+   {
+    "given": {
+     "goal": "Write the report",
+     "list": "Social",
+     "onBreak": false,
+     "until": 1765001500300,
+     "endsAt": 1765001500000,
+     "left": 1500000
+    },
+    "line": {
+     "goal": "Write the report",
+     "list": "Social",
+     "onBreak": false,
+     "until": 1765001500300,
+     "endsAt": 1765001500000,
+     "left": 1500000
+    },
+    "now": 1765000000000,
+    "countdown": "25:01",
+    "toolTip": "Work Session, 25 min left",
+    "detail": "25 min left, keeping away Social",
+    "early": true,
+    "question": {
+     "message": "End the work session early?",
+     "detail": "25 min left of: Write the report",
+     "buttons": [
+      "End Session",
+      "Keep Working"
+     ]
+    },
+    "text": "25:01  1:30",
+    "textAlone": "25:01",
+    "tips": [
+     "Offlane Launcher: Work Session, 25 min left",
+     "Offlane Launcher: Microphones Muted, Work Session, 25 min left"
+    ]
+   },
+   {
+    "given": {
+     "goal": "Write the report",
+     "list": "",
+     "onBreak": true,
+     "until": 1765000299000,
+     "endsAt": 1765001800000,
+     "left": 1200000
+    },
+    "line": {
+     "goal": "Write the report",
+     "list": "",
+     "onBreak": true,
+     "until": 1765000299000,
+     "endsAt": 1765001800000,
+     "left": 1200000
+    },
+    "now": 1765000000000,
+    "countdown": "Break 4:59",
+    "toolTip": "On a Break, 4 min left",
+    "detail": "On a break",
+    "early": true,
+    "question": {
+     "message": "End the work session early?",
+     "detail": "20 min left of: Write the report",
+     "buttons": [
+      "End Session",
+      "Keep Working"
+     ]
+    },
+    "text": "Break 4:59  1:30",
+    "textAlone": "Break 4:59",
+    "tips": [
+     "Offlane Launcher: On a Break, 4 min left",
+     "Offlane Launcher: Microphones Muted, On a Break, 4 min left"
+    ]
+   },
+   {
+    "given": {
+     "goal": "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+     "list": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "onBreak": false,
+     "until": 1765003723000,
+     "endsAt": 1765000000000,
+     "left": 0
+    },
+    "line": {
+     "goal": "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+     "list": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "onBreak": false,
+     "until": 1765003723000,
+     "endsAt": 1765000000000,
+     "left": 0
+    },
+    "now": 1765000000000,
+    "countdown": "1:02:03",
+    "toolTip": "Work Session, 1 h 2 min left",
+    "detail": "under a minute left, keeping away LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+    "early": false,
+    "question": {
+     "message": "End the work session early?",
+     "detail": "under a minute left of: GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+     "buttons": [
+      "End Session",
+      "Keep Working"
+     ]
+    },
+    "text": "1:02:03  1:30",
+    "textAlone": "1:02:03",
+    "tips": [
+     "Offlane Launcher: Work Session, 1 h 2 min left",
+     "Offlane Launcher: Microphones Muted, Work Session, 1 h 2 min left"
+    ]
+   },
+   {
+    "given": {
+     "goal": "Late",
+     "list": "",
+     "onBreak": false,
+     "until": 1764999999000,
+     "endsAt": 1765000000000,
+     "left": 0
+    },
+    "line": {
+     "goal": "Late",
+     "list": "",
+     "onBreak": false,
+     "until": 1764999999000,
+     "endsAt": 1765000000000,
+     "left": 0
+    },
+    "now": 1765000000000,
+    "countdown": "0:00",
+    "toolTip": "Work Session, under a minute left",
+    "detail": "under a minute left",
+    "early": false,
+    "question": {
+     "message": "End the work session early?",
+     "detail": "under a minute left of: Late",
+     "buttons": [
+      "End Session",
+      "Keep Working"
+     ]
+    },
+    "text": "0:00  1:30",
+    "textAlone": "0:00",
+    "tips": [
+     "Offlane Launcher: Work Session, under a minute left",
+     "Offlane Launcher: Microphones Muted, Work Session, under a minute left"
+    ]
+   },
+   {
+    "given": {
+     "goal": "",
+     "list": "",
+     "onBreak": false,
+     "until": 1,
+     "endsAt": 1,
+     "left": 1
+    },
+    "line": null
+   },
+   {
+    "given": {
+     "goal": "x",
+     "list": 3,
+     "onBreak": false,
+     "until": 1,
+     "endsAt": 1,
+     "left": 1
+    },
+    "line": null
+   },
+   {
+    "given": {
+     "goal": "x",
+     "list": "",
+     "onBreak": false,
+     "until": -1,
+     "endsAt": 1,
+     "left": 1
+    },
+    "line": null
+   },
+   {
+    "given": null,
+    "line": null
+   },
+   {
+    "given": "session",
+    "line": null
+   }
+  ],
+  "texts": [
+   {
+    "said": "Copied",
+    "session": null,
+    "timerEnds": 1000,
+    "now": 0,
+    "text": "Copied"
+   },
+   {
+    "said": null,
+    "session": null,
+    "timerEnds": 61000,
+    "now": 0,
+    "text": "1:01"
+   },
+   {
+    "said": null,
+    "session": null,
+    "timerEnds": null,
+    "now": 0,
+    "text": ""
+   }
+  ],
+  "links": {
+   "view": "offlane://run/command:work-session",
+   "break": "offlane://run/command:work-session-break",
+   "resume": "offlane://run/command:work-session-resume",
+   "end": "offlane://run/command:end-work-session"
+  }
  },
  "pictures": {
   "shows": [
@@ -19569,6 +22995,46 @@
       "run"
      ]
     }
+   },
+   {
+    "cell": {
+     "id": "capture:more",
+     "title": "Show More",
+     "glyph": "…"
+    },
+    "keys": [
+     {
+      "keys": [
+       "⌘",
+       "C"
+      ],
+      "action": "copy-file",
+      "label": "Copy"
+     },
+     {
+      "keys": [
+       "↵"
+      ],
+      "action": "open",
+      "label": "Open"
+     },
+     {
+      "keys": [
+       "⌘",
+       "Y"
+      ],
+      "action": "quick-look",
+      "label": "Quick Look"
+     }
+    ],
+    "item": {
+     "id": "capture:more",
+     "source": "capture",
+     "title": "Show More",
+     "actions": [
+      "open"
+     ]
+    }
    }
   ],
   "selected": [
@@ -19721,6 +23187,44 @@
     "layout": 5,
     "selectedId": "w24",
     "id": "w24"
+   }
+  ],
+  "drags": [
+   {
+    "id": "capture:12",
+    "drags": true
+   },
+   {
+    "id": "capture:more",
+    "drags": false
+   },
+   {
+    "id": "capture:0",
+    "drags": false
+   },
+   {
+    "id": "capture:01",
+    "drags": false
+   },
+   {
+    "id": "capture:x",
+    "drags": false
+   },
+   {
+    "id": "capture:",
+    "drags": false
+   },
+   {
+    "id": "character:1F600",
+    "drags": false
+   },
+   {
+    "id": "window:abc-12",
+    "drags": false
+   },
+   {
+    "id": "capture:12345678901234567",
+    "drags": false
    }
   ]
  },
@@ -20382,6 +23886,1182 @@
      false
     ],
     "count": 0
+   }
+  ],
+  "again": [
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "a",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": false,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": true
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Enter",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "a",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": false,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": false,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": true,
+    "alt": false,
+    "shift": true,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "sends": false
+   },
+   {
+    "asked": true,
+    "key": "Escape",
+    "meta": true,
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "sends": false
+   }
+  ],
+  "hotkeys": [
+   {
+    "accelerator": "Control+Alt+Command+L",
+    "combo": null,
+    "label": {
+     "shown": "⌃⌥⌘L",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Control+Alt+Command+L",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "✦L",
+     "spoken": "Control Option Command L"
+    }
+   },
+   {
+    "accelerator": "Control+Alt+Command+L",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "⌃⌥⌘L",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Control+Alt+Shift+Command+L",
+    "combo": null,
+    "label": {
+     "shown": "⌃⌥⇧⌘L",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Control+Alt+Shift+Command+L",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "⇧✦L",
+     "spoken": "Control Option Shift Command L"
+    }
+   },
+   {
+    "accelerator": "Control+Alt+Shift+Command+L",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "✦L",
+     "spoken": "Control Option Shift Command L"
+    }
+   },
+   {
+    "accelerator": "Shift+Control+Alt+Command+Space",
+    "combo": null,
+    "label": {
+     "shown": "⌃⌥⇧⌘Space",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Shift+Control+Alt+Command+Space",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "⇧✦Space",
+     "spoken": "Control Option Shift Command Space"
+    }
+   },
+   {
+    "accelerator": "Shift+Control+Alt+Command+Space",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "✦Space",
+     "spoken": "Control Option Shift Command Space"
+    }
+   },
+   {
+    "accelerator": "Control+Alt+L",
+    "combo": null,
+    "label": {
+     "shown": "⌃⌥L",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Control+Alt+L",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "⌃⌥L",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Control+Alt+L",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "⌃⌥L",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Alt+Space",
+    "combo": null,
+    "label": {
+     "shown": "⌥Space",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Alt+Space",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "⌥Space",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Alt+Space",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "⌥Space",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Command+Shift+Return",
+    "combo": null,
+    "label": {
+     "shown": "⇧⌘↩",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Command+Shift+Return",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "⇧⌘↩",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Command+Shift+Return",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "⇧⌘↩",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Control+Alt+Command+Up",
+    "combo": null,
+    "label": {
+     "shown": "⌃⌥⌘↑",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Control+Alt+Command+Up",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "✦↑",
+     "spoken": "Control Option Command Up"
+    }
+   },
+   {
+    "accelerator": "Control+Alt+Command+Up",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "⌃⌥⌘↑",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Command+Command",
+    "combo": null,
+    "label": {
+     "shown": "⌘ ⌘",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Command+Command",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "⌘ ⌘",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Command+Command",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "⌘ ⌘",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Alt+Alt",
+    "combo": null,
+    "label": {
+     "shown": "⌥ ⌥",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Alt+Alt",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "⌥ ⌥",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Alt+Alt",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "⌥ ⌥",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "F5",
+    "combo": null,
+    "label": {
+     "shown": "F5",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "F5",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "F5",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "F5",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "F5",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Control+Shift+Alt+Command+Backspace",
+    "combo": null,
+    "label": {
+     "shown": "⌃⌥⇧⌘⌫",
+     "spoken": null
+    }
+   },
+   {
+    "accelerator": "Control+Shift+Alt+Command+Backspace",
+    "combo": {
+     "shift": false
+    },
+    "label": {
+     "shown": "⇧✦⌫",
+     "spoken": "Control Option Shift Command Backspace"
+    }
+   },
+   {
+    "accelerator": "Control+Shift+Alt+Command+Backspace",
+    "combo": {
+     "shift": true
+    },
+    "label": {
+     "shown": "✦⌫",
+     "spoken": "Control Option Shift Command Backspace"
+    }
    }
   ]
  },

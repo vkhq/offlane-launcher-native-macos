@@ -2,21 +2,32 @@ import { type GridCell, cellAt } from 'offlane-core/shared/windows/grid';
 import {
   type PointerEvent as ReactPointerEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 
 import {
+  LOCK_UNLOCK_ID,
   type OverlayContent,
   type OverlayView as Overlay,
   gridCoverLabel,
   gridKeyOf,
+  isPickList,
+  listRowLabel,
+  lockLeft,
+  lockLeftLabel,
 } from '../../../shared/launcher/overlay';
-import { Check, CircleAlert } from '../../components/icons';
+import { Check, CircleAlert, Lock } from '../../components/icons';
+import { RowIcon } from '../RowIcon';
+import { otherArt } from '../rowArt';
+import { forgetShowPictures, useIconKeys } from '../useIcons';
 
 type Hud = Extract<OverlayContent, { kind: 'hud' }>;
 type List = Extract<OverlayContent, { kind: 'list' }>;
+type Windows = Extract<OverlayContent, { kind: 'windows' }>;
 type Grid = Extract<OverlayContent, { kind: 'grid' }>;
+type LockContent = Extract<OverlayContent, { kind: 'lock' }>;
 
 /** A note: what happened, with how far along it is under it. Said once,
  *  as it shows, for VoiceOver. */
@@ -69,54 +80,184 @@ function HudContent({ title, detail, tone, progress }: Hud) {
   );
 }
 
-/** Rows to pick from, the selected one kept in sight. Where it takes
- *  clicks, one on a row says which. */
+/**
+ * Rows to pick from, the selected one kept in sight. Where it takes clicks,
+ * one on a row says which. A list in a frame of its own is the characters
+ * a typed name finds, under the caret: shorter rows, each its character
+ * and then its name. The list never has the keys, as the app being typed
+ * in keeps them, so the row selected is also said, for VoiceOver, as the
+ * selection moves.
+ */
 function ListContent({
   content: { items, selectedId },
+  pick,
   press,
 }: {
   content: List;
+  pick: boolean;
   press: ((itemId: string) => void) | null;
 }) {
   const selected = useRef<HTMLDivElement>(null);
   useEffect(() => {
     selected.current?.scrollIntoView({ block: 'nearest' });
   }, [selectedId]);
+  const chosen = items.find(({ id }) => id === selectedId);
+  return (
+    <>
+      <div
+        role="listbox"
+        aria-activedescendant={
+          selectedId === undefined ? undefined : `overlay-${selectedId}`
+        }
+        className={`h-full overflow-y-auto motion-safe:animate-fade-in ${pick ? 'p-launcher-pick-pad' : 'p-2'}`}
+      >
+        {items.map(({ id, title, detail }) => (
+          <div
+            key={id}
+            id={`overlay-${id}`}
+            ref={id === selectedId ? selected : undefined}
+            role="option"
+            aria-selected={id === selectedId}
+            aria-label={listRowLabel({ id, title, detail })}
+            onClick={
+              press
+                ? (event) => {
+                    event.stopPropagation();
+                    press(id);
+                  }
+                : undefined
+            }
+            className={
+              pick
+                ? `flex h-launcher-pick-row items-center gap-2 rounded-launcher-pick-row-css squircle px-2 ${id === selectedId ? 'bg-launcher-active' : ''}`
+                : `flex h-launcher-row items-center gap-3 rounded-launcher-row-css squircle px-3 ${id === selectedId ? 'bg-launcher-active' : ''}`
+            }
+          >
+            {pick ? (
+              <>
+                <p
+                  aria-hidden
+                  className="w-launcher-pick-glyph shrink-0 text-center text-launcher-large text-launcher-ink"
+                >
+                  {title}
+                </p>
+                {detail !== undefined && (
+                  <p
+                    aria-hidden
+                    className="min-w-0 flex-1 truncate text-launcher-body text-launcher-ink"
+                  >
+                    {detail}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <p
+                  aria-hidden
+                  className="min-w-0 flex-1 truncate text-launcher-body text-launcher-ink"
+                >
+                  {title}
+                </p>
+                {detail !== undefined && (
+                  <p
+                    aria-hidden
+                    className="shrink-0 truncate text-launcher-small text-launcher-soft"
+                  >
+                    {detail}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+      <p role="status" aria-live="polite" className="sr-only">
+        {chosen === undefined ? '' : listRowLabel(chosen)}
+      </p>
+    </>
+  );
+}
+
+/**
+ * Windows side by side, in rows, the selected one kept in sight: each with
+ * a picture of it, or its app's icon, and its name and what is said under
+ * it. Until a picture comes, or where there is none, Window List's row
+ * picture stands in its place. A click on one says which.
+ */
+function WindowsContent({
+  content: { items, selectedId, pictures },
+  press,
+}: {
+  content: Windows;
+  press: ((itemId: string) => void) | null;
+}) {
+  const selected = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    selected.current?.scrollIntoView({ block: 'nearest' });
+  }, [selectedId]);
+  const keys = useMemo(
+    () => items.flatMap(({ image }) => (image ? [image] : [])),
+    [items],
+  );
+  const icons = useIconKeys(keys);
   return (
     <div
       role="listbox"
-      aria-activedescendant={
-        selectedId === undefined ? undefined : `overlay-${selectedId}`
-      }
-      className="h-full overflow-y-auto p-2 motion-safe:animate-fade-in"
+      aria-label="Windows"
+      aria-orientation="horizontal"
+      aria-activedescendant={`overlay-${selectedId}`}
+      className="flex h-full flex-wrap content-start overflow-y-auto p-2 motion-safe:animate-fade-in"
     >
-      {items.map(({ id, title, detail }) => (
-        <div
-          key={id}
-          id={`overlay-${id}`}
-          ref={id === selectedId ? selected : undefined}
-          role="option"
-          aria-selected={id === selectedId}
-          onClick={
-            press
-              ? (event) => {
-                  event.stopPropagation();
-                  press(id);
-                }
-              : undefined
-          }
-          className={`flex h-launcher-row items-center gap-3 rounded-launcher-row-css squircle px-3 ${id === selectedId ? 'bg-launcher-active' : ''}`}
-        >
-          <p className="min-w-0 flex-1 truncate text-launcher-body text-launcher-ink">
-            {title}
-          </p>
-          {detail !== undefined && (
-            <p className="shrink-0 truncate text-launcher-small text-launcher-soft">
-              {detail}
+      {items.map(({ id, title, detail, image }) => {
+        const url = image === undefined ? undefined : icons.get(image);
+        return (
+          <div
+            key={id}
+            id={`overlay-${id}`}
+            ref={id === selectedId ? selected : undefined}
+            role="option"
+            aria-selected={id === selectedId}
+            aria-label={detail === undefined ? title : `${title}, ${detail}`}
+            onClick={
+              press
+                ? (event) => {
+                    event.stopPropagation();
+                    press(id);
+                  }
+                : undefined
+            }
+            className={`flex h-launcher-window-tall w-launcher-window shrink-0 flex-col items-center gap-1 rounded-launcher-cell-css squircle p-2 ${id === selectedId ? 'bg-launcher-active' : ''}`}
+          >
+            <div
+              aria-hidden
+              className="flex h-launcher-window-picture w-full shrink-0 items-center justify-center"
+            >
+              {url !== undefined ? (
+                <img
+                  src={url}
+                  alt=""
+                  draggable={false}
+                  className={
+                    pictures
+                      ? 'max-h-full max-w-full rounded-launcher-cell-image-css squircle object-contain'
+                      : 'size-launcher-window-icon object-contain'
+                  }
+                />
+              ) : (
+                <RowIcon art={otherArt.window} />
+              )}
+            </div>
+            <p className="w-full truncate text-center text-launcher-small font-medium text-launcher-ink">
+              {title}
             </p>
-          )}
-        </div>
-      ))}
+            {detail !== undefined && (
+              <p className="w-full truncate text-center text-launcher-caption text-launcher-soft">
+                {detail}
+              </p>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -323,19 +464,82 @@ function GridContent({ content }: { content: Grid }) {
 }
 
 /**
+ * A display covered while the keyboard is locked: what is going on, what is
+ * left of the lock, counted down each second, and an Unlock button, which
+ * is all that can end it early, as the keys are kept from everything. A
+ * press on it is told to main; anywhere else, nothing.
+ */
+function LockScreen({ title, detail, until }: LockContent) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [until]);
+  return (
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="overlay-lock-title"
+      aria-describedby={
+        detail === undefined ? undefined : 'overlay-lock-detail'
+      }
+      className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center motion-safe:animate-fade-in"
+    >
+      <Lock size={28} aria-hidden className="text-launcher-ink" />
+      <h1
+        id="overlay-lock-title"
+        className="text-launcher-large font-semibold text-launcher-ink"
+      >
+        {title}
+      </h1>
+      {detail !== undefined && (
+        <p
+          id="overlay-lock-detail"
+          className="max-w-launcher-walk-text text-launcher-body text-launcher-soft"
+        >
+          {detail}
+        </p>
+      )}
+      <p
+        role="timer"
+        aria-label={lockLeftLabel(until, now)}
+        className="text-launcher-answer font-medium text-launcher-ink tabular-nums"
+      >
+        {lockLeft(until, now)}
+      </p>
+      <button
+        type="button"
+        onClick={() => window.launcher.overlayPress(LOCK_UNLOCK_ID)}
+        className="h-launcher-card-button rounded-launcher-card-button-css squircle border border-launcher-line bg-launcher-bar px-2.5 text-launcher-small font-medium text-launcher-ink outline-none hover:bg-launcher-line focus-visible:border-launcher-focus-strong focus-visible:bg-launcher-line"
+      >
+        Unlock
+      </button>
+    </div>
+  );
+}
+
+/**
  * An overlay, in a window of its own away from the panel: a note, the
- * outline of its frame, a short list, or a grid over a display. Only a grid
- * has the keys; where another takes clicks, a press is told to main, which
- * decides what it means.
+ * outline of its frame, a short list, a strip of windows, a grid over a
+ * display, or a lock over every display. Only a grid has the keys; where
+ * another takes clicks, a press is told to main, which decides what it
+ * means.
  */
 export function OverlayView() {
   const [view, setView] = useState<Overlay | null>(null);
   useEffect(() => window.launcher.onOverlay(setView), []);
+  // The pictures of windows are what they showed as the strip opened: let
+  // go of once it has gone, so none is kept, or shown the next time.
+  useEffect(() => {
+    if (!view) forgetShowPictures();
+  }, [view]);
   if (!view) return null;
   const { content, clickThrough } = view;
-  // A grid says what was done on it as input, never as a press.
+  // A grid says what was done on it as input, never as a press, and a lock
+  // is pressed only on its button.
   const press =
-    clickThrough || content.kind === 'grid'
+    clickThrough || content.kind === 'grid' || content.kind === 'lock'
       ? null
       : window.launcher.overlayPress;
   return (
@@ -343,14 +547,21 @@ export function OverlayView() {
       {content.kind === 'hud' ? (
         <HudContent {...content} />
       ) : content.kind === 'list' ? (
-        <ListContent content={content} press={press} />
+        <ListContent content={content} pick={isPickList(view)} press={press} />
+      ) : content.kind === 'windows' ? (
+        <WindowsContent content={content} press={press} />
       ) : content.kind === 'grid' ? (
         <GridContent content={content} />
+      ) : content.kind === 'lock' ? (
+        <LockScreen {...content} />
       ) : (
-        // Only an outline, of what is under it: nothing to read.
+        // Only an outline, of where a window dragged to a screen's edge
+        // will go: nothing to read, as the window itself says what it is.
+        // It fades in as it first shows, and moves at once from one place
+        // to the next, keeping up with the pointer.
         <div
           aria-hidden
-          className="h-full rounded-launcher-row-css squircle border-2 border-launcher-focus bg-launcher-active"
+          className="h-full rounded-launcher-snap-css squircle snap-preview motion-safe:animate-fade-in"
         />
       )}
     </div>

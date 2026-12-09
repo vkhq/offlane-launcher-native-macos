@@ -74,7 +74,7 @@ export function parseColor(text) {
   }
   // color-mix(in <space>, C p%, transparent): C at p of its alpha. Mixing with
   // transparent keeps the colour itself in any space (premultiplied).
-  m = t.match(/^color-mix\(in [a-z0-9-]+,\s*(.*)\)$/);
+  m = t.match(/^color-mix\(\s*in [a-z0-9-]+,\s*(.*?)\s*\)$/s);
   if (m) {
     const args = splitTop(m[1], ',');
     if (args.length === 2 && args[1].trim() === 'transparent') {

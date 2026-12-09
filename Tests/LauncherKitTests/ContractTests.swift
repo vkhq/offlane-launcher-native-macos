@@ -50,7 +50,7 @@ private enum Scenarios {
         "returnOnFile": "open", "confirmMs": 2000, "past": [], "hints": [],
         "numbers": ["decimal": ".", "group": ","], "moveKeys": ["ctrlNP": true, "ctrlJK": false],
         "escapeKey": "clear-first", "interfaceSize": "default", "slimStart": false, "matchStrictness": "default",
-        "noMatchRows": ["order": [], "hidden": []], "walkthrough": .null,
+        "noMatchRows": ["order": [], "hidden": []], "walkthrough": .null, "comboKey": .null,
     ]
 }
 

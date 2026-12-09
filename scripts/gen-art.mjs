@@ -77,7 +77,7 @@ export default { Fragment, useId };
 const reveal = {
   'RowIcon.tsx': '\nexport const __tiles = tiles; export const __toneClasses = toneClasses;\n',
   'ActionGlyph.tsx': '\nexport const __glyphs = glyphs;\n',
-  'TextField.tsx': '\nexport const __placeholders = PLACEHOLDERS; export const __textPlaceholders = TEXT_PLACEHOLDERS;\n',
+  'TextField.tsx': '\nexport const __placeholders = LINK_PLACEHOLDERS; export const __textPlaceholders = TEXT_PLACEHOLDERS;\n',
 };
 const plugin = {
   name: 'reference',

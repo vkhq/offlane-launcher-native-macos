@@ -26,6 +26,10 @@ import type { BluetoothSleepStatus } from './bluetoothSleep';
 import type { AlertSettings } from '../system/alerts';
 import type { GaugeId } from '../system/gauges';
 import type { SwitchStatus } from './lastWindow';
+import type { BrightnessStatus } from './brightness';
+import type { SpeakToTypeStatus } from './speakToType';
+import type { ComboShown } from '../tweaks/comboKey';
+import type { FileIndexStatus } from './fileIndex';
 import type { InputSource } from './inputSource';
 import type { EscapeKey, InterfaceSize, ReturnAfter, ShowOn } from './panel';
 import type { Strictness } from './rank';
@@ -58,7 +62,8 @@ export type Source =
   | 'menu'
   | 'window-layout'
   | 'window'
-  | 'travel';
+  | 'travel'
+  | 'pad';
 
 /** What can be done to an item: a tool opens (now, or in a background
  *  tab), a command runs, an app opens, shows in Finder, has its path
@@ -75,7 +80,7 @@ export type Source =
  *  item of the app in front used, an open window switched to, closed,
  *  minimised or moved, and any but a file can have its ranking reset. Main
  *  item of the app in front used, a journey's travel time shown, copied or
- *  opened in Maps, and any but a file can have its ranking reset. Main
+ *  opened in Maps, a Pad page opened, copied or put in the bin, and any but a file can have its ranking reset. Main
  *  runs each by id, and refuses one the item doesn't have. */
 export type ActionId =
   | 'open'
@@ -163,7 +168,10 @@ export type ActionId =
   | 'use-window-layout'
   | 'show-travel-time'
   | 'copy-travel-time'
-  | 'open-in-maps';
+  | 'open-in-maps'
+  | 'open-pad-page'
+  | 'copy-pad-page'
+  | 'delete-pad-page';
 
 /** Where an action is in the ⌘K panel, in this order: what is done to the
  *  item itself, to its file, the tools it can go to, and what can't be
@@ -355,6 +363,7 @@ export const LAUNCHER_IPC = {
   held: 'launcher:held',
   hide: 'launcher:hide',
   dragOut: 'launcher:drag-out',
+  edgeTray: 'launcher:edge-tray',
   holdFiles: 'launcher:hold-files',
   holdLink: 'launcher:hold-link',
   keepOpen: 'launcher:keep-open',
@@ -476,6 +485,9 @@ export interface LauncherState {
   /** The step of the first-run walkthrough to show over the launcher, or
    *  null: it is done, or was skipped. */
   walkthrough: Walkthrough | null;
+  /** While Combo Key runs, hotkeys made of its modifiers are shown with ✦
+   *  (formatAccelerator in hotkey.ts); null while it doesn't. */
+  comboKey: ComboShown | null;
 }
 
 /** The launcher's settings, kept in launcher.json (Settings › Launcher). */
@@ -531,6 +543,13 @@ export interface LauncherSettings {
    *  this Mac are listed and the text in them read, to find them by. Off,
    *  nothing of them is kept. */
   screenshotFinder: boolean;
+  /** Offlane's own file index: whether the home folder, and the folders
+   *  in `fileIndexFolders`, are listed by name and path for when Spotlight
+   *  misses a file. Off, nothing of them is kept. */
+  fileIndex: boolean;
+  /** The folders the file index looks in besides the home folder. Chosen
+   *  in a dialog, not in a settings change. */
+  fileIndexFolders: string[];
   /** The apps Quit All Apps leaves open, besides Finder. Chosen in the
    *  launcher, not in a settings change. */
   quitAllKeep: ExcludedApp[];
@@ -568,6 +587,33 @@ export interface LauncherSettings {
   /** Whether Dismiss All Notifications may close the notifications on
    *  screen. */
   dismissNotifications: boolean;
+  /** Whether the Activity Board keeps a reading every minute, for the last
+   *  day, in memory alone. On as it starts. */
+  activityHistory: boolean;
+  /** Whether external displays' brightness is read and set over their
+   *  cables, from the menu bar's menu and Brighten Display and Dim
+   *  Display. */
+  externalBrightness: boolean;
+  /** Whether Speak to Type listens for its key while the launcher is on. */
+  speakToType: boolean;
+  /** Its key, as accelerator text; null for the one it starts with
+   *  (⌥Space, or ⌥⇧Space while that opens the launcher). */
+  speakToTypeKey: string | null;
+  /** The microphone it hears, by uid; null for the Mac's default input. */
+  speakToTypeMicrophone: string | null;
+  /** The speech engine that writes what it hears, by id ("macos",
+   *  "whisper-base"); null for the first that can: macOS's, else the
+   *  quickest Whisper downloaded. */
+  speakToTypeEngine: string | null;
+  /** Words and names it is likely to hear, spelled as the person spells
+   *  them. */
+  speakToTypeVocabulary: string[];
+  /** Whether what it typed is kept, to be read and searched again. On as
+   *  it starts; turned off, all of it is deleted. */
+  speakToTypeHistory: boolean;
+  /** Whether a sound is played as it starts and stops listening. On as it
+   *  starts. */
+  speakToTypeSounds: boolean;
 }
 
 /** Whether Offlane opens at login: macOS keeps it, and may want the person to
@@ -582,6 +628,7 @@ export type LauncherSettingsPatch = Partial<
     | 'scriptsFolder'
     | 'quitAllKeep'
     | 'lastWindowKeep'
+    | 'fileIndexFolders'
     | 'moveKeys'
     | 'noMatchRows'
     | 'systemAlerts'
@@ -635,6 +682,9 @@ export interface LauncherSettingsState extends LauncherSettings {
     /** Pictures that couldn't be read. */
     failed: number;
   };
+  /** The file index: whether it is looking or up to date, how many files
+   *  it lists and the space it takes. Nothing listed while it is off. */
+  fileIndexStatus: FileIndexStatus;
   /** Every row there is to offer for whatever was typed, in the order
    *  kept, each with whether it is listed. */
   noMatchChoices: NoMatchChoice[];
@@ -653,6 +703,12 @@ export interface LauncherSettingsState extends LauncherSettings {
   /** The same for Dismiss All Notifications, which also says when this
    *  macOS lays notifications out in a way it doesn't know. */
   notificationDismissal: SwitchStatus;
+  /** Why External Display Brightness can't work on this Mac, if it
+   *  can't. */
+  displayBrightness: BrightnessStatus;
+  /** The key Speak to Type listens for, what macOS hasn't allowed it yet,
+   *  and why it can't listen, if it can't. */
+  speakToTypeStatus: SpeakToTypeStatus;
 }
 
 /** Channels for Settings › Launcher, sent by the main window only. */

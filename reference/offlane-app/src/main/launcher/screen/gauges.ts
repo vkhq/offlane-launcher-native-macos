@@ -20,12 +20,15 @@ export interface GaugeMenuActions {
   testConnection(): void;
   /** Settings › Launcher, where the gauges are turned on and off. */
   openSettings(): void;
+  /** The Activity Board, with graphs of every measure. */
+  openBoard(): void;
 }
 
 /**
  * What a gauge's menu lists: its name, its details, the apps that used the
- * most, and for the network, Test Connection. `menu` is null when the core
- * couldn't be asked, and the menu says so.
+ * most, for the network, Test Connection, and the Activity Board, which
+ * shows the same and more over time. `menu` is null when the core couldn't
+ * be asked, and the menu says so.
  */
 export function gaugeMenuItems(
   id: GaugeId,
@@ -71,6 +74,7 @@ export function gaugeMenuItems(
     ...apps,
     ...test,
     { type: 'separator' },
+    { label: 'Open Activity Board', click: () => actions.openBoard() },
     { label: 'Launcher Settings…', click: () => actions.openSettings() },
   ];
 }

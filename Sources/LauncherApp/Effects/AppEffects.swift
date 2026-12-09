@@ -106,7 +106,32 @@ final class AppEffects: EffectHost {
         guard openOfflane() else { throw EffectError("Couldn’t find Offlane") }
     }
 
+    func expand(_ expand: Contract.EffectExpand) async -> Bool {
+        await paster.expand(expand)
+    }
+
+    /// The system's AirDrop sheet for the files, which must be there.
+    func airDrop(_ paths: [String]) async throws {
+        let urls = try paths.map(Self.existing)
+        guard let service = NSSharingService(named: .sendViaAirDrop), service.canPerform(withItems: urls) else {
+            throw EffectError("AirDrop isn’t available")
+        }
+        service.perform(withItems: urls)
+    }
+
     func beep() { NSSound.beep() }
+
+    /// The system's own sound for each of the screen's, as the Electron
+    /// app plays: soft, short and the same on every Mac.
+    func sound(_ sound: Contract.LauncherSound) {
+        let name: NSSound.Name
+        switch sound {
+        case .listenStart: name = "Tink"
+        case .listenStop: name = "Pop"
+        default: return
+        }
+        NSSound(named: name)?.play()
+    }
 
     func menuBarNote(_ text: String) { onMenuBarNote(text) }
 

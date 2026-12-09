@@ -19,8 +19,6 @@ interface Window {
     /** Whether macOS's translucent sidebar material is behind the window. */
     vibrancy: boolean;
     quit: () => void;
-    /** The full name of the person signed in to this computer. */
-    userName: () => Promise<string>;
     /** This app's version, from package.json. */
     version: () => Promise<string>;
     /** Says whether a tool's canvas is on screen: while one is, Cmd +, −
@@ -62,6 +60,17 @@ interface Window {
   /** Settings › Launcher's apps that stay open as their last window
    *  closes; macOS only. */
   lastWindowApps?: import('../shared/launcher/macSwitches').LastWindowAppsApi;
+  /** The Activity Board's readings, and opening its window; macOS only. */
+  activityBoard?: import('../shared/launcher/activityBoard').ActivityBoardApi;
+  /** Disk Tidy's scans and moves to the Trash, and opening its window;
+   *  macOS only. */
+  diskTidy?: import('../shared/launcher/diskTidy').DiskTidyApi;
+  /** Settings › Launcher › Work Sessions: the lists saved and the time
+   *  kept; macOS only. */
+  workSessions?: import('../shared/launcher/workSessions').WorkSessionsApi;
+  /** Settings › Launcher › Speak to Type: what was said, and how much;
+   *  macOS only. */
+  speakHistory?: import('../shared/launcher/speakHistory').SpeakHistoryApi;
   /** Settings › Keys and Names: the launcher's short names and hotkeys;
    *  macOS only. */
   launcherKeys?: import('../shared/launcher/keysPage').KeysApi;
@@ -78,10 +87,14 @@ interface Window {
   connectedApps: import('../shared/connectedApps').ConnectedAppsApi;
   /** Settings › Background: Offlane's background part. */
   background: import('../shared/background').BackgroundApi;
+  /** Settings › Tweaks: the switches that change how the Mac behaves. */
+  tweaks: import('../shared/tweaks').TweaksApi;
   /** Settings › Support: Send Diagnostics and Send Feedback. */
   support: import('../shared/support').SupportApi;
   /** The Recordings Library: its list, a take kept, and the edits. */
   recordings: import('../shared/recordings').RecordingsApi;
+  /** Record Meeting: its window, the meeting and its transcript. */
+  meetings: import('../shared/meetings').MeetingsApi;
   /** Sharing anonymous usage data: the person's answer, what was sent, and
    *  reporting what the window saw. */
   usage: import('../shared/usage').UsageApi;

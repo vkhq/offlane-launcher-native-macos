@@ -7,18 +7,19 @@ import type { SwitchStatus } from 'offlane-core/shared/launcher/lastWindow';
 import {
   DISMISS_NOTE,
   keepNote,
-  LAST_WINDOW_NOTE,
   switchNote,
 } from '../../shared/launcher/macSwitches';
 import { Select } from './LauncherSettings';
 import { Row, softButton, Section, Switch } from './settingsParts';
 
 /**
- * Settings › Launcher › Tweaks: switches that change how the whole Mac
- * behaves, each off until the person turns it on. Close Last Window Quits
- * has the apps that stay open; Dismiss All Notifications only lets the
- * launcher's command of that name work. Each row says what it is waiting
- * for, or why it can't work on this Mac, as the core says it stands.
+ * Settings › Launcher › Apps and Notifications: what Settings › Tweaks
+ * doesn't show of the switches that change how the whole Mac behaves. Close
+ * Last Window Quits is turned on in Settings › Tweaks, and its apps that
+ * stay open are chosen here; Dismiss All Notifications, off until the
+ * person turns it on, only lets the launcher's command of that name work.
+ * Its row says what it is waiting for, or why it can't work on this Mac, as
+ * the core says it stands.
  */
 export function LauncherMacSwitches({
   api,
@@ -36,17 +37,10 @@ export function LauncherMacSwitches({
   const apps = window.lastWindowApps;
   const keep = state.lastWindowKeep;
   return (
-    <Section title="Tweaks">
-      <SwitchRow
-        api={api}
-        title="Close Last Window Quits"
-        label="Close last window quits"
-        status={state.lastWindowQuits}
-        plain={LAST_WINDOW_NOTE}
-        checked={state.closeLastWindowQuits}
-        onChange={(closeLastWindowQuits) => save({ closeLastWindowQuits })}
-        onError={onError}
-      />
+    <Section
+      title="Apps and Notifications"
+      detail="Close Last Window Quits is in Settings › Tweaks."
+    >
       {apps && (
         <Row label="Apps That Stay Open" note={keepNote(keep)}>
           {keep.length > 0 && (

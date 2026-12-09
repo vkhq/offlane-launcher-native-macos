@@ -85,6 +85,9 @@ const power = 'M8 1.75v5.5M4.4 3.9a5.75 5.75 0 1 0 7.2 0';
 /** A place on a map. */
 const place = `M8 14.25S3.25 10.25 3.25 6.75a4.75 4.75 0 0 1 9.5 0c0 3.5-4.75 7.5-4.75 7.5Z${circle(8, 6.75, 1.75)}`;
 
+/** A page of writing: its sheet and lines of text. */
+const page = `${rect(2.75, 1.75, 10.5, 12.5, 2.25)}M5.5 5.25h5M5.5 8h5M5.5 10.75h3`;
+
 /** Each action's lines. */
 const glyphs: Record<ActionId, string> = {
   open,
@@ -185,6 +188,10 @@ const glyphs: Record<ActionId, string> = {
   'show-travel-time': `${circle(8, 8, 6.25)}M8 4.75V8l2.25 1.5`,
   'copy-travel-time': copy,
   'open-in-maps': place,
+  // A Pad page: opened in Pad, its text copied, or put in the bin.
+  'open-pad-page': page,
+  'copy-pad-page': copy,
+  'delete-pad-page': trash,
 };
 
 export function ActionGlyph({ id }: { id: ActionId }) {

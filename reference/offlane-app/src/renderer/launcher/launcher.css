@@ -74,6 +74,13 @@
   --launcher-scale-default: 1;
   --launcher-scale-large: 1.15;
 
+  /* How much of the panel's tint the snap preview's veil has. The preview
+     lies on whatever the person has open, not on the panel, so it is the
+     tint made fainter: enough to see on a white page, and clear enough to
+     see through. With Increase Contrast the tint, and so the veil, is
+     stronger. */
+  --launcher-snap-veil: 30%;
+
   /* Sizes. The search field's row, and each view's top row. */
   --spacing-launcher-header: 64px;
   /* A result row, a calculation's taller one, and a section's heading. */
@@ -94,6 +101,21 @@
   /* A grid's cell: how tall it is. Its width is the panel's, shared among
      the cells across, which main says. */
   --spacing-launcher-cell: 56px;
+  /* A window in Window Cycler's strip: its cell, across and down, the
+     picture of it in the cell, and its app's icon in the picture's place
+     where there is none. The same as the overlay's STRIP_CELL_WIDTH and
+     STRIP_CELL_HEIGHT, which size its window. */
+  --spacing-launcher-window: 136px;
+  --spacing-launcher-window-tall: 124px;
+  --spacing-launcher-window-picture: 72px;
+  --spacing-launcher-window-icon: 48px;
+  /* The list of characters a typed name finds, just under the caret: each
+     row, the space round the rows, and the column each character is in.
+     The same as the overlay's PICK_ROW and PICK_PAD, and the core's own,
+     which size the frame it is put in. */
+  --spacing-launcher-pick-row: 28px;
+  --spacing-launcher-pick-pad: 6px;
+  --spacing-launcher-pick-glyph: 22px;
   /* The ⌘K panel: how wide, how far above the panel's foot, each row, the
      most its list shows before it scrolls, and its filter field. */
   --spacing-launcher-menu: 320px;
@@ -119,6 +141,9 @@
   --spacing-launcher-dropdown-filter: 40px;
   /* A run's card: its buttons. */
   --spacing-launcher-card-button: 28px;
+  /* How thick the edge of the snap preview is (see the snap-preview
+     utility below). */
+  --spacing-launcher-snap-edge: 2px;
   /* A quicklink's icon on its tile, in a field. */
   --spacing-launcher-icon-tile: 18px;
   /* The first-run walkthrough: the most its words run across, its hotkey's
@@ -138,6 +163,9 @@
   /* The ⌘K panel and its rows. */
   --radius-launcher-menu: 12px;
   --radius-launcher-menu-row: 8px;
+  /* The selected row of the list under the caret, shorter than a result
+     row and so less round. */
+  --radius-launcher-pick-row: 8px;
   /* A key, and an alias beside a row's name. */
   --radius-launcher-keycap: 5px;
   /* A form field's box, a button inside one, and a checkbox. */
@@ -153,6 +181,8 @@
   --radius-launcher-icon-tile: 5px;
   /* A held picture's thumbnail. */
   --radius-launcher-thumb: 4px;
+  /* The snap preview: a window's own corner, about. */
+  --radius-launcher-snap: 11px;
   /* A run's card, and its buttons. */
   --radius-launcher-card: 10px;
   --radius-launcher-card-button: 8px;
@@ -176,6 +206,7 @@
   );
   --radius-launcher-menu-css: calc(var(--radius-launcher-menu) * 1.4);
   --radius-launcher-menu-row-css: calc(var(--radius-launcher-menu-row) * 1.4);
+  --radius-launcher-pick-row-css: calc(var(--radius-launcher-pick-row) * 1.4);
   --radius-launcher-keycap-css: calc(var(--radius-launcher-keycap) * 1.4);
   --radius-launcher-field-css: calc(var(--radius-launcher-field) * 1.4);
   --radius-launcher-button-css: calc(var(--radius-launcher-button) * 1.4);
@@ -185,6 +216,7 @@
   --radius-launcher-tile-css: calc(var(--radius-launcher-tile) * 1.4);
   --radius-launcher-icon-tile-css: calc(var(--radius-launcher-icon-tile) * 1.4);
   --radius-launcher-thumb-css: calc(var(--radius-launcher-thumb) * 1.4);
+  --radius-launcher-snap-css: calc(var(--radius-launcher-snap) * 1.4);
   --radius-launcher-card-css: calc(var(--radius-launcher-card) * 1.4);
   --radius-launcher-card-button-css: calc(
     var(--radius-launcher-card-button) * 1.4
@@ -201,6 +233,9 @@
   --shadow-launcher-tile:
     inset 0 0.5px 0 rgb(255 255 255 / 0.35),
     inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  /* A dark line just inside the snap preview's light edge, so the edge
+     shows over a white page as well as a dark one. */
+  --shadow-launcher-snap: inset 0 0 0 0.5px rgb(0 0 0 / 0.3);
   /* The frosted glass behind a form's bar. */
   --blur-launcher-glass: 24px;
 }
@@ -208,6 +243,22 @@
 /* A continuous corner, as macOS draws it, for any launcher radius. */
 @utility squircle {
   corner-shape: superellipse(1.585);
+}
+
+/* The snap preview, where a window dragged to a screen's edge will go: a
+   veil of the panel's tint over what is there, with the strong edge of
+   whatever has the keys round it and a dark line just inside that. Both
+   colours are the Colour Scheme's, so it follows the one chosen. Its
+   corner is rounded-launcher-snap-css with squircle. */
+@utility snap-preview {
+  border: var(--spacing-launcher-snap-edge) solid
+    var(--color-launcher-focus-strong);
+  background-color: color-mix(
+    in srgb,
+    var(--color-launcher-tint) var(--launcher-snap-veil),
+    transparent
+  );
+  box-shadow: var(--shadow-launcher-snap);
 }
 
 /* Increase Contrast: the soft whites stronger and the lines plainer, as
@@ -224,6 +275,7 @@
     --color-launcher-focus: rgb(255 255 255 / 0.9);
     --color-launcher-focus-edge: #ffffff;
     --color-launcher-focus-strong: #ffffff;
+    --shadow-launcher-snap: inset 0 0 0 1px rgb(0 0 0 / 0.6);
   }
 }
 

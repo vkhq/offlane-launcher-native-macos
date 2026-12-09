@@ -12,6 +12,9 @@ import { FORGET_DISPLAYS_COMMAND, SAVE_DISPLAYS_COMMAND } from './displays';
 import { MENU_SEARCH_COMMAND, menuIdOf } from './menus';
 import { PICK_COLOUR_COMMAND, RECENT_COLOURS_COMMAND } from './colourSampler';
 import { IDLE_CLOSER_COMMAND } from './idleCloser';
+import { WORK_SESSION_COMMANDS } from './workSessions';
+import { SHELF_COMMANDS } from './shelf';
+import { EDGE_TRAY_COMMANDS } from './edgeTray';
 import {
   MUTE_MICS_COMMAND,
   NEXT_OUTPUT_COMMAND,
@@ -25,6 +28,8 @@ import {
 } from '../windows/windowList';
 import { isTravelId } from './travel';
 import { DISMISS_NOTIFICATIONS_COMMAND } from './notificationCenter';
+import { WIPE_LOCK_COMMAND } from './wipeLock';
+import { BRIGHTER_DISPLAY_COMMAND, DIMMER_DISPLAY_COMMAND } from './brightness';
 import type { ColourFormat } from './calc/colour';
 import { CALC_ANSWER_ID, type CalcAnswer, checkAnswer } from './calc/types';
 import { CLIP_IMAGE_TOOLS, clipIdOf, PASTE_PLAIN_COMMAND } from './clipboard';
@@ -54,6 +59,7 @@ import { AUTOMATION_REFUSED_ID, SYSTEM_COMMANDS } from './systemCommands';
 import { isSettingId } from './settingsPanes';
 import { SCRIPT_ACTIONS, scriptFallbackIdOf, scriptIdOf } from './scripts';
 import { SNIPPET_ACTIONS, snippetIdOf } from './snippets';
+import { PAD_ACTIONS, padIdOf } from './pad';
 import { WINDOW_COMMANDS, WINDOW_MORE_COMMANDS } from '../windows/commands';
 import { windowSetOf } from '../windows/saved';
 import {
@@ -167,12 +173,18 @@ export const APP_COMMANDS = [
   PICK_COLOUR_COMMAND,
   RECENT_COLOURS_COMMAND,
   IDLE_CLOSER_COMMAND,
+  ...WORK_SESSION_COMMANDS,
+  ...SHELF_COMMANDS,
+  ...EDGE_TRAY_COMMANDS,
   NEXT_OUTPUT_COMMAND,
   SOUND_OUTPUTS_COMMAND,
   MUTE_MICS_COMMAND,
   UNMUTE_MICS_COMMAND,
   WINDOW_LIST_COMMAND,
   DISMISS_NOTIFICATIONS_COMMAND,
+  WIPE_LOCK_COMMAND,
+  BRIGHTER_DISPLAY_COMMAND,
+  DIMMER_DISPLAY_COMMAND,
   {
     id: 'command:search-snippets',
     title: 'Search Snippets',
@@ -450,6 +462,8 @@ export const ITEM_ACTIONS = {
   // A journey typed in the search shows its travel time in a view, whose
   // row copies it; either opens it in Maps.
   travel: ['show-travel-time', 'copy-travel-time', 'open-in-maps'],
+  // A Pad page opens in Pad; its text can be copied, or it put in the bin.
+  pad: PAD_ACTIONS,
 } as const satisfies Record<Source, readonly ActionId[]>;
 
 /**
@@ -486,6 +500,7 @@ export const SECONDARY_ACTION: Record<Source, ActionId | null> = {
   'window-layout': null,
   window: null,
   travel: 'open-in-maps',
+  pad: 'copy-pad-page',
 };
 
 /** What ⌘↵ does to an item, if it has that action: a run's row offers only
@@ -592,6 +607,9 @@ const ACTION_TITLES: Record<ActionId, string> = {
   'show-travel-time': 'Show Travel Time',
   'copy-travel-time': 'Copy Travel Time',
   'open-in-maps': 'Open in Maps',
+  'open-pad-page': 'Open in Pad',
+  'copy-pad-page': 'Copy Text',
+  'delete-pad-page': 'Move to Bin',
 };
 
 /** The actions that copy an answer that is a colour, and the format each
@@ -664,6 +682,8 @@ const ACTION_KEYWORDS: Partial<Record<ActionId, string[]>> = {
   'delete-all-clips': ['remove', 'clear', 'forget'],
   delete: ['remove'],
   'delete-snippet': ['remove'],
+  'copy-pad-page': ['clipboard', 'markdown', 'text'],
+  'delete-pad-page': ['remove', 'bin', 'trash'],
   'open-link': ['browser', 'web'],
   pin: ['keep', 'favourite', 'top'],
   'hide-item': ['remove', 'never', 'turn off', 'hide'],
@@ -799,6 +819,8 @@ export type CheckedItem =
   | { kind: 'new-timer'; itemId: string }
   | { kind: 'clip'; itemId: string; id: number }
   | { kind: 'snippet'; itemId: string; id: string }
+  /** A Pad page, by its random id. */
+  | { kind: 'pad'; itemId: string; id: string }
   | { kind: 'script'; itemId: string; id: string }
   | { kind: 'held'; itemId: string }
   | { kind: 'run'; itemId: string; id: string }
@@ -920,6 +942,11 @@ export function checkItemId(
   const snippet = snippetIdOf(itemId);
   if (snippet !== null) {
     return known.has(itemId) ? { kind: 'snippet', itemId, id: snippet } : null;
+  }
+  // A Pad page, by its random id: one main listed this show.
+  const page = padIdOf(itemId);
+  if (page !== null) {
+    return known.has(itemId) ? { kind: 'pad', itemId, id: page } : null;
   }
   // One of the person's scripts, by a keyed hash of where it is: one main
   // listed this show. Never by its path or name.
@@ -1066,7 +1093,7 @@ export function checkRunRequest(
 
 /** The commands that are asked for twice. */
 const asksTwice = new Set<string>(
-  SYSTEM_COMMANDS.filter((command) => 'confirm' in command).map(({ id }) => id),
+  APP_COMMANDS.filter((command) => 'confirm' in command).map(({ id }) => id),
 );
 
 /** Whether an item may have a hotkey: not one that is asked for twice, as
@@ -1114,6 +1141,7 @@ export function describeActions(
       id === 'delete-clip' ||
       id === 'delete-all-clips' ||
       id === 'delete-snippet' ||
+      id === 'delete-pad-page' ||
       id === 'delete-pair' ||
       id === 'delete-window-set' ||
       id === 'force-quit-app' ||

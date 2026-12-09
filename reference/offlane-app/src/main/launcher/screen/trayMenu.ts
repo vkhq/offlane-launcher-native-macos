@@ -3,8 +3,18 @@
 import type { MenuItemConstructorOptions } from 'electron';
 
 import type { LauncherMenu } from 'offlane-core/shared/core/launcherApi';
+import { writeLeft } from 'offlane-core/shared/launcher/timers';
+import type { WorkSessionLine } from 'offlane-core/shared/launcher/workSessions';
 import type { JobStatus } from 'offlane-core/shared/types';
 import type { TrayState as CoreTrayState } from 'offlane-core/dist/types/src/launcher/menu.js';
+
+import {
+  endsEarly,
+  sessionCountdown,
+  sessionMenuDetail,
+  sessionToolTip,
+  type WorkSessionCommand,
+} from '../../../shared/launcher/workSessions';
 
 /** What the menu lists, with what the core is doing in the background
  *  when it runs in its own process. */
@@ -29,6 +39,12 @@ export interface TrayActions {
   stopAwake(): void;
   /** Puts every microphone back as it was before they were muted. */
   unmuteMics(): void;
+  /** Runs one of the session's commands: shows it in the launcher, takes
+   *  a break or ends one. */
+  workSession(command: WorkSessionCommand): void;
+  /** Ends the session; `early` while it has work left, so the person is
+   *  asked first. */
+  endWorkSession(early: boolean): void;
 }
 
 /** Red, then back to the menu bar's own colour: the menu bar's title takes
@@ -53,9 +69,47 @@ export function trayTitle(text: string, micsMuted: boolean): string {
     .join('');
 }
 
-/** What the icon says when the pointer rests on it, and to VoiceOver. */
-export function trayToolTip(productName: string, micsMuted: boolean): string {
-  return micsMuted ? `${productName}: Microphones Muted` : productName;
+/**
+ * What is said beside the icon, before the sign: a note while there is
+ * one, else the countdown of a work session under way and the time left of
+ * the next timer (`timerEnds`), in that order. Empty for nothing.
+ */
+export function trayText(
+  {
+    said,
+    session,
+    timerEnds,
+  }: {
+    said: string | null;
+    session: WorkSessionLine | null;
+    timerEnds: number | null;
+  },
+  now: number,
+): string {
+  if (said !== null) return said;
+  return [
+    session && sessionCountdown(session, now),
+    timerEnds !== null && writeLeft(timerEnds - now),
+  ]
+    .filter(Boolean)
+    .join('  ');
+}
+
+/** What the icon says when the pointer rests on it, and to VoiceOver: the
+ *  microphones muted, and the work session under way. */
+export function trayToolTip(
+  productName: string,
+  micsMuted: boolean,
+  session: WorkSessionLine | null = null,
+  now = 0,
+): string {
+  const parts = [
+    micsMuted && 'Microphones Muted',
+    session && sessionToolTip(session, now),
+  ].filter(Boolean);
+  return parts.length === 0
+    ? productName
+    : `${productName}: ${parts.join(', ')}`;
 }
 
 /** A long name loses its middle, so its ending still tells what it is; and
@@ -79,6 +133,7 @@ export function trayMenu(
     clipboard,
     awake,
     micsMuted,
+    workSession,
     background,
   }: TrayState,
   actions: TrayActions,
@@ -106,6 +161,35 @@ export function trayMenu(
           })),
           { type: 'separator' as const },
         ]),
+    // While a work session runs: its goal, which shows it in the launcher,
+    // what is left of it, and the commands for it. Ending it with work
+    // left asks first, which the dots say.
+    ...(workSession
+      ? [
+          { type: 'header' as const, label: 'Work Session' },
+          {
+            label: menuName(workSession.goal),
+            sublabel: sessionMenuDetail(workSession),
+            click: () => actions.workSession('view'),
+          },
+          workSession.onBreak
+            ? {
+                label: 'End Break',
+                click: () => actions.workSession('resume'),
+              }
+            : {
+                label: 'Take a Break',
+                click: () => actions.workSession('break'),
+              },
+          {
+            label: endsEarly(workSession)
+              ? 'End Work Session…'
+              : 'End Work Session',
+            click: () => actions.endWorkSession(endsEarly(workSession)),
+          },
+          { type: 'separator' as const },
+        ]
+      : []),
     // While the Mac is kept awake, how, as the core says it ("Staying
     // Awake Until 15:42"), with a way to stop, as a timer has.
     ...(awake

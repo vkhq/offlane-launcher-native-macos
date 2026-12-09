@@ -35,6 +35,9 @@ paths=(
   src/main/launcher/screen/gauges.ts
   src/main/launcher/screen/overlay.ts
   src/main/launcher/screen/overlayWindow.ts
+  # The Top-Edge Tray's window, and how main gathers what it shows.
+  src/main/launcher/screen/edgeTray.ts
+  src/main/launcher/screen/edgeTrayWindow.ts
   src/tests/unit/dragPhase.test.ts
   # The launcher's own look and access tests: what the tokens promise.
   src/tests/unit/launcher/look.test.ts
@@ -49,6 +52,8 @@ paths=(
   src/renderer/components/LauncherMacSwitches.tsx
   src/renderer/components/LauncherGauges.tsx
   src/renderer/components/LauncherWindows.tsx
+  src/renderer/components/LauncherWorkSessions.tsx
+  src/renderer/components/LauncherSpeakHistory.tsx
   src/renderer/settings/keys/group.ts
   src/renderer/settings/schemes
   src/renderer/settingsModal.ts

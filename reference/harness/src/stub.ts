@@ -92,6 +92,7 @@ const DEFAULT_STATE: LauncherState = {
   past: [],
   hints: [],
   walkthrough: null,
+  comboKey: null,
 };
 const state: LauncherState = { ...DEFAULT_STATE, ...fixture.state };
 

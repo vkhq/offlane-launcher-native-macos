@@ -576,6 +576,12 @@ export const SlidersHorizontal = makeIcon('SlidersHorizontal', {
   lines: 'M3.5 7h9.25M17.25 7h3.25M3.5 17h3.25M11.25 17h9.25',
 });
 
+/** A drawing pin: what is pinned stays at the top. */
+export const Pin = makeIcon('Pin', {
+  body: 'M9 3.5h6l-.9 5.6 3.4 3.4v1.5h-11v-1.5l3.4-3.4Z',
+  lines: 'M12 14v6.5',
+});
+
 export const MapPin = makeIcon('MapPin', {
   body: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z',
   cut: circle(12, 10, 2.25),

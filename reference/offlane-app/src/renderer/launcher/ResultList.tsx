@@ -124,6 +124,9 @@ function lookOf(item: LauncherItem): Look {
       return otherArt.windowLayout;
     case 'travel':
       return otherArt.travel;
+    // A page of Pad's.
+    case 'pad':
+      return otherArt.pad;
     case 'setting':
       return otherArt.setting;
     case 'fallback':
@@ -200,6 +203,7 @@ const kindLabel: Record<LauncherItem['source'], string> = {
   // A layout saved, or a window command of the person's own: each is run.
   'window-layout': 'Command',
   travel: 'Travel Time',
+  pad: 'Pad Page',
 };
 
 /** A copy's picture, by its kind; a picture and a colour show themselves. */

@@ -147,10 +147,14 @@ public enum Tokens {
         public static let slate500 = TokenColor(p3: RGBA(0.397645, 0.452653, 0.547642, 1), sRGB: RGBA(0.383912, 0.454787, 0.55666, 1), isInSRGB: true)
         /// `--color-slate-700: oklch(37.2% 0.044 257.287)`
         public static let slate700 = TokenColor(p3: RGBA(0.205992, 0.253487, 0.336039, 1), sRGB: RGBA(0.1935, 0.255266, 0.343487, 1), isInSRGB: true)
+        /// `snap-preview: color-mix( in srgb, rgb(12 12 12 / 0.6) 30%, transparent )`
+        public static let snapPreview = TokenColor(p3: RGBA(0.047059, 0.047059, 0.047059, 0.18), sRGB: RGBA(0.047059, 0.047059, 0.047059, 0.18), isInSRGB: true)
         /// `--color-violet-400: oklch(70.2% 0.183 293.541)`
         public static let violet400 = TokenColor(p3: RGBA(0.631216, 0.522175, 0.990008, 1), sRGB: RGBA(0.652606, 0.516935, 1, 1), isInSRGB: false)
         /// `--color-violet-600: oklch(54.1% 0.281 293.009)`
         public static let violet600 = TokenColor(p3: RGBA(0.459951, 0.162666, 0.957985, 1), sRGB: RGBA(0.499911, 0.133705, 0.995998, 1), isInSRGB: true)
+        /// `--color-well: #eeeef2`
+        public static let well = TokenColor(p3: RGBA(0.933333, 0.933333, 0.94763, 1), sRGB: RGBA(0.933333, 0.933333, 0.94902, 1), isInSRGB: true)
         /// `--color-white: #fff`
         public static let white = TokenColor(p3: RGBA(1, 1, 1, 1), sRGB: RGBA(1, 1, 1, 1), isInSRGB: true)
         /// `text-white/55: color-mix(in oklab, #fff 55%, transparent)`
@@ -231,8 +235,10 @@ public enum Tokens {
             "sky600": sky600,
             "slate500": slate500,
             "slate700": slate700,
+            "snapPreview": snapPreview,
             "violet400": violet400,
             "violet600": violet600,
+            "well": well,
             "white": white,
             "white55": white55,
             "zinc400": zinc400,
@@ -338,10 +344,14 @@ public enum Tokens {
         public static let launcherMenuRowCss: CGFloat = 11.2
         /// `rounded-launcher-panel-css`
         public static let launcherPanelCss: CGFloat = 37.1
+        /// `rounded-launcher-pick-row-css`
+        public static let launcherPickRowCss: CGFloat = 11.2
         /// `rounded-launcher-pill-css`
         public static let launcherPillCss: CGFloat = 13998.6
         /// `rounded-launcher-row-css`
         public static let launcherRowCss: CGFloat = 15.4
+        /// `rounded-launcher-snap-css`
+        public static let launcherSnapCss: CGFloat = 15.4
         /// `rounded-launcher-thumb-css`
         public static let launcherThumbCss: CGFloat = 5.6
         /// `rounded-launcher-tile-css`
@@ -374,6 +384,8 @@ public enum Tokens {
         public static let launcherSmall = TokenFontSize(size: 12, lineHeight: nil)
         /// `text-launcher-title`
         public static let launcherTitle = TokenFontSize(size: 15, lineHeight: nil)
+        /// `text-[11px]`
+        public static let px11 = TokenFontSize(size: 11, lineHeight: nil)
         /// `text-[12px]`
         public static let px12 = TokenFontSize(size: 12, lineHeight: nil)
         /// `text-[13px]`
@@ -436,6 +448,8 @@ public enum Tokens {
         public static let o40: Double = 0.4
         /// `opacity-50`
         public static let o50: Double = 0.5
+        /// `focus-visible:opacity-100`
+        public static let o100: Double = 1
     }
 
     /// Box shadows, outermost layer first, as CSS lists them.
@@ -641,6 +655,20 @@ public enum Tokens {
             public static let keycap: CGFloat = 18
             /// `--spacing-launcher-cell`
             public static let cell: CGFloat = 56
+            /// `--spacing-launcher-window`
+            public static let window: CGFloat = 136
+            /// `--spacing-launcher-window-tall`
+            public static let windowTall: CGFloat = 124
+            /// `--spacing-launcher-window-picture`
+            public static let windowPicture: CGFloat = 72
+            /// `--spacing-launcher-window-icon`
+            public static let windowIcon: CGFloat = 48
+            /// `--spacing-launcher-pick-row`
+            public static let pickRow: CGFloat = 28
+            /// `--spacing-launcher-pick-pad`
+            public static let pickPad: CGFloat = 6
+            /// `--spacing-launcher-pick-glyph`
+            public static let pickGlyph: CGFloat = 22
             /// `--spacing-launcher-menu`
             public static let menu: CGFloat = 320
             /// `--spacing-launcher-menu-bottom`
@@ -675,6 +703,8 @@ public enum Tokens {
             public static let dropdownFilter: CGFloat = 40
             /// `--spacing-launcher-card-button`
             public static let cardButton: CGFloat = 28
+            /// `--spacing-launcher-snap-edge`
+            public static let snapEdge: CGFloat = 2
             /// `--spacing-launcher-icon-tile`
             public static let iconTile: CGFloat = 18
             /// `--spacing-launcher-walk-text`
@@ -701,6 +731,8 @@ public enum Tokens {
             public static let menu: CGFloat = 12
             /// `--radius-launcher-menu-row`
             public static let menuRow: CGFloat = 8
+            /// `--radius-launcher-pick-row`
+            public static let pickRow: CGFloat = 8
             /// `--radius-launcher-keycap`
             public static let keycap: CGFloat = 5
             /// `--radius-launcher-field`
@@ -719,6 +751,8 @@ public enum Tokens {
             public static let iconTile: CGFloat = 5
             /// `--radius-launcher-thumb`
             public static let thumb: CGFloat = 4
+            /// `--radius-launcher-snap`
+            public static let snap: CGFloat = 11
             /// `--radius-launcher-card`
             public static let card: CGFloat = 10
             /// `--radius-launcher-card-button`
@@ -746,6 +780,18 @@ public enum Tokens {
             public static let tile: [ShadowLayer] = [
                 ShadowLayer(x: 0, y: 0.5, blur: 0, spread: 0, isInset: true, color: TokenColor(p3: RGBA(1, 1, 1, 0.35), sRGB: RGBA(1, 1, 1, 0.35), isInSRGB: true)),
                 ShadowLayer(x: 0, y: 0, blur: 0, spread: 0.5, isInset: true, color: TokenColor(p3: RGBA(1, 1, 1, 0.1), sRGB: RGBA(1, 1, 1, 0.1), isInSRGB: true)),
+            ]
+            /// `--shadow-launcher-snap`
+            public static let snap: [ShadowLayer] = [
+                ShadowLayer(x: 0, y: 0, blur: 0, spread: 0.5, isInset: true, color: TokenColor(p3: RGBA(0, 0, 0, 0.3), sRGB: RGBA(0, 0, 0, 0.3), isInSRGB: true)),
+            ]
+        }
+
+        /// The shadows Increase Contrast changes, by the same names.
+        public enum IncreaseContrastShadow {
+            /// `--shadow-launcher-snap (prefers-contrast: more)`
+            public static let snap: [ShadowLayer] = [
+                ShadowLayer(x: 0, y: 0, blur: 0, spread: 1, isInset: true, color: TokenColor(p3: RGBA(0, 0, 0, 0.6), sRGB: RGBA(0, 0, 0, 0.6), isInSRGB: true)),
             ]
         }
 

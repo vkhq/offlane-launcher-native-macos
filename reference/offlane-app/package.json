@@ -28,7 +28,7 @@
     "build:ffmpeg-mac": "scripts/build-ffmpeg-lgpl-mac.sh",
     "build:window-appearance": "scripts/build-window-appearance.sh",
     "build:quick-look": "scripts/build-quick-look.sh",
-    "test:unit": "tsx --test \"src/tests/unit/**/*.test.ts\"",
+    "test:unit": "tsx --test --test-timeout=300000 \"src/tests/unit/**/*.test.ts\"",
     "test:e2e": "node src/tests/e2e/tabs.mjs",
     "test:download": "node src/tests/e2e/download.mjs",
     "test:download:online": "node src/tests/e2e/download.mjs --online",
@@ -40,8 +40,8 @@
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "nativeLauncher": {
-    "version": "0.3.0",
-    "sha256": "eb78c3889a1be92c5e0754edbd748abc7cfabc14d3aa4fe1a4fa0cb6b2a98c53"
+    "version": "0.4.0",
+    "sha256": "278fa12c3a1eb6acad9f01c5f094050fc13f63342b1a56ccd1c3a45ed0ee92f1"
   },
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
@@ -87,9 +87,20 @@
     "electron-squirrel-startup": "^1.0.1",
     "extract-zip": "^2.0.1",
     "fuzzysort": "4.0.2",
+    "markdown-it": "14.3.3",
     "mathjs": "15.3.0",
     "mupdf": "1.28.6",
-    "offlane-core": "https://github.com/vkhq/offlane-core/releases/download/v1.13.0/offlane-core-1.13.0.tgz",
+    "offlane-core": "https://github.com/vkhq/offlane-core/releases/download/v1.16.0/offlane-core-1.16.0.tgz",
+    "prosemirror-commands": "1.7.2",
+    "prosemirror-history": "1.5.2",
+    "prosemirror-inputrules": "1.7.0",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-markdown": "1.14.0",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-schema-list": "1.6.1",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-transform": "1.12.7",
+    "prosemirror-view": "1.43.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-markdown": "10.1.0",

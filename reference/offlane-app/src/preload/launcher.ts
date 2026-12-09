@@ -45,6 +45,11 @@ import type {
 import type { SchemeInUse } from 'offlane-core/shared/launcher/schemeList';
 import { SCHEMES_IPC } from '../shared/launcher/schemeList';
 import { GRID_IPC } from '../shared/launcher/gridView';
+import {
+  EDGE_TRAY_IPC,
+  type EdgeTrayAct,
+  type EdgeTrayView,
+} from '../shared/launcher/edgeTray';
 import { OVERLAY_IPC, type OverlayView } from '../shared/launcher/overlay';
 import { PANEL_IPC, type PanelShown } from '../shared/launcher/size';
 import {
@@ -431,6 +436,21 @@ const launcher = {
    *  own top left. */
   overlayInput: (input: GridInput): void =>
     ipcRenderer.send(OVERLAY_IPC.input, input),
+  /** For the Top-Edge Tray's own window: what it shows, or null once it
+   *  has closed. */
+  onEdgeTray: (cb: (view: EdgeTrayView | null) => void): (() => void) => {
+    const listener = (_event: unknown, view: EdgeTrayView | null) => cb(view);
+    ipcRenderer.on(EDGE_TRAY_IPC.view, listener);
+    return () => ipcRenderer.removeListener(EDGE_TRAY_IPC.view, listener);
+  },
+  /** Files let go of on the tray. Where they are is only for main. */
+  edgeTrayDrop: (files: File[]): void => {
+    const paths = pathsOf(files);
+    if (paths.length > 0) ipcRenderer.send(EDGE_TRAY_IPC.drop, paths);
+  },
+  /** Something done to the tray's rows, by their ids. */
+  edgeTrayAct: (act: EdgeTrayAct): void =>
+    ipcRenderer.send(EDGE_TRAY_IPC.act, act),
   /** The words to show while Offlane's core is away, or null: now, and on
    *  every change. Returns a function that stops listening. */
   onCoreAway: (cb: (away: CoreAway) => void): (() => void) => {

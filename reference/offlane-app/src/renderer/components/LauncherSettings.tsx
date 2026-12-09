@@ -35,7 +35,9 @@ import { LauncherGauges } from './LauncherGauges';
 import { LauncherPanel } from './LauncherPanel';
 import { LauncherMoveKeys } from './LauncherMoveKeys';
 import { LauncherPins } from './LauncherPins';
+import { LauncherSpeakHistory } from './LauncherSpeakHistory';
 import { LauncherWindows } from './LauncherWindows';
+import { LauncherWorkSessions } from './LauncherWorkSessions';
 import { Row, Section, softButton, Switch } from './settingsParts';
 
 const errorText = (error: unknown) =>
@@ -313,6 +315,27 @@ export function LauncherSettings() {
         onState={setState}
         onError={(failure) => setError(errorText(failure))}
       />
+      <LauncherWorkSessions />
+      {window.diskTidy && (
+        <Section
+          title="Disk Tidy"
+          detail="Space you can win back, in a window of its own."
+        >
+          <Row
+            label="Open Disk Tidy"
+            note="Caches, old downloads, copies, unused apps, what removed apps left behind and what starts at login. Nothing goes until you tick it, and everything goes to the Trash."
+          >
+            <button
+              type="button"
+              onClick={() => void window.diskTidy?.open().catch(() => {})}
+              className={softButton}
+            >
+              Open
+            </button>
+          </Row>
+        </Section>
+      )}
+      <LauncherSpeakHistory state={state} save={(patch) => void save(patch)} />
       <Section title="Clipboard History">
         <Row
           label="Keep Clipboard History"

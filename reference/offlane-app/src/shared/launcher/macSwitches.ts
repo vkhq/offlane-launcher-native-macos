@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Settings › Launcher's switches that change how the whole Mac behaves:
-// Close Last Window Quits and Dismiss All Notifications. Whether each works,
-// and why not, is the core's (see offlane-core/shared/launcher/lastWindow.ts
-// and notificationCenter.ts); here are only the page's messages for the
-// apps that stay open, and what each row says of how its switch stands. No
-// Electron, Node or React imports, so main, the preload, the page and the
-// unit tests load it.
+// What Settings › Launcher keeps of the switches that change how the whole
+// Mac behaves: the apps that stay open while Close Last Window Quits, which
+// Settings › Tweaks turns on, is on; and Dismiss All Notifications. Whether
+// each works, and why not, is the core's (see
+// offlane-core/shared/launcher/lastWindow.ts and notificationCenter.ts);
+// here are only the page's messages for the apps that stay open, and what a
+// row says of how its switch stands. No Electron, Node or React imports, so
+// main, the preload, the page and the unit tests load it.
 import type { ExcludedApp } from 'offlane-core/shared/launcher/clipboard';
 import type { SwitchStatus } from 'offlane-core/shared/launcher/lastWindow';
 import type { LauncherSettingsState } from 'offlane-core/shared/launcher/types';
@@ -35,8 +36,6 @@ export interface SwitchNote {
 }
 
 /** What a switch's row says when nothing is wrong. */
-export const LAST_WINDOW_NOTE =
-  'Quits an app when you close its last window, as ⌘Q would. Finder, apps that live in the menu bar and those added below stay open.';
 export const DISMISS_NOTE =
   'Lets Dismiss All Notifications, in the launcher, close every notification on screen.';
 

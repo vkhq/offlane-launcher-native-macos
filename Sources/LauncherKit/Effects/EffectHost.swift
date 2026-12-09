@@ -37,8 +37,17 @@ public protocol EffectHost: AnyObject {
     /// Begins dragging the files out of the panel if the pointer is still
     /// down; whether it began.
     func dragOut(_ paths: [String]) -> Bool
+    /// Replaces a keyword just typed in the app in front with its snippet:
+    /// ⌫ `erase` times, the snippet pasted through the clipboard (put back
+    /// after), the delimiter typed again and ← `cursorBack` times; whether
+    /// it was pasted. The panel has no part in it.
+    func expand(_ expand: Contract.EffectExpand) async -> Bool
+    /// Offers the files to be sent by AirDrop.
+    func airDrop(_ paths: [String]) async throws
     /// The system's alert sound.
     func beep()
+    /// One of the screen's short sounds (listening begun or ended).
+    func sound(_ sound: Contract.LauncherSound)
     /// A short note by the menu bar icon.
     func menuBarNote(_ text: String)
 }

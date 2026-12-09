@@ -760,8 +760,16 @@ public final class PanelDriver {
                     try await host.openPage(page.request)
                 case .dragOut(let drag):
                     _ = host.dragOut(drag.files)
+                case .expand(let expand):
+                    // Typed in another app: nothing is said in the panel if
+                    // it couldn't, as the keyword stays where it was typed.
+                    if await !host.expand(expand) { return false }
+                case .airDrop(let drop):
+                    try await host.airDrop(drop.files)
                 case .beep:
                     host.beep()
+                case .sound(let sound):
+                    host.sound(sound.sound)
                 case .menuBarNote(let note):
                     host.menuBarNote(note.text)
                 case .unknown:

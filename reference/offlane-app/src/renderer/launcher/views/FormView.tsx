@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
+import { confirmTime } from 'offlane-core/shared/launcher/confirm';
 import { automaticIcon } from 'offlane-core/shared/launcher/quicklinks';
 import type {
   FormField,
@@ -8,7 +9,13 @@ import type {
   FormValues,
   FormView as Form,
 } from 'offlane-core/shared/launcher/views';
-import { isTickList, valuesToKeep } from '../../../shared/launcher/formRules';
+import type { ComboShown } from 'offlane-core/shared/tweaks/comboKey';
+import {
+  type FormAnswer,
+  isTickList,
+  sendsAgain,
+  valuesToKeep,
+} from '../../../shared/launcher/formRules';
 import { Kbd } from '../Footer';
 import { Dropdown } from './form/Dropdown';
 import { HotkeyField } from './form/HotkeyField';
@@ -23,11 +30,15 @@ type FormViewProps = {
   view: Form;
   /** What was filled in before another screen was opened over it. */
   kept: FormValues | undefined;
+  /** Whether Combo Key runs, and with ⇧, so hotkeys are written with ✦;
+   *  null while it doesn't. */
+  combo: ComboShown | null;
   /** A note of what went wrong. */
   toast: string | null;
   onKeep: (values: FormValues) => void;
-  /** Sends what is filled in; answers with what is wrong, by field. */
-  onSubmit: (values: FormValues) => Promise<Record<string, string>>;
+  /** Sends what is filled in; answers with what is wrong, by field, and
+   *  whether main asks for it again first. */
+  onSubmit: (values: FormValues) => Promise<FormAnswer>;
   /** One of its buttons: the link at its top, or a file to choose. */
   onTool: (tool: string) => Promise<FormToolResult>;
   onBack: () => void;
@@ -44,6 +55,7 @@ export function FormView({
   viewId,
   view,
   kept,
+  combo,
   toast,
   onKeep,
   onSubmit,
@@ -57,6 +69,8 @@ export function FormView({
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  /** Main has asked for it to be sent again, as said in the footer. */
+  const [asked, setAsked] = useState(false);
   /** Choices main has put in place of those it gave, by field. */
   const [resolved, setResolved] = useState<Record<string, FormOption>>({});
   const formRef = useRef<HTMLFormElement>(null);
@@ -73,7 +87,16 @@ export function FormView({
   const change = (id: string, value: string | boolean) => {
     setValues((current) => ({ ...current, [id]: value }));
     setErrors(({ [id]: _fixed, ...rest }) => rest);
+    // What was asked about isn't what is filled in now.
+    setAsked(false);
   };
+
+  // The question stands only as long as main waits for the answer.
+  useEffect(() => {
+    if (!asked) return;
+    const timer = setTimeout(() => setAsked(false), confirmTime());
+    return () => clearTimeout(timer);
+  }, [asked]);
 
   // Kept for when a screen opened over it is closed; a password isn't.
   useEffect(
@@ -114,8 +137,9 @@ export function FormView({
       return;
     }
     setBusy(true);
-    const wrong = await onSubmit(values);
+    const { errors: wrong, again } = await onSubmit(values);
     setBusy(false);
+    setAsked(again === true);
     setErrors(wrong);
     const first = view.fields.find(({ id }) => Object.hasOwn(wrong, id));
     if (first) focusField(first.id);
@@ -145,6 +169,15 @@ export function FormView({
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
+        }}
+        onKeyDownCapture={(event) => {
+          if (event.nativeEvent.isComposing || !sendsAgain(event, asked)) {
+            return;
+          }
+          // ↵ again, as the question says, before a field takes it.
+          event.preventDefault();
+          event.stopPropagation();
+          if (!event.repeat) void submit();
         }}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
@@ -181,6 +214,7 @@ export function FormView({
                 }
                 value={values[field.id]}
                 error={Object.hasOwn(errors, field.id) ? errors[field.id] : ''}
+                combo={combo}
                 trailing={iconAfter(view.fields[index + 1], values, change)}
                 onChooseFile={async () => {
                   const result = await onTool('file');
@@ -250,6 +284,8 @@ type FieldProps = {
   field: Exclude<FormField, { kind: 'icon' }>;
   value: string | boolean;
   error: string;
+  /** Whether hotkeys are written with ✦, as in FormViewProps. */
+  combo: ComboShown | null;
   /** Drawn at the end of its box. */
   trailing: ReactNode;
   onChooseFile: () => Promise<string | null>;
@@ -261,6 +297,7 @@ function Field({
   field,
   value,
   error,
+  combo,
   trailing,
   onChooseFile,
   onChange,
@@ -325,6 +362,7 @@ function Field({
             value={String(value)}
             described={described}
             invalid={invalid}
+            combo={combo}
             onChange={onChange}
           />
         ) : field.kind === 'checkbox' ? (

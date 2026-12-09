@@ -41,4 +41,6 @@ export const useSettingsModal = () =>
       return () => listeners.delete(listener);
     },
     () => state,
+    // The same for a page rendered to markup, as tests do.
+    () => state,
   );

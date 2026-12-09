@@ -156,7 +156,14 @@ final class RecordingHost: EffectHost, ScreenHost {
         return true
     }
 
+    func expand(_ expand: Contract.EffectExpand) async -> Bool {
+        did.append("expand \(Int(expand.erase)) \(expand.content.text)" + (pastes ? "" : " refused"))
+        return pastes
+    }
+
+    func airDrop(_ paths: [String]) async throws { did.append("airDrop \(paths.joined(separator: ","))") }
     func beep() { did.append("beep") }
+    func sound(_ sound: Contract.LauncherSound) { did.append("sound \(sound.rawValue)") }
     func menuBarNote(_ text: String) { did.append("menuBarNote \(text)") }
 
     // The screen's.

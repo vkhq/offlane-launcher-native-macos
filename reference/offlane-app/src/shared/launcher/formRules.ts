@@ -1,7 +1,32 @@
 // What a form's page decides for itself: what of a form is kept while another
-// screen is over it, and where a menu of choices is ruled. No Electron, Node
-// or React imports, so the launcher page and the unit tests load it.
+// screen is over it, where a menu of choices is ruled, and which key sends it
+// again when main asks for that. No Electron, Node or React imports, so the
+// launcher page and the unit tests load it.
+import type { KeyPress } from 'offlane-core/shared/launcher/moveKeys';
 import type { FormField, FormValues } from 'offlane-core/shared/launcher/views';
+
+/** What sending a form came to: what is wrong with it, by field, and
+ *  whether main asks for it to be sent again before it does it. */
+export interface FormAnswer {
+  errors: Record<string, string>;
+  again?: boolean;
+}
+
+/**
+ * Whether a key press sends a form again that main asked to have sent again
+ * before it does something that can't be undone, such as moving old
+ * screenshots to the Trash. Its question says "↵ again", so a plain ↵ does
+ * it, whichever field has the keys: a menu of choices would otherwise take
+ * that ↵ to open itself. Only while the question stands; ⌘↵ sends a form
+ * at any time, and goes on doing so.
+ */
+export const sendsAgain = (press: KeyPress, asked: boolean): boolean =>
+  asked &&
+  press.key === 'Enter' &&
+  !press.metaKey &&
+  !press.ctrlKey &&
+  !press.altKey &&
+  !press.shiftKey;
 
 /**
  * What is kept of a form while another screen is open over it, to fill it

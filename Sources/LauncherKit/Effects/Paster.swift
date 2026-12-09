@@ -42,6 +42,9 @@ public protocol PasteSystem: AnyObject {
 
 public enum PostedKeys: Sendable, Equatable {
     case commandV, commandC, left
+    /// ⌫, and the delimiters a typed keyword is followed by, typed again
+    /// after its snippet.
+    case delete, space, tab, `return`
 }
 
 /// Putting text or a picture into the app in front, and reading what is
@@ -68,6 +71,12 @@ public final class Paster {
     public static let maxCursorBack = 500
 
     public static let textType = "public.utf8-plain-text"
+    public static let htmlType = "public.html"
+    public static let rtfType = "public.rtf"
+    /// The most ⌫ an expansion presses, and the longest wait for an app to
+    /// take its paste (the core's PASTE_SETTLE_MS).
+    public static let maxErase = 512
+    public static let expandSettleMs = 200.0
     public static let pngType = "public.png"
     /// Tell clipboard managers, Offlane's own too, that what is there is only
     /// passing through.
@@ -164,6 +173,44 @@ public final class Paster {
             waited += Self.tickMs
         }
         return false
+    }
+
+    /// Replaces a keyword just typed in the app in front with its snippet,
+    /// in the order the core's carryOutExpansion keeps: ⌫ takes back what
+    /// was typed, the snippet is pasted through the clipboard (plain text,
+    /// with a formatted snippet's HTML and RTF beside it), the clipboard is
+    /// put back unless something else was copied meanwhile, then the
+    /// delimiter is typed again and ← pressed `cursorBack` times. The panel
+    /// has no part in it. Whether it was pasted; nothing is pressed while a
+    /// password field has the keys, which is checked before each press.
+    public func expand(_ effect: Contract.EffectExpand) async -> Bool {
+        guard let system = system(), !busy, ready else { return false }
+        let erase = Int(effect.erase)
+        guard effect.erase >= 0, effect.erase == Double(erase), erase <= Self.maxErase else { return false }
+        busy = true
+        defer { busy = false }
+        let press = { (keys: PostedKeys) in !system.secureInput && system.post(keys) }
+        guard let saved = system.readItems(maxBytes: Self.maxSaved) else { return false }
+        for _ in 0..<erase where !press(.delete) { return false }
+        var own = [PasteboardEntry(Self.textType, Data(effect.content.text.utf8))]
+        if let html = effect.content.html { own.append(PasteboardEntry(Self.htmlType, Data(html.utf8))) }
+        if let rtf = effect.content.rtf { own.append(PasteboardEntry(Self.rtfType, Data(rtf.utf8))) }
+        let count = system.writeItems([own + Self.passing])
+        let pasted = count != nil && press(.commandV)
+        if pasted { await wait(Self.expandSettleMs) }
+        if count == nil || system.changeCount == count { _ = system.writeItems(saved) }
+        guard pasted else { return false }
+        switch effect.retype {
+        case .space?: _ = press(.space)
+        case .tab?: _ = press(.tab)
+        case .return?: _ = press(.return)
+        default: break
+        }
+        let back = effect.cursorBack ?? 0
+        if back > 0 && back <= Self.maxCursorBack {
+            for _ in 0..<back where !press(.left) { break }
+        }
+        return true
     }
 
     /// What is selected in the app in front, and how it was found: asked of

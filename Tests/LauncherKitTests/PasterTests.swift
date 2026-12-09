@@ -25,6 +25,8 @@ private final class FakeMac: PasteSystem {
     var activated: [Int] = []
     var tooBig = false
     var lefts = 0
+    /// Every key pressed, in order.
+    var presses: [PostedKeys] = []
     var onPaste: () -> Void = {}
 
     func put(_ items: PasteboardItems) -> Int {
@@ -59,7 +61,10 @@ private final class FakeMac: PasteSystem {
             if let copies { _ = put([[PasteboardEntry(Self.text, Data(copies.utf8))]]) }
         case .left:
             lefts += 1
+        default:
+            break
         }
+        presses.append(keys)
         return true
     }
 
@@ -224,5 +229,59 @@ private final class Made {
         made.mac.isTrusted = false
         made.mac.selected = "a word"
         #expect(await made.paster.selectedText() == nil)
+    }
+}
+
+/// The core's `carryOutExpansion`, in its order: ⌫ for what was typed, the
+/// snippet pasted with its formatting beside it, the clipboard put back,
+/// the delimiter typed again and the cursor moved back.
+@MainActor
+@Suite struct ExpandingTests {
+    private func effect(erase: Double = 3, retype: Contract.EffectExpandRetype? = .space, back: Int? = nil) -> Contract.EffectExpand {
+        Contract.EffectExpand(
+            erase: erase, content: Contract.ExpansionContent(text: "Hello", html: "<b>Hello</b>"),
+            retype: retype, cursorBack: back)
+    }
+
+    @Test func takesBackWhatWasTypedPastesAndTypesTheDelimiterAgain() async {
+        let made = Made()
+        let before = made.mac.board
+        var types: [String] = []
+        made.mac.onPaste = { types = made.mac.board[0].map(\.type) }
+        #expect(await made.paster.expand(effect(back: 2)))
+        #expect(made.mac.presses == [.delete, .delete, .delete, .commandV, .space, .left, .left])
+        #expect(made.mac.pasted == ["Hello"])
+        #expect(types.contains("public.html"))
+        #expect(types.contains("org.nspasteboard.TransientType"))
+        #expect(made.mac.board == before)
+        // The panel has no part in it.
+        #expect(made.hidden == 0)
+    }
+
+    @Test func nothingIsPressedWhileAPasswordFieldHasTheKeys() async {
+        let made = Made()
+        made.mac.secure = true
+        #expect(await !made.paster.expand(effect()))
+        #expect(made.mac.presses.isEmpty)
+    }
+
+    @Test func notWhenItCantPutTheClipboardBackOrIsAskedForTooMuch() async {
+        let full = Made()
+        full.mac.tooBig = true
+        #expect(await !full.paster.expand(effect()))
+        #expect(full.mac.presses.isEmpty)
+
+        let odd = Made()
+        #expect(await !odd.paster.expand(effect(erase: 1.5)))
+        #expect(await !odd.paster.expand(effect(erase: 10_000)))
+        #expect(odd.mac.presses.isEmpty)
+    }
+
+    @Test func somethingCopiedMeanwhileIsntUndone() async {
+        let made = Made()
+        made.mac.onPaste = { _ = made.mac.put([[PasteboardEntry(FakeMac.text, Data("copied since".utf8))]]) }
+        #expect(await made.paster.expand(effect(retype: nil)))
+        #expect(made.mac.text == "copied since")
+        #expect(made.mac.presses.last == .commandV)
     }
 }

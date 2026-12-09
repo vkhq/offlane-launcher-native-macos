@@ -5,6 +5,14 @@
 // service decides what one shows and where; the screen only puts it there.
 // Only a grid takes the keys: cells drawn over a display for the person to
 // cover, whose keys and drags are told to the service, which draws it again.
+// A lock covers every display while the keyboard is locked, with one button
+// that ends it, for the mouse, since the keys can't.
+// A list put in a frame of its own is the characters a typed name finds,
+// just under the caret: it is drawn as that frame, in shorter rows, as the
+// service tells a click on it from one away from it by the frame.
+// A strip of windows is Window Cycler's: each open window, with a picture of
+// it or its app's icon, one of them selected. The keys that move the
+// selection are the core's, never the overlay's; a click on one picks it.
 // What one may hold, where it goes and how large it is are worked out here;
 // no Electron, Node or React imports, so main, the launcher page and the
 // unit tests load it.
@@ -63,6 +71,15 @@ export interface OverlayItem {
   detail?: string;
 }
 
+/** One window in a strip of them: its name, what is said under it, and the
+ *  key its picture or its app's icon is asked for by, if it has one. */
+export interface OverlayStripWindow {
+  id: string;
+  title: string;
+  detail?: string;
+  image?: string;
+}
+
 /** What an overlay shows. */
 export type OverlayContent =
   /** A note: what happened, and how far along it is (0 to 100). */
@@ -73,10 +90,19 @@ export type OverlayContent =
       tone?: 'plain' | 'done' | 'warning';
       progress?: number;
     }
-  /** The outline of its frame: a selection, or where a window will go. */
+  /** The outline of its frame: where a window dragged to a screen's edge
+   *  will go, drawn as the snap preview. */
   | { kind: 'frame' }
   /** Rows to pick from, one of them selected. */
   | { kind: 'list'; items: OverlayItem[]; selectedId?: string }
+  /** Windows side by side, one of them selected; `pictures` says whether
+   *  their images are pictures of the windows or their apps' icons. */
+  | {
+      kind: 'windows';
+      items: OverlayStripWindow[];
+      selectedId: string;
+      pictures: boolean;
+    }
   /** Its frame cut into columns and rows, the cells of `selected` shown as
    *  covered, with a line saying what it takes. It has the keys and the
    *  pointer while it shows. */
@@ -86,7 +112,14 @@ export type OverlayContent =
       rows: number;
       selected: GridSpan;
       title: string;
-    };
+    }
+  /** Every display covered while the keyboard is locked: a title, a line
+   *  saying what to do, when it ends by itself (ms since 1970, for a count
+   *  down) and an Unlock button, which presses `LOCK_UNLOCK_ID`. */
+  | { kind: 'lock'; title: string; detail?: string; until: number };
+
+/** The id a lock's Unlock button presses with, as the service takes it. */
+export const LOCK_UNLOCK_ID = 'unlock';
 
 /** An overlay, as the service asks for it. */
 export interface OverlayView {
@@ -107,6 +140,8 @@ export const MAX_OVERLAYS = 4;
 const MAX_ID = 64;
 const MAX_LINE = 200;
 export const MAX_ITEMS = 50;
+/** The longest picture key: an app's icon key holds its bundle id. */
+const MAX_IMAGE_KEY = 300;
 /** The least and most time one that goes by itself stays. */
 const MIN_MS = 300;
 const MAX_MS = 60_000;
@@ -125,6 +160,22 @@ export const LIST_WIDTH = 320;
 export const LIST_ROW = 38;
 export const LIST_PAD = 8;
 export const LIST_ROWS = 8;
+/** A list in a frame of its own: each row (--spacing-launcher-pick-row)
+ *  and the space above and below its rows (--spacing-launcher-pick-pad),
+ *  as the service sizes the frame by. It is no wider than a list, and
+ *  scrolls past as many rows. */
+export const PICK_ROW = 28;
+export const PICK_PAD = 6;
+const PICK_HEIGHT = 2 * PICK_PAD + LIST_ROWS * PICK_ROW;
+/** A strip of windows: each window's cell, across and down
+ *  (--spacing-launcher-window and --spacing-launcher-window-tall in the
+ *  launcher's CSS), the space round the cells, and the most cells in a row
+ *  and rows shown before it scrolls. */
+export const STRIP_CELL_WIDTH = 136;
+export const STRIP_CELL_HEIGHT = 124;
+export const STRIP_PAD = 8;
+export const STRIP_ACROSS = 6;
+export const STRIP_ROWS = 3;
 /** How far a named place is from the top or the foot of the work area. */
 const EDGE_TOP = 24;
 const EDGE_BOTTOM = 96;
@@ -139,6 +190,13 @@ const isLine = (value: unknown): value is string =>
   typeof value === 'string' && value.length <= MAX_LINE;
 
 /** A whole number from 0 to `most`. */
+/** A picture's key: never a picture itself, nor a line break. */
+const isImageKey = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  value.length > 0 &&
+  value.length <= MAX_IMAGE_KEY &&
+  !/\p{C}/u.test(value);
+
 const isCount = (value: unknown, most: number): value is number =>
   typeof value === 'number' &&
   Number.isInteger(value) &&
@@ -178,6 +236,34 @@ function placeOf(value: unknown): OverlayPlace | null {
     return { at };
   }
   return null;
+}
+
+/** A strip of windows: at least one, each once, with one of them selected,
+ *  as there always is one picked while the strip shows. */
+function windowsOf(value: Record<string, unknown>): OverlayContent | null {
+  const { items, selectedId, pictures } = value;
+  if (typeof pictures !== 'boolean') return null;
+  if (!Array.isArray(items) || items.length === 0) return null;
+  if (items.length > MAX_ITEMS) return null;
+  const windows: OverlayStripWindow[] = [];
+  const seen = new Set<string>();
+  for (const item of items as unknown[]) {
+    if (!isRecord(item)) return null;
+    const { id, title, detail, image } = item;
+    if (!isId(id) || seen.has(id)) return null;
+    if (!isLine(title) || title.length === 0) return null;
+    if (detail !== undefined && !isLine(detail)) return null;
+    if (image !== undefined && !isImageKey(image)) return null;
+    seen.add(id);
+    windows.push({
+      id,
+      title,
+      ...(detail !== undefined && { detail }),
+      ...(image !== undefined && { image }),
+    });
+  }
+  if (!isId(selectedId) || !seen.has(selectedId)) return null;
+  return { kind: 'windows', items: windows, selectedId, pictures };
 }
 
 function contentOf(value: unknown): OverlayContent | null {
@@ -240,6 +326,8 @@ function contentOf(value: unknown): OverlayContent | null {
         ...(selectedId !== undefined && { selectedId }),
       };
     }
+    case 'windows':
+      return windowsOf(value);
     case 'grid': {
       const { columns, rows, selected, title } = value;
       if (!isGridSide(columns) || !isGridSide(rows)) return null;
@@ -260,6 +348,20 @@ function contentOf(value: unknown): OverlayContent | null {
         rows,
         selected: { column, row, columns: across, rows: down },
         title,
+      };
+    }
+    case 'lock': {
+      const { title, detail, until } = value;
+      if (!isLine(title) || title.length === 0) return null;
+      if (detail !== undefined && !isLine(detail)) return null;
+      if (typeof until !== 'number' || !Number.isFinite(until) || until < 0) {
+        return null;
+      }
+      return {
+        kind: 'lock',
+        title,
+        ...(detail !== undefined && { detail }),
+        until: Math.round(until),
       };
     }
     default:
@@ -289,6 +391,17 @@ export function overlayOf(data: unknown): OverlayView | null {
   ) {
     return null;
   }
+  // A lock covers every display, so it is placed nowhere in particular; it
+  // takes the pointer for its button, and stays until the lock ends.
+  if (
+    content.kind === 'lock' &&
+    (!('at' in place) ||
+      place.at !== 'centre' ||
+      clickThrough ||
+      ms !== undefined)
+  ) {
+    return null;
+  }
   if (ms !== undefined && (typeof ms !== 'number' || !Number.isFinite(ms)))
     return null;
   return {
@@ -305,11 +418,13 @@ export function overlayOf(data: unknown): OverlayView | null {
 
 /**
  * Which window an overlay needs: one on the screen's material, as the pill
- * is, for a note or a list; a clear one for an outline, so what it outlines
- * shows through it; or a clear one that takes the keys, for a grid. Only
- * one of the same kind is ever shown in another's window.
+ * is, for a note, a list or a strip of windows; a clear one for an outline, so what it outlines
+ * shows through it; a clear one that takes the keys, for a grid; or, for a
+ * lock, one on the material over the whole of each display, above even the
+ * menu bar, square and without a shadow. Only one of the same kind is ever
+ * shown in another's window.
  */
-export type OverlayKind = 'material' | 'clear' | 'grid';
+export type OverlayKind = 'material' | 'clear' | 'grid' | 'lock';
 
 export function overlayKind(view: OverlayView): OverlayKind {
   switch (view.content.kind) {
@@ -317,13 +432,28 @@ export function overlayKind(view: OverlayView): OverlayKind {
       return 'clear';
     case 'grid':
       return 'grid';
+    case 'lock':
+      return 'lock';
     default:
       return 'material';
   }
 }
 
+/** Whether an overlay is a list in a frame of its own, drawn as the frame
+ *  in shorter rows: the characters a typed name finds, under the caret. */
+export function isPickList(view: OverlayView): boolean {
+  return view.content.kind === 'list' && 'frame' in view.place;
+}
+
+/** A list's row, said in words for VoiceOver: its title, then what is
+ *  said beside it, as "😀, grinning face". */
+export function listRowLabel({ title, detail }: OverlayItem): string {
+  return detail === undefined || detail === '' ? title : `${title}, ${detail}`;
+}
+
 /** How large an overlay's content is drawn, apart from an outline or a
- *  grid, which is as large as its frame. */
+ *  grid, which is as large as its frame, and a lock, as large as each
+ *  display. */
 export function overlaySize(content: OverlayContent): {
   width: number;
   height: number;
@@ -331,6 +461,7 @@ export function overlaySize(content: OverlayContent): {
   switch (content.kind) {
     case 'frame':
     case 'grid':
+    case 'lock':
       return null;
     case 'hud':
       return { width: HUD_WIDTH, height: HUD_HEIGHT };
@@ -340,6 +471,14 @@ export function overlaySize(content: OverlayContent): {
         height:
           2 * LIST_PAD + Math.min(content.items.length, LIST_ROWS) * LIST_ROW,
       };
+    case 'windows': {
+      const count = content.items.length;
+      const rows = Math.ceil(count / STRIP_ACROSS);
+      return {
+        width: 2 * STRIP_PAD + Math.min(count, STRIP_ACROSS) * STRIP_CELL_WIDTH,
+        height: 2 * STRIP_PAD + Math.min(rows, STRIP_ROWS) * STRIP_CELL_HEIGHT,
+      };
+    }
   }
 }
 
@@ -357,17 +496,26 @@ export function overlayAnchor(
 /**
  * Where an overlay's window goes, given the pointer and the work area of
  * the display it is on. An outline or a grid is its frame, as it was
- * asked for. A
- * note or a list is in the middle of its frame, or at its named place, and
- * always whole inside the work area.
+ * asked for. A lock is placed by the displays, one window on each, and
+ * never here: given one, the work area is all this has. A list in a frame
+ * is that frame, no larger than a list, moved only as far as keeps it
+ * whole inside the work area. A note or a strip of windows is in the
+ * middle of its frame; one of those or a list at a named place is there;
+ * and each is always whole inside the work area.
  */
 export function overlayBounds(
   view: OverlayView,
   pointer: { x: number; y: number },
   area: OverlayRect,
 ): OverlayRect {
-  const size = overlaySize(view.content);
   const { place } = view;
+  const pick = 'frame' in place && isPickList(view);
+  const size = pick
+    ? {
+        width: Math.min(place.frame.width, LIST_WIDTH),
+        height: Math.min(place.frame.height, PICK_HEIGHT),
+      }
+    : overlaySize(view.content);
   if (!size) {
     // Checked as it was taken: an outline or a grid always has a frame.
     return 'frame' in place ? place.frame : area;
@@ -381,6 +529,8 @@ export function overlayBounds(
   });
   if ('frame' in place) {
     const { frame } = place;
+    // Where it was put, so a click on a row is on the frame as well.
+    if (pick) return inside(frame.x, frame.y);
     return inside(
       frame.x + (frame.width - size.width) / 2,
       frame.y + (frame.height - size.height) / 2,
@@ -402,20 +552,26 @@ export function overlayBounds(
 
 /**
  * What a press on an overlay means, from its page, which is untrusted: the
- * id of a row it lists, or null for a press anywhere else. Undefined for a
- * press that isn't taken: on one clicks go through, of a row not shown, or
- * on a grid, which says what was done on it as input instead.
+ * id of a row or a window it lists, or null for a press anywhere else. Undefined for a
+ * press that isn't taken: on one clicks go through, of a row not shown, on
+ * a grid, which says what was done on it as input instead, or on a lock
+ * anywhere but its Unlock button.
  */
 export function overlayPress(
   view: OverlayView,
   itemId: unknown,
 ): string | null | undefined {
   if (view.clickThrough || view.content.kind === 'grid') return undefined;
+  if (view.content.kind === 'lock') {
+    return itemId === LOCK_UNLOCK_ID ? LOCK_UNLOCK_ID : undefined;
+  }
   if (itemId === null) return null;
-  if (!isId(itemId) || view.content.kind !== 'list') return undefined;
-  return view.content.items.some((item) => item.id === itemId)
-    ? itemId
-    : undefined;
+  if (!isId(itemId)) return undefined;
+  if (view.content.kind !== 'list' && view.content.kind !== 'windows') {
+    return undefined;
+  }
+  const items: readonly { id: string }[] = view.content.items;
+  return items.some((item) => item.id === itemId) ? itemId : undefined;
 }
 
 /**
@@ -476,4 +632,25 @@ export function gridCoverLabel(
     selected.rows,
     rows,
   )}`;
+}
+
+/** What is left of a lock, as its count down shows it: minutes and
+ *  seconds, rounded up, so it reads 0:00 only once the time is up, and
+ *  never less. */
+export function lockLeft(until: number, now: number): string {
+  const seconds = Math.max(0, Math.ceil((until - now) / 1000));
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/** The same, in words, for VoiceOver: "1 minute 5 seconds left". */
+export function lockLeftLabel(until: number, now: number): string {
+  const seconds = Math.max(0, Math.ceil((until - now) / 1000));
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  const part = (count: number, name: string) =>
+    `${count} ${name}${count === 1 ? '' : 's'}`;
+  if (minutes === 0) return `${part(rest, 'second')} left`;
+  if (rest === 0) return `${part(minutes, 'minute')} left`;
+  return `${part(minutes, 'minute')} ${part(rest, 'second')} left`;
 }

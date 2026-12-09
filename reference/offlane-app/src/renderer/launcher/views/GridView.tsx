@@ -12,6 +12,7 @@ import type {
   GridView as Grid,
 } from 'offlane-core/shared/launcher/views';
 import {
+  cellDragsOut,
   cellItem,
   gridColumns,
   gridKeyAction,
@@ -142,9 +143,12 @@ export function GridView({
               const to = moveInGrid(sections, columns, cell?.id ?? null, move);
               if (to !== null) onSelect(to);
             } else if (keyed) {
-              // ⌘C copies the cell, not what is selected in the field.
+              // ⌘C copies the cell, not what is selected in the field. A
+              // key the cell has no such action for does nothing to it.
               event.preventDefault();
-              if (item && !event.repeat) onRun(item, keyed);
+              if (item?.actions.includes(keyed) && !event.repeat) {
+                onRun(item, keyed);
+              }
             } else if (view.filter && isKey(event, 'filter')) {
               // ⌘P: which cells to show.
               event.preventDefault();
@@ -302,6 +306,7 @@ function Cells({
                   const active = cell.id === selectedId;
                   const picture =
                     cell.image ?? (cell.icon && icons.get(cell.icon.key));
+                  const drags = cellDragsOut(cell);
                   return (
                     <div
                       key={cell.id}
@@ -317,6 +322,14 @@ function Cells({
                               element?.scrollIntoView({ block: 'nearest' })
                           : undefined
                       }
+                      draggable={drags || undefined}
+                      onDragStart={(event) => {
+                        if (!drags) return;
+                        // A drag of the file itself, which main begins, as
+                        // a found file's row is dragged out.
+                        event.preventDefault();
+                        window.launcher.dragOut(cell.id);
+                      }}
                       onMouseMove={(event) => {
                         const { clientX: x, clientY: y } = event;
                         const last = pointer.current;

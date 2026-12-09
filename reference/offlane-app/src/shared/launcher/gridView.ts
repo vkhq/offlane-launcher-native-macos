@@ -15,6 +15,10 @@ import type {
   GridKey,
   GridSection,
 } from 'offlane-core/shared/launcher/views';
+import {
+  captureOf,
+  MORE_CAPTURES_ID,
+} from 'offlane-core/shared/launcher/screenshotFinder';
 import { windowIdOf } from 'offlane-core/shared/windows/windowList';
 
 export const GRID_IPC = {
@@ -105,7 +109,11 @@ export function cellItem(
   const enter = keys.filter(
     (one) => one.keys.length === 1 && one.keys[0] === '↵',
   );
-  const actions = [...new Set([...enter, ...keys].map(({ action }) => action))];
+  const all = [...new Set([...enter, ...keys].map(({ action }) => action))];
+  // The cell that shows more is no screenshot: ↵ and a click show more, and
+  // no other key does anything to it, so ⌘Y or ⌘C on it loads nothing by
+  // mistake.
+  const actions = cell.id === MORE_CAPTURES_ID ? all.slice(0, 1) : all;
   return {
     id: cell.id,
     source: sourceOf(cell.id),
@@ -113,6 +121,13 @@ export function cellItem(
     actions,
   };
 }
+
+/** Whether a cell can be dragged out as its file: a screenshot's or a
+ *  recording's can, but not the cell that shows more, nor a character or
+ *  a window. Main still finds the file by the id, and only for a cell it
+ *  handed out. */
+export const cellDragsOut = (cell: Pick<GridCell, 'id'>) =>
+  typeof captureOf(cell.id) === 'number';
 
 /** The cell selected: the one by that id, or else the first, as the first
  *  is what is shown selected until another is chosen. */

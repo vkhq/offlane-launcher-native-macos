@@ -16,7 +16,7 @@ import type {
   LauncherSettingsState,
 } from 'offlane-core/shared/launcher/types';
 import { withGauge } from '../../shared/launcher/gauges';
-import { Row, Section, Switch } from './settingsParts';
+import { Row, Section, softButton, Switch } from './settingsParts';
 
 /** What is said under each gauge. */
 const GAUGE_NOTES: Record<GaugeId, string> = {
@@ -42,9 +42,10 @@ const ALERT_NOTES: Record<AlertId, string> = {
 };
 
 /**
- * Settings › Launcher › Menu Bar Gauges and System Alerts: which gauges
- * show in the menu bar, of those this Mac can show, and which alerts are
- * said. The core keeps both and does the measuring.
+ * Settings › Launcher › Menu Bar Gauges, the Activity Board and System
+ * Alerts: which gauges show in the menu bar, of those this Mac can show,
+ * whether the board keeps a day of history, and which alerts are said. The
+ * core keeps all three and does the measuring.
  */
 export function LauncherGauges({
   state,
@@ -80,6 +81,31 @@ export function LauncherGauges({
             </Row>
           ))
         )}
+      </Section>
+      <Section
+        title="Activity Board"
+        detail="Graphs of the processor, memory, energy, disk and network, while the launcher is on."
+      >
+        <Row label="Open Activity Board" note="A gauge’s menu opens it too.">
+          <button
+            type="button"
+            disabled={!window.activityBoard}
+            onClick={() => void window.activityBoard?.open().catch(() => {})}
+            className={softButton}
+          >
+            Open
+          </button>
+        </Row>
+        <Row
+          label="Keep a Day of History"
+          note="A reading each minute for the last 24 hours, kept in memory alone and gone when Offlane’s background part stops."
+        >
+          <Switch
+            label="Keep a day of history"
+            checked={state.activityHistory}
+            onChange={(on) => save({ activityHistory: on })}
+          />
+        </Row>
       </Section>
       <Section
         title="System Alerts"

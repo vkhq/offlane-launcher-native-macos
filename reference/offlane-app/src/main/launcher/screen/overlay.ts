@@ -2,8 +2,11 @@
 // The overlays on screen: which show, where each is, and when each goes.
 // One window an overlay, never the key window but for a grid's, each put
 // where the service asked and gone when it says, when its time is up, or
-// when the launcher is turned off. A window whose overlay has gone is kept, hidden and told
-// to show nothing, for the next of its kind, so a note shows at once.
+// when the launcher is turned off. A lock alone has one on every display,
+// so the keyboard's being locked is seen, and its Unlock button reached,
+// wherever the person looks. A window whose overlay has gone is kept,
+// hidden and told to show nothing, for the next of its kind, so a note
+// shows at once.
 // No Electron import: the windows and the displays are passed in, so unit
 // tests drive this with fakes (see overlayWindow.ts for the real ones).
 import type { GridInput } from 'offlane-core/shared/windows/grid';
@@ -44,6 +47,8 @@ export interface OverlaysDeps {
   pointer(): { x: number; y: number };
   /** The work area of the display a point is on. */
   workArea(point: { x: number; y: number }): OverlayRect;
+  /** The whole of every display, the one with the pointer first. */
+  displays(): OverlayRect[];
   /** An overlay was pressed: on a row of its list, or anywhere else. */
   pressed(id: string, itemId: string | null): void;
   /** A key or a drag on a grid, the drag's point on the screen. */
@@ -56,6 +61,8 @@ export interface OverlaysDeps {
 interface Shown {
   view: OverlayView;
   window: OverlayWindow;
+  /** A lock's windows on the other displays, made for it alone. */
+  others: OverlayWindow[];
   kind: OverlayKind;
   /** Stops the timer it goes by, if it goes by itself. */
   cancel: (() => void) | null;
@@ -91,15 +98,29 @@ export class Overlays {
       this.hide(oldest);
     }
     const window = kept?.window ?? this.take(kind);
+    // The displays may have changed since a lock was last drawn: those on
+    // the others are made afresh each time.
+    for (const other of kept?.others ?? []) other.destroy();
+    const others: OverlayWindow[] = [];
     const pointer = this.deps.pointer();
-    const area = this.deps.workArea(overlayAnchor(view.place, pointer));
-    window.setBounds(overlayBounds(view, pointer, area));
-    window.setClickThrough(view.clickThrough);
-    window.send(view);
-    window.show();
+    const displays = kind === 'lock' ? this.deps.displays() : [];
+    if (displays.length > 0) {
+      const [first, ...rest] = displays;
+      this.put(window, view, first);
+      for (const display of rest) {
+        // A lock's window never takes the keys, so it never loses them.
+        const other = this.deps.make(kind, () => {});
+        this.put(other, view, display);
+        others.push(other);
+      }
+    } else {
+      const area = this.deps.workArea(overlayAnchor(view.place, pointer));
+      this.put(window, view, overlayBounds(view, pointer, area));
+    }
     this.shown.set(view.id, {
       view,
       window,
+      others,
       kind,
       cancel:
         view.ms === undefined
@@ -117,6 +138,7 @@ export class Overlays {
     if (!gone) return;
     this.shown.delete(id);
     gone.cancel?.();
+    for (const other of gone.others) other.destroy();
     gone.window.hide();
     // Its page keeps nothing of what it showed.
     gone.window.send(null);
@@ -175,8 +197,17 @@ export class Overlays {
   private byPage(pageId: number): Shown | undefined {
     for (const shown of this.shown.values()) {
       if (shown.window.pageId === pageId) return shown;
+      if (shown.others.some((other) => other.pageId === pageId)) return shown;
     }
     return undefined;
+  }
+
+  /** Puts a window where it goes, tells it what to show, and shows it. */
+  private put(window: OverlayWindow, view: OverlayView, bounds: OverlayRect) {
+    window.setBounds(bounds);
+    window.setClickThrough(view.clickThrough);
+    window.send(view);
+    window.show();
   }
 
   /** A grid's window lost the keys to another, which leaves the grid as

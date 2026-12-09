@@ -1,34 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { FormField } from 'offlane-core/shared/launcher/views';
+import {
+  LINK_PLACEHOLDERS,
+  TEXT_PLACEHOLDERS,
+} from '../../../../shared/launcher/placeholders';
 import { Folder, InsertText } from '../../../components/icons';
 import { Menu } from './Menu';
 import { BoxButton, boxClass, inputClass } from './parts';
-
-/** What can be put in a link, and what each becomes. */
-const PLACEHOLDERS = [
-  { value: '{query}', label: 'Query', note: undefined },
-  { value: '{argument name=""}', label: 'Argument' },
-  { value: '{clipboard}', label: 'Copied Text' },
-  { value: '{browser-tab}', label: 'Browser Tab' },
-  { value: '{date}', label: 'Date' },
-  { value: '{time}', label: 'Time' },
-  { value: '{datetime}', label: 'Date and Time' },
-  { value: '{uuid}', label: 'Unique ID' },
-];
-
-/** And what can be put in a snippet's text. */
-const TEXT_PLACEHOLDERS = [
-  { value: '{clipboard}', label: 'Copied Text' },
-  { value: '{selection}', label: 'Selected Text' },
-  { value: '{browser-tab}', label: 'Browser Tab' },
-  { value: '{cursor}', label: 'Cursor Position' },
-  { value: '{argument name=""}', label: 'Argument' },
-  { value: '{date}', label: 'Date' },
-  { value: '{time}', label: 'Time' },
-  { value: '{datetime}', label: 'Date and Time' },
-  { value: '{uuid}', label: 'Unique ID' },
-];
 
 type TextFieldProps = {
   id: string;
@@ -169,7 +148,7 @@ export function TextField({
           id={`${id}-placeholders`}
           label="Placeholders"
           anchor={insertRef.current}
-          options={field.multiline ? TEXT_PLACEHOLDERS : PLACEHOLDERS}
+          options={field.multiline ? TEXT_PLACEHOLDERS : LINK_PLACEHOLDERS}
           onPick={insert}
           onClose={(back) => {
             setMenu(false);

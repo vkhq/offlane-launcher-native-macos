@@ -94,6 +94,18 @@ final class MacPasteSystem: PasteSystem {
         case .left:
             code = CGKeyCode(kVK_LeftArrow)
             flags = []
+        case .delete:
+            code = CGKeyCode(kVK_Delete)
+            flags = []
+        case .space:
+            code = CGKeyCode(kVK_Space)
+            flags = []
+        case .tab:
+            code = CGKeyCode(kVK_Tab)
+            flags = []
+        case .return:
+            code = CGKeyCode(kVK_Return)
+            flags = []
         }
         // Its own state: keys the person still holds (the hotkey's) aren't
         // added.

@@ -2,15 +2,20 @@
 // only while the panel shows, and what is done with each answer. No
 // Electron, Node or React imports, so the launcher page and the unit tests
 // load it.
-import { windowShotOf } from 'offlane-core/shared/windows/windowList';
+import {
+  cyclerShotOf,
+  windowShotOf,
+} from 'offlane-core/shared/windows/windowList';
 
 /**
  * Whether a key's picture is good only for this show: a window's thumbnail
  * is what the window showed as it was made, and its key, the system's number
- * for the window, stays the same while what the window shows changes. An
- * app's icon, or a site's, is the same all session.
+ * for the window, stays the same while what the window shows changes. So is
+ * one in Window Cycler's strip, for as long as the strip shows. An app's
+ * icon, or a site's, is the same all session.
  */
-export const forThisShow = (key: string): boolean => windowShotOf(key) !== null;
+export const forThisShow = (key: string): boolean =>
+  windowShotOf(key) !== null || cyclerShotOf(key) !== null;
 
 /** What is done with the keys of one answer. */
 export interface Answered {

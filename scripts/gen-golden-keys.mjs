@@ -63,15 +63,18 @@ writeFileSync(
     `export { spansOf } from ${from('shared/launcher/calcSpans')};`,
     `export { swatchOf } from ${from('shared/launcher/swatch')};`,
     `export { gridMoveOf, moveInGrid, GRID_PAGE_ROWS } from ${from('shared/launcher/grid')};`,
-    `export { gridColumns, gridKeyAction, cellItem, selectedCell, MAX_GRID_COLUMNS } from ${from('shared/launcher/gridView')};`,
+    `export { gridColumns, gridKeyAction, cellItem, selectedCell, cellDragsOut, MAX_GRID_COLUMNS } from ${from('shared/launcher/gridView')};`,
     `export { asksMain, fieldText } from ${from('shared/launcher/listField')};`,
-    `export { valuesToKeep, isTickList, ruledAfter, ruleCount } from ${from('shared/launcher/formRules')};`,
+    `export { valuesToKeep, isTickList, ruledAfter, ruleCount, sendsAgain } from ${from('shared/launcher/formRules')};`,
+    `export { hotkeyLabel } from ${from('shared/launcher/hotkeyLabel')};`,
+    `export { edgeTrayStateOf, edgeTrayRows, edgeTrayActOf, edgeTrayMenu, droppedPathsOf, isTrayPath, trayZone, trayBounds, menuBarHeight, trayKeyOf, EdgeTrayWatch, TRAY_HOVER_MS, TRAY_LEAVE_MS, TRAY_TICK_MS, TRAY_IDLE_TICK_MS } from ${from('shared/launcher/edgeTray')};`,
+    `export { workSessionLineOf, sessionCountdown, sessionToolTip, sessionMenuDetail, endsEarly, endEarlyQuestion, WORK_SESSION_LINKS } from ${from('shared/launcher/workSessions')};`,
     `export { forThisShow, sortAnswer } from ${from('shared/launcher/pictures')};`,
-    `export { overlayOf, overlayKind, overlaySize, overlayAnchor, overlayBounds, overlayPress, overlayInput, gridKeyOf, gridCoverLabel } from ${from('shared/launcher/overlay')};`,
+    `export { overlayOf, overlayKind, overlaySize, overlayAnchor, overlayBounds, overlayPress, overlayInput, gridKeyOf, gridCoverLabel, isPickList, listRowLabel, lockLeft, lockLeftLabel } from ${from('shared/launcher/overlay')};`,
     `export { cellAt } from 'offlane-core/shared/windows/grid';`,
     `export { gaugeLinesOf, gaugeMenuOf, gaugeTitle } from ${from('shared/launcher/gauges')};`,
     `export { gaugeMenuItems } from ${from('main/launcher/screen/gauges')};`,
-    `export { menuName, trayTitle, trayToolTip, MICS_MUTED_SIGN } from ${from('main/launcher/screen/trayMenu')};`,
+    `export { menuName, trayTitle, trayToolTip, trayText, MICS_MUTED_SIGN } from ${from('main/launcher/screen/trayMenu')};`,
   ].join('\n'),
 );
 const bundle = join(work, 'rules.mjs');
@@ -783,12 +786,16 @@ const grid = (() => {
     { cell: { id: 'window:abc-12', title: 'Mail' }, keys: [] },
     { cell: { id: 'window:ABC', title: 'Odd' }, keys: [{ keys: ['↵'], action: 'run', label: 'Run' }, { keys: ['↵'], action: 'run', label: 'Again' }] },
     { cell: { id: 'other', title: 'Other' }, keys: [{ keys: ['⌘', '↵'], action: 'run', label: 'Run' }] },
+    // The cell that shows more takes only ↵.
+    { cell: { id: 'capture:more', title: 'Show More', glyph: '…' }, keys: [{ keys: ['⌘', 'C'], action: 'copy-file', label: 'Copy' }, { keys: ['↵'], action: 'open', label: 'Open' }, { keys: ['⌘', 'Y'], action: 'quick-look', label: 'Quick Look' }] },
   ].map(({ cell, keys: k }) => ({ cell, keys: k, item: cellItem(cell, k) }));
+  const drags = ['capture:12', 'capture:more', 'capture:0', 'capture:01', 'capture:x', 'capture:', 'character:1F600', 'window:abc-12', 'capture:12345678901234567']
+    .map((id) => ({ id, drags: rules.cellDragsOut({ id }) }));
   const selected = [];
   for (const sections of layouts)
     for (const selectedId of [null, 'gone', 's4', 'b0', 'w24'])
       selected.push({ layout: layouts.indexOf(sections), selectedId, id: selectedCell(sections, selectedId)?.id ?? null });
-  return { pageRows: GRID_PAGE_ROWS, maxColumns: MAX_GRID_COLUMNS, layouts, moves, moved, columns, keys, presses, items, selected };
+  return { pageRows: GRID_PAGE_ROWS, maxColumns: MAX_GRID_COLUMNS, layouts, moves, moved, columns, keys, presses, items, selected, drags };
 })();
 
 const listField = (() => {
@@ -827,7 +834,20 @@ const formRules = (() => {
     [{ note: 'Default' }, { note: 'Also' }, {}],
     [{}],
   ].map((options) => ({ options, ruled: options.map((_, i) => ruledAfter(options, i)), count: ruleCount(options) }));
-  return { forms, menus };
+  const again = [];
+  for (const asked of [false, true])
+    for (const key of ['Enter', 'a', 'Escape'])
+      for (const meta of [false, true])
+        for (const ctrl of [false, true])
+          for (const alt of [false, true])
+            for (const shift of [false, true])
+              again.push({ asked, key, meta, ctrl, alt, shift, sends: rules.sendsAgain({ key, metaKey: meta, ctrlKey: ctrl, altKey: alt, shiftKey: shift }, asked) });
+  const accelerators = ['Control+Alt+Command+L', 'Control+Alt+Shift+Command+L', 'Shift+Control+Alt+Command+Space', 'Control+Alt+L', 'Alt+Space', 'Command+Shift+Return', 'Control+Alt+Command+Up', 'Command+Command', 'Alt+Alt', 'F5', 'Control+Shift+Alt+Command+Backspace'];
+  const hotkeys = [];
+  for (const accelerator of accelerators)
+    for (const combo of [null, { shift: false }, { shift: true }])
+      hotkeys.push({ accelerator, combo, label: rules.hotkeyLabel(accelerator, combo) });
+  return { forms, menus, again, hotkeys };
 })();
 
 // Which pictures are good only for this show, and what is done with an
@@ -855,6 +875,13 @@ const overlays = (() => {
   const list = { kind: 'list', items: Array.from({ length: 10 }, (_, i) => ({ id: `i${i}`, title: `Item ${i}`, ...(i % 2 ? { detail: `${i}` } : {}) })), selectedId: 'i3' };
   const grid = { kind: 'grid', columns: 6, rows: 4, selected: { column: 1, row: 0, columns: 3, rows: 1 }, title: 'Safari' };
   const frame = { x: 100.4, y: 50.6, width: 801.5, height: 600 };
+  const strip = (n, pictures = true) => ({
+    kind: 'windows',
+    items: Array.from({ length: n }, (_, i) => ({ id: `w${i}`, title: `Window ${i}`, ...(i % 2 ? { detail: 'Safari' } : {}), ...(i % 3 ? { image: `window-cycler:${i}` } : {}) })),
+    selectedId: n > 1 ? 'w1' : 'w0',
+    pictures,
+  });
+  const lock = { kind: 'lock', title: 'Keyboard Locked', detail: 'Wipe it down; Unlock ends it early.', until: 1765000065400.6 };
   const offered = [
     { type: 'overlay', id: 'a', place: { at: 'centre' }, content: hud, clickThrough: true, ms: 100 },
     { type: 'overlay', id: 'b', place: { at: 'top' }, content: { kind: 'hud', title: 'Muted' }, clickThrough: true, ms: 90000 },
@@ -877,6 +904,22 @@ const overlays = (() => {
     { type: 'overlay', id: 'q', place: { frame: { x: 0, y: 0, width: 0.4, height: 10 } }, content: { kind: 'frame' }, clickThrough: true },
     { type: 'overlay', id: 'r', place: { at: 'side' }, content: hud, clickThrough: true },
     { type: 'overlay', id: 's', place: { at: 'top' }, content: { kind: 'hud', title: 'x', tone: 'loud' }, clickThrough: true },
+    // Window Cycler's strip, the keyboard lock, the list under the caret.
+    { type: 'overlay', id: 't', place: { at: 'centre' }, content: strip(8), clickThrough: false },
+    { type: 'overlay', id: 'u', place: { frame }, content: strip(3, false), clickThrough: false },
+    { type: 'overlay', id: 'v', place: { at: 'centre' }, content: strip(30), clickThrough: false },
+    { type: 'overlay', id: 'w', place: { at: 'centre' }, content: lock, clickThrough: false },
+    { type: 'overlay', id: 'x', place: { frame: { x: 400, y: 300, width: 320, height: 236 } }, content: { kind: 'list', items: list.items.slice(0, 4), selectedId: 'i1' }, clickThrough: false },
+    { type: 'overlay', id: 'y', place: { frame: { x: 1300, y: 820, width: 500, height: 900 } }, content: { kind: 'list', items: list.items }, clickThrough: false },
+    // Refused.
+    { type: 'overlay', id: 'z1', place: { at: 'centre' }, content: { ...strip(2), selectedId: 'zz' }, clickThrough: false },
+    { type: 'overlay', id: 'z2', place: { at: 'centre' }, content: { ...strip(2), pictures: 'yes' }, clickThrough: false },
+    { type: 'overlay', id: 'z3', place: { at: 'centre' }, content: { ...strip(1), items: [{ id: 'w0', title: 'A', image: 'a\nb' }] }, clickThrough: false },
+    { type: 'overlay', id: 'z4', place: { at: 'top' }, content: lock, clickThrough: false },
+    { type: 'overlay', id: 'z5', place: { at: 'centre' }, content: lock, clickThrough: true },
+    { type: 'overlay', id: 'z6', place: { at: 'centre' }, content: lock, clickThrough: false, ms: 5000 },
+    { type: 'overlay', id: 'z7', place: { at: 'centre' }, content: { ...lock, until: -1 }, clickThrough: false },
+    { type: 'overlay', id: 'z8', place: { at: 'centre' }, content: { kind: 'windows', items: [], selectedId: 'w0', pictures: true }, clickThrough: false },
   ];
   const area = { x: 0, y: 25, width: 1440, height: 875 };
   const pointers = [{ x: 700, y: 400 }, { x: 1430, y: 890 }, { x: -5, y: 30 }];
@@ -889,7 +932,8 @@ const overlays = (() => {
         kind: overlayKind(view),
         anchor: overlayAnchor(view.place, pointers[0]),
         bounds: pointers.map((pointer) => overlayBounds(view, pointer, area)),
-        presses: [null, 'i3', 'i9', 'zz', 7].map((itemId) => ({ itemId, press: overlayPress(view, itemId) === undefined ? 'none' : overlayPress(view, itemId) })),
+        pick: rules.isPickList(view),
+        presses: [null, 'i3', 'i9', 'zz', 7, 'w2', 'unlock'].map((itemId) => ({ itemId, press: overlayPress(view, itemId) === undefined ? 'none' : overlayPress(view, itemId) })),
         inputs: [
           { key: 'left', shift: true },
           { key: 'enter' },
@@ -912,7 +956,12 @@ const overlays = (() => {
   const cells = [
     { x: 0, y: 0 }, { x: 799, y: 599 }, { x: 800, y: 600 }, { x: -10, y: 300 }, { x: 133.4, y: 150 }, { x: 133.5, y: 149.9 },
   ].map((point) => ({ point, cell: cellAt({ x: 0, y: 0, width: 800, height: 600 }, { columns: 6, rows: 4 }, point) }));
-  return { views, keys, labels, cells };
+  const t0 = 1765000000000;
+  const lockTimes = [65400.6, 65000, 60000, 59001, 1000, 1, 0, -5000, 3600000, 61000].map((left) => ({
+    until: t0 + left, now: t0, left: rules.lockLeft(t0 + left, t0), label: rules.lockLeftLabel(t0 + left, t0),
+  }));
+  const rowLabels = [{ title: '😀', detail: 'grinning face' }, { title: 'A' }, { title: 'B', detail: '' }].map((item) => ({ ...item, label: rules.listRowLabel(item) }));
+  return { views, keys, labels, cells, lockTimes, rowLabels };
 })();
 
 // The menu bar's gauges, their menus, and the names and sign the menu
@@ -937,7 +986,7 @@ const menuBar = (() => {
     ['battery', { id: 'cpu', title: 'CPU', lines: [], apps: [] }],
   ].map(([id, data]) => {
     const menu = gaugeMenuOf(data, id);
-    const items = gaugeMenuItems(id, menu, { testConnection() {}, openSettings() {} }).map(({ type, label, enabled, click }) => ({
+    const items = gaugeMenuItems(id, menu, { testConnection() {}, openSettings() {}, openBoard() {} }).map(({ type, label, enabled, click }) => ({
       type: type ?? 'normal',
       ...(label !== undefined && { label: label.replaceAll('&&', '&') }),
       enabled: enabled ?? true,
@@ -945,7 +994,7 @@ const menuBar = (() => {
     }));
     return { id, data, menu, items };
   });
-  const unread = gaugeMenuItems('battery', null, { testConnection() {}, openSettings() {} }).map(({ type, label }) => ({ type: type ?? 'normal', label }));
+  const unread = gaugeMenuItems('battery', null, { testConnection() {}, openSettings() {}, openBoard() {} }).map(({ type, label }) => ({ type: type ?? 'normal', label }));
   const names = ['Short', 'A Very Long Name Of A Timer That Goes On And On', '😀'.repeat(45), 'x'.repeat(40), 'y'.repeat(41)].map((name) => ({
     name,
     short: menuName(name).replaceAll('&&', '&'),
@@ -959,12 +1008,134 @@ const menuBar = (() => {
     sign: MICS_MUTED_SIGN,
     titlesBeside: [['', false], ['', true], ['4:59', true]].map(([text, muted]) => ({ text, muted, title: trayTitle(text, muted) })),
     toolTips: [false, true].map((muted) => ({ muted, tip: trayToolTip('Offlane Launcher', muted) })),
+    sessions: (() => {
+      const now = 1765000000000;
+      const raw = [
+        { goal: 'Write the report', list: 'Social', onBreak: false, until: now + 25 * 60000 + 300, endsAt: now + 25 * 60000, left: 25 * 60000 },
+        { goal: 'Write the report', list: '', onBreak: true, until: now + 4 * 60000 + 59000, endsAt: now + 30 * 60000, left: 20 * 60000 },
+        { goal: 'G'.repeat(300), list: 'L'.repeat(100), onBreak: false, until: now + 3723000, endsAt: now, left: 0 },
+        { goal: 'Late', list: '', onBreak: false, until: now - 1000, endsAt: now, left: 0 },
+        { goal: '', list: '', onBreak: false, until: 1, endsAt: 1, left: 1 },
+        { goal: 'x', list: 3, onBreak: false, until: 1, endsAt: 1, left: 1 },
+        { goal: 'x', list: '', onBreak: false, until: -1, endsAt: 1, left: 1 },
+        null,
+        'session',
+      ];
+      return raw.map((given) => {
+        const line = rules.workSessionLineOf(given) ?? null;
+        return {
+          given,
+          line,
+          ...(line && {
+            now,
+            countdown: rules.sessionCountdown(line, now),
+            toolTip: rules.sessionToolTip(line, now),
+            detail: rules.sessionMenuDetail(line),
+            early: rules.endsEarly(line),
+            question: rules.endEarlyQuestion(line),
+            text: rules.trayText({ said: null, session: line, timerEnds: now + 90000 }, now),
+            textAlone: rules.trayText({ said: null, session: line, timerEnds: null }, now),
+            tips: [false, true].map((muted) => trayToolTip('Offlane Launcher', muted, line, now)),
+          }),
+        };
+      });
+    })(),
+    texts: [
+      { said: 'Copied', session: null, timerEnds: 1000 },
+      { said: null, session: null, timerEnds: 61000 },
+      { said: null, session: null, timerEnds: null },
+    ].map((given) => ({ ...given, now: 0, text: rules.trayText(given, 0) })),
+    links: rules.WORK_SESSION_LINKS,
+  };
+})();
+
+// The Top-Edge Tray: what the core may say of it, where its hot zone and
+// window are, when it opens and closes, its rows, menus and keys, and what
+// its page may ask (edgeTray.ts).
+const edgeTray = (() => {
+  const item = (id, more = {}) => ({ id, name: `${id}.pdf`, path: `/Users/me/Desktop/${id}.pdf`, ...more });
+  const tools = [{ id: 'compress', title: 'Compress' }, { id: 'resize', title: 'Resize Images' }];
+  const states = [
+    { on: true, items: [item('a'), item('b', { missing: true, sendTo: tools }), item('c', { sendTo: tools })] },
+    { on: false, items: [] },
+    { on: true, items: [item('a', { extra: 1 })] },
+    // Refused.
+    { on: 'yes', items: [] },
+    { on: true, items: [item('a'), item('a')] },
+    { on: true, items: [item('a', { path: 'relative/a.pdf' })] },
+    { on: true, items: [item('a', { path: '/Users/me/../a.pdf' })] },
+    { on: true, items: [item('a', { missing: false })] },
+    { on: true, items: [item('a', { sendTo: [{ id: 'x', title: '' }] })] },
+    { on: true, items: [item('', {})] },
+    { on: true, items: [item('a', { name: '' })] },
+    null,
+  ].map((given) => ({ given, state: rules.edgeTrayStateOf(given) }));
+  const held = states[0].state;
+  const icons = new Map([['/Users/me/Desktop/a.pdf', 'data:image/png;base64,AA=='], ['/Users/me/Desktop/b.pdf', 'data:image/png;base64,BB==']]);
+  const rows = rules.edgeTrayRows(held, icons);
+  const menus = held.items.map((one) => ({ id: one.id, menu: rules.edgeTrayMenu(one) }));
+  const acts = [
+    { do: 'open', id: 'a' }, { do: 'open', id: 'b' }, { do: 'open', id: 'zz' },
+    { do: 'menu', id: 'b' }, { do: 'dragOut', ids: ['a', 'c', 'a'] }, { do: 'dragOut', ids: ['a', 'b'] }, { do: 'dragOut', ids: [] },
+    { do: 'remove', ids: ['b'] }, { do: 'remove', ids: ['zz'] }, { do: 'clear' }, { do: 'hide' }, { do: 'fly' }, 'open',
+  ].map((given) => ({ given, act: rules.edgeTrayActOf(given, held), whenEmpty: rules.edgeTrayActOf(given, { on: true, items: [] }) }));
+  const drops = [['/a', '/b', '/a'], [], ['a'], ['/x/../y'], [1], Array.from({ length: 101 }, (_, i) => `/f${i}`), 'x']
+    .map((given) => ({ given, paths: rules.droppedPathsOf(given) }));
+  const displays = [
+    { bounds: { x: 0, y: 0, width: 1512, height: 982 }, workArea: { x: 0, y: 38, width: 1512, height: 944 } },
+    { bounds: { x: 1512, y: -200, width: 2560, height: 1440 }, workArea: { x: 1512, y: -175, width: 2560, height: 1340 } },
+    { bounds: { x: 0, y: 0, width: 1440, height: 900 }, workArea: { x: 0, y: 0, width: 1440, height: 900 } },
+    { bounds: { x: 0, y: 0, width: 200, height: 300 }, workArea: { x: 0, y: 100, width: 200, height: 200 } },
+  ];
+  const places = displays.map((display) => ({
+    display,
+    menuBar: rules.menuBarHeight(display),
+    zone: rules.trayZone(display),
+    bounds: [0, 1, 3, 6, 9].map((count) => ({ count, bounds: rules.trayBounds(display, count) })),
+  }));
+  const keys = ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'Delete', 'Escape', 'a', 'Tab'].map((key) => ({ key, does: rules.trayKeyOf(key) }));
+  // The watch, a look at a time: [ms, buttons, dragCount, x, y, count, held, trayShown].
+  const zone = rules.trayZone(displays[0]);
+  const tray = rules.trayBounds(displays[0], 2);
+  const inZone = { x: zone.x + 10, y: zone.y + 5 };
+  const inTray = { x: tray.x + 20, y: tray.y + 20 };
+  const away = { x: 100, y: 600 };
+  const scripts = {
+    // A drag that begins away and reaches the zone opens it; let go on the
+    // tray, it stays; the pointer away, it closes after a while.
+    drag: [[0, 0, 5, away, 0], [50, 1, 5, away, 0], [100, 1, 6, away, 0], [150, 1, 6, inZone, 0], [200, 1, 6, inTray, 0], [250, 0, 6, inTray, 1], [300, 0, 6, away, 1], [700, 0, 6, away, 1], [1000, 0, 6, away, 1], [1100, 0, 6, inZone, 0]],
+    // A press with no drag (a window moved) doesn't open it.
+    noDrag: [[0, 0, 3, away, 0], [50, 1, 3, inZone, 0], [500, 1, 3, inZone, 0], [550, 0, 3, inZone, 0]],
+    // Resting on the zone opens it only while it holds files.
+    hover: [[0, 0, 1, inZone, 2], [300, 0, 1, inZone, 2], [400, 0, 1, inZone, 2], [450, 0, 1, inZone, 2], [500, 0, 1, away, 2], [1300, 0, 1, away, 2]],
+    hoverEmpty: [[0, 0, 1, inZone, 0], [1000, 0, 1, inZone, 0]],
+    // A press that began between looks, with the drag already begun.
+    between: [[0, 0, 7, away, 0], [50, 1, 8, inZone, 0]],
+    // Held open (its menu): it stays though the pointer is away.
+    heldOpen: [[0, 0, 1, inZone, 2], [400, 0, 1, inZone, 2], [450, 0, 1, away, 2, true], [2000, 0, 1, away, 2, true], [2050, 0, 1, away, 2], [2800, 0, 1, away, 2]],
+  };
+  const watches = Object.fromEntries(Object.entries(scripts).map(([name, looks]) => {
+    const watch = new rules.EdgeTrayWatch();
+    let shown = false;
+    const steps = looks.map(([ms, buttons, dragCount, pointer, count, heldOpen = false]) => {
+      const look = { ms, buttons, dragCount, pointer, zone, tray: shown ? tray : null, count, held: heldOpen };
+      const step = watch.look(look);
+      if (step === 'open') shown = true;
+      if (step === 'close') shown = false;
+      return { ms, buttons, dragCount, pointer, count, held: heldOpen, wasShown: look.tray !== null, step, dragging: watch.dragging, next: watch.nextTick({ ...look, tray: shown ? tray : null }) };
+    });
+    return [name, { zone, tray, steps }];
+  }));
+  return {
+    states, rows, menus, acts, drops, places, keys, watches,
+    times: { hover: rules.TRAY_HOVER_MS, leave: rules.TRAY_LEAVE_MS, tick: rules.TRAY_TICK_MS, idle: rules.TRAY_IDLE_TICK_MS },
   };
 })();
 
 const golden = {
   generatedBy: 'scripts/gen-golden-keys.mjs',
   overlays,
+  edgeTray,
   menuBar,
   pictures,
   grid,

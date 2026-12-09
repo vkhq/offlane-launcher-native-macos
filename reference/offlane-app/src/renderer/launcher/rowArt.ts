@@ -442,6 +442,67 @@ const tabMarks: readonly Mark[] = [
   ['cut', 'M6.5 11h9M6.5 14h6', 1.4],
 ];
 
+/** A target, for what a work session is aimed at. */
+const targetMarks: readonly Mark[] = [
+  ['white', circle(11, 11, 7.5)],
+  ['cut', circle(11, 11, 4.25), 1.6],
+  ['cut', circle(11, 11, 1.5)],
+];
+
+/** A display with the sun on it, for how bright it is. */
+const brightnessMarks: readonly Mark[] = (() => {
+  let rays = '';
+  for (let step = 0; step < 8; step += 1) {
+    const angle = (step * Math.PI) / 4;
+    const at = (r: number) =>
+      `${(11 + r * Math.cos(angle)).toFixed(2)} ${(11 + r * Math.sin(angle)).toFixed(2)}`;
+    rays += `M${at(3.4)}L${at(4.4)}`;
+  }
+  return [
+    ['white', screen],
+    ['cut', circle(11, 11, 2)],
+    ['cut', rays, 1.3],
+  ] as const satisfies Mark[];
+})();
+
+/** A list with a dot before each line, for the apps and sites a work
+ *  session keeps away. */
+const listMarks: readonly Mark[] = [
+  ['white', rect(4.25, 4.25, 13.5, 13.5, 2.5)],
+  ['cut', 'M7.5 8h.01M7.5 11h.01M7.5 14h.01', 1.9],
+  ['cut', 'M10 8h4.75M10 11h4.75M10 14h3', 1.4],
+];
+
+/** A writing pad: its sheet, the binding across its top and lines of text. */
+const padMarks: readonly Mark[] = [
+  ['white', rect(5, 3.5, 12, 15, 2.25)],
+  ['cut', 'M5 7h12', 1.3],
+  ['cut', 'M8 10.25h6M8 13h6M8 15.75h3.5', 1.4],
+];
+
+/** Two windows put away on a shelf, for the session shelved. */
+const shelfMarks: readonly Mark[] = [
+  ['white', rect(4, 4.5, 6.5, 9, 1.6) + rect(12, 7, 6, 6.5, 1.6)],
+  ['white', 'M3 16.25h16', 2],
+  ['soft', 'M5.5 16.25v2.25M16.5 16.25v2.25', 1.6],
+];
+
+/** A display with its notch, and the tray that opens under it. */
+const edgeTrayMarks: readonly Mark[] = [
+  ['soft', screen],
+  ['white', 'M9 6.25h4', 1.5],
+  ['white', rect(6, 8.5, 10, 6.5, 1.8)],
+  ['cut', 'M8.5 11.75h5', 1.4],
+];
+
+/** A keyboard with a sparkle over it: wiped clean while it is locked. */
+const wipeMarks: readonly Mark[] = [
+  ['white', rect(2.5, 8, 17, 10, 2.2)],
+  ['cut', 'M5.5 11h.01M8.25 11h.01M11 11h.01M13.75 11h.01M16.5 11h.01', 1.7],
+  ['cut', 'M7 14.75h8', 1.6],
+  ['white', spark(16.75, 4.25, 2.6)],
+];
+
 /** Each command's. */
 export const commandArt: Record<CommandId, RowArt> = {
   'command:open-offlane': {
@@ -812,6 +873,71 @@ export const commandArt: Record<CommandId, RowArt> = {
     tile: 'system',
     marks: notesMarks,
     badge: 'cross',
+  },
+  // Work Sessions: started, looked at, paused for a break and back, ended,
+  // a list of what is kept away made, and the sessions kept forgotten.
+  'command:start-work-session': {
+    tile: 'timer',
+    marks: targetMarks,
+    badge: 'play',
+  },
+  'command:work-session': { tile: 'timer', marks: targetMarks },
+  'command:work-session-break': {
+    tile: 'timer',
+    marks: targetMarks,
+    badge: 'pause',
+  },
+  'command:work-session-resume': {
+    tile: 'timer',
+    marks: targetMarks,
+    badge: 'play',
+  },
+  'command:end-work-session': {
+    tile: 'timer',
+    marks: targetMarks,
+    badge: 'cross',
+  },
+  'command:new-work-list': { tile: 'timer', marks: listMarks, badge: 'plus' },
+  'command:clear-work-history': {
+    tile: 'timer',
+    marks: clockMarks,
+    badge: 'cross',
+  },
+  // Everything open shelved, looked at, brought back and forgotten.
+  'command:shelve-everything': {
+    tile: 'system',
+    marks: shelfMarks,
+    badge: 'down',
+  },
+  'command:shelf': { tile: 'system', marks: shelfMarks },
+  'command:restore-shelf': {
+    tile: 'system',
+    marks: shelfMarks,
+    badge: 'cycle',
+  },
+  'command:forget-shelf': {
+    tile: 'system',
+    marks: shelfMarks,
+    badge: 'cross',
+  },
+  // The Top-Edge Tray, and emptied.
+  'command:edge-tray': { tile: 'files', marks: edgeTrayMarks },
+  'command:clear-edge-tray': {
+    tile: 'files',
+    marks: edgeTrayMarks,
+    badge: 'cross',
+  },
+  'command:wipe-down-lock': { tile: 'system', marks: wipeMarks },
+  // An external display made brighter or dimmer.
+  'command:brighter-display': {
+    tile: 'system',
+    marks: brightnessMarks,
+    badge: 'plus',
+  },
+  'command:dimmer-display': {
+    tile: 'system',
+    marks: brightnessMarks,
+    badge: 'minus',
   },
   ...windowCommandArt,
   'command:window-restore': {
@@ -1275,6 +1401,7 @@ export const otherArt = {
   menu: { tile: 'system', marks: menuMarks },
   window: { tile: 'system', marks: windowsMarks },
   windowLayout: { tile: 'system', marks: middleWindow },
+  pad: { tile: 'text', marks: padMarks },
   travel: {
     tile: 'images',
     marks: [
