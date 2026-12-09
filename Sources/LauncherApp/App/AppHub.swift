@@ -76,7 +76,12 @@ final class AppHub: ScreenHost {
         settingsModel.onLogin = { state in screen.report(Contract.LauncherScreenContext(openAtLogin: Self.login(state))) }
         panel.views.onRecording = { [weak self] on in self?.recording(on) }
         driver.onNotice = { [weak self] text in self?.notice(text) }
-        panelCore.effects.onMenuBarNote = { [weak self] text in self?.notice(text) }
+        // Beside the menu bar icon for a while, as the reference's tray
+        // does; in a notice where the icon isn't shown.
+        panelCore.effects.onMenuBarNote = { [weak self] text in
+            guard let self else { return }
+            if self.menuBar.statusItem.isVisible { self.menuBar.say(text) } else { self.notice(text) }
+        }
         panel.showOn = { [weak self] in self?.current?.showOn.rawValue ?? "cursor" }
         panel.frontWindow = { FrontApp.frontWindowFrame() }
         // The walkthrough's own controls: its hotkey is set as Settings'
@@ -118,7 +123,7 @@ final class AppHub: ScreenHost {
         link.onEvent.append { [weak self] topic, data in
             guard let self, !self.screen.event(topic, data: data) else { return }
             if topic == "launcher:menu", let state = try? data.decode(Contract.LauncherMenuState.self) {
-                self.menuBar.take(Contract.LauncherMenu(state))
+                self.menuBar.take(state)
                 return
             }
             if topic == "launcher:gauges" {
@@ -227,10 +232,58 @@ final class AppHub: ScreenHost {
             call { _ = try await connection.call(Contract.Methods.DeepLink.self, Contract.DeepLinkParams(url: MenuBarMenu.stopAwakeLink)) }
         case .testConnection:
             call { _ = try await connection.call(Contract.Methods.TestConnection.self, Contract.Nothing()) }
+        case .activityBoard:
+            // The board is a window of Offlane's own: Offlane comes forward,
+            // as a page of its window does (the core has no link to it).
+            if !OfflaneApp.open() { notice("Couldn’t find Offlane") }
+        case .workSession(let session):
+            call { _ = try await connection.call(Contract.Methods.DeepLink.self, Contract.DeepLinkParams(url: WorkSession.link(session))) }
+        case .endWorkSession(let early):
+            endWorkSession(early: early)
         case .settings:
             showSettings()
         case .quit:
             NSApp.terminate(nil)
+        }
+    }
+
+    /// Ends the work session from the menu bar: with work left, once the
+    /// person has said so (Keep Working is what ↵ and Esc press), and then
+    /// again if the core still has it running, as it asks to be asked twice.
+    private func endWorkSession(early: Bool) {
+        let connection = link.connection
+        let end: @MainActor () async throws -> Void = {
+            _ = try await connection.call(Contract.Methods.DeepLink.self, Contract.DeepLinkParams(url: WorkSession.endLink))
+        }
+        guard early else { return call(end) }
+        // Ended meanwhile: nothing left to ask about.
+        guard let session = WorkSession.line(menuBar.listed?.workSession) else { return }
+        let question = WorkSession.endEarlyQuestion(session)
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = question.message
+        alert.informativeText = question.detail
+        let endButton = alert.addButton(withTitle: question.buttons[0])
+        let keep = alert.addButton(withTitle: question.buttons[1])
+        endButton.keyEquivalent = ""
+        keep.keyEquivalent = "\r"
+        NSApp.activate()
+        // Esc keeps working too.
+        let escape = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.keyCode == 53 else { return event }
+            NSApp.stopModal(withCode: .alertSecondButtonReturn)
+            return nil
+        }
+        let answer = alert.runModal()
+        if let escape { NSEvent.removeMonitor(escape) }
+        guard answer == .alertFirstButtonReturn else { return }
+        let hotkey = hotkeys.wanted[.launcher]
+        call {
+            try await end()
+            // Asked afresh rather than from the menu last told: a session
+            // that ended meanwhile isn't ended twice.
+            let now = try await connection.call(Contract.Methods.Menu.self, Contract.MenuParams(hotkey: hotkey))
+            if WorkSession.line(now.workSession) != nil { try await end() }
         }
     }
 

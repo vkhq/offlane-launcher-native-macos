@@ -17,7 +17,9 @@ public protocol OverlayWindow: AnyObject {
 /// where it goes, how long it stays, and what is told of a press or a
 /// grid's input. At most four show; one more takes the oldest's place. A
 /// window let go is kept for the next of its kind (one of each), so
-/// showing one is quick. The reference's `Overlays`, as the screen does it.
+/// showing one is quick. A lock alone has a window on every display, so the
+/// keyboard's being locked is seen, and its Unlock button reached, wherever
+/// the person looks. The reference's `Overlays`, as the screen does it.
 @MainActor
 public final class Overlays {
     public struct Deps {
@@ -27,6 +29,8 @@ public final class Overlays {
         public var pointer: @MainActor () -> OverlayRules.Point
         /// The work area of the display a point is on.
         public var workArea: @MainActor (OverlayRules.Point) -> OverlayRules.Rect
+        /// The whole of every display, the one with the pointer first.
+        public var displays: @MainActor () -> [OverlayRules.Rect]
         public var pressed: @MainActor (_ id: String, _ itemId: String?) -> Void
         public var input: @MainActor (_ id: String, _ input: Contract.GridInput) -> Void
         /// Runs a closure after a time; gives back what cancels it.
@@ -36,6 +40,7 @@ public final class Overlays {
             make: @escaping @MainActor (OverlayRules.Kind, @escaping @MainActor () -> Void) -> OverlayWindow,
             pointer: @escaping @MainActor () -> OverlayRules.Point,
             workArea: @escaping @MainActor (OverlayRules.Point) -> OverlayRules.Rect,
+            displays: @escaping @MainActor () -> [OverlayRules.Rect] = { [] },
             pressed: @escaping @MainActor (String, String?) -> Void,
             input: @escaping @MainActor (String, Contract.GridInput) -> Void,
             later: (@MainActor (Double, @escaping @MainActor () -> Void) -> (() -> Void))? = nil
@@ -43,6 +48,7 @@ public final class Overlays {
             self.make = make
             self.pointer = pointer
             self.workArea = workArea
+            self.displays = displays
             self.pressed = pressed
             self.input = input
             self.later = later ?? Overlays.clock
@@ -52,6 +58,8 @@ public final class Overlays {
     private struct Shown {
         var view: Contract.OverlayView
         var window: OverlayWindow
+        /// A lock's windows on the other displays, made for it alone.
+        var others: [OverlayWindow] = []
         var kind: OverlayRules.Kind
         var cancel: (() -> Void)?
     }
@@ -90,13 +98,25 @@ public final class Overlays {
         kept?.cancel?()
         if kept == nil, shown.count >= OverlayRules.maxOverlays, let oldest = shown.first { hide(oldest.id) }
         let window = kept?.window ?? take(kind)
+        // The displays may have changed since a lock was last drawn: those
+        // on the others are made afresh each time.
+        for other in kept?.others ?? [] { other.destroy() }
+        var others: [OverlayWindow] = []
         let pointer = deps.pointer()
-        let area = deps.workArea(OverlayRules.anchor(view.place, pointer: pointer))
-        window.setBounds(OverlayRules.bounds(view, pointer: pointer, area: area))
-        window.setClickThrough(view.clickThrough)
-        window.send(view)
-        window.show()
-        var entry = Shown(view: view, window: window, kind: kind, cancel: nil)
+        let displays = kind == .lock ? deps.displays() : []
+        if let first = displays.first {
+            put(window, view, first)
+            for display in displays.dropFirst() {
+                // A lock's window never takes the keys, so never loses them.
+                let other = deps.make(kind) {}
+                put(other, view, display)
+                others.append(other)
+            }
+        } else {
+            let area = deps.workArea(OverlayRules.anchor(view.place, pointer: pointer))
+            put(window, view, OverlayRules.bounds(view, pointer: pointer, area: area))
+        }
+        var entry = Shown(view: view, window: window, others: others, kind: kind, cancel: nil)
         if let ms = view.ms {
             entry.cancel = deps.later(ms) { [weak self] in
                 guard let self, self.find(view.id)?.view == view else { return }
@@ -111,10 +131,19 @@ public final class Overlays {
         return true
     }
 
+    /// Puts a window where it goes, tells it what to show, and shows it.
+    private func put(_ window: OverlayWindow, _ view: Contract.OverlayView, _ bounds: OverlayRules.Rect) {
+        window.setBounds(bounds)
+        window.setClickThrough(view.clickThrough)
+        window.send(view)
+        window.show()
+    }
+
     public func hide(_ id: String) {
         guard let at = shown.firstIndex(where: { $0.id == id }) else { return }
         let gone = shown.remove(at: at).shown
         gone.cancel?()
+        for other in gone.others { other.destroy() }
         gone.window.hide()
         gone.window.send(nil)
         if spare[gone.kind] != nil {
@@ -140,7 +169,7 @@ public final class Overlays {
     /// that takes it; true if told.
     @discardableResult
     public func pressed(in window: OverlayWindow, itemId: String?) -> Bool {
-        guard let entry = shown.first(where: { $0.shown.window === window })?.shown,
+        guard let entry = shown.first(where: { $0.shown.window === window || $0.shown.others.contains { $0 === window } })?.shown,
               let press = OverlayRules.press(entry.view, itemId: itemId)
         else { return false }
         deps.pressed(entry.view.id, press)

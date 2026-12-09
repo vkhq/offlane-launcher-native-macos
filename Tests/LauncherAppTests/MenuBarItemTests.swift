@@ -113,6 +113,36 @@ final class MenuBarItemTests: XCTestCase {
         XCTAssertFalse(item.menu.items.contains { $0.title == "Unmute All Microphones" })
     }
 
+    /// A work session under way: its countdown beside the icon with the
+    /// next timer's time left, the tooltip saying whose it is, its section
+    /// in the menu, and a note in their place for a while.
+    func testTheWorkSessionsCountdownAndMenu() throws {
+        let item = MenuBarItem()
+        defer { NSStatusBar.system.removeStatusItem(item.statusItem) }
+        var commands: [MenuBarMenu.Command] = []
+        item.onCommand = { commands.append($0) }
+        let now = Date().timeIntervalSince1970 * 1000
+        var menu = FakeScenario.sampleMenu
+        menu.workSession = Contract.WorkSessionLine(
+            goal: "Write the report", list: "Social", onBreak: false, until: now + 25 * 60_000 + 500,
+            endsAt: now + 25 * 60_000, left: 25 * 60_000)
+        item.take(menu, nextTimer: now + 90_500)
+        let button = try XCTUnwrap(item.statusItem.button)
+        XCTAssertTrue(button.title.hasPrefix(" 25:0"), button.title)
+        XCTAssertTrue(button.title.hasSuffix("  1:31"), button.title)
+        XCTAssertEqual(button.toolTip, "Offlane Launcher: Work Session, 25 min left")
+        let titles = Self.titles(item.menu)
+        XCTAssertTrue(titles.contains("Work Session"))
+        XCTAssertTrue(titles.contains("25 min left, keeping away Social"))
+        let end = try XCTUnwrap(item.menu.items.first { $0.title == "End Work Session…" })
+        _ = end.target?.perform(end.action, with: end)
+        XCTAssertEqual(commands, [.endWorkSession(early: true)])
+        item.say("Copied")
+        XCTAssertEqual(button.title, " Copied")
+        item.take(FakeScenario.sampleMenu)
+        XCTAssertFalse(Self.titles(item.menu).contains("Work Session"))
+    }
+
     /// The gauges: an item each, in the core's order, saying its name and
     /// reading; its menu as the core answers, with Test Connection for the
     /// network's.

@@ -30,6 +30,10 @@ struct OverlaysTests {
     @MainActor final class Rig {
         var made: [FakeOverlayWindow] = []
         var told: [String] = []
+        var displays = [
+            OverlayRules.Rect(x: 0, y: 0, width: 1440, height: 900),
+            OverlayRules.Rect(x: 1440, y: 0, width: 1920, height: 1080),
+        ]
         var timers: [(ms: Double, run: @MainActor () -> Void, cancelled: Bool)] = []
         lazy var overlays = Overlays(Overlays.Deps(
             make: { [unowned self] kind, lost in
@@ -39,6 +43,7 @@ struct OverlaysTests {
             },
             pointer: { OverlayRules.Point(x: 700, y: 400) },
             workArea: { _ in OverlayRules.Rect(x: 0, y: 25, width: 1440, height: 875) },
+            displays: { [unowned self] in self.displays },
             pressed: { [unowned self] id, item in self.told.append("pressed \(id) \(item ?? "-")") },
             input: { [unowned self] id, input in
                 self.told.append("input \(id) \(input.key?.rawValue ?? input.drag?.rawValue ?? "?") \(input.x ?? -1) \(input.y ?? -1)")
@@ -138,5 +143,29 @@ struct OverlaysTests {
         #expect(rig.told == ["pressed l b", "pressed l -", "input g start 110.0 71.0", "input g escape -1.0 -1.0"])
         rig.overlays.hideAll()
         #expect(rig.overlays.ids.isEmpty)
+    }
+
+    static func lock(_ id: String) -> Contract.OverlayView {
+        Contract.OverlayView(
+            id: id, place: Contract.OverlayPlace(at: "centre"),
+            content: .lock(Contract.OverlayContentLock(title: "Keyboard Locked", until: 60_000)),
+            clickThrough: false)
+    }
+
+    @Test func aLockCoversEveryDisplayAndItsButtonWorksOnAny() {
+        let rig = Rig()
+        rig.overlays.show(Self.lock("k"))
+        #expect(rig.made.map(\.kind) == [.lock, .lock])
+        #expect(rig.made.map(\.bounds) == rig.displays)
+        #expect(rig.overlays.pressed(in: rig.made[1], itemId: OverlayRules.lockUnlockId))
+        #expect(!rig.overlays.pressed(in: rig.made[1], itemId: nil))
+        #expect(rig.told == ["pressed k unlock"])
+        // Shown again on one display, the other's window goes.
+        rig.displays = [rig.displays[0]]
+        rig.overlays.show(Self.lock("k"))
+        #expect(rig.made.count == 2)
+        #expect(rig.made[1].log.last == "destroy")
+        rig.overlays.hide("k")
+        #expect(rig.made[0].log.last == "send nil")
     }
 }

@@ -82,32 +82,94 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
 
     /// The core's answer: drawn if it changed anything (the menu may still
     /// be open).
-    func take(_ answer: Contract.LauncherMenu) {
-        setMicsMuted(answer.micsMuted == true)
+    func take(_ answer: Contract.LauncherMenu, nextTimer: Double? = nil) {
+        if let nextTimer { timerEnds = nextTimer > 0 ? nextTimer : nil }
+        micsMuted = answer.micsMuted == true
+        session = WorkSession.line(answer.workSession)
+        if answer.timers.isEmpty { timerEnds = nil }
+        updateBeside()
         guard answer != listed else { return }
         listed = answer
         rebuild()
     }
 
-    /// The red "Mic Off" beside the icon while every microphone is muted
-    /// (in the menu bar's own font, as the title a menu bar item takes),
-    /// and the tooltip that says so.
+    /// The menu as `launcher:menu` tells it, with when the next timer ends.
+    func take(_ state: Contract.LauncherMenuState) {
+        timerEnds = state.nextTimer.flatMap { $0 > 0 ? $0 : nil }
+        take(Contract.LauncherMenu(state))
+    }
+
+    /// The red "Mic Off" beside the icon while every microphone is muted.
     func setMicsMuted(_ muted: Bool) {
-        guard muted != micsMuted || statusItem.button?.toolTip == nil else { return }
         micsMuted = muted
+        updateBeside()
+    }
+
+    /// Says something beside the icon for a while (a run's note that
+    /// couldn't be notified), in place of the countdowns.
+    func say(_ text: String) {
+        said = (text, Date().timeIntervalSince1970 * 1000 + Self.sayMs)
+        updateBeside()
+    }
+
+    /// How long a note stays beside the icon.
+    static let sayMs = 60_000.0
+
+    /// The work session under way, the next timer's end (ms since 1970) and
+    /// a note, as last said.
+    private var session: Contract.WorkSessionLine?
+    private var timerEnds: Double?
+    private var said: (text: String, until: Double)?
+    private var tick: Timer?
+
+    /// What is beside the icon, as the reference's tray title: the red sign
+    /// while the microphones are muted, then a note, or the work session's
+    /// countdown and the next timer's time left, each clear of what is
+    /// before it, in the menu bar's font with digits of one width; and the
+    /// tooltip, which says the same in words. Drawn again as each second
+    /// passes while there is a countdown.
+    private func updateBeside() {
+        tick?.invalidate()
+        tick = nil
         guard let button = statusItem.button else { return }
-        if muted {
-            button.attributedTitle = NSAttributedString(
-                string: " \(MenuBarMenu.micsMutedSign)",
-                attributes: [.foregroundColor: NSColor.systemRed, .font: NSFont.menuBarFont(ofSize: 0)])
-            button.imagePosition = .imageLeading
-        } else {
+        let now = Date().timeIntervalSince1970 * 1000
+        if let said, said.until <= now { self.said = nil }
+        let text = MenuBarMenu.besideIcon(said: said?.text, session: session, timerEnds: timerEnds, now: now)
+        let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
+        let title = NSMutableAttributedString()
+        if micsMuted {
+            title.append(NSAttributedString(
+                string: " \(MenuBarMenu.micsMutedSign)", attributes: [.foregroundColor: NSColor.systemRed, .font: font]))
+        }
+        if !text.isEmpty {
+            title.append(NSAttributedString(string: " \(text)", attributes: [.font: font]))
+        }
+        if title.length == 0 {
             button.title = ""
             button.imagePosition = .imageOnly
+        } else {
+            button.attributedTitle = title
+            button.imagePosition = .imageLeading
         }
-        let tip = MenuBarMenu.toolTip(micsMuted: muted)
+        let tip = MenuBarMenu.toolTip(micsMuted: micsMuted, session: session, now: now)
         button.toolTip = tip
         button.setAccessibilityLabel(tip)
+        // Just after the next second of whichever countdown turns first, so
+        // none is skipped; or when the note goes.
+        var wait: Double?
+        if let said {
+            wait = said.until - now
+        } else {
+            let waits = [timerEnds, session?.until].compactMap { $0 }.map { end -> Double in
+                let left = end - now
+                return left > 0 ? (left.truncatingRemainder(dividingBy: 1000) == 0 ? 1000 : left.truncatingRemainder(dividingBy: 1000)) : 1000
+            }
+            wait = waits.min()
+        }
+        guard let wait else { return }
+        tick = Timer.scheduledTimer(withTimeInterval: (wait + 5) / 1000, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateBeside() }
+        }
     }
 
     /// The menu's items from the entries.
