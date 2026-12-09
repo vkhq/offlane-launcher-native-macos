@@ -2846,6 +2846,296 @@
       ]
      },
      {
+      "id": "command:start-work-session",
+      "source": "command",
+      "title": "Start Work Session",
+      "subtitle": "Offlane",
+      "keywords": [
+       "focus",
+       "block apps",
+       "block sites",
+       "concentrate",
+       "deep work"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:work-session",
+      "source": "command",
+      "title": "Work Sessions",
+      "subtitle": "Offlane",
+      "keywords": [
+       "focus",
+       "time left",
+       "history",
+       "time kept"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:work-session-break",
+      "source": "command",
+      "title": "Take a Break",
+      "subtitle": "Offlane",
+      "keywords": [
+       "work session",
+       "rest",
+       "step away"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:work-session-resume",
+      "source": "command",
+      "title": "End Break",
+      "subtitle": "Offlane",
+      "keywords": [
+       "work session",
+       "back to work"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:end-work-session",
+      "source": "command",
+      "title": "End Work Session",
+      "subtitle": "Offlane",
+      "keywords": [
+       "focus",
+       "stop",
+       "finish"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:new-work-list",
+      "source": "command",
+      "title": "New Work Session List",
+      "subtitle": "Offlane",
+      "keywords": [
+       "block list",
+       "allow list",
+       "apps",
+       "sites",
+       "focus"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:clear-work-history",
+      "source": "command",
+      "title": "Clear Work Session History",
+      "subtitle": "Offlane",
+      "keywords": [
+       "forget",
+       "delete",
+       "focus"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:shelve-everything",
+      "source": "command",
+      "title": "Shelve Everything",
+      "subtitle": "Offlane",
+      "keywords": [
+       "quit all apps",
+       "save session",
+       "put away",
+       "windows",
+       "tabs"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:restore-shelf",
+      "source": "command",
+      "title": "Restore Shelved Session",
+      "subtitle": "Offlane",
+      "keywords": [
+       "reopen apps",
+       "bring back",
+       "windows",
+       "tabs",
+       "shelve"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:shelf",
+      "source": "command",
+      "title": "Shelved Session",
+      "subtitle": "Offlane",
+      "keywords": [
+       "shelve",
+       "apps put away",
+       "what was open"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:forget-shelf",
+      "source": "command",
+      "title": "Forget Shelved Session",
+      "subtitle": "Offlane",
+      "keywords": [
+       "shelve",
+       "delete",
+       "clear"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
+      "id": "command:edge-tray",
+      "source": "command",
+      "title": "Top-Edge Tray",
+      "subtitle": "Offlane",
+      "keywords": [
+       "shelf",
+       "notch",
+       "drop",
+       "files",
+       "holding",
+       "airdrop"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:clear-edge-tray",
+      "source": "command",
+      "title": "Clear Top-Edge Tray",
+      "subtitle": "Offlane",
+      "keywords": [
+       "shelf",
+       "notch",
+       "empty",
+       "remove",
+       "files"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ],
+      "confirm": true
+     },
+     {
       "id": "command:next-output",
       "source": "command",
       "title": "Next Output",
@@ -2973,6 +3263,78 @@
        "banners",
        "alerts",
        "notification centre"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:wipe-down-lock",
+      "source": "command",
+      "title": "Wipe-Down Lock",
+      "subtitle": "Offlane",
+      "keywords": [
+       "clean",
+       "cleaning",
+       "wipe",
+       "keyboard",
+       "lock keys",
+       "disable keyboard"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:brighter-display",
+      "source": "command",
+      "title": "Brighten Display",
+      "subtitle": "Offlane",
+      "keywords": [
+       "brightness",
+       "monitor",
+       "screen",
+       "external",
+       "up",
+       "lighter"
+      ],
+      "actions": [
+       "run",
+       "set-alias",
+       "set-hotkey",
+       "copy-deep-link",
+       "pin",
+       "unpin",
+       "hide-item",
+       "reset-ranking"
+      ]
+     },
+     {
+      "id": "command:dimmer-display",
+      "source": "command",
+      "title": "Dim Display",
+      "subtitle": "Offlane",
+      "keywords": [
+       "brightness",
+       "monitor",
+       "screen",
+       "external",
+       "down",
+       "darker"
       ],
       "actions": [
        "run",

@@ -94,7 +94,6 @@
      "font-weight": "400",
      "line-height": "19.5px",
      "color": "rgb(255, 255, 255)",
-     "opacity": "0.260075",
      "text-align": "center"
     },
     "role": "alertdialog"

@@ -219,7 +219,14 @@ async function capture(browser, name, build) {
   const fixture = loadFixture(name);
   const pageName = fixture.page ?? 'launcher';
   const viewport = { ...PANEL, ...fixture.viewport };
-  const context = await browser.newContext({ viewport, screen: SCREEN, deviceScaleFactor: 2 });
+  // The overlays and the tray fade in; shoot them as they end up, not part way.
+  const still = pageName === 'overlay' || pageName === 'edgeTray';
+  const context = await browser.newContext({
+    viewport,
+    screen: SCREEN,
+    deviceScaleFactor: 2,
+    ...(still ? { reducedMotion: 'reduce' } : {}),
+  });
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));

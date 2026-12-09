@@ -289,7 +289,7 @@ struct EdgeTrayRow: View {
         let button = RoundedRectangle(cornerRadius: Look.buttonRadius, style: .continuous)
         HStack(spacing: Look.trayRowGap) {
             LineIcon(name: "File", size: Look.trayFileIcon, color: ink.token("soft"))
-                .frame(width: Look.appIcon, height: Look.appIcon)
+                .frame(width: Look.trayFileIcon, height: Look.trayFileIcon)
                 .accessibilityHidden(true)
             Text(entry.name).launcherText(Look.Font.body, ink.ink).truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)
