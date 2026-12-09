@@ -4438,10 +4438,15 @@ What the batches learned, newest last.
 
 **Batch 27 (core v1.20.0, app `1f02afe`, quitting Offlane, keys in one call), 9 Dec 2026**
 
-- **Rounds.** Three Mac runs: 48383146026 failed only on the new alert's
+- **Rounds.** Five Mac runs: 48383146026 failed only on the new alert's
   golden (none yet) and on Cancel's ↵, which `NSAlert` gives its first
   button only when it runs (now set when the alert is made);
-  48386509284 recorded the goldens, every test green; RUN_VERIFY.
+  48386509284 recorded the goldens, every test green; 48389391661 failed
+  only on `55-quit-offlane-light` (3.96%, all in the icon: the test
+  runner's generic folder icon isn't drawn the same from run to run, so
+  the snapshot now gives the alert a plain square); 48391121445 recorded
+  them again; the last, green
+  ([48393202321](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48393202321)).
 - **Pinned.** `CORE_PIN` v1.20.0 by the script; `APP_PIN` stays
   `1f02afe`. The schema adds `core.quit` (`{ force? }` →
   `{ stopped: true }` or `{ stopped: false, jobs, downloads }`), the
@@ -4482,8 +4487,8 @@ What the batches learned, newest last.
   unchanged.
 - **Goldens.** `55-quit-offlane` (dark, light): the question as macOS
   lays it out. Offscreen the window isn't key, so Cancel isn't tinted
-  as the default, and the icon is the test runner's (in the app, the
-  launcher's own). The menu bar menu is macOS's own and drawn outside
+  as the default; its icon is a plain grey square given by the test (in
+  the app, the launcher's own). The menu bar menu is macOS's own and drawn outside
   the app, so it can't be rendered offscreen: its golden is its text,
   `menu-bar.txt` (title, key, submenu per item), with Quit Offlane last.
   Both menus are native in the Electron app too, so there is no CSS to
@@ -4498,7 +4503,7 @@ What the batches learned, newest last.
   keys in one list call, all posted in order; one key in the one-key
   form; none posted is not pasted, the clipboard as it was. Against
   v1.20.0's test server: 300 keys in one call answered with a count;
-  one key's round trip p50 2.2 ms, p95 10.0 ms.
+  one key's round trip p50 1.4 ms, p95 6.1 ms in the green run.
 - **Checked.** Linux: LauncherKit's 361 tests and the generators. Mac:
   the runs above, the new golden looked at in both looks.
 - **Version 0.7.0** (`LauncherKit.version`, the hello in `wire.json`).
