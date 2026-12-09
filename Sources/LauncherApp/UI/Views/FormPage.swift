@@ -163,6 +163,7 @@ struct FormPage: View {
         case .hotkey:
             HotkeyRecorder(
                 value: views.string(id), label: label, identifier: PanelControl.formField.rawValue + "." + id,
+                combo: views.comboKey,
                 onChange: { views.set(id, .string($0)) },
                 onRecording: { views.recording = $0 })
                 .frame(height: Look.field)
@@ -829,6 +830,8 @@ struct HotkeyRecorder: NSViewRepresentable {
     /// Its accessibility identifier, if it has one.
     var identifier: String?
     var style: HotkeyRecorderView.Style = .panel
+    /// Combo Key is on: its modifiers are written as ✦.
+    var combo: Contract.ComboShown?
     let onChange: (String) -> Void
     let onRecording: (Bool) -> Void
 
@@ -839,6 +842,7 @@ struct HotkeyRecorder: NSViewRepresentable {
         view.onRecording = onRecording
         view.label = label
         if let identifier { view.setAccessibilityIdentifier(identifier) }
+        view.combo = combo
         view.value = value
     }
 }
@@ -857,6 +861,7 @@ final class HotkeyRecorderView: NSView {
     var onRecording: (Bool) -> Void = { _ in }
     var label = "" { didSet { setAccessibilityLabel(label) } }
     var value = "" { didSet { if value != oldValue { said() } } }
+    var combo: Contract.ComboShown? { didSet { if combo != oldValue { said() } } }
     let style: Style
     private let text = NSTextField(labelWithString: "")
     private(set) var recording = false { didSet { said() } }
@@ -896,14 +901,16 @@ final class HotkeyRecorderView: NSView {
     private func said() {
         switch style {
         case .panel:
-            let shown = value.isEmpty ? "Press keys…" : HotkeyCombo.display(value)
+            let shown = value.isEmpty ? "Press keys…" : HotkeyCombo.display(value, combo: combo)
             text.stringValue = shown
             text.textColor = (value.isEmpty ? Tokens.Launcher.Color.faint : Tokens.Launcher.Color.ink).nsColor
         case .settings:
             text.stringValue = recording ? "Press Keys…" : HotkeyCombo.display(value)
             text.textColor = recording ? .placeholderTextColor : .labelColor
         }
-        setAccessibilityValue(value.isEmpty ? "None" : HotkeyCombo.display(value))
+        // ✦ means nothing read aloud: the keys are said in words instead.
+        let label = HotkeyCombo.label(value, combo: style == .panel ? combo : nil)
+        setAccessibilityValue(value.isEmpty ? "None" : label.spoken ?? label.shown)
     }
 
     /// Done recording (Settings): the keys go back to the window.

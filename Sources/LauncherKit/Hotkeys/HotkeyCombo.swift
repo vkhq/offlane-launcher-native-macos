@@ -42,15 +42,50 @@ public struct HotkeyCombo: Equatable, Hashable, Sendable {
     /// An accelerator as macOS shows a shortcut, as the reference's
     /// formatAccelerator does: "Control+Alt+L" → "⌃⌥L", modifiers in ⌃⌥⇧⌘
     /// order.
-    public static func display(_ accelerator: String) -> String {
+    ///
+    /// A double tap is its symbol twice, apart ("Command+Command" → "⌘ ⌘").
+    /// While Combo Key is on (`combo`), the modifiers it stands for are one
+    /// ✦, as they are pressed with one key: "Control+Alt+Command+L" → "✦L",
+    /// with ⇧ before it where ⇧ isn't part of Combo Key but is held too.
+    public static func display(_ accelerator: String, combo: Contract.ComboShown? = nil) -> String {
+        var parts = accelerator.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
+        if parts.count == 2, parts[0] == parts[1], let symbol = symbols[parts[0]] {
+            return "\(symbol) \(symbol)"
+        }
+        let key = parts.popLast() ?? ""
+        let shown = keySymbols[key] ?? key
+        let held = shownOrder.filter { parts.contains($0) }
+        if let combo {
+            let comboHeld = combo.shift ? ["Control", "Alt", "Shift", "Command"] : ["Control", "Alt", "Command"]
+            if comboHeld.allSatisfy(held.contains) {
+                return held.filter { !comboHeld.contains($0) }.compactMap { symbols[$0] }.joined() + comboSymbol + shown
+            }
+        }
+        return held.compactMap { symbols[$0] }.joined() + shown
+    }
+
+    /// How Combo Key's modifiers are shown in a hotkey.
+    public static let comboSymbol = "✦"
+
+    /// A hotkey as drawn, and in words where it is drawn with ✦, which
+    /// means nothing read aloud ("Control Option Command L"); nil where what
+    /// is drawn reads well as it is.
+    public static func label(_ accelerator: String, combo: Contract.ComboShown?) -> (shown: String, spoken: String?) {
+        let shown = display(accelerator, combo: combo)
+        if shown == display(accelerator) { return (shown, nil) }
         var parts = accelerator.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
         let key = parts.popLast() ?? ""
-        let order: [(String, String)] = [("Control", "⌃"), ("Alt", "⌥"), ("Shift", "⇧"), ("Command", "⌘")]
-        let modifiers = order.filter { parts.contains($0.0) }.map(\.1).joined()
-        let keys = ["Return": "↩", "Backspace": "⌫", "Delete": "⌦", "Tab": "⇥",
-                    "Up": "↑", "Down": "↓", "Left": "←", "Right": "→"]
-        return modifiers + (keys[key] ?? key)
+        let said = [("Control", "Control"), ("Alt", "Option"), ("Shift", "Shift"), ("Command", "Command")]
+            .filter { parts.contains($0.0) }.map(\.1)
+        return (shown, (said + [key]).joined(separator: " "))
     }
+
+    private static let symbols = ["Control": "⌃", "Alt": "⌥", "Shift": "⇧", "Command": "⌘"]
+    private static let shownOrder = ["Control", "Alt", "Shift", "Command"]
+    private static let keySymbols = [
+        "Return": "↩", "Backspace": "⌫", "Delete": "⌦", "Tab": "⇥",
+        "Up": "↑", "Down": "↓", "Left": "←", "Right": "→",
+    ]
 
     /// The accelerator a key press makes, as the reference's
     /// acceleratorFromKey writes it: modifiers in Command, Control, Alt,

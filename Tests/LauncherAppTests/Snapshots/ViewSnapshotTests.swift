@@ -24,15 +24,20 @@ final class ViewSnapshotTests: XCTestCase {
 
     /// The panel with `open` on top, as `PanelCore` sets it up.
     /// (`variant`, if given, names a golden of its own beside the state's.)
-    func view(_ name: String, variant: String? = nil, change: (inout OpenView) -> Void = { _ in }) throws {
+    func view(
+        _ name: String, variant: String? = nil, combo: Contract.ComboShown? = nil,
+        change: (inout OpenView) -> Void = { _ in }
+    ) throws {
         let fixture = try Self.fixture(name)
         let push: Contract.PushViewData = try XCTUnwrap(fixture["pushView"]).decode()
-        try view(name, variant: variant, open: OpenView(viewId: push.viewId, view: push.view), fixture: fixture, change: change)
+        try view(
+            name, variant: variant, open: OpenView(viewId: push.viewId, view: push.view), fixture: fixture, combo: combo,
+            change: change)
     }
 
     func view(
         _ name: String, variant: String? = nil, open: OpenView, fixture: JSONObject = [:],
-        change: (inout OpenView) -> Void = { _ in }
+        combo: Contract.ComboShown? = nil, change: (inout OpenView) -> Void = { _ in }
     ) throws {
         var open = open
         if let errors = fixture["submit"]?.objectValue?["errors"]?.objectValue {
@@ -53,6 +58,7 @@ final class ViewSnapshotTests: XCTestCase {
             let state = PanelState()
             state.isKey = true
             let views = ViewsModel()
+            views.comboKey = combo
             views.show(open)
             try Snapshot.check(
                 [name, variant].compactMap { $0 }.joined(separator: "-"), PanelView(field: field, state: state, results: ResultsModel(), views: views), look: look)
@@ -157,6 +163,22 @@ final class ViewSnapshotTests: XCTestCase {
                 choice.value = ""
                 choice.options = Self.pictured
                 return .dropdown(choice)
+            }
+            open.view = .form(form)
+            open.values = nil
+            open.errors = [:]
+        }
+    }
+
+    /// With Combo Key on, a hotkey of the modifiers it stands for is
+    /// written with ✦ in their place.
+    func testAFormsHotkeyWithComboKey() throws {
+        try view("22-form", variant: "combo", combo: Contract.ComboShown(shift: false)) { open in
+            guard case .form(var form) = open.view else { return }
+            form.fields = form.fields.dropFirst(6).map { field in
+                guard case .hotkey(var hotkey) = field else { return field }
+                hotkey.value = "Control+Alt+Command+G"
+                return .hotkey(hotkey)
             }
             open.view = .form(form)
             open.values = nil

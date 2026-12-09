@@ -31,6 +31,8 @@ final class ViewsModel {
     private(set) var resolved: [String: Contract.FormOption] = [:]
     /// A list view's rows, selection and scroll.
     let results = ResultsModel()
+    /// Combo Key is on: a form's hotkeys are written with ✦.
+    var comboKey: Contract.ComboShown?
     /// A form's hotkey field is taking the keys pressed.
     @ObservationIgnored var recording = false {
         didSet { if recording != oldValue { onRecording(recording) } }

@@ -126,6 +126,15 @@ struct GridRulesGoldenTests {
                 option: c["alt"] as! Bool, shift: c["shift"] as! Bool)
             #expect(FormRules.sendsAgain(press, asked: c["asked"] as! Bool) == c["sends"] as? Bool, "\(c)")
         }
+        let hotkeys = rules["hotkeys"] as? [[String: Any]] ?? []
+        #expect(hotkeys.count == 33)
+        for c in hotkeys {
+            let combo = (c["combo"] as? [String: Any]).map { Contract.ComboShown(shift: $0["shift"] as! Bool) }
+            let label = HotkeyCombo.label(c["accelerator"] as! String, combo: combo)
+            let want = c["label"] as! [String: Any]
+            #expect(label.shown == want["shown"] as? String, "\(c)")
+            #expect(label.spoken == want["spoken"] as? String, "\(c)")
+        }
     }
 }
 

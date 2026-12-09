@@ -27,6 +27,8 @@ public final class PanelDriver {
         /// is typed, where the core says so.
         public var slimStart = false
         public var walkthrough: Contract.Walkthrough?
+        /// Combo Key is on (and with ⇧ or not): its hotkeys are written with ✦.
+        public var comboKey: Contract.ComboShown?
 
         public init() {}
     }
@@ -192,6 +194,7 @@ public final class PanelDriver {
                     self.face.interfaceSize = kept.interfaceSize.rawValue
                     self.face.slimStart = kept.slimStart
                     self.face.walkthrough = kept.walkthrough
+                    self.face.comboKey = kept.comboKey
                     self.changed()
                 }
             } catch {

@@ -347,6 +347,7 @@ final class PanelCore {
     /// VoiceOver, and the keys given to the field again when the step's
     /// page (which hides it) went.
     private func faceChanged(_ face: PanelDriver.Face) {
+        if panel.views.comboKey != face.comboKey { panel.views.comboKey = face.comboKey }
         let walk = panel.state.walk
         let before = walk.walkthrough
         let wasPage = walkPage
