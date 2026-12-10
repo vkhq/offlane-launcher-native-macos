@@ -595,7 +595,7 @@ function LauncherKindRow() {
         note={
           busy
             ? 'Switching…'
-            : 'Classic is built into Offlane. Native is a separate Mac app that keeps running when Offlane quits.'
+            : 'Classic is built into Offlane. Native is a separate Mac app that comes with it.'
         }
       >
         <Select
