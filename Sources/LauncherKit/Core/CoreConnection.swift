@@ -331,6 +331,7 @@ public actor CoreConnection: CoreCaller {
         if options.attach {
             do {
                 _ = try await session.call(Contract.Methods.Attach.name, nil)
+                ContractLog.note("this launcher is Offlane's screen")
             } catch CoreCallError.core(let error) where error.code != ErrorCode.unauthenticated {
                 ContractLog.note("the core didn't take this launcher as its screen: \(error.message)")
             }

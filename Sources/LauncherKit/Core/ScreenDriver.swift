@@ -81,6 +81,9 @@ public final class ScreenDriver {
             }
             return true
         case "launcher:detached":
+            // From now on the core asks the other screen, even for runs of
+            // this panel's (hiding it part way through, say).
+            ContractLog.note("another connection is Offlane's screen now; the core's requests go there")
             onDetached()
             return true
         default:

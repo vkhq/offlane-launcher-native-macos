@@ -316,6 +316,17 @@ private func roundTrip<T: Codable & Equatable>(_ type: T.Type, _ json: JSONValue
         #expect(!NotedLines.shared.any(containing: secret))
         await rig.close()
     }
+
+    /// Losing the screen to another connection is noted: the core's
+    /// requests, a run's of this panel too, go there from then on.
+    @Test func losingTheScreenIsNoted() async {
+        let rig = await DriverRig(.effectsTour)
+        await rig.core.send(topic: "launcher:detached")
+        await rig.until("noted") {
+            NotedLines.shared.any(containing: "another connection is Offlane's screen now")
+        }
+        await rig.close()
+    }
 }
 
 @Suite struct ContractWireTests {
