@@ -207,3 +207,36 @@ export function commandQ(given: {
 }): 'nothing' | 'close-windows' {
   return given.inLauncher ? 'nothing' : 'close-windows';
 }
+
+/**
+ * How long quitting the app may take with the core in its own process: the
+ * app only lets go of its connections, so whatever the core does (it may
+ * have stopped answering, or be turning the app away), a quit, a SIGTERM's
+ * included, is over within this. With the core in the app's process, its
+ * shutdown is given the time it asks for instead, to write what it keeps.
+ */
+export const QUIT_WITHIN_MS = 5000;
+
+/** The longest a quit may take, by where the core runs. */
+export const quitWithinMs = (overSocket: boolean, shutdownMs: number): number =>
+  overSocket ? QUIT_WITHIN_MS : shutdownMs;
+
+/**
+ * Waits for `work` for at most `ms`: 'done' when it settled in time, either
+ * way, and 'late' when it didn't, so a quit waiting on the core never waits
+ * longer than it may.
+ */
+export function waitAtMost(
+  work: Promise<unknown>,
+  ms: number,
+): Promise<'done' | 'late'> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<'late'>((resolve) => {
+    timer = setTimeout(() => resolve('late'), ms);
+  });
+  const done = work.then(
+    () => 'done' as const,
+    () => 'done' as const,
+  );
+  return Promise.race([done, late]).finally(() => clearTimeout(timer));
+}

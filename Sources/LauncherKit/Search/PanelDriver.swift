@@ -417,9 +417,9 @@ public final class PanelDriver {
                 if case .link(let url) = dropped {
                     _ = try await core.call(Contract.Methods.HoldLink.self, Contract.HoldLinkParams(url: url))
                 } else {
-                    let state = try await core.call(
+                    let answer = try await core.call(
                         Contract.Methods.HoldFiles.self, Contract.HoldFilesParams(paths: paths, add: add, via: .drop))
-                    if let state { self?.hold(state) }
+                    if let state = answer.flatMap(Self.heldState) { self?.hold(state) }
                 }
             } catch {
                 guard let self else { return }
@@ -427,6 +427,13 @@ public final class PanelDriver {
                 self.onError(error)
             }
         }
+    }
+
+    /// What is held, from the core's answer to files given: without `show`
+    /// it is what is held then (or nothing), in the shape of `HeldState`.
+    nonisolated static func heldState(_ answer: Contract.HoldFilesAnswer) -> Contract.HeldState? {
+        guard answer.id != nil, let data = try? JSONEncoder().encode(answer) else { return nil }
+        return try? JSONDecoder().decode(Contract.HeldState.self, from: data)
     }
 
     /// Lets go of what is held (✕, Esc), or with `last`, of the file added

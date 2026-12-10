@@ -26,6 +26,17 @@ struct DroppedTests {
         #expect(Contract.HeldState.short("A very long holiday picture.jpeg") == "A very lon…ture.jpeg")
         #expect(Contract.HeldState.short("A very long holiday picture name") == "A very long hol…name")
     }
+
+    /// The core's answer to files given is what is held (asked without
+    /// `show`), or only whether a screen showed them: the latter holds
+    /// nothing here.
+    @Test func theAnswerToFilesGiven() {
+        let answer = Contract.HoldFilesAnswer(
+            id: "h1", what: .files, origin: .drop, label: "notes.txt", kind: .file, count: 1, rows: [])
+        #expect(PanelDriver.heldState(answer)?.id == "h1")
+        #expect(PanelDriver.heldState(answer)?.label == "notes.txt")
+        #expect(PanelDriver.heldState(Contract.HoldFilesAnswer(shown: false)) == nil)
+    }
 }
 
 @MainActor
