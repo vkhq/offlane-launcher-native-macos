@@ -136,6 +136,12 @@ import Testing
         let again = pointer.moved(x: 10, y: 11)
         #expect(moves == [true, false, true])
         #expect(again)
+        // Rows arrive under a pointer that stays put: noted, not a move;
+        // the pointer then really moving is.
+        pointer.still(x: 40, y: 40)
+        let still = pointer.moved(x: 40, y: 40), moved = pointer.moved(x: 41, y: 40)
+        #expect(!still)
+        #expect(moved)
         let app = Item(id: "app:a", source: "app", title: "A")
         let trash = Item(id: "x", source: "command", title: "Empty Trash", confirm: true)
         #expect(ListRules.clickRuns(app, clickCount: 1))

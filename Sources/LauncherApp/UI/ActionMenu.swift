@@ -55,6 +55,7 @@ final class ActionMenuModel {
 
     /// Opens with what the core listed.
     func show(_ new: ActionsShown) {
+        PanelPointer.still()
         shown = new
         menu = ActionMenuState(selected: Self.clamp(new.selected, new.rows.count))
         let view = self.view ?? ActionPanelView(model: self)
@@ -68,6 +69,7 @@ final class ActionMenuModel {
     /// selected.
     func list(_ new: ActionsShown) {
         guard let old = shown else { return show(new) }
+        PanelPointer.still()
         var next = new
         if next.confirming == nil { next.confirming = old.confirming }
         shown = next
@@ -126,6 +128,7 @@ final class ActionMenuModel {
         switch MenuKeyEffect.of(key, state: menu, rows: rows) {
         case .step(let next, let run)?:
             if next != menu {
+                PanelPointer.still()
                 menu = next
                 view?.update()
             }
@@ -474,8 +477,9 @@ struct ActionSubmenuRows: View {
                     }
                 }
                 .contentShape(Rectangle())
+                // Only a pointer that really moves selects (`PanelPointer`).
                 .onContinuousHover { phase in
-                    if case .active = phase { onPoint(index) }
+                    if case .active = phase, PanelPointer.moved() { onPoint(index) }
                 }
                 .onTapGesture { onClick(index) }
                 .accessibilityElement(children: .ignore)

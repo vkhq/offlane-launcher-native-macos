@@ -42,6 +42,41 @@ final class ResultsModelTests: XCTestCase {
     /// While the core is away every row is dimmed and the footer says so;
     /// rows sent meanwhile are dimmed too; once it is back they show as sent,
     /// the selection kept.
+    /// Rows replaced under a pointer that stays put keep the keyboard's
+    /// selection, the panel just shown too; the pointer really moving onto
+    /// a row selects it.
+    func testOnlyAPointerThatMovesSelects() {
+        let kept = PanelPointer.location
+        PanelPointer.location = { CGPoint(x: 500, y: 400) }
+        defer { PanelPointer.location = kept }
+        let model = ResultsModel()
+        var pointed: [Int] = []
+        model.onPointed = { pointed.append($0) }
+        model.reset()
+        model.speak()
+        model.show(Self.rows(5))
+        model.hovered(2)
+        XCTAssertEqual(model.shown.selected, 0, "rows came under the pointer as the panel showed")
+        model.select(1)
+        var later = Self.rows(8)
+        later.selected = 1
+        model.update(later)
+        model.hovered(3)
+        model.hovered(4)
+        XCTAssertEqual(model.shown.selected, 1, "late rows under a still pointer")
+        model.scrolled(to: 40)
+        model.hovered(5)
+        XCTAssertEqual(model.shown.selected, 1, "the list scrolled under it")
+        XCTAssertEqual(pointed, [])
+        PanelPointer.location = { CGPoint(x: 500, y: 397) }
+        model.hovered(4)
+        XCTAssertEqual(model.shown.selected, 4, "a real move")
+        XCTAssertEqual(pointed, [4])
+        PanelPointer.location = { CGPoint(x: 500, y: 396) }
+        model.hovered(4)
+        XCTAssertEqual(pointed, [4], "the same row isn't pointed at again")
+    }
+
     func testAwayDimsTheRows() {
         let model = ResultsModel()
         model.show(Self.rows(3))

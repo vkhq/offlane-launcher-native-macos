@@ -59,7 +59,6 @@ final class ResultsModel {
     /// The selected row is said as it changes: not while the panel is
     /// hidden (it holds the rows kept for its next show meanwhile).
     @ObservationIgnored private(set) var speaking = true
-    @ObservationIgnored private var pointer = PointerWatch()
 
     struct ScrollAsk: Equatable {
         var top: Double
@@ -93,7 +92,6 @@ final class ResultsModel {
     func reset() {
         set(ResultsShown())
         ask(0)
-        pointer.reset()
         saidRow = nil
         speaking = false
     }
@@ -101,6 +99,7 @@ final class ResultsModel {
     /// The panel shows: the selected row is said (the kept rows' first, or
     /// the first answer's as it comes), and from then on as it changes.
     func speak() {
+        PanelPointer.still()
         speaking = true
         sayRow()
     }
@@ -122,6 +121,8 @@ final class ResultsModel {
         var next = away ? new.whileAway() : new
         next.scrollTop = 0
         drawn = next
+        // New rows under a pointer that stays put don't take the selection.
+        PanelPointer.still()
         if let now = next.footer?.said, now != said { announce(now) }
     }
 
@@ -156,6 +157,7 @@ final class ResultsModel {
 
     func select(_ index: Int) {
         guard drawn.rows.indices.contains(index) else { return }
+        PanelPointer.still()
         drawn.selected = index
         keepSelectedInView()
         sayRow()
@@ -168,10 +170,10 @@ final class ResultsModel {
         select(((drawn.selected + step) % count + count) % count)
     }
 
-    /// The pointer is over a row: it selects it only if it really moved.
+    /// The pointer is over a row: it selects it only if it really moved,
+    /// not when the row came under a still pointer.
     func hovered(_ index: Int) {
-        let at = NSEvent.mouseLocation
-        guard pointer.moved(x: at.x, y: at.y), index != drawn.selected else { return }
+        guard PanelPointer.moved(), index != drawn.selected else { return }
         // Pointed at, it is in sight already: no scrolling.
         drawn.selected = index
         onPointed(index)
@@ -184,6 +186,7 @@ final class ResultsModel {
 
     /// The scroll view is scrolled this far (by the person, or as asked).
     func scrolled(to top: Double) {
+        if top != offset { PanelPointer.still() }
         offset = top
     }
 

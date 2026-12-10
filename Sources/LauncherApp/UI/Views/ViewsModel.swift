@@ -85,6 +85,8 @@ final class ViewsModel {
 
     /// The views as the driver has them now.
     func show(_ top: OpenView?, resolved: [String: Contract.FormOption] = [:]) {
+        // Cells or rows change under the pointer, which stays put.
+        PanelPointer.still()
         let fresh = top?.viewId != self.top?.viewId
         self.top = top
         self.resolved = resolved

@@ -49,7 +49,12 @@ public struct PointerWatch: Sendable {
         return last.x != x || last.y != y
     }
 
-    /// The pointer left, or the panel hid: the next place counts as a move.
+    /// The pointer is at this place while what is under it changes (rows
+    /// arrive or move, the list scrolls, the panel shows): not a move, so a
+    /// row that comes under a still pointer isn't selected by it.
+    public mutating func still(x: Double, y: Double) { last = (x, y) }
+
+    /// Nothing is known of the pointer: the next place counts as a move.
     public mutating func reset() { last = nil }
 }
 

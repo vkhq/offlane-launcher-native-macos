@@ -124,7 +124,9 @@ struct GridCellView: View {
         .contentShape(Rectangle())
         .help(cell.title)
         .onContinuousHover { phase in
-            if case .active = phase, !active { views.onGridSelect(cell.id) }
+            // Only a pointer that really moves selects (`PanelPointer`):
+            // not cells that come or move under a still one.
+            if case .active = phase, PanelPointer.moved(), !active { views.onGridSelect(cell.id) }
         }
         .onTapGesture { views.onGridRun(cell.id) }
         .accessibilityElement(children: .ignore)
