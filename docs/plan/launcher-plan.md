@@ -4763,6 +4763,25 @@ What the batches learned, newest last.
 
 **Batch 30 (core v1.20.4, app `c7b99c1`, hover, Tab in a form, the run cards), 10 Dec 2026**
 
+- **Rounds.** Four Mac runs: 48580934910 failed only on the new
+  state's missing goldens; 48582217805, recording, failed on two known
+  timing tests unrelated to this batch
+  (`testStaysForADragFromAnotherAppUntilItsDropHasLanded`,
+  `testATakenHotkeyIsSaidAndAnotherOffered`, both green in the round
+  before) and its sheet showed each card 2 pt short (fixed below);
+  48585178883, recording, green, its goldens looked at and committed;
+  the last, with them, [48587948479](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48587948479)
+  (see the report for its result).
+- **The cards' box.** The Electron card is a border box: its 1 pt border
+  lies outside its padding (text at 8 + 1 + 12 = 21 pt, the finished card
+  55.5 high). The native card drew its line inside the padding, so it was
+  2 pt short and 1 pt to the left; it now pads by the line as well. The
+  sheet for state 57: 613 checks, none outside tolerance, 4.2% of pixels
+  differ (text rasterising; app icons are the CI Mac's own). **The
+  walkthrough's card (`WalkCardView`) is drawn the same old way** and is
+  likely 2 pt short as well; left as it is here (its goldens would move),
+  for a later look.
+
 - **Pinned.** `CORE_PIN` v1.20.4 and `APP_PIN` `c7b99c1` (the full
   commit), by the two scripts. The Electron launcher's page is unchanged
   since `f58face` (offlane-app changed only main: files opened with
