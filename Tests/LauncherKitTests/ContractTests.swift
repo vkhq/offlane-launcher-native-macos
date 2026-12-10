@@ -271,6 +271,53 @@ private func roundTrip<T: Codable & Equatable>(_ type: T.Type, _ json: JSONValue
     }
 }
 
+/// The contract's lines, which also go to the unified log: they name kinds
+/// and ids, never what the person typed, copied or selected.
+@MainActor
+@Suite struct ContractLogTests {
+    init() { NotedLines.shared.start() }
+
+    @Test func theUnifiedLogsNames() {
+        #expect(ContractLog.subsystem == "app.offlane.launcher")
+        #expect(ContractLog.category == "contract")
+    }
+
+    /// A decoding error says where, not the value that didn't fit.
+    @Test func anErrorIsSaidWithoutItsValue() throws {
+        let secret = "my secret selection"
+        let bytes = Data(#"{"selection":{"text":"my secret selection"}}"#.utf8)
+        do {
+            _ = try JSONDecoder().decode([String: [String: Int]].self, from: bytes)
+            Issue.record("decoded")
+        } catch {
+            let said = ContractLog.describe(error)
+            #expect(said == "a value of the wrong type at selection.text")
+            #expect(!said.contains(secret))
+        }
+        let corrupted = DecodingError.dataCorrupted(.init(
+            codingPath: [AnyCodingKey("effects"), AnyCodingKey(intValue: 0)!],
+            debugDescription: "Cannot initialize Kind from invalid String value \(secret)"))
+        #expect(ContractLog.describe(corrupted) == "a value that didn't fit at effects.[0]")
+        #expect(ContractLog.describe(CoreCallError.core(CoreError(code: -32000, message: secret))) == "the core answered -32000")
+        #expect(ContractLog.describe(CoreCallError.badAnswer(secret)) == "the core's answer didn't fit")
+    }
+
+    /// Effects the core asks for are noted by kind and id as they come and
+    /// as they are carried out; what they carry isn't.
+    @Test func effectsAskedForAreNotedByKind() async {
+        let rig = await DriverRig(.effectsTour)
+        let id = "log-\(UUID().uuidString.prefix(8))"
+        let secret = "clipboard \(UUID().uuidString)"
+        let asked = Contract.LauncherScreenRequestEffects(id: id, effects: [.copy(Contract.EffectCopy(text: secret))])
+        let answer = await rig.core.ask(.effects(asked))
+        #expect(answer?.objectValue?["ok"] == .bool(true))
+        #expect(NotedLines.shared.any(containing: "the core asked for copy (\(id))"))
+        #expect(NotedLines.shared.any(containing: "carried out copy (\(id)): done"))
+        #expect(!NotedLines.shared.any(containing: secret))
+        await rig.close()
+    }
+}
+
 @Suite struct ContractWireTests {
     @Test func everyNameIsOneTheWireCarries() {
         for name in Contract.Methods.names + [Contract.Connection.helloMethod, Contract.Connection.subscribeMethod] {

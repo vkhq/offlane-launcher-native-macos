@@ -141,7 +141,7 @@ public final class SettingsDriver {
         do {
             take(try data.decode(Contract.LauncherSettingsState.self), said: false)
         } catch {
-            ContractLog.note("\(topic): \(error)")
+            ContractLog.note("\(topic): \(ContractLog.describe(error))")
         }
         return true
     }

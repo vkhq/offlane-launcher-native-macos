@@ -77,7 +77,7 @@ public final class ScreenDriver {
             do {
                 take(try data.decode(Contract.LauncherScreenRequest.self))
             } catch {
-                ContractLog.note("\(topic): \(error)")
+                ContractLog.note("\(topic): \(ContractLog.describe(error))")
             }
             return true
         case "launcher:detached":
@@ -158,8 +158,14 @@ public final class ScreenDriver {
         case .runsChanged:
             askPill()
         case .effects(let effects):
+            // Carried out at once, though a run of the panel's own may still
+            // wait for its answer (the core hides the panel part way through
+            // one); the core waits for `carriedOut` before going on.
+            let kinds = effects.effects.map(\.kind).joined(separator: ", ")
+            ContractLog.note("the core asked for \(kinds) (\(effects.id))")
             Task { @MainActor [weak self] in
                 let ok = await self?.panel?.carryOutForCore(effects.effects) ?? false
+                ContractLog.note("carried out \(kinds) (\(effects.id)): \(ok ? "done" : "not done")")
                 await self?.call(Contract.Methods.CarriedOut.self, Contract.CarriedOutParams(id: effects.id, ok: ok))
             }
         case .overlay(let overlay):
@@ -219,6 +225,7 @@ public final class ScreenDriver {
         do {
             _ = try await core.call(method, params)
         } catch {
+            ContractLog.note("\(M.name) failed: \(ContractLog.describe(error))")
             onError(error)
         }
     }
