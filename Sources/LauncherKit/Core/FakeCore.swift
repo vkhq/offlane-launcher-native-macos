@@ -178,6 +178,12 @@ public struct FakeScenario: Sendable, Equatable {
     public var pills: [String: [Contract.PillView?]]
     /// What follows a run's answer, by the key its answer was found by.
     public var follows: [String: Follow]
+    /// What the core has carried out part way through a run, before it
+    /// answers, by the key its answer is found by: asked of the screen on
+    /// `launcher:screen` (as the core's snippets hide the panel before
+    /// reading the selection), the run answered only once the screen says
+    /// it was carried out, or the wait for that runs out.
+    public var during: [String: [Contract.Effect]]
     /// What `launcher.holdFiles` and `launcher.holdLink` hold, said on
     /// `launcher:held` too (a hold's answer has it); nil: nothing is.
     /// `launcher.release` lets go of it.
@@ -197,7 +203,7 @@ public struct FakeScenario: Sendable, Equatable {
         views: [String: [JSONValue]] = [:], delays: [String: Int] = [:], events: [Event] = [],
         settings: Contract.LauncherSettingsState? = nil, menu: Contract.LauncherMenu? = nil,
         hotkeys: [String: [Contract.Effect]] = [:], pills: [String: [Contract.PillView?]] = [:],
-        follows: [String: Follow] = [:], held: Contract.HeldState? = nil, launcherSecret: [UInt8]? = nil,
+        follows: [String: Follow] = [:], during: [String: [Contract.Effect]] = [:], held: Contract.HeldState? = nil, launcherSecret: [UInt8]? = nil,
         access: Access = Access(), work: Work = Work()
     ) {
         self.name = name
@@ -219,6 +225,7 @@ public struct FakeScenario: Sendable, Equatable {
         self.hotkeys = hotkeys
         self.pills = pills
         self.follows = follows
+        self.during = during
         self.held = held
         self.access = access
         self.work = work
@@ -281,6 +288,11 @@ public actor FakeCore {
     public private(set) var selectionAsked: [Int] = []
     /// How many times `launcher.accessibility` was asked to ask macOS.
     public private(set) var accessibilityAsks = 0
+    /// What the screen answered to what a run had carried out part way
+    /// through (`FakeScenario.during`), in order: the params of
+    /// `launcher.carriedOut`, nil if none came in time. Each is recorded
+    /// before the run answers.
+    public private(set) var duringAnswers: [JSONValue?] = []
     /// How long a screen's answer is waited for.
     public var answerWait: Duration = .seconds(5)
 
@@ -397,6 +409,11 @@ public actor FakeCore {
                 self.answered(id, nil)
             }
         }
+    }
+
+    /// How long a screen's answer is waited for, from now on.
+    public func setAnswerWait(_ wait: Duration) {
+        answerWait = wait
     }
 
     /// A new id for a request to the screen.
@@ -668,6 +685,10 @@ public actor FakeCore {
             let keys = ["\(id) \(text("action"))", id]
             if let use = keys.first(where: { scenario.runs[$0]?.isEmpty == false }), let follow = scenario.follows[use] {
                 following[request.id] = follow
+            }
+            if let use = keys.first(where: { scenario.during[$0]?.isEmpty == false }), let effects = scenario.during[use] {
+                let asked = Contract.LauncherScreenRequestEffects(id: nextAskId(), effects: effects)
+                duringAnswers.append(await ask(.effects(asked)))
             }
             guard let answer = next(from: scenario.runs, keys: keys) else {
                 return encoded(Contract.RunAnswer(value: .done(Contract.RunDone(hide: true)), effects: []))

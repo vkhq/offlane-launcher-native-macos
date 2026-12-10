@@ -149,6 +149,35 @@ extension PanelCoreTests {
         try await eventually("carried out") { await self.requests(core, Contract.Methods.CarriedOut.name).count == 1 }
     }
 
+    /// A snippet pasted from the panel: the core has the panel hidden part
+    /// way through the run (`launcher:screen`'s `effects`, before it reads
+    /// what is selected) and answers the run only once the screen says it
+    /// was carried out. The panel hides at once, and `launcher.carriedOut`
+    /// reaches the core while the run is still waiting. The run answers
+    /// without hiding, so only the request can have hidden it.
+    func testAHideAskedPartWayThroughARunIsCarriedOutAtOnce() async throws {
+        let snippet = Item(id: "snippet:greeting", source: "snippet", title: "Greeting", actions: ["paste"])
+        var scenario = Self.hubScenario
+        scenario.searches = ["gre": .init(sections: [ResultSection(heading: "Snippets", items: [snippet])])]
+        scenario.runs = ["snippet:greeting paste": [try JSONValue(encoding: Contract.RunAnswer.done(hide: false))]]
+        scenario.during = ["snippet:greeting paste": [.hide(.init())]]
+        let (core, _, _) = try await startHub(scenario, TestHotkeys())
+        await core.setAnswerWait(.seconds(3))
+        controller.show()
+        try type("gre")
+        try await eventually("the snippet's row") { self.titles == ["Greeting"] }
+        let asked = Date()
+        try command(#selector(NSResponder.insertNewline(_:)))
+        try await eventually("hidden", seconds: 2) { !self.controller.isShown }
+        try await eventually("told the core", seconds: 4) { await core.duringAnswers.count == 1 }
+        let told = await core.duringAnswers
+        XCTAssertEqual(told.first??.objectValue?["ok"], .bool(true), "the core wasn't told in time: \(told)")
+        XCTAssertLessThan(Date().timeIntervalSince(asked), 2.5)
+        let runs = await requests(core, Contract.Methods.Run.name)
+        XCTAssertEqual(runs.first?.objectValue?["action"], "paste")
+        XCTAssertFalse(controller.isShown)
+    }
+
     /// While a form's hotkey field records, no hotkey is held, so the keys
     /// pressed reach it.
     func testRecordingLetsGoOfTheHotkeys() async throws {

@@ -258,6 +258,48 @@ private func fire(_ later: inout LaterHide, at now: Double) -> Bool { later.fire
         await rig.close()
     }
 
+    /// A snippet pasted from the panel: the core has the panel hidden part
+    /// way through its run (`launcher:screen`'s `effects`), before it reads
+    /// what is selected, and answers the run only once it is told that was
+    /// done. The panel hides at once and `launcher.carriedOut` reaches the
+    /// core while the run is still waiting; then the run's paste.
+    @Test func hiddenPartWayThroughARun() async {
+        let clip = "clip:tour"
+        var scenario = FakeScenario.effectsTour
+        let paste = Contract.Effect.paste(Contract.EffectPaste(content: Contract.PasteContent(text: "Hello from the fake core")))
+        scenario.runs["\(clip) paste-clip"] = [
+            try! JSONValue(encoding: Contract.RunAnswer.done([paste], hide: true))
+        ]
+        scenario.during["\(clip) paste-clip"] = [.hide(.init())]
+        let rig = await DriverRig(scenario)
+        await rig.core.setAnswerWait(.seconds(2))
+        rig.driver.showing()
+        await rig.until("the tour's rows") { rig.titles.count == 5 }
+        await rig.until("turned on") { rig.host.did.contains("turnOn") }
+        rig.host.did = []
+        var answeredWhenHidden: Bool?
+        let hide = rig.host.onHide
+        rig.host.onHide = {
+            answeredWhenHidden = !rig.results.isEmpty
+            hide()
+        }
+        select(rig, 2)
+        rig.driver.key(.enter(command: false))
+        await rig.until("hidden") { rig.host.did.contains("hide") }
+        #expect(answeredWhenHidden == false)
+        #expect(!rig.driver.isShown)
+        await rig.until("told the core") { await rig.core.duringAnswers.count == 1 }
+        let told = await rig.core.duringAnswers
+        #expect(told.count == 1)
+        #expect(told.first??.objectValue?["ok"] == .bool(true))
+        await rig.until("pasted") { rig.host.did.count == 2 }
+        #expect(rig.host.did == ["hide", "paste Hello from the fake core"])
+        #expect(await rig.requests(Contract.Methods.Hidden.name).count == 1)
+        // Answered after the panel hid: nothing of it is for a later show.
+        #expect(rig.results.isEmpty)
+        await rig.close()
+    }
+
     /// Paste where it can't be done: the launcher says so (1.4.0 has no
     /// word for what to do otherwise).
     @Test func pasteOrSaySo() async {
