@@ -1231,7 +1231,7 @@ every row of section 9. `[owner]`
 | 27 ✅ | `CORE_PIN` v1.20.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.20.0's schema, the codec checked against its golden frames and recorded session. Then how Offlane quits, from the launcher's side. The menu bar item gains **Quit Offlane** as its last item: it calls `core.quit` without `force`; if the core answers `{ stopped: false, jobs, downloads }`, an `NSAlert` asks "Quit Offlane?" with what would stop ("2 jobs and 1 download will stop."), Cancel the default and Quit the other button, and Quit calls `core.quit` with `force: true`; `{ stopped: true }` needs no question. The launcher follows the `core:quitting` topic and quits itself when it comes (the core stops after sending it). ⌘Q in the launcher's panel does nothing: it is swallowed, and Esc still puts the panel away. Typed expansion posts its keys through `launcher.postKeys`'s list form (`{ keys: [...] }`, up to 1024, answered `{ posted: n }`) in one call, so a long snippet no longer stops part way; one key still uses the one-key form. Tests: the fake core's `core.quit` with and without work, Cancel and Quit; `core:quitting` ends the app; ⌘Q in the panel changes nothing; a snippet of 300 keys posted in one call; goldens for the menu's new last item. Version 0.7.0; tag it when green (see Batch 27 in Native findings) | Core release v1.20.0 |
 | 28 ✅ | `CORE_PIN` v1.20.1 and `APP_PIN` offlane-app `470451c`; the wire types regenerated from v1.20.1's schema, the codec checked against its golden frames and recorded session. Then two fixes to pasting, found on an installed Mac. (1) An `effects` screen request that arrives while the panel's own `launcher.run` call is still waiting (the core asks for `hide` part way through a run, before it reads the selection) is carried out at once and answered with `carriedOut`: today the panel stays up, Return and ⌘Return do nothing, and the core waits 30 s for the answer. Find why (the request not handled while a run is pending, the `carriedOut` call queued behind the run, or `hide` ignored during a run), fix it, and add a fake-core test that sends `effects` with `hide` while a run is pending and checks the panel hides and `carriedOut` is called before the run answers. (2) `ContractLog` also writes each line to the unified log (`Logger`, subsystem `app.offlane.launcher`, category `contract`), so a failure can be read with `log show` on an installed Mac; nothing the person typed, no clipboard text and no selected text goes in a line. The core now answers whether pasting is possible for a native screen itself, so nothing the launcher reports about it changes behaviour; keep reporting it. Version 0.7.1; tag it when green (see Batch 28 in Native findings) | Core release v1.20.1 |
 | 29 ✅ | `CORE_PIN` v1.20.2 and `APP_PIN` offlane-app `f58face`; the wire types regenerated from v1.20.2's schema, the codec checked against its golden frames and recorded session. Then two fixes found on an installed Mac. (1) **Starting again after an update.** When Offlane.app is replaced (by brew, by dragging in a new copy, or by an update in place) the running launcher keeps the old code: today it ran 0.7.0 for hours with 0.7.1 on disk. Read `CFBundleVersion` from the bundle's `Info.plist` on disk when the Mac wakes, when the core connection drops and every 60 s. When it differs from `Bundle.main`'s, wait until the panel is hidden, write "Offlane Launcher was updated (A → B); starting again." to the unified log, open the bundle's new copy with `NSWorkspace.openApplication` (`createsNewApplicationInstance`), and end. Keep the same hotkey and no second menu bar icon (the new copy waits for the old to end before taking the hotkey). Tests with a fake bundle reader and clock: no restart while the panel shows; one restart per change; no loop when the version on disk can't be read. (2) **Row pictures with files held.** Hold a video (as Finder's selection does) and compare every row the held-file actions give with the Electron launcher's pictures from the pinned CSS and `rowArt.ts`. Any row that falls back to the plain document (Compress Video was seen so) gets its picture; add goldens. Version 0.7.2; tag it when green (see Batch 29 in Native findings) | Core release v1.20.2 |
-| 30 | `CORE_PIN` v1.20.4 and `APP_PIN` offlane-app `c7b99c1`; the wire types regenerated from v1.20.4's schema, the codec checked against its golden frames and recorded session. Then three fixes found by counting jobs on an installed Mac. (1) **Hover selects only when the pointer moves.** `ResultList`, `ActionMenu` and `GridPage` call `hovered(index)` on every `.active` hover phase, so the row under a pointer that isn't moving becomes selected whenever rows arrive or move under it (late file results took the selection away from the keyboard). Keep the last pointer location in window coordinates and select only when it changed, as the Electron launcher's `ResultList.tsx` `onMouseMove` does. Tests: rows replaced under a still pointer keep the keyboard's selection; a real move selects. (2) **Tab in the snippet form.** In the Text field, Tab and ⇧Tab move to the next and previous field, as in the Electron form, instead of typing a tab. (3) **The result after a run.** A run started from the open panel (Convert to MP3 with a WAV held) shows nothing today. Subscribe to `launcher:finished` and `launcher:jobs` and draw what the Electron launcher draws from them: the running card under the search field, then the finished card ("Converted job5.mp3", "Saved as job5.m4a (124 KB).", Show in Finder, Open, Dismiss) with its keys. Keep the Just Finished section up to date while the panel is open. Match the look to the pinned Electron CSS and `JobCards.tsx`, and add goldens. Version 0.7.3; tag it when green (see Batch 30 in Native findings) | Core release v1.20.4 |
+| 30 ✅ | `CORE_PIN` v1.20.4 and `APP_PIN` offlane-app `c7b99c1`; the wire types regenerated from v1.20.4's schema, the codec checked against its golden frames and recorded session. Then three fixes found by counting jobs on an installed Mac. (1) **Hover selects only when the pointer moves.** `ResultList`, `ActionMenu` and `GridPage` call `hovered(index)` on every `.active` hover phase, so the row under a pointer that isn't moving becomes selected whenever rows arrive or move under it (late file results took the selection away from the keyboard). Keep the last pointer location in window coordinates and select only when it changed, as the Electron launcher's `ResultList.tsx` `onMouseMove` does. Tests: rows replaced under a still pointer keep the keyboard's selection; a real move selects. (2) **Tab in the snippet form.** In the Text field, Tab and ⇧Tab move to the next and previous field, as in the Electron form, instead of typing a tab. (3) **The result after a run.** A run started from the open panel (Convert to MP3 with a WAV held) shows nothing today. Subscribe to `launcher:finished` and `launcher:jobs` and draw what the Electron launcher draws from them: the running card under the search field, then the finished card ("Converted job5.mp3", "Saved as job5.m4a (124 KB).", Show in Finder, Open, Dismiss) with its keys. Keep the Just Finished section up to date while the panel is open. Match the look to the pinned Electron CSS and `JobCards.tsx`, and add goldens. Version 0.7.3; tag it when green (see Batch 30 in Native findings) | Core release v1.20.4 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1826,6 +1826,24 @@ for a failing Mac run.
   rows (Open, Reveal in Finder, Quick Look, Copy File, Copy Path) theirs;
   the words at the right are Run, Opens or File. The same with an image,
   a PDF and a folder.
+
+- **Batch 30** (tag `v0.7.3` from `main` after merge). **Hover:** type
+  "rep" and press ↓ twice with the pointer resting over the panel's list
+  area: as the Files rows arrive, the selection stays where the keys put
+  it; moving the pointer onto a row selects it. The same in a grid view
+  (Clipboard History as a grid, or Search Emoji) and in the menu beside
+  ⌘K (Open With). **Tab:** Create Snippet, type in Text, press ⇥: the
+  next field has the keys and no tab was typed; ⇧⇥ goes back. **The run
+  cards:** select a WAV in Finder, show the panel, run Convert to MP3:
+  the running card shows under the field (ring turning, bar filling, Run
+  in Background and Cancel) and the bar says "1 running · …%"; then the
+  finished card (tick, "Converted ….mp3", "Saved as …", Show in Finder,
+  Open, Dismiss) with the keys on Show in Finder: ← → move between its
+  buttons, ↵ does it, Esc goes back to the field and ↑ from the first row
+  back to the card. ⌘. during a run cancels it. Put the panel away and
+  show it: the run is a Just Finished row; run another with the panel
+  left up and see the Just Finished section change. VoiceOver says
+  "Started: …" and the ended title once each.
 
 ---
 
@@ -4743,6 +4761,99 @@ What the batches learned, newest last.
 - **This container.** `gitleaks` installed by hand again for the commit
   hook.
 
+**Batch 30 (core v1.20.4, app `c7b99c1`, hover, Tab in a form, the run cards), 10 Dec 2026**
+
+- **Pinned.** `CORE_PIN` v1.20.4 and `APP_PIN` `c7b99c1` (the full
+  commit), by the two scripts. The Electron launcher's page is unchanged
+  since `f58face` (offlane-app changed only main: files opened with
+  Offlane shown in the native launcher, a login agent); its core package's
+  `held.ts` gained `HeldShown`. v1.20.4's schema adds `show` to
+  `launcher.holdFiles` and two more shapes to its answer: what is held with
+  `shown: true`, or `{ shown }` alone. The generated contract makes that
+  answer its own type (`HoldFilesAnswer`), so the driver reads what is held
+  from it (`PanelDriver.heldState`; a `{ shown }` alone holds nothing
+  here); the panel never sends `show`. The codec passes v1.20.4's golden
+  frames and recorded session.
+- **Hover selects only when the pointer moves.** The list already
+  compared the pointer's place with its last, but the last was forgotten
+  at every hide and only noted when a row was hovered, so the first hover
+  after a show, or after the pointer had rested over empty list, selected
+  whatever row the core's late rows put under it; the grid and the menu
+  beside ⌘K didn't compare at all. Now one `PanelPointer` (LauncherApp,
+  over LauncherKit's `PointerWatch`) is shared by the list, a grid's cells
+  and the menu beside ⌘K: a hover selects only if the pointer is somewhere
+  else than where it was last noted, and the place is noted (`still()`)
+  whenever what is under the pointer changes without it: new rows or a new
+  selection from the core or the keys, a scroll, the panel showing, a
+  view's cells changing, ⌘K's list changing. **Screen coordinates, not
+  the window's** (the step asked for the window's): the panel grows and
+  shrinks from its top as rows come, which moves a still pointer in
+  AppKit's bottom-left window coordinates; on screen it stays put, which
+  is what "didn't move" means. The ⌘K list itself (`ActionListView`) was
+  already right: it acts only on real `mouseMoved` events. Tests: the
+  watch's rule (LauncherKit); `ResultsModel` with a fake pointer: rows at
+  show, late rows and a scroll under a still pointer keep the keyboard's
+  selection, a real move selects (Mac).
+- **Tab in a form's tall box.** ⇥ and ⇧⇥ in a multi-line Text or a Link
+  box (SwiftUI's `TextEditor`, which typed a tab) now go to the next and
+  previous key view, as the form's own controls already do
+  (`selectNextKeyView`), taken in `PanelCore.viewKey` before the text view
+  sees them; not while an input method composes. Test (Mac): the Notes
+  box of state 22 keeps its text, the keys leave it both ways.
+- **The run cards.** `launcher:jobs` and `launcher:finished` were already
+  subscribed (every topic is) but dropped. Now:
+  - `PanelDriver` keeps the core's runs; a run's `done` with `job` (Convert
+    to MP3 with a WAV held) gives that card the keys; a card's buttons, ↵
+    on one and ⌘. (`cancelRun`: the carded run with the keys, else the
+    newest under way) call `launcher.jobAction`, whose `ask` is the bar's
+    note, whose `job` (tried again) takes the keys, and whose effects are
+    carried out as a run's are. The cards go when the panel hides, as the
+    Electron page drops them (ended runs are then Just Finished rows).
+  - The bar says how far runs under way are ("1 running · 40%") when it
+    has no note: a new `FooterShown.details`, drawn in the said pill but
+    not read out as it changes; VoiceOver hears "Started: …" and the ended
+    title once each (`JobCards.Announcer`).
+  - **Just Finished** is the core's section of the rows for no text: on
+    `launcher:finished` the kept rows for no text go and, with the panel
+    up and nothing typed, the search is asked for again, so the section
+    stays current while the panel is open. Whether the core's
+    `launcher.native.search` puts Just Finished in its answer is the
+    core's; the fake core doesn't, so only the asking again is tested.
+  - The look is JobCards.tsx's from the pinned CSS, with the walkthrough
+    card's tokens (the same classes): 18 pt `LoaderCircle` (turning, still
+    with Reduce Motion), `Check` in done, `CircleAlert` in error; title
+    body medium, line small soft (error-soft when failed); buttons small
+    medium, the first on the bar's grey; the keys' button with the strong
+    focus border on the line's ground; under a running card the 4 pt bar
+    on the line's grey, ink to its percent (12% fading while unknown);
+    px-2 pb-1.5 gap-1.5, scrolling past 176 pt. The keys stay in the
+    search field (as with ⌘K): `cardFocus` is the button drawn focused,
+    VoiceOver told its title and card as it moves.
+  - **Which buttons a card has** is `quickJobActions` in the core
+    package's `quickJobs.ts`, which the Electron page imports; the wire's
+    `QuickJob` doesn't carry them. `JobCards.actions` follows it, checked
+    against the reference's own function by a new golden
+    (`scripts/gen-golden-jobs.mjs` → `golden/jobs.json`, in `npm run gen`:
+    36 cards, the bar's words, the announcements). **Request for the
+    core:** send each `QuickJob`'s buttons (and their words) with it, as
+    rows come with their actions, so the launcher draws them without
+    knowing the rule.
+  - State 57 (`fixtures/57-jobs.json`: one run under way at 40%, one just
+    finished) is captured from the Electron page (the harness's stub now
+    sends a fixture's `jobs`), and the native golden `57-jobs` plays it,
+    plus `57-jobs-keys` with the keys on the finished card's Open.
+  - **Gaps, not built here:** ⇥ to the cards (the Electron launcher's
+    `tabStep` can go there; natively ⇥ stays the core's quicklink and
+    hold rules); the cards' focus is drawn, the AppKit focus ring not
+    used; the list's height for keeping the selected row clear of the bar
+    doesn't take off the cards' height (a selected row low in the list
+    may sit under the bar while cards show); a long run's second ⌘. for
+    another run isn't held back as the Electron page does for a moment.
+- **Version 0.7.3** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.7.3` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook.
+
 ## 10. Risks
 
 | Risk | Effect | Mitigation |
@@ -4838,7 +4949,9 @@ menu #2e2e2e; tint rgb(12,12,12,.6); brand #e5432a; red-400. Tile gradients:
 | ⌘↵ | The secondary action | Form: submit |
 | ⌘1…⌘9 | Run row N; holding ⌘ shows the numbers | |
 | ⌘K | Toggle the action panel | A list view: the same, for its row |
-| ⇥ | Fill a quicklink's argument | Form: next field |
+| ⇥ | Fill a quicklink's argument | Form: next field (⇧⇥ the one before), a tall text box too |
+| ↑ from the first row | To the run cards, while there are any | Cards: ← → between buttons, ↑ ↓ between cards, ↵ or Space its button, Esc or typing back to the field |
+| ⌘. | Cancel the run under way (the carded one with the keys, else the newest) | |
 | Esc | Panel, then view, then text, then what is held, then hide | Menu: close |
 | ⌫ (empty field, not held down) | Let go of the file added last, while files are held | |
 | ⌘C | Copy the file (no text selected) | |
