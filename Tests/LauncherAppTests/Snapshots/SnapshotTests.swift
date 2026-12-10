@@ -169,6 +169,20 @@ final class SnapshotTests: XCTestCase {
             field.setPlaceholder(KeyField.heldPlaceholder, label: KeyField.searchLabel)
         })
     }
+    /// Runs started from the panel: one under way (its ring, its bar at
+    /// 40%, Run in Background and Cancel), one just finished (its tick,
+    /// Show in Finder, Open, Dismiss), as JobCards.tsx draws them under the
+    /// field; the bar says how far those under way are. Then with the keys
+    /// on the finished card's Open.
+    func testRunsCards() async throws {
+        let fixture = try ViewSnapshotTests.fixture("57-jobs")
+        let jobs: [Contract.QuickJob] = try XCTUnwrap(fixture["jobs"]).decode()
+        try await launcher("57-jobs", prepare: { $0.jobs = jobs })
+        try await launcher("57-jobs", variant: "keys", prepare: {
+            $0.jobs = jobs
+            $0.cardFocus = JobCards.Focus(job: jobs[1].id, button: 1)
+        })
+    }
     /// Alias capsules.
     func testAliases() async throws { try await launcher("06-aliases") }
     /// A dimmed row.

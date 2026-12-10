@@ -232,6 +232,23 @@ public enum Look {
     public static let walkTick = L.Size.walkTick
     public static let walkTickRadius = L.Radius.pill
 
+    // MARK: A run's cards (JobCards.tsx): under the search field, px-2
+    // pb-1.5 gap-1.5, at most max-h-44 then scrolled; each card as the
+    // walkthrough's (rounded-launcher-card px-3 py-2 gap-3, its buttons
+    // h-launcher-card-button rounded-launcher-card-button px-2.5 gap-1.5),
+    // an 18 pt picture of how it stands, and under one running a bar mt-2
+    // h-1 rounded-launcher-pill; 12 of 100 drawn while it can't tell.
+
+    public static let jobsSide = S.s2
+    public static let jobsBottom = S.s1_5
+    public static let jobsGap = S.s1_5
+    public static let jobsMax = S.s44
+    public static let jobIcon = S.s4_5
+    public static let jobProgressTop = S.s2
+    public static let jobProgress = S.s1
+    public static let jobProgressRadius = L.Radius.pill
+    public static let jobProgressUnknown: Double = 12
+
     // MARK: The footer (Footer: px-2 pb-2 gap-3; pills h-launcher-bar)
 
     public static let footerSide = S.s2

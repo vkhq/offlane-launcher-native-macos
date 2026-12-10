@@ -1,0 +1,26 @@
+{
+ "title": "Runs started from the panel: one under way, one just finished, as their cards under the search field",
+ "jobs": [
+  {
+   "id": "6f1c2a4e-0b7d-4a51-9c3e-2d8f1e5a7b90",
+   "toolId": "convert-audio",
+   "label": "job6.wav",
+   "title": "Converting job6.wav",
+   "detail": "40% · about 10 seconds left",
+   "state": "running",
+   "progress": 40,
+   "made": 0
+  },
+  {
+   "id": "1a9d3e7c-5b2f-4c86-8e1d-7f4a6b3c2e15",
+   "toolId": "convert-audio",
+   "label": "job5.wav",
+   "title": "Converted job5.mp3",
+   "detail": "Saved as job5.m4a (124 KB).",
+   "state": "done",
+   "progress": 100,
+   "made": 1,
+   "endedAt": 1764750000000
+  }
+ ]
+}

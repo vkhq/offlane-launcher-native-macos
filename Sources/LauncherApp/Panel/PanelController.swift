@@ -25,6 +25,12 @@ final class PanelState {
     var slim = false
     /// The first-run walkthrough's step, and what its page says.
     @ObservationIgnored let walk = WalkModel()
+    /// The runs started from the panel, as cards under the field, and the
+    /// button the keys are on (the field keeps them otherwise).
+    var jobs: [Contract.QuickJob] = []
+    var cardFocus: JobCards.Focus?
+    /// A card's button clicked, or ↵ on it.
+    @ObservationIgnored var onJobAction: (String, Contract.QuickJobAction) -> Void = { _, _ in }
 }
 
 /// Shows, places and hides the panel, as the reference's `window.ts` does:

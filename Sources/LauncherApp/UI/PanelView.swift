@@ -68,6 +68,10 @@ struct PanelBody: View {
                 SearchRow(
                     field: field, state: state, view: open, views: views, onUnpin: onUnpin, onBack: { views.onBack() },
                     onPreviewHeld: { state.onPreviewHeld() }, onReleaseHeld: { state.onReleaseHeld() })
+                if !state.jobs.isEmpty, state.notice == nil {
+                    JobCardsView(
+                        jobs: state.jobs, focus: state.cardFocus, onAction: { state.onJobAction($0, $1) })
+                }
                 if let card {
                     WalkCardView(walk: state.walk, walkthrough: card)
                 }

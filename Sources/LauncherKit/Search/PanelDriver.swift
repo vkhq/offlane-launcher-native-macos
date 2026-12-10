@@ -239,6 +239,7 @@ public final class PanelDriver {
         // The cards go with the panel (ended runs are rows for a while).
         jobs = []
         cardFocus = nil
+        onJobs()
         isShown = false
         let core = core
         Task { _ = try? await core.call(Contract.Methods.Hidden.self, Contract.Nothing()) }

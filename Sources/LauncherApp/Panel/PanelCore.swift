@@ -72,6 +72,23 @@ final class PanelCore {
             panel.setFace(size: driver.face.interfaceSize, slim: driver.slim)
         }
         driver.onFace = { [weak self] face in self?.faceChanged(face) }
+        // The runs started from the panel: their cards, and the button
+        // the keys are on, said to VoiceOver as it moves.
+        driver.onJobs = { [weak self] in
+            guard let self else { return }
+            let state = panel.state
+            let moved = driver.cardFocus != state.cardFocus
+            state.jobs = driver.jobs
+            state.cardFocus = driver.cardFocus
+            if moved, let focus = driver.cardFocus, let job = driver.jobs.first(where: { $0.id == focus.job }) {
+                let actions = JobCards.actions(job)
+                if actions.indices.contains(focus.button) {
+                    Speech.announce("\(JobCards.title(actions[focus.button])), \(job.title)", priority: .medium)
+                }
+            }
+        }
+        driver.onJobsSaid = { Speech.announce($0, priority: .medium) }
+        panel.state.onJobAction = { driver.jobAction($0, $1) }
         driver.onWalkNote = { [weak self] note in self?.panel.state.walk.note = note }
         // The launcher's own keys, as a page (its rows are the launcher's
         // to say: they are the keys it answers).
@@ -609,6 +626,10 @@ final class PanelCore {
                 return true
             }
         }
+        // ↑ from the first row: to the run's cards, if there are any.
+        if command == .up, !panel.actions.isOpen, driver.presentation.selected == 0, driver.focusCards() {
+            return true
+        }
         let key: Presentation.Key
         switch command {
         case .up: key = .move(-1)
@@ -658,6 +679,7 @@ final class PanelCore {
             }
             return true
         }
+        if cardKey(event, flags: flags) { return true }
         if gridKey(event, flags: flags) { return true }
         if moveKey(event, flags: flags) { return true }
         // ← and → in ⌘K: a row's own menu, opened and closed.
@@ -681,6 +703,40 @@ final class PanelCore {
         }
         if !Self.isMove(event, flags: flags) { driver.key(.other, isRepeat: event.isARepeat) }
         return false
+    }
+
+    /// ⌘. cancels the run under way (the one whose card has the keys, else
+    /// the newest); with the keys on a card (JobCards.tsx): ← → between its
+    /// buttons, ↑ ↓ between cards and back to the field past them, ↵ or
+    /// Space its button, Esc the field; typing goes on in the field. True
+    /// if taken.
+    private func cardKey(_ event: NSEvent, flags: NSEvent.ModifierFlags) -> Bool {
+        guard !panel.actions.isOpen, !panel.field.isComposing else { return false }
+        let others = flags.subtracting([.numericPad, .function, .capsLock])
+        if others == .command, event.charactersIgnoringModifiers == ".", !driver.jobs.isEmpty {
+            if !event.isARepeat { driver.cancelRun() }
+            return true
+        }
+        guard let focus = driver.cardFocus else { return false }
+        let plain = others.isEmpty
+        switch event.keyCode {
+        case 123 where plain: driver.moveOnCards(.left)
+        case 124 where plain: driver.moveOnCards(.right)
+        case 126 where plain: driver.moveOnCards(.up)
+        case 125 where plain: driver.moveOnCards(.down)
+        case 36 where plain, 76 where plain, 49 where plain:
+            // Held down, ↵ isn't meant for what its buttons have become.
+            guard !event.isARepeat, let job = driver.jobs.first(where: { $0.id == focus.job }) else { return true }
+            let actions = JobCards.actions(job)
+            if actions.indices.contains(focus.button) { driver.jobAction(job.id, actions[focus.button]) }
+        case 53 where plain:
+            driver.focusCard(nil)
+        default:
+            // Typing goes on in the field, where the key lands.
+            if others.isSubset(of: .shift) { driver.focusCard(nil) }
+            return false
+        }
+        return true
     }
 
     private func flagsChanged(_ event: NSEvent) {

@@ -87,6 +87,8 @@ public enum PanelControl: String, CaseIterable, Sendable {
     case formButton = "panel.form-button"
     /// What is held, before the search field: its chip and its ✕.
     case held = "panel.held"
+    /// A run's card under the search field: its title and its buttons.
+    case jobCard = "panel.job"
 
     /// The keys that reach it, as the keyboard map (plan, Appendix B) has them.
     public var keys: String {
@@ -107,6 +109,7 @@ public enum PanelControl: String, CaseIterable, Sendable {
         case .choiceFilter: "Typing (it has the keys while the menu is open); ⎋ closes it"
         case .formButton: "The pointer, as the Electron form's; the box keeps the keys and ⇥ passes them"
         case .held: "⌘Y previews it; ⎋ lets go of it, ⌫ of the file added last (with nothing typed)"
+        case .jobCard: "↑ from the first row, then ← → between its buttons, ↑ ↓ between cards, ↩ or Space; ⌘. cancels; ⎋ or typing back to the field"
         }
     }
 

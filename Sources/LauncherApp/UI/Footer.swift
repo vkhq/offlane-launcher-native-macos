@@ -18,6 +18,9 @@ struct FooterView: View {
         HStack(spacing: Look.footerGap) {
             if let said = footer.said {
                 SaidPill(text: said, form: form)
+            } else if let details = footer.details {
+                // Runs under way: not read out at each step.
+                SaidPill(text: details, form: form, quiet: true)
             }
             Spacer(minLength: 0)
             if !footer.entries.isEmpty {
@@ -35,6 +38,7 @@ struct FooterView: View {
 struct SaidPill: View {
     let text: String
     var form = false
+    var quiet = false
     @Environment(\.panelInk) private var ink
 
     var body: some View {
@@ -43,7 +47,7 @@ struct SaidPill: View {
             .truncationMode(.tail)
             .padding(.horizontal, Look.saidSide)
             .modifier(PillBackground(glass: form))
-            .accessibilityAddTraits(.updatesFrequently)
+            .accessibilityAddTraits(quiet ? [] : .updatesFrequently)
     }
 }
 
