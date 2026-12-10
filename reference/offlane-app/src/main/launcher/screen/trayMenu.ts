@@ -8,6 +8,7 @@ import type { WorkSessionLine } from 'offlane-core/shared/launcher/workSessions'
 import type { JobStatus } from 'offlane-core/shared/types';
 import type { TrayState as CoreTrayState } from 'offlane-core/dist/types/src/launcher/menu.js';
 
+import { QUIT_OFFLANE } from '../../quitting';
 import {
   endsEarly,
   sessionCountdown,
@@ -45,6 +46,9 @@ export interface TrayActions {
   /** Ends the session; `early` while it has work left, so the person is
    *  asked first. */
   endWorkSession(early: boolean): void;
+  /** Quit Offlane: the core, the app and the launcher, asked first while
+   *  work is under way. */
+  quit(): void;
 }
 
 /** Red, then back to the menu bar's own colour: the menu bar's title takes
@@ -223,7 +227,7 @@ export function trayMenu(
       click: () => actions.openDownloads(),
     },
     // What the core is doing in the background, which goes on after the
-    // app quits: "Background: 2 Jobs", and toolkit and engine downloads,
+    // app's windows close: "Background: 2 Jobs", and toolkit and engine downloads,
     // each opening Settings › Background.
     ...[
       ...(background?.jobsLine ? [background.jobsLine] : []),
@@ -253,5 +257,8 @@ export function trayMenu(
         ]),
     { type: 'separator' },
     { label: 'Launcher Settings…', click: () => actions.openSettings() },
+    // Last, on its own: it ends all of Offlane, not only the launcher.
+    { type: 'separator' },
+    { label: QUIT_OFFLANE, click: () => actions.quit() },
   ];
 }

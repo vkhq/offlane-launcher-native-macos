@@ -32,6 +32,8 @@ paths=(
   # overlays' windows, which main draws.
   src/main/launcher/screen/tray.ts
   src/main/launcher/screen/trayMenu.ts
+  # The menu's Quit Offlane item's words, which trayMenu.ts imports.
+  src/main/quitting.ts
   src/main/launcher/screen/gauges.ts
   src/main/launcher/screen/overlay.ts
   src/main/launcher/screen/overlayWindow.ts

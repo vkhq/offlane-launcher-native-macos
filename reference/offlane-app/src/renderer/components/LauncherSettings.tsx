@@ -116,7 +116,7 @@ export function LauncherSettings() {
         <LauncherKindRow />
         <Row
           label="Enable Launcher"
-          note="Search apps, files and Offlane's tools from any app. It keeps running when Offlane's window is closed; ⌥⌘Q quits both."
+          note="Search apps, files and Offlane's tools from any app. It keeps running when Offlane's window is closed; Quit Offlane in the menu bar icon's menu quits both."
         >
           <Switch
             label="Enable launcher"

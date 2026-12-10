@@ -187,7 +187,8 @@ private enum Recorded {
 
     /// Clipboard History, as the core's server opens it with a copy in
     /// it, draws its bar from the core's footers for the row, ⌘K's with
-    /// them (the row has actions).
+    /// them (the row has actions). Since core 1.20.1 the core says itself
+    /// that a paste can be made (its server's stand-in can), so ↵ pastes.
     @Test func aRecordedListViewDrawsItsBarFromTheCoresFooters() throws {
         var bars: [FooterShown] = []
         for (fromClient, json) in Recorded.messages where !fromClient {
@@ -202,7 +203,8 @@ private enum Recorded {
         }
         let bar = try #require(bars.last)
         #expect(bar.entries == [
-            FooterShown.Entry(label: "Copy to Clipboard", keys: ["↵"]),
+            FooterShown.Entry(label: "Paste", keys: ["↵"]),
+            FooterShown.Entry(label: "Copy to Clipboard", keys: ["⌘", "↵"]),
             FooterShown.Entry(label: "Actions", keys: ["⌘", "K"]),
         ])
     }

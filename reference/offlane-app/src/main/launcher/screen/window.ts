@@ -24,6 +24,7 @@ import {
   PREVIEW_TICK_MS,
   PreviewWatch,
 } from '../../../shared/launcher/preview';
+import { swallowedInPanel } from '../../../shared/launcher/quitKey';
 import {
   type InterfaceSize,
   type ReturnAfter,
@@ -326,6 +327,12 @@ export function createPanel(
     window.webContents.setIgnoreMenuShortcuts(
       input.meta && input.key.toLowerCase() === 'r',
     );
+  });
+
+  // ⌘Q does nothing in the panel: neither the page nor the app menu's ⌘Q,
+  // which closes the app's windows, is given it. Esc still puts it away.
+  window.webContents.on('before-input-event', (event, input) => {
+    if (swallowedInPanel(input)) event.preventDefault();
   });
 
   // While a preview is up, keys still come to the panel's page. Those that
