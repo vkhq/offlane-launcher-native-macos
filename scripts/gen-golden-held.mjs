@@ -184,6 +184,8 @@ const fileRowsHeld = fileActions.map((file) => ({
   file,
   title: mod.held.heldFileTitle(file),
   section: 'file',
+  // The contract's HeldRow always says what ↵ does; a File row's is done.
+  does: 'run',
 }));
 const state = {
   id: hold, what: 'files', origin: 'finder', label: name, kind: 'video', count: 1,

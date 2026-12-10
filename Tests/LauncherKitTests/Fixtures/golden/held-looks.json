@@ -1925,31 +1925,36 @@
         "id": "held:h1:file-open",
         "file": "open",
         "title": "Open",
-        "section": "file"
+        "section": "file",
+        "does": "run"
       },
       {
         "id": "held:h1:file-reveal",
         "file": "reveal",
         "title": "Reveal in Finder",
-        "section": "file"
+        "section": "file",
+        "does": "run"
       },
       {
         "id": "held:h1:file-quick-look",
         "file": "quick-look",
         "title": "Quick Look",
-        "section": "file"
+        "section": "file",
+        "does": "run"
       },
       {
         "id": "held:h1:file-copy-file",
         "file": "copy-file",
         "title": "Copy File",
-        "section": "file"
+        "section": "file",
+        "does": "run"
       },
       {
         "id": "held:h1:file-copy-path",
         "file": "copy-path",
         "title": "Copy Path",
-        "section": "file"
+        "section": "file",
+        "does": "run"
       }
     ]
   }

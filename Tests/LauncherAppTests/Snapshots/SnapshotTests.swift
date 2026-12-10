@@ -163,9 +163,9 @@ final class SnapshotTests: XCTestCase {
     /// for it: each tool's row with its own picture, as the Electron
     /// launcher's (never the plain document), then the File section's.
     func testAVideoHeld() async throws {
-        let fixture = try ViewSnapshotTests.fixture("55-held-video")
+        let fixture = try ViewSnapshotTests.fixture("56-held-video")
         let held: Contract.HeldState = try XCTUnwrap(fixture["held"]).decode()
-        try await launcher("55-held-video", prepare: { $0.held = held }, prepareField: { field in
+        try await launcher("56-held-video", prepare: { $0.held = held }, prepareField: { field in
             field.setPlaceholder(KeyField.heldPlaceholder, label: KeyField.searchLabel)
         })
     }

@@ -88,14 +88,25 @@ import Testing
     }
 
     /// The Electron launcher's own shot of the same video held
-    /// (reference/shots/55-held-video, from fixtures/55-held-video.json's
+    /// (reference/shots/56-held-video, from fixtures/56-held-video.json's
     /// `held`): the rows it drew are the core's, in the same order.
     @Test func theShotDrewTheSameRows() throws {
-        let shown = try #require(try ResultListTests.shot("55-held-video").shown)
+        let shown = try #require(try ResultListTests.shot("56-held-video").shown)
         let golden = try Self.golden().video
         #expect(shown.sections.map(\.heading) == golden.map(\.heading))
         #expect(shown.rows.map(\.id) == golden.flatMap(\.items).map(\.id))
         #expect(shown.rows.map(\.subtitle) == golden.flatMap(\.items).map(\.subtitle))
+    }
+
+    /// The state the fixture holds is one the core could send.
+    @Test func theFixturesHeldStateIsTheContracts() throws {
+        let url = Repo.root.appendingPathComponent("fixtures/56-held-video.json")
+        let fixture = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: url))
+        let held: Contract.HeldState = try #require(fixture.objectValue?["held"]).decode()
+        #expect(held.kind == .video)
+        #expect(held.origin == .finder)
+        // Those shown before anything is typed.
+        #expect(held.rows.filter { $0.typed != true }.count == 17)
     }
 
     /// The row seen drawn as the plain document: Compress Video with a
