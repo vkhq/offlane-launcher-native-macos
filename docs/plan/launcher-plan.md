@@ -1230,7 +1230,7 @@ every row of section 9. `[owner]`
 | 26 ✅ | `CORE_PIN` v1.18.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.18.0's schema, the codec checked against its golden frames and recorded session. Then the launcher stops using Accessibility itself, so Offlane Launcher needs no permission of its own: Offlane's core holds the grant and does the work. `PasteSystem`'s `post`, `selectedText` and `trusted` become async and call the core's `launcher.postKeys` (`{ keys }` → `{ posted }`), `launcher.selectedText` (`{ pid }` → `{ text }`) and `launcher.accessibility` (`{ ask? }` → `{ trusted }`); `Paster`'s paste, typed expansion and selection reading await them. Remove `AXIsProcessTrusted`, `AXIsProcessTrustedWithOptions`, the `AXUIElementCopyAttributeValue` reads and the `CGEvent` posting from the launcher, and imports nothing else needs. Settings' Accessibility button calls `launcher.accessibility` with `ask: true` (the core shows macOS's prompt for Offlane and opens the pane); the row's note becomes "Lets Offlane paste into the app in front and read what is selected there." A failed call, or a core that doesn't know the method, is a paste that failed, never a crash. Tests: the fake core answers the three methods; paste, typed expansion and selection reading go through it; a test that fails if the launcher's sources call any of the removed APIs; the round trip of `launcher.postKeys` timed against the test core, p95 under 15 ms. Clipboard, front app, activation and secure input stay in the launcher. Version 0.6.0; tag it when green (see Batch 26 in Native findings) | Core release v1.18.0 |
 | 27 ✅ | `CORE_PIN` v1.20.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.20.0's schema, the codec checked against its golden frames and recorded session. Then how Offlane quits, from the launcher's side. The menu bar item gains **Quit Offlane** as its last item: it calls `core.quit` without `force`; if the core answers `{ stopped: false, jobs, downloads }`, an `NSAlert` asks "Quit Offlane?" with what would stop ("2 jobs and 1 download will stop."), Cancel the default and Quit the other button, and Quit calls `core.quit` with `force: true`; `{ stopped: true }` needs no question. The launcher follows the `core:quitting` topic and quits itself when it comes (the core stops after sending it). ⌘Q in the launcher's panel does nothing: it is swallowed, and Esc still puts the panel away. Typed expansion posts its keys through `launcher.postKeys`'s list form (`{ keys: [...] }`, up to 1024, answered `{ posted: n }`) in one call, so a long snippet no longer stops part way; one key still uses the one-key form. Tests: the fake core's `core.quit` with and without work, Cancel and Quit; `core:quitting` ends the app; ⌘Q in the panel changes nothing; a snippet of 300 keys posted in one call; goldens for the menu's new last item. Version 0.7.0; tag it when green (see Batch 27 in Native findings) | Core release v1.20.0 |
 | 28 ✅ | `CORE_PIN` v1.20.1 and `APP_PIN` offlane-app `470451c`; the wire types regenerated from v1.20.1's schema, the codec checked against its golden frames and recorded session. Then two fixes to pasting, found on an installed Mac. (1) An `effects` screen request that arrives while the panel's own `launcher.run` call is still waiting (the core asks for `hide` part way through a run, before it reads the selection) is carried out at once and answered with `carriedOut`: today the panel stays up, Return and ⌘Return do nothing, and the core waits 30 s for the answer. Find why (the request not handled while a run is pending, the `carriedOut` call queued behind the run, or `hide` ignored during a run), fix it, and add a fake-core test that sends `effects` with `hide` while a run is pending and checks the panel hides and `carriedOut` is called before the run answers. (2) `ContractLog` also writes each line to the unified log (`Logger`, subsystem `app.offlane.launcher`, category `contract`), so a failure can be read with `log show` on an installed Mac; nothing the person typed, no clipboard text and no selected text goes in a line. The core now answers whether pasting is possible for a native screen itself, so nothing the launcher reports about it changes behaviour; keep reporting it. Version 0.7.1; tag it when green (see Batch 28 in Native findings) | Core release v1.20.1 |
-| 29 | `CORE_PIN` v1.20.2 and `APP_PIN` offlane-app `f58face`; the wire types regenerated from v1.20.2's schema, the codec checked against its golden frames and recorded session. Then two fixes found on an installed Mac. (1) **Starting again after an update.** When Offlane.app is replaced (by brew, by dragging in a new copy, or by an update in place) the running launcher keeps the old code: today it ran 0.7.0 for hours with 0.7.1 on disk. Read `CFBundleVersion` from the bundle's `Info.plist` on disk when the Mac wakes, when the core connection drops and every 60 s. When it differs from `Bundle.main`'s, wait until the panel is hidden, write "Offlane Launcher was updated (A → B); starting again." to the unified log, open the bundle's new copy with `NSWorkspace.openApplication` (`createsNewApplicationInstance`), and end. Keep the same hotkey and no second menu bar icon (the new copy waits for the old to end before taking the hotkey). Tests with a fake bundle reader and clock: no restart while the panel shows; one restart per change; no loop when the version on disk can't be read. (2) **Row pictures with files held.** Hold a video (as Finder's selection does) and compare every row the held-file actions give with the Electron launcher's pictures from the pinned CSS and `rowArt.ts`. Any row that falls back to the plain document (Compress Video was seen so) gets its picture; add goldens. | |
+| 29 ✅ | `CORE_PIN` v1.20.2 and `APP_PIN` offlane-app `f58face`; the wire types regenerated from v1.20.2's schema, the codec checked against its golden frames and recorded session. Then two fixes found on an installed Mac. (1) **Starting again after an update.** When Offlane.app is replaced (by brew, by dragging in a new copy, or by an update in place) the running launcher keeps the old code: today it ran 0.7.0 for hours with 0.7.1 on disk. Read `CFBundleVersion` from the bundle's `Info.plist` on disk when the Mac wakes, when the core connection drops and every 60 s. When it differs from `Bundle.main`'s, wait until the panel is hidden, write "Offlane Launcher was updated (A → B); starting again." to the unified log, open the bundle's new copy with `NSWorkspace.openApplication` (`createsNewApplicationInstance`), and end. Keep the same hotkey and no second menu bar icon (the new copy waits for the old to end before taking the hotkey). Tests with a fake bundle reader and clock: no restart while the panel shows; one restart per change; no loop when the version on disk can't be read. (2) **Row pictures with files held.** Hold a video (as Finder's selection does) and compare every row the held-file actions give with the Electron launcher's pictures from the pinned CSS and `rowArt.ts`. Any row that falls back to the plain document (Compress Video was seen so) gets its picture; add goldens. Version 0.7.2; tag it when green (see Batch 29 in Native findings) | Core release v1.20.2 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1802,6 +1802,29 @@ for a failing Mac run.
   at all, means the core sent the request to another screen (see Batch 28
   in Native findings); please note what was started, and in which order,
   after login.
+
+- **Batch 29** (tag `v0.7.2` from `main` after merge; Offlane on core
+  v1.20.2 with launcher 0.7.2 pinned). **Starting again after an
+  update:** with 0.7.2 running, replace Offlane.app with a build whose
+  launcher has another build number (`brew upgrade`, or drag a newer
+  Offlane.app into Applications, or Offlane's own update). Within a
+  minute (or at once on waking the Mac, or when Offlane restarts), the
+  launcher starts again: one menu bar icon throughout (for a moment
+  none), ⌥Space (or your hotkey) works afterwards with no "taken"
+  note in Settings, and `pgrep -lf "Offlane Launcher"` lists one
+  process. With the panel up when the update lands, nothing happens
+  until you put it away, then it starts again a few seconds after.
+  `log show --last 10m --predicate 'subsystem == "app.offlane.launcher"'`
+  has one "Offlane Launcher was updated (A → B); starting again." line.
+  Please also say whether Offlane starts the launcher again itself when
+  it ends (two icons, or ⌥Space said taken, after an update would show
+  it; see Batch 29 in Native findings). **Row pictures with files
+  held:** select a video in Finder and show the panel: Compress Video,
+  Convert to MP4, Mute Video and the other rows each have their own
+  pink tile, as in the Electron launcher, none the plain page; the File
+  rows (Open, Reveal in Finder, Quick Look, Copy File, Copy Path) theirs;
+  the words at the right are Run, Opens or File. The same with an image,
+  a PDF and a folder.
 
 ---
 
@@ -4609,6 +4632,115 @@ What the batches learned, newest last.
   The owner tags `v0.7.1` from `main` after merge.
 - **This container.** `gitleaks` installed by hand again for the commit
   hook. The core's release tarball came about 20 minutes after its tag.
+
+**Batch 29 (core v1.20.2, app `f58face`, starting again after an update, held rows' pictures), 10 Dec 2026**
+
+- **Rounds.** Four Mac runs: 48542508539 green (the pins and the
+  restart, before the held rows); 48544755848, recording, failed only on
+  the new held state's snapshot: its fixture's File rows had no `does`,
+  which the contract's `HeldRow` requires (they now say `run`, as the
+  core's do, and a Linux test decodes the fixture as the contract's);
+  48546412437, recording, green, its goldens looked at and committed;
+  the last, with them, green
+  ([48548371559](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48548371559)).
+- **Pinned.** `CORE_PIN` v1.20.2 and `APP_PIN` `f58face` (the full
+  commit), by the two scripts. The schema differs from v1.20.1's only in
+  its version, and the recorded session only in its ids and clocks; the
+  codec passes v1.20.2's golden frames and recorded session. The app now
+  pins core v1.20.2 and launcher 0.7.1, and its Settings note says the
+  native launcher "comes with" Offlane (it no longer keeps running when
+  Offlane quits): nothing here says otherwise.
+- **Starting again after an update.** `UpdateWatch` (LauncherKit) reads
+  the bundle's `CFBundleVersion` from `Contents/Info.plist` on disk
+  (`BundleVersion.onDisk`, read afresh, never through `Bundle`) every
+  60 s, when the Mac wakes (`NSWorkspace.didWakeNotification`) and when
+  the core's connection drops (connected, then anything else), and
+  compares it with the one this process started with. A difference
+  waits while the panel is up **or was put away under 5 s ago**: a run
+  that hides the panel then pastes must not be cut off, so the hide
+  starts the check 5 s later rather than at once. Then one line to the
+  unified log ("Offlane Launcher was updated (A → B); starting again.",
+  subsystem `app.offlane.launcher`, beside the contract's lines), and
+  `NSWorkspace.openApplication` on the same bundle with
+  `createsNewApplicationInstance`, not activating, with
+  `--after-pid <old pid>`; once it has opened, the old one terminates.
+  The new copy waits (`AfterUpdate.wait`, every 0.1 s, at most 10 s) for
+  that process to end before it installs the menu, the menu bar icon,
+  the hotkeys and the core connection, so there is never a second icon,
+  a hotkey "taken", or two screens. No loop: a version that can't be
+  read (part way through a replace, no plist) does nothing; each version
+  found starts the new copy at most once, even if opening it failed; a
+  version put back before the panel hid starts nothing; a build that
+  isn't an `.app` (run from the package) never looks; fixture mode never
+  looks. The CFBundleVersion compared is `make-app.sh`'s build number
+  (the commit count), so any new build counts, not only a new version.
+  Tests (LauncherKit, a fake reader and clock): no restart while the
+  panel shows, started on its hide; one restart per change and one more
+  for a later change; nothing when the plist can't be read or the
+  version is put back; the reader on a real plist, rewritten and
+  half-written; the new copy's wait (at once, after the old ends, after
+  the limit). The opening and ending themselves need a person: see
+  Owner checks. **Not known here:** whether Offlane starts its login
+  item again when it ends. If it does, Offlane's copy and ours both
+  start; ours waits for the old process, Offlane's would not, and the
+  hotkey would be taken by whichever is first. If the owner sees that,
+  the core or Offlane should be the one to restart the launcher after an
+  update (a request below).
+- **Request for Offlane (if the owner sees two copies).** After
+  replacing itself, Offlane restarts its launcher login item (or tells
+  the running one, say with a `core:launcherUpdated` topic), rather than
+  relaunching it whenever it ends.
+- **Row pictures with files held.** The cause: `RowLook` had no case for
+  `held` rows, so a tool offered for what is held
+  (`held:<hold>:compress-video`, `…:convert-video:mp4`,
+  `…:resize-video@video`) was looked up by its whole id among the
+  tools, found nothing, and fell to the plain document; the File rows,
+  a folder's rows and Run Again likewise. `HeldRow` now reads the ids as
+  the core's `held.ts` makes them (its own pattern, by
+  `NSRegularExpression`), and `RowLook` follows the reference's
+  `lookOf` for them: a File row's `heldFile` picture, `again`, a
+  folder's inside as a file of that kind or a folder, else the tool's
+  own tile, else its manifest's line icon (`toolIcons`, as
+  `toolIcon(id)` gives the Electron launcher), before the plain
+  document. The words at the right follow `labelOf`: File, Link,
+  Folder, Run, or Run/Opens from `does`. Checked against the reference
+  itself: `scripts/gen-golden-held.mjs` (in `npm run gen`, checked on
+  CI) runs the Electron launcher's own `lookOf` and `labelOf` over
+  every held row the core can offer (each File row, each folder's, Run
+  Again, and every one of the core's 48 tools plain, with a choice and
+  for one kind, running and opening: 208 rows) into
+  `golden/held-looks.json`, and the LauncherKit tests draw each the same.
+  Every tool a video is offered has a tile of its own; none of them now
+  falls back.
+- **A video held, both launchers.** The same golden holds what the
+  core's own rules give for one video (`Holiday.mov`) held from Finder's
+  selection: `rowsForFiles` with every tool's `launch.ts`, then the File
+  rows, through `heldSections` with the page's tool words (each row's
+  subtitle, Video or Audio). For that, `copy-app-core.mjs` now copies
+  each tool's `launch.ts` into the reference (the page loads them with
+  `require.context`), the harness's stub can hold what a fixture's
+  `held` says, and `fixtures/56-held-video.json` is that state: Do Now
+  (Compress Video, Convert to MP4, Extract Original Audio, Mute Video,
+  Resize to 1920 × 1080, Change to 9:16 with Bars, Speed Up to 1.5×,
+  Rotate 90° Right), Open to Adjust (Trim Video, Video to GIF, Crop
+  Video, Burn In Subtitles), File. `reference/shots/56-held-video` is
+  the Electron launcher's capture, and the native golden
+  `56-held-video` (dark, light) plays its rows through the fake core
+  with the held chip, beside it in the snapshots' sheets. The probes
+  gained the held chip (`held-chip`: its left and height); with a chip
+  the field's left isn't compared, as it follows the chip's text, whose
+  width the sheet shows. The sheet: 113 checks, none outside tolerance
+  (the chip at 50 pt, 26 high, in both); 3% of pixels differ, text
+  rasterising and one gap: **the Electron launcher draws a + button
+  after the chip** (add more files), which the native panel has never
+  drawn (`24-held` lacks it too). Recorded here, not built in this
+  batch; it is the next held-files step.
+- **Checked.** Linux: LauncherKit's 382 tests, the generators and the
+  harness's capture of the new state. Mac: the runs above.
+- **Version 0.7.2** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.7.2` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook.
 
 ## 10. Risks
 
