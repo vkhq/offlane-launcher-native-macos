@@ -452,6 +452,13 @@ final class PanelCore {
             if case .form = top.view { viewDriver.submit() } else { viewDriver.enter(secondary: true) }
             return true
         }
+        // ⇥ and ⇧⇥ in a tall box (a text, a link) go to the next field and
+        // the one before, as in the Electron form, not a tab typed.
+        if case .form = top.view, event.keyCode == 48, others.isSubset(of: .shift),
+           let box = panel.panel.firstResponder as? NSTextView, !box.isFieldEditor, !box.hasMarkedText() {
+            if others.contains(.shift) { panel.panel.selectPreviousKeyView(box) } else { panel.panel.selectNextKeyView(box) }
+            return true
+        }
         // ↵ again, as the core's question says, before a field takes it.
         if case .form = top.view, Self.isReturn(event), !composingInForm,
            FormRules.sendsAgain(

@@ -186,6 +186,36 @@ extension PanelCoreTests {
 
     /// A form sent and answered `done` with `pop` (as the core answers a
     /// quicklink saved) closes, back to the search, its toast said.
+    /// ⇥ in a form's tall text box goes to the next field and ⇧⇥ to the one
+    /// before, as in the Electron form: no tab is typed.
+    func testTabInATallBoxMovesToTheNextField() async throws {
+        let core = try await start(FakeScenario(name: "views"))
+        controller.show()
+        await core.send(topic: "launcher:push-view", data: try JSONValue(encoding: Self.pushed("22-form")))
+        try await eventually("the form") { self.controller.views.top?.viewId == "v4" }
+        func box(_ text: String) -> NSTextView? {
+            controller.panel.contentView?.layoutSubtreeIfNeeded()
+            return Self.textViews(in: controller.panel.contentView).first { !$0.isFieldEditor && $0.string == text }
+        }
+        try await eventually("the Notes box") { box("For code and issues.") != nil }
+        let notes = try XCTUnwrap(box("For code and issues."))
+        XCTAssertTrue(controller.panel.makeFirstResponder(notes))
+        XCTAssertEqual(controller.panel.onKeyDown?(try key("\t", keyCode: 48)), true)
+        XCTAssertFalse(controller.panel.firstResponder === notes, "on to the next field")
+        XCTAssertEqual(controller.views.string("notes"), "For code and issues.")
+
+        XCTAssertTrue(controller.panel.makeFirstResponder(notes))
+        XCTAssertEqual(controller.panel.onKeyDown?(try key("\u{19}", keyCode: 48, flags: .shift)), true)
+        XCTAssertFalse(controller.panel.firstResponder === notes, "back to the field before")
+        XCTAssertEqual(controller.views.string("notes"), "For code and issues.")
+        XCTAssertFalse(controller.views.string("link").contains("\t"))
+    }
+
+    static func textViews(in view: NSView?) -> [NSTextView] {
+        guard let view else { return [] }
+        return (view as? NSTextView).map { [$0] } ?? view.subviews.flatMap { textViews(in: $0) }
+    }
+
     func testAFormDoneWithPopCloses() async throws {
         let done: JSONValue = ["kind": "done", "hide": false, "pop": true, "toast": "Quicklink created"]
         let core = try await start(FakeScenario(name: "views", views: ["launcher.submitForm v4": [done]]))
