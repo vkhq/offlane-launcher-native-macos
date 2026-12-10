@@ -4763,15 +4763,20 @@ What the batches learned, newest last.
 
 **Batch 30 (core v1.20.4, app `c7b99c1`, hover, Tab in a form, the run cards), 10 Dec 2026**
 
-- **Rounds.** Four Mac runs: 48580934910 failed only on the new
+- **Rounds.** Six Mac runs: 48580934910 failed only on the new
   state's missing goldens; 48582217805, recording, failed on two known
   timing tests unrelated to this batch
   (`testStaysForADragFromAnotherAppUntilItsDropHasLanded`,
   `testATakenHotkeyIsSaidAndAnotherOffered`, both green in the round
   before) and its sheet showed each card 2 pt short (fixed below);
   48585178883, recording, green, its goldens looked at and committed;
-  the last, with them, [48587948479](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48587948479)
-  (see the report for its result).
+  48587948479 never got a runner and was cancelled; 48591458453 failed
+  only on `SettingsSnapshotTests.testEachPane` (the switches' knobs a
+  shade off, 0.33 % of pixels, the known first-draw flicker that
+  fb01860 eased; Settings is untouched here), so the flicker still wants
+  a firmer fix; the last,
+  [48594548880](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48594548880),
+  green with every test.
 - **The cards' box.** The Electron card is a border box: its 1 pt border
   lies outside its padding (text at 8 + 1 + 12 = 21 pt, the finished card
   55.5 high). The native card drew its line inside the padding, so it was
