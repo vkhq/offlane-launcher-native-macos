@@ -1229,7 +1229,7 @@ every row of section 9. `[owner]`
 | 25 ✅ | `CORE_PIN` v1.16.0 and `APP_PIN` offlane-app `2e9b451`; the wire types regenerated from v1.16.0's schema, the codec checked against its golden frames and recorded session. Then the launcher screens the Electron launcher gained since `APP_PIN` `8160529`, each drawn from the pinned CSS (`src/renderer/launcher/`) as Phase NP asks, with goldens: a screenshot dragged out of its grid; a grid's cell that shows more taking only ↵; a form's plain ↵ answering main's question to send again; the placeholders for the browser tab's title and domain; the Top-Edge Tray for files dragged to the top of the screen; the overlays the core asks for: the keyboard lock over every display with its Unlock button, Window Cycler's strip of windows, the snap preview where a dragged window will go, and the characters a typed name finds under the caret; Combo Key's modifiers drawn as ✦ in the hotkey field; Work Sessions in the menu bar; the new rows' pictures, kinds and ⌘K glyphs (Pad pages, Work Sessions, brightness, Shelve and Restore, the Top-Edge Tray, Wipe-Down Lock). Whatever the core decides stays in the core: draw only. Version 0.5.0; tag it when green | Core release v1.16.0 |
 | 26 ✅ | `CORE_PIN` v1.18.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.18.0's schema, the codec checked against its golden frames and recorded session. Then the launcher stops using Accessibility itself, so Offlane Launcher needs no permission of its own: Offlane's core holds the grant and does the work. `PasteSystem`'s `post`, `selectedText` and `trusted` become async and call the core's `launcher.postKeys` (`{ keys }` → `{ posted }`), `launcher.selectedText` (`{ pid }` → `{ text }`) and `launcher.accessibility` (`{ ask? }` → `{ trusted }`); `Paster`'s paste, typed expansion and selection reading await them. Remove `AXIsProcessTrusted`, `AXIsProcessTrustedWithOptions`, the `AXUIElementCopyAttributeValue` reads and the `CGEvent` posting from the launcher, and imports nothing else needs. Settings' Accessibility button calls `launcher.accessibility` with `ask: true` (the core shows macOS's prompt for Offlane and opens the pane); the row's note becomes "Lets Offlane paste into the app in front and read what is selected there." A failed call, or a core that doesn't know the method, is a paste that failed, never a crash. Tests: the fake core answers the three methods; paste, typed expansion and selection reading go through it; a test that fails if the launcher's sources call any of the removed APIs; the round trip of `launcher.postKeys` timed against the test core, p95 under 15 ms. Clipboard, front app, activation and secure input stay in the launcher. Version 0.6.0; tag it when green (see Batch 26 in Native findings) | Core release v1.18.0 |
 | 27 ✅ | `CORE_PIN` v1.20.0 and `APP_PIN` offlane-app `1f02afe`; the wire types regenerated from v1.20.0's schema, the codec checked against its golden frames and recorded session. Then how Offlane quits, from the launcher's side. The menu bar item gains **Quit Offlane** as its last item: it calls `core.quit` without `force`; if the core answers `{ stopped: false, jobs, downloads }`, an `NSAlert` asks "Quit Offlane?" with what would stop ("2 jobs and 1 download will stop."), Cancel the default and Quit the other button, and Quit calls `core.quit` with `force: true`; `{ stopped: true }` needs no question. The launcher follows the `core:quitting` topic and quits itself when it comes (the core stops after sending it). ⌘Q in the launcher's panel does nothing: it is swallowed, and Esc still puts the panel away. Typed expansion posts its keys through `launcher.postKeys`'s list form (`{ keys: [...] }`, up to 1024, answered `{ posted: n }`) in one call, so a long snippet no longer stops part way; one key still uses the one-key form. Tests: the fake core's `core.quit` with and without work, Cancel and Quit; `core:quitting` ends the app; ⌘Q in the panel changes nothing; a snippet of 300 keys posted in one call; goldens for the menu's new last item. Version 0.7.0; tag it when green (see Batch 27 in Native findings) | Core release v1.20.0 |
-| 28 | `CORE_PIN` v1.20.1 and `APP_PIN` offlane-app `470451c`; the wire types regenerated from v1.20.1's schema, the codec checked against its golden frames and recorded session. Then two fixes to pasting, found on an installed Mac. (1) An `effects` screen request that arrives while the panel's own `launcher.run` call is still waiting (the core asks for `hide` part way through a run, before it reads the selection) is carried out at once and answered with `carriedOut`: today the panel stays up, Return and ⌘Return do nothing, and the core waits 30 s for the answer. Find why (the request not handled while a run is pending, the `carriedOut` call queued behind the run, or `hide` ignored during a run), fix it, and add a fake-core test that sends `effects` with `hide` while a run is pending and checks the panel hides and `carriedOut` is called before the run answers. (2) `ContractLog` also writes each line to the unified log (`Logger`, subsystem `app.offlane.launcher`, category `contract`), so a failure can be read with `log show` on an installed Mac; nothing the person typed, no clipboard text and no selected text goes in a line. The core now answers whether pasting is possible for a native screen itself, so nothing the launcher reports about it changes behaviour; keep reporting it. Version 0.7.1; tag it when green | Core release v1.20.1 |
+| 28 ✅ | `CORE_PIN` v1.20.1 and `APP_PIN` offlane-app `470451c`; the wire types regenerated from v1.20.1's schema, the codec checked against its golden frames and recorded session. Then two fixes to pasting, found on an installed Mac. (1) An `effects` screen request that arrives while the panel's own `launcher.run` call is still waiting (the core asks for `hide` part way through a run, before it reads the selection) is carried out at once and answered with `carriedOut`: today the panel stays up, Return and ⌘Return do nothing, and the core waits 30 s for the answer. Find why (the request not handled while a run is pending, the `carriedOut` call queued behind the run, or `hide` ignored during a run), fix it, and add a fake-core test that sends `effects` with `hide` while a run is pending and checks the panel hides and `carriedOut` is called before the run answers. (2) `ContractLog` also writes each line to the unified log (`Logger`, subsystem `app.offlane.launcher`, category `contract`), so a failure can be read with `log show` on an installed Mac; nothing the person typed, no clipboard text and no selected text goes in a line. The core now answers whether pasting is possible for a native screen itself, so nothing the launcher reports about it changes behaviour; keep reporting it. Version 0.7.1; tag it when green (see Batch 28 in Native findings) | Core release v1.20.1 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1784,6 +1784,23 @@ for a failing Mac run.
   away. A long snippet (a keyword of 30 characters, a snippet whose cursor
   goes back 100 places) expands whole, in Notes, a browser and VS Code,
   the cursor where it says. VoiceOver reads the question and its buttons.
+
+- **Batch 28** (tag `v0.7.1` from `main` after merge; Offlane on core
+  v1.20.1 with launcher 0.7.1 pinned): with the native launcher on, a
+  snippet pasted from the panel (↵ on its row, and one with arguments
+  sent from its form) hides the panel at once and is pasted into the app
+  in front, in Notes and a browser; one that uses the selected text puts
+  in what was selected. Nothing waits: no 30 s pause, ↵ and ⌘↵ work
+  again on the next show. Then, in Terminal:
+  `log show --last 5m --predicate 'subsystem == "app.offlane.launcher"'`
+  lists the contract's lines ("this launcher is Offlane's screen", "the
+  core asked for hide (…)", "carried out hide (…): done", "… paste …"),
+  and nothing typed, copied or selected appears in them. **If the stall
+  comes back**, run the same command: a line "another connection is
+  Offlane's screen now" before it, or no "the core asked for hide" line
+  at all, means the core sent the request to another screen (see Batch 28
+  in Native findings); please note what was started, and in which order,
+  after login.
 
 ---
 
@@ -4512,6 +4529,83 @@ What the batches learned, newest last.
 - **This container.** `gitleaks` installed by hand again for the commit
   hook; the bootstrap's first LauncherKit build failed once only because
   the contract had already been regenerated, and built after the fixes.
+
+**Batch 28 (core v1.20.1, app `470451c`, a hide part way through a run, a readable log), 10 Dec 2026**
+
+- **Rounds.** Four Mac runs (one re-run): 48521548329 green (the new
+  hub test of a hide part way through a run, against the fake core over
+  the socket, passed at once); 48523671730 failed only on
+  `settings-launcher-dark` (every switch's knob, 0.33%, as in batch 26:
+  the first switches drawn in the process, so the test now draws the
+  pane once before comparing); 48525392227 failed only on `41-keys-dark`
+  (the ↑ line's "searched" wrapped to the next line; the text and the
+  golden are unchanged since batch 24, it sits at the column's edge) and
+  was green when re-run, the end-to-end snippet test included; the last,
+  48529203217, see below.
+- **Pinned.** `CORE_PIN` v1.20.1 and `APP_PIN` `470451c` (the full
+  commit), by the two scripts. The schema differs from v1.20.0's only in
+  its version, so the wire types change only there; the codec passes
+  v1.20.1's golden frames and recorded session. The app's tray menu now
+  imports `src/main/quitting.ts` (Quit Offlane's words, as ours), so
+  `update-reference.sh` copies it too; the app also swallows ⌘Q in its
+  panel (`quitKey.ts`) and its Settings note now points at Quit Offlane,
+  both as this launcher already does. One recorded fixture changed with
+  the core: its test server now says a paste can be made, so Clipboard
+  History's bar is Paste ↵, Copy to Clipboard ⌘↵ (the test follows).
+- **A hide part way through a run.** Not reproduced, here or on the Mac.
+  The launcher handles the request at once: `ScreenDriver` carries
+  `effects` out in a task of its own and answers `launcher.carriedOut`
+  on the same connection while the panel's `launcher.run` still waits;
+  `CoreSession` keeps any number of calls open and the core's session
+  starts each request as it comes (`src/transport/session.ts`), so
+  neither the request nor the answer is queued behind the run, and
+  `hide` is not ignored during a run (`PanelDriver.carryOut` hides
+  whatever is pending). Three tests show it: LauncherKit's fake core
+  asks for `hide` part way through a run (`FakeScenario.during`) and
+  answers the run only after `carriedOut`, which comes back `ok` with
+  the panel hidden first; the same through the app's hub and panel over
+  the socket on the Mac, the run answering `hide: false` so only the
+  request can hide it; and against v1.20.1's test server, ↵ on the
+  Greeting snippet hides the panel, then both requests (`hide`, then
+  `paste`) are carried out, 1.9 s in all. The one way found to the
+  reported stall (panel up, ↵ and ⌘↵ dead, the core waiting 30 s) is
+  the core asking **another screen**: it sends every screen request to
+  the screen that attached last, not to the connection whose run asked,
+  and the Electron launcher re-attaches on purpose ("Taking it back from
+  the native launcher is the point", `connected.ts`). If it attached
+  after the native launcher (at login, say), the native panel keeps
+  running runs whose `hide` goes to a screen that doesn't show and
+  doesn't answer. Which screen should get a run's requests is the core's
+  to decide; a request for the core is below. The log now says when this
+  launcher becomes the screen and when it loses it.
+- **Request for the core.** Send a run's own screen requests (`effects`
+  and `selection` asked part way through `launcher.run`,
+  `launcher.submitForm` and the views' runs) to the connection that made
+  the run, or answer the run with an error at once if that connection
+  isn't the screen, rather than asking the current screen and waiting
+  30 s.
+- **The log.** `ContractLog` writes each line to the unified log too
+  (`Logger`, subsystem `app.offlane.launcher`, category `contract`,
+  `.notice`, public, as a line holds nothing of the person's) as well as
+  standard error. New lines: an `effects` request as it comes ("the core
+  asked for hide, paste (id)") and once carried out ("carried out …:
+  done"/"not done"), a screen answer that failed ("launcher.carriedOut
+  failed: …"), becoming the screen and losing it. Errors go through
+  `ContractLog.describe`, which says a decoding error's kind and path and
+  a core error's code but never a value (a decoding error's own words can
+  quote the text that didn't fit). Tests: the lines name kinds and ids,
+  not a copy's text; `describe` leaves the value out; on the Mac, a line
+  read back from the process's own unified log (`OSLogStore`) under the
+  subsystem and category.
+- **Kept.** The launcher still tells the core whether it can paste
+  (`canPaste`, `pasteReady`); v1.20.1 decides that itself for a native
+  screen, and nothing here changes on it.
+- **Checked.** Linux: LauncherKit's 366 tests and the generators. Mac:
+  the runs above; no look changed, so no goldens were recorded.
+- **Version 0.7.1** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.7.1` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook. The core's release tarball came about 20 minutes after its tag.
 
 ## 10. Risks
 
