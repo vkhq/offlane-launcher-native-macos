@@ -25,6 +25,9 @@ enum EndToEnd {
     static let quicklink = (typed: "create quicklink", title: "Create Quicklink", template: "template", alias: "alias")
     /// What is typed to start a timer (the core reads it), and its name.
     static let timer = (typed: "timer 5m e2e tea", name: "e2e tea")
+    /// A snippet of the world's, pasted on ↵ (the server says a paste can
+    /// be made).
+    static let snippet = (typed: "greeting", title: "Greeting")
 
     static var socket: String? { ProcessInfo.processInfo.environment["OFFLANE_E2E_SOCKET"] }
     static var secret: String? { ProcessInfo.processInfo.environment["OFFLANE_DEV_SECRET"] }
@@ -192,6 +195,26 @@ extension PanelCoreTests {
         }
     }
 
+    /// A snippet pasted from the panel: the core has the panel hidden part
+    /// way through the run, then the paste carried out, each a
+    /// `launcher:screen` request answered `launcher.carriedOut` while the
+    /// run waits. The panel goes at once, and both are carried out well
+    /// within the 30 s the core would wait.
+    func testEndToEndASnippetHidesThePanelPartWayThroughItsRun() async throws {
+        _ = try await startEndToEnd()
+        let lines = LockedLines()
+        ContractLog.redirect { lines.add($0) }
+        defer { ContractLog.redirect { FileHandle.standardError.write(Data(("Offlane Launcher: " + $0 + "\n").utf8)) } }
+        try await search(EndToEnd.snippet.typed, for: EndToEnd.snippet.title)
+        let asked = Date()
+        try run(EndToEnd.snippet.title)
+        try await eventually("hidden", seconds: 3) { !self.controller.isShown }
+        try await eventually("the hide carried out", seconds: 5) { lines.any { $0.hasPrefix("carried out hide (") } }
+        try await eventually("the paste carried out", seconds: 10) { lines.any { $0.hasPrefix("carried out paste (") } }
+        XCTAssertLessThan(Date().timeIntervalSince(asked), 10)
+        XCTAssertFalse(lines.any { $0.contains("launcher.carriedOut failed") }, "\(lines.all)")
+    }
+
     /// Text copied in another app becomes a clipboard row. The core reads
     /// the pasteboard as it changes, in its own time, so Clipboard History
     /// is opened again until the copy is in it.
@@ -212,5 +235,24 @@ extension PanelCoreTests {
         } while !listed() && Date() < deadline
         XCTAssertTrue(listed(), "no clipboard row for \(text): \(controller.views.results.shown.rows.map(\.title))")
     }
+}
+/// Lines gathered from any thread.
+final class LockedLines: @unchecked Sendable {
+    private let lock = NSLock()
+    private var lines: [String] = []
+
+    func add(_ line: String) {
+        lock.lock()
+        lines.append(line)
+        lock.unlock()
+    }
+
+    var all: [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        return lines
+    }
+
+    func any(_ test: (String) -> Bool) -> Bool { all.contains(where: test) }
 }
 #endif
