@@ -54,6 +54,10 @@ final class SettingsSnapshotTests: XCTestCase {
     func testEachPane() async throws {
         let model = try await model(Self.settings)
         XCTAssertNotNil(model.state)
+        // The first switches drawn in the process have been drawn a shade
+        // off now and then (every knob of the first pane, 0.33%): one draw,
+        // not compared, before those that are.
+        _ = try Snapshot.render(SettingsPaneKind.launcher.view(model), size: Self.size, look: .dark)
         for kind in SettingsPaneKind.allCases {
             for look in Snapshot.Look.allCases {
                 try Snapshot.check("settings-\(kind.rawValue)", kind.view(model), look: look, size: Self.size)
