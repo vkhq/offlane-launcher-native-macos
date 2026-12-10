@@ -13,8 +13,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var panelCore: PanelCore?
     /// The hotkeys, the menu, Settings.
     private(set) var hub: AppHub?
+    /// Starting again when Offlane.app is replaced by a new version.
+    private(set) var relaunch: Relaunch?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Opened by an older copy that is starting again after an update:
+        // its hotkey, menu bar icon and screen are taken once it has ended.
+        AfterUpdate.wait(
+            for: AfterUpdate.oldProcess(in: CommandLine.arguments),
+            alive: { Relaunch.alive($0) },
+            later: { seconds, run in
+                Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in
+                    MainActor.assumeIsolated { run() }
+                }
+            },
+            start: { [weak self] in self?.start() })
+    }
+
+    private func start() {
         // Not shown (an accessory app has no menu bar), but its key
         // equivalents are how text fields get ⌘A, ⌘C, ⌘X, ⌘V and ⌘Z, and
         // how ⌘, opens Settings.
@@ -41,7 +57,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let core, let panelCore else { return }
         hub = AppHub(link: core, panel: panel, panelCore: panelCore, menuBar: menuBar)
         // Fixture mode's fake core is started already.
-        if fixture == nil { core.start() }
+        if fixture == nil {
+            relaunch = Relaunch.forThisApp(panel: panel, link: core)
+            core.start()
+        }
     }
 
     /// Settings… (⌘,) from the main menu, and a click on the Dock-less
