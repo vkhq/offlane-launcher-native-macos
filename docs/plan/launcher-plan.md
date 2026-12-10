@@ -4541,7 +4541,9 @@ What the batches learned, newest last.
   (the ↑ line's "searched" wrapped to the next line; the text and the
   golden are unchanged since batch 24, it sits at the column's edge) and
   was green when re-run, the end-to-end snippet test included; the last,
-  48529203217, see below.
+  green, with the log's screen lines
+  ([48529203217](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48529203217);
+  the end-to-end snippet in 1.4 s).
 - **Pinned.** `CORE_PIN` v1.20.1 and `APP_PIN` `470451c` (the full
   commit), by the two scripts. The schema differs from v1.20.0's only in
   its version, so the wire types change only there; the codec passes
@@ -4567,7 +4569,7 @@ What the batches learned, newest last.
   the socket on the Mac, the run answering `hide: false` so only the
   request can hide it; and against v1.20.1's test server, ↵ on the
   Greeting snippet hides the panel, then both requests (`hide`, then
-  `paste`) are carried out, 1.9 s in all. The one way found to the
+  `paste`) are carried out, 1.4–1.9 s in all. The one way found to the
   reported stall (panel up, ↵ and ⌘↵ dead, the core waiting 30 s) is
   the core asking **another screen**: it sends every screen request to
   the screen that attached last, not to the connection whose run asked,
