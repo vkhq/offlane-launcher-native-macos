@@ -71,8 +71,9 @@ struct JobCardView: View {
                     .padding(.top, Look.jobProgressTop)
             }
         }
-        .padding(.horizontal, Look.walkCardPadSide)
-        .padding(.vertical, Look.walkCardPadTop)
+        // Its 1 pt border is outside its padding, as the CSS box has it.
+        .padding(.horizontal, Look.walkCardPadSide + Look.line)
+        .padding(.vertical, Look.walkCardPadTop + Look.line)
         .background(shape.fill(ink.active))
         .overlay(shape.strokeBorder(ink.line, lineWidth: Look.line))
         .clipShape(shape)
