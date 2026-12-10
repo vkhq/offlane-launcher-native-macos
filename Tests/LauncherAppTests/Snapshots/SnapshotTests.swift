@@ -60,12 +60,13 @@ final class SnapshotTests: XCTestCase {
     func launcher(
         _ name: String, keptOpen: Bool = false, away: Bool = false, looks: [Snapshot.Look] = SnapshotTests.looks,
         isKey: Bool = true, variant: String? = nil, focused: Bool = false,
-        prepare: (PanelState) throws -> Void = { _ in }
+        prepare: (PanelState) throws -> Void = { _ in }, prepareField: (KeyField) -> Void = { _ in }
     ) async throws {
         let shot = try Self.shot(name)
         let recorded = try XCTUnwrap(shot.shown, "\(name): no `shown` recorded for this state")
         let (played, gone) = try await Self.played(name, recorded, away: away)
         let field = KeyField.search()
+        prepareField(field)
         field.stringValue = played.query
         let state = PanelState()
         state.keptOpen = keptOpen
@@ -158,6 +159,16 @@ final class SnapshotTests: XCTestCase {
     func testCalculator() async throws { try await launcher("04-calc") }
     /// ⌘ held: ⌘1…⌘9 in the kind's place.
     func testCommandHeld() async throws { try await launcher("05-command-held") }
+    /// A video held from Finder's selection, with the rows the core gives
+    /// for it: each tool's row with its own picture, as the Electron
+    /// launcher's (never the plain document), then the File section's.
+    func testAVideoHeld() async throws {
+        let fixture = try ViewSnapshotTests.fixture("55-held-video")
+        let held: Contract.HeldState = try XCTUnwrap(fixture["held"]).decode()
+        try await launcher("55-held-video", prepare: { $0.held = held }, prepareField: { field in
+            field.setPlaceholder(KeyField.heldPlaceholder, label: KeyField.searchLabel)
+        })
+    }
     /// Alias capsules.
     func testAliases() async throws { try await launcher("06-aliases") }
     /// A dimmed row.

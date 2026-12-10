@@ -10,6 +10,8 @@ export const PROBES = [
   ['glyph', 'label:has(> input[aria-label="Search Offlane"]) > svg'],
   ['field', 'input[aria-label="Search Offlane"]'],
   ['pin', 'button[aria-label="Keep Launcher Open"]'],
+  // What is held, as its chip before the field (HeldChip.tsx).
+  ['held-chip', 'span.h-launcher-chip.bg-launcher-bar'],
   // The results.
   ['scroller', 'div.overflow-y-auto:has(> #launcher-results), div.overflow-y-auto:has(> p)'],
   ['list', '#launcher-results'],

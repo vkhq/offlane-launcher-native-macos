@@ -1,0 +1,1956 @@
+{
+  "generatedBy": "scripts/gen-golden-held.mjs",
+  "appPin": "f58face817046e853e05da1e8e1400f3ef2ff153",
+  "rows": [
+    {
+      "id": "held:h1:file-open",
+      "picture": "heldFile/open",
+      "label": "File"
+    },
+    {
+      "id": "held:h1:file-reveal",
+      "picture": "heldFile/reveal",
+      "label": "File"
+    },
+    {
+      "id": "held:h1:file-quick-look",
+      "picture": "heldFile/quick-look",
+      "label": "File"
+    },
+    {
+      "id": "held:h1:file-copy-file",
+      "picture": "heldFile/copy-file",
+      "label": "File"
+    },
+    {
+      "id": "held:h1:file-copy-path",
+      "picture": "heldFile/copy-path",
+      "label": "File"
+    },
+    {
+      "id": "held:h1:file-privacy",
+      "picture": "heldFile/privacy",
+      "label": "File"
+    },
+    {
+      "id": "held:h1:file-open-link",
+      "picture": "heldFile/open-link",
+      "label": "Link"
+    },
+    {
+      "id": "held:h1:file-copy-link",
+      "picture": "heldFile/copy-link",
+      "label": "Link"
+    },
+    {
+      "id": "held:h1:inside-video",
+      "picture": "file/video",
+      "label": "Folder"
+    },
+    {
+      "id": "held:h1:inside-audio",
+      "picture": "file/audio",
+      "label": "Folder"
+    },
+    {
+      "id": "held:h1:inside-image",
+      "picture": "file/image",
+      "label": "Folder"
+    },
+    {
+      "id": "held:h1:inside-pdf",
+      "picture": "file/pdf",
+      "label": "Folder"
+    },
+    {
+      "id": "held:h1:inside-file",
+      "picture": "file/file",
+      "label": "Folder"
+    },
+    {
+      "id": "held:h1:inside-all",
+      "picture": "folder/folder",
+      "label": "Folder"
+    },
+    {
+      "id": "held:h1:again",
+      "picture": "other/again",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-page-numbers",
+      "does": "run",
+      "picture": "tool/add-page-numbers",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-page-numbers",
+      "does": "open",
+      "picture": "tool/add-page-numbers",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:add-page-numbers:small",
+      "does": "run",
+      "picture": "tool/add-page-numbers",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-page-numbers@video",
+      "does": "run",
+      "picture": "tool/add-page-numbers",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-password",
+      "does": "run",
+      "picture": "tool/add-password",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-password",
+      "does": "open",
+      "picture": "tool/add-password",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:add-password:small",
+      "does": "run",
+      "picture": "tool/add-password",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-password@video",
+      "does": "run",
+      "picture": "tool/add-password",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-watermark",
+      "does": "run",
+      "picture": "tool/add-watermark",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-watermark",
+      "does": "open",
+      "picture": "tool/add-watermark",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:add-watermark:small",
+      "does": "run",
+      "picture": "tool/add-watermark",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-watermark@video",
+      "does": "run",
+      "picture": "tool/add-watermark",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:batch-rename",
+      "does": "run",
+      "picture": "tool/batch-rename",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:batch-rename",
+      "does": "open",
+      "picture": "tool/batch-rename",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:batch-rename:small",
+      "does": "run",
+      "picture": "tool/batch-rename",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:batch-rename@video",
+      "does": "run",
+      "picture": "tool/batch-rename",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:burn-in-subtitles",
+      "does": "run",
+      "picture": "tool/burn-in-subtitles",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:burn-in-subtitles",
+      "does": "open",
+      "picture": "tool/burn-in-subtitles",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:burn-in-subtitles:small",
+      "does": "run",
+      "picture": "tool/burn-in-subtitles",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:burn-in-subtitles@video",
+      "does": "run",
+      "picture": "tool/burn-in-subtitles",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:change-aspect-ratio",
+      "does": "run",
+      "picture": "tool/change-aspect-ratio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:change-aspect-ratio",
+      "does": "open",
+      "picture": "tool/change-aspect-ratio",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:change-aspect-ratio:small",
+      "does": "run",
+      "picture": "tool/change-aspect-ratio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:change-aspect-ratio@video",
+      "does": "run",
+      "picture": "tool/change-aspect-ratio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:change-speed",
+      "does": "run",
+      "picture": "tool/change-speed",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:change-speed",
+      "does": "open",
+      "picture": "tool/change-speed",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:change-speed:small",
+      "does": "run",
+      "picture": "tool/change-speed",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:change-speed@video",
+      "does": "run",
+      "picture": "tool/change-speed",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:clean-up-audio",
+      "does": "run",
+      "picture": "tool/clean-up-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:clean-up-audio",
+      "does": "open",
+      "picture": "tool/clean-up-audio",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:clean-up-audio:small",
+      "does": "run",
+      "picture": "tool/clean-up-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:clean-up-audio@video",
+      "does": "run",
+      "picture": "tool/clean-up-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:compress-images",
+      "does": "run",
+      "picture": "tool/compress-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:compress-images",
+      "does": "open",
+      "picture": "tool/compress-images",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:compress-images:small",
+      "does": "run",
+      "picture": "tool/compress-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:compress-images@video",
+      "does": "run",
+      "picture": "tool/compress-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:compress-pdf",
+      "does": "run",
+      "picture": "tool/compress-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:compress-pdf",
+      "does": "open",
+      "picture": "tool/compress-pdf",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:compress-pdf:small",
+      "does": "run",
+      "picture": "tool/compress-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:compress-pdf@video",
+      "does": "run",
+      "picture": "tool/compress-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:compress-video",
+      "does": "run",
+      "picture": "tool/compress-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:compress-video",
+      "does": "open",
+      "picture": "tool/compress-video",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:compress-video:small",
+      "does": "run",
+      "picture": "tool/compress-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:compress-video@video",
+      "does": "run",
+      "picture": "tool/compress-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-audio",
+      "does": "run",
+      "picture": "tool/convert-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-audio",
+      "does": "open",
+      "picture": "tool/convert-audio",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:convert-audio:small",
+      "does": "run",
+      "picture": "tool/convert-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-audio@video",
+      "does": "run",
+      "picture": "tool/convert-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-images",
+      "does": "run",
+      "picture": "tool/convert-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-images",
+      "does": "open",
+      "picture": "tool/convert-images",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:convert-images:small",
+      "does": "run",
+      "picture": "tool/convert-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-images@video",
+      "does": "run",
+      "picture": "tool/convert-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-video",
+      "does": "run",
+      "picture": "tool/convert-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-video",
+      "does": "open",
+      "picture": "tool/convert-video",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:convert-video:small",
+      "does": "run",
+      "picture": "tool/convert-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-video@video",
+      "does": "run",
+      "picture": "tool/convert-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:create-archive",
+      "does": "run",
+      "picture": "tool/create-archive",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:create-archive",
+      "does": "open",
+      "picture": "tool/create-archive",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:create-archive:small",
+      "does": "run",
+      "picture": "tool/create-archive",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:create-archive@video",
+      "does": "run",
+      "picture": "tool/create-archive",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:crop-pdf",
+      "does": "run",
+      "picture": "tool/crop-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:crop-pdf",
+      "does": "open",
+      "picture": "tool/crop-pdf",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:crop-pdf:small",
+      "does": "run",
+      "picture": "tool/crop-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:crop-pdf@video",
+      "does": "run",
+      "picture": "tool/crop-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:crop-video",
+      "does": "run",
+      "picture": "tool/crop-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:crop-video",
+      "does": "open",
+      "picture": "tool/crop-video",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:crop-video:small",
+      "does": "run",
+      "picture": "tool/crop-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:crop-video@video",
+      "does": "run",
+      "picture": "tool/crop-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:delete-pages",
+      "does": "run",
+      "picture": "tool/delete-pages",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:delete-pages",
+      "does": "open",
+      "picture": "tool/delete-pages",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:delete-pages:small",
+      "does": "run",
+      "picture": "tool/delete-pages",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:delete-pages@video",
+      "does": "run",
+      "picture": "tool/delete-pages",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:download-video",
+      "does": "run",
+      "picture": "tool/download-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:download-video",
+      "does": "open",
+      "picture": "tool/download-video",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:download-video:small",
+      "does": "run",
+      "picture": "tool/download-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:download-video@video",
+      "does": "run",
+      "picture": "tool/download-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-archive",
+      "does": "run",
+      "picture": "tool/extract-archive",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-archive",
+      "does": "open",
+      "picture": "tool/extract-archive",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:extract-archive:small",
+      "does": "run",
+      "picture": "tool/extract-archive",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-archive@video",
+      "does": "run",
+      "picture": "tool/extract-archive",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-audio",
+      "does": "run",
+      "picture": "tool/extract-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-audio",
+      "does": "open",
+      "picture": "tool/extract-audio",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:extract-audio:small",
+      "does": "run",
+      "picture": "tool/extract-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-audio@video",
+      "does": "run",
+      "picture": "tool/extract-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-pages",
+      "does": "run",
+      "picture": "tool/extract-pages",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-pages",
+      "does": "open",
+      "picture": "tool/extract-pages",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:extract-pages:small",
+      "does": "run",
+      "picture": "tool/extract-pages",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-pages@video",
+      "does": "run",
+      "picture": "tool/extract-pages",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-text",
+      "does": "run",
+      "picture": "tool/extract-text",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-text",
+      "does": "open",
+      "picture": "tool/extract-text",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:extract-text:small",
+      "does": "run",
+      "picture": "tool/extract-text",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:extract-text@video",
+      "does": "run",
+      "picture": "tool/extract-text",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:images-to-pdf",
+      "does": "run",
+      "picture": "tool/images-to-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:images-to-pdf",
+      "does": "open",
+      "picture": "tool/images-to-pdf",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:images-to-pdf:small",
+      "does": "run",
+      "picture": "tool/images-to-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:images-to-pdf@video",
+      "does": "run",
+      "picture": "tool/images-to-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:merge-pdfs",
+      "does": "run",
+      "picture": "tool/merge-pdfs",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:merge-pdfs",
+      "does": "open",
+      "picture": "tool/merge-pdfs",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:merge-pdfs:small",
+      "does": "run",
+      "picture": "tool/merge-pdfs",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:merge-pdfs@video",
+      "does": "run",
+      "picture": "tool/merge-pdfs",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:merge-videos",
+      "does": "run",
+      "picture": "tool/merge-videos",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:merge-videos",
+      "does": "open",
+      "picture": "tool/merge-videos",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:merge-videos:small",
+      "does": "run",
+      "picture": "tool/merge-videos",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:merge-videos@video",
+      "does": "run",
+      "picture": "tool/merge-videos",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:mute-video",
+      "does": "run",
+      "picture": "tool/mute-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:mute-video",
+      "does": "open",
+      "picture": "tool/mute-video",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:mute-video:small",
+      "does": "run",
+      "picture": "tool/mute-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:mute-video@video",
+      "does": "run",
+      "picture": "tool/mute-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:organize-pdf",
+      "does": "run",
+      "picture": "tool/organize-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:organize-pdf",
+      "does": "open",
+      "picture": "tool/organize-pdf",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:organize-pdf:small",
+      "does": "run",
+      "picture": "tool/organize-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:organize-pdf@video",
+      "does": "run",
+      "picture": "tool/organize-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:pdf-to-images",
+      "does": "run",
+      "picture": "tool/pdf-to-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:pdf-to-images",
+      "does": "open",
+      "picture": "tool/pdf-to-images",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:pdf-to-images:small",
+      "does": "run",
+      "picture": "tool/pdf-to-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:pdf-to-images@video",
+      "does": "run",
+      "picture": "tool/pdf-to-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:record-audio",
+      "does": "run",
+      "picture": "tool/record-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:record-audio",
+      "does": "open",
+      "picture": "tool/record-audio",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:record-audio:small",
+      "does": "run",
+      "picture": "tool/record-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:record-audio@video",
+      "does": "run",
+      "picture": "tool/record-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:redact-pdf",
+      "does": "run",
+      "picture": "tool/redact-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:redact-pdf",
+      "does": "open",
+      "picture": "tool/redact-pdf",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:redact-pdf:small",
+      "does": "run",
+      "picture": "tool/redact-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:redact-pdf@video",
+      "does": "run",
+      "picture": "tool/redact-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-background",
+      "does": "run",
+      "picture": "tool/remove-background",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-background",
+      "does": "open",
+      "picture": "tool/remove-background",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:remove-background:small",
+      "does": "run",
+      "picture": "tool/remove-background",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-background@video",
+      "does": "run",
+      "picture": "tool/remove-background",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-metadata",
+      "does": "run",
+      "picture": "tool/remove-metadata",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-metadata",
+      "does": "open",
+      "picture": "tool/remove-metadata",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:remove-metadata:small",
+      "does": "run",
+      "picture": "tool/remove-metadata",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-metadata@video",
+      "does": "run",
+      "picture": "tool/remove-metadata",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-password",
+      "does": "run",
+      "picture": "tool/remove-password",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-password",
+      "does": "open",
+      "picture": "tool/remove-password",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:remove-password:small",
+      "does": "run",
+      "picture": "tool/remove-password",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-password@video",
+      "does": "run",
+      "picture": "tool/remove-password",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-pdf-metadata",
+      "does": "run",
+      "picture": "tool/remove-pdf-metadata",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-pdf-metadata",
+      "does": "open",
+      "picture": "tool/remove-pdf-metadata",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:remove-pdf-metadata:small",
+      "does": "run",
+      "picture": "tool/remove-pdf-metadata",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:remove-pdf-metadata@video",
+      "does": "run",
+      "picture": "tool/remove-pdf-metadata",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:replace-audio",
+      "does": "run",
+      "picture": "tool/replace-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:replace-audio",
+      "does": "open",
+      "picture": "tool/replace-audio",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:replace-audio:small",
+      "does": "run",
+      "picture": "tool/replace-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:replace-audio@video",
+      "does": "run",
+      "picture": "tool/replace-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:resize-images",
+      "does": "run",
+      "picture": "tool/resize-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:resize-images",
+      "does": "open",
+      "picture": "tool/resize-images",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:resize-images:small",
+      "does": "run",
+      "picture": "tool/resize-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:resize-images@video",
+      "does": "run",
+      "picture": "tool/resize-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:resize-video",
+      "does": "run",
+      "picture": "tool/resize-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:resize-video",
+      "does": "open",
+      "picture": "tool/resize-video",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:resize-video:small",
+      "does": "run",
+      "picture": "tool/resize-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:resize-video@video",
+      "does": "run",
+      "picture": "tool/resize-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:rotate-images",
+      "does": "run",
+      "picture": "tool/rotate-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:rotate-images",
+      "does": "open",
+      "picture": "tool/rotate-images",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:rotate-images:small",
+      "does": "run",
+      "picture": "tool/rotate-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:rotate-images@video",
+      "does": "run",
+      "picture": "tool/rotate-images",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:rotate-video",
+      "does": "run",
+      "picture": "tool/rotate-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:rotate-video",
+      "does": "open",
+      "picture": "tool/rotate-video",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:rotate-video:small",
+      "does": "run",
+      "picture": "tool/rotate-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:rotate-video@video",
+      "does": "run",
+      "picture": "tool/rotate-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:sign-pdf",
+      "does": "run",
+      "picture": "tool/sign-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:sign-pdf",
+      "does": "open",
+      "picture": "tool/sign-pdf",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:sign-pdf:small",
+      "does": "run",
+      "picture": "tool/sign-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:sign-pdf@video",
+      "does": "run",
+      "picture": "tool/sign-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:split-pdf",
+      "does": "run",
+      "picture": "tool/split-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:split-pdf",
+      "does": "open",
+      "picture": "tool/split-pdf",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:split-pdf:small",
+      "does": "run",
+      "picture": "tool/split-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:split-pdf@video",
+      "does": "run",
+      "picture": "tool/split-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:summarize",
+      "does": "run",
+      "picture": "tool/summarize",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:summarize",
+      "does": "open",
+      "picture": "tool/summarize",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:summarize:small",
+      "does": "run",
+      "picture": "tool/summarize",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:summarize@video",
+      "does": "run",
+      "picture": "tool/summarize",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:transcribe",
+      "does": "run",
+      "picture": "tool/transcribe",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:transcribe",
+      "does": "open",
+      "picture": "tool/transcribe",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:transcribe:small",
+      "does": "run",
+      "picture": "tool/transcribe",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:transcribe@video",
+      "does": "run",
+      "picture": "tool/transcribe",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:translate",
+      "does": "run",
+      "picture": "tool/translate",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:translate",
+      "does": "open",
+      "picture": "tool/translate",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:translate:small",
+      "does": "run",
+      "picture": "tool/translate",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:translate@video",
+      "does": "run",
+      "picture": "tool/translate",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:trim-audio",
+      "does": "run",
+      "picture": "tool/trim-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:trim-audio",
+      "does": "open",
+      "picture": "tool/trim-audio",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:trim-audio:small",
+      "does": "run",
+      "picture": "tool/trim-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:trim-audio@video",
+      "does": "run",
+      "picture": "tool/trim-audio",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:trim-video",
+      "does": "run",
+      "picture": "tool/trim-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:trim-video",
+      "does": "open",
+      "picture": "tool/trim-video",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:trim-video:small",
+      "does": "run",
+      "picture": "tool/trim-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:trim-video@video",
+      "does": "run",
+      "picture": "tool/trim-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:video-to-gif",
+      "does": "run",
+      "picture": "tool/video-to-gif",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:video-to-gif",
+      "does": "open",
+      "picture": "tool/video-to-gif",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:video-to-gif:small",
+      "does": "run",
+      "picture": "tool/video-to-gif",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:video-to-gif@video",
+      "does": "run",
+      "picture": "tool/video-to-gif",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:no-such-tool",
+      "does": "open",
+      "picture": "icon/File@system",
+      "label": "Opens"
+    }
+  ],
+  "video": [
+    {
+      "heading": "Do Now",
+      "items": [
+        {
+          "subtitle": "Video",
+          "id": "held:h1:compress-video",
+          "source": "held",
+          "title": "Compress Video",
+          "does": "run",
+          "actions": [
+            "do",
+            "adjust"
+          ],
+          "picture": "tool/compress-video",
+          "label": "Run"
+        },
+        {
+          "subtitle": "Video",
+          "id": "held:h1:convert-video:mp4",
+          "source": "held",
+          "title": "Convert to MP4",
+          "does": "run",
+          "actions": [
+            "do",
+            "adjust"
+          ],
+          "picture": "tool/convert-video",
+          "label": "Run"
+        },
+        {
+          "subtitle": "Audio",
+          "id": "held:h1:extract-audio:original",
+          "source": "held",
+          "title": "Extract Original Audio",
+          "does": "open",
+          "actions": [
+            "do"
+          ],
+          "picture": "tool/extract-audio",
+          "label": "Opens"
+        },
+        {
+          "subtitle": "Video",
+          "id": "held:h1:mute-video",
+          "source": "held",
+          "title": "Mute Video",
+          "does": "run",
+          "actions": [
+            "do",
+            "adjust"
+          ],
+          "picture": "tool/mute-video",
+          "label": "Run"
+        },
+        {
+          "subtitle": "Video",
+          "id": "held:h1:resize-video:1920-x-1080",
+          "source": "held",
+          "title": "Resize to 1920 × 1080",
+          "does": "run",
+          "actions": [
+            "do",
+            "adjust"
+          ],
+          "picture": "tool/resize-video",
+          "label": "Run"
+        },
+        {
+          "subtitle": "Video",
+          "id": "held:h1:change-aspect-ratio:9-16",
+          "source": "held",
+          "title": "Change to 9:16 with Bars",
+          "does": "run",
+          "actions": [
+            "do",
+            "adjust"
+          ],
+          "picture": "tool/change-aspect-ratio",
+          "label": "Run"
+        },
+        {
+          "subtitle": "Video",
+          "id": "held:h1:change-speed:1-5x",
+          "source": "held",
+          "title": "Speed Up to 1.5×",
+          "does": "run",
+          "actions": [
+            "do",
+            "adjust"
+          ],
+          "picture": "tool/change-speed",
+          "label": "Run"
+        },
+        {
+          "subtitle": "Video",
+          "id": "held:h1:rotate-video:90-right",
+          "source": "held",
+          "title": "Rotate 90° Right",
+          "does": "run",
+          "actions": [
+            "do",
+            "adjust"
+          ],
+          "picture": "tool/rotate-video",
+          "label": "Run"
+        }
+      ]
+    },
+    {
+      "heading": "Open to Adjust",
+      "items": [
+        {
+          "subtitle": "Video",
+          "id": "held:h1:trim-video",
+          "source": "held",
+          "title": "Trim Video",
+          "does": "open",
+          "actions": [
+            "do"
+          ],
+          "picture": "tool/trim-video",
+          "label": "Opens"
+        },
+        {
+          "subtitle": "Video",
+          "id": "held:h1:video-to-gif",
+          "source": "held",
+          "title": "Video to GIF",
+          "does": "open",
+          "actions": [
+            "do"
+          ],
+          "picture": "tool/video-to-gif",
+          "label": "Opens"
+        },
+        {
+          "subtitle": "Video",
+          "id": "held:h1:crop-video",
+          "source": "held",
+          "title": "Crop Video",
+          "does": "open",
+          "actions": [
+            "do"
+          ],
+          "picture": "tool/crop-video",
+          "label": "Opens"
+        },
+        {
+          "subtitle": "Video",
+          "id": "held:h1:burn-in-subtitles",
+          "source": "held",
+          "title": "Burn In Subtitles",
+          "does": "open",
+          "actions": [
+            "do"
+          ],
+          "picture": "tool/burn-in-subtitles",
+          "label": "Opens"
+        }
+      ]
+    },
+    {
+      "heading": "File",
+      "items": [
+        {
+          "id": "held:h1:file-open",
+          "source": "held",
+          "title": "Open",
+          "actions": [
+            "do"
+          ],
+          "picture": "heldFile/open",
+          "label": "File"
+        },
+        {
+          "id": "held:h1:file-reveal",
+          "source": "held",
+          "title": "Reveal in Finder",
+          "actions": [
+            "do"
+          ],
+          "picture": "heldFile/reveal",
+          "label": "File"
+        },
+        {
+          "id": "held:h1:file-quick-look",
+          "source": "held",
+          "title": "Quick Look",
+          "actions": [
+            "do"
+          ],
+          "picture": "heldFile/quick-look",
+          "label": "File"
+        },
+        {
+          "id": "held:h1:file-copy-file",
+          "source": "held",
+          "title": "Copy File",
+          "actions": [
+            "do"
+          ],
+          "picture": "heldFile/copy-file",
+          "label": "File"
+        },
+        {
+          "id": "held:h1:file-copy-path",
+          "source": "held",
+          "title": "Copy Path",
+          "actions": [
+            "do"
+          ],
+          "picture": "heldFile/copy-path",
+          "label": "File"
+        }
+      ]
+    }
+  ],
+  "videoHeld": {
+    "id": "h1",
+    "what": "files",
+    "origin": "finder",
+    "label": "Holiday.mov",
+    "kind": "video",
+    "count": 1,
+    "rows": [
+      {
+        "toolId": "compress-video",
+        "does": "run",
+        "id": "held:h1:compress-video",
+        "title": "Compress Video",
+        "section": "now"
+      },
+      {
+        "toolId": "convert-video",
+        "does": "run",
+        "id": "held:h1:convert-video:mp4",
+        "choice": "mp4",
+        "title": "Convert to MP4",
+        "section": "now"
+      },
+      {
+        "toolId": "convert-video",
+        "does": "run",
+        "id": "held:h1:convert-video:webm",
+        "choice": "webm",
+        "title": "Convert to WebM",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "convert-video",
+        "does": "run",
+        "id": "held:h1:convert-video:mkv",
+        "choice": "mkv",
+        "title": "Convert to MKV",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "convert-video",
+        "does": "run",
+        "id": "held:h1:convert-video:avi",
+        "choice": "avi",
+        "title": "Convert to AVI",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:original",
+        "choice": "original",
+        "title": "Extract Original Audio",
+        "section": "now"
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:mp3",
+        "choice": "mp3",
+        "title": "Extract Audio as MP3",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:m4a",
+        "choice": "m4a",
+        "title": "Extract Audio as M4A",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:wav",
+        "choice": "wav",
+        "title": "Extract Audio as WAV",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:flac",
+        "choice": "flac",
+        "title": "Extract Audio as FLAC",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:ogg",
+        "choice": "ogg",
+        "title": "Extract Audio as OGG",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "mute-video",
+        "does": "run",
+        "id": "held:h1:mute-video",
+        "title": "Mute Video",
+        "section": "now"
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:1920-x-1080",
+        "choice": "1920-x-1080",
+        "title": "Resize to 1920 × 1080",
+        "section": "now"
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:1280-x-720",
+        "choice": "1280-x-720",
+        "title": "Resize to 1280 × 720",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:3840-x-2160",
+        "choice": "3840-x-2160",
+        "title": "Resize to 3840 × 2160",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:2560-x-1440",
+        "choice": "2560-x-1440",
+        "title": "Resize to 2560 × 1440",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:854-x-480",
+        "choice": "854-x-480",
+        "title": "Resize to 854 × 480",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:640-x-360",
+        "choice": "640-x-360",
+        "title": "Resize to 640 × 360",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:9-16",
+        "choice": "9-16",
+        "title": "Change to 9:16 with Bars",
+        "section": "now"
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:1-1",
+        "choice": "1-1",
+        "title": "Change to 1:1 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:16-9",
+        "choice": "16-9",
+        "title": "Change to 16:9 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:4-5",
+        "choice": "4-5",
+        "title": "Change to 4:5 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:4-3",
+        "choice": "4-3",
+        "title": "Change to 4:3 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:21-9",
+        "choice": "21-9",
+        "title": "Change to 21:9 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:1-5x",
+        "choice": "1-5x",
+        "title": "Speed Up to 1.5×",
+        "section": "now"
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:2x",
+        "choice": "2x",
+        "title": "Speed Up to 2×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:0-5x",
+        "choice": "0-5x",
+        "title": "Slow Down to 0.5×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:0-25x",
+        "choice": "0-25x",
+        "title": "Slow Down to 0.25×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:0-75x",
+        "choice": "0-75x",
+        "title": "Slow Down to 0.75×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:1-25x",
+        "choice": "1-25x",
+        "title": "Speed Up to 1.25×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:1-75x",
+        "choice": "1-75x",
+        "title": "Speed Up to 1.75×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:2-5x",
+        "choice": "2-5x",
+        "title": "Speed Up to 2.5×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:3x",
+        "choice": "3x",
+        "title": "Speed Up to 3×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:3-5x",
+        "choice": "3-5x",
+        "title": "Speed Up to 3.5×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:4x",
+        "choice": "4x",
+        "title": "Speed Up to 4×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "rotate-video",
+        "does": "run",
+        "id": "held:h1:rotate-video:90-right",
+        "choice": "90-right",
+        "title": "Rotate 90° Right",
+        "section": "now"
+      },
+      {
+        "toolId": "rotate-video",
+        "does": "run",
+        "id": "held:h1:rotate-video:90-left",
+        "choice": "90-left",
+        "title": "Rotate 90° Left",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "rotate-video",
+        "does": "run",
+        "id": "held:h1:rotate-video:180",
+        "choice": "180",
+        "title": "Rotate 180°",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "transcribe",
+        "does": "run",
+        "id": "held:h1:transcribe:plain-text",
+        "choice": "plain-text",
+        "title": "Transcribe as Plain Text",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "transcribe",
+        "does": "run",
+        "id": "held:h1:transcribe:srt",
+        "choice": "srt",
+        "title": "Transcribe as SRT",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "transcribe",
+        "does": "run",
+        "id": "held:h1:transcribe:vtt",
+        "choice": "vtt",
+        "title": "Transcribe as VTT",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "convert-video",
+        "does": "open",
+        "id": "held:h1:convert-video",
+        "title": "Convert Video…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "trim-video",
+        "does": "open",
+        "id": "held:h1:trim-video",
+        "title": "Trim Video",
+        "section": "adjust"
+      },
+      {
+        "toolId": "video-to-gif",
+        "does": "open",
+        "id": "held:h1:video-to-gif",
+        "title": "Video to GIF",
+        "section": "adjust"
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio",
+        "title": "Extract Audio…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "open",
+        "id": "held:h1:resize-video",
+        "title": "Resize Video…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "open",
+        "id": "held:h1:change-aspect-ratio",
+        "title": "Change Aspect Ratio…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "crop-video",
+        "does": "open",
+        "id": "held:h1:crop-video",
+        "title": "Crop Video",
+        "section": "adjust"
+      },
+      {
+        "toolId": "change-speed",
+        "does": "open",
+        "id": "held:h1:change-speed",
+        "title": "Change Speed…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "rotate-video",
+        "does": "open",
+        "id": "held:h1:rotate-video",
+        "title": "Rotate Video…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "burn-in-subtitles",
+        "does": "open",
+        "id": "held:h1:burn-in-subtitles",
+        "title": "Burn In Subtitles",
+        "section": "adjust"
+      },
+      {
+        "toolId": "replace-audio",
+        "does": "open",
+        "id": "held:h1:replace-audio",
+        "title": "Replace Audio",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "transcribe",
+        "does": "open",
+        "id": "held:h1:transcribe",
+        "title": "Transcribe…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "batch-rename",
+        "does": "open",
+        "id": "held:h1:batch-rename",
+        "title": "Batch Rename",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "id": "held:h1:file-open",
+        "file": "open",
+        "title": "Open",
+        "section": "file"
+      },
+      {
+        "id": "held:h1:file-reveal",
+        "file": "reveal",
+        "title": "Reveal in Finder",
+        "section": "file"
+      },
+      {
+        "id": "held:h1:file-quick-look",
+        "file": "quick-look",
+        "title": "Quick Look",
+        "section": "file"
+      },
+      {
+        "id": "held:h1:file-copy-file",
+        "file": "copy-file",
+        "title": "Copy File",
+        "section": "file"
+      },
+      {
+        "id": "held:h1:file-copy-path",
+        "file": "copy-path",
+        "title": "Copy Path",
+        "section": "file"
+      }
+    ]
+  }
+}

@@ -1,0 +1,502 @@
+{
+  "title": "A video held from Finder’s selection, with the rows the core gives for it",
+  "held": {
+    "id": "h1",
+    "what": "files",
+    "origin": "finder",
+    "label": "Holiday.mov",
+    "kind": "video",
+    "count": 1,
+    "rows": [
+      {
+        "toolId": "compress-video",
+        "does": "run",
+        "id": "held:h1:compress-video",
+        "title": "Compress Video",
+        "section": "now"
+      },
+      {
+        "toolId": "convert-video",
+        "does": "run",
+        "id": "held:h1:convert-video:mp4",
+        "choice": "mp4",
+        "title": "Convert to MP4",
+        "section": "now"
+      },
+      {
+        "toolId": "convert-video",
+        "does": "run",
+        "id": "held:h1:convert-video:webm",
+        "choice": "webm",
+        "title": "Convert to WebM",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "convert-video",
+        "does": "run",
+        "id": "held:h1:convert-video:mkv",
+        "choice": "mkv",
+        "title": "Convert to MKV",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "convert-video",
+        "does": "run",
+        "id": "held:h1:convert-video:avi",
+        "choice": "avi",
+        "title": "Convert to AVI",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:original",
+        "choice": "original",
+        "title": "Extract Original Audio",
+        "section": "now"
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:mp3",
+        "choice": "mp3",
+        "title": "Extract Audio as MP3",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:m4a",
+        "choice": "m4a",
+        "title": "Extract Audio as M4A",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:wav",
+        "choice": "wav",
+        "title": "Extract Audio as WAV",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:flac",
+        "choice": "flac",
+        "title": "Extract Audio as FLAC",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio:ogg",
+        "choice": "ogg",
+        "title": "Extract Audio as OGG",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "mute-video",
+        "does": "run",
+        "id": "held:h1:mute-video",
+        "title": "Mute Video",
+        "section": "now"
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:1920-x-1080",
+        "choice": "1920-x-1080",
+        "title": "Resize to 1920 × 1080",
+        "section": "now"
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:1280-x-720",
+        "choice": "1280-x-720",
+        "title": "Resize to 1280 × 720",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:3840-x-2160",
+        "choice": "3840-x-2160",
+        "title": "Resize to 3840 × 2160",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:2560-x-1440",
+        "choice": "2560-x-1440",
+        "title": "Resize to 2560 × 1440",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:854-x-480",
+        "choice": "854-x-480",
+        "title": "Resize to 854 × 480",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "run",
+        "id": "held:h1:resize-video:640-x-360",
+        "choice": "640-x-360",
+        "title": "Resize to 640 × 360",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:9-16",
+        "choice": "9-16",
+        "title": "Change to 9:16 with Bars",
+        "section": "now"
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:1-1",
+        "choice": "1-1",
+        "title": "Change to 1:1 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:16-9",
+        "choice": "16-9",
+        "title": "Change to 16:9 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:4-5",
+        "choice": "4-5",
+        "title": "Change to 4:5 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:4-3",
+        "choice": "4-3",
+        "title": "Change to 4:3 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "run",
+        "id": "held:h1:change-aspect-ratio:21-9",
+        "choice": "21-9",
+        "title": "Change to 21:9 with Bars",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:1-5x",
+        "choice": "1-5x",
+        "title": "Speed Up to 1.5×",
+        "section": "now"
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:2x",
+        "choice": "2x",
+        "title": "Speed Up to 2×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:0-5x",
+        "choice": "0-5x",
+        "title": "Slow Down to 0.5×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:0-25x",
+        "choice": "0-25x",
+        "title": "Slow Down to 0.25×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:0-75x",
+        "choice": "0-75x",
+        "title": "Slow Down to 0.75×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:1-25x",
+        "choice": "1-25x",
+        "title": "Speed Up to 1.25×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:1-75x",
+        "choice": "1-75x",
+        "title": "Speed Up to 1.75×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:2-5x",
+        "choice": "2-5x",
+        "title": "Speed Up to 2.5×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:3x",
+        "choice": "3x",
+        "title": "Speed Up to 3×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:3-5x",
+        "choice": "3-5x",
+        "title": "Speed Up to 3.5×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "change-speed",
+        "does": "run",
+        "id": "held:h1:change-speed:4x",
+        "choice": "4x",
+        "title": "Speed Up to 4×",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "rotate-video",
+        "does": "run",
+        "id": "held:h1:rotate-video:90-right",
+        "choice": "90-right",
+        "title": "Rotate 90° Right",
+        "section": "now"
+      },
+      {
+        "toolId": "rotate-video",
+        "does": "run",
+        "id": "held:h1:rotate-video:90-left",
+        "choice": "90-left",
+        "title": "Rotate 90° Left",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "rotate-video",
+        "does": "run",
+        "id": "held:h1:rotate-video:180",
+        "choice": "180",
+        "title": "Rotate 180°",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "transcribe",
+        "does": "run",
+        "id": "held:h1:transcribe:plain-text",
+        "choice": "plain-text",
+        "title": "Transcribe as Plain Text",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "transcribe",
+        "does": "run",
+        "id": "held:h1:transcribe:srt",
+        "choice": "srt",
+        "title": "Transcribe as SRT",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "transcribe",
+        "does": "run",
+        "id": "held:h1:transcribe:vtt",
+        "choice": "vtt",
+        "title": "Transcribe as VTT",
+        "section": "now",
+        "typed": true
+      },
+      {
+        "toolId": "convert-video",
+        "does": "open",
+        "id": "held:h1:convert-video",
+        "title": "Convert Video…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "trim-video",
+        "does": "open",
+        "id": "held:h1:trim-video",
+        "title": "Trim Video",
+        "section": "adjust"
+      },
+      {
+        "toolId": "video-to-gif",
+        "does": "open",
+        "id": "held:h1:video-to-gif",
+        "title": "Video to GIF",
+        "section": "adjust"
+      },
+      {
+        "toolId": "extract-audio",
+        "does": "open",
+        "id": "held:h1:extract-audio",
+        "title": "Extract Audio…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "resize-video",
+        "does": "open",
+        "id": "held:h1:resize-video",
+        "title": "Resize Video…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "change-aspect-ratio",
+        "does": "open",
+        "id": "held:h1:change-aspect-ratio",
+        "title": "Change Aspect Ratio…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "crop-video",
+        "does": "open",
+        "id": "held:h1:crop-video",
+        "title": "Crop Video",
+        "section": "adjust"
+      },
+      {
+        "toolId": "change-speed",
+        "does": "open",
+        "id": "held:h1:change-speed",
+        "title": "Change Speed…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "rotate-video",
+        "does": "open",
+        "id": "held:h1:rotate-video",
+        "title": "Rotate Video…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "burn-in-subtitles",
+        "does": "open",
+        "id": "held:h1:burn-in-subtitles",
+        "title": "Burn In Subtitles",
+        "section": "adjust"
+      },
+      {
+        "toolId": "replace-audio",
+        "does": "open",
+        "id": "held:h1:replace-audio",
+        "title": "Replace Audio",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "transcribe",
+        "does": "open",
+        "id": "held:h1:transcribe",
+        "title": "Transcribe…",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "batch-rename",
+        "does": "open",
+        "id": "held:h1:batch-rename",
+        "title": "Batch Rename",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "id": "held:h1:file-open",
+        "file": "open",
+        "title": "Open",
+        "section": "file"
+      },
+      {
+        "id": "held:h1:file-reveal",
+        "file": "reveal",
+        "title": "Reveal in Finder",
+        "section": "file"
+      },
+      {
+        "id": "held:h1:file-quick-look",
+        "file": "quick-look",
+        "title": "Quick Look",
+        "section": "file"
+      },
+      {
+        "id": "held:h1:file-copy-file",
+        "file": "copy-file",
+        "title": "Copy File",
+        "section": "file"
+      },
+      {
+        "id": "held:h1:file-copy-path",
+        "file": "copy-path",
+        "title": "Copy Path",
+        "section": "file"
+      }
+    ]
+  }
+}

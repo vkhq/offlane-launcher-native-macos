@@ -3,7 +3,7 @@ import Foundation
 /// How a row shows its item, as the reference's ResultList.tsx draws it:
 /// its picture, the word for its kind at the right, the alias beside it,
 /// and how its text gives way. All of it follows from fields of the item
-/// the core sends; tools (held files, tool rows) are left out.
+/// the core sends.
 public enum RowLook {
     /// The ids of the rows drawn their own way.
     public enum Known {
@@ -130,8 +130,17 @@ public enum RowLook {
                 ? other("failed") : other("done")
         case "file", "output":
             if item.folder == true { return .tile(group: "folder", id: "folder") }
-            let kind = item.kind ?? "file"
-            return .tile(group: "file", id: art.row("file", kind) != nil ? kind : "file")
+            return fileTile(item.kind ?? "file")
+        case "held":
+            if let action = HeldRow.fileAction(of: item.id), art.row("heldFile", action) != nil {
+                return .tile(group: "heldFile", id: action)
+            }
+            // Two runs done again, one after the other.
+            if HeldRow.isAgain(item.id) { return other("again") }
+            // What is inside a folder held: as a file of that kind, or a folder.
+            if let inside = HeldRow.inside(of: item.id) {
+                return inside == "all" ? .tile(group: "folder", id: "folder") : fileTile(inside)
+            }
         default: break
         }
         switch item.id {
@@ -141,9 +150,16 @@ public enum RowLook {
         case Known.finderRefused: return other("folder")
         default: break
         }
-        let tool = item.id.hasPrefix("tool:") ? String(item.id.dropFirst(5)) : item.id
+        // A tool, or one offered for what is held.
+        let held = item.source == "held" ? HeldRow.tool(of: item.id) : nil
+        let tool = held ?? (item.id.hasPrefix("tool:") ? String(item.id.dropFirst(5)) : item.id)
         if art.row("tool", tool) != nil { return .tile(group: "tool", id: tool) }
-        return .lineIcon(name: "File", tile: "system")
+        return .lineIcon(name: art.toolIcons[tool] ?? "File", tile: "system")
+    }
+
+    /// A file's own picture, by its kind.
+    static func fileTile(_ kind: String) -> Picture {
+        .tile(group: "file", id: ["video", "audio", "image", "pdf", "file"].contains(kind) ? kind : "file")
     }
 
     /// The word at a row's right for what kind of item it is.
@@ -159,6 +175,13 @@ public enum RowLook {
         if item.folder == true { return "Folder" }
         if item.id == Known.copiedLink { return "Copied Link" }
         if item.id == Known.searchFiles { return "Command" }
+        if item.source == "held" {
+            if let action = HeldRow.fileAction(of: item.id) { return action.hasSuffix("-link") ? "Link" : "File" }
+            if HeldRow.inside(of: item.id) != nil { return "Folder" }
+            if HeldRow.isAgain(item.id) { return "Run" }
+            // In words, not colour alone: what ↵ does with it.
+            if let does = item.does { return does == "run" ? "Run" : "Opens" }
+        }
         if item.id == Known.pasteCopied { return "Clipboard" }
         if item.source == "run" { return item.actions.contains("reveal") ? "Result" : "Failed" }
         return kindLabels[item.source] ?? ""
@@ -231,5 +254,53 @@ public struct RowSpeech: Equatable, Sendable {
         let rows = shown.rows
         guard rows.indices.contains(shown.selected) else { return nil }
         return RowSpeech(item: rows[shown.selected], index: shown.selected, count: rows.count, aliases: shown.aliases)
+    }
+}
+
+/// The ids of the rows the core offers for files held
+/// (`shared/launcher/held.ts`): `held:<hold>:<key>`, the key being a File
+/// row's (`file-open`), a folder's (`inside-video`), `again`, or a tool's
+/// id, then its choice's, then the kind of file it is for
+/// (`compress-video:small@video`). Read only to draw the row.
+public enum HeldRow {
+    nonisolated(unsafe) private static let pattern = try! NSRegularExpression(
+        pattern: "^held:([A-Za-z0-9_-]{1,32}):((?:file-[a-z-]{1,24})|(?:inside-(?:video|audio|image|pdf|file|all))|again"
+            + "|(?:(?!file-|inside-|again$)[a-z0-9-]{1,64}(?::[a-z0-9-]{1,32})?(?:@(?:video|audio|image|pdf))?))$")
+
+    /// What the File section's rows do, by their keys.
+    static let fileKeys: [String: String] = [
+        "file-open": "open", "file-reveal": "reveal", "file-quick-look": "quick-look",
+        "file-copy-file": "copy-file", "file-copy-path": "copy-path", "file-privacy": "privacy",
+        "file-open-link": "open-link", "file-copy-link": "copy-link",
+    ]
+
+    /// The row's key within its hold; nil for an id that isn't a held row's.
+    public static func key(of id: String) -> String? {
+        let range = NSRange(id.startIndex..., in: id)
+        guard let match = pattern.firstMatch(in: id, range: range),
+              let key = Range(match.range(at: 2), in: id) else { return nil }
+        return String(id[key])
+    }
+
+    /// What a File section's row does (`open`, `copy-path`…).
+    public static func fileAction(of id: String) -> String? {
+        key(of: id).flatMap { fileKeys[$0] }
+    }
+
+    /// What a folder's row holds instead of it: a kind of file, or `all`.
+    public static func inside(of id: String) -> String? {
+        guard let key = key(of: id), key.hasPrefix("inside-") else { return nil }
+        return String(key.dropFirst("inside-".count))
+    }
+
+    /// The row that does again two runs done one after the other.
+    public static func isAgain(_ id: String) -> Bool { key(of: id) == "again" }
+
+    /// The tool a row opens or runs; nil for a File row, a folder's or `again`.
+    public static func tool(of id: String) -> String? {
+        guard let key = key(of: id), !key.hasPrefix("file-"), !key.hasPrefix("inside-"), key != "again" else {
+            return nil
+        }
+        return key.split(whereSeparator: { $0 == ":" || $0 == "@" }).first.map(String.init)
     }
 }

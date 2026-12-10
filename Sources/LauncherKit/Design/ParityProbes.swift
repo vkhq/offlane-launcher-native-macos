@@ -266,8 +266,15 @@ public struct ParityProbes: Sendable {
             add(p, "size", .size, p.w, Look.searchIcon)
             add(p, "opacity", .opacity, p.opacity, CGFloat(Look.searchIconOpacity))
         }
-        if let p = probe("field") {
+        // What is held is a chip where the field starts, the field after it
+        // (and the chip's +), by the width of its text, measured on the Mac.
+        let held = probe("held-chip")
+        if let p = held {
             add(p, "left", .position, p.x, Look.searchSide + Look.searchIcon + Look.searchGap)
+            add(p, "height", .size, p.h, Look.chip)
+        }
+        if let p = probe("field") {
+            if held == nil { add(p, "left", .position, p.x, Look.searchSide + Look.searchIcon + Look.searchGap) }
             type(p, Look.Font.field)
         }
         if let p = probe("pin") {

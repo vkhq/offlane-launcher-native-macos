@@ -21,6 +21,7 @@ import type {
   SearchRequest,
   SearchResponse,
 } from '../../offlane-app/src/shared/launcher/types';
+import type { HeldState } from '../../offlane-app/src/shared/launcher/held';
 import {
   filterSections,
   type FormResult,
@@ -54,6 +55,9 @@ export interface Fixture {
   run?: Record<string, RunResult | RunResult[]>;
   /** A view main pushes as the panel shows. */
   pushView?: { viewId: string; view: LauncherView };
+  /** What main holds as the panel shows (Finder's selection, say), with
+   *  the rows the core's own rules give for it. */
+  held?: HeldState;
   /** What sending a form answers. */
   submit?: FormResult;
   /** Settings › Launcher's state. */
@@ -325,6 +329,7 @@ const harness = {
     if (fixture.context) emit('context', fixture.context);
     if (fixture.keptOpen) emit('keptOpen', true);
     if (fixture.pushView) emit('pushView', fixture.pushView);
+    if (fixture.held) emit('held', fixture.held);
   },
   emit,
 };

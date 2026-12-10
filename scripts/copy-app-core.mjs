@@ -23,10 +23,14 @@ const sources = (dir) =>
     .map((f) => join(dir, f));
 
 // The page's side only: main and the tests import Electron and the app's
-// main process, which the reference doesn't carry.
+// main process, which the reference doesn't carry. Each tool's launch.ts,
+// which the page finds with webpack's require.context (how a tool behaves
+// with files held), as well.
+const launches = sources(join(pkg, 'tools')).filter((f) => f.endsWith('/launch.ts'));
 const entryPoints = [
   ...['src/renderer', 'src/shared', 'src/preload'].flatMap((d) => sources(join(ref, d))),
   ...sources(join(pkg, 'shared/launcher')),
+  ...launches,
 ];
 
 const toPackage = {

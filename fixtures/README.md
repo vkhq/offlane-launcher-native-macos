@@ -26,6 +26,7 @@ quicklinks, hidden items) unless it says `"common": false`.
 | `actions` | ⌘K's actions by item id, where main's own list isn't wanted |
 | `run` | Answers to `launcher.run` by `"itemId action"` or `"itemId"`; a list is used in turn |
 | `pushView` | A view pushed as the panel shows |
+| `held` | What main holds as the panel shows (a `HeldState` with its rows, as the core's rules give them) |
 | `submit` | What sending a form answers |
 | `settings` | Settings › Launcher's state |
 | `dimAll` | Every row the list draws dimmed for this reason (state 33) |
