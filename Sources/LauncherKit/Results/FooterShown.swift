@@ -43,9 +43,13 @@ public struct FooterShown: Codable, Sendable, Equatable {
     public var said: String?
     /// The labels in order, each a button in the bar.
     public var entries: [Entry]
+    /// Said at the left when there is no note, not read out as it changes:
+    /// runs under way ("2 running · 45%").
+    public var details: String?
 
-    public init(said: String? = nil, entries: [Entry] = []) {
+    public init(said: String? = nil, entries: [Entry] = [], details: String? = nil) {
         self.said = said
         self.entries = entries
+        self.details = details
     }
 }

@@ -114,6 +114,17 @@ public final class PanelDriver {
     public var onHeld: (Contract.HeldState?) -> Void = { _ in }
     /// What the core says is held (`launcher:held`, or a hold's answer).
     public private(set) var held: Contract.HeldState?
+    /// The runs started from the launcher (`launcher:jobs`), for the cards
+    /// under the search field, and where the keys are among them (nil:
+    /// in the field).
+    public private(set) var jobs: [Contract.QuickJob] = []
+    public private(set) var cardFocus: JobCards.Focus?
+    /// The runs or where the keys are among them changed.
+    public var onJobs: () -> Void = {}
+    private var jobsTold = JobCards.Announcer()
+    /// Said to VoiceOver as runs start and end, once each.
+    public var onJobsSaid: (String) -> Void = { _ in }
+
     /// What effects the core starts itself say while the panel isn't up
     /// (an item's hotkey, a timer): a note, for a small notice of its own.
     public var onNotice: (String) -> Void = { _ in }
@@ -137,7 +148,11 @@ public final class PanelDriver {
         var footer: FooterShown?
         let entries = selected.flatMap { found?.footers[$0.id] } ?? []
         let said = note.flatMap { now() < $0.until ? $0.text : nil }
-        if !entries.isEmpty || said != nil { footer = FooterShown(said: said, entries: entries) }
+        // Runs under way, said at the left when there is no note.
+        let details = JobCards.runningSummary(jobs)
+        if !entries.isEmpty || said != nil || details != nil {
+            footer = FooterShown(said: said, entries: entries, details: details)
+        }
         return ResultsShown(
             query: presentation.query, sections: slim ? [] : found?.sections ?? [], selected: presentation.selected,
             numbers: presentation.numbers, aliases: found?.aliases ?? [:], notes: found?.notes ?? [],
@@ -221,6 +236,9 @@ public final class PanelDriver {
         actionsFor = nil
         actionsView = nil
         note = nil
+        // The cards go with the panel (ended runs are rows for a while).
+        jobs = []
+        cardFocus = nil
         isShown = false
         let core = core
         Task { _ = try? await core.call(Contract.Methods.Hidden.self, Contract.Nothing()) }
@@ -271,7 +289,86 @@ public final class PanelDriver {
             if let state = try? data.decode(Contract.HeldState?.self) { hold(state) }
             return
         }
+        if topic == "launcher:jobs" {
+            if let jobs = try? data.decode([Contract.QuickJob].self) { take(jobs: jobs) }
+            return
+        }
+        // Runs that ended lately are rows for no text (Just Finished): the
+        // rows kept go, and those shown are asked for again.
+        if topic == "launcher:finished" {
+            forgetResting()
+            if isShown, presentation.query.isEmpty { search.refetch() }
+            return
+        }
         search.take(event: topic, data: data)
+    }
+
+    /// The runs as the core has them now: the keys stay on a card that is
+    /// still there (on its new main button if it ended).
+    public func take(jobs new: [Contract.QuickJob]) {
+        let was = jobs
+        jobs = new
+        cardFocus = JobCards.kept(cardFocus, was: was, now: new)
+        if let said = jobsTold.say(new) { onJobsSaid(said) }
+        onJobs()
+        changed()
+    }
+
+    /// The keys go to a card's button (nil: back to the field).
+    public func focusCard(_ focus: JobCards.Focus?) {
+        guard focus != cardFocus else { return }
+        cardFocus = focus.flatMap { f in jobs.contains { $0.id == f.job } ? f : nil }
+        onJobs()
+    }
+
+    /// ↑ from the field's first row: the first card's main button, if any.
+    @discardableResult
+    public func focusCards() -> Bool {
+        guard let first = jobs.first else { return false }
+        focusCard(JobCards.Focus(job: first.id))
+        return true
+    }
+
+    /// A key on the cards (←/→ between a card's buttons, ↑/↓ between
+    /// cards, past the ends back to the field).
+    public func moveOnCards(_ move: JobCards.Move) {
+        guard let focus = cardFocus else { return }
+        focusCard(JobCards.move(move, from: focus, in: jobs))
+    }
+
+    /// One of a card's buttons, or ↵ on it: the core does it
+    /// (`launcher.jobAction`) and says what to carry out; a question
+    /// ("Cancel …? ⌘. again") is the bar's note; a run tried again has a
+    /// new card, which takes the keys.
+    public func jobAction(_ id: String, _ action: Contract.QuickJobAction) {
+        let core = core
+        let turn = showTurn
+        Task { @MainActor [weak self] in
+            do {
+                let answer = try await core.call(
+                    Contract.Methods.JobAction.self, Contract.JobActionParams(id: id, action: action))
+                guard let self else { return }
+                if turn == self.showTurn {
+                    if let ask = answer.value.ask { self.say(ask) }
+                    if let job = answer.value.job { self.cardFocus = JobCards.Focus(job: job); self.onJobs() }
+                }
+                _ = await self.carryOut(answer.effects, turn: turn)
+            } catch {
+                guard let self else { return }
+                if turn == self.showTurn { self.say(error is CoreCallError ? "\(error)" : error.localizedDescription) }
+                self.onError(error)
+            }
+        }
+    }
+
+    /// ⌘.: cancels the run whose card has the keys, or else the newest
+    /// under way; one that has ended is left as it is. True if one was.
+    @discardableResult
+    public func cancelRun() -> Bool {
+        let job = cardFocus.flatMap { f in jobs.first { $0.id == f.job } } ?? jobs.first { $0.state == .running }
+        guard let job, job.state == .running else { return false }
+        jobAction(job.id, .cancel)
+        return true
     }
 
     /// The person's settings, as the core has them now: the size, Slim
@@ -716,6 +813,11 @@ public final class PanelDriver {
                     laterHide.arm(delay, at: now())
                 } else if presentation.panel {
                     if asks { onActions(.confirming(action)) } else if !done.hide { closeActions() }
+                }
+                // A run started under the field: its card takes the keys.
+                if let job = done.job {
+                    cardFocus = JobCards.Focus(job: job)
+                    onJobs()
                 }
                 if let toast = done.toast, !done.hide { say(toast) } else { changed() }
             case .push:

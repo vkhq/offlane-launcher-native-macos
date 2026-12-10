@@ -1,0 +1,872 @@
+{
+  "generatedBy": "scripts/gen-golden-jobs.mjs",
+  "appPin": "c7b99c1a7d8ab0e8264e3c59d42ae6b3b8460df4",
+  "titles": {
+    "cancel": "Cancel",
+    "background": "Run in Background",
+    "reveal": "Show in Finder",
+    "open": "Open",
+    "dismiss": "Dismiss",
+    "retry": "Try Again",
+    "settings": "Change Settings",
+    "copy": "Copy",
+    "session": "Open in History"
+  },
+  "cases": [
+    {
+      "job": {
+        "id": "j1",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 0
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j2",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 0,
+        "copies": true
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j3",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 0,
+        "retry": true
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j4",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 0,
+        "retry": true,
+        "copies": true
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j5",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 1
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j6",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 1,
+        "copies": true
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j7",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 1,
+        "retry": true
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j8",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 1,
+        "retry": true,
+        "copies": true
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j9",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 3
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j10",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 3,
+        "copies": true
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j11",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 3,
+        "retry": true
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j12",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "running",
+        "progress": null,
+        "made": 3,
+        "retry": true,
+        "copies": true
+      },
+      "actions": [
+        "background",
+        "cancel"
+      ]
+    },
+    {
+      "job": {
+        "id": "j13",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 0
+      },
+      "actions": [
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j14",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 0,
+        "copies": true
+      },
+      "actions": [
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j15",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 0,
+        "retry": true
+      },
+      "actions": [
+        "retry",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j16",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 0,
+        "retry": true,
+        "copies": true
+      },
+      "actions": [
+        "retry",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j17",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 1
+      },
+      "actions": [
+        "reveal",
+        "open",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j18",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 1,
+        "copies": true
+      },
+      "actions": [
+        "copy",
+        "reveal",
+        "open",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j19",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 1,
+        "retry": true
+      },
+      "actions": [
+        "reveal",
+        "open",
+        "retry",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j20",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 1,
+        "retry": true,
+        "copies": true
+      },
+      "actions": [
+        "copy",
+        "reveal",
+        "open",
+        "retry",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j21",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 3
+      },
+      "actions": [
+        "reveal",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j22",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 3,
+        "copies": true
+      },
+      "actions": [
+        "copy",
+        "reveal",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j23",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 3,
+        "retry": true
+      },
+      "actions": [
+        "reveal",
+        "retry",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j24",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "done",
+        "progress": null,
+        "made": 3,
+        "retry": true,
+        "copies": true
+      },
+      "actions": [
+        "copy",
+        "reveal",
+        "retry",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j25",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 0
+      },
+      "actions": [
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j26",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 0,
+        "copies": true
+      },
+      "actions": [
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j27",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 0,
+        "retry": true
+      },
+      "actions": [
+        "retry",
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j28",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 0,
+        "retry": true,
+        "copies": true
+      },
+      "actions": [
+        "retry",
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j29",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 1
+      },
+      "actions": [
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j30",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 1,
+        "copies": true
+      },
+      "actions": [
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j31",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 1,
+        "retry": true
+      },
+      "actions": [
+        "retry",
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j32",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 1,
+        "retry": true,
+        "copies": true
+      },
+      "actions": [
+        "retry",
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j33",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 3
+      },
+      "actions": [
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j34",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 3,
+        "copies": true
+      },
+      "actions": [
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j35",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 3,
+        "retry": true
+      },
+      "actions": [
+        "retry",
+        "settings",
+        "dismiss"
+      ]
+    },
+    {
+      "job": {
+        "id": "j36",
+        "toolId": "convert-audio",
+        "label": "job5.wav",
+        "title": "Converting job5.wav",
+        "detail": "",
+        "state": "failed",
+        "progress": null,
+        "made": 3,
+        "retry": true,
+        "copies": true
+      },
+      "actions": [
+        "retry",
+        "settings",
+        "dismiss"
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "jobs": [],
+      "said": null
+    },
+    {
+      "jobs": [
+        {
+          "id": "j37",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "done",
+          "progress": null,
+          "made": 1
+        }
+      ],
+      "said": null
+    },
+    {
+      "jobs": [
+        {
+          "id": "j38",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "running",
+          "progress": 40,
+          "made": 0
+        }
+      ],
+      "said": "1 running · 40%"
+    },
+    {
+      "jobs": [
+        {
+          "id": "j39",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "running",
+          "progress": 40,
+          "made": 0
+        },
+        {
+          "id": "j40",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "running",
+          "progress": 51,
+          "made": 0
+        }
+      ],
+      "said": "2 running · 46%"
+    },
+    {
+      "jobs": [
+        {
+          "id": "j41",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "running",
+          "progress": 40,
+          "made": 0
+        },
+        {
+          "id": "j42",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "running",
+          "progress": null,
+          "made": 0
+        }
+      ],
+      "said": "2 running"
+    },
+    {
+      "jobs": [
+        {
+          "id": "j43",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "running",
+          "progress": 12.5,
+          "made": 0
+        },
+        {
+          "id": "j44",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "failed",
+          "progress": null,
+          "made": 0
+        }
+      ],
+      "said": "1 running · 13%"
+    }
+  ],
+  "announced": [
+    {
+      "jobs": [
+        {
+          "id": "j45",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "running",
+          "progress": 10,
+          "made": 0
+        }
+      ],
+      "said": "Started: Converting job5.wav"
+    },
+    {
+      "jobs": [
+        {
+          "id": "j45",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "running",
+          "progress": 60,
+          "made": 0
+        }
+      ],
+      "said": null
+    },
+    {
+      "jobs": [
+        {
+          "id": "j46",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Muting clip.mov",
+          "detail": "",
+          "state": "running",
+          "progress": null,
+          "made": 0
+        },
+        {
+          "id": "j45",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converting job5.wav",
+          "detail": "",
+          "state": "running",
+          "progress": 90,
+          "made": 0
+        }
+      ],
+      "said": "Started: Muting clip.mov"
+    },
+    {
+      "jobs": [
+        {
+          "id": "j46",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Muting clip.mov",
+          "detail": "",
+          "state": "running",
+          "progress": null,
+          "made": 0
+        },
+        {
+          "id": "j45",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Converted job5.mp3",
+          "detail": "Saved as job5.m4a (124 KB).",
+          "state": "done",
+          "progress": 10,
+          "made": 1
+        }
+      ],
+      "said": "Converted job5.mp3"
+    },
+    {
+      "jobs": [
+        {
+          "id": "j46",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Couldn’t mute clip.mov",
+          "detail": "",
+          "state": "failed",
+          "progress": null,
+          "made": 0
+        }
+      ],
+      "said": "Couldn’t mute clip.mov"
+    },
+    {
+      "jobs": [],
+      "said": null
+    },
+    {
+      "jobs": [
+        {
+          "id": "j46",
+          "toolId": "convert-audio",
+          "label": "job5.wav",
+          "title": "Muting clip.mov",
+          "detail": "",
+          "state": "running",
+          "progress": null,
+          "made": 0
+        }
+      ],
+      "said": "Started: Muting clip.mov"
+    }
+  ]
+}

@@ -698,6 +698,14 @@ public actor FakeCore {
             let held = scenario.held
             publish(.held(held))
             return request.method == Contract.Methods.HoldFiles.name ? encoded(held) : .success(.null)
+        case Contract.Methods.JobAction.name:
+            // A card's button: its answer is `runs["job <id> <action>"]`,
+            // else nothing to carry out.
+            let key = "job \(text("id")) \(text("action"))"
+            guard let answer = next(from: scenario.runs, keys: [key]) else {
+                return encoded(Contract.JobActionAnswer(value: Contract.JobActionAnswerValue(), effects: []))
+            }
+            return .success(answer)
         case Contract.Methods.Release.name:
             publish(.held(nil))
             return .success(.null)
