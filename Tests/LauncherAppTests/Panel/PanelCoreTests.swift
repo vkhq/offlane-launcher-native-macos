@@ -72,6 +72,10 @@ final class PanelCoreTests: XCTestCase {
     }
 
     var titles: [String] { controller.results.shown.rows.map(\.title) }
+    var selectedId: String? {
+        let shown = controller.results.shown
+        return shown.rows.indices.contains(shown.selected) ? shown.rows[shown.selected].id : nil
+    }
 
     static func row(_ title: String, _ source: String = "app") -> Item {
         Item(id: "\(source):\(title)", source: source, title: title, actions: ["open", "reveal"])
@@ -324,6 +328,64 @@ extension PanelCoreTests {
         }
         let undone = await requests(core, Contract.Methods.Undo.name)
         XCTAssertEqual(undone.count, 1)
+    }
+
+    /// ⇥ holds the file of a row whose footer from the core says Hold ⇥:
+    /// the run that just ended, selected as the panel shows, and a file
+    /// found by typing (here with the bar's Hold, which presses ⇥). On a
+    /// folder, ⇥ is left to the field and nothing is asked of the core.
+    func testTabAndTheBarsHoldHoldAFile() async throws {
+        let held = Contract.HeldState(
+            id: "h1", what: .files, origin: .drop, label: "job5.mp3", kind: .audio, count: 1, rows: [])
+        let hold = FooterShown.Entry(label: "Hold", keys: ["⇥"])
+        let open = FooterShown.Entry(label: "Open", keys: ["↵"])
+        let run = Self.row("Converted job5.mp3", "run")
+        let file = Self.row("a.wav", "file")
+        let folder = Self.row("Music", "file")
+        let core = try await start(FakeScenario(
+            name: "tab holds",
+            searches: [
+                "": .init(
+                    sections: [
+                        ResultSection(heading: "Commands", items: [Self.row("Calculator", "command")]),
+                        ResultSection(heading: "Just Finished", items: [run]),
+                    ],
+                    footers: [run.id: [open, hold]], selected: run.id),
+                "a": .init(
+                    sections: [ResultSection(heading: "Files", items: [file, folder])],
+                    footers: [file.id: [open, hold], folder.id: [open]]),
+            ],
+            held: held))
+        controller.show()
+        try await eventually("the finished run, selected") {
+            self.titles.contains(run.title) && self.selectedId == run.id
+        }
+        XCTAssertEqual(controller.results.shown.footer?.entries.contains(hold), true)
+        try command(#selector(NSResponder.insertTab(_:)))
+        try await eventually("held") { self.controller.state.held == held }
+        let first = await requests(core, Contract.Methods.Hold.name)
+        XCTAssertEqual(first, [["ids": .array([.string(run.id)])]])
+        try command(#selector(NSResponder.cancelOperation(_:)))
+        XCTAssertNil(controller.state.held)
+
+        try type("a")
+        try await eventually("a's rows") { self.titles == ["a.wav", "Music"] }
+        controller.footerEntry(hold)
+        try await eventually("held again") { self.controller.state.held == held }
+        let second = await requests(core, Contract.Methods.Hold.name)
+        XCTAssertEqual(second.last, ["ids": .array([.string(file.id)])])
+        XCTAssertEqual(controller.field.stringValue, "")
+        try command(#selector(NSResponder.cancelOperation(_:)))
+        XCTAssertNil(controller.state.held)
+
+        try type("a")
+        try await eventually("a's rows again") { self.titles == ["a.wav", "Music"] }
+        try command(#selector(NSResponder.moveDown(_:)))
+        XCTAssertEqual(selectedId, folder.id)
+        try command(#selector(NSResponder.insertTab(_:)))
+        try await Task.sleep(for: .milliseconds(200))
+        let onFolder = await requests(core, Contract.Methods.Hold.name)
+        XCTAssertEqual(onFolder.count, 2, "⇥ on a folder holds nothing")
     }
 
     /// Esc while the core waits for the second ↵: nothing more is asked of

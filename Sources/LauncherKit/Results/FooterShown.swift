@@ -16,11 +16,12 @@ public struct FooterShown: Codable, Sendable, Equatable {
         }
 
         /// The key this entry names, for clicking it to do what pressing it
-        /// does: ↵, ⌘↵, or ⌘ with a character (⌘K). Nil for keys the
-        /// launcher doesn't know.
+        /// does: ↵, ⌘↵, ⇥ (Hold), or ⌘ with a character (⌘K). Nil for keys
+        /// the launcher doesn't know.
         public var key: Presentation.Key? {
             switch keys {
             case ["↵"]: return .enter(command: false)
+            case ["⇥"]: return .tab(shift: false)
             case ["⌘", "↵"]: return .enter(command: true)
             case let pair where pair.count == 2 && pair[0] == "⌘" && pair[1].count == 1:
                 return .command(pair[1].lowercased(), shift: false)

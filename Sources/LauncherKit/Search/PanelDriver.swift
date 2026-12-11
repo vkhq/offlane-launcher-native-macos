@@ -232,7 +232,7 @@ public final class PanelDriver {
         presentation.hidden()
         answer = resting
         drawsResting = resting != nil
-        if let resting { presentation.rowsArrived(resting.sections.flatMap(\.items)) }
+        if let resting { presentation.rowsArrived(resting.sections.flatMap(\.items), tabHolds: resting.tabHolds) }
         actionsFor = nil
         actionsView = nil
         note = nil
@@ -265,6 +265,7 @@ public final class PanelDriver {
         answer = SearchAnswer(
             sections: recorded.sections, notes: recorded.notes, aliases: recorded.aliases, footers: footers)
         presentation.adopt(query: recorded.query, rows: recorded.rows, selected: recorded.selected)
+        presentation.rowsArrived(recorded.rows, tabHolds: answer?.tabHolds ?? [])
     }
 
     /// Fixture mode: the ⌘K panel was opened as recorded, for this row
@@ -456,18 +457,23 @@ public final class PanelDriver {
         answer = found.search
         // Slim, no row shows: none is there for the keys either.
         let rows = slim ? [] : found.search.sections.flatMap(\.items)
+        let holds = found.search.tabHolds
+        // The row the core says to select first (a run just ended), while
+        // no key has been pressed.
+        let first = found.search.selected
         if found.text.isEmpty {
             resting = found.search
             // A fresh answer in place of the kept rows: the row selected
             // stays selected if it is still there.
-            if drawsResting, let kept = presentation.selectedItem, let at = rows.firstIndex(where: { $0.id == kept.id }) {
-                presentation.rowsArrived(rows)
+            if first == nil, drawsResting, let kept = presentation.selectedItem,
+               let at = rows.firstIndex(where: { $0.id == kept.id }) {
+                presentation.rowsArrived(rows, tabHolds: holds)
                 presentation.pointed(at: at)
             } else {
-                presentation.rowsArrived(rows)
+                presentation.rowsArrived(rows, tabHolds: holds, first: first)
             }
         } else {
-            presentation.rowsArrived(rows)
+            presentation.rowsArrived(rows, tabHolds: holds, first: first)
         }
         drawsResting = false
         answer = found.search
@@ -537,6 +543,39 @@ public final class PanelDriver {
                 self.onError(error)
             }
         }
+    }
+
+    /// ⇥ (or the bar's Hold) on a row whose file it holds: the core holds
+    /// it (`launcher.hold`) and says what is held, shown as a drop's is. If
+    /// the core refuses, it says why in the bar, and the text the row was
+    /// found with comes back if nothing has been typed since.
+    func holdRow(_ itemId: String, typed: String) {
+        let core = core
+        let turn = showTurn
+        Task { @MainActor [weak self] in
+            do {
+                let state = try await core.call(Contract.Methods.Hold.self, Contract.HoldParams(ids: [itemId]))
+                guard let self, turn == self.showTurn else { return }
+                if let state { return self.hold(state) }
+                // Nothing held after all: the text comes back.
+                self.putBack(typed)
+            } catch {
+                guard let self else { return }
+                if turn == self.showTurn {
+                    self.putBack(typed)
+                    self.say(error is CoreCallError ? "\(error)" : error.localizedDescription)
+                }
+                self.onError(error)
+            }
+        }
+    }
+
+    /// The text a row was held from, back in the field if nothing has been
+    /// typed since.
+    private func putBack(_ typed: String) {
+        guard !typed.isEmpty, presentation.query.isEmpty else { return }
+        onSetText(typed)
+        edited(typed)
     }
 
     /// What is held, from the core's answer to files given: without `show`
@@ -747,6 +786,7 @@ public final class PanelDriver {
             case .back: onBack()
             case .hide: onHide()
             case .keys: onKeys()
+            case .hold(let itemId, let typed): holdRow(itemId, typed: typed)
             case .undo:
                 let core = core
                 Task { @MainActor [weak self] in

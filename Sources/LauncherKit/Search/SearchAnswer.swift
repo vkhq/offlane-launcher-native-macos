@@ -33,11 +33,16 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
     /// Slim Start, as the core decides it: only the search field is to
     /// show for this answer (nothing typed or held, no runs to see).
     public var slim: Bool
+    /// The row to select first, by id, where it isn't simply the first
+    /// row (the core's rule: with nothing typed or held, the newest run
+    /// that ended since the panel last showed); nil, the first.
+    public var selected: String?
 
     public init(
         seq: Int = 0, part: Int = 0, done: Bool = true, sections: [ResultSection] = [],
         notes: [ResultsShown.Note] = [], aliases: [String: String] = [:],
-        footers: [String: [FooterShown.Entry]] = [:], secondary: [String: String] = [:], slim: Bool = false
+        footers: [String: [FooterShown.Entry]] = [:], secondary: [String: String] = [:], slim: Bool = false,
+        selected: String? = nil
     ) {
         self.seq = seq
         self.part = part
@@ -48,6 +53,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
         self.footers = footers
         self.secondary = secondary
         self.slim = slim
+        self.selected = selected
     }
 
     /// The core's answer, as the panel draws it. A note of a kind this
@@ -59,7 +65,8 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
             notes: answer.notes.map { ResultsShown.Note(text: $0.text, kind: $0.kind == .empty ? .empty : .note) },
             aliases: answer.aliases,
             footers: answer.footers.mapValues { $0.map { FooterShown.Entry(label: $0.label, keys: $0.keys) } },
-            secondary: answer.secondary.mapValues(\.rawValue), slim: answer.slim ?? false)
+            secondary: answer.secondary.mapValues(\.rawValue), slim: answer.slim ?? false,
+            selected: answer.selected)
     }
 
     /// As the core sends it (the fake core's answers).
@@ -75,7 +82,8 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
                 notes: notes.map { Contract.NativeNote(text: $0.text, kind: Contract.NativeNoteKind(rawValue: $0.kind.rawValue)) },
                 aliases: aliases,
                 footers: footers.mapValues { $0.map { Contract.NativeFooterEntry(label: $0.label, keys: $0.keys) } },
-                secondary: secondary.mapValues { Contract.ActionId(rawValue: $0) }, slim: slim ? true : nil)
+                secondary: secondary.mapValues { Contract.ActionId(rawValue: $0) }, slim: slim ? true : nil,
+                selected: selected)
         }
     }
 
@@ -85,6 +93,11 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
 
     public func encode(to encoder: Encoder) throws {
         try wire.encode(to: encoder)
+    }
+
+    /// The rows whose file ⇥ holds, as their footers say.
+    public var tabHolds: Set<String> {
+        Set(footers.compactMap { KeyRules.holds($0.value) ? $0.key : nil })
     }
 
     /// A row of this answer, by id.

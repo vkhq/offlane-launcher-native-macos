@@ -52,12 +52,18 @@ public struct Presentation: Sendable, Equatable {
         case undo
         /// Show the Launcher Keys page (⌘/).
         case keys
+        /// Hold the row's file (⇥ on a row whose footer offers it): the
+        /// core holds it and says what is held. `typed`: the text it was
+        /// found with, put back if the core refuses.
+        case hold(itemId: String, typed: String)
     }
 
     /// What is typed in the field.
     public private(set) var query = ""
     /// The rows as the core sent them, in its order.
     public private(set) var rows: [Item] = []
+    /// The rows whose file ⇥ holds (their footers from the core say so).
+    public private(set) var tabHolds: Set<String> = []
     public private(set) var selection = Selection()
     /// Where ↑ and ↓ are in the past searches; nil, not going through them.
     public private(set) var recall: Int?
@@ -92,9 +98,15 @@ public struct Presentation: Sendable, Equatable {
     // MARK: From the core
 
     /// The core's rows for the text now typed (an answer, or a later part
-    /// of it): the selection stays on its item, or the first row.
-    public mutating func rowsArrived(_ rows: [Item]) {
+    /// of it): the selection stays on its item, or the first row; or, while
+    /// no key has been pressed, the row the core says to select first
+    /// (`first`), if it is there. `tabHolds`: the rows whose file ⇥ holds.
+    public mutating func rowsArrived(_ rows: [Item], tabHolds: Set<String> = [], first: String? = nil) {
         self.rows = rows
+        self.tabHolds = tabHolds
+        if let first, !selection.pressed, let at = rows.firstIndex(where: { $0.id == first }) {
+            selection.select(at, in: rows)
+        }
     }
 
     /// The panel showed: the searches kept for ↑ and the confirm time.
@@ -198,8 +210,19 @@ public struct Presentation: Sendable, Equatable {
             if count > 0 { selection.select(((selected + step) % count + count) % count, in: rows) }
             return []
         case .tab(let shift):
-            guard !isRepeat, let item, KeyRules.tabStep(shift: shift, actions: item.actions) == .fill else { return [] }
-            return run(item, action: "fill", secondary: false)
+            guard !isRepeat, let item else { return [] }
+            switch KeyRules.tabStep(shift: shift, actions: item.actions, holds: tabHolds.contains(item.id)) {
+            case .fill: return run(item, action: "fill", secondary: false)
+            case .hold:
+                // The text goes, as a drop's does: the rows are what is held's.
+                let typed = query
+                recall = nil
+                selection.toFirst()
+                guard !typed.isEmpty else { return [.hold(itemId: item.id, typed: "")] }
+                query = ""
+                return [.search(""), .hold(itemId: item.id, typed: typed)]
+            case .stay: return []
+            }
         case .enter(let command):
             guard let item, !isRepeat else { return [] }
             return run(item, action: nil, secondary: command)
@@ -239,12 +262,15 @@ public struct Presentation: Sendable, Equatable {
 
     /// Whether the panel takes `key` from the search field (the field keeps
     /// the rest: ⌘A, ⌘C, ⌘V, and ⌘Z while it is the field's own undo). ⇥
-    /// is taken only where it fills a row in; otherwise it moves the keys
-    /// on as in any window (to the bar's buttons with full keyboard access).
+    /// is taken only where it fills a row in or holds its file; otherwise
+    /// it moves the keys on as in any window (to the bar's buttons with
+    /// full keyboard access).
     public func takes(_ key: Key, at now: Double) -> Bool {
         switch key {
         case .tab(let shift):
-            return KeyRules.tabStep(shift: shift, actions: selectedItem?.actions) == .fill
+            let item = selectedItem
+            return KeyRules.tabStep(
+                shift: shift, actions: item?.actions, holds: item.map { tabHolds.contains($0.id) } ?? false) != .stay
         case .move, .controlMove, .page, .enter, .escape: return true
         case .command(let character, let shift):
             if character == "/" { return true }
@@ -265,6 +291,7 @@ public struct Presentation: Sendable, Equatable {
     public mutating func adopt(query: String, rows: [Item], selected: Int) {
         self.query = query
         self.rows = rows
+        tabHolds = []
         selection.select(selected, in: rows)
     }
 
@@ -293,6 +320,7 @@ public struct Presentation: Sendable, Equatable {
     public mutating func hidden() {
         query = ""
         rows = []
+        tabHolds = []
         selection.reset()
         recall = nil
         commandHold.stop()

@@ -1232,7 +1232,7 @@ every row of section 9. `[owner]`
 | 28 ✅ | `CORE_PIN` v1.20.1 and `APP_PIN` offlane-app `470451c`; the wire types regenerated from v1.20.1's schema, the codec checked against its golden frames and recorded session. Then two fixes to pasting, found on an installed Mac. (1) An `effects` screen request that arrives while the panel's own `launcher.run` call is still waiting (the core asks for `hide` part way through a run, before it reads the selection) is carried out at once and answered with `carriedOut`: today the panel stays up, Return and ⌘Return do nothing, and the core waits 30 s for the answer. Find why (the request not handled while a run is pending, the `carriedOut` call queued behind the run, or `hide` ignored during a run), fix it, and add a fake-core test that sends `effects` with `hide` while a run is pending and checks the panel hides and `carriedOut` is called before the run answers. (2) `ContractLog` also writes each line to the unified log (`Logger`, subsystem `app.offlane.launcher`, category `contract`), so a failure can be read with `log show` on an installed Mac; nothing the person typed, no clipboard text and no selected text goes in a line. The core now answers whether pasting is possible for a native screen itself, so nothing the launcher reports about it changes behaviour; keep reporting it. Version 0.7.1; tag it when green (see Batch 28 in Native findings) | Core release v1.20.1 |
 | 29 ✅ | `CORE_PIN` v1.20.2 and `APP_PIN` offlane-app `f58face`; the wire types regenerated from v1.20.2's schema, the codec checked against its golden frames and recorded session. Then two fixes found on an installed Mac. (1) **Starting again after an update.** When Offlane.app is replaced (by brew, by dragging in a new copy, or by an update in place) the running launcher keeps the old code: today it ran 0.7.0 for hours with 0.7.1 on disk. Read `CFBundleVersion` from the bundle's `Info.plist` on disk when the Mac wakes, when the core connection drops and every 60 s. When it differs from `Bundle.main`'s, wait until the panel is hidden, write "Offlane Launcher was updated (A → B); starting again." to the unified log, open the bundle's new copy with `NSWorkspace.openApplication` (`createsNewApplicationInstance`), and end. Keep the same hotkey and no second menu bar icon (the new copy waits for the old to end before taking the hotkey). Tests with a fake bundle reader and clock: no restart while the panel shows; one restart per change; no loop when the version on disk can't be read. (2) **Row pictures with files held.** Hold a video (as Finder's selection does) and compare every row the held-file actions give with the Electron launcher's pictures from the pinned CSS and `rowArt.ts`. Any row that falls back to the plain document (Compress Video was seen so) gets its picture; add goldens. Version 0.7.2; tag it when green (see Batch 29 in Native findings) | Core release v1.20.2 |
 | 30 ✅ | `CORE_PIN` v1.20.4 and `APP_PIN` offlane-app `c7b99c1`; the wire types regenerated from v1.20.4's schema, the codec checked against its golden frames and recorded session. Then three fixes found by counting jobs on an installed Mac. (1) **Hover selects only when the pointer moves.** `ResultList`, `ActionMenu` and `GridPage` call `hovered(index)` on every `.active` hover phase, so the row under a pointer that isn't moving becomes selected whenever rows arrive or move under it (late file results took the selection away from the keyboard). Keep the last pointer location in window coordinates and select only when it changed, as the Electron launcher's `ResultList.tsx` `onMouseMove` does. Tests: rows replaced under a still pointer keep the keyboard's selection; a real move selects. (2) **Tab in the snippet form.** In the Text field, Tab and ⇧Tab move to the next and previous field, as in the Electron form, instead of typing a tab. (3) **The result after a run.** A run started from the open panel (Convert to MP3 with a WAV held) shows nothing today. Subscribe to `launcher:finished` and `launcher:jobs` and draw what the Electron launcher draws from them: the running card under the search field, then the finished card ("Converted job5.mp3", "Saved as job5.m4a (124 KB).", Show in Finder, Open, Dismiss) with its keys. Keep the Just Finished section up to date while the panel is open. Match the look to the pinned Electron CSS and `JobCards.tsx`, and add goldens. Version 0.7.3; tag it when green (see Batch 30 in Native findings) | Core release v1.20.4 |
-| 31 | `CORE_PIN` v1.20.7 and `APP_PIN` offlane-app `f60415a`; the wire types regenerated from v1.20.7's schema, the codec checked against its golden frames and recorded session. Then one fix found by counting jobs on an installed Mac. **⇥ holds a file.** The core puts "Hold ⇥" in the footer of every row whose file ⇥ can hold (a file, an output, a finished run that offers `hold`; not a folder), but `KeyRules.tabStep` acts only on rows that offer `fill`, so ⇥ and the footer's Hold button (which sends ⇥) do nothing. Keep `fill` first; otherwise, when the selected row's footer from the core has an entry whose keys are exactly `["⇥"]`, ⇥ calls `launcher.hold` with `{ ids: [row id] }` and shows the held state from its answer, as a drop does (`PanelDriver.hold`); an error is said in the footer. ⇧⇥ and key repeats still do nothing, and in a form ⇥ still moves between fields. Rows with no ⇥ entry keep the keys in the field. Tests: the step for a `fill` row, a row with a ⇥ footer entry, a folder row with none, ⇧⇥; the driver sends `launcher.hold` with the row's id and draws the held chip from the answer; the footer's Hold button does the same. Version 0.7.4; tag it when green | Core release v1.20.7 |
+| 31 ✅ | `CORE_PIN` v1.20.7 and `APP_PIN` offlane-app `f60415a`; the wire types regenerated from v1.20.7's schema, the codec checked against its golden frames and recorded session. Then one fix found by counting jobs on an installed Mac. **⇥ holds a file.** The core puts "Hold ⇥" in the footer of every row whose file ⇥ can hold (a file, an output, a finished run that offers `hold`; not a folder), but `KeyRules.tabStep` acts only on rows that offer `fill`, so ⇥ and the footer's Hold button (which sends ⇥) do nothing. Keep `fill` first; otherwise, when the selected row's footer from the core has an entry whose keys are exactly `["⇥"]`, ⇥ calls `launcher.hold` with `{ ids: [row id] }` and shows the held state from its answer, as a drop does (`PanelDriver.hold`); an error is said in the footer. ⇧⇥ and key repeats still do nothing, and in a form ⇥ still moves between fields. Rows with no ⇥ entry keep the keys in the field. Tests: the step for a `fill` row, a row with a ⇥ footer entry, a folder row with none, ⇧⇥; the driver sends `launcher.hold` with the row's id and draws the held chip from the answer; the footer's Hold button does the same. Version 0.7.4; tag it when green (see Batch 31 in Native findings) | Core release v1.20.7 |
 | 32 ✅ | Alongside batch 31, on its own branch from `main`; no version change (0.7.4 comes with batch 31), no new pins. One fix found by counting jobs on an installed Mac. **The held chip stays after the core lets go.** Hold a video, run Compress Video's Adjust (⌘↵): the tool takes the file and the core lets go of it, publishing `launcher:held` with `null`; the core's next answers are for nothing held, but the chip still shows the file. In `PanelDriver.event`, `if let state = try? data.decode(Contract.HeldState?.self) { hold(state) }` never calls `hold(nil)`: `try?` flattens the optional, so a `null` is skipped like a failed decode. Make `null` call `hold(nil)`, a `HeldState` call `hold(state)`, and anything that fails to decode leave the chip as it is (and log it). Look for the same `try? …decode(X?.self)` shape on other topics and fix each that has the same fault. Tests: the event with `null` clears the chip; with a state, shows it; with bad data, keeps it | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
@@ -4909,6 +4909,65 @@ What the batches learned, newest last.
   hook (8.21.2). The fix's commit went in before it was, unchecked;
   `gitleaks` found nothing in it afterwards.
 
+**Batch 31 (core v1.20.7, app `f60415a`, ⇥ holds a file), 11 Dec 2026**
+
+- **Rounds.** One Mac run,
+  [48687733340](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48687733340),
+  green with every test (the new panel test of ⇥ and Hold included).
+- **Pinned.** `CORE_PIN` v1.20.7 and `APP_PIN` `f60415a` (the full
+  commit), by the two scripts. The Electron page is unchanged since
+  `c7b99c1`; its core package gained `freshRunSelected` (finished.ts),
+  `yields` on a typed row (held.ts, params.ts) and a fuzzy match that must
+  start a word (rank.ts), none of which the launcher decides. v1.20.7's
+  schema adds `launcher.detach` (a screen connection stops being the
+  screen and stays open; its waiting runs end with the safe answers) and
+  `selected` on `NativeSearchAnswer`; the regenerated contract has both,
+  and `TypedAnswerRows.yields`. The codec passes v1.20.7's golden frames
+  and recorded session.
+- **⇥ holds a file.** `KeyRules.tabStep` gains `hold`: `fill` first (a
+  quicklink that takes an argument), else `hold` when the selected row's
+  footer from the core has an entry whose keys are exactly `["⇥"]`
+  (`KeyRules.holds`; the core's `footerOf` gives it to a file, an output
+  and a finished run, never a folder), else `stay`, the keys left in the
+  field (with full keyboard access they move on to the bar). ⇧⇥ and
+  repeats do nothing. `Presentation` keeps the ids whose footer holds
+  (`tabHolds`, from each answer's `footers` via `SearchAnswer.tabHolds`)
+  and hands back `.hold(itemId:typed:)`, the field emptied as a drop
+  empties it; `PanelDriver.holdRow` calls `launcher.hold` with
+  `{ ids: [id] }` and shows the held state from its answer as a drop
+  does. A refusal (or a null answer) puts back the text the row was
+  found with, if nothing was typed since (as the Electron launcher's
+  `holdRows` does), and says why in the bar. The bar's Hold button now
+  has a key (`FooterShown.Entry.key` reads `["⇥"]` as ⇥), so it does the
+  same through the driver. A form's ⇥ is untouched (the form has the
+  keys). The reference's own key goldens agree: its `hold` steps are the
+  file rows, and natively they hold when the footer says so.
+- **The row selected as the panel shows.** v1.20.7's search answer for
+  no text names the newest run that ended since the panel last showed
+  (`selected`), so ⌘C and ⇥ act on it without ↑ first (the owner check's
+  "the Just Finished row is selected"). The driver selects it while no
+  key has been pressed this show, over the row kept from the last show;
+  a row that isn't there leaves the first.
+- **Tests.** LauncherKit: the steps (fill, a ⇥ footer entry, a folder
+  without one, ⇧⇥, repeats), which footers hold, the presentation's
+  intents, the core's first row; the driver against the fake core (which
+  now answers `launcher.hold`, refusing when nothing is to be held): the
+  finished run selected and held with ⇥, a file found by typing held with
+  the bar's Hold and the field emptied, a refusal said with the text put
+  back. Mac: the bar's Hold presses ⇥; the panel over a socket, ⇥ in the
+  real field and the Hold button send `launcher.hold` and draw the held
+  state, ⇥ on a folder asks nothing.
+- **Not used:** `launcher.detach`. The launcher is the screen until it
+  ends; the restart after an update (batch 29) could detach before it
+  opens the new copy, so a run waiting on the old screen ends at once
+  rather than after the core's wait. Left for a later batch.
+- **No new look,** so no new goldens: the Hold entry was already drawn in
+  the bar.
+- **Version 0.7.4** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.7.4` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook.
+
 ## 10. Risks
 
 | Risk | Effect | Mitigation |
@@ -5004,7 +5063,7 @@ menu #2e2e2e; tint rgb(12,12,12,.6); brand #e5432a; red-400. Tile gradients:
 | ⌘↵ | The secondary action | Form: submit |
 | ⌘1…⌘9 | Run row N; holding ⌘ shows the numbers | |
 | ⌘K | Toggle the action panel | A list view: the same, for its row |
-| ⇥ | Fill a quicklink's argument | Form: next field (⇧⇥ the one before), a tall text box too |
+| ⇥ | Fill a quicklink's argument; else hold the row's file where the core's footer says Hold ⇥ (the bar's Hold the same) | Form: next field (⇧⇥ the one before), a tall text box too |
 | ↑ from the first row | To the run cards, while there are any | Cards: ← → between buttons, ↑ ↓ between cards, ↵ or Space its button, Esc or typing back to the field |
 | ⌘. | Cancel the run under way (the carded one with the keys, else the newest) | |
 | Esc | Panel, then view, then text, then what is held, then hide | Menu: close |
