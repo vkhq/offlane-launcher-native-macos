@@ -172,18 +172,18 @@ enum CoreConnector {
 /// Offlane.app the launcher ships inside, run with `--core`. Only code that
 /// meets the core's requirement is started.
 enum CoreStarter {
-    @discardableResult
-    static func start(launcher bundle: URL = Bundle.main.bundleURL, trust: CoreTrust) -> Bool {
+    /// The core's process, started; nil when it wasn't (and why is logged).
+    static func start(launcher bundle: URL = Bundle.main.bundleURL, trust: CoreTrust) -> Result<Process, StartFailure> {
         guard let app = ContainingApp.offlaneApp(launcherBundle: bundle.path) else {
-            NSLog("Offlane Launcher: not inside Offlane.app, so the core isn't started from here")
-            return false
+            return .failure(StartFailure("the launcher isn't inside Offlane.app"))
         }
         let program = ContainingApp.coreExecutable(offlaneApp: app)
-        guard FileManager.default.isExecutableFile(atPath: program) else { return false }
+        guard FileManager.default.isExecutableFile(atPath: program) else {
+            return .failure(StartFailure("Offlane.app has no program to start it with"))
+        }
         if case .signed(let requirement) = trust {
             guard PeerCheck.checkBundle(URL(fileURLWithPath: app), requirement: requirement) == .trusted else {
-                NSLog("Offlane Launcher: the Offlane.app around it isn't signed as Offlane, so the core isn't started")
-                return false
+                return .failure(StartFailure("the Offlane.app around it isn't signed as Offlane"))
             }
         }
         let process = Process()
@@ -194,11 +194,15 @@ enum CoreStarter {
         process.standardError = FileHandle.nullDevice
         do {
             try process.run()
-            return true
+            return .success(process)
         } catch {
-            NSLog("Offlane Launcher: couldn't start the core: \(error.localizedDescription)")
-            return false
+            return .failure(StartFailure(error.localizedDescription))
         }
+    }
+
+    struct StartFailure: Error {
+        let why: String
+        init(_ why: String) { self.why = why }
     }
 }
 #endif

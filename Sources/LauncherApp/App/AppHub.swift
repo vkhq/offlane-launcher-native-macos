@@ -66,7 +66,10 @@ final class AppHub: ScreenHost {
         // item's is the core's (told, it runs the item and asks for the
         // effects). What only the screen knows is told as it changes.
         screen.host = self
-        screen.onLauncherHotkey = { panel.toggle() }
+        screen.onLauncherHotkey = {
+            panel.toggle()
+            BundleGates.shared.nudge()
+        }
         screen.onDetached = { [weak self] in
             // Nothing would keep them up to date.
             self?.overlays.hideAll()
@@ -184,6 +187,7 @@ final class AppHub: ScreenHost {
             return try? await connection.call(Contract.Methods.Menu.self, Contract.MenuParams(hotkey: hotkey))
         }
         menuBar.onCommand = { [weak self] command in self?.menuCommand(command) }
+        menuBar.onOpen = { BundleGates.shared.nudge() }
         gauges.onCommand = { [weak self] command in self?.menuCommand(command) }
         gauges.askMenu = { id in
             try? await connection.call(

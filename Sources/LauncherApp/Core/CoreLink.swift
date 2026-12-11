@@ -31,12 +31,19 @@ final class CoreLink {
     /// The real core: its socket found by its rule, checked as Offlane's
     /// own code (or, for a development build given the development secret,
     /// as this user's), started from the containing Offlane.app when
-    /// nothing answers.
+    /// nothing answers, once that bundle is whole (`BundleGates`).
     static func toCore() -> CoreLink {
         let (trust, hello) = CoreTrust.forThisLauncher()
         let connection = CoreConnector.connection(
             trust: trust, hello: hello,
-            startCore: { _ = CoreStarter.start(trust: trust) })
+            startCore: {
+                await MainActor.run {
+                    guard ContainingApp.offlaneApp(launcherBundle: Bundle.main.bundleURL.path) != nil else {
+                        return NSLog("Offlane Launcher: not inside Offlane.app, so the core isn't started from here")
+                    }
+                    BundleGates.shared.core.request()
+                }
+            })
         return CoreLink(connection)
     }
 

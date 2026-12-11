@@ -11,15 +11,12 @@ enum OfflaneApp {
         return NSWorkspace.shared.urlForApplication(withBundleIdentifier: CoreIdentity.identifier)
     }
 
-    /// Opens it in front; false if there is none to open.
+    /// Opens it in front, once its bundle is whole (`BundleGates`); false
+    /// if there is none to open.
     @discardableResult
     static func open(launcher bundle: URL = Bundle.main.bundleURL) -> Bool {
-        guard let app = location(launcher: bundle) else { return false }
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.activates = true
-        NSWorkspace.shared.openApplication(at: app, configuration: configuration) { _, error in
-            if let error { NSLog("Offlane Launcher: couldn't open Offlane: \(error.localizedDescription)") }
-        }
+        guard location(launcher: bundle) != nil else { return false }
+        BundleGates.shared.offlane.request()
         return true
     }
 }

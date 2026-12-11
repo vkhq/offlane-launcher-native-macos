@@ -18,6 +18,8 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
     var onCommand: (MenuBarMenu.Command) -> Void = { _ in }
     /// Asks the core what the menu lists (nil: it can't be asked now).
     var askMenu: () async -> Contract.LauncherMenu? = { nil }
+    /// The menu is opening (a click on the icon).
+    var onOpen: () -> Void = {}
 
     /// What the core last listed.
     private(set) var listed: Contract.LauncherMenu?
@@ -72,6 +74,7 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
     // MARK: NSMenuDelegate
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        onOpen()
         rebuild()
         asking?.cancel()
         asking = Task { [weak self] in
