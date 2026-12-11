@@ -201,27 +201,47 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertEqual(calls.keys.count, 1, "an icon here already isn't asked for")
     }
 
-    /// New rows are built those in sight first, their room kept for the
-    /// rest, which the next turn builds; rows put back whole (a recorded
-    /// state, a show) are built at once, and the selection moving builds
-    /// nothing new.
-    func testNewRowsInSightFirst() async throws {
+    /// Only a window of rows is built: new rows those in sight first
+    /// (and one more), a screen above and below them on the next turn; the
+    /// rest is room. Scrolling and the selection moving move the window;
+    /// rows put back whole (a show) have their margin at once. However
+    /// long the answer, about a panel of rows is built.
+    func testOnlyAWindowOfRowsIsBuilt() async throws {
         let model = ResultsModel()
-        model.update(Self.rows(40))
-        let built = try XCTUnwrap(model.built, "only some built at first")
-        XCTAssertLessThan(built, 40)
-        XCTAssertGreaterThan(Double(built) * PanelLayout.row, Double(model.viewport))
-        let rows = model.geometry.rows
-        XCTAssertEqual(Double(model.unbuiltHeight), rows[39].upperBound - rows[built - 1].upperBound, accuracy: 0.001)
-        for _ in 0..<100 where model.built != nil { try await Task.sleep(for: .milliseconds(10)) }
-        XCTAssertNil(model.built, "the rest built on a later turn")
-        XCTAssertEqual(model.unbuiltHeight, 0)
-        var moved = Self.rows(40)
-        moved.selected = 3
-        model.update(moved)
-        XCTAssertNil(model.built, "the same rows: nothing to build")
+        let rows = { () -> [ClosedRange<Double>] in model.geometry.rows }
+        model.update(Self.rows(145))
+        let first = model.window
+        XCTAssertEqual(first.rows.lowerBound, 0)
+        XCTAssertLessThan(first.rows.count, 20, "only the rows in sight")
+        XCTAssertGreaterThan(Double(first.rows.count) * PanelLayout.row, Double(model.viewport))
+        XCTAssertEqual(first.below, rows()[144].upperBound - rows()[first.rows.upperBound - 1].upperBound, accuracy: 0.001)
+        for _ in 0..<100 where model.window == first { try await Task.sleep(for: .milliseconds(10)) }
+        let whole = model.window
+        XCTAssertGreaterThan(whole.rows.count, first.rows.count, "the margin built on a later turn")
+        XCTAssertLessThan(whole.rows.count, 40, "a screen under what shows, not all 145")
+
+        // The selection moving down the list takes the window with it.
+        for _ in 0..<80 { model.move(1) }
+        XCTAssertTrue(model.window.contains(80))
+        XCTAssertGreaterThan(model.window.rows.lowerBound, 0)
+        XCTAssertGreaterThan(model.window.above, 0)
+        XCTAssertLessThan(model.window.rows.count, 50)
+
+        // Scrolled as the person would: the rows in sight are built.
+        model.scrolled(to: rows()[120].lowerBound)
+        XCTAssertTrue(model.window.contains(120))
+        XCTAssertTrue(model.window.contains(130))
+
+        // The same rows again: the window stays where it is.
+        let before = model.window
+        var same = Self.rows(145)
+        same.selected = 120
+        model.update(same)
+        XCTAssertEqual(model.window, before)
+
         model.show(Self.rows(5))
-        XCTAssertNil(model.built)
+        XCTAssertEqual(model.window.rows, 0..<5)
+        XCTAssertEqual(model.window.below, 0)
     }
 
     func testCopiedPicturesAndColours() throws {

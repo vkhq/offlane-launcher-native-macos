@@ -302,6 +302,118 @@ extension PanelCoreTests {
         XCTAssertLessThanOrEqual(counts.max() ?? 0, 2, "the list was handed something per key: \(counts)")
     }
 
+    /// The core's own answers (its test server at `CORE_PIN`, its fixture
+    /// world) for nothing typed and each letter of `safari`, `zoom` and
+    /// `notes`: the empty query's 145 rows (Suggestions, Commands, Getting
+    /// Started), a first letter's 54 to 67, later letters' 8 to 59.
+    static func coreAnswers() throws -> [String: SearchAnswer] {
+        let url = Snapshot.repo.appendingPathComponent("Tests/LauncherKitTests/Fixtures/core/first-letters.json")
+        let wire = try JSONDecoder().decode([String: Contract.NativeSearchAnswer].self, from: Data(contentsOf: url))
+        return wire.mapValues(SearchAnswer.init)
+    }
+
+    /// The first letter, as a fast typist types it: from the empty query's
+    /// suggestions (the core's own 145 rows, shown and settled), each
+    /// letter of a word typed 80 ms after the last, the core's own answers
+    /// with their app icons. Each letter's `laidOut` as the trace stamps
+    /// it, from the key; the first letter's median within 15 ms of the
+    /// later letters' (from the third on). Also said: the same first
+    /// letter after a pause, and how long the list took to take each
+    /// answer (the model and the panel's face, before SwiftUI's update).
+    func testBudgetFirstLetter() async throws {
+        try budgetsOnly()
+        var searches = try Self.coreAnswers()
+        let empty = try XCTUnwrap(searches.removeValue(forKey: ""), "no answer for nothing typed")
+        let words = ["safari", "zoom", "notes"]
+        let keys = Set((searches.values + [empty]).flatMap { $0.sections.flatMap { $0.items.compactMap { $0.icon?.key } } })
+        var iconURLs: [String: String] = [:]
+        for (at, key) in keys.sorted().enumerated() { iconURLs[key] = Self.iconURL(Self.appPaths[at % Self.appPaths.count]) }
+        if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
+        _ = try prepare(FakeScenario(
+            name: "first letter", searches: searches, searchDelays: searches.mapValues { _ in 1 },
+            shown: .init(search: empty), icons: iconURLs))
+        var lines: [String] = []
+        joined.driver.search.trace = LauncherTrace(sink: { lines.append($0) })
+        try await connect()
+        let icons = IconStore.shared
+        let connection = link.connection
+        icons.reset()
+        icons.fetch = { keys in
+            try await connection.call(Contract.Methods.Icons.self, Contract.IconsParams(keys: keys))
+        }
+        defer {
+            icons.fetch = nil
+            icons.reset()
+        }
+        var taking: [Double] = []
+        let inner = joined.driver.onChange
+        joined.driver.onChange = { shown in
+            let start = ContinuousClock.now
+            inner(shown)
+            taking.append(Self.ms(since: start))
+        }
+        let laidOut = { (word: String) -> [Double?] in
+            (1...word.count).map { end in
+                let q = String(word.prefix(end))
+                guard let line = lines.last(where: { $0.contains(#""q":"\#(q)""#) }),
+                      let object = try? JSONSerialization.jsonObject(
+                          with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any],
+                      let ms = object["ms"] as? [String: Double] else { return nil }
+                return ms["laidOut"]
+            }
+        }
+        let suggestions = { () async throws in
+            self.controller.show()
+            try await self.eventually("the suggestions") { self.controller.results.shown.rows.count == 145 }
+            try await Task.sleep(for: .milliseconds(200))
+            self.drawNow()
+        }
+        let hide = { () async throws in
+            try await Task.sleep(for: .milliseconds(150))
+            self.controller.hide()
+            try await self.eventually("hidden") { !self.controller.panel.isVisible }
+        }
+        var firsts: [Double] = []
+        var seconds: [Double] = []
+        var laters: [Double] = []
+        var paused: [Double] = []
+        var takingFirst: [Double] = []
+        for _ in 0..<4 {
+            for word in words {
+                try await suggestions()
+                let editor = try XCTUnwrap(editor, "the field isn't being edited")
+                lines.removeAll()
+                taking.removeAll()
+                for (at, character) in word.enumerated() {
+                    editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
+                    if at == 0 {
+                        try await eventually("\(character)'s rows") { !taking.isEmpty }
+                        takingFirst.append(taking[0])
+                    }
+                    try await Task.sleep(for: .milliseconds(80))
+                }
+                try await eventually("\(word)'s line") { laidOut(word).last.flatMap { $0 } != nil }
+                let times = laidOut(word)
+                firsts.append(try XCTUnwrap(times[0], "no laidOut for \(word.prefix(1))"))
+                if let second = times[1] { seconds.append(second) }
+                laters.append(contentsOf: times.dropFirst(2).compactMap { $0 })
+                try await hide()
+
+                // The same first letter, nothing typed after it.
+                try await suggestions()
+                let again = try XCTUnwrap(self.editor, "the field isn't being edited")
+                lines.removeAll()
+                again.insertText(String(word.first!), replacementRange: NSRange(location: NSNotFound, length: 0))
+                try await eventually("\(word.prefix(1))'s line") { laidOut(String(word.prefix(1))).first.flatMap { $0 } != nil }
+                paused.append(try XCTUnwrap(laidOut(String(word.prefix(1)))[0]))
+                try await hide()
+            }
+        }
+        Self.record("first letter from the suggestions (145 rows to 54-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)) (budget: the first letter's median within 15 ms of the third on's)")
+        XCTAssertLessThan(Self.percentile(firsts, 0.5), Self.percentile(laters, 0.5) + 15,
+                          "the first letter over budget: \(Self.say(firsts)) against \(Self.say(laters))")
+    }
+
     /// 500 rows scrolled a frame at a time, each frame laid out and drawn
     /// within 1/120 s: no more than one frame in twenty over.
     func testBudgetScrolling500Rows() async throws {

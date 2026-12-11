@@ -34,6 +34,65 @@ public enum ListRules {
     }
 }
 
+/// The rows the list builds as views: those reaching into the band from
+/// `margin` over what shows to `margin` under it, and the room the rows
+/// above and below them take, kept as space so the list keeps its height
+/// and every row its place. A row that starts a section with a heading is
+/// built with its heading; the headings of rows not built are in the room.
+///
+/// A long answer (the empty query's suggestions and commands are 145 rows)
+/// is never built whole: an answer costs what the rows in sight cost,
+/// whatever came before it, and scrolling builds the rows coming into the
+/// band and lets go of those leaving it, a few at a time.
+public struct ListWindow: Equatable, Sendable {
+    /// The rows built, by their index across sections.
+    public var rows: Range<Int>
+    /// The room over the first row built (or its heading).
+    public var above: Double
+    /// The room under the last row built, down to the last row's bottom.
+    public var below: Double
+
+    public init(rows: Range<Int> = 0..<0, above: Double = 0, below: Double = 0) {
+        self.rows = rows
+        self.above = above
+        self.below = below
+    }
+
+    /// The window over `sections` laid out as `geometry`, scrolled to
+    /// `top`, showing `viewport` points, with `margin` built beyond what
+    /// shows above and below.
+    public static func of(
+        _ sections: [ResultSection], geometry: ListGeometry, heading: Double, top: Double, viewport: Double,
+        margin: Double, topPadding: Double = 0
+    ) -> ListWindow {
+        let rows = geometry.rows
+        guard !rows.isEmpty else { return ListWindow() }
+        let from = top - margin
+        let to = top + viewport + margin
+        // The first row whose bottom reaches below the band's top, and the
+        // first after it whose top is at or past the band's bottom.
+        var lower = rows.firstIndex { $0.upperBound > from } ?? rows.count - 1
+        var upper = rows[lower...].firstIndex { $0.lowerBound >= to } ?? rows.count
+        if upper <= lower { upper = lower + 1 }
+        lower = min(lower, rows.count - 1)
+        // Where each section's rows start, sections without rows left out
+        // as the geometry leaves them out.
+        var heads: Set<Int> = []
+        var index = 0
+        for section in sections where !section.items.isEmpty {
+            if !section.heading.isEmpty { heads.insert(index) }
+            index += section.items.count
+        }
+        let first = rows[lower].lowerBound - (heads.contains(lower) ? heading : 0)
+        return ListWindow(
+            rows: lower..<upper, above: max(0, first - topPadding),
+            below: max(0, rows[rows.count - 1].upperBound - rows[upper - 1].upperBound))
+    }
+
+    /// Whether the row at `index` is built.
+    public func contains(_ index: Int) -> Bool { rows.contains(index) }
+}
+
 /// Watches the pointer over the list: only a pointer that really moves
 /// selects a row, not a row moving under a still pointer as the list
 /// changes or scrolls.
