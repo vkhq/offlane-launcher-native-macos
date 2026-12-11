@@ -81,16 +81,28 @@ public enum KeyRules {
     public static let defaultMoveKeys = Contract.MoveKeys(ctrlNP: true, ctrlJK: false)
 
     /// What ⇥ does in the search field: on a row that takes an argument (a
-    /// quicklink, which offers `fill`), fills it in; otherwise nothing, the
-    /// keys staying in the field (holding a file is a tool's, left out).
+    /// quicklink, which offers `fill`), fills it in; otherwise, on a row
+    /// whose file the core says ⇥ holds (its footer has an entry for ⇥
+    /// alone: a file, an output, a finished run; never a folder), holds it;
+    /// otherwise nothing, the keys staying in the field. ⇧⇥ does nothing.
     public enum TabStep: String, Sendable, Equatable {
         case fill
+        case hold
         case stay
     }
 
-    public static func tabStep(shift: Bool, actions: [String]?) -> TabStep {
+    public static func tabStep(shift: Bool, actions: [String]?, holds: Bool = false) -> TabStep {
         if shift { return .stay }
-        return actions?.contains("fill") == true ? .fill : .stay
+        if actions?.contains("fill") == true { return .fill }
+        return holds ? .hold : .stay
+    }
+
+    /// The keys of the footer's entry that holds the row's file.
+    public static let holdKeys = ["⇥"]
+
+    /// Whether a row's footer, as the core sends it, offers ⇥ to hold.
+    public static func holds(_ entries: [FooterShown.Entry]?) -> Bool {
+        entries?.contains { $0.keys == holdKeys } == true
     }
 
     /// How many rows have a number.

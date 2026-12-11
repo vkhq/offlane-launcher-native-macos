@@ -75,8 +75,8 @@ final class NativeListTests: XCTestCase {
         }
     }
 
-    /// The bar's buttons do what their keys do: ↵ and ⌘↵ go to the core's
-    /// driver, ⌘K opens the actions.
+    /// The bar's buttons do what their keys do: ↵, ⌘↵ and ⇥ (Hold) go to
+    /// the core's driver, ⌘K opens the actions.
     func testTheBarsButtonsDoWhatTheirKeysDo() {
         var keys: [Presentation.Key] = []
         controller.onFooterKey = { keys.append($0) }
@@ -85,8 +85,9 @@ final class NativeListTests: XCTestCase {
         controller.footerEntry(.init(label: "Open", keys: ["↵"]))
         controller.footerEntry(.init(label: "Show in Finder", keys: ["⌘", "↵"]))
         controller.footerEntry(.init(label: "Actions", keys: ["⌘", "K"]))
+        controller.footerEntry(.init(label: "Hold", keys: ["⇥"]))
         controller.footerEntry(.init(label: "Odd", keys: ["⌥", "⇧", "X"]))
-        XCTAssertEqual(keys, [.enter(command: false), .enter(command: true)])
+        XCTAssertEqual(keys, [.enter(command: false), .enter(command: true), .tab(shift: false)])
         XCTAssertEqual(opened, 1)
     }
 

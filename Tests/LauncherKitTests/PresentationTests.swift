@@ -41,14 +41,18 @@ struct PresentationGoldenTests {
         }
     }
 
-    /// ⇥ fills as the reference does; where the reference holds a file (a
-    /// tool's), the native launcher stays.
+    /// ⇥ fills as the reference does; where the reference holds a file, the
+    /// native launcher holds it when the core's footer for the row offers
+    /// ⇥ (the files, here), and stays otherwise.
     @Test func tabSteps() {
         for c in Self.list("tab") {
-            let step = KeyRules.tabStep(shift: c["shift"] as! Bool, actions: c["actions"] as? [String])
             let reference = c["step"] as! String
-            #expect(step.rawValue == (reference == "hold" ? "stay" : reference), "\(c)")
-            if reference == "hold" { #expect(c["row"] as? String == "report" || c["row"] as? String == "notes") }
+            let file = c["row"] as? String == "report" || c["row"] as? String == "notes"
+            if reference == "hold" { #expect(file) }
+            let actions = c["actions"] as? [String]
+            let shift = c["shift"] as! Bool
+            #expect(KeyRules.tabStep(shift: shift, actions: actions, holds: file).rawValue == reference, "\(c)")
+            #expect(KeyRules.tabStep(shift: shift, actions: actions).rawValue == (reference == "hold" ? "stay" : reference), "\(c)")
         }
     }
 
@@ -372,6 +376,7 @@ struct PresentationGoldenTests {
             case .hide: ["hide": true]
             case .undo: ["undo": true]
             case .keys: ["keys": true]
+            case .hold(let id, _): ["hold": id]
             }
         }
     }

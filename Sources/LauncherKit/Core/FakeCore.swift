@@ -184,9 +184,10 @@ public struct FakeScenario: Sendable, Equatable {
     /// reading the selection), the run answered only once the screen says
     /// it was carried out, or the wait for that runs out.
     public var during: [String: [Contract.Effect]]
-    /// What `launcher.holdFiles` and `launcher.holdLink` hold, said on
-    /// `launcher:held` too (a hold's answer has it); nil: nothing is.
-    /// `launcher.release` lets go of it.
+    /// What `launcher.holdFiles`, `launcher.holdLink` and `launcher.hold`
+    /// (a row's file, ⇥) hold, said on `launcher:held` too (a hold's answer
+    /// has it); nil: nothing is, and `launcher.hold` is refused, as the
+    /// core refuses a folder. `launcher.release` lets go of it.
     public var held: Contract.HeldState?
     /// What `launcher.postKeys`, `launcher.selectedText` and
     /// `launcher.accessibility` find.
@@ -706,6 +707,12 @@ public actor FakeCore {
                 return encoded(Contract.JobActionAnswer(value: Contract.JobActionAnswerValue(), effects: []))
             }
             return .success(answer)
+        case Contract.Methods.Hold.name:
+            guard let held = scenario.held else {
+                return .failure(CoreError(code: ErrorCode.failed, message: "Only a file can be held."))
+            }
+            publish(.held(held))
+            return encoded(held)
         case Contract.Methods.Release.name:
             publish(.held(nil))
             return .success(.null)
