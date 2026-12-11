@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/gen-golden-held.mjs",
-  "appPin": "f60415a33a66419611f120499404baf19104528f",
+  "appPin": "8b18fb0d0d8d26e2b8466c2f744f8d8bb06cfd8f",
   "rows": [
     {
       "id": "held:h1:file-open",

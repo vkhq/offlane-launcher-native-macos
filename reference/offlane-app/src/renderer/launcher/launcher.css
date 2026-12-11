@@ -21,7 +21,8 @@
   --color-launcher-line: rgb(255 255 255 / 0.2);
   /* The ⌘K panel, opaque as it lies over the rows. */
   --color-launcher-menu: #2e2e2e;
-  /* A form field's ground. */
+  /* A form field's ground; and a calculation's card where it isn't the
+     selected row, and the pills under it that name its units. */
   --color-launcher-field: rgb(255 255 255 / 0.04);
   /* Whatever has the keys: the ring round it, and its edge inside the ring.
      A run's button, with no ring, has the stronger edge alone. */
@@ -61,6 +62,11 @@
   --text-launcher-large: 17px;
   /* A calculation's answer. */
   --text-launcher-answer: 22px;
+  /* A calculation's card: what was worked out and its answer, as large
+     as they fit, and the least they shrink to before they end with "…". */
+  --text-launcher-calc-card: 26px;
+  --text-launcher-calc-card-middle: 22px;
+  --text-launcher-calc-card-least: 18px;
   /* A character in a grid's cell. */
   --text-launcher-glyph: 28px;
   /* The lines of a field's note. */
@@ -87,6 +93,12 @@
   --spacing-launcher-row: 38px;
   --spacing-launcher-answer: 56px;
   --spacing-launcher-heading: 32px;
+  /* A calculation drawn as a card, which is its row; the circle with the
+     arrow on the line between its halves; and the pill under each half
+     that names its unit. */
+  --spacing-launcher-calc-card: 112px;
+  --spacing-launcher-calc-arrow: 24px;
+  --spacing-launcher-calc-name: 18px;
   /* A row's picture on its tile, and an app's own icon, which has a margin
      of its own. */
   --spacing-launcher-tile: 22px;
@@ -183,7 +195,7 @@
   --radius-launcher-thumb: 4px;
   /* The snap preview: a window's own corner, about. */
   --radius-launcher-snap: 11px;
-  /* A run's card, and its buttons. */
+  /* A run's card and a calculation's, and the buttons on a run's card. */
   --radius-launcher-card: 10px;
   --radius-launcher-card-button: 8px;
   /* Code in a line of text, or a run's name to press; a block of code, and

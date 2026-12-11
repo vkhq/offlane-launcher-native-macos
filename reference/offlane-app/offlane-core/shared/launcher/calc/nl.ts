@@ -4,7 +4,7 @@
 // calculation without loading one. No Electron, Node or React imports.
 import { readScreen } from './screen';
 import { readSpanSum } from './span';
-import { type Temperature, temperatureOf, unitOf } from './units';
+import { labelOfUnit, type Temperature, temperatureOf, unitOf } from './units';
 
 /** A calculation, as read. */
 export interface Reading {
@@ -16,8 +16,9 @@ export interface Reading {
   to?: { name: string; label: string };
   /** A label for a plain number: "%" or a temperature's. */
   suffix?: string;
-  /** Whether it does anything: not just "5 km". Asked for outright with "=",
-   *  anything will do. */
+  /** Whether it does anything: not just "5 GB". Asked for outright with "=",
+   *  anything will do; an amount with a counterpart ("5 km") is given in
+   *  it. */
   worthwhile: boolean;
 }
 
@@ -48,6 +49,26 @@ export function separatorsOf(locale: string | undefined): Separators {
   const find = (type: string, fallback: string) =>
     parts.find((part) => part.type === type)?.value ?? fallback;
   return { decimal: find('decimal', '.'), group: find('group', ',') };
+}
+
+/** How many digits a locale puts in each group: the last group before the
+ *  decimal sign, then each group before that. Most write threes; India
+ *  writes a three and then twos ("1,00,000"). */
+export interface GroupSizes {
+  primary: number;
+  secondary: number;
+}
+
+/** The group sizes a locale writes numbers with, read from how it writes a
+ *  long one. A locale that groups no digits is read as writing threes, so
+ *  that numbers typed with groups are still read. */
+export function groupSizesOf(locale: string | undefined): GroupSizes {
+  const groups = numberFormat(locale, { useGrouping: true })
+    .formatToParts(123456789012)
+    .filter((part) => part.type === 'integer')
+    .map((part) => part.value.length);
+  if (groups.length < 3) return { primary: 3, secondary: 3 };
+  return { primary: groups.at(-1) ?? 3, secondary: groups.at(-2) ?? 3 };
 }
 
 /** The functions that can be used, by the engine's name for each. */
@@ -670,6 +691,11 @@ export function readCalculation(
     target?.temperature !== undefined,
   );
   if (!resolved) return null;
+  // "6 ft" alone: what it is in the other system of measurement.
+  if (!asked && !target && !suffix) {
+    const counterpart = readCounterpart(resolved, separators);
+    if (counterpart) return counterpart;
+  }
   if (target?.temperature)
     return readTemperature(resolved, target.temperature, separators);
   if (target && !target.to) return null;
@@ -687,6 +713,87 @@ export function readCalculation(
     to,
     suffix,
     worthwhile: asked || to !== undefined || works(tokens),
+  };
+}
+
+/**
+ * Where a bare amount is answered, by the engine's name for its unit: the
+ * unit's counterpart in the other system of measurement, and the word it is
+ * written with after "to", as someone would type it. Metric units go to
+ * their US counterparts and US and imperial units to metric ones, so the
+ * answer is always the one the amount alone doesn't say. Units with no
+ * counterpart (time, data, energy, angles) are left out: an amount of one
+ * alone still does nothing.
+ */
+const COUNTERPARTS: Record<string, { name: string; word: string }> = {
+  inch: { name: 'cm', word: 'centimeter' },
+  cm: { name: 'inch', word: 'inch' },
+  ft: { name: 'm', word: 'meter' },
+  m: { name: 'ft', word: 'foot' },
+  yd: { name: 'm', word: 'meter' },
+  mi: { name: 'km', word: 'kilometer' },
+  km: { name: 'mi', word: 'mile' },
+  oz: { name: 'g', word: 'gram' },
+  g: { name: 'oz', word: 'ounce' },
+  lb: { name: 'kg', word: 'kilogram' },
+  kg: { name: 'lb', word: 'pound' },
+  stone: { name: 'kg', word: 'kilogram' },
+  floz: { name: 'ml', word: 'milliliter' },
+  ml: { name: 'floz', word: 'fl oz' },
+  cup: { name: 'ml', word: 'milliliter' },
+  pint: { name: 'l', word: 'liter' },
+  quart: { name: 'l', word: 'liter' },
+  gallon: { name: 'l', word: 'liter' },
+  l: { name: 'gallon', word: 'gallon' },
+  sqft: { name: 'sqm', word: 'm²' },
+  sqm: { name: 'sqft', word: 'ft²' },
+  acre: { name: 'hectare', word: 'hectare' },
+  hectare: { name: 'acre', word: 'acre' },
+  mph: { name: 'kph', word: 'km/h' },
+  kph: { name: 'mph', word: 'mph' },
+};
+
+/** The same for temperatures; kelvin has none people would want. */
+const TEMPERATURE_COUNTERPARTS: Partial<
+  Record<Temperature, { scale: Temperature; word: string }>
+> = {
+  F: { scale: 'C', word: 'celsius' },
+  C: { scale: 'F', word: 'fahrenheit' },
+};
+
+/** "6 ft", "-5 kg", "72 f": an amount alone, in the unit it is the
+ *  counterpart of. Null for anything more, or a unit with no counterpart. */
+function readCounterpart(
+  tokens: Token[],
+  separators: Separators,
+): Reading | null {
+  const signed = isOp(tokens[0], '-');
+  const [amount, unit, ...more] = signed ? tokens.slice(1) : tokens;
+  if (amount?.kind !== 'number' || unit === undefined || more.length > 0) {
+    return null;
+  }
+  if (unit.kind === 'temperature') {
+    const to = TEMPERATURE_COUNTERPARTS[unit.scale];
+    if (!to) return null;
+    const value = `${signed ? '-' : ''}${amount.text}`;
+    return {
+      code: FROM_CELSIUS[to.scale](TO_CELSIUS[unit.scale](value)),
+      expression: `${toText(tokens, separators)} to ${to.word}`,
+      suffix: temperatureLabel(to.scale),
+      worthwhile: true,
+    };
+  }
+  if (unit.kind !== 'unit' || !Object.hasOwn(COUNTERPARTS, unit.text)) {
+    return null;
+  }
+  const code = toCode(tokens);
+  if (!code) return null;
+  const { name, word } = COUNTERPARTS[unit.text];
+  return {
+    code,
+    expression: `${toText(tokens, separators)} to ${word}`,
+    to: { name, label: labelOfUnit(name) },
+    worthwhile: true,
   };
 }
 

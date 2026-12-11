@@ -372,6 +372,12 @@ public enum Tokens {
         public static let launcherAnswer = TokenFontSize(size: 22, lineHeight: nil)
         /// `text-launcher-body`
         public static let launcherBody = TokenFontSize(size: 13, lineHeight: nil)
+        /// `text-launcher-calc-card`
+        public static let launcherCalcCard = TokenFontSize(size: 26, lineHeight: nil)
+        /// `text-launcher-calc-card-least`
+        public static let launcherCalcCardLeast = TokenFontSize(size: 18, lineHeight: nil)
+        /// `text-launcher-calc-card-middle`
+        public static let launcherCalcCardMiddle = TokenFontSize(size: 22, lineHeight: nil)
         /// `text-launcher-caption`
         public static let launcherCaption = TokenFontSize(size: 11, lineHeight: nil)
         /// `text-launcher-glyph`
@@ -629,6 +635,12 @@ public enum Tokens {
             public static let large: CGFloat = 17
             /// `--text-launcher-answer`
             public static let answer: CGFloat = 22
+            /// `--text-launcher-calc-card`
+            public static let calcCard: CGFloat = 26
+            /// `--text-launcher-calc-card-middle`
+            public static let calcCardMiddle: CGFloat = 22
+            /// `--text-launcher-calc-card-least`
+            public static let calcCardLeast: CGFloat = 18
             /// `--text-launcher-glyph`
             public static let glyph: CGFloat = 28
         }
@@ -649,6 +661,12 @@ public enum Tokens {
             public static let answer: CGFloat = 56
             /// `--spacing-launcher-heading`
             public static let heading: CGFloat = 32
+            /// `--spacing-launcher-calc-card`
+            public static let calcCard: CGFloat = 112
+            /// `--spacing-launcher-calc-arrow`
+            public static let calcArrow: CGFloat = 24
+            /// `--spacing-launcher-calc-name`
+            public static let calcName: CGFloat = 18
             /// `--spacing-launcher-tile`
             public static let tile: CGFloat = 22
             /// `--spacing-launcher-app-icon`

@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { readColour } from 'offlane-core/shared/launcher/calc/colour';
+import { currencyAnswer } from 'offlane-core/shared/launcher/calc/currency';
 import {
   looksNumeric,
   type Separators,
+  separatorsOf,
 } from 'offlane-core/shared/launcher/calc/nl';
 import type { NumberStyle } from 'offlane-core/shared/launcher/calc/numbers';
+import {
+  checkRates,
+  type Rates,
+} from 'offlane-core/shared/launcher/calc/rates';
 import {
   CALC_ANSWER_ID,
   type CalcAnswer,
@@ -40,23 +46,60 @@ function load(): Promise<void> {
   return loading;
 }
 
+/**
+ * The answer to a question of money ("100 usd", "$100 in inr"), by the
+ * day's rates, as the core answers it for the other launcher. Null for
+ * anything else, and for every question of money while there are no rates:
+ * none have been fetched yet, or what came isn't rates at all. The rates are
+ * checked here, as they come from main without being looked at.
+ */
+export function moneyAnswer(
+  query: string,
+  rates: Rates | null | undefined,
+  locale: string | undefined,
+  numbers: NumberStyle | undefined,
+): CalcOutcome | null {
+  const checked = checkRates(rates);
+  if (!checked) return null;
+  try {
+    return currencyAnswer(
+      query,
+      checked,
+      numbers ?? { ...separatorsOf(locale), locale },
+    );
+  } catch {
+    // An answer that can't be worked out is no answer, as with a sum.
+    return null;
+  }
+}
+
 /** The answer to `query`, if it is a calculation; null for no query. Its
  *  numbers are read and written as `numbers` says: the Region's way, or with
  *  the decimal sign chosen in Settings. Until main has said which, they are
- *  the locale's own. */
+ *  the locale's own. Money is converted by `rates`, and without them is not
+ *  answered. */
 export function useCalculator(
   query: string | null,
   locale: string | undefined,
   numbers: NumberStyle | undefined,
+  rates: Rates | null | undefined,
 ): CalcOutcome | null {
   const [ready, setReady] = useState(calculate !== null);
+  // Money needs no engine either, and comes first, as it does in the core:
+  // it is read only where every word of it is money, and there "m" is a
+  // million, not minutes.
+  const money = useMemo(
+    () => (query === null ? null : moneyAnswer(query, rates, locale, numbers)),
+    [query, rates, locale, numbers],
+  );
   // A question about colours needs no engine, and often has no digit in it
   // ("mix red and blue"), so it is answered before anything is loaded.
   const colour = useMemo(
     () => (query === null ? null : readColour(query)),
     [query],
   );
-  const wanted = query !== null && colour === null && looksNumeric(query);
+  const wanted =
+    query !== null && money === null && colour === null && looksNumeric(query);
 
   useEffect(() => {
     if (!wanted || ready) return;
@@ -72,11 +115,12 @@ export function useCalculator(
 
   return useMemo(
     () =>
+      money ??
       colour ??
       (ready && wanted
         ? (calculate?.(query, locale, undefined, numbers) ?? null)
         : null),
-    [colour, ready, wanted, query, locale, numbers],
+    [money, colour, ready, wanted, query, locale, numbers],
   );
 }
 
