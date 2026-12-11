@@ -613,11 +613,14 @@ public final class PanelDriver {
 
     // MARK: From the person
 
-    /// The field's text changed.
-    public func edited(_ text: String) {
+    /// The field's text changed, by the key that went down at `keyAt`
+    /// (epoch ms, for the trace; nil, not known).
+    public func edited(_ text: String, keyAt: Double? = nil) {
         guard text != presentation.query else { return }
         laterHide.key()
+        search.keyAt = keyAt
         perform(presentation.edited(text, at: now()), typed: true)
+        search.keyAt = nil
         changed()
     }
 

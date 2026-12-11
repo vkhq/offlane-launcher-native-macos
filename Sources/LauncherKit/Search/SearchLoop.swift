@@ -68,6 +68,12 @@ public final class SearchLoop {
     /// An answer for the latest text, as it comes.
     public var onAnswer: (Answer) -> Void = { _ in }
     public var onError: (any Error) -> Void = { _ in }
+    /// Times each search, when the dev build's trace is on; nil, nothing
+    /// is timed and the request carries no `traceId`.
+    public var trace: LauncherTrace?
+    /// When the key that changes the text next went down (epoch ms), for
+    /// the trace; taken by the next search.
+    public var keyAt: Double?
 
     public init(core: any CoreCaller) {
         self.core = core
@@ -82,6 +88,24 @@ public final class SearchLoop {
         self.text = text
         let seq = seq
         let core = core
+        let at = keyAt
+        keyAt = nil
+        if let trace {
+            let id = trace.begin(text, at: at)
+            call.ask {
+                var params = Contract.NativeSearchParams(text: text, seq: seq)
+                params.unknownFields[LauncherTrace.field] = .string(id)
+                let wait = try await core.send(Contract.Methods.NativeSearch.self, params)
+                let written = trace.clock()
+                await trace.reached(.toSocket, id: id, time: written)
+                var found = SearchAnswer(try await wait())
+                let read = trace.clock()
+                await trace.reached(.fromSocket, id: id, time: read)
+                found.seq = seq
+                return found
+            }
+            return
+        }
         call.ask {
             var found = try await core.search(text, seq: seq)
             // Answered for this ask, whatever seq it carries.
@@ -123,6 +147,7 @@ public final class SearchLoop {
     /// coming for it dropped.
     public func stop() {
         call.stop()
+        trace?.flush()
         seq += 1
         part = -1
         text = ""
