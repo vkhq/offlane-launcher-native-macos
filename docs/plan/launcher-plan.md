@@ -1865,6 +1865,7 @@ for a failing Mac run.
 
 - **Batch 36** (tag `v0.9.0` from `main` after merge). **Files and the access view.** Type `holiday`: no Files section, and Search in Files is the first row of "Use “holiday” with…"; ↵ on it puts `f holiday` in the field. On a Mac where Offlane has never asked: `f ` shows "Search Your Files with Offlane" with three buttons. ⇥ moves to them, ⇥ ⇧⇥ ← → between them, VoiceOver reads each as a button with its name. Allow Full Disk Access (↵): System Settings opens at Full Disk Access, the panel stays as the core says; turn Offlane on, and the panel comes back to the files view. Home Folder Only: the files view lists your home. Not Now (Esc): back to the main results with `holiday` and no `f `. While the first listing runs, "Listing your files… N so far" under the rows; with Full Disk Access turned off later, "Full Disk Access is off, so some folders aren’t listed". Type `menubar background`: "Show menu bar background" with Menu Bar beside it and Control Centre's icon under System Settings; ↵ opens that pane.
 - **Batch 37** (tag `v0.9.1` from `main` after merge). **Keys and fast typing.** `f ` on a Mac where Offlane hasn't asked: Not Now's key reads "Esc" and Allow Full Disk Access's "↵", as in the Electron launcher; the footer's keys read ↵ and ⌘↵ (not ↩), the walkthrough's main button ↵. VoiceOver still says "Return" and "Escape". With the trace on (batch 35), type `safari` as fast as you can, and paste-type it with a key-repeat tool: the last letter's `laidOut` should be close to one key after a pause (tens of ms, not 200–330), `toSocket` a few ms; superseded letters' lines stop at `fromSocket` or before. Hold a letter down: rows follow, nothing stutters. Slim Start on: the first letter still opens the panel at once, deleting back to nothing still shrinks it.
+- **Batch 38** (tag `v0.9.2` from `main` after merge). **Fast typing with app rows.** With the trace on (batch 35), post `safari` and `weather tokyo` a few ms apart as before, 10 runs each: `toSocket` should drop to a few ms (the request is written without waiting for the main thread; what's left is the key's own wait while an earlier letter's rows are laid out), `fromSocket` close to `toSocket` plus the core's own time, and the last letter's `laidOut` near one key after a pause (tens of ms). Superseded letters' lines may still reach `fromSocket` (the answer is read off the main thread) but not `laidOut`. Then by eye: type `s`, `sa`, `saf` slowly: each letter's app icons come in a moment after its rows, never another letter's; type `safari` fast: the icons come once, for Safari's rows. Quit and reopen the launcher, type fast again: same, with icons fetched fresh. Hold a letter down: rows follow, nothing stutters.
 
 ---
 
@@ -5300,6 +5301,64 @@ What the batches learned, newest last.
 - **Version 0.9.1** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.9.1` from `main` after merge.
 - **This container.** `gitleaks` installed by hand for the commit hook.
+
+**Batch 38 (no new pins, fast typing with app rows), 11 Dec 2026**
+
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 436
+  LauncherKit tests (4 new: calls written in order and answered as they
+  come, a call cancelled before it is written isn't, one cancelled while
+  its answer comes stops reading it (one test); a search written and its
+  answer read while the main thread is held busy; whether a search's answer is still to
+  come). Mac: MACRUN.
+- **Pins.** None moved. The batch names `APP_PIN` `4597c4c0`, but the pin
+  here is still `f1da8f1a` and offlane-app can't be fetched from this
+  session (outside its GitHub access); by the batch's own words that commit
+  only orders the Settings rows the core already sends, so nothing drawn
+  here changes. Move it with `update-reference.sh` in a session that can.
+- **Where the time went, read from the code** (no profiler here; the Mac
+  run's budgets measure the result):
+  - **Every search waited for the main thread before it was written.** The
+    search was asked from a main-actor task (`LatestCall`), so it was
+    written only once the main thread got to that task: after the key's
+    own edit was drawn, and after any earlier letter's rows being laid out.
+    With the trace on it waited for the main thread twice more: the trace
+    stamped `toSocket` on the main actor *before* the answer was even
+    awaited, and the answer was read and decoded only after that. So
+    `fromSocket` for `weather tokyo` was the main thread's queue, not the
+    socket (reading and parsing even a 565 KB icons answer takes 3 ms in a
+    release build here, a 24 KB search answer under 1 ms).
+  - **Each letter's app rows asked for their icons, and every icon that
+    came redrew every row.** A row's icon was asked for as soon as the row
+    was drawn, so `s`, `sa`, `saf`… each asked the core for up to 30 icons
+    the next letter made moot; each answer's pictures were decoded from
+    base64 and PNG on the main thread, and bumped one counter that every
+    row's icon watched, so all rows were drawn again for each batch.
+- **Changed.**
+  - A search is written by a task of its own, in the order typed
+    (`InOrderCalls`): the main thread only queues it. Its answer is read
+    and decoded there too; only handing it on needs the main thread. A
+    search cancelled before it is written isn't written. The trace stamps
+    `toSocket` and `fromSocket` from that task (`LauncherTrace.stamp`, a
+    lock, no hop), so the two points measure the socket and the core.
+  - Rows' icons are asked for only once no newer search is under way
+    (`SearchLoop.isWaiting`; the panel asks again after its rows change,
+    or 150 ms later if no answer comes), and only for keys a row still
+    shows then (rows say when they show and go). Icons are decoded off the
+    main thread into bitmaps ready to draw; each row watches its own key,
+    so an icon coming redraws only its rows. A grid's cells and the
+    overlays' thumbnails are asked for as before.
+  - The burst budget (MACBURST) now types over 30 app rows per letter with
+    real app icons from the fake core (which now answers `launcher.icons`),
+    no icon kept at the start, and says how many icons each burst asked for
+    against the last rows' keys; held to the same budget (the burst's
+    median within 15 ms of the same key after a pause).
+- **Not changed.** Rows are still all built for each answer (a
+  `VStack`, not lazy): with the list's own `NSScrollView` a lazy stack
+  would build them all anyway, and VoiceOver reads every row. If the Mac
+  still shows the main thread busy with long answers, building only the
+  rows in sight first is the next step.
+- **Version 0.9.2** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.9.2` from `main` after merge.
 
 ## 10. Risks
 
