@@ -737,6 +737,13 @@ public actor FakeCore {
             case Contract.Methods.FormTool.name: return encoded(Contract.FormToolResultText(text: ""))
             default: return encoded(Contract.RunDone(hide: true))
             }
+        case Contract.Methods.FileAccess.name:
+            // A button of the view that asks for access to files: as the
+            // scenario's views say (by "<method> <choice>", then the
+            // method), else the files view with nothing to carry out.
+            let keys = ["\(request.method) \(text("choice"))", request.method]
+            if let answer = next(from: scenario.views, keys: keys) { return .success(answer) }
+            return encoded(Contract.FileAccessReply(value: .files(Contract.FileAccessAnswerFiles()), effects: []))
         case Contract.Methods.PillOf.name:
             let runId = text("runId")
             guard let pills = scenario.pills[runId], !pills.isEmpty else { return .success(.null) }

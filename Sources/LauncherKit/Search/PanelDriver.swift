@@ -125,6 +125,12 @@ public final class PanelDriver {
     /// Said to VoiceOver as runs start and end, once each.
     public var onJobsSaid: (String) -> Void = { _ in }
 
+    /// The button of the view that asks for access to files the keys are
+    /// on (nil: the search field).
+    public private(set) var accessFocus: Int?
+    /// Said to VoiceOver as the keys move between that view's buttons.
+    public var onAccessSaid: (String) -> Void = { _ in }
+
     /// What effects the core starts itself say while the panel isn't up
     /// (an item's hotkey, a timer): a note, for a small notice of its own.
     public var onNotice: (String) -> Void = { _ in }
@@ -156,7 +162,14 @@ public final class PanelDriver {
         return ResultsShown(
             query: presentation.query, sections: slim ? [] : found?.sections ?? [], selected: presentation.selected,
             numbers: presentation.numbers, aliases: found?.aliases ?? [:], notes: found?.notes ?? [],
-            footer: footer)
+            footer: footer, access: access, accessFocus: accessFocus)
+    }
+
+    /// The view that asks for access to files, as the core's answer for
+    /// what is typed has it (only in the files view, until the person
+    /// answers), drawn in place of the files.
+    public var access: Contract.FileAccessView? {
+        slim ? nil : answer?.access
     }
 
     private func changed() {
@@ -236,6 +249,7 @@ public final class PanelDriver {
         actionsFor = nil
         actionsView = nil
         note = nil
+        accessFocus = nil
         // The cards go with the panel (ended runs are rows for a while).
         jobs = []
         cardFocus = nil
@@ -300,6 +314,16 @@ public final class PanelDriver {
                 hold(try data.decodeUnlessNull(Contract.HeldState.self))
             } catch {
                 ContractLog.note("\(topic): \(ContractLog.describe(error)), the chip left as it is")
+            }
+            return
+        }
+        // The core's wait for Full Disk Access ended by itself: access was
+        // given, or time ran out.
+        if topic == "launcher:file-access" {
+            do {
+                accessAnswered(try data.decode(Contract.FileAccessAnswer.self))
+            } catch {
+                ContractLog.note("\(topic): \(ContractLog.describe(error)), left as it is")
             }
             return
         }
@@ -477,6 +501,8 @@ public final class PanelDriver {
         }
         drawsResting = false
         answer = found.search
+        // The keys stay on a button of the access view while it is there.
+        if let at = accessFocus, !(found.search.access?.buttons.indices.contains(at) ?? false) { accessFocus = nil }
         changed()
     }
 
@@ -490,6 +516,79 @@ public final class PanelDriver {
         } else {
             presentation.actionsShown(true)
             onActions(.open(shown))
+        }
+    }
+
+    // MARK: Access to files
+
+    /// A key with the view that asks for access to files up: whether the
+    /// view took it (`FileAccessRules.step`); the field takes the rest.
+    @discardableResult
+    public func accessKey(_ key: FileAccessRules.Key, isRepeat: Bool = false) -> Bool {
+        guard let view = access, presentation.panel == false,
+              let step = FileAccessRules.step(key, view: view, focus: accessFocus, isRepeat: isRepeat) else {
+            return false
+        }
+        switch step {
+        case .choose(let choice):
+            chooseAccess(choice)
+        case .focus(let at):
+            focusAccess(at)
+        case .nothing:
+            break
+        case .toField:
+            focusAccess(nil)
+            return false
+        }
+        return true
+    }
+
+    /// The keys go to a button of the view (nil: back to the field), said
+    /// to VoiceOver as they come to one.
+    public func focusAccess(_ at: Int?) {
+        let place = at.flatMap { access?.buttons.indices.contains($0) == true ? $0 : nil }
+        guard place != accessFocus else { return }
+        accessFocus = place
+        if let place, let button = access?.buttons[place] { onAccessSaid(FileAccessRules.spoken(button)) }
+        changed()
+    }
+
+    /// One of the view's buttons, clicked or pressed with its key: the core
+    /// does what it needs first (opening System Settings, keeping the
+    /// panel), carried out here, then says what to show next.
+    public func chooseAccess(_ choice: Contract.FileAccessParamsChoice) {
+        let core = core
+        let turn = showTurn
+        Task { @MainActor [weak self] in
+            do {
+                let reply = try await core.call(Contract.Methods.FileAccess.self, Contract.FileAccessParams(choice: choice))
+                guard let self else { return }
+                _ = await self.carryOut(reply.effects, turn: turn)
+                if turn == self.showTurn { self.accessAnswered(reply.value) }
+            } catch {
+                guard let self else { return }
+                if turn == self.showTurn { self.say(error is CoreCallError ? "\(error)" : error.localizedDescription) }
+                self.onError(error)
+            }
+        }
+    }
+
+    /// What follows the core's answer (`afterFileAccess`): the files view
+    /// asked again (the index has started, or the view changed, and the
+    /// core's answer for the files view carries it as it is now, so no copy
+    /// is kept here), or back to the main results with the words typed.
+    func accessAnswered(_ answer: Contract.FileAccessAnswer) {
+        guard isShown else { return }
+        switch answer {
+        case .files, .view:
+            search.refetch()
+        case .back:
+            accessFocus = nil
+            let text = FileAccessRules.backQuery(presentation.query)
+            onSetText(text)
+            if text == presentation.query { changed() } else { edited(text) }
+        case .unknown:
+            ContractLog.note("launcher.fileAccess: a next of \(answer.next) left alone")
         }
     }
 
@@ -817,6 +916,14 @@ public final class PanelDriver {
     }
 
     private func run(_ itemId: String, action: String?, secondary: Bool) {
+        // Search in Files: the files view, with what was typed carried
+        // over (done by the launcher, as the Electron page does it).
+        if itemId == RowLook.Known.searchFiles, action == nil, !secondary {
+            let text = FileAccessRules.filesViewQuery(presentation.query)
+            onSetText(text)
+            edited(text)
+            return
+        }
         let label = action ?? (secondary ? "secondary" : "primary")
         guard let chosen = action ?? self.action(for: itemId, secondary: secondary) else {
             // Nothing for that key on this row.

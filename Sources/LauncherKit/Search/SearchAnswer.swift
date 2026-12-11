@@ -37,12 +37,15 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
     /// row (the core's rule: with nothing typed or held, the newest run
     /// that ended since the panel last showed); nil, the first.
     public var selected: String?
+    /// In the files view, until the person has said whether Offlane may
+    /// list their files: the view that asks, drawn in place of the files.
+    public var access: Contract.FileAccessView?
 
     public init(
         seq: Int = 0, part: Int = 0, done: Bool = true, sections: [ResultSection] = [],
         notes: [ResultsShown.Note] = [], aliases: [String: String] = [:],
         footers: [String: [FooterShown.Entry]] = [:], secondary: [String: String] = [:], slim: Bool = false,
-        selected: String? = nil
+        selected: String? = nil, access: Contract.FileAccessView? = nil
     ) {
         self.seq = seq
         self.part = part
@@ -54,6 +57,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
         self.secondary = secondary
         self.slim = slim
         self.selected = selected
+        self.access = access
     }
 
     /// The core's answer, as the panel draws it. A note of a kind this
@@ -66,7 +70,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
             aliases: answer.aliases,
             footers: answer.footers.mapValues { $0.map { FooterShown.Entry(label: $0.label, keys: $0.keys) } },
             secondary: answer.secondary.mapValues(\.rawValue), slim: answer.slim ?? false,
-            selected: answer.selected)
+            selected: answer.selected, access: answer.access)
     }
 
     /// As the core sends it (the fake core's answers).
@@ -83,7 +87,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
                 aliases: aliases,
                 footers: footers.mapValues { $0.map { Contract.NativeFooterEntry(label: $0.label, keys: $0.keys) } },
                 secondary: secondary.mapValues { Contract.ActionId(rawValue: $0) }, slim: slim ? true : nil,
-                selected: selected)
+                access: access, selected: selected)
         }
     }
 

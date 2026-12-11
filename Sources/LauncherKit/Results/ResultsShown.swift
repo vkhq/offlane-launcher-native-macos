@@ -32,11 +32,17 @@ public struct ResultsShown: Codable, Sendable, Equatable {
     public var footer: FooterShown?
     /// The ⌘K panel; nil, closed.
     public var actions: ActionsShown?
+    /// The view that asks for access to files, as the core describes it,
+    /// drawn in place of the files view until the person answers; nil, none.
+    public var access: Contract.FileAccessView?
+    /// The button of that view the keys are on (nil: the search field).
+    public var accessFocus: Int?
 
     public init(
         query: String = "", sections: [ResultSection] = [], selected: Int = 0, numbers: Bool = false,
         aliases: [String: String] = [:], notes: [Note] = [], scrollTop: Double = 0,
-        footer: FooterShown? = nil, actions: ActionsShown? = nil
+        footer: FooterShown? = nil, actions: ActionsShown? = nil, access: Contract.FileAccessView? = nil,
+        accessFocus: Int? = nil
     ) {
         self.query = query
         self.sections = sections.filter { !$0.items.isEmpty }
@@ -47,6 +53,8 @@ public struct ResultsShown: Codable, Sendable, Equatable {
         self.scrollTop = scrollTop
         self.footer = footer
         self.actions = actions
+        self.access = access
+        self.accessFocus = access == nil ? nil : accessFocus
     }
 
     /// Every row, in order across sections.

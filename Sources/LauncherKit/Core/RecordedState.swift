@@ -62,7 +62,8 @@ extension FakeScenario {
         var footers: [String: [FooterShown.Entry]] = [:]
         if let selected, let entries = shown.footer?.entries, !entries.isEmpty { footers[selected.id] = entries }
         searches[shown.query] = SearchAnswer(
-            sections: sections, notes: shown.notes, aliases: shown.aliases, footers: footers)
+            sections: sections, notes: shown.notes, aliases: shown.aliases, footers: footers,
+            access: shown.access)
         if let selected, let said {
             runs[selected.id] = [(try? JSONValue(encoding: Contract.RunAnswer.done(hide: false, toast: said))) ?? .null]
         }
@@ -112,7 +113,8 @@ public enum RecordedState {
         let found = try await core.search(recorded.query, seq: 1)
         var shown = ResultsShown(
             query: recorded.query, sections: found.sections, selected: recorded.selected,
-            numbers: recorded.numbers, aliases: found.aliases, notes: found.notes, scrollTop: recorded.scrollTop)
+            numbers: recorded.numbers, aliases: found.aliases, notes: found.notes, scrollTop: recorded.scrollTop,
+            access: found.access, accessFocus: recorded.accessFocus)
         let rows = shown.rows
         guard rows.indices.contains(shown.selected) else { return shown }
         let selected = rows[shown.selected]
