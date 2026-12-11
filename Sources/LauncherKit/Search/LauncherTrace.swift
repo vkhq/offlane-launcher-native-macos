@@ -70,8 +70,44 @@ public final class LauncherTrace {
     public nonisolated let clock: @Sendable () -> Double
     private let sink: (String) -> Void
     private let makeId: () -> String
-    /// The query not written yet.
-    public private(set) var open: Record?
+    /// The query not written yet, with the points stamped off the main
+    /// actor so far.
+    public var open: Record? {
+        guard var record = opened else { return nil }
+        for (point, time) in stamps.points(for: record.id) where record.reached[point] == nil {
+            record.reached[point] = time
+        }
+        return record
+    }
+    private var opened: Record?
+    /// Points reached off the main actor (the request written, its answer
+    /// read), kept for the open query.
+    private let stamps = Stamps()
+
+    /// The points of the open query stamped from any thread.
+    private final class Stamps: @unchecked Sendable {
+        private let lock = NSLock()
+        private var id: String?
+        private var points: [Point: Double] = [:]
+
+        func open(_ id: String?) {
+            lock.withLock {
+                self.id = id
+                points = [:]
+            }
+        }
+
+        func stamp(_ point: Point, id: String, time: Double) {
+            lock.withLock {
+                guard self.id == id, points[point] == nil else { return }
+                points[point] = time
+            }
+        }
+
+        func points(for id: String) -> [Point: Double] {
+            lock.withLock { self.id == id ? points : [:] }
+        }
+    }
 
     public init(
         clock: @escaping @Sendable () -> Double = LauncherTrace.epochMs,
@@ -105,15 +141,23 @@ public final class LauncherTrace {
     public func begin(_ query: String, at: Double? = nil) -> String {
         flush()
         let id = makeId()
-        open = Record(id: id, query: query, at: at ?? clock())
+        opened = Record(id: id, query: query, at: at ?? clock())
+        stamps.open(id)
         return id
+    }
+
+    /// Query `id` reached `point` now, by this trace's clock: from any
+    /// thread, without waiting for the main actor (where the request is
+    /// written and its answer read). Nothing for a query no longer open.
+    public nonisolated func stamp(_ point: Point, id: String) {
+        stamps.stamp(point, id: id, time: clock())
     }
 
     /// Query `id` reached `point` at `time` (epoch ms; nil, now). Nothing
     /// for a query already written, or a point it reached already.
     public func reached(_ point: Point, id: String, time: Double? = nil) {
-        guard open?.id == id, open?.reached[point] == nil else { return }
-        open?.reached[point] = time ?? clock()
+        guard opened?.id == id, open?.reached[point] == nil else { return }
+        opened?.reached[point] = time ?? clock()
     }
 
     /// The query whose answer is in, still to be laid out; nil, none.
@@ -124,7 +168,7 @@ public final class LauncherTrace {
 
     /// The panel was laid out with query `id`'s rows: its line is written.
     public func laidOut(id: String, time: Double? = nil) {
-        guard open?.id == id else { return }
+        guard opened?.id == id else { return }
         reached(.laidOut, id: id, time: time)
         flush()
     }
@@ -133,7 +177,8 @@ public final class LauncherTrace {
     /// written as it got.
     public func flush() {
         guard let record = open else { return }
-        open = nil
+        opened = nil
+        stamps.open(nil)
         sink(record.line)
     }
 

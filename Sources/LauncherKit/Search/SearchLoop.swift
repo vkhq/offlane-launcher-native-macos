@@ -59,6 +59,8 @@ public final class SearchLoop {
 
     private let core: any CoreCaller
     private let call = LatestCall<SearchAnswer>()
+    /// Writes each search in turn, off the main actor.
+    private let writes = InOrderCalls()
     /// The seq of the latest search asked.
     public private(set) var seq = 0
     /// What the latest search was for.
@@ -81,7 +83,10 @@ public final class SearchLoop {
         call.onError = { [weak self] error in self?.onError(error) }
     }
 
-    /// The field's text changed: the core is asked for it.
+    /// The field's text changed: the core is asked for it. The request is
+    /// written, and its answer read and decoded, off the main actor (in the
+    /// order asked), so neither waits for the main thread; only the answer
+    /// handed on does.
     public func search(_ text: String) {
         seq += 1
         part = -1
@@ -90,27 +95,21 @@ public final class SearchLoop {
         let core = core
         let at = keyAt
         keyAt = nil
-        if let trace {
-            let id = trace.begin(text, at: at)
-            call.ask {
-                let params = Contract.NativeSearchParams(text: text, seq: seq, traceId: id)
-                let wait = try await core.send(Contract.Methods.NativeSearch.self, params)
-                let written = trace.clock()
-                await trace.reached(.toSocket, id: id, time: written)
+        let trace = trace
+        let id = trace?.begin(text, at: at)
+        let params = Contract.NativeSearchParams(text: text, seq: seq, traceId: id)
+        let pending = writes.start { () async throws -> @Sendable () async throws -> SearchAnswer in
+            let wait = try await core.send(Contract.Methods.NativeSearch.self, params)
+            if let trace, let id { trace.stamp(.toSocket, id: id) }
+            return {
                 var found = SearchAnswer(try await wait())
-                let read = trace.clock()
-                await trace.reached(.fromSocket, id: id, time: read)
+                if let trace, let id { trace.stamp(.fromSocket, id: id) }
+                // Answered for this ask, whatever seq it carries.
                 found.seq = seq
                 return found
             }
-            return
         }
-        call.ask {
-            var found = try await core.search(text, seq: seq)
-            // Answered for this ask, whatever seq it carries.
-            found.seq = seq
-            return found
-        }
+        call.ask { try await pending.answer() }
     }
 
     /// What to show before anything is typed, as the panel shows: taken as

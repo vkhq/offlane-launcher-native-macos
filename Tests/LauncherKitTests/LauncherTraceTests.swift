@@ -195,6 +195,27 @@ struct LauncherTraceTests {
         await rig.close()
     }
 
+    /// The main thread busy after the key: the request is written and its
+    /// answer read and decoded all the same, the trace's points stamped as
+    /// they happen; only handing the answer on waits for the main thread.
+    @Test func writtenAndReadWhileTheMainThreadIsBusy() async {
+        let rig = await Rig(traced: true)
+        rig.loop.search("s")
+        // The main thread kept busy, as laying out rows keeps it.
+        let busyUntil = Date().addingTimeInterval(3)
+        while Date() < busyUntil, rig.loop.trace?.open?.reached[.fromSocket] == nil {
+            usleep(5000)
+        }
+        #expect(rig.loop.trace?.open?.reached[.toSocket] != nil)
+        #expect(rig.loop.trace?.open?.reached[.fromSocket] != nil)
+        #expect(rig.answers.isEmpty)
+        let params = await rig.searchParams()
+        #expect(params.count == 1)
+        await rig.until("the answer") { !rig.answers.isEmpty }
+        #expect(rig.answers.map(\.text) == ["s"])
+        await rig.close()
+    }
+
     /// Off: no `traceId` goes to the core, and nothing is written.
     @Test func offSendsNothing() async {
         let rig = await Rig(traced: false)

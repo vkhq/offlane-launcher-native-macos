@@ -194,6 +194,9 @@ public struct FakeScenario: Sendable, Equatable {
     public var access: Access
     /// What is running that quitting would stop.
     public var work: Work
+    /// What `launcher.icons` answers, by key (a `data:` URL each); a key
+    /// not here has none, and is left out of the answer.
+    public var icons: [String: String]
 
     public init(
         name: String, refuseHello: Bool = false,
@@ -205,7 +208,7 @@ public struct FakeScenario: Sendable, Equatable {
         settings: Contract.LauncherSettingsState? = nil, menu: Contract.LauncherMenu? = nil,
         hotkeys: [String: [Contract.Effect]] = [:], pills: [String: [Contract.PillView?]] = [:],
         follows: [String: Follow] = [:], during: [String: [Contract.Effect]] = [:], held: Contract.HeldState? = nil, launcherSecret: [UInt8]? = nil,
-        access: Access = Access(), work: Work = Work()
+        access: Access = Access(), work: Work = Work(), icons: [String: String] = [:]
     ) {
         self.name = name
         self.refuseHello = refuseHello
@@ -230,6 +233,7 @@ public struct FakeScenario: Sendable, Equatable {
         self.held = held
         self.access = access
         self.work = work
+        self.icons = icons
     }
 }
 
@@ -647,6 +651,11 @@ public actor FakeCore {
             found.seq = params["seq"]?.safeInteger ?? 0
             found.part = 0
             if let chunks = scenario.chunks[typed], !chunks.isEmpty { found.done = false }
+            return encoded(found)
+        case Contract.Methods.Icons.name:
+            let keys = (params["keys"]?.arrayValue ?? []).compactMap(\.stringValue)
+            var found: [String: String] = [:]
+            for key in keys { if let url = scenario.icons[key] { found[key] = url } }
             return encoded(found)
         case Contract.Methods.Attach.name:
             if let screen, screen != key { send(topic: "launcher:detached", data: .null, to: screen) }
