@@ -130,7 +130,7 @@ export class EdgeTray {
       return;
     }
     this.startWatching();
-    this.findIcons();
+    this.forgetIcons();
     if (this.shown) this.place(this.shown.display, this.shown.keys);
   }
 
@@ -288,6 +288,7 @@ export class EdgeTray {
     const withKeys = keys || (this.shown?.keys ?? false);
     this.shown = { bounds, display, keys: withKeys };
     window.setBounds(bounds);
+    this.findIcons();
     this.draw();
     window.show(withKeys);
   }
@@ -312,16 +313,31 @@ export class EdgeTray {
     return this.window;
   }
 
-  /** Looks for the icons of what it holds that it hasn't yet, and redraws
-   *  as each is found; forgets those of files it no longer holds. */
-  private findIcons(): void {
-    const paths = new Set(
+  /** The paths of what it holds that can be found. */
+  private heldPaths(): Set<string> {
+    return new Set(
       this.state.items.filter((item) => !item.missing).map((item) => item.path),
     );
+  }
+
+  /** Forgets the icons of files it no longer holds. Nothing is read. */
+  private forgetIcons(): void {
+    const paths = this.heldPaths();
     for (const path of this.icons.keys()) {
       if (!paths.has(path)) this.icons.delete(path);
     }
-    for (const path of paths) {
+  }
+
+  /**
+   * Looks for the icons of what it holds that it hasn't yet, and redraws
+   * as each is found. Only as the tray shows: finding an icon reads the
+   * file, and what the core says it holds comes as the app starts, when a
+   * file on the Desktop or in Documents or Downloads would have macOS ask
+   * the person for that folder before they have touched the tray.
+   */
+  private findIcons(): void {
+    this.forgetIcons();
+    for (const path of this.heldPaths()) {
       if (this.icons.has(path) || this.finding.has(path)) continue;
       if (this.icons.size + this.finding.size >= MAX_ICONS) break;
       this.finding.add(path);

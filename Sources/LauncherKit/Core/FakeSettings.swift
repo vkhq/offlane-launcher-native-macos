@@ -20,7 +20,9 @@ extension FakeScenario {
             ],
             scripts: Contract.LauncherSettingsStateScripts(count: 0),
             screenshots: Contract.LauncherSettingsStateScreenshots(pictures: 0, recordings: 0, waiting: 0, failed: 0),
-            fileIndexStatus: Contract.FileIndexStatus(state: .off, files: 0, bytes: 0, unreadable: 0, folders: []),
+            fileIndexStatus: Contract.FileIndexStatus(
+                state: .off, files: 0, bytes: 0, unreadable: 0, folders: [], asked: false, firstLook: false,
+                accessLost: false),
             noMatchChoices: [],
             inputSources: [],
             bluetoothAsleep: Contract.BluetoothSleepStatus(missing: []),
@@ -53,6 +55,7 @@ extension FakeScenario {
             screenshotFinder: false,
             fileIndex: false,
             fileIndexFolders: [],
+            fileIndexFullDisk: false,
             quitAllKeep: [],
             moveKeys: Contract.MoveKeys(ctrlNP: true, ctrlJK: false),
             decimalSeparator: .system,

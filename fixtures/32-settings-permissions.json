@@ -3,11 +3,11 @@
  "page": "settings",
  "common": false,
  "settings": {
-  "fileIndexStatus": { "state": "off", "files": 0, "bytes": 0, "unreadable": 0, "folders": [] },
+  "fileIndexStatus": { "state": "off", "files": 0, "bytes": 0, "unreadable": 0, "folders": [], "asked": false, "firstLook": false, "fullDiskAccess": null, "accessLost": false },
   "displayBrightness": {},
   "speakToTypeStatus": { "available": false, "key": "Fn", "keyLabel": "Fn", "missing": [], "engine": null },
   "fileIndex": false,
-  "fileIndexFolders": [],
+  "fileIndexFolders": [], "fileIndexFullDisk": false,
   "activityHistory": false,
   "externalBrightness": false,
   "speakToType": false,

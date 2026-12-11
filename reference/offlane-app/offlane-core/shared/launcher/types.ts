@@ -29,6 +29,7 @@ import type { SwitchStatus } from './lastWindow';
 import type { BrightnessStatus } from './brightness';
 import type { SpeakToTypeStatus } from './speakToType';
 import type { ComboShown } from '../tweaks/comboKey';
+import type { FileAccessView } from './fileAccess';
 import type { FileIndexStatus } from './fileIndex';
 import type { InputSource } from './inputSource';
 import type { EscapeKey, InterfaceSize, ReturnAfter, ShowOn } from './panel';
@@ -295,6 +296,9 @@ export interface SearchRequest {
   /** Only files of these kinds, for a tool picked first: no apps, and no
    *  folders. Checked in main. */
   kinds?: FileKind[];
+  /** The launcher's id for this search, 8 lowercase hex characters,
+   *  repeated in the core's trace line while the trace is on. */
+  traceId?: string;
 }
 
 /** Main's answer: its apps, scored as rank() and suggest() score. */
@@ -310,6 +314,9 @@ export interface SearchResponse {
   /** The person's scripts offered for what was typed, listed after the
    *  rows every search ends with. */
   fallbacks?: LauncherItem[];
+  /** Options inside System Settings' panes that match what was typed,
+   *  best first: listed in a section of their own, after the results. */
+  settings?: LauncherItem[];
 }
 
 /** Results that take main a while to find (files), sent as they come with
@@ -323,6 +330,10 @@ export interface ResultsChunk {
   done: boolean;
   /** Why there are none, if there is something to say. */
   note?: string;
+  /** In the files view, until the person has said whether Offlane may
+   *  list their files: the view to draw in place of the files, which are
+   *  then not looked for (`launcher.fileAccess` takes its buttons). */
+  access?: FileAccessView;
 }
 
 /** Main's answer to a run request: it is done, or a view to push. */
@@ -543,13 +554,18 @@ export interface LauncherSettings {
    *  this Mac are listed and the text in them read, to find them by. Off,
    *  nothing of them is kept. */
   screenshotFinder: boolean;
-  /** Offlane's own file index: whether the home folder, and the folders
-   *  in `fileIndexFolders`, are listed by name and path for when Spotlight
-   *  misses a file. Off, nothing of them is kept. */
+  /** Offlane's own file index, which the files view searches: whether
+   *  the person has asked for it, so that the home folder, and the folders
+   *  in `fileIndexFolders`, are listed by name. Until then, and once it is
+   *  turned off, nothing of them is kept or read. */
   fileIndex: boolean;
   /** The folders the file index looks in besides the home folder. Chosen
    *  in a dialog, not in a settings change. */
   fileIndexFolders: string[];
+  /** Whether Offlane has had Full Disk Access while the file index was
+   *  kept: if it is taken away, the files view says some folders aren't
+   *  listed. Noted by the core, not in a settings change. */
+  fileIndexFullDisk: boolean;
   /** The apps Quit All Apps leaves open, besides Finder. Chosen in the
    *  launcher, not in a settings change. */
   quitAllKeep: ExcludedApp[];
@@ -629,6 +645,7 @@ export type LauncherSettingsPatch = Partial<
     | 'quitAllKeep'
     | 'lastWindowKeep'
     | 'fileIndexFolders'
+    | 'fileIndexFullDisk'
     | 'moveKeys'
     | 'noMatchRows'
     | 'systemAlerts'

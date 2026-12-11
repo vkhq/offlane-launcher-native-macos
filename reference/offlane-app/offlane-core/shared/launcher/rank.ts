@@ -12,7 +12,7 @@ import {
   FRECENCY_HALF_LIFE,
   valueAt,
 } from './frecency';
-import { normalize } from './normalize';
+import { normalize, squash } from './normalize';
 import type { LauncherItem, ScoredItem, Source } from './types';
 
 export { normalize };
@@ -203,6 +203,34 @@ function wordStartsWith(text: string, query: string): boolean {
   return false;
 }
 
+/** The shortest query matched with its spaces taken out: one letter is the
+ *  same either way. */
+const SQUASHED_MIN = 2;
+
+/**
+ * Where a query with its spaces taken out starts in `text` with its own
+ * taken out: at the start, at a later word, or nowhere. Only from the start
+ * of a word, so "ubar" isn't found in "menu bar".
+ */
+function squashedStart(
+  text: string,
+  squashed: string,
+): 'start' | 'word' | null {
+  if (squashed.length < SQUASHED_MIN) return null;
+  let joined = '';
+  const starts: number[] = [];
+  for (const match of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+    starts.push(joined.length);
+    joined += match[0];
+  }
+  if (joined.length < squashed.length) return null;
+  if (joined.startsWith(squashed)) return 'start';
+  for (const start of starts) {
+    if (start > 0 && joined.startsWith(squashed, start)) return 'word';
+  }
+  return null;
+}
+
 /**
  * How well an item matches a query, from 0 (not at all) to 1 (its title
  * starts with it): the best of the rules in SCORE.
@@ -210,11 +238,33 @@ function wordStartsWith(text: string, query: string): boolean {
 export function matchScore(query: string, item: Matchable): number {
   const q = normalize(query);
   if (!q) return 0;
-  const title = normalize(item.title);
-  const keywords = (item.keywords ?? []).map(normalize);
+  return matchNormalized(q, {
+    title: normalize(item.title),
+    keywords: (item.keywords ?? []).map(normalize),
+  });
+}
 
+/** A title and its words, already normalised: for a list searched on
+ *  every key, normalised once rather than each time. */
+export interface NormalizedMatchable {
+  title: string;
+  keywords: readonly string[];
+}
+
+/** matchScore, for a query and an item both normalised already. */
+export function matchNormalized(
+  q: string,
+  { title, keywords }: NormalizedMatchable,
+): number {
+  if (!q) return 0;
   if (title.startsWith(q)) return SCORE.titlePrefix;
   if (wordStartsWith(title, q)) return SCORE.wordPrefix;
+  // The same, with the spaces and hyphens on both sides taken out:
+  // "menubar" is "Menu Bar", "wifi" is "Wi-Fi".
+  const squashed = squash(q);
+  const titleRunTogether = squashedStart(title, squashed);
+  if (titleRunTogether === 'start') return SCORE.titlePrefix;
+  if (titleRunTogether === 'word') return SCORE.wordPrefix;
   // "cv" → Convert Video, "vtg" → Video to GIF. Spaces in the query are
   // ignored here, and one letter is left to the prefix rules above.
   const compact = q.replace(/ /g, '');
@@ -224,7 +274,12 @@ export function matchScore(query: string, item: Matchable): number {
   if (compact.length >= 2 && initials.startsWith(compact)) {
     return SCORE.initials;
   }
-  if (keywords.some((keyword) => keyword.startsWith(q))) {
+  if (
+    keywords.some(
+      (keyword) =>
+        keyword.startsWith(q) || squashedStart(keyword, squashed) !== null,
+    )
+  ) {
     return SCORE.keywordPrefix;
   }
   if (title.includes(q)) return SCORE.titleContains;
@@ -409,12 +464,15 @@ export function rank(
 export const isAlias = (query: string, alias: string | undefined) =>
   alias !== undefined && normalize(query) === normalize(alias);
 
-/** rank(), with each item's score. */
+/** rank(), with each item's score. `match`, if given, is how well each
+ *  matches, in place of matchQuality: for a list that keeps its words
+ *  normalised. */
 export function rankScored(
   query: string,
   items: readonly LauncherItem[],
   context?: RankContext,
   limit = 8,
+  match?: (item: LauncherItem) => number,
 ): ScoredItem[] {
   if (!normalize(query)) return [];
   const strictness = context?.strictness ?? 'default';
@@ -430,14 +488,18 @@ export function rankScored(
   return items
     .map((item) => {
       const named = isAlias(query, context?.aliases?.[item.id]);
-      const match = named ? 1 : matchQuality(query, item, strictness);
+      const matched = named
+        ? 1
+        : match
+          ? match(item)
+          : matchQuality(query, item, strictness);
       const learnt = context
         ? FRECENCY_WEIGHT * frecencyOf(item.id, context, fMax) +
           AFFINITY_WEIGHT * affinityOf(item.id, query, context)
         : 0;
       const score =
-        match * (1 + learnt) + PRIOR[item.source] + (named ? ALIAS_BONUS : 0);
-      return { item, match, score };
+        matched * (1 + learnt) + PRIOR[item.source] + (named ? ALIAS_BONUS : 0);
+      return { item, match: matched, score };
     })
     .filter(({ match }) => match >= least)
     .map(({ item, score }) => ({ item, score }))

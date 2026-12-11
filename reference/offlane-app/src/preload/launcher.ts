@@ -37,7 +37,13 @@ import {
   type SearchResponse,
 } from 'offlane-core/shared/launcher/types';
 import type { PillView } from 'offlane-core/shared/launcher/pill';
+import type {
+  FileAccessAnswer,
+  FileAccessChoice,
+} from 'offlane-core/shared/launcher/fileAccess';
+import { FILE_ACCESS_IPC } from '../shared/launcher/filesView';
 import type { GridInput } from 'offlane-core/shared/windows/grid';
+import { type PageReport, TRACE_IPC, traceOn } from '../shared/launcher/trace';
 import type {
   WalkStep,
   Walkthrough,
@@ -80,6 +86,11 @@ const launcher = {
   ready: (): void => ipcRenderer.send(LAUNCHER_IPC.ready),
   /** After shown: the page's first fresh frame is drawn. */
   painted: (): void => ipcRenderer.send(LAUNCHER_IPC.painted),
+  /** Whether each query's times are traced, as the app was started. */
+  traceOn: traceOn(process.env),
+  /** A query's times, for main to write with its own. */
+  trace: (report: PageReport): void =>
+    ipcRenderer.send(TRACE_IPC.report, report),
   /** Does something to an item (opens a tool, runs a command), named by
    *  its id; main checks it and does the rest. */
   run: async (request: RunRequest): Promise<RunResult> => {
@@ -116,6 +127,24 @@ const launcher = {
     const listener = (_event: unknown, chunk: ResultsChunk) => cb(chunk);
     ipcRenderer.on(LAUNCHER_IPC.results, listener);
     return () => ipcRenderer.removeListener(LAUNCHER_IPC.results, listener);
+  },
+  /** One of the buttons of the view that asks for access to files: what
+   *  to show next. Main carries out what it needs first (opening System
+   *  Settings, keeping the panel). */
+  fileAccess: async (choice: FileAccessChoice): Promise<FileAccessAnswer> => {
+    const answer = (await ipcRenderer.invoke(
+      FILE_ACCESS_IPC.choose,
+      choice,
+    )) as IpcResult<FileAccessAnswer>;
+    if (!answer.ok) throw new Error(answer.error.message);
+    return answer.value;
+  },
+  /** The wait for Full Disk Access ended by itself: access was given, or
+   *  time ran out. Returns a function that stops listening. */
+  onFileAccess: (cb: (answer: FileAccessAnswer) => void): (() => void) => {
+    const listener = (_event: unknown, answer: FileAccessAnswer) => cb(answer);
+    ipcRenderer.on(FILE_ACCESS_IPC.answer, listener);
+    return () => ipcRenderer.removeListener(FILE_ACCESS_IPC.answer, listener);
   },
   /** Changes to an open view; returns a function that stops listening. */
   onViewPatch: (cb: (patch: ViewPatch) => void): (() => void) => {

@@ -153,7 +153,9 @@ private enum Recorded {
     }
 
     /// A search's rows read as the panel draws them: Safari for "saf",
-    /// with its footer, and files that came later on their own topic.
+    /// with its footer; "holiday" with no Files section and Search in Files
+    /// first of its last rows, answered at once; and the files view's
+    /// ("f holiday") files, which came later on their own topic.
     @Test func theRecordedSearchesDrawAsThePanelDrawsThem() throws {
         var asked: [Int: String] = [:]
         var drawn: [Int: SearchAnswer] = [:]
@@ -180,7 +182,11 @@ private enum Recorded {
         let safari = try #require(saf.item("app:com.apple.Safari"))
         #expect(safari.actions.first == "open")
         #expect(saf.footers[safari.id]?.first?.keys == ["↵"])
-        let files = try #require(later.first { $0.seq == 2 })
+        let holiday = try #require(drawn[2])
+        #expect(holiday.done)
+        #expect(!holiday.sections.map(\.heading).contains("Files"))
+        #expect(holiday.sections.last?.items.first?.id == RowLook.Known.searchFiles)
+        let files = try #require(later.first { $0.seq == 3 })
         #expect(files.done)
         #expect(files.sections.map(\.heading).contains("Files"))
     }

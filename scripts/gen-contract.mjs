@@ -264,7 +264,11 @@ for (const [wire, m] of Object.entries(schema.methods)) {
   if (m.scope !== SCOPE) continue;
   const swiftName = pascal(wire.replace(/^launcher\./, ''));
   const params = m.params ? paramsType(m.params, `${swiftName}Params`) : 'Nothing';
-  const r = type(m.result, `${swiftName}Answer`, { top: m.result.$ref || m.result.anyOf || m.result.type !== 'object' || !m.result.properties ? null : `${swiftName}Answer` });
+  // A method's own answer type is named after it, unless the schema names
+  // a type so already (launcher.fileAccess answers a FileAccessAnswer and
+  // its effects): then it is the method's Reply.
+  const answerName = schema.$defs?.[`${swiftName}Answer`] ? `${swiftName}Reply` : `${swiftName}Answer`;
+  const r = type(m.result, answerName, { top: m.result.$ref || m.result.anyOf || m.result.type !== 'object' || !m.result.properties ? null : answerName });
   const result = r.swift === 'Nothing' ? 'Nothing' : r.nullable ? `${r.swift}?` : r.swift;
   methods.push({ swift: swiftName, wire, params, result, doc: m.description ?? '' });
 }

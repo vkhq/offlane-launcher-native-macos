@@ -6,9 +6,14 @@ import {
   arrangeFallbacks,
   DEFAULT_NO_MATCH,
   fallbackItems,
+  filesViewQuery,
   type NoMatchRows,
   SEARCH_FILES_ID,
 } from 'offlane-core/shared/launcher/fallbacks';
+import type {
+  FileAccessAnswer,
+  FileAccessChoice,
+} from 'offlane-core/shared/launcher/fileAccess';
 import {
   type EscapeKey,
   type InterfaceSize,
@@ -105,6 +110,13 @@ import {
 } from 'offlane-core/shared/launcher/pastSearches';
 import type { TypedAnswer } from 'offlane-core/shared/launcher/params';
 import { toolsToSuggest } from '../../shared/launcher/suggestions';
+import {
+  accessKeyChoice,
+  afterFileAccess,
+  emptyLine,
+  filesHeading,
+  searchSections,
+} from '../../shared/launcher/filesView';
 import { TAGGED_HEADING, taggedRows } from '../../shared/launcher/tagged';
 import { undoKeyIsLaunchers } from '../../shared/launcher/undoKey';
 import {
@@ -130,6 +142,7 @@ import { walkPlace } from '../../shared/launcher/walkthrough';
 import { MapPin, Search } from '../components/icons';
 import { useLauncherCoreAway } from '../coreState';
 import { ActionPanel } from './ActionPanel';
+import { FileAccess } from './FileAccess';
 import { Footer } from './Footer';
 import { HeldChip } from './HeldChip';
 import { ToolChip } from './ToolChip';
@@ -165,6 +178,7 @@ import {
   useSearch,
   useSuggestions,
 } from './useSearch';
+import { eventAt, launcherTrace } from './trace';
 
 import { DetailView } from './views/DetailView';
 import { FormView } from './views/FormView';
@@ -172,9 +186,6 @@ import { GridView } from './views/GridView';
 import { ListView } from './views/ListView';
 import { useViewStack } from './views/useViewStack';
 import { focusWalkCard, WalkCard, WalkPage } from './Walkthrough';
-
-/** How many files are listed among other results. */
-const INLINE_FILES = 5;
 
 /** Whether some of the field's text is selected: ⌘C is then the field's. */
 const textSelected = ({
@@ -342,6 +353,8 @@ export function LauncherApp() {
   const [toast, setToast] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  /** The buttons of the view that asks for access to files, when shown. */
+  const accessButtons = useRef<HTMLDivElement>(null);
   /** Hides the panel once a note has been seen; called off by a key or
    *  the pointer, and if it hides meanwhile, so a show soon after isn't cut
    *  short. */
@@ -378,14 +391,19 @@ export function LauncherApp() {
       commands,
     ],
   );
-  // Apps, which only main knows, ranked there and merged in by score; and
-  // files, which follow in a section of their own.
+  /** Rises to search again for the same query: the file index has just
+   *  started, or the view that asks for access to files has changed. */
+  const [searchAgain, setSearchAgain] = useState(0);
+  // Apps, which only main knows, ranked there and merged in by score, and
+  // System Settings' options that match; in the files view, the files,
+  // which the main results never list.
   const {
     apps: fromMain,
     files,
     outputs,
     clips,
     fallbacks: scriptFallbacks,
+    settings: settingOptions,
     // Nothing is searched for while something is held: only what can be
     // done with it is listed.
   } = useMainResults(
@@ -394,9 +412,19 @@ export function LauncherApp() {
     clipboardOn,
     // For a tool picked first, only the files it takes.
     !attached ? toolFirst?.kinds : undefined,
+    searchAgain,
   );
   // "o gif" searches only outputs for "gif"; and so on.
   const { scope, text } = parseScope(query, { clipboard: clipboardOn });
+  // Until the person has said whether Offlane may list their files, the
+  // files view (or the search for files to add to what is held) shows the
+  // core's view that asks, in place of any rows.
+  const accessView =
+    !view &&
+    !toolFirst &&
+    (attached ? adding && query.trim() !== '' : scope === 'files')
+      ? (files.access ?? null)
+      : null;
   // Not of only one kind of thing, nor with files attached.
   // "#work": the quicklinks tagged work, and nothing else, if there are any.
   const tagged = useMemo(
@@ -515,7 +543,6 @@ export function LauncherApp() {
     const item = copiedHost === null ? null : copiedLinkItem(copiedHost);
     const link = item && offersLink(query, item) ? [item] : [];
     const list = searching ? results : suggestions;
-    const found = { heading: 'Files', items: files.items };
     // Files to add to what is held: those found, or the recent outputs.
     if (attached && adding) {
       return query.trim()
@@ -540,7 +567,11 @@ export function LauncherApp() {
     if (scope === 'outputs') {
       return [{ heading: 'Recent Outputs', items: outputs }];
     }
-    if (scope === 'files') return [found];
+    if (scope === 'files') {
+      return [
+        { heading: filesHeading(query, clipboardOn), items: files.items },
+      ];
+    }
     if (scope === 'apps') return [{ heading: 'Apps', items: results }];
     if (scope === 'clipboard') {
       return [{ heading: 'Clipboard History', items: clips }];
@@ -549,7 +580,7 @@ export function LauncherApp() {
     // What goes by just what is typed comes before even a copied link.
     // Looked for in the whole list: with the apps on top, it needn't be first.
     const aliased = searching
-      ? list.find((item) =>
+      ? [...list, ...settingOptions].find((item) =>
           isAlias(query, learnt.aliases[item.id] ?? item.alias),
         )
       : undefined;
@@ -570,39 +601,27 @@ export function LauncherApp() {
       ...link,
       ...list.filter(({ id }) => id !== named[0]?.id),
     ];
-    // Whatever was typed can be used some other way. Not until files have
-    // had their chance, if nothing else matches: the first row is selected.
-    const ready =
-      timer !== null ||
-      calc !== null ||
-      hits.length > 0 ||
-      files.items.length > 0 ||
-      files.done;
-    // The person's scripts that take what is typed come last, unless
+    const suggested = new Set(list.map(({ id }) => id));
+    // No files among them, and nothing waits for any: whatever was typed
+    // can be used some other way from the first answer, Search in Files
+    // first. The person's scripts that take what is typed come last, unless
     // Settings › Launcher orders the rows another way; rows hidden there
     // are left out.
-    const fallbacks = {
-      heading: `Use “${text.trim()}” with…`,
-      items: ready
-        ? arrangeFallbacks([...fallbackItems, ...scriptFallbacks], noMatchRows)
-        : [],
-    };
-    const suggested = new Set(list.map(({ id }) => id));
     return searching
-      ? [
-          { heading: 'Permission Needed', items: allow },
-          { heading: 'Timer', items: timer ? [newTimerItem(timer)] : [] },
-          {
-            heading: 'Calculator',
-            items: calc
-              ? [answerItem(calc, numberStyle ?? separatorsOf(locale))]
-              : [],
-          },
-          { heading: 'Results', items: hits },
-          // The first few: Search Files lists them all.
-          { heading: 'Files', items: files.items.slice(0, INLINE_FILES) },
-          fallbacks,
-        ]
+      ? searchSections({
+          allow,
+          timer: timer ? newTimerItem(timer) : null,
+          calc: calc
+            ? answerItem(calc, numberStyle ?? separatorsOf(locale))
+            : null,
+          hits,
+          settings: settingOptions,
+          fallbacks: arrangeFallbacks(
+            [...fallbackItems, ...scriptFallbacks],
+            noMatchRows,
+          ),
+          text,
+        })
       : [
           // What was just made, first: the newest is selected, until seen.
           { heading: 'Just Finished', items: finished },
@@ -655,9 +674,10 @@ export function LauncherApp() {
     readyTools,
     cantRunTools,
     files.items,
-    files.done,
     finished,
     scriptFallbacks,
+    settingOptions,
+    clipboardOn,
     noMatchRows,
   ]);
   // Slim Start: only the search field shows, and there are no rows, until
@@ -864,9 +884,9 @@ export function LauncherApp() {
       void pasteThings('');
       return;
     }
-    // Done here: the launcher itself searches files.
+    // Done here: the files view, with what was typed carried over.
     if (item.id === SEARCH_FILES_ID) {
-      setQuery(`f ${text.trim()}`);
+      setQuery(filesViewQuery(text));
       setSelectedId(null);
       return;
     }
@@ -1048,6 +1068,33 @@ export function LauncherApp() {
       failed('paste')(error);
     }
   };
+
+  /** What a choice in the access view, or the end of the core's wait for
+   *  access, leads to: the files view searched again, or back to the main
+   *  results (from adding files to what is held, back to what is held). */
+  const accessAnswered = useRef<(answer: FileAccessAnswer) => void>(() => {});
+  accessAnswered.current = (answer) => {
+    const next = afterFileAccess(answer, query, clipboardOn);
+    if (next.kind === 'search') {
+      setSearchAgain((count) => count + 1);
+      return;
+    }
+    if (attached && adding) toggleAdding();
+    else setQuery(next.query);
+    setSelectedId(null);
+    inputRef.current?.focus();
+  };
+  const chooseAccess = (choice: FileAccessChoice) =>
+    window.launcher
+      .fileAccess(choice)
+      .then((answer) => accessAnswered.current(answer))
+      .catch(failed('answering the access view'));
+  // The core's wait for Full Disk Access ended by itself.
+  useEffect(
+    () =>
+      window.launcher.onFileAccess((answer) => accessAnswered.current(answer)),
+    [],
+  );
 
   const chooseFiles = () =>
     window.launcher.choose().catch(failed('choosing files'));
@@ -1714,6 +1761,8 @@ export function LauncherApp() {
               }
               value={query}
               onChange={(event) => {
+                // The start of the query's trace, when it is on.
+                launcherTrace().keyIn(eventAt(event.timeStamp));
                 waitingEnter.current = null;
                 setChoosing(null);
                 lastEdit.current = Date.now();
@@ -1735,6 +1784,23 @@ export function LauncherApp() {
                 // Keys that build a character in an input method (Japanese,
                 // Chinese) belong to it, not to the list.
                 if (event.nativeEvent.isComposing) return;
+                // The view that asks for access to files: ↵ and Esc press
+                // the buttons that say so, and ⇥ goes to the buttons.
+                if (accessView) {
+                  const choice = accessKeyChoice(accessView, event.key);
+                  if (choice) {
+                    event.preventDefault();
+                    if (!event.repeat) void chooseAccess(choice);
+                    return;
+                  }
+                  if (event.key === 'Tab' && !event.shiftKey) {
+                    event.preventDefault();
+                    accessButtons.current
+                      ?.querySelector<HTMLElement>('button')
+                      ?.focus();
+                    return;
+                  }
+                }
                 if (!pressed.current) {
                   // What is selected stays selected, whichever key it is.
                   pressed.current = true;
@@ -2083,6 +2149,17 @@ export function LauncherApp() {
             hidden={slim}
             className={`min-h-0 flex-1 scroll-pb-14 overflow-y-auto overscroll-none mask-b-from-85% pb-14 ${dragging && dropItems.length === 0 ? 'opacity-40' : coreAway ? 'opacity-50' : ''}`}
           >
+            {accessView && dropItems.length === 0 && (
+              <FileAccess
+                view={accessView}
+                buttonsRef={accessButtons}
+                onChoose={(choice) => void chooseAccess(choice)}
+                onLeave={() => {
+                  const leave = accessView.buttons.at(-1)?.choice;
+                  if (leave) void chooseAccess(leave);
+                }}
+              />
+            )}
             <ResultList
               sections={
                 dropItems.length > 0
@@ -2124,13 +2201,12 @@ export function LauncherApp() {
             )}
             {searching &&
               rows.length === 0 &&
+              !accessView &&
               ((attached && !adding) || (files.done && !files.note)) && (
                 <p className="pt-3 pb-6 text-center text-launcher-body font-medium text-launcher-soft">
                   {attached && !adding
                     ? nothingMatches(query, attached)
-                    : scope === 'files' && text.trim().length < 2
-                      ? 'Type part of a file’s name'
-                      : 'No results'}
+                    : emptyLine(query, clipboardOn)}
                 </p>
               )}
           </div>

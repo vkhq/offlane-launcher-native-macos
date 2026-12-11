@@ -3,7 +3,7 @@
   "$id": "https://github.com/vkhq/offlane-core/core-api.schema.json",
   "title": "Offlane's core API",
   "description": "Every method, topic and message of the socket protocol, generated from the code. Messages are JSON-RPC 2.0 without batches; a client says hello before anything else.",
-  "version": "1.22.1",
+  "version": "1.23.0",
   "protocol": {
     "lowest": 1,
     "highest": 1
@@ -77,6 +77,7 @@
                 "launcher:context",
                 "launcher:detached",
                 "launcher:edge-tray",
+                "launcher:file-access",
                 "launcher:finished",
                 "launcher:gauges",
                 "launcher:held",
@@ -129,6 +130,7 @@
                 "launcher:context",
                 "launcher:detached",
                 "launcher:edge-tray",
+                "launcher:file-access",
                 "launcher:finished",
                 "launcher:gauges",
                 "launcher:held",
@@ -182,6 +184,7 @@
                 "launcher:context",
                 "launcher:detached",
                 "launcher:edge-tray",
+                "launcher:file-access",
                 "launcher:finished",
                 "launcher:gauges",
                 "launcher:held",
@@ -234,6 +237,7 @@
                 "launcher:context",
                 "launcher:detached",
                 "launcher:edge-tray",
+                "launcher:file-access",
                 "launcher:finished",
                 "launcher:gauges",
                 "launcher:held",
@@ -299,6 +303,7 @@
               "launcher:context",
               "launcher:detached",
               "launcher:edge-tray",
+              "launcher:file-access",
               "launcher:finished",
               "launcher:gauges",
               "launcher:held",
@@ -1941,7 +1946,55 @@
         "$ref": "#/$defs/LauncherSettingsState"
       }
     },
+    "launcher.fileAccess": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "choice": {
+            "enum": [
+              "fullDisk",
+              "homeOnly",
+              "notNow"
+            ]
+          }
+        },
+        "required": [
+          "choice"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/$defs/FileAccessAnswer"
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Effect"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "effects"
+        ]
+      }
+    },
     "launcher.fileIndex.addFolder": {
+      "scope": "launcher",
+      "result": {
+        "$ref": "#/$defs/LauncherSettingsState"
+      }
+    },
+    "launcher.fileIndex.delete": {
+      "scope": "launcher",
+      "result": {
+        "$ref": "#/$defs/LauncherSettingsState"
+      }
+    },
+    "launcher.fileIndex.lookAgain": {
       "scope": "launcher",
       "result": {
         "$ref": "#/$defs/LauncherSettingsState"
@@ -2478,6 +2531,9 @@
           "seq": {
             "type": "integer",
             "minimum": 0
+          },
+          "traceId": {
+            "type": "string"
           }
         },
         "required": [
@@ -5828,6 +5884,13 @@
         "$ref": "#/$defs/EdgeTrayState"
       }
     },
+    "launcher:file-access": {
+      "scope": "launcher",
+      "kind": "state",
+      "data": {
+        "$ref": "#/$defs/FileAccessAnswer"
+      }
+    },
     "launcher:finished": {
       "scope": "launcher",
       "kind": "state",
@@ -6085,7 +6148,7 @@
             "method": "challenge",
             "params": {
               "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
-              "connection": "YoGdAZJabCzU-Xkq"
+              "connection": "CkfxddKnfP5HE7W-"
             }
           }
         },
@@ -6114,7 +6177,7 @@
             "id": 1,
             "result": {
               "protocol": 1,
-              "core": "1.22.1",
+              "core": "1.23.0",
               "principal": {
                 "kind": "launcher",
                 "name": "Offlane Launcher"
@@ -6123,7 +6186,7 @@
                 "catalog.read",
                 "launcher"
               ],
-              "connection": "YoGdAZJabCzU-Xkq"
+              "connection": "CkfxddKnfP5HE7W-"
             }
           }
         },
@@ -6190,7 +6253,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "holdHotkey",
-                "id": "sK11TjMBDC--",
+                "id": "36JiQUCCW9P2",
                 "accelerator": "Alt+Space"
               }
             }
@@ -6209,9 +6272,9 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "5ea279ae-b20f-4a1d-93e9-5207419b7e24",
+                    "id": "d498117e-1f31-46ca-9690-19f0a13680ca",
                     "name": "bread",
-                    "ends": "20:24"
+                    "ends": "3:02"
                   }
                 ],
                 "clipboard": "on",
@@ -6220,7 +6283,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1797020666954
+                "nextTimer": 1797044527508
               }
             }
           }
@@ -6275,8 +6338,9 @@
                 "confirmSeconds": 2,
                 "justNow": false,
                 "screenshotFinder": false,
-                "fileIndex": false,
+                "fileIndex": true,
                 "fileIndexFolders": [],
+                "fileIndexFullDisk": false,
                 "quitAllKeep": [],
                 "moveKeys": {
                   "ctrlNP": true,
@@ -6354,18 +6418,22 @@
                   "failed": 0
                 },
                 "fileIndexStatus": {
-                  "state": "off",
-                  "files": 0,
+                  "state": "ready",
+                  "files": 6,
                   "bytes": 0,
                   "unreadable": 0,
                   "folders": [
                     "/Users/test"
-                  ]
+                  ],
+                  "asked": true,
+                  "firstLook": false,
+                  "fullDiskAccess": null,
+                  "accessLost": false
                 },
                 "noMatchChoices": [
                   {
                     "id": "fallback:files",
-                    "title": "Search Files",
+                    "title": "Search in Files",
                     "shown": true
                   },
                   {
@@ -6437,7 +6505,7 @@
             "id": 4,
             "method": "launcher.hotkeyResult",
             "params": {
-              "id": "sK11TjMBDC--",
+              "id": "36JiQUCCW9P2",
               "ok": true
             }
           }
@@ -6493,7 +6561,7 @@
             "result": {
               "seq": 1,
               "part": 0,
-              "done": false,
+              "done": true,
               "sections": [
                 {
                   "heading": "Results",
@@ -6637,7 +6705,7 @@
                     {
                       "id": "fallback:files",
                       "source": "fallback",
-                      "title": "Search Files",
+                      "title": "Search in Files",
                       "subtitle": "File Search",
                       "actions": [
                         "open"
@@ -6927,6 +6995,205 @@
             "result": {
               "seq": 2,
               "part": 0,
+              "done": true,
+              "sections": [
+                {
+                  "heading": "Use “holiday” with…",
+                  "items": [
+                    {
+                      "id": "fallback:files",
+                      "source": "fallback",
+                      "title": "Search in Files",
+                      "subtitle": "File Search",
+                      "actions": [
+                        "open"
+                      ]
+                    },
+                    {
+                      "id": "fallback:google",
+                      "source": "fallback",
+                      "title": "Search Google",
+                      "actions": [
+                        "open"
+                      ]
+                    },
+                    {
+                      "id": "fallback:define",
+                      "source": "fallback",
+                      "title": "Define Word",
+                      "subtitle": "Dictionary",
+                      "actions": [
+                        "open"
+                      ]
+                    },
+                    {
+                      "id": "fallback:duckduckgo",
+                      "source": "fallback",
+                      "title": "Search DuckDuckGo",
+                      "actions": [
+                        "open"
+                      ]
+                    },
+                    {
+                      "id": "fallback:youtube",
+                      "source": "fallback",
+                      "title": "Search YouTube",
+                      "actions": [
+                        "open"
+                      ]
+                    },
+                    {
+                      "id": "fallback:wikipedia",
+                      "source": "fallback",
+                      "title": "Search Wikipedia",
+                      "actions": [
+                        "open"
+                      ]
+                    },
+                    {
+                      "id": "fallback:maps",
+                      "source": "fallback",
+                      "title": "Search Maps",
+                      "actions": [
+                        "open"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "notes": [],
+              "aliases": {},
+              "footers": {
+                "fallback:files": [
+                  {
+                    "label": "Open",
+                    "keys": [
+                      "↵"
+                    ]
+                  },
+                  {
+                    "label": "Actions",
+                    "keys": [
+                      "⌘",
+                      "K"
+                    ]
+                  }
+                ],
+                "fallback:google": [
+                  {
+                    "label": "Open",
+                    "keys": [
+                      "↵"
+                    ]
+                  },
+                  {
+                    "label": "Actions",
+                    "keys": [
+                      "⌘",
+                      "K"
+                    ]
+                  }
+                ],
+                "fallback:define": [
+                  {
+                    "label": "Open",
+                    "keys": [
+                      "↵"
+                    ]
+                  },
+                  {
+                    "label": "Actions",
+                    "keys": [
+                      "⌘",
+                      "K"
+                    ]
+                  }
+                ],
+                "fallback:duckduckgo": [
+                  {
+                    "label": "Open",
+                    "keys": [
+                      "↵"
+                    ]
+                  },
+                  {
+                    "label": "Actions",
+                    "keys": [
+                      "⌘",
+                      "K"
+                    ]
+                  }
+                ],
+                "fallback:youtube": [
+                  {
+                    "label": "Open",
+                    "keys": [
+                      "↵"
+                    ]
+                  },
+                  {
+                    "label": "Actions",
+                    "keys": [
+                      "⌘",
+                      "K"
+                    ]
+                  }
+                ],
+                "fallback:wikipedia": [
+                  {
+                    "label": "Open",
+                    "keys": [
+                      "↵"
+                    ]
+                  },
+                  {
+                    "label": "Actions",
+                    "keys": [
+                      "⌘",
+                      "K"
+                    ]
+                  }
+                ],
+                "fallback:maps": [
+                  {
+                    "label": "Open",
+                    "keys": [
+                      "↵"
+                    ]
+                  },
+                  {
+                    "label": "Actions",
+                    "keys": [
+                      "⌘",
+                      "K"
+                    ]
+                  }
+                ]
+              },
+              "secondary": {}
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "launcher.native.search",
+            "params": {
+              "text": "f holiday",
+              "seq": 3
+            }
+          }
+        },
+        {
+          "from": "core",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": {
+              "seq": 3,
+              "part": 0,
               "done": false,
               "sections": [],
               "notes": [],
@@ -6944,29 +7211,13 @@
             "params": {
               "topic": "launcher:native-results",
               "data": {
-                "seq": 2,
+                "seq": 3,
                 "part": 1,
                 "done": true,
                 "sections": [
                   {
                     "heading": "Files",
                     "items": [
-                      {
-                        "id": "file:/Users/test/Documents/Holiday Plans.txt",
-                        "source": "file",
-                        "title": "Holiday Plans.txt",
-                        "subtitle": "~/Documents",
-                        "kind": "file",
-                        "actions": [
-                          "open",
-                          "reveal",
-                          "quick-look",
-                          "copy-file",
-                          "copy-path",
-                          "copy-name",
-                          "trash"
-                        ]
-                      },
                       {
                         "id": "file:/Users/test/Movies/Holiday.mov",
                         "source": "file",
@@ -6982,68 +7233,21 @@
                           "copy-name",
                           "trash"
                         ]
-                      }
-                    ]
-                  },
-                  {
-                    "heading": "Use “holiday” with…",
-                    "items": [
-                      {
-                        "id": "fallback:files",
-                        "source": "fallback",
-                        "title": "Search Files",
-                        "subtitle": "File Search",
-                        "actions": [
-                          "open"
-                        ]
                       },
                       {
-                        "id": "fallback:google",
-                        "source": "fallback",
-                        "title": "Search Google",
+                        "id": "file:/Users/test/Documents/Holiday Plans.txt",
+                        "source": "file",
+                        "title": "Holiday Plans.txt",
+                        "subtitle": "~/Documents",
+                        "kind": "file",
                         "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:define",
-                        "source": "fallback",
-                        "title": "Define Word",
-                        "subtitle": "Dictionary",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:duckduckgo",
-                        "source": "fallback",
-                        "title": "Search DuckDuckGo",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:youtube",
-                        "source": "fallback",
-                        "title": "Search YouTube",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:wikipedia",
-                        "source": "fallback",
-                        "title": "Search Wikipedia",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:maps",
-                        "source": "fallback",
-                        "title": "Search Maps",
-                        "actions": [
-                          "open"
+                          "open",
+                          "reveal",
+                          "quick-look",
+                          "copy-file",
+                          "copy-path",
+                          "copy-name",
+                          "trash"
                         ]
                       }
                     ]
@@ -7052,34 +7256,6 @@
                 "notes": [],
                 "aliases": {},
                 "footers": {
-                  "file:/Users/test/Documents/Holiday Plans.txt": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Reveal in Finder",
-                      "keys": [
-                        "⌘",
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Hold",
-                      "keys": [
-                        "⇥"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
                   "file:/Users/test/Movies/Holiday.mov": [
                     {
                       "label": "Open",
@@ -7108,7 +7284,7 @@
                       ]
                     }
                   ],
-                  "fallback:files": [
+                  "file:/Users/test/Documents/Holiday Plans.txt": [
                     {
                       "label": "Open",
                       "keys": [
@@ -7116,93 +7292,16 @@
                       ]
                     },
                     {
-                      "label": "Actions",
+                      "label": "Reveal in Finder",
                       "keys": [
                         "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:google": [
-                    {
-                      "label": "Open",
-                      "keys": [
                         "↵"
                       ]
                     },
                     {
-                      "label": "Actions",
+                      "label": "Hold",
                       "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:define": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:duckduckgo": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:youtube": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:wikipedia": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:maps": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
+                        "⇥"
                       ]
                     },
                     {
@@ -7215,8 +7314,8 @@
                   ]
                 },
                 "secondary": {
-                  "file:/Users/test/Documents/Holiday Plans.txt": "reveal",
-                  "file:/Users/test/Movies/Holiday.mov": "reveal"
+                  "file:/Users/test/Movies/Holiday.mov": "reveal",
+                  "file:/Users/test/Documents/Holiday Plans.txt": "reveal"
                 }
               }
             }
@@ -7226,11 +7325,11 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 8,
+            "id": 9,
             "method": "launcher.native.search",
             "params": {
               "text": "clipboard history",
-              "seq": 3
+              "seq": 4
             }
           }
         },
@@ -7238,11 +7337,11 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 8,
+            "id": 9,
             "result": {
-              "seq": 3,
+              "seq": 4,
               "part": 0,
-              "done": false,
+              "done": true,
               "sections": [
                 {
                   "heading": "Results",
@@ -7277,7 +7376,7 @@
                     {
                       "id": "fallback:files",
                       "source": "fallback",
-                      "title": "Search Files",
+                      "title": "Search in Files",
                       "subtitle": "File Search",
                       "actions": [
                         "open"
@@ -7467,7 +7566,7 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 9,
+            "id": 10,
             "method": "launcher.run",
             "params": {
               "itemId": "command:clipboard-history",
@@ -7480,11 +7579,11 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 9,
+            "id": 10,
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "17aaa664-0a29-4370-8f6a-7f372fd1b521",
+                "viewId": "e95b7c5c-bfba-4571-a730-ba79a38cbf8b",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -7537,7 +7636,7 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 10,
+            "id": 11,
             "method": "launcher.run",
             "params": {
               "itemId": "command:create-quicklink",
@@ -7550,11 +7649,11 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 10,
+            "id": 11,
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "35c4cf9c-19a8-4e66-a884-77de3abd94cc",
+                "viewId": "061fc4df-a861-4f61-8de6-8b5eed844680",
                 "view": {
                   "type": "form",
                   "title": "Create Quicklink",
@@ -7645,13 +7744,13 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 11,
+            "id": 12,
             "method": "launcher.submitForm",
             "params": {
-              "viewId": "35c4cf9c-19a8-4e66-a884-77de3abd94cc",
+              "viewId": "061fc4df-a861-4f61-8de6-8b5eed844680",
               "values": {
                 "template": "https://example.com/?q={query}",
-                "alias": "e2ec6c309",
+                "alias": "e2efb33d8",
                 "icon": "",
                 "openWith": "",
                 "tags": ""
@@ -7663,7 +7762,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 11,
+            "id": 12,
             "result": {
               "kind": "done",
               "hide": false,
@@ -7676,11 +7775,11 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 12,
+            "id": 13,
             "method": "launcher.native.search",
             "params": {
-              "text": "e2ec6c309",
-              "seq": 4
+              "text": "e2efb33d8",
+              "seq": 5
             }
           }
         },
@@ -7688,21 +7787,21 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 12,
+            "id": 13,
             "result": {
-              "seq": 4,
+              "seq": 5,
               "part": 0,
-              "done": false,
+              "done": true,
               "sections": [
                 {
                   "heading": "Results",
                   "items": [
                     {
-                      "id": "quicklink:1127f320-1220-42c0-8bf0-fa66802e6d7b",
+                      "id": "quicklink:8cd2c007-bbf9-43a1-bcc3-d989bbf6131b",
                       "source": "quicklink",
-                      "title": "e2ec6c309",
+                      "title": "e2efb33d8",
                       "keywords": [
-                        "e2ec6c309"
+                        "e2efb33d8"
                       ],
                       "symbol": "globe",
                       "actions": [
@@ -7719,12 +7818,12 @@
                   ]
                 },
                 {
-                  "heading": "Use “e2ec6c309” with…",
+                  "heading": "Use “e2efb33d8” with…",
                   "items": [
                     {
                       "id": "fallback:files",
                       "source": "fallback",
-                      "title": "Search Files",
+                      "title": "Search in Files",
                       "subtitle": "File Search",
                       "actions": [
                         "open"
@@ -7784,10 +7883,10 @@
               ],
               "notes": [],
               "aliases": {
-                "quicklink:1127f320-1220-42c0-8bf0-fa66802e6d7b": "e2ec6c309"
+                "quicklink:8cd2c007-bbf9-43a1-bcc3-d989bbf6131b": "e2efb33d8"
               },
               "footers": {
-                "quicklink:1127f320-1220-42c0-8bf0-fa66802e6d7b": [
+                "quicklink:8cd2c007-bbf9-43a1-bcc3-d989bbf6131b": [
                   {
                     "label": "Open Quicklink",
                     "keys": [
@@ -7916,11 +8015,11 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 13,
+            "id": 14,
             "method": "launcher.native.search",
             "params": {
               "text": "timer 5m e2e tea",
-              "seq": 5
+              "seq": 6
             }
           }
         },
@@ -7928,11 +8027,11 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 13,
+            "id": 14,
             "result": {
-              "seq": 5,
+              "seq": 6,
               "part": 0,
-              "done": false,
+              "done": true,
               "sections": [
                 {
                   "heading": "Timer",
@@ -7954,7 +8053,7 @@
                     {
                       "id": "fallback:files",
                       "source": "fallback",
-                      "title": "Search Files",
+                      "title": "Search in Files",
                       "subtitle": "File Search",
                       "actions": [
                         "open"
@@ -8144,7 +8243,7 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 14,
+            "id": 15,
             "method": "launcher.run",
             "params": {
               "itemId": "timer:new",
@@ -8166,14 +8265,14 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "e31cdfa3-da58-4920-904a-9b03642adccd",
+                    "id": "b3b5c06b-c2f2-4ced-b6c6-572d498d5c80",
                     "name": "e2e tea",
-                    "ends": "8:29"
+                    "ends": "15:07"
                   },
                   {
-                    "id": "5ea279ae-b20f-4a1d-93e9-5207419b7e24",
+                    "id": "d498117e-1f31-46ca-9690-19f0a13680ca",
                     "name": "bread",
-                    "ends": "20:24"
+                    "ends": "3:02"
                   }
                 ],
                 "clipboard": "on",
@@ -8182,7 +8281,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1796977767167
+                "nextTimer": 1797001627622
               }
             }
           }
@@ -8196,7 +8295,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "o2a9OXkk5GCK",
+                "id": "xYUYJJbtC1lc",
                 "effects": [
                   {
                     "kind": "hide"
@@ -8210,10 +8309,10 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 15,
+            "id": 16,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "o2a9OXkk5GCK",
+              "id": "xYUYJJbtC1lc",
               "ok": true
             }
           }
@@ -8222,7 +8321,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 15,
+            "id": 16,
             "result": null
           }
         },
@@ -8230,7 +8329,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 14,
+            "id": 15,
             "result": {
               "value": {
                 "kind": "done",
@@ -8244,7 +8343,7 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 16,
+            "id": 17,
             "method": "launcher.run",
             "params": {
               "itemId": "command:choose-file",
@@ -8262,7 +8361,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "54He7u2yCEuz",
+                "id": "3-FGw5uyJngA",
                 "effects": [
                   {
                     "kind": "show"
@@ -8276,10 +8375,10 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 17,
+            "id": 18,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "54He7u2yCEuz",
+              "id": "3-FGw5uyJngA",
               "ok": true
             }
           }
@@ -8293,7 +8392,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "choose",
-                "id": "mWFiEwdvMKQT",
+                "id": "10SbvTgHm1pF",
                 "choice": "files"
               }
             }
@@ -8303,7 +8402,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 17,
+            "id": 18,
             "result": null
           }
         },
@@ -8311,10 +8410,10 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 18,
+            "id": 19,
             "method": "launcher.chosen",
             "params": {
-              "id": "mWFiEwdvMKQT",
+              "id": "10SbvTgHm1pF",
               "cancelled": true
             }
           }
@@ -8323,7 +8422,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 18,
+            "id": 19,
             "result": null
           }
         },
@@ -8331,7 +8430,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 16,
+            "id": 17,
             "result": {
               "value": {
                 "kind": "done",
@@ -8342,229 +8441,10 @@
           }
         },
         {
-          "from": "core",
-          "message": {
-            "jsonrpc": "2.0",
-            "method": "event",
-            "params": {
-              "topic": "launcher:native-results",
-              "data": {
-                "seq": 5,
-                "part": 1,
-                "done": true,
-                "sections": [
-                  {
-                    "heading": "Timer",
-                    "items": [
-                      {
-                        "id": "timer:new",
-                        "source": "new-timer",
-                        "title": "Start Timer for 5 min",
-                        "subtitle": "e2e tea",
-                        "actions": [
-                          "start-timer"
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "heading": "Use “timer 5m e2e tea” with…",
-                    "items": [
-                      {
-                        "id": "fallback:files",
-                        "source": "fallback",
-                        "title": "Search Files",
-                        "subtitle": "File Search",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:google",
-                        "source": "fallback",
-                        "title": "Search Google",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:define",
-                        "source": "fallback",
-                        "title": "Define Word",
-                        "subtitle": "Dictionary",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:duckduckgo",
-                        "source": "fallback",
-                        "title": "Search DuckDuckGo",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:youtube",
-                        "source": "fallback",
-                        "title": "Search YouTube",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:wikipedia",
-                        "source": "fallback",
-                        "title": "Search Wikipedia",
-                        "actions": [
-                          "open"
-                        ]
-                      },
-                      {
-                        "id": "fallback:maps",
-                        "source": "fallback",
-                        "title": "Search Maps",
-                        "actions": [
-                          "open"
-                        ]
-                      }
-                    ]
-                  }
-                ],
-                "notes": [],
-                "aliases": {},
-                "footers": {
-                  "timer:new": [
-                    {
-                      "label": "Start Timer",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:files": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:google": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:define": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:duckduckgo": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:youtube": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:wikipedia": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ],
-                  "fallback:maps": [
-                    {
-                      "label": "Open",
-                      "keys": [
-                        "↵"
-                      ]
-                    },
-                    {
-                      "label": "Actions",
-                      "keys": [
-                        "⌘",
-                        "K"
-                      ]
-                    }
-                  ]
-                },
-                "secondary": {}
-              }
-            }
-          }
-        },
-        {
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 19,
+            "id": 20,
             "method": "launcher.run",
             "params": {
               "itemId": "command:clipboard-history",
@@ -8577,11 +8457,11 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 19,
+            "id": 20,
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "3476d6f0-2d14-4b21-bd3b-29640aa60c67",
+                "viewId": "c77abb86-92e2-4888-b776-0212d16f381c",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -8626,7 +8506,7 @@
                           "id": "clip:1",
                           "source": "clip",
                           "clip": "text",
-                          "title": "offlane e2e 6c40b85e",
+                          "title": "offlane e2e 67f8f187",
                           "actions": [
                             "paste-clip",
                             "copy-clip",
@@ -8635,7 +8515,7 @@
                             "delete-all-clips"
                           ],
                           "detail": {
-                            "text": "offlane e2e 6c40b85e",
+                            "text": "offlane e2e 67f8f187",
                             "metadata": [
                               {
                                 "label": "Type",
@@ -8643,7 +8523,7 @@
                               },
                               {
                                 "label": "Copied",
-                                "value": "Today at 08:24"
+                                "value": "Today at 15:02"
                               },
                               {
                                 "label": "Size",
@@ -8692,7 +8572,7 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 20,
+            "id": 21,
             "method": "launcher.keys.set",
             "params": {
               "itemId": "command:history",
@@ -8750,8 +8630,9 @@
                 "confirmSeconds": 2,
                 "justNow": false,
                 "screenshotFinder": false,
-                "fileIndex": false,
+                "fileIndex": true,
                 "fileIndexFolders": [],
+                "fileIndexFullDisk": false,
                 "quitAllKeep": [],
                 "moveKeys": {
                   "ctrlNP": true,
@@ -8835,18 +8716,22 @@
                   "failed": 0
                 },
                 "fileIndexStatus": {
-                  "state": "off",
-                  "files": 0,
+                  "state": "ready",
+                  "files": 6,
                   "bytes": 0,
                   "unreadable": 0,
                   "folders": [
                     "/Users/test"
-                  ]
+                  ],
+                  "asked": true,
+                  "firstLook": false,
+                  "fullDiskAccess": null,
+                  "accessLost": false
                 },
                 "noMatchChoices": [
                   {
                     "id": "fallback:files",
-                    "title": "Search Files",
+                    "title": "Search in Files",
                     "shown": true
                   },
                   {
@@ -8907,7 +8792,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 20,
+            "id": 21,
             "result": {
               "page": {
                 "rows": [
@@ -8937,7 +8822,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:7ec7a282-9434-4fae-9a77-efa0c6d5c877",
+                    "itemId": "quicklink:83be9124-ff61-4be7-ba74-ac4bbb2b5b17",
                     "kind": "quicklink",
                     "title": "docs",
                     "can": {
@@ -8949,19 +8834,19 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:1127f320-1220-42c0-8bf0-fa66802e6d7b",
+                    "itemId": "quicklink:8cd2c007-bbf9-43a1-bcc3-d989bbf6131b",
                     "kind": "quicklink",
-                    "title": "e2ec6c309",
+                    "title": "e2efb33d8",
                     "can": {
                       "alias": true,
                       "hotkey": true,
                       "remove": true
                     },
-                    "alias": "e2ec6c309",
+                    "alias": "e2efb33d8",
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:af2301d8-5410-477c-86df-23872b4d9d7e",
+                    "itemId": "quicklink:cb4f9cc1-37bb-423f-9ba9-ecabada5156a",
                     "kind": "quicklink",
                     "title": "wiki",
                     "can": {
@@ -8973,7 +8858,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:1916ed807297ea3353924797fccb2ef1",
+                    "itemId": "snippet:01a43fc6f98479a69f89bcd19c951f96",
                     "kind": "snippet",
                     "title": "Address",
                     "alias": "addr!",
@@ -8985,7 +8870,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:3ed4952e789b67f3ade843e8ffefd1bb",
+                    "itemId": "snippet:5f430ae50752d2148114e57a773c3a4a",
                     "kind": "snippet",
                     "title": "Greeting",
                     "alias": "hi!",
@@ -9029,7 +8914,7 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 21,
+            "id": 22,
             "method": "launcher.keys.get"
           }
         },
@@ -9037,7 +8922,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 21,
+            "id": 22,
             "result": {
               "rows": [
                 {
@@ -9066,7 +8951,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:7ec7a282-9434-4fae-9a77-efa0c6d5c877",
+                  "itemId": "quicklink:83be9124-ff61-4be7-ba74-ac4bbb2b5b17",
                   "kind": "quicklink",
                   "title": "docs",
                   "can": {
@@ -9078,19 +8963,19 @@
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:1127f320-1220-42c0-8bf0-fa66802e6d7b",
+                  "itemId": "quicklink:8cd2c007-bbf9-43a1-bcc3-d989bbf6131b",
                   "kind": "quicklink",
-                  "title": "e2ec6c309",
+                  "title": "e2efb33d8",
                   "can": {
                     "alias": true,
                     "hotkey": true,
                     "remove": true
                   },
-                  "alias": "e2ec6c309",
+                  "alias": "e2efb33d8",
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:af2301d8-5410-477c-86df-23872b4d9d7e",
+                  "itemId": "quicklink:cb4f9cc1-37bb-423f-9ba9-ecabada5156a",
                   "kind": "quicklink",
                   "title": "wiki",
                   "can": {
@@ -9102,7 +8987,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "snippet:1916ed807297ea3353924797fccb2ef1",
+                  "itemId": "snippet:01a43fc6f98479a69f89bcd19c951f96",
                   "kind": "snippet",
                   "title": "Address",
                   "alias": "addr!",
@@ -9114,7 +8999,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "snippet:3ed4952e789b67f3ade843e8ffefd1bb",
+                  "itemId": "snippet:5f430ae50752d2148114e57a773c3a4a",
                   "kind": "snippet",
                   "title": "Greeting",
                   "alias": "hi!",
@@ -9157,7 +9042,7 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 22,
+            "id": 23,
             "method": "launcher.keys.set",
             "params": {
               "itemId": "command:history",
@@ -9215,8 +9100,9 @@
                 "confirmSeconds": 2,
                 "justNow": false,
                 "screenshotFinder": false,
-                "fileIndex": false,
+                "fileIndex": true,
                 "fileIndexFolders": [],
+                "fileIndexFullDisk": false,
                 "quitAllKeep": [],
                 "moveKeys": {
                   "ctrlNP": true,
@@ -9294,18 +9180,22 @@
                   "failed": 0
                 },
                 "fileIndexStatus": {
-                  "state": "off",
-                  "files": 0,
+                  "state": "ready",
+                  "files": 6,
                   "bytes": 0,
                   "unreadable": 0,
                   "folders": [
                     "/Users/test"
-                  ]
+                  ],
+                  "asked": true,
+                  "firstLook": false,
+                  "fullDiskAccess": null,
+                  "accessLost": false
                 },
                 "noMatchChoices": [
                   {
                     "id": "fallback:files",
-                    "title": "Search Files",
+                    "title": "Search in Files",
                     "shown": true
                   },
                   {
@@ -9366,7 +9256,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 22,
+            "id": 23,
             "result": {
               "page": {
                 "rows": [
@@ -9384,7 +9274,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:7ec7a282-9434-4fae-9a77-efa0c6d5c877",
+                    "itemId": "quicklink:83be9124-ff61-4be7-ba74-ac4bbb2b5b17",
                     "kind": "quicklink",
                     "title": "docs",
                     "can": {
@@ -9396,19 +9286,19 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:1127f320-1220-42c0-8bf0-fa66802e6d7b",
+                    "itemId": "quicklink:8cd2c007-bbf9-43a1-bcc3-d989bbf6131b",
                     "kind": "quicklink",
-                    "title": "e2ec6c309",
+                    "title": "e2efb33d8",
                     "can": {
                       "alias": true,
                       "hotkey": true,
                       "remove": true
                     },
-                    "alias": "e2ec6c309",
+                    "alias": "e2efb33d8",
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:af2301d8-5410-477c-86df-23872b4d9d7e",
+                    "itemId": "quicklink:cb4f9cc1-37bb-423f-9ba9-ecabada5156a",
                     "kind": "quicklink",
                     "title": "wiki",
                     "can": {
@@ -9420,7 +9310,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:1916ed807297ea3353924797fccb2ef1",
+                    "itemId": "snippet:01a43fc6f98479a69f89bcd19c951f96",
                     "kind": "snippet",
                     "title": "Address",
                     "alias": "addr!",
@@ -9432,7 +9322,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:3ed4952e789b67f3ade843e8ffefd1bb",
+                    "itemId": "snippet:5f430ae50752d2148114e57a773c3a4a",
                     "kind": "snippet",
                     "title": "Greeting",
                     "alias": "hi!",
@@ -9476,7 +9366,7 @@
           "from": "client",
           "message": {
             "jsonrpc": "2.0",
-            "id": 23,
+            "id": 24,
             "method": "launcher.hidden"
           }
         },
@@ -9484,7 +9374,7 @@
           "from": "core",
           "message": {
             "jsonrpc": "2.0",
-            "id": 23,
+            "id": 24,
             "result": null
           }
         }
@@ -11825,9 +11715,9 @@
                 "enum": [
                   "Music",
                   "Pictures",
-                  "Downloads",
                   "Desktop",
                   "Documents",
+                  "Downloads",
                   "Movies"
                 ]
               },
@@ -12937,18 +12827,118 @@
         "signature"
       ]
     },
+    "FileAccessAnswer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "next": {
+              "const": "files"
+            }
+          },
+          "required": [
+            "next"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "next": {
+              "const": "back"
+            }
+          },
+          "required": [
+            "next"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "next": {
+              "const": "view"
+            },
+            "view": {
+              "$ref": "#/$defs/FileAccessView"
+            }
+          },
+          "required": [
+            "next",
+            "view"
+          ]
+        }
+      ]
+    },
+    "FileAccessButton": {
+      "type": "object",
+      "properties": {
+        "choice": {
+          "enum": [
+            "fullDisk",
+            "homeOnly",
+            "notNow"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "choice",
+        "label"
+      ]
+    },
+    "FileAccessView": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "buttons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileAccessButton"
+          }
+        },
+        "note": {
+          "type": "string"
+        },
+        "waiting": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "title",
+        "body",
+        "buttons",
+        "note",
+        "waiting"
+      ]
+    },
+    "FileIndexState": {
+      "enum": [
+        "failed",
+        "ready",
+        "off",
+        "waiting",
+        "starting",
+        "converting",
+        "looking"
+      ]
+    },
     "FileIndexStatus": {
       "type": "object",
       "properties": {
         "state": {
-          "enum": [
-            "failed",
-            "ready",
-            "off",
-            "waiting",
-            "starting",
-            "looking"
-          ]
+          "$ref": "#/$defs/FileIndexState"
         },
         "files": {
           "type": "number"
@@ -12965,6 +12955,25 @@
             "type": "string"
           }
         },
+        "asked": {
+          "type": "boolean"
+        },
+        "firstLook": {
+          "type": "boolean"
+        },
+        "fullDiskAccess": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accessLost": {
+          "type": "boolean"
+        },
         "message": {
           "type": "string"
         }
@@ -12974,7 +12983,11 @@
         "files",
         "bytes",
         "unreadable",
-        "folders"
+        "folders",
+        "asked",
+        "firstLook",
+        "fullDiskAccess",
+        "accessLost"
       ]
     },
     "FileKind": {
@@ -15925,6 +15938,9 @@
             "type": "string"
           }
         },
+        "fileIndexFullDisk": {
+          "type": "boolean"
+        },
         "quitAllKeep": {
           "type": "array",
           "items": {
@@ -16073,6 +16089,7 @@
         "screenshotFinder",
         "fileIndex",
         "fileIndexFolders",
+        "fileIndexFullDisk",
         "quitAllKeep",
         "moveKeys",
         "decimalSeparator",
@@ -17054,6 +17071,9 @@
         },
         "slim": {
           "const": true
+        },
+        "access": {
+          "$ref": "#/$defs/FileAccessView"
         },
         "selected": {
           "type": "string"
@@ -19063,6 +19083,9 @@
         },
         "note": {
           "type": "string"
+        },
+        "access": {
+          "$ref": "#/$defs/FileAccessView"
         }
       },
       "required": [
@@ -19375,6 +19398,9 @@
           "items": {
             "$ref": "#/$defs/FileKind"
           }
+        },
+        "traceId": {
+          "type": "string"
         }
       },
       "required": [
@@ -19407,6 +19433,12 @@
           }
         },
         "fallbacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LauncherItem"
+          }
+        },
+        "settings": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/LauncherItem"
