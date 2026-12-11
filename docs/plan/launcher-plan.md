@@ -5103,7 +5103,23 @@ What the batches learned, newest last.
 **Batch 35 (a timing trace per query), 11 Dec 2026**
 
 - **Verified.** Linux (session): `swift build --target LauncherKit`, 420
-  LauncherKit tests (9 new in `LauncherTraceTests`). Mac: MACRUN.
+  LauncherKit tests (9 new in `LauncherTraceTests`). Mac: four rounds.
+  1 tested `main`'s code, as the commits hadn't been made (the commit
+  hook refuses without `gitleaks`); 2, a compile error only the Mac
+  sees (the log's category read off the main actor in the `os` branch);
+  3, the superseded test raced a slow runner with a fixed sleep (now it
+  waits for the point), and `PanelDriverTests.showingIsOneRoundTrip`
+  missed its 0.25 s under parallel load (not this batch's; green on the
+  next run); 4,
+  [48781754912](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48781754912),
+  green: 420 LauncherKit tests and the app's tests, `testATracedQuery`
+  (a typed query's line has all three points in order and its id went to
+  the core) and `testUntracedQuerySendsNoId` among them, and end to end.
+  The speed budgets (allowed to fail) are over on keystroke to first
+  chunk, 13.2 ms against 12, as on `main` in round 1 (13.1 ms): not
+  from this batch.
+- **Looked at.** Nothing drawn changes, so no snapshot or golden is new;
+  the run's snapshots compare against the committed goldens unchanged.
 - **The trace.** `LauncherTrace` (LauncherKit) holds one query open at a
   time: `begin` (made by `SearchLoop.search`, an 8-hex id, `at` the key's
   time or now) writes the one still open, so a superseded query's line has
@@ -5134,6 +5150,9 @@ What the batches learned, newest last.
 - **Request for the core.** List `traceId` (optional string) in
   `NativeSearchParams` in the schema, so the generated type carries it by
   name rather than as an unknown field.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook (8.28.0); without it the hook refuses the commit, which is easy
+  to miss in a quiet commit.
 
 ## 10. Risks
 
