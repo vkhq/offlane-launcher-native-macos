@@ -64,8 +64,6 @@ public final class LauncherTrace {
     public nonisolated static let defaultsKey = "OfflaneTrace"
     /// The unified log's category for its lines.
     public nonisolated static let category = "trace"
-    /// The search request's field that carries the id.
-    public nonisolated static let field = "traceId"
 
     /// Epoch ms, now. Read off the main actor too (where an answer is
     /// read), so a point's time isn't the hop's.

@@ -93,8 +93,7 @@ public final class SearchLoop {
         if let trace {
             let id = trace.begin(text, at: at)
             call.ask {
-                var params = Contract.NativeSearchParams(text: text, seq: seq)
-                params.unknownFields[LauncherTrace.field] = .string(id)
+                let params = Contract.NativeSearchParams(text: text, seq: seq, traceId: id)
                 let wait = try await core.send(Contract.Methods.NativeSearch.self, params)
                 let written = trace.clock()
                 await trace.reached(.toSocket, id: id, time: written)
