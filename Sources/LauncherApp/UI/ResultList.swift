@@ -50,10 +50,9 @@ struct ResultRows: View {
                         }
                     }
                 }
-                // 8 pt at the sides (px-2); room under the last row (pb-14,
-                // pb-1), so it can be scrolled out from under the footer.
+                // 8 pt at the sides (px-2) and under the last row (pb-1).
                 .padding(.horizontal, Look.listSide)
-                .padding(.bottom, Look.listBottom)
+                .padding(.bottom, Look.listRowsBottom)
                 // The rows as one group, in order, under their headings.
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Results")
@@ -62,6 +61,9 @@ struct ResultRows: View {
                 NoteView(note: note)
             }
         }
+        // The scroller's room under everything (pb-14), so the last row or
+        // note can be scrolled out from under the footer.
+        .padding(.bottom, shown.rows.isEmpty ? 0 : Look.scrollerBottom)
         // As wide as the scroll view leaves (a legacy scroller takes its
         // own room).
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

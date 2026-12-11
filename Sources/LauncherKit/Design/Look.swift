@@ -61,8 +61,11 @@ public enum Look {
     // MARK: The list (ResultList: px-2 pb-1, in a scroller with pb-14 and mask-b-from-85%)
 
     public static let listSide = S.s2
-    /// Room under the last row: the scroller's pb-14 and the list's pb-1.
-    public static let listBottom = S.s14 + S.s1
+    /// Room under the last row: the list's pb-1, then the scroller's pb-14
+    /// (under the notes, when there are any).
+    public static let listRowsBottom = S.s1
+    public static let scrollerBottom = S.s14
+    public static let listBottom = scrollerBottom + listRowsBottom
     /// Where the list's bottom fade starts, as a share of its height.
     public static let fadeFrom = Tokens.Opacity.fadeFrom
     /// A section's heading: h-launcher-heading items-end px-2 pb-1.5.
