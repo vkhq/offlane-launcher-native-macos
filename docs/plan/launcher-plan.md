@@ -4883,7 +4883,9 @@ What the batches learned, newest last.
 
 **Batch 31 (core v1.20.7, app `f60415a`, ⇥ holds a file), 11 Dec 2026**
 
-- **Rounds.** ROUNDS
+- **Rounds.** One Mac run,
+  [48687733340](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48687733340),
+  green with every test (the new panel test of ⇥ and Hold included).
 - **Pinned.** `CORE_PIN` v1.20.7 and `APP_PIN` `f60415a` (the full
   commit), by the two scripts. The Electron page is unchanged since
   `c7b99c1`; its core package gained `freshRunSelected` (finished.ts),
