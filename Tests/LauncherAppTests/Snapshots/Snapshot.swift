@@ -102,6 +102,9 @@ enum Snapshot {
         host.layoutSubtreeIfNeeded()
         if let focus {
             window.makeFirstResponder(focus)
+            // The caret after what was typed, as typing leaves it, not the
+            // whole text selected as taking the keys does.
+            focus.currentEditor()?.selectedRange = NSRange(location: (focus.stringValue as NSString).length, length: 0)
             host.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         }
