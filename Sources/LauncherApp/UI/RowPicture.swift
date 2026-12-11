@@ -1,5 +1,6 @@
 #if canImport(AppKit)
 import AppKit
+import ImageIO
 import LauncherKit
 import SwiftUI
 
@@ -213,19 +214,40 @@ struct CalcSwatch: View {
     }
 }
 
-/// An app's or file's own icon, as the core keys it (`IconStore`).
+/// An app's or file's own icon, as the core keys it (`IconStore`). It
+/// watches its own key only: an icon coming for another row redraws
+/// nothing here. It is asked for while it shows (`IconStore.appeared`).
 struct AppIcon: View {
     let key: String
-    @ObservedObject private var store = IconStore.shared
+    @ObservedObject private var slot: IconSlot
+
+    init(key: String) {
+        self.key = key
+        _slot = ObservedObject(wrappedValue: IconStore.shared.slot(key))
+    }
 
     var body: some View {
-        if let icon = store.icon(key) {
-            Image(nsImage: icon).resizable().interpolation(.high)
-        } else {
-            // An empty square until it comes.
-            Color.clear
+        Group {
+            if let icon = slot.image ?? IconStore.shared.fileIcon(key) {
+                Image(nsImage: icon).resizable().interpolation(.high)
+            } else {
+                // An empty square until it comes.
+                Color.clear
+            }
+        }
+        .onAppear { IconStore.shared.appeared(key) }
+        .onDisappear { IconStore.shared.gone(key) }
+        .onChange(of: key) { old, new in
+            IconStore.shared.gone(old)
+            IconStore.shared.appeared(new)
         }
     }
+}
+
+/// One key's icon, watched by the rows that show it.
+@MainActor
+final class IconSlot: ObservableObject {
+    @Published fileprivate(set) var image: NSImage?
 }
 
 /// Icons by path, kept until the file changes.
@@ -252,6 +274,12 @@ enum IconCache {
 /// `launcher.icons` answers `data:` URLs, asked for as rows show, at most
 /// 30 keys a call. A key the core has no icon for isn't asked again; one
 /// whose call failed is asked again when its row next draws.
+///
+/// Typing fast, each letter's rows would ask for their icons and draw them
+/// as they come, though the next letter's rows replace them: so a row's
+/// icon is asked for only once no newer search is under way
+/// (`holdsRows`), and only if a row still shows it then. The pictures are
+/// decoded off the main thread; each row watches only its own key.
 @MainActor
 final class IconStore: ObservableObject {
     static let shared = IconStore()
@@ -264,12 +292,24 @@ final class IconStore: ObservableObject {
 
     /// Asks the core for icons, by key (set once there is a core).
     var fetch: (@Sendable ([String]) async throws -> [String: String])?
-    /// Bumped as icons come, to draw them.
+    /// Whether rows' icons wait to be asked for (a newer search is under
+    /// way, whose rows will replace these); `flushRows` asks for them once
+    /// it is over. Nil: never.
+    var holdsRows: (@MainActor () -> Bool)?
+    /// Bumped as icons come, for the views that draw any key (a grid's
+    /// cells); a row watches only its own key's slot.
     @Published private(set) var version = 0
     private var icons: [String: NSImage] = [:]
+    private var slots: [String: IconSlot] = [:]
     private var asked: Set<String> = []
     private var none: Set<String> = []
     private var wanted: [String] = []
+    /// Rows' keys waiting to be asked for, in the order they showed.
+    private var rowWanted: [String] = []
+    /// How many rows show each key now.
+    private var showing: [String: Int] = [:]
+    private var rowsSending = false
+    private var rowsRetry: Task<Void, Never>?
 
     /// The icon, or nil until it comes (and then asked for).
     func icon(_ key: String) -> NSImage? {
@@ -279,12 +319,80 @@ final class IconStore: ObservableObject {
         return nil
     }
 
+    /// A file's icon, from the file; nil for a key that isn't a path.
+    func fileIcon(_ key: String) -> NSImage? {
+        key.hasPrefix("/") ? IconCache.icon(key) : nil
+    }
+
+    /// The slot a row watches for `key`.
+    func slot(_ key: String) -> IconSlot {
+        if let slot = slots[key] { return slot }
+        let slot = IconSlot()
+        slot.image = icons[key]
+        slots[key] = slot
+        return slot
+    }
+
+    /// A row showing `key` came: its icon is asked for, unless it is here.
+    func appeared(_ key: String) {
+        guard !key.hasPrefix("/") else { return }
+        showing[key, default: 0] += 1
+        guard icons[key] == nil, fetch != nil, !asked.contains(key), !none.contains(key),
+              !noneThisShow.contains(key), !rowWanted.contains(key) else { return }
+        rowWanted.append(key)
+        // The rows drawn in this turn, asked for together after it.
+        if !rowsSending {
+            rowsSending = true
+            Task { @MainActor in
+                self.rowsSending = false
+                self.flushRows()
+            }
+        }
+    }
+
+    /// A row showing `key` went.
+    func gone(_ key: String) {
+        guard let count = showing[key] else { return }
+        showing[key] = count > 1 ? count - 1 : nil
+    }
+
+    /// Asks for the rows' icons waiting, if no newer search holds them:
+    /// those no row shows any more are left (asked for again if a row shows
+    /// them again).
+    func flushRows() {
+        guard !rowWanted.isEmpty else { return }
+        if holdsRows?() == true {
+            // Asked again once the search is over (the panel calls this as
+            // its rows change), or after a while if it never is.
+            rowsRetry?.cancel()
+            rowsRetry = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(150))
+                guard !Task.isCancelled else { return }
+                self?.flushRows()
+            }
+            return
+        }
+        rowsRetry?.cancel()
+        rowsRetry = nil
+        let keys = rowWanted.filter { showing[$0] != nil && icons[$0] == nil && !asked.contains($0) }
+        rowWanted.removeAll()
+        guard !keys.isEmpty else { return }
+        asked.formUnion(keys)
+        send(keys)
+    }
+
     private func want(_ key: String) {
         guard fetch != nil, !asked.contains(key), !none.contains(key), !noneThisShow.contains(key) else { return }
         asked.insert(key)
         wanted.append(key)
         // The rows drawn in this turn, asked for together after it.
-        if wanted.count == 1 { Task { @MainActor in self.send() } }
+        if wanted.count == 1 {
+            Task { @MainActor in
+                let keys = self.wanted
+                self.wanted.removeAll()
+                self.send(keys)
+            }
+        }
     }
 
     /// Thumbnails the core had none for: not asked again until the views go.
@@ -299,14 +407,13 @@ final class IconStore: ObservableObject {
     func forgetShowPictures() {
         show += 1
         icons = icons.filter { !ShowPictures.forThisShow($0.key) }
+        for (key, slot) in slots where ShowPictures.forThisShow(key) { slot.image = nil }
         asked = asked.filter { !ShowPictures.forThisShow($0) }
         noneThisShow.removeAll()
         version += 1
     }
 
-    private func send() {
-        let keys = wanted
-        wanted.removeAll()
+    private func send(_ keys: [String]) {
         guard fetch != nil else {
             asked.subtract(keys)
             return
@@ -317,7 +424,8 @@ final class IconStore: ObservableObject {
     }
 
     /// Asks the core for a batch, and again at once for thumbnails a full
-    /// answer left out (`sortAnswer`).
+    /// answer left out (`sortAnswer`). The pictures are decoded before the
+    /// answer comes back to the main thread.
     private func ask(_ batch: [String]) {
         guard let fetch else { return }
         let asking = show
@@ -325,11 +433,11 @@ final class IconStore: ObservableObject {
         let stale = { (key: String) in ShowPictures.forThisShow(key) && asking != self.show }
         Task { @MainActor in
             do {
-                let found = try await fetch(batch)
+                let (found, decoded) = try await Self.fetchDecoded(fetch, batch)
                 let sorted = ShowPictures.sort(batch, found)
                 for key in sorted.found where !stale(key) {
-                    if let url = found[key], let image = DataURL.image(url) {
-                        self.icons[key] = image
+                    if let url = found[key], let image = decoded.images[key]?.image ?? DataURL.image(url) {
+                        self.set(key, image)
                     } else if !ShowPictures.forThisShow(key) {
                         self.none.insert(key)
                     }
@@ -349,9 +457,27 @@ final class IconStore: ObservableObject {
         }
     }
 
+    /// The core's answer for `batch`, its pictures decoded off the main
+    /// thread (those that can't be are left to `DataURL`).
+    private nonisolated static func fetchDecoded(
+        _ fetch: @Sendable ([String]) async throws -> [String: String], _ batch: [String]
+    ) async throws -> ([String: String], DecodedIcons) {
+        let found = try await fetch(batch)
+        var decoded = DecodedIcons()
+        for (key, url) in found {
+            if let image = DataURL.decoded(url) { decoded.images[key] = image }
+        }
+        return (found, decoded)
+    }
+
+    private func set(_ key: String, _ image: NSImage) {
+        icons[key] = image
+        slots[key]?.image = image
+    }
+
     /// A picture put in by hand, by key (fixture mode and the snapshots).
     func put(_ key: String, _ image: NSImage) {
-        icons[key] = image
+        set(key, image)
         version += 1
     }
 
@@ -359,22 +485,54 @@ final class IconStore: ObservableObject {
     func reset() {
         noneThisShow.removeAll()
         icons.removeAll()
+        for slot in slots.values { slot.image = nil }
         asked.removeAll()
         none.removeAll()
         wanted.removeAll()
+        rowWanted.removeAll()
+        rowsRetry?.cancel()
+        rowsRetry = nil
     }
+}
+
+/// Pictures decoded off the main thread, handed to it whole.
+struct DecodedIcons: @unchecked Sendable {
+    /// A decoded picture: a bitmap made ready to draw, which the main
+    /// thread only wraps.
+    struct Picture: @unchecked Sendable {
+        let bitmap: CGImage
+        @MainActor var image: NSImage { NSImage(cgImage: bitmap, size: .zero) }
+    }
+    var images: [String: Picture] = [:]
 }
 
 /// A `data:` URL's picture (the core sends copied pictures so).
 enum DataURL {
     static func image(_ url: String) -> NSImage? {
+        data(url).flatMap(NSImage.init(data:))
+    }
+
+    /// The URL's bytes.
+    nonisolated static func data(_ url: String) -> Data? {
         guard url.hasPrefix("data:"), let comma = url.firstIndex(of: ",") else { return nil }
         let head = url[url.startIndex..<comma]
         let body = String(url[url.index(after: comma)...])
-        let data = head.hasSuffix(";base64")
+        return head.hasSuffix(";base64")
             ? Data(base64Encoded: body)
             : body.removingPercentEncoding.map { Data($0.utf8) }
-        return data.flatMap(NSImage.init(data:))
+    }
+
+    /// A bitmap's picture (PNG, JPEG, TIFF…) decoded now, on whatever
+    /// thread asks, so drawing it later decodes nothing; nil for what
+    /// isn't a bitmap (an SVG is left to `image`).
+    nonisolated static func decoded(_ url: String) -> DecodedIcons.Picture? {
+        guard let data = data(url),
+              let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+              CGImageSourceGetCount(source) > 0,
+              let bitmap = CGImageSourceCreateImageAtIndex(
+                  source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+        else { return nil }
+        return DecodedIcons.Picture(bitmap: bitmap)
     }
 }
 

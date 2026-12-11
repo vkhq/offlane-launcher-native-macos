@@ -158,33 +158,100 @@ extension PanelCoreTests {
         XCTAssertLessThan(Self.percentile(times, 0.5), 12, "keystroke to first chunk over budget: \(Self.say(times))")
     }
 
-    /// A burst of keys 5 ms apart, the core taking 6 ms to answer each:
-    /// the last key to its rows drawn, beside the same last key typed after
-    /// a pause (the burst's median within 15 ms of the pause's), and the
-    /// list handed something only for answers, not per key (at most two a
-    /// burst: an answer can land between two keys).
+    /// Apps on every Mac, for rows with icons.
+    static let appPaths: [String] = {
+        let folders = ["/System/Applications", "/System/Applications/Utilities"]
+        let apps = folders.flatMap { folder in
+            ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? [])
+                .filter { $0.hasSuffix(".app") }.sorted().map { "\(folder)/\($0)" }
+        }
+        return apps.isEmpty ? ["/System/Library/CoreServices/Finder.app"] : apps
+    }()
+
+    /// An app's icon as the core sends one: a PNG `data:` URL, `px` square.
+    static func iconURL(_ path: String, px: Int = 128) -> String {
+        let icon = NSWorkspace.shared.icon(forFile: path)
+        guard let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else { return "" }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        icon.draw(in: NSRect(x: 0, y: 0, width: px, height: px))
+        NSGraphicsContext.restoreGraphicsState()
+        return "data:image/png;base64," + (rep.representation(using: .png, properties: [:])?.base64EncodedString() ?? "")
+    }
+
+    /// The rows a search for `text` finds, as the core lists apps: `count`
+    /// app rows, each with its icon's key, the keys from a pool of `pool`
+    /// apps (so letters share some, as they do).
+    static func appRows(_ text: String, count: Int, pool: Int) -> [Item] {
+        let seed = text.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xffff }
+        return (1...count).map { n in
+            let app = (seed + n * 7) % pool
+            return Item(
+                id: "app:\(text):\(n)", source: "app", title: "\(text) \(n)", subtitle: "Application \(app)",
+                icon: Item.Icon(key: "app.icon.\(app)-1"), actions: ["open", "reveal"])
+        }
+    }
+
+    /// The icons of a pool of `pool` apps, by key, as the fake core sends them.
+    static func appIcons(pool: Int) -> [String: String] {
+        var icons: [String: String] = [:]
+        for app in 0..<pool { icons["app.icon.\(app)-1"] = iconURL(appPaths[app % appPaths.count]) }
+        return icons
+    }
+
+    /// A burst of keys 5 ms apart, the core taking 6 ms to answer each,
+    /// every answer 30 app rows with their icons (as letters typed in the
+    /// main search list apps): the last key to its rows drawn, beside the
+    /// same last key typed after a pause (the burst's median within 15 ms
+    /// of the pause's), and the list handed something only for answers, not
+    /// per key (at most two a burst: an answer can land between two keys).
+    /// Also said: how many icons each burst asked the core for, against the
+    /// last word's rows' (a letter's rows replaced before they settle ask
+    /// for none).
     func testBudgetBurstOfKeys() async throws {
         try budgetsOnly()
         let words = ["safari", "preview", "reminders", "terminal", "calendar", "messages", "contacts", "keychain"]
+        let pool = 60
         var searches: [String: SearchAnswer] = [:]
         var delays: [String: Int] = [:]
         for word in words {
             for end in 1...word.count {
                 let text = String(word.prefix(end))
                 searches[text] = .init(sections: [
-                    ResultSection(heading: "Found", items: (1...12).map { Self.row("\(text) \($0)") }),
+                    ResultSection(heading: "Applications", items: Self.appRows(text, count: 30, pool: pool)),
                 ])
                 delays[text] = 6
             }
         }
-        _ = try await start(FakeScenario(name: "burst", searches: searches, searchDelays: delays))
+        let core = try await start(FakeScenario(
+            name: "burst", searches: searches, searchDelays: delays, icons: Self.appIcons(pool: pool)))
+        let icons = IconStore.shared
+        let connection = link.connection
+        icons.reset()
+        icons.fetch = { keys in
+            try await connection.call(Contract.Methods.Icons.self, Contract.IconsParams(keys: keys))
+        }
+        defer {
+            icons.fetch = nil
+            icons.reset()
+        }
+        let askedKeys = { () async -> [String] in
+            await self.requests(core, Contract.Methods.Icons.name).flatMap { params in
+                (params.objectValue?["keys"]?.arrayValue ?? []).compactMap(\.stringValue)
+            }
+        }
         var handed = 0
         let inner = joined.driver.onChange
         joined.driver.onChange = { handed += 1; inner($0) }
         var times: [Double] = []
         var paused: [Double] = []
         var counts: [Int] = []
-        // The last key after a pause: the rows for all but it drawn first.
+        var iconCounts: [String] = []
+        // The last key after a pause: the rows for all but it drawn first,
+        // their icons in.
         for word in words {
             controller.show()
             let editor = try XCTUnwrap(editor, "the field isn't being edited")
@@ -192,21 +259,25 @@ extension PanelCoreTests {
             let head = String(word.dropLast())
             editor.insertText(head, replacementRange: NSRange(location: NSNotFound, length: 0))
             try await eventually("\(head)'s rows") { self.titles.first == "\(head) 1" }
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(for: .milliseconds(150))
             drawNow()
             let start = ContinuousClock.now
             editor.insertText(String(word.last!), replacementRange: NSRange(location: NSNotFound, length: 0))
             let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
             paused.append(try XCTUnwrap(drawn, "no rows for \(word)"))
+            try await Task.sleep(for: .milliseconds(150))
             controller.hide()
             try await eventually("hidden") { !self.controller.panel.isVisible }
         }
+        // The bursts start with no icon kept, as after the launcher starts.
+        icons.reset()
         for word in words {
             controller.show()
             let editor = try XCTUnwrap(editor, "the field isn't being edited")
             try await Task.sleep(for: .milliseconds(100))
             drawNow()
             handed = 0
+            let askedBefore = await askedKeys().count
             var start = ContinuousClock.now
             for (at, character) in word.enumerated() {
                 start = ContinuousClock.now
@@ -215,12 +286,15 @@ extension PanelCoreTests {
             }
             let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
             times.append(try XCTUnwrap(drawn, "no rows for \(word)"))
-            try await Task.sleep(for: .milliseconds(30))
+            try await Task.sleep(for: .milliseconds(150))
             counts.append(handed)
+            let asked = await askedKeys().count - askedBefore
+            let shown = Set(Self.appRows(word, count: 30, pool: pool).compactMap { $0.icon?.key }).count
+            iconCounts.append("\(asked)/\(shown)")
             controller.hide()
             try await eventually("hidden") { !self.controller.panel.isVisible }
         }
-        Self.record("burst of keys 5 ms apart, last key to its rows drawn: \(Self.say(times)); the same key after a pause: \(Self.say(paused)); handed to the list per burst: \(counts) (budget: the burst's median within 15 ms of the pause's, at most 2 a burst)")
+        Self.record("burst of keys 5 ms apart, 30 app rows with icons each, last key to its rows drawn: \(Self.say(times)); the same key after a pause: \(Self.say(paused)); handed to the list per burst: \(counts); icons asked for per burst, of the last rows' keys: \(iconCounts) (budget: the burst's median within 15 ms of the pause's, at most 2 a burst)")
         XCTAssertLessThan(Self.percentile(times, 0.5), Self.percentile(paused, 0.5) + 15, "a burst's last key over budget: \(Self.say(times)) against \(Self.say(paused))")
         XCTAssertLessThanOrEqual(counts.max() ?? 0, 2, "the list was handed something per key: \(counts)")
     }

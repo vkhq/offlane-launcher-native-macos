@@ -67,6 +67,11 @@ public final class SearchLoop {
     public private(set) var text = ""
     /// The latest part handed on for `seq`; -1, none yet.
     private var part = -1
+    /// The seq of the search last answered (or failed, or stopped).
+    private var answered = 0
+    /// Whether the latest search's answer is still to come: rows drawn now
+    /// are about to be replaced.
+    public var isWaiting: Bool { answered != seq }
     /// An answer for the latest text, as it comes.
     public var onAnswer: (Answer) -> Void = { _ in }
     public var onError: (any Error) -> Void = { _ in }
@@ -80,7 +85,11 @@ public final class SearchLoop {
     public init(core: any CoreCaller) {
         self.core = core
         call.onAnswer = { [weak self] found in self?.take(found, seq: found.seq) }
-        call.onError = { [weak self] error in self?.onError(error) }
+        call.onError = { [weak self] error in
+            guard let self else { return }
+            answered = seq
+            onError(error)
+        }
     }
 
     /// The field's text changed: the core is asked for it. The request is
@@ -150,6 +159,7 @@ public final class SearchLoop {
         call.stop()
         trace?.flush()
         seq += 1
+        answered = seq
         part = -1
         text = ""
     }
@@ -157,6 +167,7 @@ public final class SearchLoop {
     private func take(_ found: SearchAnswer, seq: Int) {
         guard seq == self.seq, found.part > part else { return }
         part = found.part
+        answered = seq
         onAnswer(Answer(text: text, search: found))
     }
 }

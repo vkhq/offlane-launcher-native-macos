@@ -106,6 +106,15 @@ final class PanelCore {
             panel.results.update(shown)
             panel.setFace(size: driver.face.interfaceSize, slim: driver.slim)
             traceLayout()
+            // Rows' icons held while a newer search was under way: asked
+            // for once these rows are drawn, those that still show.
+            AfterCommit.once { IconStore.shared.flushRows() }
+        }
+        // Typing, a row's icon waits until no newer search is under way:
+        // the next letter's rows would replace it.
+        IconStore.shared.holdsRows = { [weak self] in
+            guard let self else { return false }
+            return panel.isShown && driver.search.isWaiting
         }
         driver.onFace = { [weak self] face in self?.faceChanged(face) }
         // The runs started from the panel: their cards, and the button

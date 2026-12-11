@@ -156,6 +156,51 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertEqual(calls.keys, [["com.apple.Safari-1", "com.example.None-2"]], "one call, and none again for a key without an icon")
     }
 
+    /// Rows' icons wait while a newer search is under way (its rows will
+    /// replace these), and then only those a row still shows are asked
+    /// for, together; they come decoded, and a row showing one already here
+    /// asks nothing.
+    func testRowsIconsWaitForTheSearchAndOnlyThoseShowing() async throws {
+        let store = IconStore.shared
+        let savedFetch = store.fetch
+        let savedHold = store.holdsRows
+        defer {
+            store.fetch = savedFetch
+            store.holdsRows = savedHold
+            store.reset()
+        }
+        store.reset()
+        let png = PanelCoreTests.iconURL("/System/Library/CoreServices/Finder.app", px: 32)
+        final class Calls: @unchecked Sendable { var keys: [[String]] = [] }
+        let calls = Calls()
+        store.fetch = { keys in
+            await MainActor.run { calls.keys.append(keys) }
+            return Dictionary(uniqueKeysWithValues: keys.map { ($0, png) })
+        }
+        var hold = true
+        store.holdsRows = { hold }
+        store.appeared("test.s.1")
+        store.appeared("test.s.2")
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(calls.keys, [], "held while a newer search is under way")
+        // The next letter's rows replace them.
+        store.gone("test.s.1")
+        store.gone("test.s.2")
+        store.appeared("test.sa.1")
+        store.appeared("test.s.2")
+        hold = false
+        store.flushRows()
+        for _ in 0..<100 where store.slot("test.sa.1").image == nil { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(calls.keys.map { $0.sorted() }, [["test.s.2", "test.sa.1"]], "only those showing, in one call")
+        let image = try XCTUnwrap(store.slot("test.sa.1").image)
+        XCTAssertNotNil(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        XCTAssertNotNil(store.slot("test.s.2").image)
+        XCTAssertNil(store.slot("test.s.1").image)
+        store.appeared("test.sa.1")
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(calls.keys.count, 1, "an icon here already isn't asked for")
+    }
+
     func testCopiedPicturesAndColours() throws {
         let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='red'/></svg>"
         let url = "data:image/svg+xml;base64," + Data(svg.utf8).base64EncodedString()

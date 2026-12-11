@@ -216,6 +216,23 @@ struct LauncherTraceTests {
         await rig.close()
     }
 
+    /// Whether the latest search's answer is still to come (rows drawn
+    /// meanwhile are about to be replaced): from the ask to its answer, and
+    /// not once the search stops.
+    @Test func waitingForTheAnswer() async {
+        let rig = await Rig(traced: false, delays: ["s": 100])
+        #expect(!rig.loop.isWaiting)
+        rig.loop.search("s")
+        #expect(rig.loop.isWaiting)
+        await rig.until("the answer") { !rig.answers.isEmpty }
+        #expect(!rig.loop.isWaiting)
+        rig.loop.search("s")
+        #expect(rig.loop.isWaiting)
+        rig.loop.stop()
+        #expect(!rig.loop.isWaiting)
+        await rig.close()
+    }
+
     /// Off: no `traceId` goes to the core, and nothing is written.
     @Test func offSendsNothing() async {
         let rig = await Rig(traced: false)
