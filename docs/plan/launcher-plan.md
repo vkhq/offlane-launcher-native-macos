@@ -5228,7 +5228,24 @@ What the batches learned, newest last.
 - **Verified.** Linux (session): `swift build --target LauncherKit`, 432
   LauncherKit tests (2 new in `PanelDriverTests`: a burst of keys lays
   out only the last answer; an answer waits for a key already down).
-  Mac: MACRUN.
+  Mac: four rounds. 1,
+  [48866469387](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48866469387),
+  built and failed only the access view's snapshots (Esc is a wider
+  keycap than ⎋); the footers' ↵ stayed within tolerance. 2,
+  [48869273579](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48869273579),
+  recorded the goldens committed here (116: 107 px per ↵ where ↩ was, and
+  the access view's Esc), and measured the burst at 48 ms against a
+  30 ms budget that drew 12 new rows where the keystroke budget draws 2,
+  so the budget now holds the burst to the same key after a pause. 3,
+  [48871676631](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48871676631),
+  failed the two new driver tests on a race of their own (the core's
+  `launcher.state` answer to the show redrew during the burst); they now
+  wait for the show to settle. 4,
+  [48874020598](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48874020598),
+  green with every test against the committed goldens and every budget
+  met. `JobDriverTests.justFinishedIsAskedForAgainAsRunsEnd` timed out
+  once here under the whole suite's load (6.4 s against its 5 s wait) and
+  passed twice after: a timing test of its own, untouched by this batch.
 - **Pinned.** `CORE_PIN` v1.23.1 and `APP_PIN` `f1da8f1a` (the full commit,
   `f1da8f1a0ae6…`; `update-reference.sh` needs the full one, a short one
   isn't a ref it can fetch). v1.23.1's schema changes only its examples;
@@ -5276,8 +5293,16 @@ What the batches learned, newest last.
     next key already down, again only the last; an answer whose key
     never changes the text is laid out after the limit. The Mac's speed
     budgets gain a burst (8 words, keys 5 ms apart, the fake core 6 ms):
-    the last key to its rows drawn and how often the list was handed
-    something (MACBURST).
+    the last key to its rows drawn, beside the same key typed after a
+    pause with the same rows, and how often the list was handed
+    something. On run 4: the burst's last key median 30.6 ms (90th
+    32.8), after a pause 19.4 ms (90th 25.5), the list handed one answer
+    a burst in all 8 (before, one a key). The ~11 ms left is about one
+    key's gap and one answer's time: the last search is written once the
+    key before it has been taken. Not measured: the trace on the owner's
+    Mac with real keys (the runner's keys are `insertText`, which doesn't
+    go through the event queue, so `keyWaiting` isn't exercised there);
+    an owner check.
 - **(3) Why the core answers native in ~6 ms and Electron in ~1 ms.**
   Measured here against v1.23.1's own test server with its trace on
   (`OFFLANE_TRACE=launcher`), 12 queries: native sends `text` and `seq`
