@@ -29,25 +29,35 @@ struct ResultRows: View {
     var body: some View {
         let shown = model.shown
         let starts = shown.sections.reduce(into: [0]) { $0.append($0.last! + $1.items.count) }
+        let built = model.built ?? shown.rows.count
         VStack(alignment: .leading, spacing: 0) {
             if !shown.rows.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(shown.sections.enumerated()), id: \.offset) { place, section in
-                        if !section.heading.isEmpty { SectionHeading(text: section.heading) }
+                        if !section.heading.isEmpty, starts[place] < built { SectionHeading(text: section.heading) }
                         ForEach(Array(section.items.enumerated()), id: \.offset) { offset, item in
                             let index = starts[place] + offset
-                            ResultRow(
-                                item: item, index: index, active: index == shown.selected,
-                                numbers: shown.numbers, aliases: shown.aliases, count: shown.rows.count
-                            )
-                            .contentShape(Rectangle())
-                            .onContinuousHover { phase in
-                                if case .active = phase { model.hovered(index) }
+                            if index < built {
+                                ResultRow(
+                                    item: item, index: index, active: index == shown.selected,
+                                    numbers: shown.numbers, aliases: shown.aliases, count: shown.rows.count
+                                )
+                                .contentShape(Rectangle())
+                                .onContinuousHover { phase in
+                                    if case .active = phase { model.hovered(index) }
+                                }
+                                .onTapGesture { model.clicked(item) }
+                                // VoiceOver's press runs it, as a click does.
+                                .accessibilityAction { model.clicked(item) }
                             }
-                            .onTapGesture { model.clicked(item) }
-                            // VoiceOver's press runs it, as a click does.
-                            .accessibilityAction { model.clicked(item) }
                         }
+                    }
+                    // The rows not built yet (the next turn builds them):
+                    // their room, so what is under them stays put.
+                    if built < shown.rows.count {
+                        Color.clear
+                            .frame(height: model.unbuiltHeight)
+                            .accessibilityHidden(true)
                     }
                 }
                 // 8 pt at the sides (px-2) and under the last row (pb-1).

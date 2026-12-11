@@ -201,6 +201,29 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertEqual(calls.keys.count, 1, "an icon here already isn't asked for")
     }
 
+    /// New rows are built those in sight first, their room kept for the
+    /// rest, which the next turn builds; rows put back whole (a recorded
+    /// state, a show) are built at once, and the selection moving builds
+    /// nothing new.
+    func testNewRowsInSightFirst() async throws {
+        let model = ResultsModel()
+        model.update(Self.rows(40))
+        let built = try XCTUnwrap(model.built, "only some built at first")
+        XCTAssertLessThan(built, 40)
+        XCTAssertGreaterThan(Double(built) * PanelLayout.row, Double(model.viewport))
+        let rows = model.geometry.rows
+        XCTAssertEqual(Double(model.unbuiltHeight), rows[39].upperBound - rows[built - 1].upperBound, accuracy: 0.001)
+        for _ in 0..<100 where model.built != nil { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertNil(model.built, "the rest built on a later turn")
+        XCTAssertEqual(model.unbuiltHeight, 0)
+        var moved = Self.rows(40)
+        moved.selected = 3
+        model.update(moved)
+        XCTAssertNil(model.built, "the same rows: nothing to build")
+        model.show(Self.rows(5))
+        XCTAssertNil(model.built)
+    }
+
     func testCopiedPicturesAndColours() throws {
         let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='red'/></svg>"
         let url = "data:image/svg+xml;base64," + Data(svg.utf8).base64EncodedString()

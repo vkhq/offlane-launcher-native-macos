@@ -60,6 +60,14 @@ final class ResultsModel {
     /// hidden (it holds the rows kept for its next show meanwhile).
     @ObservationIgnored private(set) var speaking = true
 
+    /// How many rows are built, when not all: new rows are built those in
+    /// sight first, the rest on the next turn of the run loop, so a long
+    /// answer's first frame (and the key after it) doesn't wait for rows
+    /// below the fold. Nil: all.
+    private(set) var built: Int?
+    /// Counts the limits set, so an older one's rest isn't built over a newer.
+    @ObservationIgnored private var builtTurn = 0
+
     struct ScrollAsk: Equatable {
         var top: Double
         var count: Int
@@ -67,6 +75,7 @@ final class ResultsModel {
 
     /// New rows, notes or selection: the selected row is brought into sight.
     func show(_ new: ResultsShown) {
+        allBuilt()
         set(new)
         offset = new.scrollTop
         keepSelectedInView(force: true)
@@ -76,20 +85,57 @@ final class ResultsModel {
     /// was (at the top when the first row is selected, so its heading
     /// shows), the selected row brought into sight.
     func update(_ new: ResultsShown) {
+        let fresh = new.rows.map(\.id) != drawn.rows.map(\.id)
         set(new)
         if new.selected == 0 { offset = 0 }
         keepSelectedInView(force: new.selected == 0)
+        if fresh { buildInSightFirst() }
         if speaking { sayRow() }
+    }
+
+    /// New rows: only those in sight (and one more) now; the rest once
+    /// this turn's frame is committed.
+    private func buildInSightFirst() {
+        builtTurn += 1
+        let rows = geometry.rows
+        let bottom = offset + Double(viewport) + PanelLayout.row
+        let inSight = rows.firstIndex { $0.lowerBound >= bottom } ?? rows.count
+        let limit = max(inSight, drawn.selected + 1, 1)
+        guard limit < rows.count else {
+            built = nil
+            return
+        }
+        built = limit
+        let turn = builtTurn
+        AfterCommit.once { [weak self] in
+            // A turn of its own: the run loop wakes for it, and SwiftUI
+            // builds the rest then.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, builtTurn == turn else { return }
+                built = nil
+            }
+        }
+    }
+
+    /// The rows' total height below the last row built, kept as space so
+    /// what is under the rows stays in place; 0 when all are built.
+    var unbuiltHeight: CGFloat {
+        guard let built, built > 0 else { return 0 }
+        let rows = geometry.rows
+        guard built < rows.count, let last = rows.last else { return 0 }
+        return CGFloat(last.upperBound - rows[built - 1].upperBound)
     }
 
     /// Exactly as given, scroll included: for drawing a recorded state.
     func restore(_ new: ResultsShown) {
+        allBuilt()
         set(new)
         ask(new.scrollTop)
     }
 
     /// Back to nothing, as every hide leaves it; quiet until it shows.
     func reset() {
+        allBuilt()
         set(ResultsShown())
         ask(0)
         saidRow = nil
@@ -113,6 +159,11 @@ final class ResultsModel {
         guard speech.line != saidRow else { return }
         saidRow = speech.line
         announceRow(speech.line)
+    }
+
+    private func allBuilt() {
+        builtTurn += 1
+        built = nil
     }
 
     private func set(_ new: ResultsShown) {

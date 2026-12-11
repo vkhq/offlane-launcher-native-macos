@@ -226,6 +226,9 @@ extension PanelCoreTests {
                 delays[text] = 6
             }
         }
+        // Rows draw their apps' icons (the art says a row with an icon key
+        // shows it).
+        if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
         let core = try await start(FakeScenario(
             name: "burst", searches: searches, searchDelays: delays, icons: Self.appIcons(pool: pool)))
         let icons = IconStore.shared
