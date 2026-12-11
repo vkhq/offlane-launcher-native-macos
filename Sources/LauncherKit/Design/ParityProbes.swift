@@ -291,12 +291,40 @@ public struct ParityProbes: Sendable {
         }
         // As wide as the list less its sides (a side pane takes its share).
         let listWidth = probe("list").map { CGFloat($0.w) } ?? Look.panelWidth
-        for p in all("row") {
+        let rows = shown?.rows ?? []
+        for (index, p) in all("row").enumerated() {
             add(p, "left", .position, p.x, Look.listSide)
             add(p, "width", .size, p.w, listWidth - 2 * Look.listSide)
+            // A calculation the core gives a card: its own height, corner
+            // and ground, the field's where it isn't selected.
+            if rows.indices.contains(index), CalcCardLook.card(of: rows[index]) != nil {
+                add(p, "height", .size, p.h, Look.calcCardHeight)
+                radius(p, Look.calcCardRadius)
+                colour(p, "card ground", "background-color", index == shown?.selected ? L.Color.active : L.Color.field)
+                continue
+            }
             add(p, "height", .size, p.h, abs(p.h - Double(Look.answerHeight)) < 1 ? Look.answerHeight : Look.rowHeight)
             radius(p, Look.rowRadius)
             if p.colour("background-color") != nil { colour(p, "selected ground", "background-color", L.Color.active) }
+        }
+        // A card's parts: its halves' text centred in each half, the unit
+        // pills under them, the arrow's circle on the line between.
+        let cardRow = rows.firstIndex { CalcCardLook.card(of: $0) != nil }
+        let card = cardRow.flatMap { CalcCardLook.card(of: rows[$0]) }
+        for (index, p) in all("calc-text").enumerated() {
+            guard let card else { break }
+            let size = CalcCardLook.textSize(index == 0 ? card.left : card.right)
+            type(p, size == .large ? Look.Font.calcCard : size == .middle ? Look.Font.calcCardMiddle : Look.Font.calcCardLeast)
+        }
+        for p in all("calc-name") {
+            add(p, "height", .size, p.h, Look.calcName)
+            radius(p, Look.calcNameRadius)
+            colour(p, "ground", "background-color", L.Color.field)
+        }
+        for p in all("calc-arrow") {
+            add(p, "size", .size, p.w, Look.calcArrow)
+            add(p, "middle", .position, p.x + p.w / 2, listWidth / 2)
+            radius(p, Look.calcNameRadius)
         }
         // The bar.
         if let p = probe("footer-actions") {

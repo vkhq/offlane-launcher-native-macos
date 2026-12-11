@@ -1,0 +1,19 @@
+{
+ "title": "Money converted by the day's rates: the card, with the currencies named",
+ "state": {
+  "rates": {
+   "date": "2026-12-02",
+   "perEuro": {
+    "USD": 1.0857,
+    "INR": 90.512,
+    "GBP": 0.8412
+   }
+  }
+ },
+ "steps": [
+  {
+   "type": "100 usd to eur",
+   "settle": 200
+  }
+ ]
+}

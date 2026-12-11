@@ -114,6 +114,22 @@ final class SnapshotTests: XCTestCase {
     /// Units and operators coloured in the answer and what was typed.
     func testCalculatorUnits() async throws { try await launcher("35-calc-units") }
 
+    /// The calculator's card, as the Electron launcher's CalcCardView:
+    /// "6ft" with Feet and Meters under the halves, "to" soft; with a unit
+    /// asked for (→); a plain sum without pills; a sum grouped in India's
+    /// way; money with the currencies named. A colour in hex keeps its row.
+    func testCalculatorCards() async throws {
+        for name in ["58-calc-feet", "59-calc-feet-cm", "60-calc-sum", "61-calc-india", "62-calc-money", "63-calc-hex"] {
+            try await launcher(name)
+        }
+    }
+    /// The card when another row is selected: on the faint field ground.
+    func testCalculatorCardUnselected() async throws { try await launcher("64-calc-card-below") }
+    /// The card with the field holding the keys, its caret after "6ft".
+    func testCalculatorCardFocused() async throws {
+        try await launcher("58-calc-feet", variant: "caret", focused: true)
+    }
+
     /// The walkthrough's first two steps: a page in place of the search,
     /// with the hotkey's field, then Accessibility's button.
     func testWalkthroughPages() throws {
@@ -155,7 +171,7 @@ final class SnapshotTests: XCTestCase {
     func testAppsInactive() async throws { try await launcher("02-saf", isKey: false) }
     /// "rep": apps, then Files.
     func testAppsThenFiles() async throws { try await launcher("03-rep") }
-    /// The calculator's answer, large.
+    /// The calculator's answer: a sum, drawn as its card.
     func testCalculator() async throws { try await launcher("04-calc") }
     /// ⌘ held: ⌘1…⌘9 in the kind's place.
     func testCommandHeld() async throws { try await launcher("05-command-held") }

@@ -1,0 +1,12 @@
+{
+ "title": "The calculator's card when another row is selected: its faint ground",
+ "steps": [
+  {
+   "type": "6ft",
+   "settle": 200
+  },
+  {
+   "press": "ArrowDown"
+  }
+ ]
+}

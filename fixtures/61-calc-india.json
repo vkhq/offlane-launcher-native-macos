@@ -1,0 +1,17 @@
+{
+ "title": "A sum in India's way of grouping digits: the card",
+ "state": {
+  "locale": "en-IN",
+  "numbers": {
+   "decimal": ".",
+   "group": ",",
+   "locale": "en-IN"
+  }
+ },
+ "steps": [
+  {
+   "type": "99999+1",
+   "settle": 200
+  }
+ ]
+}

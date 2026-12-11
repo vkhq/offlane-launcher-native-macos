@@ -19,6 +19,11 @@ export const PROBES = [
   ['row', '#launcher-results [role=option]', true],
   ['row-icon', '#launcher-results [role=option] > :first-child', true],
   ['row-kind', '#launcher-results [role=option] > :last-child', true],
+  // A calculation drawn as a card: each half's text, the pill naming its
+  // unit, and the circle with the arrow between the halves.
+  ['calc-text', '#launcher-results [role=option] span.font-semibold.truncate', true],
+  ['calc-name', '#launcher-results [role=option] span.h-launcher-calc-name', true],
+  ['calc-arrow', '#launcher-results [role=option] span.size-launcher-calc-arrow', true],
   ['note', 'div.overflow-y-auto > p', true],
   // The footer.
   ['said', 'span[role=status] > span'],
