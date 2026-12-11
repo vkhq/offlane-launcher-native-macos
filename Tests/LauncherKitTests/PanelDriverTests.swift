@@ -51,6 +51,17 @@ struct PanelDriverTests {
             shown: .init(search: .init(sections: [ResultSection(heading: "Suggestions", items: [row("Finder")])])))
     }
 
+    /// The show's answers all in (the state's comes after the rows, and is
+    /// drawn too), nothing more coming.
+    private static func settled(_ rig: DriverRig) async {
+        await rig.until("the show told") { await rig.requests(Contract.Methods.Shown.name).count == 1 }
+        var count = -1
+        while count != rig.drawn.count {
+            count = rig.drawn.count
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+    }
+
     /// A burst of keys 5 ms apart, each answered after the next has gone
     /// down: no key hands the list anything (the rows and the selection
     /// stay until an answer), and only the last text's answer is laid out.
@@ -59,6 +70,7 @@ struct PanelDriverTests {
         let rig = await DriverRig(Self.burst(word, delayMs: 400))
         rig.driver.showing()
         await rig.until("the suggestions") { rig.titles == ["Finder"] }
+        await Self.settled(rig)
         let before = rig.drawn.count
         for end in 1...word.count {
             rig.driver.edited(String(word.prefix(end)))
@@ -89,6 +101,7 @@ struct PanelDriverTests {
         rig.driver.keyWaitMs = 60_000
         rig.driver.showing()
         await rig.until("the suggestions") { rig.titles == ["Finder"] }
+        await Self.settled(rig)
         let before = rig.drawn.count
         for end in 1...word.count {
             let text = String(word.prefix(end))
