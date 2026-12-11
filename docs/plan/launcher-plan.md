@@ -5143,7 +5143,16 @@ What the batches learned, newest last.
 - **Verified.** Linux (session): `swift build --target LauncherKit`, 430
   LauncherKit tests (10 new in `FileAccessRulesTests` and
   `FileAccessDriverTests`), the probe checks of every recorded state, the
-  new access-view probes among them. Mac: MACROUNDS
+  new access-view probes among them. Mac: four rounds. 1,
+  [48830829025](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48830829025),
+  built and failed only the snapshots of changed and new states, whose
+  sheets showed a note sitting too low (fixed); 2 cancelled (recording
+  from before that fix); 3,
+  [48833585914](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48833585914),
+  recorded the goldens committed here (its one failure, the drag test's
+  timing on a slow runner, is the known one); 4,
+  [48835239034](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48835239034),
+  green with every test comparing against the committed goldens.
 - **Pinned.** `CORE_PIN` v1.23.0 and `APP_PIN` `a6213f6` (the full commit,
   `a6213f649102…`), by the two scripts. v1.23.0's schema adds the files
   view's access (`NativeSearchAnswer.access`, `FileAccessView`,
