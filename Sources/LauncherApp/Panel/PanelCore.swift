@@ -70,6 +70,15 @@ final class PanelCore {
         }
     }
 
+    /// Whether a key has gone down that the app hasn't taken yet (typing
+    /// faster than the main thread keeps up): the queue is looked at, as a
+    /// tracking loop looks at it, without taking anything from it or
+    /// waiting. Only while the panel has the keys.
+    private func keyWaiting() -> Bool {
+        guard panel.panel.isKeyWindow else { return false }
+        return NSApp.nextEvent(matching: .keyDown, until: .distantPast, inMode: .eventTracking, dequeue: false) != nil
+    }
+
     /// When the key that made the field's edit went down, in epoch ms; nil
     /// when the edit didn't come from a key (dictation, a menu's Paste).
     private static func keyAt() -> Double? {
@@ -241,6 +250,9 @@ final class PanelCore {
             MainActor.assumeIsolated { driver?.pointer(x: Double(at.x), y: Double(at.y)) }
             return event
         }
+        // An answer that comes while a newer key is already down waits for
+        // it (`keyWaiting`).
+        driver.keyWaiting = { [weak self] in self?.keyWaiting() ?? false }
     }
 
     /// The views' driver joined to the panel: what it has drawn, a row of

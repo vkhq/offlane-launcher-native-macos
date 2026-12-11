@@ -37,6 +37,86 @@ struct PanelDriverTests {
         await rig.close()
     }
 
+    /// The rows each prefix of `word` finds, one distinct row each.
+    private static func burst(_ word: String, delayMs: Int) -> FakeScenario {
+        var searches: [String: SearchAnswer] = [:]
+        var delays: [String: Int] = [:]
+        for end in 1...word.count {
+            let text = String(word.prefix(end))
+            searches[text] = .init(sections: [ResultSection(heading: "Found", items: [row("row \(text)")])])
+            delays[text] = delayMs
+        }
+        return FakeScenario(
+            name: "burst", searches: searches, searchDelays: delays,
+            shown: .init(search: .init(sections: [ResultSection(heading: "Suggestions", items: [row("Finder")])])))
+    }
+
+    /// A burst of keys 5 ms apart, each answered after the next has gone
+    /// down: no key hands the list anything (the rows and the selection
+    /// stay until an answer), and only the last text's answer is laid out.
+    @Test func aBurstOfKeysLaysOutOnlyTheLast() async throws {
+        let word = "safari"
+        let rig = await DriverRig(Self.burst(word, delayMs: 400))
+        rig.driver.showing()
+        await rig.until("the suggestions") { rig.titles == ["Finder"] }
+        let before = rig.drawn.count
+        for end in 1...word.count {
+            rig.driver.edited(String(word.prefix(end)))
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(rig.drawn.count == before, "a key handed the list something: \(rig.drawn.dropFirst(before).map(\.query))")
+        await rig.until("safari's row") { rig.titles == ["row safari"] }
+        try await Task.sleep(for: .milliseconds(60))
+        let after = rig.drawn.dropFirst(before)
+        #expect(after.map(\.query) == [word], "laid out: \(after.map(\.query))")
+        #expect(after.allSatisfy { $0.rows.map(\.title) == ["row safari"] })
+        // Each search but the last was cancelled, and the core told.
+        #expect(await rig.requests(Contract.Methods.NativeSearch.name).count >= word.count)
+        #expect(await rig.requests(Contract.Connection.cancelMethod).count >= word.count - 1)
+        await rig.close()
+    }
+
+    /// Answers quicker than the keys, while each next key is already down
+    /// (the main thread busy, as typing fast on a Mac): an answer waits for
+    /// the key and goes with it, so again only the last is laid out. With
+    /// no key waiting an answer is laid out at once; with one that never
+    /// comes, after the wait's limit.
+    @Test func anAnswerWaitsForAKeyAlreadyDown() async throws {
+        let word = "safari"
+        let rig = await DriverRig(Self.burst(word, delayMs: 1))
+        var down = false
+        rig.driver.keyWaiting = { down }
+        rig.driver.keyWaitMs = 60_000
+        rig.driver.showing()
+        await rig.until("the suggestions") { rig.titles == ["Finder"] }
+        let before = rig.drawn.count
+        for end in 1...word.count {
+            let text = String(word.prefix(end))
+            let asked = await rig.requests(Contract.Methods.NativeSearch.name).count
+            down = end < word.count
+            rig.driver.edited(text)
+            // Its answer is in, and waits for the next key.
+            await rig.until("\(text) asked") { await rig.requests(Contract.Methods.NativeSearch.name).count > asked }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        await rig.until("safari's row") { rig.titles == ["row safari"] }
+        let after = rig.drawn.dropFirst(before)
+        #expect(after.map(\.query) == [word], "laid out: \(after.map(\.query))")
+
+        // A key down that never changes the text: the answer is laid out
+        // anyway, once the wait is over.
+        rig.driver.keyWaitMs = 100
+        down = true
+        let start = Date()
+        rig.driver.edited("saf")
+        await rig.until("saf's row") { rig.titles == ["row saf"] }
+        #expect(Date().timeIntervalSince(start) * 1000 >= rig.driver.keyWaitMs - 10)
+        down = false
+        rig.driver.edited("sa")
+        await rig.until("sa's row") { rig.titles == ["row sa"] }
+        await rig.close()
+    }
+
     /// Typed fast, with files coming late: the rows are the last text's, in
     /// the core's order; once ↓ has chosen a row, the files arriving above
     /// it don't move the selection off it.

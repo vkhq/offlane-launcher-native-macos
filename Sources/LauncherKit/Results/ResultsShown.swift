@@ -60,3 +60,13 @@ public struct ResultsShown: Codable, Sendable, Equatable {
     /// Every row, in order across sections.
     public var rows: [Item] { sections.flatMap(\.items) }
 }
+
+extension ResultsShown {
+    /// Whether this draws the same as `other`: the same but for what is
+    /// typed, which the list doesn't draw (the field has it).
+    public func drawsSame(as other: ResultsShown) -> Bool {
+        var one = self
+        one.query = other.query
+        return one == other
+    }
+}

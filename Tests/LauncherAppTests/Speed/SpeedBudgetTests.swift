@@ -158,6 +158,54 @@ extension PanelCoreTests {
         XCTAssertLessThan(Self.percentile(times, 0.5), 12, "keystroke to first chunk over budget: \(Self.say(times))")
     }
 
+    /// A burst of keys 5 ms apart, the core taking 6 ms to answer each:
+    /// the last key to its rows drawn (median under 30 ms, as one key after
+    /// a pause), and the list handed something only for answers, not per
+    /// key (at most two a burst: an answer can land between two keys).
+    func testBudgetBurstOfKeys() async throws {
+        try budgetsOnly()
+        let words = ["safari", "preview", "reminders", "terminal", "calendar", "messages", "contacts", "keychain"]
+        var searches: [String: SearchAnswer] = [:]
+        var delays: [String: Int] = [:]
+        for word in words {
+            for end in 1...word.count {
+                let text = String(word.prefix(end))
+                searches[text] = .init(sections: [
+                    ResultSection(heading: "Found", items: (1...12).map { Self.row("\(text) \($0)") }),
+                ])
+                delays[text] = 6
+            }
+        }
+        _ = try await start(FakeScenario(name: "burst", searches: searches, searchDelays: delays))
+        var handed = 0
+        let inner = joined.driver.onChange
+        joined.driver.onChange = { handed += 1; inner($0) }
+        var times: [Double] = []
+        var counts: [Int] = []
+        for word in words {
+            controller.show()
+            let editor = try XCTUnwrap(editor, "the field isn't being edited")
+            try await Task.sleep(for: .milliseconds(100))
+            drawNow()
+            handed = 0
+            var start = ContinuousClock.now
+            for (at, character) in word.enumerated() {
+                start = ContinuousClock.now
+                editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
+                if at < word.count - 1 { try await Task.sleep(for: .milliseconds(5)) }
+            }
+            let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
+            times.append(try XCTUnwrap(drawn, "no rows for \(word)"))
+            try await Task.sleep(for: .milliseconds(30))
+            counts.append(handed)
+            controller.hide()
+            try await eventually("hidden") { !self.controller.panel.isVisible }
+        }
+        Self.record("burst of keys 5 ms apart, last key to its rows drawn: \(Self.say(times)); handed to the list per burst: \(counts) (budget: median under 30 ms, at most 2 a burst)")
+        XCTAssertLessThan(Self.percentile(times, 0.5), 30, "a burst's last key over budget: \(Self.say(times))")
+        XCTAssertLessThanOrEqual(counts.max() ?? 0, 2, "the list was handed something per key: \(counts)")
+    }
+
     /// 500 rows scrolled a frame at a time, each frame laid out and drawn
     /// within 1/120 s: no more than one frame in twenty over.
     func testBudgetScrolling500Rows() async throws {

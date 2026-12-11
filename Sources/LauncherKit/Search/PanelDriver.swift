@@ -131,6 +131,17 @@ public final class PanelDriver {
     /// Said to VoiceOver as the keys move between that view's buttons.
     public var onAccessSaid: (String) -> Void = { _ in }
 
+    /// Whether a key has gone down that the panel hasn't taken yet (the app
+    /// asks the system): an answer that comes meanwhile waits for it, as
+    /// that key will most likely make it moot. Nil-like by default: never.
+    public var keyWaiting: () -> Bool = { false }
+    /// How long an answer waits for keys still to come before it is laid
+    /// out anyway (ms), and how often it looks again.
+    public var keyWaitMs = 100.0
+    static let keyWaitStepMs = 2
+    /// The answer waiting for a key, if any.
+    private var waitingAnswer: Task<Void, Never>?
+
     /// What effects the core starts itself say while the panel isn't up
     /// (an item's hotkey, a timer): a note, for a small notice of its own.
     public var onNotice: (String) -> Void = { _ in }
@@ -238,6 +249,8 @@ public final class PanelDriver {
     public func hidden() {
         showTurn += 1
         search.stop()
+        waitingAnswer?.cancel()
+        waitingAnswer = nil
         actionsCall.stop()
         timer?.cancel()
         timer = nil
@@ -476,8 +489,30 @@ public final class PanelDriver {
         if isShown { search.refetch() }
     }
 
+    /// An answer for what is typed: laid out at once, unless a key is
+    /// already down that the panel hasn't taken (typing fast, the main
+    /// thread busy). Then it waits for that key, and goes if the key
+    /// changed the text; it is laid out if the text stays, or after
+    /// `keyWaitMs` whatever comes.
     private func take(_ found: SearchLoop.Answer) {
+        waitingAnswer?.cancel()
+        waitingAnswer = nil
         guard found.text == presentation.query else { return }
+        guard keyWaiting() else { return lay(found) }
+        let until = now() + keyWaitMs
+        waitingAnswer = Task { @MainActor [weak self] in
+            while let self, self.keyWaiting(), self.now() < until {
+                try? await Task.sleep(for: .milliseconds(Self.keyWaitStepMs))
+                if Task.isCancelled { return }
+            }
+            guard let self, !Task.isCancelled else { return }
+            self.waitingAnswer = nil
+            guard found.text == self.presentation.query, found.search.seq == self.search.seq else { return }
+            self.lay(found)
+        }
+    }
+
+    private func lay(_ found: SearchLoop.Answer) {
         answer = found.search
         // Slim, no row shows: none is there for the keys either.
         let rows = slim ? [] : found.search.sections.flatMap(\.items)
@@ -717,10 +752,19 @@ public final class PanelDriver {
     public func edited(_ text: String, keyAt: Double? = nil) {
         guard text != presentation.query else { return }
         laterHide.key()
+        // An answer waiting for this key is moot now.
+        waitingAnswer?.cancel()
+        waitingAnswer = nil
+        let before = shown
+        let wasSlim = slim
         search.keyAt = keyAt
         perform(presentation.edited(text, at: now()), typed: true)
         search.keyAt = nil
-        changed()
+        // Until the new text's answer comes, the rows, the selection and
+        // the footer stay as they were: when nothing drawn changed (the
+        // first row was selected already, the panel as slim as it was),
+        // nothing is handed on, so a key costs the list nothing.
+        if slim == wasSlim, before.drawsSame(as: shown) { schedule() } else { changed() }
     }
 
     /// Whether the panel takes `key` from the field (the field keeps the

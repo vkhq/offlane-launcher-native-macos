@@ -129,6 +129,9 @@ public final class SearchLoop {
     /// one for the latest search.
     public func take(event topic: String, data: JSONValue) {
         guard topic == SearchAnswer.topic else { return }
+        // A part for an older search is left before it is decoded: a newer
+        // key made it moot.
+        if let partSeq = data.objectValue?["seq"]?.safeInteger, partSeq != seq { return }
         guard let found = try? data.decode(SearchAnswer.self) else {
             ContractLog.note("\(topic) without a whole answer, left alone")
             return
