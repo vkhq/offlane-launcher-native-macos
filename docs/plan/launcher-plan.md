@@ -1235,7 +1235,7 @@ every row of section 9. `[owner]`
 | 31 ✅ | `CORE_PIN` v1.20.7 and `APP_PIN` offlane-app `f60415a`; the wire types regenerated from v1.20.7's schema, the codec checked against its golden frames and recorded session. Then one fix found by counting jobs on an installed Mac. **⇥ holds a file.** The core puts "Hold ⇥" in the footer of every row whose file ⇥ can hold (a file, an output, a finished run that offers `hold`; not a folder), but `KeyRules.tabStep` acts only on rows that offer `fill`, so ⇥ and the footer's Hold button (which sends ⇥) do nothing. Keep `fill` first; otherwise, when the selected row's footer from the core has an entry whose keys are exactly `["⇥"]`, ⇥ calls `launcher.hold` with `{ ids: [row id] }` and shows the held state from its answer, as a drop does (`PanelDriver.hold`); an error is said in the footer. ⇧⇥ and key repeats still do nothing, and in a form ⇥ still moves between fields. Rows with no ⇥ entry keep the keys in the field. Tests: the step for a `fill` row, a row with a ⇥ footer entry, a folder row with none, ⇧⇥; the driver sends `launcher.hold` with the row's id and draws the held chip from the answer; the footer's Hold button does the same. Version 0.7.4; tag it when green (see Batch 31 in Native findings) | Core release v1.20.7 |
 | 32 ✅ | Alongside batch 31, on its own branch from `main`; no version change (0.7.4 comes with batch 31), no new pins. One fix found by counting jobs on an installed Mac. **The held chip stays after the core lets go.** Hold a video, run Compress Video's Adjust (⌘↵): the tool takes the file and the core lets go of it, publishing `launcher:held` with `null`; the core's next answers are for nothing held, but the chip still shows the file. In `PanelDriver.event`, `if let state = try? data.decode(Contract.HeldState?.self) { hold(state) }` never calls `hold(nil)`: `try?` flattens the optional, so a `null` is skipped like a failed decode. Make `null` call `hold(nil)`, a `HeldState` call `hold(state)`, and anything that fails to decode leave the chip as it is (and log it). Look for the same `try? …decode(X?.self)` shape on other topics and fix each that has the same fault. Tests: the event with `null` clears the chip; with a state, shows it; with bad data, keeps it | — |
 | 33 ✅ | No new pins. One fix found by updating Offlane with Homebrew on an installed Mac. **Nothing is started from a bundle being replaced.** During `brew upgrade` the old launcher, still running, found no core and started one from the bundle being swapped (it ran 1.5 s), then started the app from it (it trapped in Electron's start), then saw its own new version and started the new launcher, which macOS ended moments later as Homebrew put the quarantine attribute on the new bundle. Before the launcher starts the core (`SocketChannel`'s core start), Offlane (`OfflaneApp.open`, the other `openApplication` calls in `AppEffects`) or its own new copy (`Relaunch.openNewCopy`), it waits until the bundle is whole: `CFBundleVersion` of Offlane.app and of the launcher unchanged, and the bundle's signature valid (`PeerCheck.checkBundle` for Offlane.app, the same check for the launcher's own bundle), both holding for 3 s in a row, checked every 0.5 s for up to 60 s. Then it starts. If what it started has ended within 10 s (the core: no connection and its process gone; the app or the new copy: its process gone), it waits for a whole bundle again and tries again, up to 3 times in all; then it logs the reason once and waits for the next hotkey, menu bar click or connection loss before trying again. Log each wait and retry in one line. Keep the logic in LauncherKit (a `StartGate` that takes the clock, the bundle reads and the process checks as dependencies) so it is tested without a bundle. Tests: a version that changes during the wait restarts the 3 s; a bad signature holds the start; a start that ends at once is tried again, at most 3 times; a start that lives past 10 s isn't; the 60 s limit. Version 0.7.5; tag it when green | — |
-| 34 | `CORE_PIN` v1.22.1 and `APP_PIN` offlane-app `8b18fb0`; the wire types regenerated from v1.22.1's schema, the codec checked against its golden frames and recorded session. **The calculator's answer as a card.** The core now sends `calc.card` on the `calc:answer` item (`CalcCard`: `left` and `right` span lists, optional `leftName` and `rightName`) and a new span kind `connector` (to, in, as, →). When `card` is there, draw the row as the Electron launcher's `CalcCardView` in the pinned `ResultList.tsx` and `launcher.css` (tokens `--…calc-card…`): a taller row with the selected or faint card fill and the card radius; two halves of equal width; a 1 px divider down the middle with `→` in a small circle on it; each half's text centred, large and semibold, every span in the ink colour except `connector` spans in the soft colour and operators in the calc operator colour; text that doesn't fit shrinks through the same three sizes, then truncates; under each half, centred, a pill with its name (only when either name is there). No icon tile and no kind label. Without `card`, the row stays as it is (times, dates, colours). The card is one accessibility element whose label reads like Electron's `cardLabel` ("6 feet to meter equals 1.8288 meters"), with the row's role and selected state. ↵ copies as now (`copy-result`). Row measuring, scrolling and keyboard moves know the card's height. Goldens beside the Electron ones for `6ft`, `6ft to cm`, `2+2`, `99999+1` in en-IN, `100 usd to eur`, and `#ff0000` (stays a row); focused panel included. Version 0.8.0; tag it when green (see Batch 34 in Native findings) | Core release v1.22.1 |
+| 34 ✅ | `CORE_PIN` v1.22.1 and `APP_PIN` offlane-app `8b18fb0`; the wire types regenerated from v1.22.1's schema, the codec checked against its golden frames and recorded session. **The calculator's answer as a card.** The core now sends `calc.card` on the `calc:answer` item (`CalcCard`: `left` and `right` span lists, optional `leftName` and `rightName`) and a new span kind `connector` (to, in, as, →). When `card` is there, draw the row as the Electron launcher's `CalcCardView` in the pinned `ResultList.tsx` and `launcher.css` (tokens `--…calc-card…`): a taller row with the selected or faint card fill and the card radius; two halves of equal width; a 1 px divider down the middle with `→` in a small circle on it; each half's text centred, large and semibold, every span in the ink colour except `connector` spans in the soft colour and operators in the calc operator colour; text that doesn't fit shrinks through the same three sizes, then truncates; under each half, centred, a pill with its name (only when either name is there). No icon tile and no kind label. Without `card`, the row stays as it is (times, dates, colours). The card is one accessibility element whose label reads like Electron's `cardLabel` ("6 feet to meter equals 1.8288 meters"), with the row's role and selected state. ↵ copies as now (`copy-result`). Row measuring, scrolling and keyboard moves know the card's height. Goldens beside the Electron ones for `6ft`, `6ft to cm`, `2+2`, `99999+1` in en-IN, `100 usd to eur`, and `#ff0000` (stays a row); focused panel included. Version 0.8.0; tag it when green (see Batch 34 in Native findings) | Core release v1.22.1 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1855,7 +1855,7 @@ for a failing Mac run.
 
 - **Batch 33** (tag `v0.7.5` from `main` after merge, in Offlane v1.3.7). **An update starts nothing from a half-replaced bundle.** With the native launcher up, `brew upgrade --cask offlane`: no crash report appears, the launcher's log shows it waited for a whole bundle before starting anything, and afterwards one core, the new launcher and nothing from the old version are running. The old launcher stays up until the new one has run 10 s, then goes. Also: Open Offlane from the "can't reach Offlane" notice opens it after about 3 s.
 
-- **Batch 34** (tag `v0.8.0` from `main` after merge). **The calculator card.** Type `6ft`: a card "6 ft to meter | 1.8288 m" with Feet and Meters pills, `to` dimmed, the rest white, as in the Electron launcher. `100 usd to eur` shows US Dollars and Euros. `#ff0000` keeps its row.
+- **Batch 34** (tag `v0.8.0` from `main` after merge). **The calculator card.** Type `6ft`: a card "6 ft to meter | 1.8288 m" with Feet and Meters pills, `to` dimmed, the rest white, as in the Electron launcher. `100 usd to eur` shows US Dollars and Euros. `#ff0000` keeps its row. With VoiceOver, the card is read as one: "6 Feet to meter equals 1.8288 Meters", then "Copy Answer"; ↵ copies 1.8288 m. With rows under the card, ↓ and the pointer select them where they are drawn (the list knows the card is taller).
 
 ---
 
@@ -5021,6 +5021,70 @@ What the batches learned, newest last.
   names (any app); they aren't gated. Only `openOfflane` starts Offlane.
 - **Version 0.7.5** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.7.5` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook (8.28.0).
+
+**Batch 34 (core v1.22.1, app `8b18fb0`, the calculator's card), 11 Dec 2026**
+
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 411
+  LauncherKit tests (5 new in `CalcCardTests`), the probe checks of every
+  recorded state. Mac: RUNS_PLACEHOLDER
+- **Pinned.** `CORE_PIN` v1.22.1 and `APP_PIN` `8b18fb0` (the full
+  commit, `8b18fb0d0d8d…`: offlane-app can't be fetched by a short hash),
+  by the two scripts. v1.22.1's schema adds only `CalcParts.card`
+  (`CalcCard`: `left`, `right`, `leftName`, `rightName`) and the span kind
+  `connector`; the regenerated contract has both. The codec passes
+  v1.22.1's golden frames and recorded session. The Electron page gained
+  the card (ResultList.tsx, calcSpans.ts), its tokens
+  (`--text-launcher-calc-card*`, `--spacing-launcher-calc-*`), and money
+  answered in the page from main's `rates` (the core answers it for this
+  launcher, so nothing here).
+- **The card.** `CalcCardLook` (LauncherKit) is calcSpans.ts's rules:
+  `card(of:)` (both halves parts of known kinds, at most 400, the answer
+  joined the title, what was worked out the subtitle or its start before
+  a space, names only when a short line of words), `label` ("6 Feet to
+  meter equals 1.8288 Meters": Electron's `cardLabel` capitalises the
+  names, so the plan's "6 feet … meters" reads as the core's names do),
+  `textSize` (26, 22, 18 by length: 18 and 22 code points, then "…"), and
+  the card's colours (units in the ink, connector soft, operators in
+  theirs). All of it is checked against the reference's own functions
+  through new cases in `golden/keys.json` (`calcCards`, `cardSizes`, two
+  more `calcSpans`). A row's line now draws `connector` parts soft.
+  `CalcCardRow` (LauncherApp) draws it: 112 pt, px-4, the card's 10 pt
+  continuous corner, the field's ground or the active white; two equal
+  halves, text centred and semibold over the unit pill (18 pt, caption
+  medium soft on the field's grey, kept as room where only the other half
+  has a name); a 1 pt line between with → (small, soft) in a 24 pt ring.
+  No tile, no kind. Without a card the row is as before (`#ff0000`).
+- **Measured, scrolled, read.** `RowLook.height(of:)` gives the card's
+  height to `ListGeometry`, so the list's height, keeping the selected
+  row in sight, ↑↓, page keys and the pointer's row all know it.
+  `RowSpeech` for a card: the label as above, its place as the value,
+  "Copy Answer" as the hint when ↵ copies (Electron's
+  `aria-description`), one element with the row's button role and
+  selected state. ↵ is unchanged (`copy-result`).
+- **Looked at.** States 58–64 captured from the Electron page (61 and 62
+  set `locale`, `numbers` and the day's `rates` in the fixture's `state`;
+  64 has the card unselected; 04 and 35 recaptured, as a sum and a sum of units are cards
+  now). New probes `calc-text`, `calc-name` and `calc-arrow` check the
+  sizes, pill height, ring size and place and grounds within tolerance;
+  the row's probe knows a card's height, corner and ground. Goldens for
+  58 (and focused, with its caret), 59–64, and 04 and 35 redrawn, looked
+  at beside the Electron shots: same layout, text, pills and colours.
+- **Gaps.** The Electron ring is `rounded-launcher-pill-css` with
+  `squircle` on a square box, which draws a rounded square; macOS's
+  continuous corner can't go past half the box, so the native ring is a
+  round one. And a ring or pill stroked with a radius over half its box
+  drew stubs where the straight sides would be: fixed for the card's ring
+  (radius at most half of what is stroked); the footer's pills
+  (`PillBackground`, `Capsule(style: .continuous)` stroked) show the
+  same faint stubs at their ends in the goldens, left for a later batch.
+  The card's full text as a tooltip on hover (Electron's `title`) isn't
+  drawn.
+- **Snapshots.** A focused snapshot now puts the caret after what was
+  typed, as typing leaves it (taking the keys selected the whole text).
+- **Version 0.8.0** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.8.0` from `main` after merge.
 - **This container.** `gitleaks` installed by hand again for the commit
   hook (8.28.0).
 
