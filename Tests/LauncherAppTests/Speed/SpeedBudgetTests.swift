@@ -159,9 +159,10 @@ extension PanelCoreTests {
     }
 
     /// A burst of keys 5 ms apart, the core taking 6 ms to answer each:
-    /// the last key to its rows drawn (median under 30 ms, as one key after
-    /// a pause), and the list handed something only for answers, not per
-    /// key (at most two a burst: an answer can land between two keys).
+    /// the last key to its rows drawn, beside the same last key typed after
+    /// a pause (the burst's median within 15 ms of the pause's), and the
+    /// list handed something only for answers, not per key (at most two a
+    /// burst: an answer can land between two keys).
     func testBudgetBurstOfKeys() async throws {
         try budgetsOnly()
         let words = ["safari", "preview", "reminders", "terminal", "calendar", "messages", "contacts", "keychain"]
@@ -181,7 +182,25 @@ extension PanelCoreTests {
         let inner = joined.driver.onChange
         joined.driver.onChange = { handed += 1; inner($0) }
         var times: [Double] = []
+        var paused: [Double] = []
         var counts: [Int] = []
+        // The last key after a pause: the rows for all but it drawn first.
+        for word in words {
+            controller.show()
+            let editor = try XCTUnwrap(editor, "the field isn't being edited")
+            try await Task.sleep(for: .milliseconds(100))
+            let head = String(word.dropLast())
+            editor.insertText(head, replacementRange: NSRange(location: NSNotFound, length: 0))
+            try await eventually("\(head)'s rows") { self.titles.first == "\(head) 1" }
+            try await Task.sleep(for: .milliseconds(100))
+            drawNow()
+            let start = ContinuousClock.now
+            editor.insertText(String(word.last!), replacementRange: NSRange(location: NSNotFound, length: 0))
+            let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
+            paused.append(try XCTUnwrap(drawn, "no rows for \(word)"))
+            controller.hide()
+            try await eventually("hidden") { !self.controller.panel.isVisible }
+        }
         for word in words {
             controller.show()
             let editor = try XCTUnwrap(editor, "the field isn't being edited")
@@ -201,8 +220,8 @@ extension PanelCoreTests {
             controller.hide()
             try await eventually("hidden") { !self.controller.panel.isVisible }
         }
-        Self.record("burst of keys 5 ms apart, last key to its rows drawn: \(Self.say(times)); handed to the list per burst: \(counts) (budget: median under 30 ms, at most 2 a burst)")
-        XCTAssertLessThan(Self.percentile(times, 0.5), 30, "a burst's last key over budget: \(Self.say(times))")
+        Self.record("burst of keys 5 ms apart, last key to its rows drawn: \(Self.say(times)); the same key after a pause: \(Self.say(paused)); handed to the list per burst: \(counts) (budget: the burst's median within 15 ms of the pause's, at most 2 a burst)")
+        XCTAssertLessThan(Self.percentile(times, 0.5), Self.percentile(paused, 0.5) + 15, "a burst's last key over budget: \(Self.say(times)) against \(Self.say(paused))")
         XCTAssertLessThanOrEqual(counts.max() ?? 0, 2, "the list was handed something per key: \(counts)")
     }
 
