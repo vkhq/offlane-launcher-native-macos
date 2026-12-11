@@ -5028,7 +5028,13 @@ What the batches learned, newest last.
 
 - **Verified.** Linux (session): `swift build --target LauncherKit`, 411
   LauncherKit tests (5 new in `CalcCardTests`), the probe checks of every
-  recorded state. Mac: RUNS_PLACEHOLDER
+  recorded state. Mac: five rounds. 1, a compile error (a row's view
+  needed `@ViewBuilder`); 2 and 3 green, recording, with the ring and the
+  focused shot's caret to fix; 4 recorded the goldens committed here
+  (its first try failed three round-trip timings on a slow runner, green
+  on its re-run); 5,
+  [48762474016](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48762474016),
+  green with every test comparing against the committed goldens.
 - **Pinned.** `CORE_PIN` v1.22.1 and `APP_PIN` `8b18fb0` (the full
   commit, `8b18fb0d0d8d…`: offlane-app can't be fetched by a short hash),
   by the two scripts. v1.22.1's schema adds only `CalcParts.card`
@@ -5071,16 +5077,19 @@ What the batches learned, newest last.
   the row's probe knows a card's height, corner and ground. Goldens for
   58 (and focused, with its caret), 59–64, and 04 and 35 redrawn, looked
   at beside the Electron shots: same layout, text, pills and colours.
-- **Gaps.** The Electron ring is `rounded-launcher-pill-css` with
-  `squircle` on a square box, which draws a rounded square; macOS's
-  continuous corner can't go past half the box, so the native ring is a
-  round one. And a ring or pill stroked with a radius over half its box
-  drew stubs where the straight sides would be: fixed for the card's ring
-  (radius at most half of what is stroked); the footer's pills
-  (`PillBackground`, `Capsule(style: .continuous)` stroked) show the
-  same faint stubs at their ends in the goldens, left for a later batch.
+- **The ring.** The Electron ring is `rounded-launcher-pill-css` with
+  `squircle` on a 24 px square: a squircle reaching half its side. A
+  continuous corner at half the box draws stubs where the sides would
+  be, so the native ring takes the radius that covers the same reach
+  (`Look.calcArrowRadius`: half the box over the `-css` scale, 1.4), and
+  its probe compares the page's radius as drawn. Side by side the two
+  rings match.
+- **Gaps.** The footer's pills (`PillBackground`,
+  `Capsule(style: .continuous)` stroked) show the same faint stubs at
+  their ends in every golden: not from this batch, left for a later one.
   The card's full text as a tooltip on hover (Electron's `title`) isn't
-  drawn.
+  drawn. A recorded render of 41-keys wrapped one line differently on one
+  runner (the other runs matched the golden); not committed.
 - **Snapshots.** A focused snapshot now puts the caret after what was
   typed, as typing leaves it (taking the keys selected the whole text).
 - **Version 0.8.0** (`LauncherKit.version`, the hello in `wire.json`).
