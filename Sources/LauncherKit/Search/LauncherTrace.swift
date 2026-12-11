@@ -60,10 +60,10 @@ public final class LauncherTrace {
     /// The value of `OFFLANE_TRACE` or the `OfflaneTrace` default that
     /// turns it on.
     public nonisolated static let side = "launcher"
-    public static let environmentKey = "OFFLANE_TRACE"
-    public static let defaultsKey = "OfflaneTrace"
+    public nonisolated static let environmentKey = "OFFLANE_TRACE"
+    public nonisolated static let defaultsKey = "OfflaneTrace"
     /// The unified log's category for its lines.
-    public static let category = "trace"
+    public nonisolated static let category = "trace"
     /// The search request's field that carries the id.
     public nonisolated static let field = "traceId"
 
