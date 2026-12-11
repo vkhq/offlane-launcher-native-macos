@@ -1236,7 +1236,7 @@ every row of section 9. `[owner]`
 | 32 ✅ | Alongside batch 31, on its own branch from `main`; no version change (0.7.4 comes with batch 31), no new pins. One fix found by counting jobs on an installed Mac. **The held chip stays after the core lets go.** Hold a video, run Compress Video's Adjust (⌘↵): the tool takes the file and the core lets go of it, publishing `launcher:held` with `null`; the core's next answers are for nothing held, but the chip still shows the file. In `PanelDriver.event`, `if let state = try? data.decode(Contract.HeldState?.self) { hold(state) }` never calls `hold(nil)`: `try?` flattens the optional, so a `null` is skipped like a failed decode. Make `null` call `hold(nil)`, a `HeldState` call `hold(state)`, and anything that fails to decode leave the chip as it is (and log it). Look for the same `try? …decode(X?.self)` shape on other topics and fix each that has the same fault. Tests: the event with `null` clears the chip; with a state, shows it; with bad data, keeps it | — |
 | 33 ✅ | No new pins. One fix found by updating Offlane with Homebrew on an installed Mac. **Nothing is started from a bundle being replaced.** During `brew upgrade` the old launcher, still running, found no core and started one from the bundle being swapped (it ran 1.5 s), then started the app from it (it trapped in Electron's start), then saw its own new version and started the new launcher, which macOS ended moments later as Homebrew put the quarantine attribute on the new bundle. Before the launcher starts the core (`SocketChannel`'s core start), Offlane (`OfflaneApp.open`, the other `openApplication` calls in `AppEffects`) or its own new copy (`Relaunch.openNewCopy`), it waits until the bundle is whole: `CFBundleVersion` of Offlane.app and of the launcher unchanged, and the bundle's signature valid (`PeerCheck.checkBundle` for Offlane.app, the same check for the launcher's own bundle), both holding for 3 s in a row, checked every 0.5 s for up to 60 s. Then it starts. If what it started has ended within 10 s (the core: no connection and its process gone; the app or the new copy: its process gone), it waits for a whole bundle again and tries again, up to 3 times in all; then it logs the reason once and waits for the next hotkey, menu bar click or connection loss before trying again. Log each wait and retry in one line. Keep the logic in LauncherKit (a `StartGate` that takes the clock, the bundle reads and the process checks as dependencies) so it is tested without a bundle. Tests: a version that changes during the wait restarts the 3 s; a bad signature holds the start; a start that ends at once is tried again, at most 3 times; a start that lives past 10 s isn't; the 60 s limit. Version 0.7.5; tag it when green | — |
 | 34 ✅ | `CORE_PIN` v1.22.1 and `APP_PIN` offlane-app `8b18fb0`; the wire types regenerated from v1.22.1's schema, the codec checked against its golden frames and recorded session. **The calculator's answer as a card.** The core now sends `calc.card` on the `calc:answer` item (`CalcCard`: `left` and `right` span lists, optional `leftName` and `rightName`) and a new span kind `connector` (to, in, as, →). When `card` is there, draw the row as the Electron launcher's `CalcCardView` in the pinned `ResultList.tsx` and `launcher.css` (tokens `--…calc-card…`): a taller row with the selected or faint card fill and the card radius; two halves of equal width; a 1 px divider down the middle with `→` in a small circle on it; each half's text centred, large and semibold, every span in the ink colour except `connector` spans in the soft colour and operators in the calc operator colour; text that doesn't fit shrinks through the same three sizes, then truncates; under each half, centred, a pill with its name (only when either name is there). No icon tile and no kind label. Without `card`, the row stays as it is (times, dates, colours). The card is one accessibility element whose label reads like Electron's `cardLabel` ("6 feet to meter equals 1.8288 meters"), with the row's role and selected state. ↵ copies as now (`copy-result`). Row measuring, scrolling and keyboard moves know the card's height. Goldens beside the Electron ones for `6ft`, `6ft to cm`, `2+2`, `99999+1` in en-IN, `100 usd to eur`, and `#ff0000` (stays a row); focused panel included. Version 0.8.0; tag it when green (see Batch 34 in Native findings) | Core release v1.22.1 |
-| 35 | No new pins, no version change, no tag (a dev-build tool, off by default). **A timing trace per query.** With `OFFLANE_TRACE=launcher` in the launcher's environment, or `defaults write app.offlane.launcher OfflaneTrace launcher`, each query writes one line to the unified log (subsystem `app.offlane.launcher`, category `trace`, `privacy: .public`): the prefix `launcher-trace ` and then one JSON object on one line, `{"side":"native","id":"<8 lowercase hex>","q":"<query>","at":<epoch ms of the key's input event>,"ms":{"toSocket":…,"fromSocket":…,"laidOut":…}}`. `id` is made by the launcher for each query and sent to the core as an optional `traceId` field on the search request (the core repeats it in its own line; a core that doesn't know the field ignores it). `toSocket`: the request written to the socket; `fromSocket`: the answer read and decoded; `laidOut`: after the panel's layout pass that shows the new rows; each in ms from `at`, rounded to 0.1. A query superseded before its answer arrives writes its line with only the points it reached. Off: nothing timed, nothing logged, and the request carries no `traceId`. Keep the record and its formatting in LauncherKit (`LauncherTrace`, with the clock and the sink as dependencies). Tests: the line's exact format with a fake clock; nothing written and no `traceId` sent when off; a superseded query's short line | — |
+| 35 ✅ | No new pins, no version change, no tag (a dev-build tool, off by default). **A timing trace per query.** With `OFFLANE_TRACE=launcher` in the launcher's environment, or `defaults write app.offlane.launcher OfflaneTrace launcher`, each query writes one line to the unified log (subsystem `app.offlane.launcher`, category `trace`, `privacy: .public`): the prefix `launcher-trace ` and then one JSON object on one line, `{"side":"native","id":"<8 lowercase hex>","q":"<query>","at":<epoch ms of the key's input event>,"ms":{"toSocket":…,"fromSocket":…,"laidOut":…}}`. `id` is made by the launcher for each query and sent to the core as an optional `traceId` field on the search request (the core repeats it in its own line; a core that doesn't know the field ignores it). `toSocket`: the request written to the socket; `fromSocket`: the answer read and decoded; `laidOut`: after the panel's layout pass that shows the new rows; each in ms from `at`, rounded to 0.1. A query superseded before its answer arrives writes its line with only the points it reached. Off: nothing timed, nothing logged, and the request carries no `traceId`. Keep the record and its formatting in LauncherKit (`LauncherTrace`, with the clock and the sink as dependencies). Tests: the line's exact format with a fake clock; nothing written and no `traceId` sent when off; a superseded query's short line | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1857,6 +1857,8 @@ for a failing Mac run.
 - **Batch 33** (tag `v0.7.5` from `main` after merge, in Offlane v1.3.7). **An update starts nothing from a half-replaced bundle.** With the native launcher up, `brew upgrade --cask offlane`: no crash report appears, the launcher's log shows it waited for a whole bundle before starting anything, and afterwards one core, the new launcher and nothing from the old version are running. The old launcher stays up until the new one has run 10 s, then goes. Also: Open Offlane from the "can't reach Offlane" notice opens it after about 3 s.
 
 - **Batch 34** (tag `v0.8.0` from `main` after merge). **The calculator card.** Type `6ft`: a card "6 ft to meter | 1.8288 m" with Feet and Meters pills, `to` dimmed, the rest white, as in the Electron launcher. `100 usd to eur` shows US Dollars and Euros. `#ff0000` keeps its row. With VoiceOver, the card is read as one: "6 Feet to meter equals 1.8288 Meters", then "Copy Answer"; ↵ copies 1.8288 m. With rows under the card, ↓ and the pointer select them where they are drawn (the list knows the card is taller).
+
+- **Batch 35** (no tag). **The timing trace.** `defaults write app.offlane.launcher OfflaneTrace launcher`, quit Offlane and open it again, then `log stream --predicate 'subsystem == "app.offlane.launcher" AND category == "trace"'` and type `saf` in the panel: three lines, one per letter, each `launcher-trace {"side":"native","id":…,"q":"s",…,"ms":{"toSocket":…,"fromSocket":…,"laidOut":…}}`; typed fast, the earlier letters' lines may stop at `toSocket`. The core's own line for the same query has the same id. `defaults delete app.offlane.launcher OfflaneTrace` and start again: no lines, and the core's line shows no id.
 
 ---
 
@@ -5097,6 +5099,41 @@ What the batches learned, newest last.
   The owner tags `v0.8.0` from `main` after merge.
 - **This container.** `gitleaks` installed by hand again for the commit
   hook (8.28.0).
+
+**Batch 35 (a timing trace per query), 11 Dec 2026**
+
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 420
+  LauncherKit tests (9 new in `LauncherTraceTests`). Mac: MACRUN.
+- **The trace.** `LauncherTrace` (LauncherKit) holds one query open at a
+  time: `begin` (made by `SearchLoop.search`, an 8-hex id, `at` the key's
+  time or now) writes the one still open, so a superseded query's line has
+  only the points it reached; `reached` keeps the first time of each
+  point for the open query alone; `laidOut` writes the line. Its clock
+  (epoch ms), sink and ids are given; by default the sink is the unified
+  log (`app.offlane.launcher`, category `trace`, notice, `privacy:
+  .public`). The line is formatted by hand so its form is fixed: `at` in
+  whole ms, each point to 0.1 with its one decimal (`12.0`), `q` quoted as
+  JSON. `OFFLANE_TRACE` or the `OfflaneTrace` default turns it on when its
+  value is `launcher` or a list holding it (`core,launcher`), so one
+  setting can serve both sides.
+- **Where each point is taken.** On, the search goes by `send` (the
+  request written, then its answer awaited) instead of `call`, so
+  `toSocket` is the moment `CoreSession` has handed the bytes to the
+  socket, and `fromSocket` is after the answer is decoded, both read off
+  the main actor before the hop back. `traceId` rides in the params'
+  `unknownFields`, since the schema doesn't list it yet; off, the old
+  path is unchanged and the params are `text` and `seq` alone. The key's
+  time is `NSApp.currentEvent`'s timestamp when it is a key down (uptime
+  turned into epoch ms); an edit without one (dictation, Paste from a
+  menu) starts at the edit. `laidOut`: after the rows are handed to the
+  list, a one-shot run-loop observer at the end of the turn's
+  `beforeWaiting` (after SwiftUI's update and Core Animation's commit)
+  lays the panel out if anything is still pending and writes the line.
+  Only the search's first answer is timed; later parts aren't. A search
+  still open when the panel hides is written as it got.
+- **Request for the core.** List `traceId` (optional string) in
+  `NativeSearchParams` in the schema, so the generated type carries it by
+  name rather than as an unknown field.
 
 ## 10. Risks
 
