@@ -398,8 +398,12 @@ struct CalcCardRow: View {
                 Text("→")
                     .launcherText(Look.Font.small, ink.soft)
                     .frame(width: Look.calcArrow, height: Look.calcArrow)
+                    // The ring's radius no more than half of what it
+                    // strokes (its box less the line), or the continuous
+                    // corner draws stubs where its sides would be.
                     .overlay(
-                        RoundedRectangle(cornerRadius: Look.calcNameRadius, style: .continuous)
+                        RoundedRectangle(
+                            cornerRadius: min(Look.calcNameRadius, (Look.calcArrow - Look.line) / 2), style: .continuous)
                             .strokeBorder(ink.line, lineWidth: Look.line))
                 Rectangle().fill(ink.line).frame(width: Look.line).frame(maxHeight: .infinity)
             }
