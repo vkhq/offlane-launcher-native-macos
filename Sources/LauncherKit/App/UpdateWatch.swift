@@ -136,8 +136,10 @@ public enum BundleVersion {
 /// `--after-pid <pid>`.
 public enum AfterUpdate {
     public static let flag = "--after-pid"
-    /// How long the new copy waits at most, then starts anyway.
-    public static let limit: Double = 10
+    /// How long the new copy waits at most, then starts anyway: past the
+    /// old copy's wait for a whole bundle and its `StartGate.settle`, after
+    /// which the old one ends.
+    public static let limit: Double = 20
     /// How often it looks.
     public static let step: Double = 0.1
 

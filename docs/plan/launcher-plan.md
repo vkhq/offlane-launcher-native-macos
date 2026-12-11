@@ -1234,7 +1234,7 @@ every row of section 9. `[owner]`
 | 30 ✅ | `CORE_PIN` v1.20.4 and `APP_PIN` offlane-app `c7b99c1`; the wire types regenerated from v1.20.4's schema, the codec checked against its golden frames and recorded session. Then three fixes found by counting jobs on an installed Mac. (1) **Hover selects only when the pointer moves.** `ResultList`, `ActionMenu` and `GridPage` call `hovered(index)` on every `.active` hover phase, so the row under a pointer that isn't moving becomes selected whenever rows arrive or move under it (late file results took the selection away from the keyboard). Keep the last pointer location in window coordinates and select only when it changed, as the Electron launcher's `ResultList.tsx` `onMouseMove` does. Tests: rows replaced under a still pointer keep the keyboard's selection; a real move selects. (2) **Tab in the snippet form.** In the Text field, Tab and ⇧Tab move to the next and previous field, as in the Electron form, instead of typing a tab. (3) **The result after a run.** A run started from the open panel (Convert to MP3 with a WAV held) shows nothing today. Subscribe to `launcher:finished` and `launcher:jobs` and draw what the Electron launcher draws from them: the running card under the search field, then the finished card ("Converted job5.mp3", "Saved as job5.m4a (124 KB).", Show in Finder, Open, Dismiss) with its keys. Keep the Just Finished section up to date while the panel is open. Match the look to the pinned Electron CSS and `JobCards.tsx`, and add goldens. Version 0.7.3; tag it when green (see Batch 30 in Native findings) | Core release v1.20.4 |
 | 31 ✅ | `CORE_PIN` v1.20.7 and `APP_PIN` offlane-app `f60415a`; the wire types regenerated from v1.20.7's schema, the codec checked against its golden frames and recorded session. Then one fix found by counting jobs on an installed Mac. **⇥ holds a file.** The core puts "Hold ⇥" in the footer of every row whose file ⇥ can hold (a file, an output, a finished run that offers `hold`; not a folder), but `KeyRules.tabStep` acts only on rows that offer `fill`, so ⇥ and the footer's Hold button (which sends ⇥) do nothing. Keep `fill` first; otherwise, when the selected row's footer from the core has an entry whose keys are exactly `["⇥"]`, ⇥ calls `launcher.hold` with `{ ids: [row id] }` and shows the held state from its answer, as a drop does (`PanelDriver.hold`); an error is said in the footer. ⇧⇥ and key repeats still do nothing, and in a form ⇥ still moves between fields. Rows with no ⇥ entry keep the keys in the field. Tests: the step for a `fill` row, a row with a ⇥ footer entry, a folder row with none, ⇧⇥; the driver sends `launcher.hold` with the row's id and draws the held chip from the answer; the footer's Hold button does the same. Version 0.7.4; tag it when green (see Batch 31 in Native findings) | Core release v1.20.7 |
 | 32 ✅ | Alongside batch 31, on its own branch from `main`; no version change (0.7.4 comes with batch 31), no new pins. One fix found by counting jobs on an installed Mac. **The held chip stays after the core lets go.** Hold a video, run Compress Video's Adjust (⌘↵): the tool takes the file and the core lets go of it, publishing `launcher:held` with `null`; the core's next answers are for nothing held, but the chip still shows the file. In `PanelDriver.event`, `if let state = try? data.decode(Contract.HeldState?.self) { hold(state) }` never calls `hold(nil)`: `try?` flattens the optional, so a `null` is skipped like a failed decode. Make `null` call `hold(nil)`, a `HeldState` call `hold(state)`, and anything that fails to decode leave the chip as it is (and log it). Look for the same `try? …decode(X?.self)` shape on other topics and fix each that has the same fault. Tests: the event with `null` clears the chip; with a state, shows it; with bad data, keeps it | — |
-| 33 | No new pins. One fix found by updating Offlane with Homebrew on an installed Mac. **Nothing is started from a bundle being replaced.** During `brew upgrade` the old launcher, still running, found no core and started one from the bundle being swapped (it ran 1.5 s), then started the app from it (it trapped in Electron's start), then saw its own new version and started the new launcher, which macOS ended moments later as Homebrew put the quarantine attribute on the new bundle. Before the launcher starts the core (`SocketChannel`'s core start), Offlane (`OfflaneApp.open`, the other `openApplication` calls in `AppEffects`) or its own new copy (`Relaunch.openNewCopy`), it waits until the bundle is whole: `CFBundleVersion` of Offlane.app and of the launcher unchanged, and the bundle's signature valid (`PeerCheck.checkBundle` for Offlane.app, the same check for the launcher's own bundle), both holding for 3 s in a row, checked every 0.5 s for up to 60 s. Then it starts. If what it started has ended within 10 s (the core: no connection and its process gone; the app or the new copy: its process gone), it waits for a whole bundle again and tries again, up to 3 times in all; then it logs the reason once and waits for the next hotkey, menu bar click or connection loss before trying again. Log each wait and retry in one line. Keep the logic in LauncherKit (a `StartGate` that takes the clock, the bundle reads and the process checks as dependencies) so it is tested without a bundle. Tests: a version that changes during the wait restarts the 3 s; a bad signature holds the start; a start that ends at once is tried again, at most 3 times; a start that lives past 10 s isn't; the 60 s limit. Version 0.7.5; tag it when green | — |
+| 33 ✅ | No new pins. One fix found by updating Offlane with Homebrew on an installed Mac. **Nothing is started from a bundle being replaced.** During `brew upgrade` the old launcher, still running, found no core and started one from the bundle being swapped (it ran 1.5 s), then started the app from it (it trapped in Electron's start), then saw its own new version and started the new launcher, which macOS ended moments later as Homebrew put the quarantine attribute on the new bundle. Before the launcher starts the core (`SocketChannel`'s core start), Offlane (`OfflaneApp.open`, the other `openApplication` calls in `AppEffects`) or its own new copy (`Relaunch.openNewCopy`), it waits until the bundle is whole: `CFBundleVersion` of Offlane.app and of the launcher unchanged, and the bundle's signature valid (`PeerCheck.checkBundle` for Offlane.app, the same check for the launcher's own bundle), both holding for 3 s in a row, checked every 0.5 s for up to 60 s. Then it starts. If what it started has ended within 10 s (the core: no connection and its process gone; the app or the new copy: its process gone), it waits for a whole bundle again and tries again, up to 3 times in all; then it logs the reason once and waits for the next hotkey, menu bar click or connection loss before trying again. Log each wait and retry in one line. Keep the logic in LauncherKit (a `StartGate` that takes the clock, the bundle reads and the process checks as dependencies) so it is tested without a bundle. Tests: a version that changes during the wait restarts the 3 s; a bad signature holds the start; a start that ends at once is tried again, at most 3 times; a start that lives past 10 s isn't; the 60 s limit. Version 0.7.5; tag it when green | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1852,7 +1852,7 @@ for a failing Mac run.
 
 - **Batch 32** (with batch 31's tag). **The chip goes when the core lets go.** Hold a video (open it with Offlane), type `comp`, press ⌘↵ on Compress Video: the page opens with the file. Show the panel again: no chip, and `comp` lists the tools for nothing held.
 
-- **Batch 33** (tag `v0.7.5` from `main` after merge, in Offlane v1.3.7). **An update starts nothing from a half-replaced bundle.** With the native launcher up, `brew upgrade --cask offlane`: no crash report appears, the launcher's log shows it waited for a whole bundle before starting anything, and afterwards one core, the new launcher and nothing from the old version are running.
+- **Batch 33** (tag `v0.7.5` from `main` after merge, in Offlane v1.3.7). **An update starts nothing from a half-replaced bundle.** With the native launcher up, `brew upgrade --cask offlane`: no crash report appears, the launcher's log shows it waited for a whole bundle before starting anything, and afterwards one core, the new launcher and nothing from the old version are running. The old launcher stays up until the new one has run 10 s, then goes. Also: Open Offlane from the "can't reach Offlane" notice opens it after about 3 s.
 
 ---
 
@@ -4970,6 +4970,56 @@ What the batches learned, newest last.
   The owner tags `v0.7.4` from `main` after merge.
 - **This container.** `gitleaks` installed by hand again for the commit
   hook.
+
+**Batch 33 (nothing is started from a bundle being replaced), 11 Dec 2026**
+
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 406
+  LauncherKit tests (10 new in `StartGateTests`). Mac (CI run
+  [48717775147](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48717775147)),
+  green with every test in one round. No look changed, so no goldens.
+- **`StartGate` (LauncherKit).** Takes the clock, the bundles' versions,
+  a signature check (answered through a callback, since it reads the
+  whole bundle) and the log. Each look, every 0.5 s, reads
+  `CFBundleVersion` of Offlane.app and of the launcher; any missing or
+  changed version starts the 3 s over. When they have held 3 s, the
+  signatures are checked once, then the versions read again; a bad
+  signature starts the 3 s over. A bundle not whole within 60 s starts
+  nothing (it parks; see below). What was started is watched every 0.5 s
+  for 10 s; one that ends, or a start that fails, waits for a whole
+  bundle again, up to 3 tries in all; then one line says why and the gate
+  parks until `again()`. A request while it waits or watches is the same
+  start. Each wait, retry and park is one log line (`app.offlane.launcher`,
+  category `contract`).
+- **The app's three gates (`BundleGates`).** The core (`CoreStarter` now
+  returns the process; it has ended when its process is gone and there is
+  no connection), Offlane (`OfflaneApp.open`, which the notice's Open
+  Offlane, the Activity Board item and `AppEffects.openOfflane` all use)
+  and the launcher's new copy (`Relaunch.openNewCopy`). The signature
+  check is `PeerCheck.sealIsValid`: Offlane.app against the core's
+  requirement (a seal check alone for a development trust), the launcher
+  against its own designated requirement when a team signed it, else a
+  seal check. A development build outside Offlane.app still never starts
+  a core, and says so once, without the gate.
+- **The old copy now stays until the new one has stayed up 10 s** (it
+  used to end as soon as Launch Services opened the new one), so a new
+  copy that macOS ends at once (the quarantine attribute arriving) is
+  opened again rather than leaving no launcher. The new copy's wait for
+  the old one (`AfterUpdate.limit`) went from 10 s to 20 s to cover that.
+- **Nudges.** The launcher's hotkey, opening the menu bar menu and a lost
+  connection call `BundleGates.nudge()`: a parked core gate (only while
+  the core isn't reached) and a parked new-copy gate try again. A lost
+  connection also asks the core gate through `CoreConnection`'s own
+  start. **Not as written:** a parked Offlane gate is tried again by the
+  next Open Offlane or Activity Board, not by the hotkey, so the hotkey
+  never brings Offlane forward unasked.
+- **A cost.** Opening Offlane now takes at least 3 s (the whole-bundle
+  wait applies every time, as the batch asks).
+- **Other `openApplication` calls in `AppEffects`** open what an effect
+  names (any app); they aren't gated. Only `openOfflane` starts Offlane.
+- **Version 0.7.5** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.7.5` from `main` after merge.
+- **This container.** `gitleaks` installed by hand again for the commit
+  hook (8.28.0).
 
 ## 10. Risks
 

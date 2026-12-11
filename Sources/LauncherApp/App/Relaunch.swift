@@ -5,7 +5,7 @@ import LauncherKit
 /// Starting again after Offlane.app is replaced: the bundle on disk looked
 /// at every minute, when the Mac wakes and when the core's connection
 /// drops; a new version opened as a new instance once the panel is put
-/// away, and this one ended. The new copy waits for this one to end
+/// away (from a whole bundle), and this one ended once it stays up. The new copy waits for this one to end
 /// before it takes the hotkey and the menu bar icon (`AfterUpdate`).
 @MainActor
 final class Relaunch {
@@ -71,23 +71,12 @@ final class Relaunch {
     }
 
     /// Opens the bundle's new copy as a new instance, told this one's
-    /// process to wait for; once it has started, this one ends.
+    /// process to wait for, once the bundle is whole (`BundleGates`); once
+    /// the new copy has stayed up, this one ends.
     static func openNewCopy(of bundle: URL) {
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.createsNewApplicationInstance = true
-        configuration.activates = false
-        configuration.addsToRecentItems = false
-        configuration.arguments = AfterUpdate.arguments(oldProcess: ProcessInfo.processInfo.processIdentifier)
-        NSWorkspace.shared.openApplication(at: bundle, configuration: configuration) { _, error in
-            let failure = error?.localizedDescription
-            Task { @MainActor in
-                if let failure {
-                    UpdateWatch.say("the launcher's new copy couldn't be opened: \(failure)")
-                    return
-                }
-                NSApp.terminate(nil)
-            }
-        }
+        let gate = BundleGates.shared.newCopy
+        gate.onStayed = { NSApp.terminate(nil) }
+        gate.request()
     }
 
     /// The new copy, opened by an old one: whether the old is still running.

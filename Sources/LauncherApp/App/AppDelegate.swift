@@ -53,6 +53,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             panelCore = PanelCore(panel: panel, link: core)
             self.core = core
+            // What is started from Offlane's bundle waits for it to be
+            // whole; a start that gave up is tried again when the
+            // connection is lost (and at the next hotkey or menu bar click).
+            let gates = BundleGates.shared
+            gates.coreConnected = { [weak core] in
+                if case .connected = core?.status { true } else { false }
+            }
+            var wasConnected = false
+            core.onStatus.append { status in
+                if case .connected = status {
+                    wasConnected = true
+                } else if wasConnected {
+                    wasConnected = false
+                    gates.nudge()
+                }
+            }
         }
         guard let core, let panelCore else { return }
         hub = AppHub(link: core, panel: panel, panelCore: panelCore, menuBar: menuBar)

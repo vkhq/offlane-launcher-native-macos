@@ -213,7 +213,8 @@ final class CoreSocketTests: XCTestCase {
     /// Not inside Offlane.app (as in a test or a development build): the
     /// core isn't started from here.
     func testStarterNeedsTheContainingApp() {
-        XCTAssertFalse(CoreStarter.start(launcher: URL(fileURLWithPath: "/tmp/Offlane Launcher.app"), trust: .development))
+        guard case .failure = CoreStarter.start(launcher: URL(fileURLWithPath: "/tmp/Offlane Launcher.app"), trust: .development)
+        else { return XCTFail("started a core from outside Offlane.app") }
     }
 
     /// The socket's path for this person is the core's.

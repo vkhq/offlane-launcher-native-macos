@@ -55,6 +55,16 @@ enum PeerCheck {
         return status == errSecSuccess ? .trusted : .refused(status)
     }
 
+    /// Whether an app on disk is whole as its signature seals it, and meets
+    /// `requirement` when there is one: what a bundle part way through
+    /// being replaced isn't.
+    static func sealIsValid(_ url: URL, requirement text: String?) -> Bool {
+        if let text { return checkBundle(url, requirement: text) == .trusted }
+        var code: SecStaticCode?
+        guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code else { return false }
+        return SecStaticCodeCheckValidity(code, [], nil) == errSecSuccess
+    }
+
     /// Whether this launcher is signed by a team (as Offlane's packaging
     /// signs it), not ad hoc as a development build is.
     static func selfIsTeamSigned() -> Bool {
