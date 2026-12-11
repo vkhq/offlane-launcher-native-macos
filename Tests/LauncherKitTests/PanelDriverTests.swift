@@ -205,6 +205,13 @@ struct PanelDriverTests {
         // A context that says nothing of it leaves it.
         rig.driver.event("launcher:context", data: ["frontApp": "Finder"])
         #expect(rig.driver.face.walkthrough == ticked)
+        // One that doesn't fit leaves it too; `null` ends it.
+        rig.driver.event("launcher:context", data: ["walkthrough": ["step": 3]])
+        #expect(rig.driver.face.walkthrough == ticked)
+        rig.driver.event("launcher:context", data: ["walkthrough": .null])
+        #expect(rig.driver.face.walkthrough == nil)
+        rig.driver.event("launcher:context", data: try! JSONValue(encoding: Contract.LauncherContext(walkthrough: ticked)))
+        #expect(rig.driver.face.walkthrough == ticked)
         rig.driver.walkNext()
         await rig.until("ended") { rig.driver.face.walkthrough == nil }
         await rig.until("slim again") { rig.driver.slim }

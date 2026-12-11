@@ -282,12 +282,24 @@ public final class PanelDriver {
         if topic == "launcher:settings" { forgetResting() }
         // One of the things the walkthrough asks for was done (it is
         // ticked), or it ended: only where the core says which.
+        // `null` ends it; a walkthrough that doesn't fit leaves it as it is.
         if topic == "launcher:context", let said = data.objectValue?["walkthrough"] {
-            face.walkthrough = try? said.decode(Contract.Walkthrough?.self)
-            changed()
+            do {
+                face.walkthrough = try said.decodeUnlessNull(Contract.Walkthrough.self)
+                changed()
+            } catch {
+                ContractLog.note("\(topic)'s walkthrough: \(ContractLog.describe(error)), left as it is")
+            }
         }
+        // `null`: the core let go (a tool took the file, ✕, Esc), so the
+        // chip goes; a state is shown; anything that doesn't fit leaves the
+        // chip as it is.
         if topic == "launcher:held" {
-            if let state = try? data.decode(Contract.HeldState?.self) { hold(state) }
+            do {
+                hold(try data.decodeUnlessNull(Contract.HeldState.self))
+            } catch {
+                ContractLog.note("\(topic): \(ContractLog.describe(error)), the chip left as it is")
+            }
             return
         }
         if topic == "launcher:jobs" {

@@ -77,4 +77,29 @@ struct DropDriverTests {
         await rig.until("the note") { rig.last.footer?.said == Dropped.promiseNote }
         await rig.close()
     }
+
+    /// `launcher:held` from the core: a state is the chip's; data that
+    /// doesn't fit leaves the chip as it is; `null` (a tool took the file
+    /// and the core let go of it) takes the chip away, and what is shown
+    /// is asked for again, for nothing held.
+    @Test func theCoreLettingGoTakesTheChip() async throws {
+        let rig = await DriverRig(FakeScenario(name: "held-event"))
+        var chips: [Contract.HeldState?] = []
+        rig.driver.onHeld = { chips.append($0) }
+        rig.driver.showing()
+        rig.driver.event("launcher:held", data: try JSONValue(encoding: Self.held))
+        #expect(rig.driver.held == Self.held)
+        #expect(chips == [Self.held])
+        rig.driver.event("launcher:held", data: ["id": 7, "label": true])
+        rig.driver.event("launcher:held", data: "files")
+        #expect(rig.driver.held == Self.held)
+        #expect(chips == [Self.held])
+        rig.driver.event("launcher:held", data: .null)
+        #expect(rig.driver.held == nil)
+        #expect(chips == [Self.held, nil])
+        // Said again, nothing changes.
+        rig.driver.event("launcher:held", data: .null)
+        #expect(chips == [Self.held, nil])
+        await rig.close()
+    }
 }
