@@ -53,6 +53,30 @@ final class PanelCore {
         wire(link: link, fixture: fixture)
     }
 
+    /// The query whose rows are waiting for their layout pass to be timed.
+    private var tracedLayout: String?
+
+    /// A traced query's rows were handed to the list: once the run loop
+    /// has committed them (SwiftUI's update and Core Animation's commit come
+    /// before this), the panel is laid out and the query's line written.
+    private func traceLayout() {
+        guard let trace = driver.search.trace, let id = trace.awaitingLayout, id != tracedLayout else { return }
+        tracedLayout = id
+        AfterCommit.once { [weak self] in
+            guard let self else { return }
+            panel.panel.contentView?.layoutSubtreeIfNeeded()
+            trace.laidOut(id: id)
+            if tracedLayout == id { tracedLayout = nil }
+        }
+    }
+
+    /// When the key that made the field's edit went down, in epoch ms; nil
+    /// when the edit didn't come from a key (dictation, a menu's Paste).
+    private static func keyAt() -> Double? {
+        guard let event = NSApp.currentEvent, event.type == .keyDown else { return nil }
+        return LauncherTrace.inputAt(uptime: event.timestamp)
+    }
+
     private func wire(link: CoreLink, fixture: Bool) {
         let driver = driver
         // No core to ask: the panel says so in place of its rows.
@@ -66,10 +90,13 @@ final class PanelCore {
             panel.refit()
         }
         panel.state.onOpenOfflane = { [weak self] in self?.openOfflaneAsked() }
+        // The dev build's timing of each query, when asked for.
+        driver.search.trace = LauncherTrace.ifAsked()
         driver.onChange = { [weak self] shown in
             guard let self else { return }
             panel.results.update(shown)
             panel.setFace(size: driver.face.interfaceSize, slim: driver.slim)
+            traceLayout()
         }
         driver.onFace = { [weak self] face in self?.faceChanged(face) }
         // The runs started from the panel: their cards, and the button
@@ -129,7 +156,11 @@ final class PanelCore {
         wireDrop()
 
         panel.field.onText = { text, _ in
-            if Self.typesInView(views.top) { views.typed(text) } else if !views.isOpen { driver.edited(text) }
+            if Self.typesInView(views.top) {
+                views.typed(text)
+            } else if !views.isOpen {
+                driver.edited(text, keyAt: driver.search.trace == nil ? nil : Self.keyAt())
+            }
         }
         panel.field.onCommand = { [weak self] command in self?.fieldCommand(command) ?? false }
         panel.panel.onKeyDown = { [weak self] event in self?.keyDown(event) ?? false }

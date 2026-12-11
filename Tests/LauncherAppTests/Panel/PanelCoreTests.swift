@@ -117,6 +117,45 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertEqual(controller.results.shown.query, "rep")
     }
 
+    /// With the trace on, a typed query's line is written once its rows
+    /// are laid out, with all three points, and its id went to the core.
+    func testATracedQuery() async throws {
+        let core = try prepare(FakeScenario(
+            name: "trace",
+            searches: ["rep": .init(sections: [ResultSection(heading: "Applications", items: [Self.row("Preview")])])]))
+        var lines: [String] = []
+        joined.driver.search.trace = LauncherTrace(sink: { lines.append($0) })
+        try await connect()
+        controller.show()
+        try type("rep")
+        try await eventually("rep's line") { lines.contains { $0.contains(#""q":"rep""#) && $0.contains("laidOut") } }
+        XCTAssertEqual(titles, ["Preview"])
+        let line = try XCTUnwrap(lines.last { $0.contains(#""q":"rep""#) })
+        XCTAssertTrue(line.hasPrefix(#"launcher-trace {"side":"native","id":""#), line)
+        let object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any])
+        let ms = try XCTUnwrap(object["ms"] as? [String: Double])
+        XCTAssertEqual(Set(ms.keys), ["toSocket", "fromSocket", "laidOut"])
+        XCTAssertLessThanOrEqual(ms["toSocket"]!, ms["fromSocket"]!)
+        XCTAssertLessThanOrEqual(ms["fromSocket"]!, ms["laidOut"]!)
+        let id = try XCTUnwrap(object["id"] as? String)
+        let sent = await requests(core, Contract.Methods.NativeSearch.name)
+        XCTAssertTrue(sent.contains { $0.objectValue?["traceId"]?.stringValue == id && $0.objectValue?["text"]?.stringValue == "rep" })
+    }
+
+    /// Off (as it is unless asked for): the search carries no `traceId`.
+    func testUntracedQuerySendsNoId() async throws {
+        let core = try await start(FakeScenario(
+            name: "untraced", searches: ["rep": .init(sections: [ResultSection(heading: "Applications", items: [Self.row("Preview")])])]))
+        XCTAssertNil(joined.driver.search.trace)
+        controller.show()
+        try type("rep")
+        try await eventually("rep's rows") { self.titles == ["Preview"] }
+        let sent = await requests(core, Contract.Methods.NativeSearch.name)
+        XCTAssertFalse(sent.isEmpty)
+        XCTAssertTrue(sent.allSatisfy { $0.objectValue?["traceId"] == nil })
+    }
+
     func testShowIsToldAndHideLeavesNothing() async throws {
         let core = try await start(FakeScenario(
             name: "show",
