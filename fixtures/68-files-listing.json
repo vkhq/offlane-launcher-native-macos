@@ -1,0 +1,10 @@
+{
+ "title": "The files view while the index's first look runs: how many are listed so far",
+ "filesNote": "Listing your files… 12,480 so far",
+ "steps": [
+  {
+   "type": "f rep",
+   "settle": 200
+  }
+ ]
+}

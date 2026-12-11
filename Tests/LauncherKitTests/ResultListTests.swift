@@ -31,11 +31,19 @@ import Testing
         let shown = try #require(try Self.shot("03-rep").shown)
         let pictures = shown.rows.map { RowLook.picture(for: $0, art: art) }
         #expect(pictures[0] == .appIcon(key: "/Applications/Replay.app"))
-        #expect(pictures[1] == .tile(group: "command", id: "command:create-snippet"))
-        #expect(pictures[2] == .tile(group: "other", id: "setting"))
-        #expect(pictures[3] == .tile(group: "file", id: "pdf"))
-        #expect(pictures[6] == .tile(group: "folder", id: "folder"))
-        #expect(pictures[8] == .tile(group: "fallback", id: "fallback:files"))
+        #expect(pictures[1] == .tile(group: "command", id: "command:permission-check-results"))
+        #expect(pictures[4] == .tile(group: "fallback", id: "fallback:files"))
+        let files = try #require(try Self.shot("13-footer-secondary").shown).rows.map { RowLook.picture(for: $0, art: art) }
+        #expect(files[0] == .tile(group: "file", id: "pdf"))
+        #expect(files[3] == .tile(group: "folder", id: "folder"))
+        // An option of System Settings has its pane's icon, as the core
+        // keys it; a pane of its own, the setting's picture.
+        let option = try #require(try Self.shot("72-settings-option").shown).rows[0]
+        #expect(RowLook.picture(for: option, art: art)
+            == .appIcon(key: "com.apple.ControlCenter-Settings.extension-1764000000000"))
+        let pane = Item(id: "setting:com.apple.Displays-Settings.extension", source: "setting", title: "Displays",
+                        subtitle: "System Settings", actions: ["open"])
+        #expect(RowLook.picture(for: pane, art: art) == .tile(group: "other", id: "setting"))
         let clips = try #require(try Self.shot("08-clipboard").shown).rows.map { RowLook.picture(for: $0, art: art) }
         #expect(clips[0] == .tile(group: "other", id: "text"))
         #expect(clips[1] == .tile(group: "other", id: "link"))

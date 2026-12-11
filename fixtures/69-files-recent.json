@@ -1,0 +1,75 @@
+{
+ "title": "\"f \" with nothing typed: the index's newest files",
+ "recentFiles": [
+  {
+   "id": "file:/Users/you/Documents/Report Q3.pdf",
+   "source": "file",
+   "title": "Report Q3.pdf",
+   "subtitle": "~/Documents",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "pdf"
+  },
+  {
+   "id": "file:/Users/you/Movies/Rehearsal.mov",
+   "source": "file",
+   "title": "Rehearsal.mov",
+   "subtitle": "~/Movies",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "video"
+  },
+  {
+   "id": "file:/Users/you/Music/Reprise.m4a",
+   "source": "file",
+   "title": "Reprise.m4a",
+   "subtitle": "~/Music",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "audio"
+  },
+  {
+   "id": "file:/Users/you/Documents/Quarterly Plan.pdf",
+   "source": "file",
+   "title": "Quarterly Plan.pdf",
+   "subtitle": "~/Documents",
+   "actions": [
+    "open",
+    "reveal",
+    "quick-look",
+    "copy-file",
+    "copy-path",
+    "copy-name",
+    "trash"
+   ],
+   "kind": "pdf"
+  }
+ ],
+ "steps": [
+  {
+   "type": "f ",
+   "settle": 200
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "title": "\"menubar background\": an option of System Settings, its pane under it and its pane's icon",
+ "settingOptions": [
+  {
+   "id": "setting:com.apple.ControlCenter-Settings.extension/menu-bar-background",
+   "source": "setting",
+   "title": "Show menu bar background",
+   "subtitle": "Menu Bar",
+   "icon": {
+    "type": "cached",
+    "key": "com.apple.ControlCenter-Settings.extension-1764000000000"
+   },
+   "actions": [
+    "open",
+    "set-alias",
+    "set-hotkey",
+    "reset-ranking"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "type": "menubar background",
+   "settle": 200
+  }
+ ]
+}

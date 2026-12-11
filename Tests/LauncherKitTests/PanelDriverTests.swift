@@ -463,6 +463,11 @@ struct DrivenStateTests {
             let target = recorded.sections.map(\.heading)
             await rig.until("\(name)'s sections") { rig.last.sections.map(\.heading) == target }
             for _ in 0..<recorded.selected { rig.driver.key(.move(1)) }
+            // The keys on a button of the view that asks for access: ⇥ to it.
+            if let focus = recorded.accessFocus {
+                await rig.until("\(name)'s access view") { rig.last.access != nil }
+                for _ in 0...focus { rig.driver.accessKey(.tab(shift: false)) }
+            }
             try? await Task.sleep(for: .milliseconds(250))
             var drawn = rig.last
             drawn.scrollTop = recorded.scrollTop

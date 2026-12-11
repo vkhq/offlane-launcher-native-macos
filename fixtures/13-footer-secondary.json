@@ -1,18 +1,9 @@
 {
- "title": "The footer for a file: ↵ and ⌘↵",
+ "title": "The footer for a file in the files view: ↵ and ⌘↵",
  "steps": [
   {
-   "type": "rep",
+   "type": "f rep",
    "settle": 200
-  },
-  {
-   "press": "ArrowDown"
-  },
-  {
-   "press": "ArrowDown"
-  },
-  {
-   "press": "ArrowDown"
   }
  ]
 }

@@ -169,8 +169,37 @@ final class SnapshotTests: XCTestCase {
     func testApps() async throws { try await launcher("02-saf") }
     /// The same while the panel doesn't have the keys: the selection grey.
     func testAppsInactive() async throws { try await launcher("02-saf", isKey: false) }
-    /// "rep": apps, then Files.
+    /// "rep": apps, then the rows that use what was typed, Search in Files
+    /// first; the main results never list files.
     func testAppsThenFiles() async throws { try await launcher("03-rep") }
+
+    /// The files view the first time: the view that asks for access to
+    /// files in place of the files, as the core describes it; with the
+    /// caret in the field; and with ⇥ having taken the keys to its first
+    /// button.
+    func testFileAccess() async throws {
+        try await launcher("65-files-access")
+        try await launcher("65-files-access", variant: "caret", focused: true)
+        try await launcher("66-files-access-buttons")
+    }
+
+    /// The files view: what the core's index answers ("f rep"); with the
+    /// line while its first look runs, and once Full Disk Access was taken
+    /// away; with nothing typed, its newest files, or none.
+    func testFilesView() async throws {
+        for name in ["67-files-view", "68-files-listing", "69-files-recent", "70-files-empty", "71-files-access-lost"] {
+            try await launcher(name)
+        }
+        try await launcher("68-files-listing", variant: "caret", focused: true)
+    }
+
+    /// An option of System Settings: its title, its pane under it and the
+    /// pane's icon, in its own section before the rows that use what was
+    /// typed.
+    func testSettingsOption() async throws {
+        try await launcher("72-settings-option")
+        try await launcher("72-settings-option", variant: "caret", focused: true)
+    }
     /// The calculator's answer: a sum, drawn as its card.
     func testCalculator() async throws { try await launcher("04-calc") }
     /// ⌘ held: ⌘1…⌘9 in the kind's place.

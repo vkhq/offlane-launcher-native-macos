@@ -116,6 +116,10 @@ final class PanelCore {
         }
         driver.onJobsSaid = { Speech.announce($0, priority: .medium) }
         panel.state.onJobAction = { driver.jobAction($0, $1) }
+        // The view that asks for access to files: its buttons, and the one
+        // the keys come to, said as they do.
+        panel.state.onAccessChoice = { driver.chooseAccess($0) }
+        driver.onAccessSaid = { Speech.announce($0, priority: .medium) }
         driver.onWalkNote = { [weak self] note in self?.panel.state.walk.note = note }
         // The launcher's own keys, as a page (its rows are the launcher's
         // to say: they are the keys it answers).
@@ -710,6 +714,7 @@ final class PanelCore {
             }
             return true
         }
+        if accessKey(event, flags: flags) { return true }
         if cardKey(event, flags: flags) { return true }
         if gridKey(event, flags: flags) { return true }
         if moveKey(event, flags: flags) { return true }
@@ -734,6 +739,33 @@ final class PanelCore {
         }
         if !Self.isMove(event, flags: flags) { driver.key(.other, isRepeat: event.isARepeat) }
         return false
+    }
+
+    /// The view that asks for access to files, while it shows in place of
+    /// the files view (FileAccess.tsx and the search field's keys): ↵ and
+    /// Esc press the buttons that show them, ⇥ goes to the buttons; on a
+    /// button ⇥ ⇧⇥ ← → move, ↵ or Space press it, Esc is Not Now's, and
+    /// typing goes back to the field. True if taken.
+    private func accessKey(_ event: NSEvent, flags: NSEvent.ModifierFlags) -> Bool {
+        guard driver.access != nil, !viewDriver.isOpen, !panel.actions.isOpen, !panel.field.isComposing else {
+            return false
+        }
+        let others = flags.subtracting([.numericPad, .function, .capsLock])
+        let key: FileAccessRules.Key
+        switch event.keyCode {
+        case 36 where others.isEmpty, 76 where others.isEmpty: key = .enter
+        case 49 where others.isEmpty: key = .space
+        case 53 where others.isEmpty: key = .escape
+        case 48 where others.isEmpty: key = .tab(shift: false)
+        case 48 where others == .shift: key = .tab(shift: true)
+        case 123 where others.isEmpty: key = .left
+        case 124 where others.isEmpty: key = .right
+        default:
+            // Typing, with the keys on a button, goes back to the field.
+            guard others.isSubset(of: .shift) else { return false }
+            key = .other
+        }
+        return driver.accessKey(key, isRepeat: event.isARepeat)
     }
 
     /// ⌘. cancels the run under way (the one whose card has the keys, else

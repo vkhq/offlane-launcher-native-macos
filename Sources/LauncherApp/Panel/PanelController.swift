@@ -31,6 +31,8 @@ final class PanelState {
     var cardFocus: JobCards.Focus?
     /// A card's button clicked, or ↵ on it.
     @ObservationIgnored var onJobAction: (String, Contract.QuickJobAction) -> Void = { _, _ in }
+    /// A button of the view that asks for access to files, clicked.
+    @ObservationIgnored var onAccessChoice: (Contract.FileAccessParamsChoice) -> Void = { _ in }
 }
 
 /// Shows, places and hides the panel, as the reference's `window.ts` does:

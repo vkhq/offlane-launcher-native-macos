@@ -57,7 +57,8 @@ import Testing
         let all = try Self.states.flatMap { try Self.probes($0).checks }
         let probes = Set(all.map { $0.probe.split(separator: "-").filter { Int($0) == nil }.joined(separator: "-") })
         for part in ["search-row", "glyph", "field", "heading", "row", "footer-actions", "keycap", "action-panel",
-                     "action-row", "action-filter", "back", "view-filter", "form-label", "form-field", "pin", "said"] {
+                     "action-row", "action-filter", "back", "view-filter", "form-label", "form-field", "pin", "said",
+                     "access-title", "access-button", "access-note"] {
             #expect(probes.contains(part), "\(part) not checked")
         }
         #expect(all.contains { $0.kind == .radius })

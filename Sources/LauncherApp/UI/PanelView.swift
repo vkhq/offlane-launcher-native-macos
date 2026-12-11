@@ -82,6 +82,16 @@ struct PanelBody: View {
                 } else if let open {
                     ViewBody(views: views, open: open, isKey: state.isKey)
                         .frame(maxHeight: .infinity)
+                } else if let access = results.shown.access {
+                    // The files view, until the person says whether Offlane
+                    // may list their files: the view that asks, in place of
+                    // the rows (there are none meanwhile).
+                    VStack(spacing: 0) {
+                        FileAccessView(
+                            view: access, focus: results.shown.accessFocus, onChoose: { state.onAccessChoice($0) })
+                        Spacer(minLength: 0)
+                    }
+                    .frame(maxHeight: .infinity)
                 } else {
                     ResultList(model: results, isKey: state.isKey)
                         .frame(maxHeight: .infinity)

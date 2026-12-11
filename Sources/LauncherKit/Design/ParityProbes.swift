@@ -338,6 +338,20 @@ public struct ParityProbes: Sendable {
             add(p, "height", .size, p.h, Look.barHeight)
             add(p, "left", .position, p.x, Look.footerSide)
         }
+        // The view that asks for access to files.
+        if let p = probe("access-title") {
+            add(p, "left", .position, p.x, Look.accessSide)
+            type(p, Look.Font.heading1)
+        }
+        for p in all("access-button") {
+            add(p, "height", .size, p.h, Look.accessButton)
+            radius(p, Look.accessButtonRadius)
+            type(p, Look.Font.smallMedium)
+        }
+        if let p = probe("access-note") {
+            add(p, "left", .position, p.x, Look.accessSide)
+            type(p, Look.Font.small)
+        }
         for p in all("keycap") {
             add(p, "width", .size, p.w, Look.keycap)
             add(p, "height", .size, p.h, Look.keycap)

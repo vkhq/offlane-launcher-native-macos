@@ -119,7 +119,18 @@ function shown() {
     scrollTop: scroller?.scrollTop ?? 0,
     footer: footer(),
     actions: actions(),
+    ...access(),
   };
+
+  /** The view that asks for access to files, when the page draws it (as
+   *  main sent it), and the button the keys are on, if any. */
+  function access() {
+    const section = scroller?.querySelector(':scope > section[aria-labelledby]');
+    if (!section) return {};
+    const buttons = [...section.querySelectorAll('button')];
+    const focus = buttons.indexOf(document.activeElement);
+    return { access: window.__accessView?.() ?? null, ...(focus >= 0 && { accessFocus: focus }) };
+  }
 
   /** The footer: what is said at the left, and in the pill at the right
    *  each label with the keys after it ("Open Application" ↵, "Reveal in

@@ -1,0 +1,35 @@
+{
+ "title": "The files view the first time: the view that asks for access to files, in place of the files",
+ "fileAccess": {
+  "title": "Search Your Files with Offlane",
+  "body": "Offlane keeps its own list of your files’ names, on this Mac only, so that finding them is instant. To list every folder, give Offlane Full Disk Access.",
+  "buttons": [
+   {
+    "choice": "fullDisk",
+    "label": "Allow Full Disk Access",
+    "keys": [
+     "↵"
+    ]
+   },
+   {
+    "choice": "homeOnly",
+    "label": "Home Folder Only"
+   },
+   {
+    "choice": "notNow",
+    "label": "Not Now",
+    "keys": [
+     "Esc"
+    ]
+   }
+  ],
+  "note": "Turn on Offlane in the list that opens.",
+  "waiting": false
+ },
+ "steps": [
+  {
+   "type": "f ",
+   "settle": 200
+  }
+ ]
+}

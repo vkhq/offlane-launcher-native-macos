@@ -213,6 +213,8 @@ final class AccessibilityAuditTests: XCTestCase {
         "01-empty", "02-saf", "03-rep", "04-calc", "05-command-held", "06-aliases", "07-dimmed", "08-clipboard",
         "09-no-results", "10-files-name", "11-files-note", "12-toast", "13-footer-secondary", "18-kept-open",
         "26-fade", "27-scrolled", "33-reconnecting", "58-calc-feet", "62-calc-money", "64-calc-card-below",
+        "67-files-view", "68-files-listing", "69-files-recent", "70-files-empty", "71-files-access-lost",
+        "72-settings-option",
     ]
 
     func testEveryStateOfTheSearch() throws {
@@ -269,6 +271,42 @@ final class AccessibilityAuditTests: XCTestCase {
             }
             if state.keptOpen, !nodes.contains(where: { $0.identifier == PanelControl.pin.identifier() }) {
                 failures.append("\(name): the pin isn't there")
+            }
+        }
+        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+
+    /// The view that asks for access to files: its title a heading, then
+    /// its three buttons in order, each a button with its label, and the
+    /// one the keys are on selected.
+    func testTheViewThatAsksForAccess() throws {
+        var failures: [String] = []
+        for name in ["65-files-access", "66-files-access-buttons"] {
+            let shown = try XCTUnwrap(try SnapshotTests.shot(name).shown, "\(name): nothing recorded")
+            let access = try XCTUnwrap(shown.access, "\(name): no access view recorded")
+            let field = KeyField.search()
+            field.stringValue = shown.query
+            let state = PanelState()
+            state.isKey = true
+            let results = ResultsModel()
+            results.restore(shown)
+            let (nodes, problems) = try AccessibilityAudit.audit(
+                name, PanelView(field: field, state: state, results: results), size: Self.panelSize)
+            failures += problems.map { "\(name): \($0)" }
+            let buttons = nodes.filter { PanelControl(identifier: $0.identifier) == .fileAccess }
+            if buttons.map(\.identifier) != access.buttons.indices.map({ PanelControl.fileAccess.identifier($0) }) {
+                failures.append("\(name): the buttons aren't read in order: \(buttons.map(\.line))")
+            }
+            for (node, button) in zip(buttons, access.buttons) {
+                if node.role != NSAccessibility.Role.button.rawValue || node.named != button.label {
+                    failures.append("\(name): “\(button.label)” is said as \(node.line)")
+                }
+            }
+            if !nodes.contains(where: { $0.named == access.title || $0.value == access.title }) {
+                failures.append("\(name): its title isn't said")
+            }
+            if !nodes.contains(where: { $0.named == access.note || $0.value == access.note }) {
+                failures.append("\(name): its note isn't said")
             }
         }
         XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))

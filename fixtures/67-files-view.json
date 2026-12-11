@@ -1,0 +1,9 @@
+{
+ "title": "\"f rep\": the files view, only what the core's index answers",
+ "steps": [
+  {
+   "type": "f rep",
+   "settle": 200
+  }
+ ]
+}

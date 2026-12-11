@@ -25,6 +25,10 @@ export const PROBES = [
   ['calc-name', '#launcher-results [role=option] span.h-launcher-calc-name', true],
   ['calc-arrow', '#launcher-results [role=option] span.size-launcher-calc-arrow', true],
   ['note', 'div.overflow-y-auto > p', true],
+  // The view that asks for access to files (FileAccess.tsx).
+  ['access-title', 'section[aria-labelledby] > h2'],
+  ['access-button', 'section[aria-labelledby] button', true],
+  ['access-note', 'section[aria-labelledby] > p[role=status]'],
   // The footer.
   ['said', 'span[role=status] > span'],
   ['footer-actions', 'div.absolute.bottom-0 > div.rounded-launcher-pill-css:not(:has(> span.truncate:only-child))'],

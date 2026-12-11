@@ -1,0 +1,10 @@
+{
+ "title": "The files view once Full Disk Access was taken away: its line above what was found",
+ "filesNote": "Full Disk Access is off, so some folders aren’t listed",
+ "steps": [
+  {
+   "type": "f rep",
+   "settle": 200
+  }
+ ]
+}

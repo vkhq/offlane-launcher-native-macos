@@ -252,6 +252,29 @@ public enum Look {
     public static let walkTick = L.Size.walkTick
     public static let walkTickRadius = L.Radius.pill
 
+    // MARK: The view that asks for access to files (FileAccess.tsx): a
+    // section px-5 pt-3 pb-6; its title text-launcher-large font-semibold;
+    // its body mt-1.5 max-w-launcher-walk-text text-launcher-body
+    // leading-relaxed, soft; its buttons mt-4 flex-wrap gap-1.5, each
+    // h-launcher-card-button rounded-launcher-card-button-css border
+    // px-2.5 gap-1.5 text-launcher-small font-medium (with the keys,
+    // bg-launcher-line and border-launcher-focus-strong); each key
+    // h-launcher-keycap min-w-launcher-keycap rounded-launcher-keycap-css
+    // border px-1 text-launcher-caption, soft; the note mt-3
+    // text-launcher-small, soft.
+
+    public static let accessSide = S.s5
+    public static let accessTop = S.s3
+    public static let accessBottom = S.s6
+    public static let accessBodyTop = S.s1_5
+    public static let accessButtonsTop = S.s4
+    public static let accessButtonGap = S.s1_5
+    public static let accessButton = L.Size.cardButton
+    public static let accessButtonRadius = L.Radius.cardButton
+    public static let accessButtonSide = S.s2_5
+    public static let accessKeySide = S.s1
+    public static let accessNoteTop = S.s3
+
     // MARK: A run's cards (JobCards.tsx): under the search field, px-2
     // pb-1.5 gap-1.5, at most max-h-44 then scrolled; each card as the
     // walkthrough's (rounded-launcher-card px-3 py-2 gap-3, its buttons

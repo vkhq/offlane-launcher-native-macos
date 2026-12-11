@@ -22,6 +22,12 @@ import type {
   SearchResponse,
 } from '../../offlane-app/src/shared/launcher/types';
 import type { HeldState } from '../../offlane-app/src/shared/launcher/held';
+import type {
+  FileAccessAnswer,
+  FileAccessChoice,
+  FileAccessView,
+} from '../../offlane-app/offlane-core/shared/launcher/fileAccess';
+import { SETTING_ROWS } from '../../offlane-app/src/shared/launcher/filesView';
 import type { QuickJob } from '../../offlane-app/offlane-core/shared/launcher/quickJobs';
 import {
   filterSections,
@@ -40,9 +46,23 @@ export interface Fixture {
   apps?: LauncherItem[];
   /** With nothing typed: the apps main suggests, with their scores. */
   suggested?: { id: string; score: number }[];
-  /** The files main finds, matched by name; a note when there are none. */
+  /** The files the files view ("f ") finds, matched by name; the main
+   *  results never list files. */
   files?: LauncherItem[];
+  /** The files view with nothing typed: the index's newest files. */
+  recentFiles?: LauncherItem[];
+  /** The files view's one line, as the core says it (how far the index's
+   *  first look is, lost access, too many matches, or why none). */
   filesNote?: string;
+  /** The view that asks for access to files, shown in place of the files
+   *  view until one of its buttons is chosen. */
+  fileAccess?: FileAccessView;
+  /** What each of its buttons answers; by default Not Now goes back and
+   *  the others show the files view. */
+  fileAccessAnswers?: Partial<Record<FileAccessChoice, FileAccessAnswer>>;
+  /** Options in System Settings' panes the core finds for what is typed
+   *  (their own section in the main results, the first few). */
+  settingOptions?: LauncherItem[];
   clips?: LauncherItem[];
   outputs?: LauncherItem[];
   /** Icons by key, as data: URLs; any other key gets a plain tile. */
@@ -149,17 +169,29 @@ function search(request: SearchRequest): SearchResponse {
   const needle = normalize(text);
   const named = (list: LauncherItem[] = []) =>
     list.filter(({ title }) => !needle || normalize(title).includes(needle));
-  // Files come later, as main's file search answers.
-  if (query.trim() && (!scope || scope === 'files')) {
-    const found =
-      text.trim().length < 2 ? [] : named(fixture.files);
-    const chunk: ResultsChunk = {
-      requestId,
-      source: 'file',
-      items: found.map((item, place) => ({ item, score: 1 - place / 100 })),
-      done: true,
-      ...(found.length === 0 && fixture.filesNote && { note: fixture.filesNote }),
-    };
+  // Files only in the files view, and later, as main's file search
+  // answers; until access is answered, the view that asks in their place.
+  // Elsewhere main says at once that there are none.
+  if (query.trim()) {
+    let chunk: ResultsChunk;
+    if (scope === 'files' && accessView) {
+      chunk = { requestId, source: 'file', items: [], done: true, access: accessView };
+    } else if (scope === 'files') {
+      const found = !text.trim()
+        ? (fixture.recentFiles ?? [])
+        : text.trim().length < 2
+          ? []
+          : named(fixture.files);
+      chunk = {
+        requestId,
+        source: 'file',
+        items: found.map((item, place) => ({ item, score: 1 - place / 100 })),
+        done: true,
+        ...(fixture.filesNote && { note: fixture.filesNote }),
+      };
+    } else {
+      chunk = { requestId, source: 'file', items: [], done: true };
+    }
     setTimeout(() => emit('results', chunk), 0);
   }
   return {
@@ -167,7 +199,27 @@ function search(request: SearchRequest): SearchResponse {
     items,
     ...(scope === 'outputs' || !query.trim() ? { outputs: named(fixture.outputs) } : {}),
     ...(scope === 'clipboard' && { clips: named(fixture.clips) }),
+    // The core finds them by their words and the pane's, not only the
+    // title: the fixture's are what it found.
+    ...(!scope &&
+      text.trim() && { settings: (fixture.settingOptions ?? []).slice(0, SETTING_ROWS) }),
   };
+}
+
+/** The view that asks for access, until one of its buttons is chosen. */
+let accessView: FileAccessView | null = fixture.fileAccess ?? null;
+
+// The view as main last sent it, for the capture to record when the page
+// draws it.
+(window as unknown as { __accessView: () => FileAccessView | null }).__accessView = () => accessView;
+
+function chooseAccess(choice: FileAccessChoice): FileAccessAnswer {
+  const answer =
+    fixture.fileAccessAnswers?.[choice] ??
+    (choice === 'notNow' ? { next: 'back' as const } : { next: 'files' as const });
+  if (answer.next === 'view') accessView = answer.view;
+  else if (answer.next === 'files') accessView = null;
+  return answer;
 }
 
 const runs = new Map<string, number>();
@@ -222,6 +274,13 @@ const launcher = {
     return later(search(request));
   },
   onResults: on('results'),
+  fileAccess: async (choice: FileAccessChoice) => {
+    called('fileAccess', choice);
+    return later(chooseAccess(choice));
+  },
+  onFileAccess: on('fileAccess'),
+  traceOn: false,
+  trace: () => undefined,
   onViewPatch: on('viewPatch'),
   onPushView: on('pushView'),
   menuHeight: (height: number) => {
