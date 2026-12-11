@@ -291,6 +291,7 @@ struct ResultRow: View {
         }
     }
 
+    @ViewBuilder
     private var row: some View {
         let answer = RowLook.isAnswer(item)
         let leads = RowLook.titleLeads(item)
