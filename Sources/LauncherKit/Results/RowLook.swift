@@ -66,6 +66,22 @@ public enum RowLook {
         case line
         case unit
         case `operator`
+        /// A word that joins an amount to what it is given in: soft.
+        case connector
+    }
+
+    /// The kinds of part known here, and how a row colours each.
+    static let spanColours: [String: SpanColour] = [
+        "number": .line, "text": .line, "unit": .unit, "operator": .operator, "connector": .connector,
+    ]
+
+    /// The most parts a line is drawn in: far more than any sum typed has.
+    static let maxSpans = 400
+
+    /// A line's parts, whatever their kinds, if they are parts at all.
+    static func parts(_ parts: [Item.Calc.Span]?) -> [Item.Calc.Span]? {
+        guard let parts, parts.count <= maxSpans, parts.allSatisfy({ spanColours[$0.kind] != nil }) else { return nil }
+        return parts
     }
 
     /// A line's parts, to colour (calcSpans.ts); nil where the line is
@@ -73,11 +89,9 @@ public enum RowLook {
     /// and joined be the line itself, so a row can't show one thing and
     /// copy, or be read out as, another.
     public static func spans(of line: String, parts: [Item.Calc.Span]?) -> [(text: String, colour: SpanColour)]? {
-        guard let parts else { return nil }
-        let kinds: [String: SpanColour] = ["number": .line, "text": .line, "unit": .unit, "operator": .operator]
-        guard parts.allSatisfy({ kinds[$0.kind] != nil }), !parts.allSatisfy({ $0.kind == "text" }),
+        guard let parts = self.parts(parts), !parts.allSatisfy({ $0.kind == "text" }),
               parts.map(\.text).joined() == line else { return nil }
-        return parts.map { ($0.text, kinds[$0.kind] ?? .line) }
+        return parts.map { ($0.text, spanColours[$0.kind] ?? .line) }
     }
 
     /// The reference's `lookOf`: a row picture, or a line icon on a tile.
@@ -207,6 +221,12 @@ public enum RowLook {
     /// The calculator's answer: a taller row with large text.
     public static func isAnswer(_ item: Item) -> Bool { item.id == Known.calcAnswer }
 
+    /// How tall an item's row is: a card's, the answer's, or a row's.
+    public static func height(of item: Item, row: Double, answerRow: Double, cardRow: Double) -> Double {
+        if CalcCardLook.card(of: item) != nil { return cardRow }
+        return isAnswer(item) ? answerRow : row
+    }
+
     /// A file's row (or the calculator's): its title keeps its width up to
     /// 70% of the row and the subtitle (its folder) gives way; other rows'
     /// titles give way instead.
@@ -234,6 +254,15 @@ public struct RowSpeech: Equatable, Sendable {
     public let hint: String?
 
     public init(item: Item, index: Int, count: Int, aliases: [String: String] = [:]) {
+        // A card is read as one: what was worked out, its answer, and what
+        // ↵ does with it; then its place.
+        if let card = CalcCardLook.card(of: item) {
+            label = CalcCardLook.label(card)
+            value = count > 0 ? "\(index + 1) of \(count)" : ""
+            hint = item.dimmed.flatMap { $0.isEmpty ? nil : $0 }
+                ?? (item.actions.contains("copy-result") ? "Copy Answer" : nil)
+            return
+        }
         label = item.title
         var parts: [String] = []
         if let subtitle = item.subtitle, !subtitle.isEmpty { parts.append(subtitle) }

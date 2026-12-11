@@ -171,6 +171,26 @@ public enum Look {
     public static let rowGap = S.s3
     public static let rowSide = S.s2
     public static let rowRadius = L.Radius.row
+    /// A calculation drawn as a card (ResultList.tsx's CalcCardView): its
+    /// row h-launcher-calc-card px-4 rounded-launcher-card, on the field's
+    /// ground (the active white when selected); each half's text over its
+    /// unit's pill, gap-2; between the halves a 1 pt line with the arrow's
+    /// circle (size-launcher-calc-arrow, rounded-launcher-pill, a line's
+    /// border) at its middle, px-4 either side; a pill h-launcher-calc-name
+    /// px-2 rounded-launcher-pill.
+    public static let calcCardHeight = L.Size.calcCard
+    public static let calcCardSide = S.s4
+    public static let calcCardRadius = L.Radius.card
+    public static let calcCardGap = S.s2
+    public static let calcArrow = L.Size.calcArrow
+    public static let calcArrowSide = S.s4
+    /// The ring's corner: the page's pill on a square box reaches half its
+    /// side as a squircle; a continuous corner covers that much with the
+    /// radius the launcher's CSS radii are scaled from (`-css` is 1.4×).
+    public static let calcArrowRadius = calcArrow / 2 / (Tokens.Radius.launcherButtonCss / L.Radius.button)
+    public static let calcName = L.Size.calcName
+    public static let calcNameSide = S.s2
+    public static let calcNameRadius = L.Radius.pill
     /// A row's tile, and an app's icon (-m-0.5 size-launcher-app-icon).
     public static let tile = L.Size.tile
     public static let tileRadius = L.Radius.tile
@@ -475,6 +495,13 @@ public enum Look {
         public static let row = f(L.Text.body, Look.medium)
         /// The calculator's answer: text-launcher-answer.
         public static let answer = f(L.Text.answer, Look.medium)
+        /// A calculation card's halves: font-semibold, as large as they fit
+        /// (text-launcher-calc-card, -middle, -least).
+        public static let calcCard = f(L.Text.calcCard, Look.semibold)
+        public static let calcCardMiddle = f(L.Text.calcCardMiddle, Look.semibold)
+        public static let calcCardLeast = f(L.Text.calcCardLeast, Look.semibold)
+        /// A card's unit pill: text-launcher-caption font-medium.
+        public static let calcName = f(L.Text.caption, Look.medium)
         /// Headings, keys and aliases: text-launcher-caption (headings font-medium).
         public static let caption = f(L.Text.caption, Look.medium)
         public static let key = f(L.Text.caption, Look.regular)

@@ -154,9 +154,11 @@ struct PresentationGoldenTests {
     /// and swatch.ts.
     @Test func calcPartsAndSwatches() throws {
         let art = try Art(contentsOf: Repo.root.appendingPathComponent("Sources/LauncherApp/Resources/art.json"))
-        let colours: [String: RowLook.SpanColour] = ["number": .line, "text": .line, "unit": .unit, "operator": .operator]
+        let colours: [String: RowLook.SpanColour] = [
+            "number": .line, "text": .line, "unit": .unit, "operator": .operator, "connector": .connector,
+        ]
         let spans = Self.list("calcSpans")
-        #expect(spans.count == 8)
+        #expect(spans.count == 10)
         for c in spans {
             let parts = (c["parts"] as? [[String: String]])?.map { Item.Calc.Span(text: $0["text"]!, kind: $0["kind"]!) }
             let got = RowLook.spans(of: c["line"] as! String, parts: parts)

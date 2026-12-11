@@ -1,9 +1,19 @@
 import { useMemo, useRef } from 'react';
 
 import type { FileKind } from 'offlane-core/shared/fileKinds';
-import type { CalcSpanKind } from 'offlane-core/shared/launcher/calc/highlight';
+import type {
+  CalcCard,
+  CalcSpan,
+  CalcSpanKind,
+} from 'offlane-core/shared/launcher/calc/highlight';
 import { CALC_ANSWER_ID } from 'offlane-core/shared/launcher/calc/types';
-import { spansOf } from '../../shared/launcher/calcSpans';
+import {
+  cardLabel,
+  cardOf,
+  type CardTextSize,
+  cardTextSize,
+  spansOf,
+} from '../../shared/launcher/calcSpans';
 import {
   CLIP_LABELS,
   type ClipKind,
@@ -264,13 +274,40 @@ function CalcSwatch({ swatch }: { swatch: Swatch }) {
 }
 
 /** The colour of each kind of part. A number and plain text keep their
- *  line's own. */
+ *  line's own; a word that joins an amount to what it is given in is
+ *  dimmed. */
 const SPAN_COLOURS: Record<CalcSpanKind, string> = {
   number: '',
   text: '',
   unit: 'text-launcher-calc-unit',
   operator: 'text-launcher-calc-operator',
+  connector: 'text-launcher-soft',
 };
+
+/** The colour of each kind of part in a card. Its line is read as one,
+ *  amounts and units in the ink colour, and only the word that joins them
+ *  is dimmed; operators keep theirs, so that a sum still reads at a
+ *  glance. */
+const CARD_SPAN_COLOURS: Record<CalcSpanKind, string> = {
+  ...SPAN_COLOURS,
+  unit: '',
+};
+
+/** Parts drawn in their colours, in the order they come. */
+const coloured = (
+  spans: readonly CalcSpan[],
+  colours: Record<CalcSpanKind, string> = SPAN_COLOURS,
+) =>
+  // A line's parts never change places: where each is names it.
+  spans.map(({ text, kind }, index) =>
+    colours[kind] ? (
+      <span key={index} className={colours[kind]}>
+        {text}
+      </span>
+    ) : (
+      text
+    ),
+  );
 
 /**
  * A row's line: a calculation's with its units and operators coloured, any
@@ -279,16 +316,73 @@ const SPAN_COLOURS: Record<CalcSpanKind, string> = {
  */
 function CalcLine({ line, parts }: { line: string; parts: unknown }) {
   const spans = spansOf(line, parts);
-  if (!spans) return line;
-  // A line's parts never change places: where each is names it.
-  return spans.map(({ text, kind }, index) =>
-    SPAN_COLOURS[kind] ? (
-      <span key={index} className={SPAN_COLOURS[kind]}>
-        {text}
+  return spans ? coloured(spans) : line;
+}
+
+/** A half of a card's text at each size it is drawn at. */
+const CARD_TEXT: Record<CardTextSize, string> = {
+  large: 'text-launcher-calc-card',
+  middle: 'text-launcher-calc-card-middle',
+  least: 'text-launcher-calc-card-least',
+};
+
+/**
+ * A half of a calculation's card: what was worked out, or the answer, in
+ * the ink colour, and under it a pill that names its unit in full. Long
+ * text is drawn smaller, then ends with "…", the whole of it in its
+ * tooltip. Where the other half
+ * has a pill and this one hasn't, the room is kept, so that both lines of
+ * text stay level.
+ */
+function CardHalf({
+  spans,
+  name,
+  pills,
+}: {
+  spans: CalcSpan[];
+  name: string | undefined;
+  pills: boolean;
+}) {
+  const text = spans.map((span) => span.text).join('');
+  return (
+    <span className="flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-2">
+      <span
+        title={text}
+        className={`max-w-full truncate font-semibold text-launcher-ink ${CARD_TEXT[cardTextSize(spans)]}`}
+      >
+        {coloured(spans, CARD_SPAN_COLOURS)}
       </span>
-    ) : (
-      text
-    ),
+      {pills && (
+        <span
+          className={`flex h-launcher-calc-name max-w-full items-center rounded-launcher-pill-css squircle bg-launcher-field px-2 text-launcher-caption font-medium text-launcher-soft ${name ? '' : 'invisible'}`}
+        >
+          <span className="truncate">{name}</span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * A calculation drawn as a card, which is its whole row: what was worked
+ * out on the left, the answer on the right, and between them a line with an
+ * arrow in a circle at its middle. The row it is in is read as one, by its
+ * label, so nothing in here is read on its own.
+ */
+function CalcCardView({ card }: { card: CalcCard }) {
+  const pills = Boolean(card.leftName || card.rightName);
+  return (
+    <>
+      <CardHalf spans={card.left} name={card.leftName} pills={pills} />
+      <span className="flex shrink-0 flex-col items-center px-4">
+        <span className="w-px flex-1 bg-launcher-line" />
+        <span className="flex size-launcher-calc-arrow shrink-0 items-center justify-center rounded-launcher-pill-css squircle border border-launcher-line text-launcher-small text-launcher-soft">
+          →
+        </span>
+        <span className="w-px flex-1 bg-launcher-line" />
+      </span>
+      <CardHalf spans={card.right} name={card.rightName} pills={pills} />
+    </>
   );
 }
 
@@ -348,7 +442,9 @@ type ResultListProps = {
 /**
  * The rows under the search field, in sections under headings: 38px rows with the
  * item's picture on its coloured tile, its name and group, and what
- * kind of item it is at the right.
+ * kind of item it is at the right. A calculation the core gives a card is
+ * drawn as that card, a taller row of its own; the list scrolls to the row
+ * that is chosen by the row itself, so it needs no other measure of it.
  */
 export function ResultList({
   sections,
@@ -406,6 +502,7 @@ export function ResultList({
               const shortcut = numbered ? rowShortcut(index) : null;
               const ticked = ticks?.ids.includes(item.id) ?? false;
               const swatch = swatchOf(item);
+              const card = cardOf(item);
               return (
                 <div
                   key={item.id}
@@ -449,80 +546,100 @@ export function ResultList({
                     if (!(once && event.detail > 1)) onRun(item);
                   }}
                   aria-disabled={item.dimmed ? true : undefined}
-                  aria-description={item.dimmed}
-                  className={`flex ${answer ? 'h-launcher-answer' : 'h-launcher-row'} items-center gap-3 rounded-launcher-row-css squircle px-2 text-launcher-body font-medium ${
-                    active ? 'bg-launcher-active' : ''
+                  // A card is read as one: what was worked out, its answer,
+                  // and what ↵ does with it.
+                  aria-label={card ? cardLabel(card) : undefined}
+                  aria-description={
+                    item.dimmed ??
+                    (card && item.actions.includes('copy-result')
+                      ? 'Copy Answer'
+                      : undefined)
+                  }
+                  className={`${
+                    card
+                      ? `flex h-launcher-calc-card items-stretch rounded-launcher-card-css squircle px-4 ${
+                          active ? 'bg-launcher-active' : 'bg-launcher-field'
+                        }`
+                      : `flex ${answer ? 'h-launcher-answer' : 'h-launcher-row'} items-center gap-3 rounded-launcher-row-css squircle px-2 text-launcher-body font-medium ${
+                          active ? 'bg-launcher-active' : ''
+                        }`
                   } ${item.dimmed ? 'opacity-40' : ''}`}
                 >
-                  {item.icon ? (
-                    // An app's own icon, drawn as it is (it has its own shape);
-                    // an empty square of the same size until it comes. Bigger
-                    // than a tile, as app icons have a clear margin all round.
-                    <span className="-m-0.5 size-launcher-app-icon shrink-0">
-                      {image && (
-                        <img
-                          src={image}
-                          alt=""
-                          draggable={false}
-                          className="size-full"
-                        />
-                      )}
-                    </span>
-                  ) : item.detail?.image || item.detail?.colour ? (
-                    <ClipSample
-                      item={item}
-                      className="size-launcher-tile shrink-0 overflow-hidden rounded-launcher-tile-css squircle border border-launcher-line"
-                    />
-                  ) : swatch ? (
-                    <CalcSwatch swatch={swatch} />
-                  ) : ticked ? (
-                    // A file chosen with others.
-                    <span className="flex size-launcher-tile shrink-0 items-center justify-center rounded-launcher-tile-css squircle bg-brand">
-                      <Check size={14} className="text-launcher-ink" />
-                    </span>
-                  ) : 'marks' in look ? (
-                    <RowIcon art={look} />
+                  {card ? (
+                    <CalcCardView card={card} />
                   ) : (
-                    <LineIcon {...look} />
-                  )}
-                  <span
-                    className={`truncate text-launcher-ink ${answer ? 'text-launcher-answer' : ''} ${isFile(item) || item.source === 'calc' ? 'max-w-[70%] shrink-0' : ''}`}
-                  >
-                    <CalcLine line={item.title} parts={item.calc?.title} />
-                  </span>
-                  {item.subtitle && (
-                    <span
-                      className={`text-launcher-soft ${isFile(item) || item.source === 'calc' ? 'min-w-0 truncate' : 'shrink-0'}`}
-                    >
-                      <CalcLine
-                        line={item.subtitle}
-                        parts={item.calc?.subtitle}
-                      />
-                    </span>
-                  )}
-                  {aliasOf(item, aliases) &&
-                    aliasOf(item, aliases) !== item.title && (
-                      <span className="shrink-0 rounded-launcher-keycap-css squircle border border-launcher-line px-1.5 text-launcher-caption text-launcher-soft">
-                        {aliasOf(item, aliases)}
-                      </span>
-                    )}
-                  {/* The kind, or with ⌘ held its key, in one cell, as wide as
-                      the wider, so the row never moves. */}
-                  <span className="ml-auto grid shrink-0 pl-3 text-launcher-soft">
-                    <span
-                      className={`col-start-1 row-start-1 ${numbers && shortcut ? 'invisible' : ''}`}
-                    >
-                      {labelOf(item)}
-                    </span>
-                    {numbers && shortcut && (
-                      <kbd
-                        aria-hidden
-                        className="col-start-1 row-start-1 text-right font-sans"
+                    <>
+                      {item.icon ? (
+                        // An app's own icon, drawn as it is (it has its own shape);
+                        // an empty square of the same size until it comes. Bigger
+                        // than a tile, as app icons have a clear margin all round.
+                        <span className="-m-0.5 size-launcher-app-icon shrink-0">
+                          {image && (
+                            <img
+                              src={image}
+                              alt=""
+                              draggable={false}
+                              className="size-full"
+                            />
+                          )}
+                        </span>
+                      ) : item.detail?.image || item.detail?.colour ? (
+                        <ClipSample
+                          item={item}
+                          className="size-launcher-tile shrink-0 overflow-hidden rounded-launcher-tile-css squircle border border-launcher-line"
+                        />
+                      ) : swatch ? (
+                        <CalcSwatch swatch={swatch} />
+                      ) : ticked ? (
+                        // A file chosen with others.
+                        <span className="flex size-launcher-tile shrink-0 items-center justify-center rounded-launcher-tile-css squircle bg-brand">
+                          <Check size={14} className="text-launcher-ink" />
+                        </span>
+                      ) : 'marks' in look ? (
+                        <RowIcon art={look} />
+                      ) : (
+                        <LineIcon {...look} />
+                      )}
+                      <span
+                        className={`truncate text-launcher-ink ${answer ? 'text-launcher-answer' : ''} ${isFile(item) || item.source === 'calc' ? 'max-w-[70%] shrink-0' : ''}`}
                       >
-                        {shortcut}
-                      </kbd>
-                    )}
-                  </span>
+                        <CalcLine line={item.title} parts={item.calc?.title} />
+                      </span>
+                      {item.subtitle && (
+                        <span
+                          className={`text-launcher-soft ${isFile(item) || item.source === 'calc' ? 'min-w-0 truncate' : 'shrink-0'}`}
+                        >
+                          <CalcLine
+                            line={item.subtitle}
+                            parts={item.calc?.subtitle}
+                          />
+                        </span>
+                      )}
+                      {aliasOf(item, aliases) &&
+                        aliasOf(item, aliases) !== item.title && (
+                          <span className="shrink-0 rounded-launcher-keycap-css squircle border border-launcher-line px-1.5 text-launcher-caption text-launcher-soft">
+                            {aliasOf(item, aliases)}
+                          </span>
+                        )}
+                      {/* The kind, or with ⌘ held its key, in one cell, as wide as
+                      the wider, so the row never moves. */}
+                      <span className="ml-auto grid shrink-0 pl-3 text-launcher-soft">
+                        <span
+                          className={`col-start-1 row-start-1 ${numbers && shortcut ? 'invisible' : ''}`}
+                        >
+                          {labelOf(item)}
+                        </span>
+                        {numbers && shortcut && (
+                          <kbd
+                            aria-hidden
+                            className="col-start-1 row-start-1 text-right font-sans"
+                          >
+                            {shortcut}
+                          </kbd>
+                        )}
+                      </span>
+                    </>
+                  )}
                 </div>
               );
             })}

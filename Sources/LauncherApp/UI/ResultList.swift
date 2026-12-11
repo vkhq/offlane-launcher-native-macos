@@ -280,6 +280,19 @@ struct ResultRow: View {
     static let width = Look.panelWidth - 2 * Look.listSide - 2 * Look.rowSide
 
     var body: some View {
+        if let card = CalcCardLook.card(of: item) {
+            CalcCardRow(card: card, active: active)
+                .opacity(item.dimmed == nil ? 1 : Look.dimmed)
+                .modifier(RowAccessibility(
+                    speech: RowSpeech(item: item, index: index, count: count, aliases: aliases), index: index,
+                    active: active))
+        } else {
+            row
+        }
+    }
+
+    @ViewBuilder
+    private var row: some View {
         let answer = RowLook.isAnswer(item)
         let leads = RowLook.titleLeads(item)
         let label = RowLook.label(for: item)
@@ -361,6 +374,91 @@ extension ResultRow {
             case .line: return whole + Text(span.text)
             case .unit: return whole + Text(span.text).foregroundColor(ink.token("calcUnit").color)
             case .operator: return whole + Text(span.text).foregroundColor(ink.token("calcOperator").color)
+            case .connector: return whole + Text(span.text).foregroundColor(ink.soft)
+            }
+        }
+    }
+}
+
+/// A calculation drawn as a card, which is its whole row (ResultList.tsx's
+/// CalcCardView): 112 pt, 16 pt in, the card's continuous corner, on the
+/// field's ground or the active white when selected. What was worked out
+/// on the left, the answer on the right, as wide as each other; between
+/// them a 1 pt line with → in a circle at its middle. No tile, no kind.
+struct CalcCardRow: View {
+    let card: CalcCardShown
+    let active: Bool
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        HStack(spacing: 0) {
+            CalcCardHalf(spans: card.left, name: card.leftName, pills: card.pills)
+            VStack(spacing: 0) {
+                Rectangle().fill(ink.line).frame(width: Look.line).frame(maxHeight: .infinity)
+                Text("→")
+                    .launcherText(Look.Font.small, ink.soft)
+                    .frame(width: Look.calcArrow, height: Look.calcArrow)
+                    // A squircle, as the page's ring is: a continuous
+                    // corner at half the box draws stubs at its sides.
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Look.calcArrowRadius, style: .continuous)
+                            .strokeBorder(ink.line, lineWidth: Look.line))
+                Rectangle().fill(ink.line).frame(width: Look.line).frame(maxHeight: .infinity)
+            }
+            .padding(.horizontal, Look.calcArrowSide)
+            CalcCardHalf(spans: card.right, name: card.rightName, pills: card.pills)
+        }
+        .padding(.horizontal, Look.calcCardSide)
+        .frame(maxWidth: .infinity, minHeight: Look.calcCardHeight, maxHeight: Look.calcCardHeight)
+        .background(
+            RoundedRectangle(cornerRadius: Look.calcCardRadius, style: .continuous)
+                .fill(active ? ink.active : ink.field))
+    }
+}
+
+/// A half of a card: its text centred, semibold, in the ink colour (the
+/// connector soft, operators in theirs), as large as its length allows,
+/// then ending with "…"; under it, centred, a pill with its unit's name
+/// (kept as room where only the other half has one).
+struct CalcCardHalf: View {
+    let spans: [Item.Calc.Span]
+    let name: String?
+    let pills: Bool
+    @Environment(\.panelInk) private var ink
+
+    var body: some View {
+        VStack(spacing: Look.calcCardGap) {
+            text
+                .launcherText(font, ink.ink)
+                .truncationMode(.tail)
+            if pills {
+                Text(name ?? " ")
+                    .launcherText(Look.Font.calcName, ink.soft)
+                    .truncationMode(.tail)
+                    .padding(.horizontal, Look.calcNameSide)
+                    .frame(height: Look.calcName)
+                    .background(
+                        RoundedRectangle(cornerRadius: Look.calcNameRadius, style: .continuous).fill(ink.field))
+                    .opacity(name == nil ? 0 : 1)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var font: LauncherFont {
+        switch CalcCardLook.textSize(spans) {
+        case .large: return Look.Font.calcCard
+        case .middle: return Look.Font.calcCardMiddle
+        case .least: return Look.Font.calcCardLeast
+        }
+    }
+
+    private var text: Text {
+        spans.reduce(Text("")) { whole, span in
+            switch CalcCardLook.colour(span.kind) {
+            case .connector: return whole + Text(span.text).foregroundColor(ink.soft)
+            case .operator: return whole + Text(span.text).foregroundColor(ink.token("calcOperator").color)
+            case .line, .unit: return whole + Text(span.text)
             }
         }
     }

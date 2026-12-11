@@ -60,7 +60,7 @@ writeFileSync(
     `export { DEFAULT_MOVE_KEYS, MOVE_KEY_SETS } from ${from('shared/launcher/moveKeys')};`,
     `export { walkPlace, cardKeyStep, pageKeyStep, hotkeyAnswer } from ${from('shared/launcher/walkthrough')};`,
     `export { menuKey } from ${from('shared/launcher/menuKeys')};`,
-    `export { spansOf } from ${from('shared/launcher/calcSpans')};`,
+    `export { spansOf, cardOf, cardLabel, cardTextSize } from ${from('shared/launcher/calcSpans')};`,
     `export { swatchOf } from ${from('shared/launcher/swatch')};`,
     `export { gridMoveOf, moveInGrid, GRID_PAGE_ROWS } from ${from('shared/launcher/grid')};`,
     `export { gridColumns, gridKeyAction, cellItem, selectedCell, cellDragsOut, MAX_GRID_COLUMNS } from ${from('shared/launcher/gridView')};`,
@@ -689,7 +689,43 @@ const SPAN_CASES = [
   { line: '5 km', parts: null },
   { line: '4', parts: [span('4', 'number')] },
 ];
+SPAN_CASES.push(
+  { line: '6 ft to meter', parts: [span('6', 'number'), span(' ', 'text'), span('ft', 'unit'), span(' ', 'text'), span('to', 'connector'), span(' ', 'text'), span('meter', 'unit')] },
+  { line: 'x', parts: Array.from({ length: 401 }, () => span('', 'text')).concat([span('x', 'number')]) },
+);
 const calcSpans = SPAN_CASES.map(({ line, parts }) => ({ line, parts, want: rules.spansOf(line, parts) }));
+// A calculation drawn as a card: when an item is one, how it is read, and
+// how large each half's text is.
+const FT = [span('6', 'number'), span(' ', 'text'), span('ft', 'unit'), span(' ', 'text'), span('to', 'connector'), span(' ', 'text'), span('meter', 'unit')];
+const M = [span('1.8288', 'number'), span(' ', 'text'), span('m', 'unit')];
+const SUM = [span('2', 'number'), span(' ', 'text'), span('+', 'operator'), span(' ', 'text'), span('2', 'number')];
+const CARD_CASES = [
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: FT, right: M, leftName: 'Feet', rightName: 'Meters' } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: FT, right: M } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: FT, right: M, leftName: 'Feet' } },
+  { title: '4', subtitle: '2 + 2', card: { left: SUM, right: [span('4', 'number')] } },
+  { title: '92.1 EUR', subtitle: '100 USD to EUR at the rate of 3 Dec', card: { left: [span('100', 'number'), span(' ', 'text'), span('USD', 'unit'), span(' ', 'text'), span('to', 'connector'), span(' ', 'text'), span('EUR', 'unit')], right: [span('92.1', 'number'), span(' ', 'text'), span('EUR', 'unit')], leftName: 'US Dollars', rightName: 'Euros' } },
+  { title: '92.1 EUR', subtitle: '100 USD to EURO', card: { left: [span('100 USD to EUR', 'text')], right: [span('92.1 EUR', 'text')] } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: FT, right: [span('1.8288 m', 'text'), span('!', 'text')] } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: [], right: M } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: FT, right: [span('1.8288 m', 'colour')] } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: FT, right: M, leftName: '  Feet  ', rightName: 'm2' } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: FT, right: M, leftName: 'São Tomé & Príncipe Dobras', rightName: 'St. Helena Pounds' } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: FT, right: M, leftName: 'x'.repeat(49), rightName: '' } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: { left: FT, right: M, leftName: 5, rightName: '-Meters' } },
+  { title: '1.8288 m', subtitle: '6 ft to meter', card: null },
+  { title: '1.8288 m', subtitle: '6 ft to meterz', card: { left: FT, right: M } },
+  { title: '5', subtitle: ' ', card: { left: [span(' ', 'text')], right: [span('5', 'number')] } },
+  { title: '-5 kg', subtitle: '-5 kg', card: { left: [span('-', 'operator'), span('5', 'number'), span(' ', 'text'), span('kg', 'unit')], right: [span('-', 'operator'), span('5', 'number'), span(' ', 'text'), span('kg', 'unit')], leftName: 'Kilograms', rightName: 'Kilograms' } },
+  { title: '100 fl oz', subtitle: '100 fl oz', card: { left: [span('100', 'number'), span(' ', 'text'), span('fl', 'unit'), span(' ', 'text'), span('oz', 'unit')], right: [span('100', 'number'), span(' ', 'text'), span('fl', 'unit'), span(' ', 'text'), span('oz', 'text')], rightName: 'Fluid Ounces' } },
+  { title: '1,00,000', subtitle: '99,999 + 1', card: { left: [span('99,999', 'number'), span(' ', 'text'), span('+', 'operator'), span(' ', 'text'), span('1', 'number')], right: [span('1,00,000', 'number')] } },
+];
+const calcCards = CARD_CASES.map((item) => {
+  const card = rules.cardOf({ title: item.title, subtitle: item.subtitle, calc: item.card === null ? undefined : { title: [], subtitle: [], card: item.card } });
+  return { ...item, want: card, label: card ? rules.cardLabel(card) : null };
+});
+const CARD_TEXTS = ['4', '1.8288 m', '123456789012345678', '1234567890123456789', '1234567890123456789012', '12345678901234567890123', '€€€€€€€€€€€€€€€€€€€', '😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀'];
+const cardSizes = CARD_TEXTS.map((text) => ({ text, size: rules.cardTextSize([span(text, 'number')]) }));
 const SWATCH_CASES = [null, [], ['#ff8800'], ['#FF8800cc'], ['#ffffff', '#000000'], ['#fff'], ['red'], ['#ff8800', 'blue'], ['#111111', '#222222', '#333333'], ['#ff88zz']];
 const swatches = SWATCH_CASES.map((swatch) => ({
   swatch,
@@ -1168,6 +1204,8 @@ const golden = {
   menuLists: MENU_LISTS,
   menu,
   calcSpans,
+  calcCards,
+  cardSizes,
   swatches,
   rowShortcut: [-1, 0, 1, 8, 9, 20].map((index) => ({ index, key: rowShortcut(index) })),
   rowOfKey: ['0', '1', '5', '9', 'a', '10', 'k'].map((k) => ({ key: k, row: rowOfKey(k) })),

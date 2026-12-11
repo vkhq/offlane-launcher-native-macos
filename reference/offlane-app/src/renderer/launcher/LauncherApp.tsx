@@ -17,6 +17,7 @@ import {
 import { settingItems } from 'offlane-core/shared/launcher/settingsPanes';
 import { separatorsOf } from 'offlane-core/shared/launcher/calc/nl';
 import type { NumberStyle } from 'offlane-core/shared/launcher/calc/numbers';
+import type { Rates } from 'offlane-core/shared/launcher/calc/rates';
 import { CALC_ANSWER_ID } from 'offlane-core/shared/launcher/calc/types';
 import {
   orderActions,
@@ -220,6 +221,9 @@ export function LauncherApp() {
   /** How the calculator reads and writes numbers: the Region's way, or with
    *  the decimal sign chosen in Settings. */
   const [numberStyle, setNumberStyle] = useState<NumberStyle>();
+  /** The day's exchange rates, which money is converted with; none until
+   *  main has had some. */
+  const [rates, setRates] = useState<Rates | null>(null);
   /** Whether Combo Key runs, and with ⇧: hotkeys made of its modifiers are
    *  written with ✦ while it does. */
   const [comboKey, setComboKey] = useState<ComboShown | null>(null);
@@ -419,6 +423,7 @@ export function LauncherApp() {
     scope || attached || alias || toolFirst || tagged ? null : query,
     locale,
     numberStyle,
+    rates,
   );
   // "timer 25m": the row that starts it, first.
   const timer = useMemo(
@@ -1275,6 +1280,13 @@ export function LauncherApp() {
           JSON.stringify(known) === JSON.stringify(state.numbers)
             ? known
             : state.numbers,
+        );
+        // Kept as they are while they say the same, as the number style is;
+        // gone when main has none, so that no answer is given by old ones.
+        setRates((known) =>
+          JSON.stringify(known) === JSON.stringify(state.rates ?? null)
+            ? known
+            : (state.rates ?? null),
         );
         // Kept as it is while it says the same, as the number style is.
         setComboKey((known) =>

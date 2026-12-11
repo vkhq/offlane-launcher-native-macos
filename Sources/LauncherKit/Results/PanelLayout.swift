@@ -17,6 +17,8 @@ public enum PanelLayout {
     /// A row, and the calculator's answer.
     public static let row = Double(Look.rowHeight)
     public static let answerRow = Double(Look.answerHeight)
+    /// A calculation drawn as a card.
+    public static let cardRow = Double(Look.calcCardHeight)
     /// Room over the first heading or row, inside the scroll view: none.
     public static let listTop = 0.0
     /// Room under the last row, inside the scroll view (pb-14 and pb-1).
@@ -35,7 +37,7 @@ public enum PanelLayout {
     /// Where each row lies down the list.
     public static func geometry(_ sections: [ResultSection]) -> ListGeometry {
         ListGeometry(
-            sections: sections, heading: heading, row: row, answerRow: answerRow, topPadding: listTop,
+            sections: sections, heading: heading, row: row, answerRow: answerRow, cardRow: cardRow, topPadding: listTop,
             bottomPadding: listBottom)
     }
 

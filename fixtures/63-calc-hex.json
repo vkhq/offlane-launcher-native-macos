@@ -1,0 +1,9 @@
+{
+ "title": "A colour written in hex: it stays a row, with its swatch",
+ "steps": [
+  {
+   "type": "#ff0000",
+   "settle": 200
+  }
+ ]
+}

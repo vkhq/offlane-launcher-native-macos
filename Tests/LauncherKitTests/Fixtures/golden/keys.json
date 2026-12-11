@@ -40038,6 +40038,3057 @@
      "kind": "number"
     }
    ]
+  },
+  {
+   "line": "6 ft to meter",
+   "parts": [
+    {
+     "text": "6",
+     "kind": "number"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "ft",
+     "kind": "unit"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "to",
+     "kind": "connector"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "meter",
+     "kind": "unit"
+    }
+   ],
+   "want": [
+    {
+     "text": "6",
+     "kind": "number"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "ft",
+     "kind": "unit"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "to",
+     "kind": "connector"
+    },
+    {
+     "text": " ",
+     "kind": "text"
+    },
+    {
+     "text": "meter",
+     "kind": "unit"
+    }
+   ]
+  },
+  {
+   "line": "x",
+   "parts": [
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "",
+     "kind": "text"
+    },
+    {
+     "text": "x",
+     "kind": "number"
+    }
+   ],
+   "want": null
+  }
+ ],
+ "calcCards": [
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "Feet",
+    "rightName": "Meters"
+   },
+   "want": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "Feet",
+    "rightName": "Meters"
+   },
+   "label": "6 Feet to meter equals 1.8288 Meters"
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ]
+   },
+   "want": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ]
+   },
+   "label": "6 ft to meter equals 1.8288 m"
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "Feet"
+   },
+   "want": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "Feet"
+   },
+   "label": "6 Feet to meter equals 1.8288 m"
+  },
+  {
+   "title": "4",
+   "subtitle": "2 + 2",
+   "card": {
+    "left": [
+     {
+      "text": "2",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "+",
+      "kind": "operator"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "2",
+      "kind": "number"
+     }
+    ],
+    "right": [
+     {
+      "text": "4",
+      "kind": "number"
+     }
+    ]
+   },
+   "want": {
+    "left": [
+     {
+      "text": "2",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "+",
+      "kind": "operator"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "2",
+      "kind": "number"
+     }
+    ],
+    "right": [
+     {
+      "text": "4",
+      "kind": "number"
+     }
+    ]
+   },
+   "label": "2 + 2 equals 4"
+  },
+  {
+   "title": "92.1 EUR",
+   "subtitle": "100 USD to EUR at the rate of 3 Dec",
+   "card": {
+    "left": [
+     {
+      "text": "100",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "USD",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "EUR",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "92.1",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "EUR",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "US Dollars",
+    "rightName": "Euros"
+   },
+   "want": {
+    "left": [
+     {
+      "text": "100",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "USD",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "EUR",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "92.1",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "EUR",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "US Dollars",
+    "rightName": "Euros"
+   },
+   "label": "100 US Dollars to EUR equals 92.1 Euros"
+  },
+  {
+   "title": "92.1 EUR",
+   "subtitle": "100 USD to EURO",
+   "card": {
+    "left": [
+     {
+      "text": "100 USD to EUR",
+      "kind": "text"
+     }
+    ],
+    "right": [
+     {
+      "text": "92.1 EUR",
+      "kind": "text"
+     }
+    ]
+   },
+   "want": null,
+   "label": null
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288 m",
+      "kind": "text"
+     },
+     {
+      "text": "!",
+      "kind": "text"
+     }
+    ]
+   },
+   "want": null,
+   "label": null
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ]
+   },
+   "want": null,
+   "label": null
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288 m",
+      "kind": "colour"
+     }
+    ]
+   },
+   "want": null,
+   "label": null
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "  Feet  ",
+    "rightName": "m2"
+   },
+   "want": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "Feet"
+   },
+   "label": "6 Feet to meter equals 1.8288 m"
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "São Tomé & Príncipe Dobras",
+    "rightName": "St. Helena Pounds"
+   },
+   "want": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "São Tomé & Príncipe Dobras",
+    "rightName": "St. Helena Pounds"
+   },
+   "label": "6 São Tomé & Príncipe Dobras to meter equals 1.8288 St. Helena Pounds"
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "rightName": ""
+   },
+   "want": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ]
+   },
+   "label": "6 ft to meter equals 1.8288 m"
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ],
+    "leftName": 5,
+    "rightName": "-Meters"
+   },
+   "want": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ]
+   },
+   "label": "6 ft to meter equals 1.8288 m"
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meter",
+   "card": null,
+   "want": null,
+   "label": null
+  },
+  {
+   "title": "1.8288 m",
+   "subtitle": "6 ft to meterz",
+   "card": {
+    "left": [
+     {
+      "text": "6",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "ft",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "to",
+      "kind": "connector"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "meter",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "1.8288",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "m",
+      "kind": "unit"
+     }
+    ]
+   },
+   "want": null,
+   "label": null
+  },
+  {
+   "title": "5",
+   "subtitle": " ",
+   "card": {
+    "left": [
+     {
+      "text": " ",
+      "kind": "text"
+     }
+    ],
+    "right": [
+     {
+      "text": "5",
+      "kind": "number"
+     }
+    ]
+   },
+   "want": {
+    "left": [
+     {
+      "text": " ",
+      "kind": "text"
+     }
+    ],
+    "right": [
+     {
+      "text": "5",
+      "kind": "number"
+     }
+    ]
+   },
+   "label": " equals 5"
+  },
+  {
+   "title": "-5 kg",
+   "subtitle": "-5 kg",
+   "card": {
+    "left": [
+     {
+      "text": "-",
+      "kind": "operator"
+     },
+     {
+      "text": "5",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "kg",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "-",
+      "kind": "operator"
+     },
+     {
+      "text": "5",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "kg",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "Kilograms",
+    "rightName": "Kilograms"
+   },
+   "want": {
+    "left": [
+     {
+      "text": "-",
+      "kind": "operator"
+     },
+     {
+      "text": "5",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "kg",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "-",
+      "kind": "operator"
+     },
+     {
+      "text": "5",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "kg",
+      "kind": "unit"
+     }
+    ],
+    "leftName": "Kilograms",
+    "rightName": "Kilograms"
+   },
+   "label": "-5 Kilograms equals -5 Kilograms"
+  },
+  {
+   "title": "100 fl oz",
+   "subtitle": "100 fl oz",
+   "card": {
+    "left": [
+     {
+      "text": "100",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "fl",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "oz",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "100",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "fl",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "oz",
+      "kind": "text"
+     }
+    ],
+    "rightName": "Fluid Ounces"
+   },
+   "want": {
+    "left": [
+     {
+      "text": "100",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "fl",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "oz",
+      "kind": "unit"
+     }
+    ],
+    "right": [
+     {
+      "text": "100",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "fl",
+      "kind": "unit"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "oz",
+      "kind": "text"
+     }
+    ],
+    "rightName": "Fluid Ounces"
+   },
+   "label": "100 fl oz equals 100 fl oz"
+  },
+  {
+   "title": "1,00,000",
+   "subtitle": "99,999 + 1",
+   "card": {
+    "left": [
+     {
+      "text": "99,999",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "+",
+      "kind": "operator"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "1",
+      "kind": "number"
+     }
+    ],
+    "right": [
+     {
+      "text": "1,00,000",
+      "kind": "number"
+     }
+    ]
+   },
+   "want": {
+    "left": [
+     {
+      "text": "99,999",
+      "kind": "number"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "+",
+      "kind": "operator"
+     },
+     {
+      "text": " ",
+      "kind": "text"
+     },
+     {
+      "text": "1",
+      "kind": "number"
+     }
+    ],
+    "right": [
+     {
+      "text": "1,00,000",
+      "kind": "number"
+     }
+    ]
+   },
+   "label": "99,999 + 1 equals 1,00,000"
+  }
+ ],
+ "cardSizes": [
+  {
+   "text": "4",
+   "size": "large"
+  },
+  {
+   "text": "1.8288 m",
+   "size": "large"
+  },
+  {
+   "text": "123456789012345678",
+   "size": "large"
+  },
+  {
+   "text": "1234567890123456789",
+   "size": "middle"
+  },
+  {
+   "text": "1234567890123456789012",
+   "size": "middle"
+  },
+  {
+   "text": "12345678901234567890123",
+   "size": "least"
+  },
+  {
+   "text": "€€€€€€€€€€€€€€€€€€€",
+   "size": "middle"
+  },
+  {
+   "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+   "size": "middle"
   }
  ],
  "swatches": [

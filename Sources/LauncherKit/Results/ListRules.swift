@@ -67,7 +67,7 @@ public struct ListGeometry: Equatable, Sendable {
     public let height: Double
 
     public init(
-        sections: [ResultSection], heading: Double, row: Double, answerRow: Double,
+        sections: [ResultSection], heading: Double, row: Double, answerRow: Double, cardRow: Double? = nil,
         topPadding: Double = 0, bottomPadding: Double
     ) {
         var y = topPadding
@@ -76,7 +76,7 @@ public struct ListGeometry: Equatable, Sendable {
             // A section without a heading has no band for it.
             if !section.heading.isEmpty { y += heading }
             for item in section.items {
-                let h = RowLook.isAnswer(item) ? answerRow : row
+                let h = RowLook.height(of: item, row: row, answerRow: answerRow, cardRow: cardRow ?? answerRow)
                 rows.append(y...(y + h))
                 y += h
             }

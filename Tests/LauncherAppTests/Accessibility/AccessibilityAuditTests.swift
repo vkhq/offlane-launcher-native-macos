@@ -212,7 +212,7 @@ final class AccessibilityAuditTests: XCTestCase {
     static let states = [
         "01-empty", "02-saf", "03-rep", "04-calc", "05-command-held", "06-aliases", "07-dimmed", "08-clipboard",
         "09-no-results", "10-files-name", "11-files-note", "12-toast", "13-footer-secondary", "18-kept-open",
-        "26-fade", "27-scrolled", "33-reconnecting",
+        "26-fade", "27-scrolled", "33-reconnecting", "58-calc-feet", "62-calc-money", "64-calc-card-below",
     ]
 
     func testEveryStateOfTheSearch() throws {
