@@ -1237,7 +1237,7 @@ every row of section 9. `[owner]`
 | 33 ✅ | No new pins. One fix found by updating Offlane with Homebrew on an installed Mac. **Nothing is started from a bundle being replaced.** During `brew upgrade` the old launcher, still running, found no core and started one from the bundle being swapped (it ran 1.5 s), then started the app from it (it trapped in Electron's start), then saw its own new version and started the new launcher, which macOS ended moments later as Homebrew put the quarantine attribute on the new bundle. Before the launcher starts the core (`SocketChannel`'s core start), Offlane (`OfflaneApp.open`, the other `openApplication` calls in `AppEffects`) or its own new copy (`Relaunch.openNewCopy`), it waits until the bundle is whole: `CFBundleVersion` of Offlane.app and of the launcher unchanged, and the bundle's signature valid (`PeerCheck.checkBundle` for Offlane.app, the same check for the launcher's own bundle), both holding for 3 s in a row, checked every 0.5 s for up to 60 s. Then it starts. If what it started has ended within 10 s (the core: no connection and its process gone; the app or the new copy: its process gone), it waits for a whole bundle again and tries again, up to 3 times in all; then it logs the reason once and waits for the next hotkey, menu bar click or connection loss before trying again. Log each wait and retry in one line. Keep the logic in LauncherKit (a `StartGate` that takes the clock, the bundle reads and the process checks as dependencies) so it is tested without a bundle. Tests: a version that changes during the wait restarts the 3 s; a bad signature holds the start; a start that ends at once is tried again, at most 3 times; a start that lives past 10 s isn't; the 60 s limit. Version 0.7.5; tag it when green | — |
 | 34 ✅ | `CORE_PIN` v1.22.1 and `APP_PIN` offlane-app `8b18fb0`; the wire types regenerated from v1.22.1's schema, the codec checked against its golden frames and recorded session. **The calculator's answer as a card.** The core now sends `calc.card` on the `calc:answer` item (`CalcCard`: `left` and `right` span lists, optional `leftName` and `rightName`) and a new span kind `connector` (to, in, as, →). When `card` is there, draw the row as the Electron launcher's `CalcCardView` in the pinned `ResultList.tsx` and `launcher.css` (tokens `--…calc-card…`): a taller row with the selected or faint card fill and the card radius; two halves of equal width; a 1 px divider down the middle with `→` in a small circle on it; each half's text centred, large and semibold, every span in the ink colour except `connector` spans in the soft colour and operators in the calc operator colour; text that doesn't fit shrinks through the same three sizes, then truncates; under each half, centred, a pill with its name (only when either name is there). No icon tile and no kind label. Without `card`, the row stays as it is (times, dates, colours). The card is one accessibility element whose label reads like Electron's `cardLabel` ("6 feet to meter equals 1.8288 meters"), with the row's role and selected state. ↵ copies as now (`copy-result`). Row measuring, scrolling and keyboard moves know the card's height. Goldens beside the Electron ones for `6ft`, `6ft to cm`, `2+2`, `99999+1` in en-IN, `100 usd to eur`, and `#ff0000` (stays a row); focused panel included. Version 0.8.0; tag it when green (see Batch 34 in Native findings) | Core release v1.22.1 |
 | 35 ✅ | No new pins, no version change, no tag (a dev-build tool, off by default). **A timing trace per query.** With `OFFLANE_TRACE=launcher` in the launcher's environment, or `defaults write app.offlane.launcher OfflaneTrace launcher`, each query writes one line to the unified log (subsystem `app.offlane.launcher`, category `trace`, `privacy: .public`): the prefix `launcher-trace ` and then one JSON object on one line, `{"side":"native","id":"<8 lowercase hex>","q":"<query>","at":<epoch ms of the key's input event>,"ms":{"toSocket":…,"fromSocket":…,"laidOut":…}}`. `id` is made by the launcher for each query and sent to the core as an optional `traceId` field on the search request (the core repeats it in its own line; a core that doesn't know the field ignores it). `toSocket`: the request written to the socket; `fromSocket`: the answer read and decoded; `laidOut`: after the panel's layout pass that shows the new rows; each in ms from `at`, rounded to 0.1. A query superseded before its answer arrives writes its line with only the points it reached. Off: nothing timed, nothing logged, and the request carries no `traceId`. Keep the record and its formatting in LauncherKit (`LauncherTrace`, with the clock and the sink as dependencies). Tests: the line's exact format with a fake clock; nothing written and no `traceId` sent when off; a superseded query's short line | — |
-| 36 | `CORE_PIN` v1.23.0 and `APP_PIN` offlane-app `a6213f64`; the wire types regenerated from v1.23.0's schema, the codec checked against its golden frames and recorded session. **Files only in the files view, the access view, and System Settings' options.** Follow the pinned Electron launcher (`LauncherApp.tsx`, `FileAccess.tsx`, `useSearch.ts`, `shared/launcher/filesView.ts`, `launcher.css`) and draw what the core now sends, deciding nothing yourself: (1) the main results never have a Files section and never wait for files; the **Search in Files** fallback row is first of "Use … with…" and ↵ on it opens the files view with the text carried over; (2) the files view lists only what the core's index answers; with nothing typed, the newest files; while the index's first look runs, the line at the top, "Listing your files… N so far", from the core's progress; past the candidate cap, the note the core sends; (3) the access view the core describes the first time the files view opens: title, body, **Allow Full Disk Access** (↵), **Home Folder Only**, **Not Now** (Esc) and the note line under the buttons, each sending the core's action; while the core waits for access the launcher stays as the core says, and comes back when the core brings it back; (4) the one-line note "Full Disk Access is off, so some folders aren't listed" with **Open Settings** when the core sends it; (5) System Settings option rows: the option's title, the pane's name under it, the pane's icon, ↵ runs the row's action (the core opens the pane). Accessibility: the access view's buttons in order with their roles; each option row reads title then pane. Goldens beside the Electron ones: the access view, the files view with results, with the "so far" line, empty, the lost-access note, and `menubar background` showing "Show menu bar background" under Menu Bar; focused panel included. Version 0.9.0; tag it when green | Core release v1.23.0 |
+| 36 ✅ | `CORE_PIN` v1.23.0 and `APP_PIN` offlane-app `a6213f64`; the wire types regenerated from v1.23.0's schema, the codec checked against its golden frames and recorded session. **Files only in the files view, the access view, and System Settings' options.** Follow the pinned Electron launcher (`LauncherApp.tsx`, `FileAccess.tsx`, `useSearch.ts`, `shared/launcher/filesView.ts`, `launcher.css`) and draw what the core now sends, deciding nothing yourself: (1) the main results never have a Files section and never wait for files; the **Search in Files** fallback row is first of "Use … with…" and ↵ on it opens the files view with the text carried over; (2) the files view lists only what the core's index answers; with nothing typed, the newest files; while the index's first look runs, the line at the top, "Listing your files… N so far", from the core's progress; past the candidate cap, the note the core sends; (3) the access view the core describes the first time the files view opens: title, body, **Allow Full Disk Access** (↵), **Home Folder Only**, **Not Now** (Esc) and the note line under the buttons, each sending the core's action; while the core waits for access the launcher stays as the core says, and comes back when the core brings it back; (4) the one-line note "Full Disk Access is off, so some folders aren't listed" with **Open Settings** when the core sends it; (5) System Settings option rows: the option's title, the pane's name under it, the pane's icon, ↵ runs the row's action (the core opens the pane). Accessibility: the access view's buttons in order with their roles; each option row reads title then pane. Goldens beside the Electron ones: the access view, the files view with results, with the "so far" line, empty, the lost-access note, and `menubar background` showing "Show menu bar background" under Menu Bar; focused panel included. Version 0.9.0; tag it when green (see Batch 36 in Native findings) | Core release v1.23.0 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1860,6 +1860,8 @@ for a failing Mac run.
 - **Batch 34** (tag `v0.8.0` from `main` after merge). **The calculator card.** Type `6ft`: a card "6 ft to meter | 1.8288 m" with Feet and Meters pills, `to` dimmed, the rest white, as in the Electron launcher. `100 usd to eur` shows US Dollars and Euros. `#ff0000` keeps its row. With VoiceOver, the card is read as one: "6 Feet to meter equals 1.8288 Meters", then "Copy Answer"; ↵ copies 1.8288 m. With rows under the card, ↓ and the pointer select them where they are drawn (the list knows the card is taller).
 
 - **Batch 35** (no tag). **The timing trace.** `defaults write app.offlane.launcher OfflaneTrace launcher`, quit Offlane and open it again, then `log stream --predicate 'subsystem == "app.offlane.launcher" AND category == "trace"'` and type `saf` in the panel: three lines, one per letter, each `launcher-trace {"side":"native","id":…,"q":"s",…,"ms":{"toSocket":…,"fromSocket":…,"laidOut":…}}`; typed fast, the earlier letters' lines may stop at `toSocket`. The core's own line for the same query has the same id. `defaults delete app.offlane.launcher OfflaneTrace` and start again: no lines, and the core's line shows no id.
+
+- **Batch 36** (tag `v0.9.0` from `main` after merge). **Files and the access view.** Type `holiday`: no Files section, and Search in Files is the first row of "Use “holiday” with…"; ↵ on it puts `f holiday` in the field. On a Mac where Offlane has never asked: `f ` shows "Search Your Files with Offlane" with three buttons. ⇥ moves to them, ⇥ ⇧⇥ ← → between them, VoiceOver reads each as a button with its name. Allow Full Disk Access (↵): System Settings opens at Full Disk Access, the panel stays as the core says; turn Offlane on, and the panel comes back to the files view. Home Folder Only: the files view lists your home. Not Now (Esc): back to the main results with `holiday` and no `f `. While the first listing runs, "Listing your files… N so far" under the rows; with Full Disk Access turned off later, "Full Disk Access is off, so some folders aren’t listed". Type `menubar background`: "Show menu bar background" with Menu Bar beside it and Control Centre's icon under System Settings; ↵ opens that pane.
 
 ---
 
@@ -5135,6 +5137,80 @@ What the batches learned, newest last.
 - **Request for the core.** List `traceId` (optional string) in
   `NativeSearchParams` in the schema, so the generated type carries it by
   name rather than as an unknown field.
+
+**Batch 36 (core v1.23.0, app `a6213f6`, files only in the files view), 11 Dec 2026**
+
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 430
+  LauncherKit tests (10 new in `FileAccessRulesTests` and
+  `FileAccessDriverTests`), the probe checks of every recorded state, the
+  new access-view probes among them. Mac: MACROUNDS
+- **Pinned.** `CORE_PIN` v1.23.0 and `APP_PIN` `a6213f6` (the full commit,
+  `a6213f649102…`), by the two scripts. v1.23.0's schema adds the files
+  view's access (`NativeSearchAnswer.access`, `FileAccessView`,
+  `FileAccessButton`), the method `launcher.fileAccess` and the topic
+  `launcher:file-access` (`FileAccessAnswer`: `files`, `back`, or a new
+  `view`), the index's `asked`, `firstLook`, `accessLost` and
+  `fullDiskAccess`, the setting `fileIndexFullDisk`, `traceId` on the
+  search, and the index's delete and look-again methods (not used here).
+  The method's answer and the schema's `FileAccessAnswer` had the same
+  name; `gen-contract.mjs` now names a method's answer `…Reply` when the
+  schema already has `…Answer`. The codec passes v1.23.0's golden frames
+  and recorded session (which now searches `holiday` with no files, then
+  `f holiday`).
+- **Main results and Search in Files.** Nothing to do for the first part:
+  the core no longer sends files outside the files view. The core gives
+  Search in Files (`fallback:files`) no URL; the Electron launcher sets
+  the field to `f ` and the text (`filesView.ts`), so the face does the
+  same (`FileAccessRules.filesViewQuery`, `PanelDriver.run`): a matter of
+  what is typed, not of deciding anything.
+- **The access view.** Drawn from `access` in the answer, in place of the
+  list, as FileAccess.tsx lays it out (`Look.access*`, from its classes):
+  the title, the body (as wide as the walkthrough's text), the buttons in
+  a row with their keys, the note under them (a status VoiceOver reads as
+  it changes). Keys, as the Electron view takes them: from the field, a
+  key a button shows presses it (↵, Esc); ⇥ goes to the buttons, ⇥ ⇧⇥
+  ← → between them, ↵ or Space presses, Esc presses the last (Not Now);
+  typing goes back to the field. Each press asks the core
+  (`launcher.fileAccess`), carries out its effects (keep open, open System
+  Settings) and follows its answer: `files` or `view` ask the search
+  again, `back` takes `f ` off the field. When the core brings the panel
+  back, `launcher:file-access` says what to do next, the same way. Each
+  button is an `AXButton` with its label and its key as the hint.
+- **The files view's lines.** "Listing your files… N so far", the
+  capped note and "Full Disk Access is off, so some folders aren’t
+  listed" are notes the core sends; the Electron launcher draws them
+  under the rows, as the native list does (not at the top, as the batch's
+  words had it). A note now sits right under the rows: the scroller's
+  room for the footer (pb-14) comes after the notes, as in the Electron
+  page, where it had come between.
+- **Request for the core and the Electron launcher.** **Open Settings**
+  beside the lost-access note: the core's `NativeNote` has no action, and
+  the Electron launcher draws the note alone. Nothing is drawn here until
+  the core sends an action with it and the Electron launcher has its look.
+- **System Settings' options.** The core sends them as rows (title, the
+  pane's name as the subtitle, the pane's icon as a cached app icon,
+  `open` as the first action, footer "Open Settings"); they are drawn as
+  any row, and read title, then pane, then kind. Nothing new was needed.
+- **Looked at.** States 65–72 captured from the Electron page (the access
+  view, its buttons focused, the files view, its listing line, recent
+  files, empty, the lost-access line, a settings option); 03, 05 and 13
+  recaptured, as files left the main results (13 is the files view now).
+  The harness's stub answers files only for `f …`, the access view and
+  its choices from the fixture, and settings options. New probes
+  `access-title`, `access-button` and `access-note` are within tolerance.
+  Goldens for 03, 05, 13 and 65–72 (65, 68 and 72 focused too), looked at
+  beside the Electron shots.
+- **Gaps.** The access view's keycaps read ↩ and ⎋ (the native glyphs, as
+  in the footer, where the Electron launcher writes ↵ and Esc as text):
+  the footer already differs this way, so both stay until the keycaps are
+  brought together. In the settings option's shot the Electron row shows
+  the harness's stand-in letter icon and the native snapshot none (its
+  fake core has no icons); on a Mac both show the pane's icon.
+- **Trace.** The search's `traceId` now goes in the field the schema lists
+  (batch 35's request is met).
+- **Version 0.9.0** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.9.0` from `main` after merge.
+- **This container.** `gitleaks` installed by hand for the commit hook.
 
 ## 10. Risks
 
