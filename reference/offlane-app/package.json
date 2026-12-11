@@ -41,8 +41,8 @@
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "nativeLauncher": {
-    "version": "0.8.0",
-    "sha256": "c024088a8789403b723ec40fdd70a6a1f7ed81bbf21fd90123b0ee6a94d34d16"
+    "version": "0.9.0",
+    "sha256": "801793f9de5bbb46f8bf7c68f6050b976d55be195eaf0e787eb3bab13fb05e70"
   },
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
@@ -91,7 +91,7 @@
     "markdown-it": "14.3.3",
     "mathjs": "15.3.0",
     "mupdf": "1.28.6",
-    "offlane-core": "https://github.com/vkhq/offlane-core/releases/download/v1.23.0/offlane-core-1.23.0.tgz",
+    "offlane-core": "https://github.com/vkhq/offlane-core/releases/download/v1.23.1/offlane-core-1.23.1.tgz",
     "prosemirror-commands": "1.7.2",
     "prosemirror-history": "1.5.2",
     "prosemirror-inputrules": "1.7.0",
