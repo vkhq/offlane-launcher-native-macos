@@ -63,10 +63,11 @@ struct ResultRows: View {
         VStack(alignment: .leading, spacing: 0) {
             if count > 0 {
                 VStack(alignment: .leading, spacing: 0) {
-                    // The rows above the window: their room.
-                    Color.clear
-                        .frame(height: window.above)
-                        .accessibilityHidden(true)
+                    // The rows above the window: their room, and what
+                    // VoiceOver has of them.
+                    RowsRoom(
+                        model: model, height: window.above,
+                        entries: Self.entries(shown.sections, 0..<window.rows.lowerBound), shown: shown, count: count)
                     ForEach(Self.entries(shown.sections, window.rows), id: \.index) { entry in
                         if let heading = entry.heading { SectionHeading(text: heading) }
                         ResultRow(
@@ -82,10 +83,11 @@ struct ResultRows: View {
                         .accessibilityAction { model.clicked(entry.item) }
                     }
                     // The rows below it: their room, so what is under them
-                    // stays put.
-                    Color.clear
-                        .frame(height: window.below)
-                        .accessibilityHidden(true)
+                    // stays put, and what VoiceOver has of them.
+                    RowsRoom(
+                        model: model, height: window.below,
+                        entries: Self.entries(shown.sections, window.rows.upperBound..<count), shown: shown,
+                        count: count)
                 }
                 // 8 pt at the sides (px-2) and under the last row (pb-1).
                 .padding(.horizontal, Look.listSide)
@@ -108,6 +110,42 @@ struct ResultRows: View {
         .environment(\.rowPictures, model.pictures)
         // A hosting view of its own: the panel's look is given again here.
         .panelLook()
+    }
+}
+
+/// The room kept for rows not built, with what VoiceOver has of each
+/// (`RowAccessibility`, as a built row has it: its label, value, place and
+/// press) and of their headings, in order: VoiceOver reads every row of
+/// the answer, though only the window's are drawn.
+struct RowsRoom: View {
+    let model: ResultsModel
+    let height: Double
+    let entries: [ResultRows.Entry]
+    let shown: ResultsShown
+    let count: Int
+
+    var body: some View {
+        if entries.isEmpty {
+            Color.clear
+                .frame(height: height)
+                .accessibilityHidden(true)
+        } else {
+            Color.clear
+                .frame(height: height)
+                .accessibilityElement(children: .contain)
+                .accessibilityChildren {
+                    ForEach(entries, id: \.index) { entry in
+                        if let heading = entry.heading {
+                            Text(heading).accessibilityAddTraits(.isHeader)
+                        }
+                        Color.clear
+                            .modifier(RowAccessibility(
+                                speech: RowSpeech(item: entry.item, index: entry.index, count: count, aliases: shown.aliases),
+                                index: entry.index, active: entry.index == shown.selected))
+                            .accessibilityAction { model.clicked(entry.item) }
+                    }
+                }
+        }
     }
 }
 
