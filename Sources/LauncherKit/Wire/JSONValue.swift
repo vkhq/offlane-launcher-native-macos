@@ -206,4 +206,13 @@ extension JSONValue {
     public func decode<T: Decodable>(_ type: T.Type = T.self) throws -> T {
         try JSONDecoder().decode(T.self, from: Data(JSONText.write(self)))
     }
+
+    /// This value read as a Codable type that may be `null`: `null` is
+    /// nil, anything else is read as `T` and throws when it doesn't fit.
+    /// (`try? decode(T?.self)` can't tell the two apart: `try?` flattens
+    /// the optional, so a `null` and a value that doesn't fit both come
+    /// out nil.)
+    public func decodeUnlessNull<T: Decodable>(_ type: T.Type = T.self) throws -> T? {
+        isNull ? nil : try decode(T.self)
+    }
 }
