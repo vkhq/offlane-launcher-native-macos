@@ -324,7 +324,8 @@ public struct ParityProbes: Sendable {
         for p in all("calc-arrow") {
             add(p, "size", .size, p.w, Look.calcArrow)
             add(p, "middle", .position, p.x + p.w / 2, listWidth / 2)
-            radius(p, Look.calcNameRadius)
+            // The page's pill radius, as drawn: no more than half the box.
+            if let css = p.radius { add(p, "corner", .radius, min(css, p.w / 2) / squircleScale, Look.calcArrowRadius) }
         }
         // The bar.
         if let p = probe("footer-actions") {

@@ -184,6 +184,10 @@ public enum Look {
     public static let calcCardGap = S.s2
     public static let calcArrow = L.Size.calcArrow
     public static let calcArrowSide = S.s4
+    /// The ring's corner: the page's pill on a square box reaches half its
+    /// side as a squircle; a continuous corner covers that much with the
+    /// radius the launcher's CSS radii are scaled from (`-css` is 1.4×).
+    public static let calcArrowRadius = calcArrow / 2 / (Tokens.Radius.launcherButtonCss / L.Radius.button)
     public static let calcName = L.Size.calcName
     public static let calcNameSide = S.s2
     public static let calcNameRadius = L.Radius.pill
