@@ -1238,7 +1238,7 @@ every row of section 9. `[owner]`
 | 34 ✅ | `CORE_PIN` v1.22.1 and `APP_PIN` offlane-app `8b18fb0`; the wire types regenerated from v1.22.1's schema, the codec checked against its golden frames and recorded session. **The calculator's answer as a card.** The core now sends `calc.card` on the `calc:answer` item (`CalcCard`: `left` and `right` span lists, optional `leftName` and `rightName`) and a new span kind `connector` (to, in, as, →). When `card` is there, draw the row as the Electron launcher's `CalcCardView` in the pinned `ResultList.tsx` and `launcher.css` (tokens `--…calc-card…`): a taller row with the selected or faint card fill and the card radius; two halves of equal width; a 1 px divider down the middle with `→` in a small circle on it; each half's text centred, large and semibold, every span in the ink colour except `connector` spans in the soft colour and operators in the calc operator colour; text that doesn't fit shrinks through the same three sizes, then truncates; under each half, centred, a pill with its name (only when either name is there). No icon tile and no kind label. Without `card`, the row stays as it is (times, dates, colours). The card is one accessibility element whose label reads like Electron's `cardLabel` ("6 feet to meter equals 1.8288 meters"), with the row's role and selected state. ↵ copies as now (`copy-result`). Row measuring, scrolling and keyboard moves know the card's height. Goldens beside the Electron ones for `6ft`, `6ft to cm`, `2+2`, `99999+1` in en-IN, `100 usd to eur`, and `#ff0000` (stays a row); focused panel included. Version 0.8.0; tag it when green (see Batch 34 in Native findings) | Core release v1.22.1 |
 | 35 ✅ | No new pins, no version change, no tag (a dev-build tool, off by default). **A timing trace per query.** With `OFFLANE_TRACE=launcher` in the launcher's environment, or `defaults write app.offlane.launcher OfflaneTrace launcher`, each query writes one line to the unified log (subsystem `app.offlane.launcher`, category `trace`, `privacy: .public`): the prefix `launcher-trace ` and then one JSON object on one line, `{"side":"native","id":"<8 lowercase hex>","q":"<query>","at":<epoch ms of the key's input event>,"ms":{"toSocket":…,"fromSocket":…,"laidOut":…}}`. `id` is made by the launcher for each query and sent to the core as an optional `traceId` field on the search request (the core repeats it in its own line; a core that doesn't know the field ignores it). `toSocket`: the request written to the socket; `fromSocket`: the answer read and decoded; `laidOut`: after the panel's layout pass that shows the new rows; each in ms from `at`, rounded to 0.1. A query superseded before its answer arrives writes its line with only the points it reached. Off: nothing timed, nothing logged, and the request carries no `traceId`. Keep the record and its formatting in LauncherKit (`LauncherTrace`, with the clock and the sink as dependencies). Tests: the line's exact format with a fake clock; nothing written and no `traceId` sent when off; a superseded query's short line | — |
 | 36 ✅ | `CORE_PIN` v1.23.0 and `APP_PIN` offlane-app `a6213f64`; the wire types regenerated from v1.23.0's schema, the codec checked against its golden frames and recorded session. **Files only in the files view, the access view, and System Settings' options.** Follow the pinned Electron launcher (`LauncherApp.tsx`, `FileAccess.tsx`, `useSearch.ts`, `shared/launcher/filesView.ts`, `launcher.css`) and draw what the core now sends, deciding nothing yourself: (1) the main results never have a Files section and never wait for files; the **Search in Files** fallback row is first of "Use … with…" and ↵ on it opens the files view with the text carried over; (2) the files view lists only what the core's index answers; with nothing typed, the newest files; while the index's first look runs, the line at the top, "Listing your files… N so far", from the core's progress; past the candidate cap, the note the core sends; (3) the access view the core describes the first time the files view opens: title, body, **Allow Full Disk Access** (↵), **Home Folder Only**, **Not Now** (Esc) and the note line under the buttons, each sending the core's action; while the core waits for access the launcher stays as the core says, and comes back when the core brings it back; (4) the one-line note "Full Disk Access is off, so some folders aren't listed" with **Open Settings** when the core sends it; (5) System Settings option rows: the option's title, the pane's name under it, the pane's icon, ↵ runs the row's action (the core opens the pane). Accessibility: the access view's buttons in order with their roles; each option row reads title then pane. Goldens beside the Electron ones: the access view, the files view with results, with the "so far" line, empty, the lost-access note, and `menubar background` showing "Show menu bar background" under Menu Bar; focused panel included. Version 0.9.0; tag it when green (see Batch 36 in Native findings) | Core release v1.23.0 |
-| 37 | `CORE_PIN` v1.23.1 and `APP_PIN` offlane-app `f1da8f1a`; the wire types regenerated from v1.23.1's schema, the codec checked against its golden frames and recorded session. **What the first check on a Mac found.** (1) **Not Now's key reads "Esc"**, as the pinned Electron launcher draws the core's `Escape` in the access view (`shared/launcher/filesView.ts`: Enter → ↵, Escape → Esc); native maps `Esc` to `⎋` everywhere through `KeyGlyphs.macGlyph`. Match Electron in each place it draws a key, and nowhere else change. (2) **Keep up with fast typing.** With a query's keys posted a few ms apart, the last key took 210–330 ms (median) to be laid out, `toSocket` alone 54–177 ms, while one key after a pause took 30 ms and Electron 25 ms in both cases. The stale search is cancelled, so something on the main thread runs for every key: find it with the trace and Instruments-free timing (signposts are fine), and do only what the newest query needs (lay out only the newest answer; nothing per key that a newer key makes moot). Add a test that sends a burst of keys 5 ms apart through the driver and checks that only the last answer is laid out. (3) **The core takes about 6 ms to answer native and 1 ms to answer Electron** for the same query (the core's own `sent` in its trace): compare what the two ask for (the request's fields, icons, anything per row) and, if native asks for more than it draws, ask for what Electron does; say what you found in Native findings either way. Goldens for (1). Version 0.9.1; tag it when green (see Batch 37 in Native findings) | Core release v1.23.1 |
+| 37 ✅ | `CORE_PIN` v1.23.1 and `APP_PIN` offlane-app `f1da8f1a`; the wire types regenerated from v1.23.1's schema, the codec checked against its golden frames and recorded session. **What the first check on a Mac found.** (1) **Not Now's key reads "Esc"**, as the pinned Electron launcher draws the core's `Escape` in the access view (`shared/launcher/filesView.ts`: Enter → ↵, Escape → Esc); native maps `Esc` to `⎋` everywhere through `KeyGlyphs.macGlyph`. Match Electron in each place it draws a key, and nowhere else change. (2) **Keep up with fast typing.** With a query's keys posted a few ms apart, the last key took 210–330 ms (median) to be laid out, `toSocket` alone 54–177 ms, while one key after a pause took 30 ms and Electron 25 ms in both cases. The stale search is cancelled, so something on the main thread runs for every key: find it with the trace and Instruments-free timing (signposts are fine), and do only what the newest query needs (lay out only the newest answer; nothing per key that a newer key makes moot). Add a test that sends a burst of keys 5 ms apart through the driver and checks that only the last answer is laid out. (3) **The core takes about 6 ms to answer native and 1 ms to answer Electron** for the same query (the core's own `sent` in its trace): compare what the two ask for (the request's fields, icons, anything per row) and, if native asks for more than it draws, ask for what Electron does; say what you found in Native findings either way. Goldens for (1). Version 0.9.1; tag it when green (see Batch 37 in Native findings) | Core release v1.23.1 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1863,6 +1863,7 @@ for a failing Mac run.
 - **Batch 35** (no tag). **The timing trace.** `defaults write app.offlane.launcher OfflaneTrace launcher`, quit Offlane and open it again, then `log stream --predicate 'subsystem == "app.offlane.launcher" AND category == "trace"'` and type `saf` in the panel: three lines, one per letter, each `launcher-trace {"side":"native","id":…,"q":"s",…,"ms":{"toSocket":…,"fromSocket":…,"laidOut":…}}`; typed fast, the earlier letters' lines may stop at `toSocket`. The core's own line for the same query has the same id. `defaults delete app.offlane.launcher OfflaneTrace` and start again: no lines, and the core's line shows no id.
 
 - **Batch 36** (tag `v0.9.0` from `main` after merge). **Files and the access view.** Type `holiday`: no Files section, and Search in Files is the first row of "Use “holiday” with…"; ↵ on it puts `f holiday` in the field. On a Mac where Offlane has never asked: `f ` shows "Search Your Files with Offlane" with three buttons. ⇥ moves to them, ⇥ ⇧⇥ ← → between them, VoiceOver reads each as a button with its name. Allow Full Disk Access (↵): System Settings opens at Full Disk Access, the panel stays as the core says; turn Offlane on, and the panel comes back to the files view. Home Folder Only: the files view lists your home. Not Now (Esc): back to the main results with `holiday` and no `f `. While the first listing runs, "Listing your files… N so far" under the rows; with Full Disk Access turned off later, "Full Disk Access is off, so some folders aren’t listed". Type `menubar background`: "Show menu bar background" with Menu Bar beside it and Control Centre's icon under System Settings; ↵ opens that pane.
+- **Batch 37** (tag `v0.9.1` from `main` after merge). **Keys and fast typing.** `f ` on a Mac where Offlane hasn't asked: Not Now's key reads "Esc" and Allow Full Disk Access's "↵", as in the Electron launcher; the footer's keys read ↵ and ⌘↵ (not ↩), the walkthrough's main button ↵. VoiceOver still says "Return" and "Escape". With the trace on (batch 35), type `safari` as fast as you can, and paste-type it with a key-repeat tool: the last letter's `laidOut` should be close to one key after a pause (tens of ms, not 200–330), `toSocket` a few ms; superseded letters' lines stop at `fromSocket` or before. Hold a letter down: rows follow, nothing stutters. Slim Start on: the first letter still opens the panel at once, deleting back to nothing still shrinks it.
 
 ---
 
@@ -5220,6 +5221,83 @@ What the batches learned, newest last.
   (batch 35's request is met).
 - **Version 0.9.0** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.9.0` from `main` after merge.
+- **This container.** `gitleaks` installed by hand for the commit hook.
+
+**Batch 37 (core v1.23.1, app `f1da8f1a`, keys as Electron draws them, fast typing), 11 Dec 2026**
+
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 432
+  LauncherKit tests (2 new in `PanelDriverTests`: a burst of keys lays
+  out only the last answer; an answer waits for a key already down).
+  Mac: MACRUN.
+- **Pinned.** `CORE_PIN` v1.23.1 and `APP_PIN` `f1da8f1a` (the full commit,
+  `f1da8f1a0ae6…`; `update-reference.sh` needs the full one, a short one
+  isn't a ref it can fetch). v1.23.1's schema changes only its examples;
+  the generated types change only in the version. The codec passes its
+  golden frames and recorded session. The app's change is the settings
+  search (`settingsSearch.ts`, `settingsOptions.ts`, `rank.ts`): the core's
+  to do, nothing drawn differently.
+- **(1) Keys as the Electron launcher draws them.** It draws a key as the
+  core writes it in every place it draws one: the footer's `Kbd` (↵, ⌘ ↵,
+  ⌘ K), the access view's `keyHint` (↵, Esc), the walkthrough's main
+  button (↵), ⌘K's shortcuts (as sent). Native had turned ↵ into ↩ and Esc
+  into ⎋ in the footer and the access view, and drew ↩ on the
+  walkthrough's button. Now `KeyGlyphs.drawn` gives the keycaps as
+  written (a chord such as "⌘↵" split into its keys, as the footer's
+  arrays are), in the order sent; the footer, the access view and the
+  walkthrough use it. Unchanged: what VoiceOver hears (Return, Escape, in
+  the Mac's modifier order), the hover help and the keyboard map's words,
+  and the Launcher Keys page (the Electron page writes ⎋ there too).
+  Goldens changed wherever a footer or the access view shows ↵ or Esc.
+- **(2) Fast typing: what ran per key.** Read from the code and checked
+  with a release build here: each key handed the list a new
+  `ResultsShown` (only `query` differed, which the list doesn't draw), so
+  the observed model changed, SwiftUI recomputed every row and the
+  scroll view was asked to scroll to the top again (`keepSelectedInView`
+  forced when the first row is selected). With keys a few ms apart that
+  work queued on the main actor ahead of the next search's send, which is
+  why `toSocket` grew with each key. Not the cause: decoding answers
+  (38 KB, the largest the test core sends, takes 0.8 ms to read and 2.2 ms
+  to decode in release on the Linux box, off the main thread). Changed:
+  - An edit that changes nothing drawn (the rows stay until the answer;
+    the first row was selected already; Slim the same) hands the list
+    nothing (`PanelDriver.edited`, `ResultsShown.drawsSame`).
+  - An answer that comes while a newer key is already down waits for it
+    (looked at every 2 ms, at most 100 ms) and goes if that key changed
+    the text: the app looks at its event queue for a key down without
+    taking it or waiting (`NSApp.nextEvent(… dequeue: false)` in the
+    tracking mode, `PanelCore.keyWaiting`). The system's last-key time
+    (`CGEventSource`) was not used: the sources keep no `CGEventSource`
+    (batch 26's rule and its test).
+  - A later part (`launcher:native-results`) for an older search is left
+    before it is decoded.
+  - Tests: a burst of six keys 5 ms apart through the driver, each
+    answered after the next went down: the list gets nothing per key and
+    only `safari`'s answer; with answers quicker than the keys but each
+    next key already down, again only the last; an answer whose key
+    never changes the text is laid out after the limit. The Mac's speed
+    budgets gain a burst (8 words, keys 5 ms apart, the fake core 6 ms):
+    the last key to its rows drawn and how often the list was handed
+    something (MACBURST).
+- **(3) Why the core answers native in ~6 ms and Electron in ~1 ms.**
+  Measured here against v1.23.1's own test server with its trace on
+  (`OFFLANE_TRACE=launcher`), 12 queries: native sends `text` and `seq`
+  (and `traceId` with the trace on) and nothing else; Electron sends
+  `requestId` and `query` (and `kinds`, `traceId`). Native asks for no
+  more than Electron. The difference is the core's `order` step: every
+  search part costs the same for both (apps 0–0.1 ms, the rest 0), and
+  `launcher.native.search` adds `order` (1.8–3.1 ms here, ~2.1 median of
+  a 2.3 ms `sent`), which builds the answer native draws: the sections,
+  the footer of every row, `secondary`, aliases. Electron does that work
+  in its renderer, after the core's `sent`, so the two `sent`s don't
+  measure the same work. The answers are larger too (median 3.0 KB
+  against 0.36 KB; 24 KB for one letter, of which the footers are about a
+  third). **Request for the core:** time `order`'s own parts in the trace
+  (sections, footers, aliases), and see whether the footers can be made
+  once per item rather than per search, or sent only for rows that
+  show; nothing to change on this side, as every row's footer is needed
+  when ↑↓ move the selection without asking the core.
+- **Version 0.9.1** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.9.1` from `main` after merge.
 - **This container.** `gitleaks` installed by hand for the commit hook.
 
 ## 10. Risks
