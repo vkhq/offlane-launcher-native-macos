@@ -40,8 +40,8 @@ public struct Item: Codable, Sendable, Equatable, Identifiable {
 
     /// How a calculation's lines are coloured, and the colour it names.
     public struct Calc: Codable, Sendable, Equatable {
-        /// A run of a line's characters of one kind: number, unit, operator
-        /// or text.
+        /// A run of a line's characters of one kind: number, unit, operator,
+        /// connector (to, in, as, →: only in a card) or text.
         public struct Span: Codable, Sendable, Equatable {
             public let text: String
             public let kind: String
@@ -51,15 +51,32 @@ public struct Item: Codable, Sendable, Equatable, Identifiable {
                 self.kind = kind
             }
         }
+        /// The calculation as a card: what was worked out beside its
+        /// answer, and under each the unit's name in full where there is one.
+        public struct Card: Codable, Sendable, Equatable {
+            public let left: [Span]
+            public let right: [Span]
+            public let leftName: String?
+            public let rightName: String?
+
+            public init(left: [Span], right: [Span], leftName: String? = nil, rightName: String? = nil) {
+                self.left = left
+                self.right = right
+                self.leftName = leftName
+                self.rightName = rightName
+            }
+        }
         public let title: [Span]
         public let subtitle: [Span]
         /// One colour, or for a contrast the text's and then its ground's.
         public let swatch: [String]?
+        public let card: Card?
 
-        public init(title: [Span] = [], subtitle: [Span] = [], swatch: [String]? = nil) {
+        public init(title: [Span] = [], subtitle: [Span] = [], swatch: [String]? = nil, card: Card? = nil) {
             self.title = title
             self.subtitle = subtitle
             self.swatch = swatch
+            self.card = card
         }
     }
 
@@ -132,7 +149,13 @@ extension Item {
                 Calc(
                     title: calc.title.map { Calc.Span(text: $0.text, kind: $0.kind.rawValue) },
                     subtitle: calc.subtitle.map { Calc.Span(text: $0.text, kind: $0.kind.rawValue) },
-                    swatch: calc.swatch)
+                    swatch: calc.swatch,
+                    card: calc.card.map { card in
+                        Calc.Card(
+                            left: card.left.map { Calc.Span(text: $0.text, kind: $0.kind.rawValue) },
+                            right: card.right.map { Calc.Span(text: $0.text, kind: $0.kind.rawValue) },
+                            leftName: card.leftName, rightName: card.rightName)
+                    })
             },
             actions: item.actions.map(\.rawValue))
     }
