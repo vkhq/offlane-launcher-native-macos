@@ -1,9 +1,10 @@
 import Foundation
 
-/// Keys as the Mac shows and says them. The core writes a shortcut's
-/// modifiers in any order ("⌘⇧P") and Return as "↵"; the Mac draws
-/// modifiers as ⌃ ⌥ ⇧ ⌘ and Return as ↩ (its menus, its Keyboard
-/// settings), and VoiceOver should hear words, not symbols.
+/// Keys as the panel draws and says them. A keycap is drawn as the Electron
+/// launcher draws it: the core's own text, in its order ("↵", "⌘↵",
+/// "Esc"), so both launchers show the same keys. Elsewhere (a shortcut said
+/// to VoiceOver) the Mac's order and words: modifiers as ⌃ ⌥ ⇧ ⌘, Return
+/// and Escape by name.
 public enum KeyGlyphs {
     /// The modifiers in the order macOS draws them.
     public static let modifierOrder = ["⌃", "⌥", "⇧", "⌘"]
@@ -11,6 +12,13 @@ public enum KeyGlyphs {
     /// Glyphs written another way by the core or the reference page, as the
     /// Mac draws them.
     static let macGlyph: [String: String] = ["↵": "↩", "⏎": "↩", "Esc": "⎋"]
+
+    /// Keycaps as drawn: the keys as the core or the Electron launcher
+    /// writes them, each split into its glyphs (`"⌘↵"` → ⌘, ↵), in the
+    /// order given, nothing renamed. `["Esc"]` → `["Esc"]`, `["↵"]` → `["↵"]`.
+    public static func drawn(_ keys: [String]) -> [String] {
+        keys.flatMap(split)
+    }
 
     /// Keycaps in the Mac's order: modifiers first as macOS orders them,
     /// then the key; Return as ↩. `["⌘", "⇧", "P"]` → `["⇧", "⌘", "P"]`.

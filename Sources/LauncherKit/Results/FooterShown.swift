@@ -29,12 +29,12 @@ public struct FooterShown: Codable, Sendable, Equatable {
             }
         }
 
-        /// The keys as a menu shows a key equivalent, in the Mac's order:
-        /// "⌘K", "↩", "⇧⌘P".
-        public var shortcut: String { KeyGlyphs.ordered(keys).joined() }
+        /// The keys in one string, as the keycaps show them: "⌘K", "↵".
+        public var shortcut: String { keycaps.joined() }
 
-        /// The keycaps drawn, in the Mac's order.
-        public var keycaps: [String] { KeyGlyphs.ordered(keys) }
+        /// The keycaps drawn, as the Electron launcher's footer draws them
+        /// (its `Kbd`): the keys as given, ↵ as ↵.
+        public var keycaps: [String] { KeyGlyphs.drawn(keys) }
 
         /// The keys as VoiceOver says them: "Command K".
         public var spoken: String { KeyGlyphs.spoken(keys) }

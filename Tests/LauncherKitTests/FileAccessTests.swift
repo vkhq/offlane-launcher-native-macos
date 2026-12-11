@@ -67,9 +67,10 @@ struct FileAccessRulesTests {
     }
 
     @Test func buttonsAsShownAndSaid() {
-        #expect(FileAccessRules.keycaps(accessView.buttons[0]) == ["↩"])
+        // As the Electron view draws them: Not Now's key reads "Esc".
+        #expect(FileAccessRules.keycaps(accessView.buttons[0]) == ["↵"])
         #expect(FileAccessRules.keycaps(accessView.buttons[1]) == [])
-        #expect(FileAccessRules.keycaps(accessView.buttons[2]) == ["⎋"])
+        #expect(FileAccessRules.keycaps(accessView.buttons[2]) == ["Esc"])
         #expect(FileAccessRules.spoken(accessView.buttons[0]) == "Allow Full Disk Access, Return")
         #expect(FileAccessRules.spoken(accessView.buttons[1]) == "Home Folder Only")
         #expect(FileAccessRules.spoken(accessView.buttons[2]) == "Not Now, Escape")

@@ -73,8 +73,11 @@ import Testing
 
     @Test func theFootersKeys() {
         let reveal = FooterShown.Entry(label: "Reveal in Finder", keys: ["⌘", "↵"])
-        #expect(reveal.shortcut == "⌘↩")
-        #expect(reveal.keycaps == ["⌘", "↩"])
+        // Drawn as the Electron footer draws them: ↵ as the core writes it.
+        #expect(reveal.shortcut == "⌘↵")
+        #expect(reveal.keycaps == ["⌘", "↵"])
+        #expect(FooterShown.Entry(label: "Open", keys: ["⌘↵"]).keycaps == ["⌘", "↵"])
+        #expect(KeyGlyphs.drawn(["Esc"]) == ["Esc"])
         #expect(reveal.spoken == "Command Return")
         // What a click does is still read from the core's own keys.
         #expect(reveal.key == .enter(command: true))

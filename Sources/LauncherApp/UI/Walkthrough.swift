@@ -48,7 +48,7 @@ struct WalkBarButton: View {
                 Text(title)
                     .launcherText(Look.Font.bodyMedium, main ? ink.ink : ink.soft)
                     .padding(.trailing, main ? Look.labelAfter : 0)
-                if main { Keycaps(keys: ["↩"]) }
+                if main { Keycaps(keys: ["↵"]) }
             }
             .padding(.leading, Look.walkBarSide)
             .padding(.trailing, main ? Look.walkBarMainTrailing : Look.walkBarSide)

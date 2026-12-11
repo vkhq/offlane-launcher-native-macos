@@ -99,10 +99,10 @@ public enum FileAccessRules {
         return String(rest.dropFirst())
     }
 
-    /// The keys of a button as its keycaps show them, in the Mac's glyphs
-    /// (↵ as ↩, Esc as ⎋, as the bar's are).
+    /// The keys of a button as its keycaps show them: as the core writes
+    /// them, one keycap each, as the Electron view draws them ("↵", "Esc").
     public static func keycaps(_ button: Contract.FileAccessButton) -> [String] {
-        (button.keys ?? []).map { KeyGlyphs.ordered([$0]).joined() }
+        button.keys ?? []
     }
 
     /// A button as VoiceOver says it, with its key: "Allow Full Disk
