@@ -5383,7 +5383,13 @@ What the batches learned, newest last.
 
 - **Verified.** Linux (session): `swift build --target LauncherKit`, 442
   LauncherKit tests (6 new in `ListWindowTests`, over the core's own
-  answers among them). Mac: MACRUN. No snapshot changed (the rows a
+  answers among them; `InOrderCallsTests`' answers spaced wider, as a
+  busy runner once read them out of order). Mac: green, tests and
+  budgets
+  ([48911592859](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48911592859));
+  eight runs in all, three failed: the audit before VoiceOver had the
+  rows outside the window, a model test's expectation, the timing test
+  above. No snapshot changed (the rows a
   panel shows are drawn as before), so no goldens were recorded.
 - **What the first letter cost.** The core's own answers, asked of
   v1.23.1's test server here (`launcher.native.search`, its fixture
@@ -5427,7 +5433,7 @@ What the batches learned, newest last.
   category `list`): "answer" (rows in, window built), "first frame"
   (from an answer to its frame committed) and "margin" (the rest of the
   window built), for Instruments on the owner's Mac.
-- **The budget** (`testBudgetFirstLetter`, MACFIRST): from the
+- **The budget** (`testBudgetFirstLetter`): from the
   suggestions (the core's 145 rows, shown and settled) each letter of
   `safari`, `zoom` and `notes` 80 ms apart with the core's own answers
   and app icons, 4 rounds, each letter's trace points. The answer's way
@@ -5436,10 +5442,26 @@ What the batches learned, newest last.
   `fromSocket` 39–51 ms against 11–12 later, on runners whose other
   budgets ran 2–4 times slower than usual. So the budget holds the main
   thread's part, `laidOut` less `fromSocket`: the first letter's median
-  within 15 ms of the third on's.
-- **Burst budget.** Within its 15 ms on some runs, 1–4 ms over on
-  others (the pause's median moved more than the burst's between runs);
-  batch 38's figures were 34.6 against 25.9.
+  within 15 ms of the third on's. **Last run (debug build, a slow
+  runner: keystroke to first chunk 16.1 ms against 4.8 on a usual one):**
+  first letter's `laidOut` median 78.6 ms, second 58.2, third on 30.6, a
+  first letter alone 77.7; answer in to laid out, first 36.7 against 20.3
+  from the third on: **1.4 ms over** the budget, as it was 3 ms over the
+  run before; scrolling 500 rows 11 of 480 frames over (budget 24).
+  Where the rest of the first letter's main-thread part goes is not
+  known: the rows in sight change kind (the suggestions' app icons to
+  command tiles, a heading going), which later letters' rows don't, and
+  the hosting view's height changes from 145 rows' to 67's. The signposts
+  above, on the owner's Mac in a release build, are the next look; until
+  then the first letter can't be said to cost what a later one does, only
+  far less than before.
+- **Burst budget, missed.** 52.5 ms against 31.2 after a pause on the
+  last run (21 over a 15 ms budget); 48.7 against 32.8 and 48.5 against
+  28.9 on earlier runs this batch; batch 38's green run had 34.6 against
+  25.9. The burst starts from an empty list and builds its 30 rows'
+  first screen as before, so the window shouldn't cost it more, but the
+  gap grew on every run here: worth the owner's look with the trace
+  (`safari` posted a few ms apart, as batch 38's check).
 - **Version 0.9.3** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.9.3` from `main` after merge.
 
