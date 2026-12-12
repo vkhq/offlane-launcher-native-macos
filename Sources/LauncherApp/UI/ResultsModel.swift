@@ -123,7 +123,8 @@ final class ResultsModel {
         set(new)
         if new.selected == 0 { offset = 0 }
         keepSelectedInView(force: new.selected == 0)
-        if fresh { inSightFirst() } else { rewindow(whole: windowWhole) }
+        // The same rows: the window stays while it covers what shows.
+        if fresh { inSightFirst() } else if windowWhole { followScroll() } else { rewindow(whole: false) }
         if speaking { sayRow() }
     }
 
