@@ -315,9 +315,10 @@ extension PanelCoreTests {
     /// The first letter, as a fast typist types it: from the empty query's
     /// suggestions (the core's own 145 rows, shown and settled), each
     /// letter of a word typed 80 ms after the last, the core's own answers
-    /// with their app icons. Each letter's `laidOut` as the trace stamps
-    /// it, from the key; the first letter's median within 15 ms of the
-    /// later letters' (from the third on). Also said: the same first
+    /// with their app icons. Each letter's points as the trace stamps them,
+    /// from the key; the first letter's answer in (`fromSocket`) to laid
+    /// out, the main thread's part, within 15 ms of the later letters'
+    /// (from the third on) at the median. Also said: the same first
     /// letter after a pause, and how long the list took to take each
     /// answer (the model and the panel's face, before SwiftUI's update).
     func testBudgetFirstLetter() async throws {
@@ -367,6 +368,9 @@ extension PanelCoreTests {
         // tell the main thread's part from the socket's.
         var firstIn: [Double] = []
         var laterIn: [Double] = []
+        // From the answer in to its rows laid out: the main thread's part.
+        var firstMain: [Double] = []
+        var laterMain: [Double] = []
         let suggestions = { () async throws in
             self.controller.show()
             try await self.eventually("the suggestions") { self.controller.results.shown.rows.count == 145 }
@@ -402,6 +406,12 @@ extension PanelCoreTests {
                 let all = points(word)
                 if let first = all[0]?["fromSocket"] { firstIn.append(first) }
                 laterIn.append(contentsOf: all.dropFirst(2).compactMap { $0?["fromSocket"] })
+                let main = { (ms: [String: Double]?) -> Double? in
+                    guard let ms, let laid = ms["laidOut"], let came = ms["fromSocket"] else { return nil }
+                    return laid - came
+                }
+                if let first = main(all[0]) { firstMain.append(first) }
+                laterMain.append(contentsOf: all.dropFirst(2).compactMap(main))
                 firsts.append(try XCTUnwrap(times[0], "no laidOut for \(word.prefix(1))"))
                 if let second = times[1] { seconds.append(second) }
                 laters.append(contentsOf: times.dropFirst(2).compactMap { $0 })
@@ -417,9 +427,9 @@ extension PanelCoreTests {
                 try await hide()
             }
         }
-        Self.record("first letter from the suggestions (145 rows to 54-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)); answers in (fromSocket): first \(Self.say(firstIn)), third on \(Self.say(laterIn)) (budget: the first letter's median within 15 ms of the third on's)")
-        XCTAssertLessThan(Self.percentile(firsts, 0.5), Self.percentile(laters, 0.5) + 15,
-                          "the first letter over budget: \(Self.say(firsts)) against \(Self.say(laters))")
+        Self.record("first letter from the suggestions (145 rows to 54-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)); answers in (fromSocket): first \(Self.say(firstIn)), third on \(Self.say(laterIn)); answer in to laid out: first \(Self.say(firstMain)), third on \(Self.say(laterMain)) (budget: the first letter's answer in to laid out, median, within 15 ms of the third on's; the answer's way in grows with its size in a debug build, as the fake core writes it and the launcher reads it)")
+        XCTAssertLessThan(Self.percentile(firstMain, 0.5), Self.percentile(laterMain, 0.5) + 15,
+                          "the first letter over budget: \(Self.say(firstMain)) against \(Self.say(laterMain))")
     }
 
     /// 500 rows scrolled a frame at a time, each frame laid out and drawn
