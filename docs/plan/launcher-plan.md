@@ -5456,7 +5456,7 @@ What the batches learned, newest last.
   then the first letter can't be said to cost what a later one does, only
   far less than before.
 - **Burst budget, missed.** 52.5 ms against 31.2 after a pause on the
-  last run (21 over a 15 ms budget); 48.7 against 32.8 and 48.5 against
+  last run (21 ms apart, against a budget of 15); 48.7 against 32.8 and 48.5 against
   28.9 on earlier runs this batch; batch 38's green run had 34.6 against
   25.9. The burst starts from an empty list and builds its 30 rows'
   first screen as before, so the window shouldn't cost it more, but the
