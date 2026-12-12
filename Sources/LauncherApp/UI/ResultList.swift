@@ -67,7 +67,7 @@ struct ResultRows: View {
                     // VoiceOver has of them.
                     RowsRoom(
                         model: model, height: window.above,
-                        entries: Self.entries(shown.sections, 0..<window.rows.lowerBound), shown: shown, count: count)
+                        rows: 0..<window.rows.lowerBound, shown: shown, count: count)
                     ForEach(Self.entries(shown.sections, window.rows), id: \.index) { entry in
                         if let heading = entry.heading { SectionHeading(text: heading) }
                         ResultRow(
@@ -86,8 +86,7 @@ struct ResultRows: View {
                     // stays put, and what VoiceOver has of them.
                     RowsRoom(
                         model: model, height: window.below,
-                        entries: Self.entries(shown.sections, window.rows.upperBound..<count), shown: shown,
-                        count: count)
+                        rows: window.rows.upperBound..<count, shown: shown, count: count)
                 }
                 // 8 pt at the sides (px-2) and under the last row (pb-1).
                 .padding(.horizontal, Look.listSide)
@@ -120,12 +119,12 @@ struct ResultRows: View {
 struct RowsRoom: View {
     let model: ResultsModel
     let height: Double
-    let entries: [ResultRows.Entry]
+    let rows: Range<Int>
     let shown: ResultsShown
     let count: Int
 
     var body: some View {
-        if entries.isEmpty {
+        if rows.isEmpty || !model.saysEveryRow {
             Color.clear
                 .frame(height: height)
                 .accessibilityHidden(true)
@@ -134,7 +133,7 @@ struct RowsRoom: View {
                 .frame(height: height)
                 .accessibilityElement(children: .contain)
                 .accessibilityChildren {
-                    ForEach(entries, id: \.index) { entry in
+                    ForEach(ResultRows.entries(shown.sections, rows), id: \.index) { entry in
                         if let heading = entry.heading {
                             Text(heading).accessibilityAddTraits(.isHeader)
                         }
