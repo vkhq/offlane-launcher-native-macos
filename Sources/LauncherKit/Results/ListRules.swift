@@ -91,6 +91,20 @@ public struct ListWindow: Equatable, Sendable {
 
     /// Whether the row at `index` is built.
     public func contains(_ index: Int) -> Bool { rows.contains(index) }
+
+    /// Whether the rows built cover the band from `slack` over what shows
+    /// (scrolled to `top`, `viewport` tall) to `slack` under it, within the
+    /// list's rows (`rowsEnd` the last row's bottom): scrolling that stays
+    /// covered moves no window, so the list is built again only every so
+    /// often, a few screens at once, not at each row crossed.
+    public func covers(top: Double, viewport: Double, slack: Double, rowsEnd: Double, topPadding: Double = 0) -> Bool {
+        guard !rows.isEmpty else { return rowsEnd <= topPadding }
+        let builtTop = topPadding + above
+        let builtBottom = rowsEnd - below
+        let from = max(topPadding, top - slack)
+        let to = min(rowsEnd, top + viewport + slack)
+        return builtTop <= from && builtBottom >= to
+    }
 }
 
 /// Watches the pointer over the list: only a pointer that really moves

@@ -160,16 +160,34 @@ final class ResultsModel {
         if next != window { window = next }
     }
 
+    /// Scrolled (by the person, or to keep the selection in sight): the
+    /// window stays while it covers what shows and half a screen round it;
+    /// past that it moves, built two screens beyond what shows, so it moves
+    /// again only a screen and a half later.
+    private func followScroll() {
+        let height = Double(viewport)
+        let geometry = geometry
+        guard let end = geometry.rows.last?.upperBound,
+              !window.covers(top: offset, viewport: height, slack: height / 2, rowsEnd: end, topPadding: PanelLayout.listTop)
+        else { return }
+        let next = ListWindow.of(
+            drawn.sections, geometry: geometry, heading: PanelLayout.heading, top: offset, viewport: height,
+            margin: 2 * height, topPadding: PanelLayout.listTop)
+        if next != window { window = next }
+    }
+
     /// Exactly as given, scroll included: for drawing a recorded state.
     func restore(_ new: ResultsShown) {
         set(new)
         ask(new.scrollTop)
+        rewindow(whole: true)
     }
 
     /// Back to nothing, as every hide leaves it; quiet until it shows.
     func reset() {
         set(ResultsShown())
         ask(0)
+        rewindow(whole: true)
         saidRow = nil
         speaking = false
     }
@@ -273,10 +291,10 @@ final class ResultsModel {
         if placing {
             DispatchQueue.main.async { [weak self] in
                 guard let self, windowWhole else { return }
-                rewindow(whole: true)
+                followScroll()
             }
         } else {
-            rewindow(whole: true)
+            followScroll()
         }
     }
 
@@ -290,7 +308,7 @@ final class ResultsModel {
         offset = top
         scrollAsk = ScrollAsk(top: top, count: scrollAsk.count + 1)
         // Built before the scroll view gets there.
-        rewindow(whole: windowWhole)
+        if windowWhole { followScroll() } else { rewindow(whole: false) }
     }
 
     /// Brings the selected row into sight the least distance; with `force`

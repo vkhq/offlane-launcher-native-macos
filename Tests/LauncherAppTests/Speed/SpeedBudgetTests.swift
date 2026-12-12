@@ -352,16 +352,21 @@ extension PanelCoreTests {
             inner(shown)
             taking.append(Self.ms(since: start))
         }
-        let laidOut = { (word: String) -> [Double?] in
+        let points = { (word: String) -> [[String: Double]?] in
             (1...word.count).map { end in
                 let q = String(word.prefix(end))
                 guard let line = lines.last(where: { $0.contains(#""q":"\#(q)""#) }),
                       let object = try? JSONSerialization.jsonObject(
-                          with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any],
-                      let ms = object["ms"] as? [String: Double] else { return nil }
-                return ms["laidOut"]
+                          with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any]
+                else { return nil }
+                return object["ms"] as? [String: Double]
             }
         }
+        let laidOut = { (word: String) -> [Double?] in points(word).map { $0?["laidOut"] } }
+        // The first letters' and the third on's answers in (fromSocket), to
+        // tell the main thread's part from the socket's.
+        var firstIn: [Double] = []
+        var laterIn: [Double] = []
         let suggestions = { () async throws in
             self.controller.show()
             try await self.eventually("the suggestions") { self.controller.results.shown.rows.count == 145 }
@@ -394,6 +399,9 @@ extension PanelCoreTests {
                 }
                 try await eventually("\(word)'s line") { laidOut(word).last.flatMap { $0 } != nil }
                 let times = laidOut(word)
+                let all = points(word)
+                if let first = all[0]?["fromSocket"] { firstIn.append(first) }
+                laterIn.append(contentsOf: all.dropFirst(2).compactMap { $0?["fromSocket"] })
                 firsts.append(try XCTUnwrap(times[0], "no laidOut for \(word.prefix(1))"))
                 if let second = times[1] { seconds.append(second) }
                 laters.append(contentsOf: times.dropFirst(2).compactMap { $0 })
@@ -409,7 +417,7 @@ extension PanelCoreTests {
                 try await hide()
             }
         }
-        Self.record("first letter from the suggestions (145 rows to 54-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)) (budget: the first letter's median within 15 ms of the third on's)")
+        Self.record("first letter from the suggestions (145 rows to 54-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)); answers in (fromSocket): first \(Self.say(firstIn)), third on \(Self.say(laterIn)) (budget: the first letter's median within 15 ms of the third on's)")
         XCTAssertLessThan(Self.percentile(firsts, 0.5), Self.percentile(laters, 0.5) + 15,
                           "the first letter over budget: \(Self.say(firsts)) against \(Self.say(laters))")
     }

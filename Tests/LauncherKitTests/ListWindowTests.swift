@@ -91,6 +91,27 @@ import Testing
         }
     }
 
+    /// Scrolling within the margin moves nothing; nearer than `slack` to
+    /// the edge of what is built, the window is due to move; never at the
+    /// list's ends, where nothing is left to build.
+    @Test func scrollingWithinTheMarginMovesNothing() {
+        let sections = [Self.rows("Rows", 500)]
+        let geometry = PanelLayout.geometry(sections)
+        let end = geometry.rows[499].upperBound
+        let window = Self.window(sections, top: 2000, viewport: 400, margin: 800)
+        let covers = { (top: Double) in window.covers(top: top, viewport: 400, slack: 200, rowsEnd: end) }
+        #expect(covers(2000))
+        #expect(covers(2400))
+        #expect(covers(1600))
+        #expect(!covers(2700))
+        #expect(!covers(1100))
+        let top = Self.window(sections, top: 0, viewport: 400, margin: 800)
+        #expect(top.covers(top: 0, viewport: 400, slack: 200, rowsEnd: end))
+        let bottom = Self.window(sections, top: end - 400, viewport: 400, margin: 800)
+        #expect(bottom.covers(top: end - 400, viewport: 400, slack: 200, rowsEnd: end))
+        #expect(ListWindow().covers(top: 0, viewport: 400, slack: 200, rowsEnd: 0))
+    }
+
     @Test func nothingToBuild() {
         #expect(Self.window([], top: 0) == ListWindow())
         #expect(Self.window([ResultSection(heading: "Empty", items: [])], top: 0) == ListWindow())
