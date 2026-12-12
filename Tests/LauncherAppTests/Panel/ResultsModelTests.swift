@@ -225,7 +225,7 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertTrue(model.window.contains(80))
         XCTAssertGreaterThan(model.window.rows.lowerBound, 0)
         XCTAssertGreaterThan(model.window.above, 0)
-        XCTAssertLessThan(model.window.rows.count, 70, "five screens at most")
+        XCTAssertLessThan(model.window.rows.count, 90, "seven screens at most")
 
         // Scrolled as the person would: the rows in sight are built.
         model.scrolled(to: rows()[120].lowerBound)

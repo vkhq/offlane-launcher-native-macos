@@ -163,8 +163,8 @@ final class ResultsModel {
 
     /// Scrolled (by the person, or to keep the selection in sight): the
     /// window stays while it covers what shows and half a screen round it;
-    /// past that it moves, built two screens beyond what shows, so it moves
-    /// again only a screen and a half later.
+    /// past that it moves, built three screens beyond what shows, so it
+    /// moves again only two and a half screens later.
     private func followScroll() {
         let height = Double(viewport)
         let geometry = geometry
@@ -173,7 +173,7 @@ final class ResultsModel {
         else { return }
         let next = ListWindow.of(
             drawn.sections, geometry: geometry, heading: PanelLayout.heading, top: offset, viewport: height,
-            margin: 2 * height, topPadding: PanelLayout.listTop)
+            margin: 3 * height, topPadding: PanelLayout.listTop)
         if next != window { window = next }
     }
 
