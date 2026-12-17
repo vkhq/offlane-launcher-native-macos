@@ -194,6 +194,12 @@ var shows = 0
 var showsFailed = 0
 var showsAlreadyUp = 0
 
+/// The frontmost app, as the workspace says.
+func frontmost() -> String {
+    guard let app = NSWorkspace.shared.frontmostApplication else { return "none" }
+    return "\(app.bundleIdentifier ?? app.localizedName ?? "?") (\(app.processIdentifier))\(app.processIdentifier == launcher ? ", the launcher" : "")"
+}
+
 /// The launcher's windows on screen, as the window server lists them.
 func launcherWindows() -> [String] {
     let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
@@ -268,6 +274,34 @@ guard show() else {
     exit(3)
 }
 notes.append("windows shown: \(launcherWindows())")
+notes.append("frontmost as shown: \(frontmost())")
+// Do typed keys reach the panel? A word typed, the screen kept, then
+// again with the launcher made the frontmost app.
+func shot(_ name: String) {
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+    process.arguments = ["-x", (outPath as NSString).deletingLastPathComponent + "/\(name).png"]
+    try? process.run()
+    process.waitUntilExit()
+}
+let probeStart = nowMs()
+type("probe", apart: 30)
+sleepMs(500)
+shot("typed-to-process")
+for (index, how) in ["to the session"].enumerated() {
+    _ = index
+    for character in "xy" { post(keyCodes[character]!, text: String(character), toLauncher: false) }
+    sleepMs(500)
+    shot("typed-\(how.replacingOccurrences(of: " ", with: "-"))")
+}
+let activated = NSRunningApplication(processIdentifier: launcher)?.activate() ?? false
+sleepMs(300)
+notes.append("activate asked: \(activated); frontmost then: \(frontmost())")
+type("zz", apart: 30)
+sleepMs(500)
+shot("typed-after-activate")
+let probeLines = traceLines(since: Date(timeIntervalSince1970: probeStart / 1000))
+notes.append("probe trace lines: \(probeLines.map { "\($0["q"] ?? "?")" })")
 sleepMs(1000)
 hide()
 notes.append("windows hidden: \(launcherWindows())")

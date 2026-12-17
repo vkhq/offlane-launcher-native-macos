@@ -54,7 +54,7 @@ const timeout = setTimeout(() => {
 socket.on("connect", async () => {
   try {
     await send("hello", { protocol: [1, 1], client: "launcher", version: "0.0.0", build: "development", dev: secret });
-    const menu = await send("launcher.menu", {});
+    const menu = await send("launcher.menu", { hotkey: "Alt+Space" });
     const timers = menu?.timers ?? [];
     for (const timer of timers) await send("launcher.cancelTimer", { id: timer.id });
     console.log(`cancel-timers: ${timers.length} cancelled`);
