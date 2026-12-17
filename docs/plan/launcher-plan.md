@@ -1880,6 +1880,16 @@ What the batches learned, newest last.
 
 **Batch 1 (N0.1, N0.2), 3 Dec 2026**
 
+- **Batch 41** (tag `v0.10.1` from `main` after merge). **Performance.**
+  Hold the pointer at a screen edge with the edge tray on: it still opens
+  on hover and on a drag of files to the edge, and closes as the pointer
+  leaves (it now looks only on the pointer's events while nothing can
+  happen soon). With a timer running, the countdown beside the menu bar
+  icon still counts each second and rests at zero. Type fast in the panel
+  (a word in one go): the last text's rows show, never an earlier
+  letter's. Run the owner's bench again with real Offlane: memory 5 s and
+  60 s after a show and after 50 queries, and the bursts, against
+  Native findings "Batch 41".
 - **Verified.** Linux (session): `swift build`, 22 LauncherKit tests
   (tokens, art, SVG parser and goldens), both generators. Mac (CI run
   [47069885170](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/47069885170),
@@ -5697,6 +5707,96 @@ What the batches learned, newest last.
 | 50061514466 | slow | 43.6 ms | 26.6 ms | missed by 2.0 ms |
 
 What's left of the first letter is drawing a whole screen of new rows (SwiftUI's update and the frame's commit).
+
+**Batch 41 (performance: what the bench found, and a gate), 17 Dec 2026**
+
+- **The bench here.** `scripts/perf/run.sh` builds the release app,
+  starts the core's launcher test server (`CORE_PIN` v1.55.0, its test
+  world of five apps), cancels the world's timer and skips the first-run
+  walkthrough (`scripts/perf/cancel-timers.mjs`; the walkthrough took the
+  panel over after the first show and the keys went to its page), starts
+  the app with the trace on, and `scripts/perf/bench.swift` drives it as a
+  person does: ⌥Space posted to the session, keys posted to the
+  launcher's process at set times, Esc to hide. It measures what the
+  owner's bench measured (memory, CPU and wakeups at rest from
+  `proc_pid_rusage`; first letter, bursts and the long query from the
+  trace lines; CPU while typing 20 queries; memory after 50) and writes
+  `build/perf/results.json`, plus the memory's make-up (`vmmap`, `heap`)
+  after a show and after use, each thread's CPU while typing, and the
+  launcher's CPU split into shows, time shown and keys. Its numbers are
+  the test world's, not real Offlane's: the core here is small (1.6–2.1 s
+  of CPU for the 20 queries), and no Electron launcher runs beside it, so
+  "Classic" in the gate is the owner's bench's number.
+- **Keys 5 ms apart.** Cause, from the trace: every key of a burst wrote
+  its own search, and the core answered them one after another (the last
+  key's request written 2–11 ms after its key, its answer 25–69 ms after;
+  the owner's 339 ms is about 13 searches of 25 ms each in the real core).
+  Now the search loop holds the latest text while one search is under way
+  and asks it when that answer comes, or after 40 ms (the slow one is
+  then cancelled, the core told): a burst asks two to four searches in
+  place of one a key, and a key after a pause is asked at once
+  (`SearchLoop`, tests `aBurstAsksOnlyTheLatest`, `typingFast`,
+  `aBurstOfKeysLaysOutOnlyTheLast`). Bought: "safari" 63 → 46–58 ms,
+  "weather tokyo" 96 → 35–51 ms (quick runs 50134205954 → 50170872113,
+  50178284883). Still over 1.5× a single key (21–37 ms): no answer
+  between the first key and the last is drawn now, so the last key's
+  answer replaces the suggestions with a whole screen of new rows
+  (laid out 25–35 ms after it comes), where "a single key after a pause"
+  changes a few rows. That is the first letter's cost again.
+- **CPU and wakeups at rest.** Causes, from `sample` at rest: the menu
+  bar's countdown ticked every second (the test world's 12-hour timer)
+  and set its title each tick; the edge tray looked every 50 ms while the
+  pointer was near an edge and every few hundred ms otherwise; the fixture
+  mode's server looked for a connection every 50 ms (tests only). Now the
+  edge tray looks only on the pointer's events while nothing can happen
+  soon (`EdgeTray.wokenByEvents`, test `wokenByEventsAStillMacSchedulesNoLook`),
+  the countdown rests at zero and sets the title only when it changes, and
+  the fixture server sleeps until a connection comes. Bought: 0.01–0.07 %
+  CPU and 0–0.17 idle wakeups a second (never shown, after a show, after
+  use) where it was 0.58 % and 14.6.
+- **Memory after a show.** An app's icon as the core sends it can be
+  1024 px a side (4 MB decoded); rows' icons are now kept at most 128 px
+  (test `testLargeIconsAreKeptSmall`), at rest only the newest 64 icons
+  and those a row shows (`IconStore.trim`, test `testIconsAtRestAreFew`),
+  files' icons are let go of, and 2 s after a hide what malloc keeps freed
+  goes back to the system. Here: 35.9–37.8 MB 5 s and 60 s after a show
+  (budget < 40). After 50 queries 40.5–41.4 MB (budget < 40): against
+  after one show, 1.8 MB more live (text layout caches, SwiftUI's) and
+  2.3 MB more of malloc's fragments; nothing of the launcher's own grows
+  with the queries. The owner's 91 and 81 MB came with real Offlane's
+  icons, which this world has few of.
+- **CPU while typing 20 queries.** `sample` on GitHub's Mac saw the main
+  thread idle while its own CPU time said it was a quarter busy, so the
+  launcher can sample itself: with `OFFLANE_PROFILE=<file>` a thread
+  stops the main thread every millisecond it is running and reads its
+  frame pointers (`MainSampler`; `-f profile=true` on the perf job; the
+  bench profiles each part of its CPU split alone). Where the time went:
+  SwiftUI's graph update and layout (stacks and frames) about 60 %, Core
+  Animation's commit about 30 %, the field's own key handling (input
+  method, the system's input analytics) about 7 %, and colours: each
+  token's colour was made anew on every look, so SwiftUI compared it by
+  its colour space's description (`CGColorCopyPropertyList`, 6 %). Now a
+  token's colour is made once, the panel around the list watches only
+  the bar's and the files view's parts (it was brought up to date for
+  every new list and selection), and an answer the same as the one drawn
+  hands the list nothing. Bought: the launcher's CPU for the 20 queries
+  9.9–11.3 s → 8.4–8.7 s; with the core's, 10.5 s on the full run
+  50170872113 (budget ≤ 11.24 s). A show and hide costs 115–140 ms of CPU
+  here, a key 45–55 ms.
+- **The gate.** `scripts/perf-gate.mjs` judges `results.json` against the
+  budgets and `perf/baseline.json` (written from 50170872113, a full run):
+  a budget missed, a measure not taken that has one, or a measure more
+  than 10 % worse than its baseline and by more than its unit's noise
+  (15 ms, 3 MB, 0.03 %, 0.5 /s, 0.5 s) fails it. The first letter is held
+  to its baseline only, its budget waiting for the owner. The `perf` job in
+  `mac.yml` runs with `tests=true`, or alone with `-f perf=true`
+  (`-f quick=true` for fewer rounds, `-f profile=true` for the sampler);
+  its artifact `perf` has the report, results, trace and memory dumps.
+- **The burst budget test** posted its keys with `NSApp.postEvent`, which
+  nothing in a test run takes from the queue: the bursts failed and every
+  later budget waited 107 ms for a key "already down". Its keys are now
+  handed to the main thread at their times.
+- **Version 0.10.1.**
 
 ## 10. Risks
 
