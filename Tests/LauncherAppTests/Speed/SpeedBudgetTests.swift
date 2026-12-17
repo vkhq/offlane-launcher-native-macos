@@ -304,8 +304,8 @@ extension PanelCoreTests {
 
     /// The core's own answers (its test server at `CORE_PIN`, its fixture
     /// world) for nothing typed and each letter of `safari`, `zoom` and
-    /// `notes`: the empty query's 145 rows (Suggestions, Commands, Getting
-    /// Started), a first letter's 54 to 67, later letters' 8 to 59.
+    /// `notes`: the empty query's 181 rows (Suggestions, Commands, Getting
+    /// Started), a first letter's 55 to 67, later letters' 8 to 67.
     static func coreAnswers() throws -> [String: SearchAnswer] {
         let url = Snapshot.repo.appendingPathComponent("Tests/LauncherKitTests/Fixtures/core/first-letters.json")
         let wire = try JSONDecoder().decode([String: Contract.NativeSearchAnswer].self, from: Data(contentsOf: url))
@@ -313,7 +313,7 @@ extension PanelCoreTests {
     }
 
     /// The first letter, as a fast typist types it: from the empty query's
-    /// suggestions (the core's own 145 rows, shown and settled), each
+    /// suggestions (the core's own 181 rows, shown and settled), each
     /// letter of a word typed 80 ms after the last, the core's own answers
     /// with their app icons. Each letter's points as the trace stamps them,
     /// from the key; the first letter's answer in (`fromSocket`) to laid
@@ -373,7 +373,7 @@ extension PanelCoreTests {
         var laterMain: [Double] = []
         let suggestions = { () async throws in
             self.controller.show()
-            try await self.eventually("the suggestions") { self.controller.results.shown.rows.count == 145 }
+            try await self.eventually("the suggestions") { self.controller.results.shown.rows.count == 181 }
             try await Task.sleep(for: .milliseconds(200))
             self.drawNow()
         }
@@ -427,7 +427,7 @@ extension PanelCoreTests {
                 try await hide()
             }
         }
-        Self.record("first letter from the suggestions (145 rows to 54-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)); answers in (fromSocket): first \(Self.say(firstIn)), third on \(Self.say(laterIn)); answer in to laid out: first \(Self.say(firstMain)), third on \(Self.say(laterMain)) (budget: the first letter's answer in to laid out, median, within 15 ms of the third on's; the answer's way in grows with its size in a debug build, as the fake core writes it and the launcher reads it)")
+        Self.record("first letter from the suggestions (181 rows to 55-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)); answers in (fromSocket): first \(Self.say(firstIn)), third on \(Self.say(laterIn)); answer in to laid out: first \(Self.say(firstMain)), third on \(Self.say(laterMain)) (budget: the first letter's answer in to laid out, median, within 15 ms of the third on's; the answer's way in grows with its size in a debug build, as the fake core writes it and the launcher reads it)")
         XCTAssertLessThan(Self.percentile(firstMain, 0.5), Self.percentile(laterMain, 0.5) + 15,
                           "the first letter over budget: \(Self.say(firstMain)) against \(Self.say(laterMain))")
     }

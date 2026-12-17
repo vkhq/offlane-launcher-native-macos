@@ -117,15 +117,16 @@ import Testing
         #expect(Self.window([ResultSection(heading: "Empty", items: [])], top: 0) == ListWindow())
     }
 
-    /// The core's answer for nothing typed is 145 rows and its first
-    /// letter's 67, against 8 to 13 for later letters: built whole, the
+    /// The core's answer for nothing typed is 181 rows (v1.55.0's; 145 at
+    /// v1.23.1) and its first letter's 55 to 67, against 8 to 15 for later
+    /// letters: built whole, the
     /// first letter tore down the suggestions' rows and built its own. In
     /// a window, every one of these answers builds about the rows a
     /// panel shows.
     @Test func everyAnswerBuildsAboutAPanelOfRows() throws {
         let answers = try Self.coreAnswers()
         let empty = try #require(answers[""])
-        #expect(empty.sections.reduce(0) { $0 + $1.items.count } == 145)
+        #expect(empty.sections.reduce(0) { $0 + $1.items.count } == 181)
         let viewport = PanelLayout.viewport(panelHeight: Double(Look.panelHeight))
         for (text, answer) in answers {
             let window = Self.window(answer.sections, top: 0, viewport: viewport, margin: viewport)
