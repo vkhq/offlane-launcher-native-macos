@@ -5,6 +5,9 @@
 #   gh workflow run mac.yml --ref <branch> -f tests=true (tests first)
 #   ... -f tests=true -f record=true  (snapshots become goldens: artifact
 #   "snapshots", folder goldens/, reviewed by eye and committed)
+#   gh workflow run mac.yml --ref <branch> -f speed=true [-f budget=FirstLetter]
+#     (only the speed budgets, or those whose names have the word: no other
+#     tests, no app; budgets.txt in the "snapshots" artifact)
 name: mac
 
 on:
@@ -18,6 +21,14 @@ on:
         description: Record the snapshot goldens instead of comparing
         type: boolean
         default: false
+      speed:
+        description: Only the speed budgets (no other tests, no app)
+        type: boolean
+        default: false
+      budget:
+        description: With speed, only the budgets whose test names have this word (e.g. FirstLetter)
+        type: string
+        default: ""
 
 concurrency:
   group: mac-${{ github.ref }}
@@ -98,12 +109,19 @@ jobs:
       # here is reported, not a failed build: the budgets are judged on a
       # real Mac.
       - name: Speed budgets
-        if: ${{ inputs.tests }}
+        if: ${{ inputs.tests || inputs.speed }}
         continue-on-error: true
         env:
           SNAPSHOT_OUT: build/snapshots
           SPEED_BUDGETS: "1"
-        run: swift test --filter Budget 2>&1 | tee -a test-log.txt
+          BUDGET: ${{ inputs.budget }}
+        run: |
+          filter="Budget"
+          if [ -n "$BUDGET" ]; then
+            [[ "$BUDGET" =~ ^[A-Za-z0-9]+$ ]] || { echo "budget: letters and digits only" >&2; exit 1; }
+            filter="Budget.*$BUDGET"
+          fi
+          swift test --filter "$filter" 2>&1 | tee -a test-log.txt
 
       # Against the real core: its launcher test server, from CORE_PIN's
       # release. The end-to-end tests must run: a skip fails the step.
@@ -148,12 +166,14 @@ jobs:
 
       - name: Build the app
         id: app
+        if: ${{ !inputs.speed }}
         run: |
           app="$(scripts/make-app.sh | tail -1)"
           echo "app=$app" >> "$GITHUB_OUTPUT"
 
       # The app starts, stays up and puts its icon in the menu bar.
       - name: Starts
+        if: ${{ !inputs.speed }}
         run: |
           app="${{ steps.app.outputs.app }}"
           for f in art.json trayTemplate.png trayTemplate@2x.png; do test -f "$app/Contents/Resources/$f"; done
@@ -168,20 +188,23 @@ jobs:
       # on shared runners (0.03-0.05 s over 30 s for the same app from run
       # to run); the budgets are judged on a real Mac.
       - name: Idle budgets
-        if: ${{ inputs.tests }}
+        if: ${{ inputs.tests && !inputs.speed }}
         continue-on-error: true
         run: scripts/idle-budget.sh "${{ steps.app.outputs.app }}" build/snapshots/budgets.txt
 
       # The release's zip and SHA-256 as a tag makes them (release.yml).
       - name: Release zip
+        if: ${{ !inputs.speed }}
         run: scripts/release-zip.sh "${{ steps.app.outputs.app }}"
 
       - name: Zip
+        if: ${{ !inputs.speed }}
         run: |
           ditto -c -k --keepParent "${{ steps.app.outputs.app }}" offlane-launcher-native-macos.zip
           echo "${{ github.sha }}" > built-from.txt
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.speed }}
         with:
           name: offlane-launcher-native-macos
           path: |
@@ -190,7 +213,7 @@ jobs:
           retention-days: 14
 
       - uses: actions/upload-artifact@v7
-        if: ${{ always() && inputs.tests }}
+        if: ${{ always() && (inputs.tests || inputs.speed) }}
         continue-on-error: true
         with:
           name: test-log
@@ -201,7 +224,7 @@ jobs:
       # The app's own renders, their goldens' diffs, and with record=true
       # the new goldens (goldens/) to review and commit.
       - uses: actions/upload-artifact@v7
-        if: ${{ always() && inputs.tests }}
+        if: ${{ always() && (inputs.tests || inputs.speed) }}
         continue-on-error: true
         with:
           name: snapshots

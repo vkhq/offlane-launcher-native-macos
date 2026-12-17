@@ -311,6 +311,33 @@ extension PanelCoreTests {
             controller.hide()
             try await eventually("hidden") { !self.controller.panel.isVisible }
         }
+        // A control: the same bursts typed over a list already shown (the
+        // previous word's rows, the field's words chosen and typed over),
+        // where the burst above starts from no rows at all.
+        var overList: [Double] = []
+        for (at, word) in words.enumerated() {
+            let before = words[(at + words.count - 1) % words.count]
+            controller.show()
+            let editor = try XCTUnwrap(editor, "the field isn't being edited")
+            try await Task.sleep(for: .milliseconds(100))
+            editor.insertText(before, replacementRange: NSRange(location: NSNotFound, length: 0))
+            try await eventually("\(before)'s rows") { self.titles.first == "\(before) 1" }
+            try await Task.sleep(for: .milliseconds(150))
+            drawNow()
+            editor.selectAll(nil)
+            var start = ContinuousClock.now
+            for (at, character) in word.enumerated() {
+                start = ContinuousClock.now
+                editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
+                if at < word.count - 1 { try await Task.sleep(for: .milliseconds(apart)) }
+            }
+            let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
+            overList.append(try XCTUnwrap(drawn, "no rows for \(word) over \(before)'s"))
+            try await Task.sleep(for: .milliseconds(150))
+            controller.hide()
+            try await eventually("hidden") { !self.controller.panel.isVisible }
+        }
+        Self.record("burst of keys \(apart) ms apart typed over a list already shown (a control): last key to its rows drawn \(Self.say(overList))")
         // Keys closer than the core answers: the list is handed the answers
         // that come, not something per key. Farther apart, every letter's.
         let perKey = apart > 6
