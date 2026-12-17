@@ -226,16 +226,18 @@ extension PanelCoreTests {
         try await burstOfKeys(apart: 80)
     }
 
-    /// Keys as macOS queues them: each posted to the app's event queue at
-    /// its own time, `apart` ms after the one before, from a thread of its
-    /// own, whatever the main thread is doing (as a person typing doesn't
-    /// wait for the panel). Returns when the last was posted; the time
-    /// from then is what the person waits, the keys queued behind a busy
-    /// main thread included.
+    /// Keys as a person types them: each handed to the main thread at its
+    /// own time, `apart` ms after the one before, from a thread of its own,
+    /// whatever the main thread is doing, and sent to the panel there when
+    /// the main thread gets to it (as a key from the window server waits
+    /// for it). Returns when the last was handed over; the time from then
+    /// is what the person waits, the keys queued behind a busy main thread
+    /// included. (Not `postEvent`: nothing in a test process takes events
+    /// off the app's queue, so they would stay there, a key ever waiting.)
     func postKeys(_ text: String, apart: Int) async -> ContinuousClock.Instant {
         let window = controller.panel.windowNumber
         // Each key's down and up, made here (where AppKit is the main
-        // actor's) and posted by the thread.
+        // actor's) and handed over by the thread.
         nonisolated(unsafe) let events: [[NSEvent]] = Array(text).map { character in
             let key = String(character)
             return [NSEvent.EventType.keyDown, .keyUp].compactMap { type in
@@ -245,13 +247,6 @@ extension PanelCoreTests {
                     isARepeat: false, keyCode: Self.keyCode(key))
             }
         }
-        // `postEvent(_:atStart:)` may be called from any thread (AppKit
-        // says so), but Swift holds NSApplication to the main actor: it is
-        // called through the runtime.
-        nonisolated(unsafe) let app: NSObject = NSApplication.shared
-        typealias Post = @convention(c) (AnyObject, Selector, NSEvent, Bool) -> Void
-        nonisolated(unsafe) let selector = #selector(NSApplication.postEvent(_:atStart:))
-        nonisolated(unsafe) let post = unsafeBitCast(app.method(for: selector), to: Post.self)
         return await withCheckedContinuation { (done: CheckedContinuation<ContinuousClock.Instant, Never>) in
             let thread = Thread {
                 let start = ContinuousClock.now
@@ -263,7 +258,12 @@ extension PanelCoreTests {
                         Thread.sleep(forTimeInterval: Double(wait.components.seconds) + Double(wait.components.attoseconds) / 1e18)
                     }
                     last = ContinuousClock.now
-                    for event in key { post(app, selector, event, false) }
+                    nonisolated(unsafe) let key = key
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated {
+                            for event in key { NSApplication.shared.sendEvent(event) }
+                        }
+                    }
                 }
                 done.resume(returning: last)
             }
