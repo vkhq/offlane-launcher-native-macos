@@ -7,7 +7,9 @@
 #   sample-rest.txt  a sample of the launcher at rest after use
 #   sample-show.txt  a sample of it shown and typed in at once, again and again
 #   launcher.log  the launcher's own output
-#   scripts/perf/run.sh [quick]
+#   profile.txt  with "profile", where the launcher's main thread spent its
+#                time (its own sampler; the bench's numbers are then slower)
+#   scripts/perf/run.sh [quick] [profile]
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -16,6 +18,9 @@ out="$root/build/perf"
 rm -rf "$out"
 mkdir -p "$out"
 mode="${1:-}"
+profile=""
+if [ "${2:-}" = profile ] || [ "$mode" = profile ]; then profile="$out/profile.txt"; fi
+[ "$mode" = profile ] && mode=""
 
 app="$(scripts/make-app.sh | tail -1)"
 exe="$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)"
@@ -31,7 +36,7 @@ core_pid="$(cat .e2e/server.pid)"
 # The test world's timer would tick beside the menu bar icon every second.
 node scripts/perf/cancel-timers.mjs "$socket" "$secret" || true
 
-OFFLANE_CORE_SOCKET="$socket" OFFLANE_DEV_SECRET="$secret" OFFLANE_TRACE=launcher \
+OFFLANE_CORE_SOCKET="$socket" OFFLANE_DEV_SECRET="$secret" OFFLANE_TRACE=launcher OFFLANE_PROFILE="$profile" \
   "$exe" >"$out/launcher.log" 2>&1 &
 pid=$!
 cleanup() {

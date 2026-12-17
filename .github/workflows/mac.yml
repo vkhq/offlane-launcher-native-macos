@@ -40,6 +40,10 @@ on:
         description: With perf, fewer rounds and shorter rests (not for the gate's last word)
         type: boolean
         default: false
+      profile:
+        description: With perf, the launcher samples its own main thread (profile.txt; slower numbers)
+        type: boolean
+        default: false
 
 concurrency:
   group: mac-${{ github.ref }}
@@ -70,7 +74,7 @@ jobs:
       - name: Bench
         id: bench
         continue-on-error: true
-        run: scripts/perf/run.sh ${{ inputs.quick && 'quick' || '' }}
+        run: scripts/perf/run.sh ${{ inputs.quick && 'quick' || 'full' }} ${{ inputs.profile && 'profile' || '' }}
 
       - name: Gate
         run: node scripts/perf-gate.mjs build/perf/results.json
