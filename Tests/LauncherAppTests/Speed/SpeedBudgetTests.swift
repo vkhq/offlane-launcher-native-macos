@@ -213,6 +213,20 @@ extension PanelCoreTests {
     /// for none).
     func testBudgetBurstOfKeys() async throws {
         try budgetsOnly()
+        try await burstOfKeys(apart: 5)
+    }
+
+    /// The same, the keys 80 ms apart, as a fast typist types: every
+    /// letter's rows come before the next key, and the last key to its rows
+    /// drawn is held to the same budget (no letter's margin, nor anything
+    /// else an earlier letter left, keeps the last waiting).
+    func testBudgetBurstOfKeys80ms() async throws {
+        try budgetsOnly()
+        try await burstOfKeys(apart: 80)
+    }
+
+    /// A burst of keys `apart` ms apart, as above.
+    private func burstOfKeys(apart: Int) async throws {
         let words = ["safari", "preview", "reminders", "terminal", "calendar", "messages", "contacts", "keychain"]
         let pool = 60
         var searches: [String: SearchAnswer] = [:]
@@ -285,7 +299,7 @@ extension PanelCoreTests {
             for (at, character) in word.enumerated() {
                 start = ContinuousClock.now
                 editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
-                if at < word.count - 1 { try await Task.sleep(for: .milliseconds(5)) }
+                if at < word.count - 1 { try await Task.sleep(for: .milliseconds(apart)) }
             }
             let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
             times.append(try XCTUnwrap(drawn, "no rows for \(word)"))
@@ -297,9 +311,14 @@ extension PanelCoreTests {
             controller.hide()
             try await eventually("hidden") { !self.controller.panel.isVisible }
         }
-        Self.record("burst of keys 5 ms apart, 30 app rows with icons each, last key to its rows drawn: \(Self.say(times)); the same key after a pause: \(Self.say(paused)); handed to the list per burst: \(counts); icons asked for per burst, of the last rows' keys: \(iconCounts) (budget: the burst's median within 15 ms of the pause's, at most 2 a burst)")
-        XCTAssertLessThan(Self.percentile(times, 0.5), Self.percentile(paused, 0.5) + 15, "a burst's last key over budget: \(Self.say(times)) against \(Self.say(paused))")
-        XCTAssertLessThanOrEqual(counts.max() ?? 0, 2, "the list was handed something per key: \(counts)")
+        // Keys closer than the core answers: the list is handed the answers
+        // that come, not something per key. Farther apart, every letter's.
+        let perKey = apart > 6
+        Self.record("burst of keys \(apart) ms apart, 30 app rows with icons each, last key to its rows drawn: \(Self.say(times)); the same key after a pause: \(Self.say(paused)); handed to the list per burst: \(counts); icons asked for per burst, of the last rows' keys: \(iconCounts) (budget: the burst's median within 15 ms of the pause's\(perKey ? "" : ", at most 2 a burst"))")
+        XCTAssertLessThan(Self.percentile(times, 0.5), Self.percentile(paused, 0.5) + 15, "a burst's last key over budget (\(apart) ms apart): \(Self.say(times)) against \(Self.say(paused))")
+        if !perKey {
+            XCTAssertLessThanOrEqual(counts.max() ?? 0, 2, "the list was handed something per key: \(counts)")
+        }
     }
 
     /// The core's own answers (its test server at `CORE_PIN`, its fixture
@@ -347,22 +366,45 @@ extension PanelCoreTests {
             icons.reset()
         }
         var taking: [Double] = []
-        let inner = joined.driver.onChange
-        joined.driver.onChange = { shown in
+        // For each traced query, by its id: when the list began to take its
+        // answer, when it had, and when the frame with it was committed
+        // (epoch ms), to say where the main thread's part goes.
+        var marks: [String: (took: Double, taken: Double, committed: Double?)] = [:]
+        let driver: PanelDriver = joined.driver
+        let inner = driver.onChange
+        driver.onChange = { shown in
+            let id = driver.search.trace?.awaitingLayout
+            let took = LauncherTrace.epochMs()
             let start = ContinuousClock.now
             inner(shown)
             taking.append(Self.ms(since: start))
+            guard let id, marks[id] == nil else { return }
+            marks[id] = (took, LauncherTrace.epochMs(), nil)
+            AfterCommit.once { marks[id]?.committed = LauncherTrace.epochMs() }
         }
-        let points = { (word: String) -> [[String: Double]?] in
+        let objects = { (word: String) -> [[String: Any]?] in
             (1...word.count).map { end in
                 let q = String(word.prefix(end))
-                guard let line = lines.last(where: { $0.contains(#""q":"\#(q)""#) }),
-                      let object = try? JSONSerialization.jsonObject(
-                          with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any]
-                else { return nil }
-                return object["ms"] as? [String: Double]
+                guard let line = lines.last(where: { $0.contains(#""q":"\#(q)""#) }) else { return nil }
+                return try? JSONSerialization.jsonObject(
+                    with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any]
             }
         }
+        let points = { (word: String) -> [[String: Double]?] in
+            objects(word).map { $0?["ms"] as? [String: Double] }
+        }
+        // A query's main-thread part in three: its answer in to the list
+        // taking it (waiting for the main thread), the list taking it, and
+        // that to the frame committed (SwiftUI's update and the commit).
+        let parts = { (object: [String: Any]?) -> (wait: Double, take: Double, commit: Double)? in
+            guard let object, let id = object["id"] as? String, let at = object["at"] as? Double,
+                  let came = (object["ms"] as? [String: Double])?["fromSocket"],
+                  let mark = marks[id], let committed = mark.committed
+            else { return nil }
+            return (mark.took - (at + came), mark.taken - mark.took, committed - mark.taken)
+        }
+        var firstParts: [(wait: Double, take: Double, commit: Double)] = []
+        var laterParts: [(wait: Double, take: Double, commit: Double)] = []
         let laidOut = { (word: String) -> [Double?] in points(word).map { $0?["laidOut"] } }
         // The first letters' and the third on's answers in (fromSocket), to
         // tell the main thread's part from the socket's.
@@ -411,6 +453,9 @@ extension PanelCoreTests {
                     return laid - came
                 }
                 if let first = main(all[0]) { firstMain.append(first) }
+                let each = objects(word)
+                if let first = parts(each[0]) { firstParts.append(first) }
+                laterParts.append(contentsOf: each.dropFirst(2).compactMap(parts))
                 laterMain.append(contentsOf: all.dropFirst(2).compactMap(main))
                 firsts.append(try XCTUnwrap(times[0], "no laidOut for \(word.prefix(1))"))
                 if let second = times[1] { seconds.append(second) }
@@ -428,6 +473,10 @@ extension PanelCoreTests {
             }
         }
         Self.record("first letter from the suggestions (181 rows to 55-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)); answers in (fromSocket): first \(Self.say(firstIn)), third on \(Self.say(laterIn)); answer in to laid out: first \(Self.say(firstMain)), third on \(Self.say(laterMain)) (budget: the first letter's answer in to laid out, median, within 15 ms of the third on's; the answer's way in grows with its size in a debug build, as the fake core writes it and the launcher reads it)")
+        let say = { (all: [(wait: Double, take: Double, commit: Double)]) in
+            "waiting for the main thread \(Self.say(all.map(\.wait))), the list taking it \(Self.say(all.map(\.take))), to the frame committed \(Self.say(all.map(\.commit)))"
+        }
+        Self.record("first letter's main-thread part: \(say(firstParts)); third on: \(say(laterParts))")
         XCTAssertLessThan(Self.percentile(firstMain, 0.5), Self.percentile(laterMain, 0.5) + 15,
                           "the first letter over budget: \(Self.say(firstMain)) against \(Self.say(laterMain))")
     }

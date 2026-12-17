@@ -94,6 +94,16 @@ final class ResultsModel {
         ]
     }
 
+    /// The dev build's trace, when asked for: scrolling the list writes a
+    /// line (`ScrollTrace`). Nil, off.
+    @ObservationIgnored var trace: @MainActor () -> LauncherTrace? = { nil }
+
+    /// Whether a newer search is under way, whose rows will replace these:
+    /// the margin waits for it rather than be built for rows about to go
+    /// (and hold up the newer answer while it is). Scrolling builds it
+    /// at once.
+    @ObservationIgnored var holdsMargin: @MainActor () -> Bool = { false }
+
     /// Counts the windows set, so an older answer's margin isn't built over
     /// a newer.
     @ObservationIgnored private var windowTurn = 0
@@ -139,14 +149,30 @@ final class ResultsModel {
             ListSignposts.end("first frame", frame)
             // A turn of its own: the run loop wakes for it, and SwiftUI
             // builds the margin then.
-            DispatchQueue.main.async { [weak self] in
-                guard let self, windowTurn == turn else { return }
-                let margin = ListSignposts.begin("margin")
-                rewindow(whole: true)
-                AfterCommit.once { ListSignposts.end("margin", margin) }
-            }
+            DispatchQueue.main.async { [weak self] in self?.buildMargin(turn) }
         }
     }
+
+    /// The margin of window `turn`, unless a newer one was set: built now,
+    /// or, while a newer search is under way, once it has come (looked at
+    /// again a frame later), as the rows it would be built for are about
+    /// to go.
+    private func buildMargin(_ turn: Int) {
+        guard windowTurn == turn, !windowWhole else { return }
+        if holdsMargin() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.marginWait) { [weak self] in
+                self?.buildMargin(turn)
+            }
+            return
+        }
+        let margin = ListSignposts.begin("margin")
+        rewindow(whole: true)
+        AfterCommit.once { ListSignposts.end("margin", margin) }
+    }
+
+    /// How long the margin waits before it looks again for a newer search
+    /// come: a frame.
+    static let marginWait: DispatchTimeInterval = .milliseconds(16)
 
     /// The rows to build for the scroll as it is now: with the margin
     /// (a screen above and below), or only those in sight and one more.
@@ -286,9 +312,15 @@ final class ResultsModel {
     /// the middle of drawing): the window follows on the next turn rather
     /// than in the middle of SwiftUI's update.
     func scrolled(to top: Double, placing: Bool = false) {
-        if top != offset { PanelPointer.still() }
+        let moved = top != offset
+        if moved { PanelPointer.still() }
         offset = top
-        guard windowWhole else { return }
+        guard windowWhole else {
+            // Scrolled by the person before the margin was built (it waits
+            // for a newer search): built now, round where it is.
+            if moved, !placing { rewindow(whole: true) }
+            return
+        }
         if placing {
             DispatchQueue.main.async { [weak self] in
                 guard let self, windowWhole else { return }
@@ -345,10 +377,39 @@ enum ListSignposts {
     }
 }
 
-/// Announcements to VoiceOver, on the panel (or the window with the keys).
+/// Whether VoiceOver or Switch Control is on, followed as it changes:
+/// read for nothing per answer.
+@MainActor
+final class Assistive {
+    static let shared = Assistive()
+    /// On now.
+    private(set) var on = ResultsModel.assistiveOn
+    private var watch: [NSKeyValueObservation] = []
+
+    private init() {
+        let follow = { [weak self] in
+            let assistive = self
+            Task { @MainActor in assistive?.on = ResultsModel.assistiveOn }
+        }
+        watch = [
+            NSWorkspace.shared.observe(\.isVoiceOverEnabled) { _, _ in follow() },
+            NSWorkspace.shared.observe(\.isSwitchControlEnabled) { _, _ in follow() },
+        ]
+    }
+}
+
+/// Announcements to VoiceOver, on the panel (or the window with the keys):
+/// only while VoiceOver or Switch Control is on, as with neither there is
+/// no one to hear them and posting one still costs the main thread (each
+/// letter's selected row is one).
 @MainActor
 enum Speech {
+    /// Whether an announcement is posted: as `Assistive` says, unless a
+    /// test sets its own.
+    static var heard: @MainActor () -> Bool = { Assistive.shared.on }
+
     static func announce(_ text: String, priority: NSAccessibilityPriorityLevel) {
+        guard heard() else { return }
         guard let window = NSApplication.shared.keyWindow
             ?? NSApplication.shared.windows.first(where: { $0 is LauncherPanel }) else { return }
         NSAccessibility.post(

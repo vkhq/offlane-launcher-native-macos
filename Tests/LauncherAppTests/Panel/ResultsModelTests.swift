@@ -244,6 +244,35 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertEqual(model.window.below, 0)
     }
 
+    /// While a newer search is under way, the margin waits: an answer
+    /// about to be replaced builds only the rows in sight, and the newer
+    /// one isn't held up building more. Once none is, it is built; and the
+    /// person scrolling builds it at once.
+    func testTheMarginWaitsForANewerSearch() async throws {
+        let model = ResultsModel()
+        var waiting = true
+        model.holdsMargin = { waiting }
+        model.update(Self.rows(145))
+        let inSight = model.window
+        try await Task.sleep(for: .milliseconds(120))
+        XCTAssertEqual(model.window, inSight, "the margin was built while a newer search was under way")
+        waiting = false
+        for _ in 0..<100 where model.window == inSight { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertGreaterThan(model.window.rows.count, inSight.rows.count, "the margin built once none was")
+
+        // Scrolled while it waits: built round where it is, at once.
+        waiting = true
+        let items = (1...145).map { Item(id: "clip:other:\($0)", source: "clip", title: "Other \($0)", clip: "text") }
+        model.update(ResultsShown(query: "c o", sections: [ResultSection(heading: "Clipboard History", items: items)]))
+        let held = model.window
+        let top = model.geometry.rows[60].lowerBound
+        model.scrolled(to: top)
+        XCTAssertNotEqual(model.window, held)
+        XCTAssertTrue(model.window.contains(60))
+        XCTAssertTrue(model.window.contains(70), "a screen below what shows")
+        XCTAssertGreaterThan(model.window.above, 0)
+    }
+
     func testCopiedPicturesAndColours() throws {
         let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='red'/></svg>"
         let url = "data:image/svg+xml;base64," + Data(svg.utf8).base64EncodedString()

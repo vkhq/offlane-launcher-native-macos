@@ -56,6 +56,24 @@ final class PanelCore {
     /// The query whose rows are waiting for their layout pass to be timed.
     private var tracedLayout: String?
 
+    /// The last key that went down in the panel while the trace is on (its
+    /// epoch ms, and its own stamp), not yet put to a moment.
+    private var keyAt: (epoch: Double, uptime: TimeInterval, code: UInt16)?
+    /// How many views were open, to tell one opening from going back.
+    private var viewsDepth = 0
+
+    /// ⌘K, a view, or going back, came of the last key: its line is
+    /// written once the frame showing it is committed. Only for a key in
+    /// the last two seconds, each key once; going back, only for Esc.
+    private func traceMoment(_ what: LauncherTrace.Moment, of name: String) {
+        guard let trace = driver.search.trace, let key = keyAt else { return }
+        if what == .back, key.code != 53 { return }
+        keyAt = nil
+        guard ProcessInfo.processInfo.systemUptime - key.uptime < 2 else { return }
+        let query = driver.query
+        AfterCommit.once { trace.moment(what, of: name, query: query, at: key.epoch) }
+    }
+
     /// A traced query's rows were handed to the list: once the run loop
     /// has committed them (SwiftUI's update and Core Animation's commit come
     /// before this), the panel is laid out and the query's line written.
@@ -99,8 +117,15 @@ final class PanelCore {
             panel.refit()
         }
         panel.state.onOpenOfflane = { [weak self] in self?.openOfflaneAsked() }
-        // The dev build's timing of each query, when asked for.
+        // The dev build's timing of each query, when asked for; and of
+        // scrolling, and of ⌘K and views opening and closing.
         driver.search.trace = LauncherTrace.ifAsked()
+        panel.results.trace = { [weak driver] in driver?.search.trace }
+        panel.views.results.trace = { [weak driver] in driver?.search.trace }
+        panel.panel.onAnyKey = { [weak self] event in
+            guard let self, driver.search.trace != nil else { return }
+            keyAt = (LauncherTrace.inputAt(uptime: event.timestamp), event.timestamp, event.keyCode)
+        }
         driver.onChange = { [weak self] shown in
             guard let self else { return }
             panel.results.update(shown)
@@ -113,6 +138,12 @@ final class PanelCore {
         // Typing, a row's icon waits until no newer search is under way:
         // the next letter's rows would replace it.
         IconStore.shared.holdsRows = { [weak self] in
+            guard let self else { return false }
+            return panel.isShown && driver.search.isWaiting
+        }
+        // So does the list's margin (the rows a screen beyond those in
+        // sight).
+        panel.results.holdsMargin = { [weak self] in
             guard let self else { return false }
             return panel.isShown && driver.search.isWaiting
         }
@@ -216,9 +247,10 @@ final class PanelCore {
         panel.actions.onRun = { action in driver.runAction(action) }
         panel.actions.onFilter = { text in driver.actionsFilter(text) }
         let closed = panel.actions.onClose
-        panel.actions.onClose = {
+        panel.actions.onClose = { [weak self] in
             closed()
             driver.actionsClosed()
+            self?.traceMoment(.back, of: "⌘K")
         }
         if !fixture {
             panel.onShow.append { [weak self] in
@@ -335,6 +367,16 @@ final class PanelCore {
         let before = panel.views.top?.viewId
         let top = stack.top
         panel.views.show(top, resolved: top.flatMap { viewDriver.resolved[$0.viewId] } ?? [:])
+        let depth = stack.views.count
+        if depth != viewsDepth {
+            let deeper = depth > viewsDepth
+            viewsDepth = depth
+            if deeper, let top {
+                traceMoment(.view, of: SearchRow.title(top.view) ?? top.viewId)
+            } else if !deeper {
+                traceMoment(.back, of: top.flatMap { SearchRow.title($0.view) } ?? "")
+            }
+        }
         guard top?.viewId != before else { return }
         // A view is never slim: the panel is whole for it.
         driver.viewsOpen = top != nil
@@ -843,6 +885,7 @@ final class PanelCore {
         switch change {
         case .open(let list):
             panel.actions.show(list)
+            traceMoment(.actions, of: "⌘K")
         case .list(let list):
             panel.actions.list(list)
         case .confirming(let action):

@@ -247,3 +247,62 @@ struct LauncherTraceTests {
         await rig.close()
     }
 }
+
+/// The moments' and the scroll's lines (`LauncherTrace+Moments`).
+@MainActor
+struct LauncherTraceMomentTests {
+    @Test func aMomentsLine() throws {
+        let clock = HandClock(1_765_450_000_164.6)
+        var lines: [String] = []
+        let trace = LauncherTrace(clock: clock.read, sink: { lines.append($0) }, makeId: { "1a2b3c4d" })
+        trace.moment(.view, of: "Clipboard History", query: "clip", at: 1_765_450_000_123.4)
+        trace.moment(.actions, of: "⌘K", query: "", at: 1_765_450_000_100, frame: 1_765_450_000_112.34)
+        #expect(lines == [
+            #"launcher-trace {"side":"native","id":"1a2b3c4d","q":"clip","what":"view","of":"Clipboard History","at":1765450000123,"ms":{"firstFrame":41.2}}"#,
+            #"launcher-trace {"side":"native","id":"1a2b3c4d","q":"","what":"actions","of":"⌘K","at":1765450000100,"ms":{"firstFrame":12.3}}"#,
+        ])
+        // One JSON object after the prefix.
+        let object = try #require(try JSONSerialization.jsonObject(
+            with: Data(lines[0].dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any])
+        #expect(object["what"] as? String == "view")
+    }
+
+    @Test func aMomentLeavesTheOpenQuery() {
+        let clock = HandClock(1000)
+        var lines: [String] = []
+        let trace = LauncherTrace(clock: clock.read, sink: { lines.append($0) }, makeId: { "1a2b3c4d" })
+        let id = trace.begin("s", at: 990)
+        trace.moment(.back, of: "Clipboard History", query: "s", at: 995)
+        #expect(lines.count == 1)
+        #expect(trace.open?.id == id)
+    }
+
+    @Test func aScrollsLine() throws {
+        var lines: [String] = []
+        let trace = LauncherTrace(clock: { 0 }, sink: { lines.append($0) }, makeId: { "00ff00ee" })
+        var frames = FrameTally()
+        for n in 0..<10 { frames.frame(at: Double(n) * 8.33, period: 8.33) }
+        trace.scrolled(query: "f ", rows: 500, at: 1_765_450_000_123, end: 1_765_450_002_263, frames: frames)
+        #expect(lines == [
+            #"launcher-trace {"side":"native","id":"00ff00ee","q":"f ","what":"scroll","rows":500,"at":1765450000123,"ms":{"scrolled":2140.0},"frames":{"drawn":10,"dropped":0}}"#,
+        ])
+    }
+
+    /// A fire n periods after the last drops n − 1 frames; a stamp a little
+    /// early or late drops none.
+    @Test func framesDroppedAreThePeriodsSkipped() {
+        var frames = FrameTally()
+        let period = 1000.0 / 120
+        frames.frame(at: 0, period: period)
+        frames.frame(at: period * 1.1, period: period)
+        frames.frame(at: period * 1.9 + period * 0.1, period: period)
+        #expect(frames.dropped == 0)
+        frames.frame(at: period * 5, period: period)
+        #expect(frames.dropped == 2)
+        frames.frame(at: period * 6.2, period: period)
+        #expect(frames.drawn == 5)
+        #expect(frames.dropped == 2)
+        frames.frame(at: period * 8.8, period: period)
+        #expect(frames.dropped == 3, "2.6 periods late: one dropped")
+    }
+}

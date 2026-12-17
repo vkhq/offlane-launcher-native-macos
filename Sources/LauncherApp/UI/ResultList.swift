@@ -1,5 +1,6 @@
 #if canImport(AppKit)
 import AppKit
+import QuartzCore
 import LauncherKit
 import SwiftUI
 
@@ -165,6 +166,8 @@ struct ResultScroller: NSViewRepresentable {
     func makeNSView(context: Context) -> ResultScrollView {
         let view = ResultScrollView(rows: ResultRows(model: model, isKey: isKey), scrollerStyle: Self.scrollerStyle)
         view.onScroll = { [weak model] top, placing in model?.scrolled(to: top, placing: placing) }
+        view.scrollTrace.trace = { [weak model] in model?.trace() }
+        view.scrollTrace.about = { [weak model] in (model?.shown.query ?? "", model?.shown.rows.count ?? 0) }
         view.isKey = isKey
         view.set(contentHeight: contentHeight, ask: ask)
         return view
@@ -239,7 +242,11 @@ final class ResultScrollView: PinnedScrollView {
 
     @objc private func clipScrolled(_ note: Notification) {
         onScroll(Double(contentView.bounds.origin.y), placing)
+        if !placing { scrollTrace.scrolled(in: self) }
     }
+
+    /// The dev build's line for the person scrolling the list.
+    let scrollTrace = ScrollTrace()
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
@@ -282,6 +289,60 @@ final class ResultScrollView: PinnedScrollView {
         pending = nil
         contentView.scroll(to: CGPoint(x: 0, y: top))
         reflectScrolledClipView(contentView)
+    }
+}
+
+/// The dev build's line for a scroll (`LauncherTrace.scrolled`): from the
+/// person's first scroll until the list has been still a moment, the
+/// frames the display link fired for and those it skipped. Nothing runs
+/// unless the trace is on.
+@MainActor
+final class ScrollTrace: NSObject {
+    /// The trace, nil while off; what the list shows (the query, its rows).
+    var trace: @MainActor () -> LauncherTrace? = { nil }
+    var about: @MainActor () -> (query: String, rows: Int) = { ("", 0) }
+    /// How long the list is still before the scroll is over (a
+    /// momentum scroll's frames come closer than this).
+    static let still: Double = 250
+
+    private var link: CADisplayLink?
+    private var at: Double = 0
+    private var frames = FrameTally()
+    /// The frames up to the last that drew a scroll, and its time.
+    private var counted = FrameTally()
+    private var lastFrame: Double = 0
+    private var lastScroll: Double = 0
+    private var moved = false
+
+    /// The list scrolled (not as it was placed).
+    func scrolled(in view: NSView) {
+        guard trace() != nil else { return }
+        let now = LauncherTrace.epochMs()
+        lastScroll = now
+        moved = true
+        guard link == nil else { return }
+        at = now
+        frames = FrameTally()
+        counted = FrameTally()
+        lastFrame = now
+        let link = view.displayLink(target: self, selector: #selector(fired(_:)))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    @objc private func fired(_ link: CADisplayLink) {
+        frames.frame(at: link.timestamp * 1000, period: (link.targetTimestamp - link.timestamp) * 1000)
+        let now = LauncherTrace.epochMs()
+        if moved {
+            moved = false
+            counted = frames
+            lastFrame = now
+        }
+        guard now - lastScroll > Self.still else { return }
+        link.invalidate()
+        self.link = nil
+        let shown = about()
+        trace()?.scrolled(query: shown.query, rows: shown.rows, at: at, end: lastFrame, frames: counted)
     }
 }
 
