@@ -253,20 +253,24 @@ write()
 say("first letter")
 let rounds = quick ? 4 : 10
 var firstLetter: [String: [Double]] = [:]
-for word in ["safari", "zoom"] {
-    for _ in 0..<rounds {
-        show()
-        sleepMs(700)
-        let mark = trace.count
-        type(word, apart: 80)
-        sleepMs(600)
-        for line in trace.since(mark) {
-            guard let q = line["q"] as? String, let ms = laidOut(line) else { continue }
-            let key = q.count == 1 ? "\(word):first" : q.count == 2 ? "\(word):second" : "\(word):third on"
-            firstLetter[key, default: []].append(ms)
+// From the suggestions shown and settled; and typed at once after the
+// hotkey (50 ms after the panel is on screen), as people type.
+for (settle, tag) in [(700.0, ""), (50.0, " at once")] {
+    for word in ["safari", "zoom"] {
+        for _ in 0..<rounds {
+            show()
+            sleepMs(settle)
+            let mark = trace.count
+            type(word, apart: 80)
+            sleepMs(600)
+            for line in trace.since(mark) {
+                guard let q = line["q"] as? String, let ms = laidOut(line) else { continue }
+                let key = q.count == 1 ? "first" : q.count == 2 ? "second" : "third on"
+                firstLetter["\(word):\(key)\(tag)", default: []].append(ms)
+            }
+            hide()
+            sleepMs(300)
         }
-        hide()
-        sleepMs(300)
     }
 }
 results["firstLetter"] = firstLetter

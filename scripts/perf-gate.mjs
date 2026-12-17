@@ -72,6 +72,7 @@ export function measures(results) {
     add(`First letter "${word[0]}" from the empty query`, one, "ms", budget,
       `≤ 1.5× a later key (${fmtMs(later)}), ≤ Classic (${classic} ms)`);
     add(`Second letter "${word.slice(0, 2)}"`, second, "ms");
+    add(`First letter "${word[0]}" typed at once after the hotkey`, median(first[`${word}:first at once`]), "ms");
     add(`Later keys of "${word}" (third on)`, later, "ms");
   }
   const bursts = results.bursts ?? {};
