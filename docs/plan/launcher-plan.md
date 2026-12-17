@@ -5620,6 +5620,25 @@ What the batches learned, newest last.
   about 1.5 later letters, as a whole list replaced by another does
   (19.7–41.3 ms on the same runs): the rest is SwiftUI bringing a screen
   of rows' words and pictures up to date, in a debug build.
+- **The burst budget, and a speed-only Mac build (owner, 17 Dec).** The
+  Mac build has a speed-only switch (`-f speed=true`, and `-f budget=<word>`
+  for only the budgets whose names have it): setup, build and the speed
+  budgets, no other tests and no app, about 5 minutes where a run with
+  tests takes about 16; the hand-over still ends with a run with tests.
+  The burst at 5 ms missed its budget on most runs (47.8 against 31.5 + 15
+  on 50090447630). A control in its test (the same burst typed over a list
+  already shown) found why: the burst starts from an empty list, so its
+  rows' first frame made every row view anew (52.2 ms from empty against
+  37.7 over a list, 50095459644). Now the list keeps a screen of row views
+  while it has fewer rows (`ResultRows.spares`: in the places the next
+  answer's rows take, no room, nothing drawn, nothing for VoiceOver), so
+  that frame brings views up to date: 36.0 against 48.95 + 15 after a
+  pause (50096402991), 42.35 against 34.31 + 15 in the run with tests
+  (50099753800), every snapshot and the accessibility audit as before.
+  The same keeps the views across a hide (the list is emptied on every
+  hide). On 50099753800 the hotkey to first row (later shows) missed by
+  1.0 ms, on a slow runner (its hotkey to visible 29.4 ms, 7–17 on
+  others); alone on the next run (50104431975) 17.4.
 - **Version 0.10.0** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.10.0` from `main` after merge.
 

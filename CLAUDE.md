@@ -123,7 +123,10 @@ can allow it in the cloud environment.
   generators. `LauncherApp` is behind `#if canImport(AppKit)` and builds only
   on the Mac.
 - **On the Mac, through CI:** push, then
-  `gh workflow run mac.yml --ref <branch> -f tests=true`. Watch it with
+  `gh workflow run mac.yml --ref <branch> -f tests=true`. For timings
+  alone, `-f speed=true` (and `-f budget=<word>` to pick budgets) runs only
+  the speed budgets in about a third of the time; a batch still ends with
+  a run with tests. Watch it with
   `gh run list --workflow mac.yml --branch <branch> --limit 1` and
   `gh run view <id> --log-failed`.
 - **Only the owner:** anything needing a person at the Mac (the hotkey over
