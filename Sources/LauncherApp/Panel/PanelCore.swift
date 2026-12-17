@@ -364,7 +364,8 @@ final class PanelCore {
     /// The views changed: drawn; another one on top (or none) puts its
     /// text in the field, or hides the field for a page or a form.
     private func viewsChanged(_ stack: ViewStack) {
-        let before = panel.views.top?.viewId
+        let closing = panel.views.top
+        let before = closing?.viewId
         let top = stack.top
         panel.views.show(top, resolved: top.flatMap { viewDriver.resolved[$0.viewId] } ?? [:])
         let depth = stack.views.count
@@ -376,7 +377,8 @@ final class PanelCore {
             if deeper, let top {
                 traceMoment(.view, of: name(top))
             } else if !deeper {
-                traceMoment(.back, of: top.map(name) ?? "")
+                // The view that closed, as ⌘K's line names ⌘K.
+                traceMoment(.back, of: closing.map(name) ?? "")
             }
         }
         guard top?.viewId != before else { return }

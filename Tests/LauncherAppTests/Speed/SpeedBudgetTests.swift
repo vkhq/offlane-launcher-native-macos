@@ -644,7 +644,7 @@ extension PanelCoreTests {
         let closed = times("back", "⌘K")
         let listOpened = times("view", listTitle)
         let gridOpened = times("view", gridTitle)
-        let back = times("back", "")
+        let back = times("back", listTitle) + times("back", gridTitle)
         Self.record("trace, key to first frame: ⌘K opened \(Self.say(opened)); ⌘K closed (Esc) \(Self.say(closed)); a list view (\(listTitle)) \(Self.say(listOpened)); a grid view (\(gridTitle)) \(Self.say(gridOpened)); Esc back to the list \(Self.say(back)); a line: \(lines.first { $0.contains(#""what":"view""#) } ?? "none")")
         XCTAssertEqual(opened.count, 5, "a line for each ⌘K")
         XCTAssertEqual(closed.count, 5, "a line for each ⌘K closed")
