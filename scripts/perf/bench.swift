@@ -278,6 +278,27 @@ func hide() {
     }
 }
 
+/// The launcher's memory by region (vmmap) and by kind of object (heap),
+/// next to the results, for reading.
+func memoryDump(_ when: String) {
+    guard args.count > 5 else { return }
+    let folder = URL(fileURLWithPath: args[5]).deletingLastPathComponent()
+    for (tool, arguments, name) in [
+        ("/usr/bin/vmmap", ["--summary", String(launcher)], "vmmap-\(when).txt"),
+        ("/usr/bin/heap", ["-sortBySize", String(launcher)], "heap-\(when).txt"),
+    ] {
+        let run = Process()
+        run.executableURL = URL(fileURLWithPath: tool)
+        run.arguments = arguments
+        let file = folder.appendingPathComponent(name)
+        FileManager.default.createFile(atPath: file.path, contents: nil)
+        run.standardOutput = try? FileHandle(forWritingTo: file)
+        run.standardError = FileHandle.nullDevice
+        try? run.run()
+        run.waitUntilExit()
+    }
+}
+
 // MARK: The run
 
 let began = Date()
@@ -351,6 +372,7 @@ sleepMs(5000)
 var afterShow: [String: Double] = ["memoryMB5s": usage(launcher)?.footprint ?? -1]
 let restAfter = atRest(launcher, seconds: max(restSeconds, 55))
 afterShow["memoryMB60s"] = usage(launcher)?.footprint ?? -1
+memoryDump("after-show")
 for (key, value) in restAfter where key != "memoryMB" { afterShow[key] = value }
 results["afterOneShow"] = afterShow
 write()
@@ -496,17 +518,7 @@ for query in queries + queries.prefix(10) {
 sleepMs(5000)
 results["after50Queries"] = ["memoryMB": usage(launcher)?.footprint ?? -1]
 // What the memory is, for reading.
-if args.count > 5 {
-    let summary = Process()
-    summary.executableURL = URL(fileURLWithPath: "/usr/bin/vmmap")
-    summary.arguments = ["--summary", String(launcher)]
-    let file = URL(fileURLWithPath: args[5]).deletingLastPathComponent().appendingPathComponent("vmmap-after-use.txt")
-    FileManager.default.createFile(atPath: file.path, contents: nil)
-    summary.standardOutput = try? FileHandle(forWritingTo: file)
-    summary.standardError = FileHandle.nullDevice
-    try? summary.run()
-    summary.waitUntilExit()
-}
+memoryDump("after-use")
 results["restAfterUse"] = atRest(launcher, seconds: restSeconds)
 write()
 

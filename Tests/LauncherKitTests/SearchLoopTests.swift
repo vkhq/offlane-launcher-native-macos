@@ -123,7 +123,8 @@ struct SearchLoopTests {
         let sent = await rig.searchesSent()
         #expect(sent == ["w", word])
         #expect(rig.answers.map(\.text) == [word])
-        #expect(await rig.cancels() == 0)
+        // (The first is cancelled only if it took longer than the hold.)
+        #expect(await rig.cancels() <= 1)
         // A key after a pause is asked at once.
         try? await Task.sleep(for: .milliseconds(50))
         rig.loop.search("w")
