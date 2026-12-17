@@ -468,7 +468,7 @@ final class IconStore: ObservableObject {
         rowWanted.removeAll()
         guard !keys.isEmpty else { return }
         asked.formUnion(keys)
-        send(keys)
+        send(keys, pixels: Self.rowPixels)
     }
 
     private func want(_ key: String) {
@@ -503,27 +503,34 @@ final class IconStore: ObservableObject {
         version += 1
     }
 
-    private func send(_ keys: [String]) {
+    /// The most pixels a side of an icon asked for by rows is kept at: a
+    /// row's tile is 20 pt, so this is sharp at any scale, where an app's
+    /// icon as the core sends it may be 1024 px a side (4 MB decoded).
+    static let rowPixels = 128
+
+    /// Asks for `keys`, their pictures kept no larger than `pixels` a side
+    /// (nil: as sent, for a grid's cells and the overlays).
+    private func send(_ keys: [String], pixels: Int? = nil) {
         guard fetch != nil else {
             asked.subtract(keys)
             return
         }
         for start in stride(from: 0, to: keys.count, by: Self.batch) {
-            ask(Array(keys[start..<min(start + Self.batch, keys.count)]))
+            ask(Array(keys[start..<min(start + Self.batch, keys.count)]), pixels: pixels)
         }
     }
 
     /// Asks the core for a batch, and again at once for thumbnails a full
     /// answer left out (`sortAnswer`). The pictures are decoded before the
     /// answer comes back to the main thread.
-    private func ask(_ batch: [String]) {
+    private func ask(_ batch: [String], pixels: Int? = nil) {
         guard let fetch else { return }
         let asking = show
         asked.formUnion(batch)
         let stale = { (key: String) in ShowPictures.forThisShow(key) && asking != self.show }
         Task { @MainActor in
             do {
-                let (found, decoded) = try await Self.fetchDecoded(fetch, batch)
+                let (found, decoded) = try await Self.fetchDecoded(fetch, batch, pixels: pixels)
                 let sorted = ShowPictures.sort(batch, found)
                 for key in sorted.found where !stale(key) {
                     if let url = found[key], let image = decoded.images[key]?.image ?? DataURL.image(url) {
@@ -539,7 +546,7 @@ final class IconStore: ObservableObject {
                     self.asked.remove(key)
                 }
                 self.version += 1
-                if !sorted.again.isEmpty, asking == self.show { self.ask(sorted.again) }
+                if !sorted.again.isEmpty, asking == self.show { self.ask(sorted.again, pixels: pixels) }
             } catch {
                 NSLog("Offlane Launcher: icons failed: \(error)")
                 for key in batch where !ShowPictures.forThisShow(key) || asking == self.show { self.asked.remove(key) }
@@ -550,12 +557,14 @@ final class IconStore: ObservableObject {
     /// The core's answer for `batch`, its pictures decoded off the main
     /// thread (those that can't be are left to `DataURL`).
     private nonisolated static func fetchDecoded(
-        _ fetch: @Sendable ([String]) async throws -> [String: String], _ batch: [String]
+        _ fetch: @Sendable ([String]) async throws -> [String: String], _ batch: [String], pixels: Int?
     ) async throws -> ([String: String], DecodedIcons) {
         let found = try await fetch(batch)
         var decoded = DecodedIcons()
         for (key, url) in found {
-            if let image = DataURL.decoded(url) { decoded.images[key] = image }
+            // A window's thumbnail is drawn large: as sent.
+            let most = ShowPictures.forThisShow(key) ? nil : pixels
+            if let image = DataURL.decoded(url, maxPixels: most) { decoded.images[key] = image }
         }
         return (found, decoded)
     }
@@ -615,14 +624,35 @@ enum DataURL {
     /// A bitmap's picture (PNG, JPEG, TIFF…) decoded now, on whatever
     /// thread asks, so drawing it later decodes nothing; nil for what
     /// isn't a bitmap (an SVG is left to `image`).
-    nonisolated static func decoded(_ url: String) -> DecodedIcons.Picture? {
+    /// With `maxPixels`, a larger picture is made that many pixels on its
+    /// longer side (its proportions kept); a smaller one is as it is.
+    nonisolated static func decoded(_ url: String, maxPixels: Int? = nil) -> DecodedIcons.Picture? {
         guard let data = data(url),
               let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
-              CGImageSourceGetCount(source) > 0,
-              let bitmap = CGImageSourceCreateImageAtIndex(
-                  source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+              CGImageSourceGetCount(source) > 0
+        else { return nil }
+        if let maxPixels, let side = longerSide(source), side > maxPixels,
+           let small = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+               kCGImageSourceCreateThumbnailFromImageAlways: true,
+               kCGImageSourceCreateThumbnailWithTransform: true,
+               kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+               kCGImageSourceShouldCacheImmediately: true,
+           ] as CFDictionary) {
+            return DecodedIcons.Picture(bitmap: small)
+        }
+        guard let bitmap = CGImageSourceCreateImageAtIndex(
+            source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
         else { return nil }
         return DecodedIcons.Picture(bitmap: bitmap)
+    }
+
+    /// A picture's longer side in pixels, from its header.
+    nonisolated static func longerSide(_ source: CGImageSource) -> Int? {
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int
+        else { return nil }
+        return max(width, height)
     }
 }
 

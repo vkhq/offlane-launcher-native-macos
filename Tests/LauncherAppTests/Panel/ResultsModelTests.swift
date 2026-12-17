@@ -324,6 +324,25 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertNil(CSSColour.parse("red"))
     }
 
+    /// An icon larger than a row needs is kept small (its proportions
+    /// kept); a small one is kept as it came.
+    func testLargeIconsAreKeptSmall() throws {
+        func png(_ width: Int, _ height: Int) throws -> String {
+            let rep = try XCTUnwrap(NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4,
+                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            let data = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+            return "data:image/png;base64," + data.base64EncodedString()
+        }
+        let big = try XCTUnwrap(DataURL.decoded(try png(1024, 512), maxPixels: IconStore.rowPixels)).bitmap
+        XCTAssertEqual(big.width, 128)
+        XCTAssertEqual(big.height, 64)
+        let small = try XCTUnwrap(DataURL.decoded(try png(64, 64), maxPixels: IconStore.rowPixels)).bitmap
+        XCTAssertEqual(small.width, 64)
+        let whole = try XCTUnwrap(DataURL.decoded(try png(1024, 512))).bitmap
+        XCTAssertEqual(whole.width, 1024)
+    }
+
     func testHidingEmptiesTheList() throws {
         let controller = PanelController()
         controller.show()
