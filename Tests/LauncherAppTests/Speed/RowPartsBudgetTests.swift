@@ -12,14 +12,6 @@ final class SwapRows {
     var items: [Item] = []
 }
 
-/// Set once, from any thread.
-final class Flag: @unchecked Sendable {
-    private let lock = NSLock()
-    private var value = false
-    func set() { lock.withLock { value = true } }
-    var isSet: Bool { lock.withLock { value } }
-}
-
 /// A screen of rows, each drawn by `row`.
 struct SwapView<Row: View>: View {
     let rows: SwapRows
@@ -118,65 +110,7 @@ extension PanelCoreTests {
                     speech: RowSpeech(item: item, index: index, count: 14), index: index, active: index == 0))
         })
         Self.record("a screen of rows (14) swapped between the suggestions' and a letter's, laid out and drawn: " + lines.joined(separator: "; "))
-        try await profileWholeRows(a, b)
     }
 
-    /// The whole rows swapped for a few seconds, the main thread sampled
-    /// meanwhile by macOS's `sample` (row-swap-sample.txt with the
-    /// budgets): where a screen of new rows spends its time.
-    private func profileWholeRows(_ a: [Item], _ b: [Item]) async throws {
-        let rows = SwapRows()
-        rows.items = a
-        let window = NSPanel(
-            contentRect: CGRect(x: 40, y: 40, width: Look.panelWidth, height: 14 * Look.rowHeight + 40),
-            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        let host = NSHostingView(rootView: SwapView(rows: rows) { item, index in
-            ResultRow(item: item, index: index, active: index == 0, numbers: false, aliases: [:], count: 14)
-        })
-        host.frame = window.contentLayoutRect
-        window.contentView = host
-        window.orderFrontRegardless()
-        defer { window.orderOut(nil) }
-        let out = Snapshot.outFolder.appendingPathComponent("row-swap-sample.txt")
-        try? FileManager.default.createDirectory(at: Snapshot.outFolder, withIntermediateDirectories: true)
-        let sampler = Process()
-        sampler.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
-        sampler.arguments = [String(ProcessInfo.processInfo.processIdentifier), "4", "1", "-mayDie", "-file", out.path]
-        // It says when it begins sampling ("Sampling process ..."): the
-        // swaps that count start then.
-        let said = Pipe()
-        let began = Flag()
-        said.fileHandleForReading.readabilityHandler = { handle in
-            if String(decoding: handle.availableData, as: UTF8.self).contains("Sampling") { began.set() }
-        }
-        sampler.standardOutput = said
-        sampler.standardError = said
-        do { try sampler.run() } catch {
-            Self.record("row swap profile: sample couldn't start (\(error))")
-            return
-        }
-        defer { said.fileHandleForReading.readabilityHandler = nil }
-        // Swapping from before it begins (it can take many seconds) until
-        // its four seconds are over: its samples all fall on swaps.
-        let waited = ContinuousClock.now
-        var start: ContinuousClock.Instant?
-        var swaps = 0
-        while Self.ms(since: waited) < 60000 {
-            if start == nil, began.isSet { start = .now }
-            if let start, Self.ms(since: start) > 4500 { break }
-            rows.items = swaps.isMultiple(of: 2) ? b : a
-            host.layoutSubtreeIfNeeded()
-            window.displayIfNeeded()
-            CATransaction.flush()
-            swaps += 1
-        }
-        guard let start else {
-            // Its word on beginning held back (its output buffered): a
-            // minute of swaps holds its four seconds all the same.
-            Self.record("row swap profile: \(swaps) swaps of 14 rows in 60 s, 4 s of them sampled, to row-swap-sample.txt")
-            return
-        }
-        Self.record("row swap profile: \(swaps) swaps of 14 rows in \(Int(Self.ms(since: start))) ms while sampled, to row-swap-sample.txt (sample began \(Int(Self.ms(since: waited) - Self.ms(since: start))) ms after it was started)")
-    }
 }
 #endif
