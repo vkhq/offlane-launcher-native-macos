@@ -70,7 +70,9 @@ struct ResultRows: View {
                         model: model, height: window.above,
                         rows: 0..<window.rows.lowerBound, shown: shown, count: count)
                     ForEach(Self.entries(shown.sections, window.rows), id: \.index) { entry in
-                        if let heading = entry.heading { SectionHeading(text: heading) }
+                        // Always there, of no height where no section
+                        // starts: rows whose headings move keep their views.
+                        SectionHeading(text: entry.heading)
                         ResultRow(
                             item: entry.item, index: entry.index, active: entry.index == shown.selected,
                             numbers: shown.numbers, aliases: shown.aliases, count: count
@@ -207,7 +209,7 @@ class PinnedScrollView: NSScrollView {
 /// a vertical scroller that comes and goes as the system's do, no sideways
 /// scrolling.
 final class ResultScrollView: PinnedScrollView {
-    let host: NSHostingView<ResultRows>
+    let host: TimedHostingView<ResultRows>
     var isKey = false
     /// The person scrolled (or the view was scrolled as asked, or as it
     /// was sized: `placing`): the top of what shows, in the rows' own
@@ -220,7 +222,8 @@ final class ResultScrollView: PinnedScrollView {
     private var pending: Double?
 
     init(rows: ResultRows, scrollerStyle style: NSScroller.Style? = nil) {
-        host = NSHostingView(rootView: rows)
+        host = TimedHostingView(rootView: rows)
+        host.name = "rows"
         host.sizingOptions = []
         super.init(scrollerStyle: style)
         drawsBackground = false
@@ -354,16 +357,20 @@ final class FlippedView: NSView {
 /// A section's heading (ResultList.tsx): the caption, medium, soft, at
 /// the foot of its 32 pt band, 8 pt in and 6 pt up.
 struct SectionHeading: View {
-    let text: String
+    /// Nil, none: nothing drawn, no room taken, nothing for VoiceOver.
+    let text: String?
     @Environment(\.panelInk) private var ink
 
     var body: some View {
-        Text(text)
+        let height = text == nil ? 0 : Look.headerHeight
+        Text(text ?? "")
             .launcherText(Look.Font.caption, ink.soft)
             .padding(.horizontal, Look.headerSide)
             .padding(.bottom, Look.headerBottom)
-            .frame(maxWidth: .infinity, minHeight: Look.headerHeight, maxHeight: Look.headerHeight, alignment: .bottomLeading)
+            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .bottomLeading)
+            .clipped()
             .accessibilityAddTraits(.isHeader)
+            .accessibilityHidden(text == nil)
     }
 }
 
@@ -659,5 +666,29 @@ extension EnvironmentValues {
         get { self[RowPicturesKey.self] }
         set { self[RowPicturesKey.self] = newValue }
     }
+}
+#endif
+
+#if canImport(AppKit)
+/// A hosting view that can say how long each of its layout passes takes
+/// (SwiftUI's update of its views), when asked (the speed budgets).
+final class TimedHostingView<Content: View>: NSHostingView<Content> {
+    /// Its name, in what `HostTiming.timed` is told.
+    var name = ""
+
+    override func layout() {
+        guard let timed = HostTiming.timed else { return super.layout() }
+        let start = ContinuousClock.now
+        super.layout()
+        let took = ContinuousClock.now - start
+        timed(name, Double(took.components.attoseconds) / 1e15 + Double(took.components.seconds) * 1000)
+    }
+}
+
+/// Where `TimedHostingView`s say their times: told each pass's time in
+/// ms, with the view's name; nil, untimed.
+@MainActor
+enum HostTiming {
+    static var timed: ((String, Double) -> Void)?
 }
 #endif

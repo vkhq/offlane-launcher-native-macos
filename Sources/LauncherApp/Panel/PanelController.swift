@@ -109,11 +109,12 @@ final class PanelController {
 
         field = KeyField.search()
         actions = ActionMenuModel()
-        let host = NSHostingView(rootView: PanelView(
+        let host = TimedHostingView(rootView: PanelView(
             field: field, state: state, results: results, views: views,
             onUnpin: { [weak self] in self?.unpin() },
             onFooterEntry: { [weak self] entry in self?.footerEntry(entry) }
         ))
+        host.name = "panel"
         // The panel's size is its own, whatever the view would like.
         host.sizingOptions = []
         host.frame = CGRect(origin: .zero, size: size)

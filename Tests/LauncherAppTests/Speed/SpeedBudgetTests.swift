@@ -370,17 +370,27 @@ extension PanelCoreTests {
         // answer, when it had, and when the frame with it was committed
         // (epoch ms), to say where the main thread's part goes.
         var marks: [String: (took: Double, taken: Double, committed: Double?)] = [:]
+        // And the hosting views' layout passes (SwiftUI's update) in that
+        // time, by view.
+        var hosting: [String: Double] = [:]
+        var hosts: [String: [String: Double]] = [:]
+        HostTiming.timed = { name, ms in hosting[name, default: 0] += ms }
+        defer { HostTiming.timed = nil }
         let driver: PanelDriver = joined.driver
         let inner = driver.onChange
         driver.onChange = { shown in
             let id = driver.search.trace?.awaitingLayout
             let took = LauncherTrace.epochMs()
             let start = ContinuousClock.now
+            if let id, marks[id] == nil { hosting = [:] }
             inner(shown)
             taking.append(Self.ms(since: start))
             guard let id, marks[id] == nil else { return }
             marks[id] = (took, LauncherTrace.epochMs(), nil)
-            AfterCommit.once { marks[id]?.committed = LauncherTrace.epochMs() }
+            AfterCommit.once {
+                marks[id]?.committed = LauncherTrace.epochMs()
+                hosts[id] = hosting
+            }
         }
         let objects = { (word: String) -> [[String: Any]?] in
             (1...word.count).map { end in
@@ -405,6 +415,8 @@ extension PanelCoreTests {
         }
         var firstParts: [(wait: Double, take: Double, commit: Double)] = []
         var laterParts: [(wait: Double, take: Double, commit: Double)] = []
+        var firstIds: [String] = []
+        var laterIds: [String] = []
         let laidOut = { (word: String) -> [Double?] in points(word).map { $0?["laidOut"] } }
         // The first letters' and the third on's answers in (fromSocket), to
         // tell the main thread's part from the socket's.
@@ -458,6 +470,8 @@ extension PanelCoreTests {
                 let each = objects(word)
                 if let first = parts(each[0]) { firstParts.append(first) }
                 laterParts.append(contentsOf: each.dropFirst(2).compactMap(parts))
+                if let id = each[0]?["id"] as? String { firstIds.append(id) }
+                laterIds.append(contentsOf: each.dropFirst(2).compactMap { $0?["id"] as? String })
                 laterMain.append(contentsOf: all.dropFirst(2).compactMap(main))
                 firsts.append(try XCTUnwrap(times[0], "no laidOut for \(word.prefix(1))"))
                 if let second = times[1] { seconds.append(second) }
@@ -479,6 +493,11 @@ extension PanelCoreTests {
             "waiting for the main thread \(Self.say(all.map { $0.wait })), the list taking it \(Self.say(all.map { $0.take })), to the frame committed \(Self.say(all.map { $0.commit }))"
         }
         Self.record("first letter's main-thread part: \(say(firstParts)); third on: \(say(laterParts))")
+        let hostsOf = { (ids: [String]) -> String in
+            let names = Set(ids.flatMap { hosts[$0]?.keys.map { $0 } ?? [] }).sorted()
+            return names.map { name in "\(name) \(Self.say(ids.compactMap { hosts[$0].map { $0[name] ?? 0 } }))" }.joined(separator: ", ")
+        }
+        Self.record("first letter's layout passes, by hosting view: \(hostsOf(firstIds)); third on: \(hostsOf(laterIds))")
         XCTAssertLessThan(Self.percentile(firstMain, 0.5), Self.percentile(laterMain, 0.5) + 15,
                           "the first letter over budget: \(Self.say(firstMain)) against \(Self.say(laterMain))")
     }
