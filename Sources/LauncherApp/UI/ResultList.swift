@@ -35,6 +35,26 @@ struct ResultRows: View {
         let index: Int
         let item: Item
         let heading: String?
+        /// A row view kept for the rows to come (`spares`), not a row.
+        var spare = false
+    }
+
+    /// How many row views a list keeps at least: a screen's rows and one
+    /// more, as a new answer builds.
+    static func keep(_ viewport: CGFloat) -> Int {
+        Int((Double(viewport) / PanelLayout.row).rounded(.up)) + 1
+    }
+
+    /// Row views kept after the rows built while there are fewer than
+    /// `keep` (an empty list, a short answer): in the places the next
+    /// answer's rows take (it starts at the top), so its first frame brings
+    /// views up to date rather than making them. They take no room, draw
+    /// nothing and say nothing.
+    static func spares(after built: [Entry], keep: Int) -> [Entry] {
+        let first = (built.last?.index ?? -1) + 1
+        guard built.count < keep else { return [] }
+        let blank = Item(id: "", source: "", title: "")
+        return (first..<(first + keep - built.count)).map { Entry(index: $0, item: blank, heading: nil, spare: true) }
     }
 
     /// The rows of `window` across `sections`, in order; sections without
@@ -62,40 +82,44 @@ struct ResultRows: View {
         let window = model.window
         let count = shown.rows.count
         VStack(alignment: .leading, spacing: 0) {
-            if count > 0 {
-                VStack(alignment: .leading, spacing: 0) {
-                    // The rows above the window: their room, and what
-                    // VoiceOver has of them.
-                    RowsRoom(
-                        model: model, height: window.above,
-                        rows: 0..<window.rows.lowerBound, shown: shown, count: count)
-                    ForEach(Self.entries(shown.sections, window.rows), id: \.index) { entry in
-                        if let heading = entry.heading { SectionHeading(text: heading) }
-                        ResultRow(
-                            item: entry.item, index: entry.index, active: entry.index == shown.selected,
-                            numbers: shown.numbers, aliases: shown.aliases, count: count
-                        )
-                        .contentShape(Rectangle())
-                        .onContinuousHover { phase in
-                            if case .active = phase { model.hovered(entry.index) }
-                        }
-                        .onTapGesture { model.clicked(entry.item) }
-                        // VoiceOver's press runs it, as a click does.
-                        .accessibilityAction { model.clicked(entry.item) }
+            // Always there, rows or none, so the row views it holds outlive
+            // an empty list (see `spares`).
+            VStack(alignment: .leading, spacing: 0) {
+                // The rows above the window: their room, and what VoiceOver
+                // has of them.
+                RowsRoom(
+                    model: model, height: window.above,
+                    rows: 0..<window.rows.lowerBound, shown: shown, count: count)
+                let built = Self.entries(shown.sections, window.rows)
+                ForEach(built + Self.spares(after: built, keep: Self.keep(model.viewport)), id: \.index) { entry in
+                    if let heading = entry.heading { SectionHeading(text: heading) }
+                    ResultRow(
+                        item: entry.item, index: entry.index, active: entry.index == shown.selected,
+                        numbers: shown.numbers, aliases: shown.aliases, count: count
+                    )
+                    .contentShape(Rectangle())
+                    .onContinuousHover { phase in
+                        if case .active = phase { model.hovered(entry.index) }
                     }
-                    // The rows below it: their room, so what is under them
-                    // stays put, and what VoiceOver has of them.
-                    RowsRoom(
-                        model: model, height: window.below,
-                        rows: window.rows.upperBound..<count, shown: shown, count: count)
+                    .onTapGesture { model.clicked(entry.item) }
+                    // VoiceOver's press runs it, as a click does.
+                    .accessibilityAction { model.clicked(entry.item) }
+                    .modifier(SpareRow(spare: entry.spare))
                 }
-                // 8 pt at the sides (px-2) and under the last row (pb-1).
-                .padding(.horizontal, Look.listSide)
-                .padding(.bottom, Look.listRowsBottom)
-                // The rows as one group, in order, under their headings.
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Results")
+                // The rows below it: their room, so what is under them stays
+                // put, and what VoiceOver has of them.
+                RowsRoom(
+                    model: model, height: window.below,
+                    rows: window.rows.upperBound..<count, shown: shown, count: count)
             }
+            // 8 pt at the sides (px-2) and under the last row (pb-1).
+            .padding(.horizontal, Look.listSide)
+            .padding(.bottom, count > 0 ? Look.listRowsBottom : 0)
+            // The rows as one group, in order, under their headings; none
+            // without rows.
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Results")
+            .accessibilityHidden(count == 0)
             ForEach(Array(shown.notes.enumerated()), id: \.offset) { _, note in
                 NoteView(note: note)
             }
@@ -110,6 +134,20 @@ struct ResultRows: View {
         .environment(\.rowPictures, model.pictures)
         // A hosting view of its own: the panel's look is given again here.
         .panelLook()
+    }
+}
+
+/// A spare row view (`ResultRows.spares`): no room, nothing drawn, no
+/// pointer, nothing for VoiceOver.
+struct SpareRow: ViewModifier {
+    let spare: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .frame(height: spare ? 0 : nil, alignment: .top)
+            .opacity(spare ? 0 : 1)
+            .allowsHitTesting(!spare)
+            .accessibilityHidden(spare)
     }
 }
 

@@ -297,6 +297,23 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertNil(sample.tile ?? sample.line ?? sample.app)
     }
 
+    /// With fewer rows than a screen, the list keeps row views in the
+    /// places the next answer's rows take: from the top for an empty list,
+    /// after the rows for a short one; none for a screen of rows.
+    func testSpareRowsKeepAScreensRowViews() {
+        let keep = ResultRows.keep(PanelLayout.viewport(panelHeight: Look.panelHeight))
+        XCTAssertGreaterThan(keep, 5)
+        let none = ResultRows.spares(after: [], keep: keep)
+        XCTAssertEqual(none.map(\.index), Array(0..<keep))
+        XCTAssertTrue(none.allSatisfy(\.spare))
+        let rows = (0..<3).map { Item(id: "r\($0)", source: "app", title: "R \($0)") }
+        let short = ResultRows.entries([ResultSection(heading: "Results", items: rows)], 0..<3)
+        XCTAssertEqual(ResultRows.spares(after: short, keep: keep).map(\.index), Array(3..<keep))
+        let screen = (0..<keep).map { Item(id: "r\($0)", source: "app", title: "R \($0)") }
+        let full = ResultRows.entries([ResultSection(heading: "Results", items: screen)], 0..<keep)
+        XCTAssertTrue(ResultRows.spares(after: full, keep: keep).isEmpty)
+    }
+
     func testCopiedPicturesAndColours() throws {
         let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='red'/></svg>"
         let url = "data:image/svg+xml;base64," + Data(svg.utf8).base64EncodedString()
