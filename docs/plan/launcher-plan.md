@@ -5593,6 +5593,33 @@ What the batches learned, newest last.
   to a later letter's cost means making a row's new content cheaper to
   draw, or drawing fewer rows for a new answer; neither is a change of
   kind, and the budget is left as it is.
+- **Cheaper new rows (the owner's answer to the above, 17 Dec).** What
+  changed: (1) Inter is made once for each size and weight
+  (`LauncherFonts`), where each of a row's words made its font again (a
+  variation descriptor and a new font) every time its row was brought up
+  to date; (2) a row's picture is the tile's paint as a shape's fill (its
+  gradients are Display P3, which a canvas brings into sRGB: tried first,
+  the saturated tiles lost colour) under one canvas that draws the rest
+  (the tile's light, marks and badge, a line icon, an app's or file's
+  icon), where it was five layers of views; (3) the list's geometry is
+  worked out once for the rows shown, not again for each scroll step or
+  each look at it. A new budget line says what a screen of 14 new rows
+  costs, laid out and drawn, whole and part by part (`testBudgetRowParts`):
+  whole rows 24.6 ms with the layered pictures (50066487962), 10.1–18.3
+  with the canvas (50073770052 to 50090447630, by runner); their words
+  4.3–8.2, their pictures 4.5–8.4, what VoiceOver has of them 0.6–1.2;
+  the rest of a row (its frame, gaps, ground, the kind's place) went from
+  about 7 ms to nothing measurable. Tried and dropped: sampling the
+  process with `sample` during the swaps (its samples fell outside them).
+  **Numbers** (first letter against the third on, answer in to laid out,
+  median): 46.2 against 24.9 (50066487962, fonts only, **missed**), 37.8
+  against 17.7 (50073770052, canvas, **missed**), then 26.1 against 17.6
+  (50078612112), 24.5 against 15.7 (50082386640), 16.9 against 11.3
+  (50086297297, every budget in), 26.5 against 16.8 (50090447630, the last
+  code commit): held on the last four runs. A first letter still costs
+  about 1.5 later letters, as a whole list replaced by another does
+  (19.7–41.3 ms on the same runs): the rest is SwiftUI bringing a screen
+  of rows' words and pictures up to date, in a debug build.
 - **Version 0.10.0** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.10.0` from `main` after merge.
 
