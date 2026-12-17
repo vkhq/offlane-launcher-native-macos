@@ -1242,6 +1242,7 @@ every row of section 9. `[owner]`
 | 38 ✅ | No new pins (`CORE_PIN` v1.23.1; `APP_PIN` offlane-app `4597c4c0`, which only adds the Settings rows' order the core already sends native). **Fast typing, the rest.** Measured on a Mac with 0.9.1 installed and the trace on, keys posted to the launcher's process a few ms apart, 10 runs, the last key's ms (median / worst): `safari` toSocket 134.6 / 156.4, fromSocket 148.7 / 171.6, laidOut 151.8 / 174.3; `weather tokyo` toSocket 20.0 / 41.9, fromSocket 71.8 / 90.1, laidOut 93.2 / 115.5. One key after a pause was 13 / 22 / 30 in 0.9.0, and Electron's burst is about 25 to paint. So: (1) for `safari`, the main thread is still busy for over 100 ms before the last key's query is even sent: the earlier letters' answers list apps (`s`, `sa`, `saf`…), so look first at what an answer with app rows costs on the main thread (icons asked for or decoded per row, image work, attributed text, accessibility elements), and move or skip what a newer key makes moot; (2) for `weather tokyo`, about 50 ms between sending and the answer arriving, against 1 ms core time: find where it goes (the socket read, waiting for the main thread to take the answer) and cut it. Make the burst test from batch 37 hold the real-row case (app rows with icons) to a budget near the after-a-pause figure. Version 0.9.2; tag it when green (see Batch 38 in Native findings) | — |
 | 39 ✅ | No new pins. **The first letter.** Measured on a Mac with 0.9.2 installed and the trace on, keys posted 80 ms apart (a fast typist), 10 runs each, starting from the empty query's suggestions: the first letter's answer arrives quickly (`fromSocket` 26–35 ms) but is laid out at 180–216 ms (`s` median 187.0, `z` 192.6); the second letter 143–151; from the third on, 16–27 ms, and one key after a pause 24. The Electron launcher paints a first letter in about 40–55 ms. So the switch from the suggestions to a results list costs about 160 ms on the main thread: find what (building every row's view at once, the sections' headings, the list's identity changing so SwiftUI rebuilds instead of diffing, scroll position, accessibility tree, the panel's height change and its animation, icons) with signposts, and make that first answer cost what a later one does. A test from the empty query: one letter's answer with a full first page of rows is laid out within a budget near a later key's. Version 0.9.3; tag it when green (see Batch 39 in Native findings) | — |
 | 40 ✅ | Batch 39's work, finished, and today's pins. (1) **Finish the first letter.** Bring batch 39's branch (`claude/step-prompt-launcher-batch-39-26td4v`) onto `main` and finish it: the switch from the empty query's suggestions to a results list costs what a later key does. Its tests stay: one letter's answer from the empty query laid out within a budget near a later key's, and the burst test at 5 ms and 80 ms. (2) **New pins.** `CORE_PIN` to the newest core release and `APP_PIN` to offlane-app's newest `main`; regenerate the wire types and the tokens from them and check the codec against that release's golden frames and recorded session. Fix what no longer compiles without drawing anything new: a field the launcher doesn't know is ignored, never a crash. (3) **Two more trace lines** in batch 35's format, with `OFFLANE_TRACE=launcher`: scrolling (frames drawn and frames dropped while a list of about 500 file rows is scrolled, counted from the display link), and opening ⌘K on a row, opening a view (Clipboard History, a grid view) and Esc back to the list (ms from the key to the first frame of each). The full suite and the end-to-end tests at the new pins; the trace numbers from the Mac run in Native findings. Version 0.10.0; tag it when green (see Batch 40 in Native findings) | — |
+| 41 | **Performance: fix what the bench found, then gate it.** Start from the bench of 0.9.2 against the Electron launcher on GitHub's Mac and batch 40's final first-letter numbers (both in Native findings, "Batch 41: where it starts"). Fix every measure that misses its budget or is worse than the Electron launcher, biggest gap first: (1) **keys 5 ms apart**: the last key of a fast burst (`safari` 339 ms against 29; `weather tokyo` 206 against 21; budget ≤ 1.5× a single key); (2) **CPU and wakeups at rest**: 0.58 % CPU and 14.6 wakeups a second with gauges off (0.85 % and 14.7 on), against 0.03 % and 0.2; budgets < 0.1 % and < 1 a second; (3) **memory after a show**: 91 MB 5 s and 60 s after one show, against < 40 MB (all of Offlane 158 MB against < 150; 81 MB after 50 queries); (4) **CPU while typing** 20 queries: all of Offlane 20.5 s against the Electron launcher's 11.2 s (budget ≤ it); then (5) the first letter, if it still misses on a slow runner. For each, find the cause with signposts or the trace before changing code, and say what each change bought. Then the **performance gate**: `scripts/perf-gate.mjs` and a `perf` job in `mac.yml` that fail on any budget missed, or on a measure more than 10 % worse than `perf/baseline.json` (written from this batch's final run). Version 0.10.1, or 0.11.0 if the changes are large; tag it when green (see Batch 41 in Native findings) | 40 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -5641,6 +5642,61 @@ What the batches learned, newest last.
   others); alone on the next run (50104431975) 17.4.
 - **Version 0.10.0** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.10.0` from `main` after merge.
+
+### Batch 41: where it starts
+
+**The bench** (app 1.12.0 with the Electron launcher and the native launcher 0.9.2, side by side on GitHub's Mac):
+
+| Measure | What | Classic | Native | Budget (native) |
+| --- | --- | --- | --- | --- |
+| Show | Shown by | ⌥Space posted to the session, with the app frontmost (GitHub’s Mac) | ⌥Space posted to the session, with the native launcher frontmost (GitHub’s Mac) |  |
+| Memory | Memory, S1 rest (hidden, 60 s settled): launcher process | 42.0 MB | 20.0 MB ✅ | < 40 MB |
+| Memory | Memory, S1 rest (hidden, 60 s settled): all of Offlane | 192.3 MB | 83.9 MB ✅ | < 150 MB |
+| Memory | Memory, S2 + 5 s after one show: launcher process | 41.0 MB | 91.0 MB ❌ | < 40 MB |
+| Memory | Memory, S2 + 5 s after one show: all of Offlane | 193.3 MB | 157.9 MB ❌ | < 150 MB |
+| Memory | Memory, S2 + 60 s after one show: launcher process | 41.0 MB | 91.0 MB ❌ | < 40 MB |
+| Memory | Memory, S2 + 60 s after one show: all of Offlane | 192.3 MB | 157.9 MB ❌ | < 150 MB |
+| Memory | Memory, after 50 queries: launcher process | 235.0 MB | 81.0 MB ❌ | < 40 MB |
+| Memory | Memory, after 50 queries: all of Offlane | 418.3 MB | 163.9 MB ❌ | < 150 MB |
+| CPU at rest | CPU at rest, 60 s, gauges off: launcher process | 0.03 % | 0.58 % ❌ | < 0.1 % |
+| CPU at rest | Idle wakeups at rest, gauges off: launcher process | 0.20 /s | 14.60 /s ❌ | < 1 /s |
+| CPU at rest | CPU at rest, 60 s, gauges off: all of Offlane | 0.30 % | 0.83 % |  |
+| CPU at rest | Idle wakeups at rest, gauges off: all of Offlane | 2.04 /s | 16.73 /s |  |
+| CPU at rest | CPU at rest, 60 s, gauges on: launcher process | 0.03 % | 0.85 % ❌ | < 0.1 % |
+| CPU at rest | Idle wakeups at rest, gauges on: launcher process | 0.17 /s | 14.73 /s ❌ | < 1 /s |
+| CPU at rest | CPU at rest, 60 s, gauges on: all of Offlane | 0.60 % | 1.31 % |  |
+| CPU at rest | Idle wakeups at rest, gauges on: all of Offlane | 2.21 /s | 17.52 /s |  |
+| CPU typing | CPU time while typing 20 queries: all of Offlane | 11.24 s | 20.51 s ❌ | ≤ Classic |
+| Show | Show, to first frame: cold (first after start) | not taken: no classic trace line for a first show | not taken: no native trace line for a first show | < 150 ms |
+| Show | Show, to first frame: warm | not taken: no classic trace line for a later show | not taken: no native trace line for a later show | < 30 ms |
+| First letter | First letter “s” from the empty query | 73.0 ms | 245.3 ms ❌ | ≤ 1.5× a later key, ≤ Classic |
+| First letter | Later key “sa” | 46.8 ms | 79.9 ms |  |
+| First letter | First letter “z” from the empty query | 46.3 ms | 334.3 ms ❌ | ≤ 1.5× a later key, ≤ Classic |
+| First letter | Later key “zo” | 32.0 ms | 107.2 ms |  |
+| Burst | Burst “safari”, keys 5 ms apart: last key | 29.2 ms | 339.3 ms ❌ | ≤ 1.5× a single key |
+| Burst | Burst “safari”, keys 80 ms apart: last key | 24.4 ms | 18.4 ms ✅ | ≤ 1.5× a single key |
+| Burst | Burst “weather tokyo”, keys 5 ms apart: last key | 21.2 ms | 205.7 ms ❌ | ≤ 1.5× a single key |
+| Burst | Burst “weather tokyo”, keys 80 ms apart: last key | 22.1 ms | 26.5 ms ✅ | ≤ 1.5× a single key |
+| Long query | “convert video to gif” 80 ms a key: median key | 18.0 ms | 35.2 ms |  |
+| Long query | “convert video to gif” 80 ms a key: slowest key | 33.4 ms | 264.1 ms |  |
+| Scroll | Scrolling 500 file rows: frames dropped | not taken: no classic trace line for a scroll (the files view needs a file index with 500 rows, which a new Mac hasn’t, and the bench never makes one) | not taken: no native trace line for a scroll (the files view needs a file index with 500 rows, which a new Mac hasn’t, and the bench never makes one) | none at 60 Hz, < 1 % at 120 Hz |
+| Views | ⌘K actions, to first frame | not taken: no classic trace line for the actions view | not taken: no native trace line for the actions view | < 50 ms |
+| Views | Clipboard History, to first frame | not taken: no classic trace line for the clipboard view | not taken: no native trace line for the clipboard view | < 50 ms |
+| Views | a grid view, to first frame | not taken: no classic trace line for the grid view | not taken: no native trace line for the grid view | < 50 ms |
+| Views | Esc back, to first frame | not taken: no classic trace line for Esc back to the search | not taken: no native trace line for Esc back to the search | < 50 ms |
+| Start | Start to the launcher’s first ready line | not taken: the app wrote no line for its launcher’s window | not taken: the native launcher wrote no line saying it was ready |  |
+| Start | Start to the core’s line that the launcher is ready | not taken: the core’s log has no line saying the launcher is ready | not taken: the core’s log has no line saying the launcher is ready |  |
+
+**Batch 40's final first-letter numbers** (debug build; answer in to laid out, median; budget: the first letter within 15 ms of the third letter on):
+
+| Run | Runner | First letter | Third on | Budget |
+| --- | --- | --- | --- | --- |
+| 50043930617 | usual | 29.8 ms | 18.4 ms | held |
+| 50052540923 | fast | 20.0 ms | 13.9 ms | held |
+| 50055760775 | slow | 34.5 ms | 21.0 ms | held |
+| 50061514466 | slow | 43.6 ms | 26.6 ms | missed by 2.0 ms |
+
+What's left of the first letter is drawing a whole screen of new rows (SwiftUI's update and the frame's commit).
 
 ## 10. Risks
 
