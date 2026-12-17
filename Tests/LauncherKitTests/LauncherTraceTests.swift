@@ -179,13 +179,14 @@ struct LauncherTraceTests {
     }
 
     /// A search superseded while its answer is still coming writes its line
-    /// with what it reached; the search hiding writes the open one.
+    /// with what it reached, once the next is asked; the search hiding writes the open one.
     @Test func superseded() async {
         let rig = await Rig(traced: true, delays: ["s": 2000])
         rig.loop.search("s")
         await rig.until("s written", seconds: 15) { rig.loop.trace?.open?.reached[.toSocket] != nil }
         rig.loop.search("sa")
-        #expect(rig.lines.count == 1)
+        // "sa" waits for s's answer at most the hold, then is asked.
+        await rig.until("s's line") { rig.lines.count == 1 }
         #expect(rig.lines.first?.contains(#""id":"1a2b3c4d","q":"s","#) == true)
         #expect(rig.lines.first?.hasSuffix(#""ms":{"toSocket":0.0}}"#) == true)
         await rig.until("sa's answer", seconds: 15) { rig.answers.map(\.text) == ["sa"] }
