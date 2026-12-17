@@ -33,7 +33,22 @@ final class ResultsModel {
     /// it is back.
     private(set) var away = false
     /// What is drawn, without the scroll (which isn't drawn by the rows).
-    private var drawn = ResultsShown()
+    private var drawn = ResultsShown() {
+        didSet { publishParts() }
+    }
+    /// The bar's part of what is drawn, and the files view's, observed
+    /// apart from the rows: what is around the list (the panel's body, the
+    /// bar) is brought up to date only when they change, not for each
+    /// new list or selection.
+    private(set) var footer: FooterShown?
+    private(set) var access: Contract.FileAccessView?
+    private(set) var accessFocus: Int?
+
+    private func publishParts() {
+        if drawn.footer != footer { footer = drawn.footer }
+        if drawn.access != access { access = drawn.access }
+        if drawn.accessFocus != accessFocus { accessFocus = drawn.accessFocus }
+    }
     /// How far the list is scrolled, as the scroll view says.
     @ObservationIgnored private var offset = 0.0
     /// Where the model asks the scroll view to go; its count changes with
