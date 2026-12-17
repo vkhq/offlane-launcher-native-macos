@@ -127,6 +127,10 @@ final class ResultsModel {
     /// was (at the top when the first row is selected, so its heading
     /// shows), the selected row brought into sight.
     func update(_ new: ResultsShown) {
+        // The same as was handed on last (a show's suggestions as they were
+        // drawn at the hide, the panel told of something else): nothing to
+        // draw, nothing for SwiftUI to compare.
+        guard new != sent else { return }
         let signpost = ListSignposts.begin("answer", "\(new.rows.count) rows")
         defer { ListSignposts.end("answer", signpost, "window \(window.rows.count)") }
         let fresh = new.rows.map(\.id) != drawn.rows.map(\.id)
