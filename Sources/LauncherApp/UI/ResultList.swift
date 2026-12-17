@@ -21,44 +21,72 @@ struct ResultList: View {
     }
 }
 
-/// What scrolls: sections under headings, then the notes under them.
+/// What scrolls: sections under headings, then the notes under them. Only
+/// the rows in the model's window are built (`ListWindow`): the rest are
+/// room above and below them, so every row keeps its place and the list
+/// its height.
 struct ResultRows: View {
     let model: ResultsModel
     let isKey: Bool
 
+    /// A row built, with its heading over it when it starts a section.
+    struct Entry {
+        let index: Int
+        let item: Item
+        let heading: String?
+    }
+
+    /// The rows of `window` across `sections`, in order; sections without
+    /// rows have no place in the list (nor in its geometry).
+    static func entries(_ sections: [ResultSection], _ window: Range<Int>) -> [Entry] {
+        var entries: [Entry] = []
+        entries.reserveCapacity(window.count)
+        var start = 0
+        for section in sections where !section.items.isEmpty {
+            let end = start + section.items.count
+            if end > window.lowerBound, start < window.upperBound {
+                for index in max(start, window.lowerBound)..<min(end, window.upperBound) {
+                    let heading = index == start && !section.heading.isEmpty ? section.heading : nil
+                    entries.append(Entry(index: index, item: section.items[index - start], heading: heading))
+                }
+            }
+            if end >= window.upperBound { break }
+            start = end
+        }
+        return entries
+    }
+
     var body: some View {
         let shown = model.shown
-        let starts = shown.sections.reduce(into: [0]) { $0.append($0.last! + $1.items.count) }
-        let built = model.built ?? shown.rows.count
+        let window = model.window
+        let count = shown.rows.count
         VStack(alignment: .leading, spacing: 0) {
-            if !shown.rows.isEmpty {
+            if count > 0 {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(shown.sections.enumerated()), id: \.offset) { place, section in
-                        if !section.heading.isEmpty, starts[place] < built { SectionHeading(text: section.heading) }
-                        ForEach(Array(section.items.enumerated()), id: \.offset) { offset, item in
-                            let index = starts[place] + offset
-                            if index < built {
-                                ResultRow(
-                                    item: item, index: index, active: index == shown.selected,
-                                    numbers: shown.numbers, aliases: shown.aliases, count: shown.rows.count
-                                )
-                                .contentShape(Rectangle())
-                                .onContinuousHover { phase in
-                                    if case .active = phase { model.hovered(index) }
-                                }
-                                .onTapGesture { model.clicked(item) }
-                                // VoiceOver's press runs it, as a click does.
-                                .accessibilityAction { model.clicked(item) }
-                            }
+                    // The rows above the window: their room, and what
+                    // VoiceOver has of them.
+                    RowsRoom(
+                        model: model, height: window.above,
+                        rows: 0..<window.rows.lowerBound, shown: shown, count: count)
+                    ForEach(Self.entries(shown.sections, window.rows), id: \.index) { entry in
+                        if let heading = entry.heading { SectionHeading(text: heading) }
+                        ResultRow(
+                            item: entry.item, index: entry.index, active: entry.index == shown.selected,
+                            numbers: shown.numbers, aliases: shown.aliases, count: count
+                        )
+                        .contentShape(Rectangle())
+                        .onContinuousHover { phase in
+                            if case .active = phase { model.hovered(entry.index) }
                         }
+                        .onTapGesture { model.clicked(entry.item) }
+                        // VoiceOver's press runs it, as a click does.
+                        .accessibilityAction { model.clicked(entry.item) }
                     }
-                    // The rows not built yet (the next turn builds them):
-                    // their room, so what is under them stays put.
-                    if built < shown.rows.count {
-                        Color.clear
-                            .frame(height: model.unbuiltHeight)
-                            .accessibilityHidden(true)
-                    }
+                    // The rows below it: their room, so what is under them
+                    // stays put, and what VoiceOver has of them.
+                    RowsRoom(
+                        model: model, height: window.below,
+                        rows: window.rows.upperBound..<count, shown: shown, count: count)
                 }
                 // 8 pt at the sides (px-2) and under the last row (pb-1).
                 .padding(.horizontal, Look.listSide)
@@ -84,6 +112,42 @@ struct ResultRows: View {
     }
 }
 
+/// The room kept for rows not built, with what VoiceOver has of each
+/// (`RowAccessibility`, as a built row has it: its label, value, place and
+/// press) and of their headings, in order: VoiceOver reads every row of
+/// the answer, though only the window's are drawn.
+struct RowsRoom: View {
+    let model: ResultsModel
+    let height: Double
+    let rows: Range<Int>
+    let shown: ResultsShown
+    let count: Int
+
+    var body: some View {
+        if rows.isEmpty || !model.saysEveryRow {
+            Color.clear
+                .frame(height: height)
+                .accessibilityHidden(true)
+        } else {
+            Color.clear
+                .frame(height: height)
+                .accessibilityElement(children: .contain)
+                .accessibilityChildren {
+                    ForEach(ResultRows.entries(shown.sections, rows), id: \.index) { entry in
+                        if let heading = entry.heading {
+                            Text(heading).accessibilityAddTraits(.isHeader)
+                        }
+                        Color.clear
+                            .modifier(RowAccessibility(
+                                speech: RowSpeech(item: entry.item, index: entry.index, count: count, aliases: shown.aliases),
+                                index: entry.index, active: entry.index == shown.selected))
+                            .accessibilityAction { model.clicked(entry.item) }
+                    }
+                }
+        }
+    }
+}
+
 /// The list's scroll view: an `NSScrollView` holding the rows (SwiftUI, in
 /// a hosting view as its document), told how tall they are and, when the
 /// model asks, where to scroll; it tells the model where the person
@@ -100,7 +164,7 @@ struct ResultScroller: NSViewRepresentable {
 
     func makeNSView(context: Context) -> ResultScrollView {
         let view = ResultScrollView(rows: ResultRows(model: model, isKey: isKey), scrollerStyle: Self.scrollerStyle)
-        view.onScroll = { [weak model] top in model?.scrolled(to: top) }
+        view.onScroll = { [weak model] top, placing in model?.scrolled(to: top, placing: placing) }
         view.isKey = isKey
         view.set(contentHeight: contentHeight, ask: ask)
         return view
@@ -142,9 +206,12 @@ class PinnedScrollView: NSScrollView {
 final class ResultScrollView: PinnedScrollView {
     let host: NSHostingView<ResultRows>
     var isKey = false
-    /// The person scrolled (or the view was scrolled as asked): the top of
-    /// what shows, in the rows' own coordinates.
-    var onScroll: (Double) -> Void = { _ in }
+    /// The person scrolled (or the view was scrolled as asked, or as it
+    /// was sized: `placing`): the top of what shows, in the rows' own
+    /// coordinates.
+    var onScroll: (Double, Bool) -> Void = { _, _ in }
+    /// Sizing the rows or scrolling as asked, now.
+    private var placing = false
     private var contentHeight: CGFloat = 0
     private var applied = -1
     private var pending: Double?
@@ -171,7 +238,7 @@ final class ResultScrollView: PinnedScrollView {
     }
 
     @objc private func clipScrolled(_ note: Notification) {
-        onScroll(Double(contentView.bounds.origin.y))
+        onScroll(Double(contentView.bounds.origin.y), placing)
     }
 
     @available(*, unavailable)
@@ -203,6 +270,8 @@ final class ResultScrollView: PinnedScrollView {
     /// Sizes the rows to the view's width and their height, then scrolls as
     /// asked once there is room to.
     private func place() {
+        placing = true
+        defer { placing = false }
         let width = contentView.bounds.width > 0 ? contentView.bounds.width : Look.panelWidth
         let size = CGSize(width: width, height: max(contentHeight, contentSize.height))
         if documentView?.frame.size != size {

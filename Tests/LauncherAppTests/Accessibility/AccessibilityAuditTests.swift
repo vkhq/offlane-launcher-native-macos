@@ -228,6 +228,9 @@ final class AccessibilityAuditTests: XCTestCase {
             state.isKey = true
             state.keptOpen = name == "18-kept-open"
             let results = ResultsModel()
+            // As with VoiceOver on: every row said, those outside the
+            // rows built too.
+            results.saysEveryRow = true
             var rows = shown
             rows.actions = nil
             results.restore(rows)
