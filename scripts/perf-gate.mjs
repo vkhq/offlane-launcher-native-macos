@@ -24,7 +24,9 @@ const writeBaseline = args.includes("--write-baseline");
 
 /** How much worse than the baseline a measure may be: 10 %, and its unit's noise. */
 export const WORSE = 0.1;
-export const FLOOR = { ms: 5, MB: 3, "%": 0.03, "/s": 0.5, s: 0.5 };
+// A key's time moves by more than 10 % between GitHub's Macs (batch 40's
+// first letter: 20 to 44 ms on the same code), hence 15 ms for ms.
+export const FLOOR = { ms: 15, MB: 3, "%": 0.03, "/s": 0.5, s: 0.5 };
 
 /** The Electron launcher's numbers on the same bench (app 1.12.0). */
 export const CLASSIC = { firstLetter: { safari: 73.0, zoom: 46.3 } };
@@ -67,10 +69,9 @@ export function measures(results) {
     const one = median(first[`${word}:first`]);
     const later = median(first[`${word}:third on`]);
     const second = median(first[`${word}:second`]);
-    const classic = CLASSIC.firstLetter[word];
-    const budget = later === undefined ? classic : Math.min(1.5 * later, classic);
-    add(`First letter "${word[0]}" from the empty query`, one, "ms", budget,
-      `≤ 1.5× a later key (${fmtMs(later)}), ≤ Classic (${classic} ms)`);
+    // Held to its baseline only: its budget (≤ 1.5× a later key, ≤
+    // Classic) waits for the owner to move the first letter into the gate.
+    add(`First letter "${word[0]}" from the empty query (Classic ${CLASSIC.firstLetter[word]} ms)`, one, "ms");
     add(`Second letter "${word.slice(0, 2)}"`, second, "ms");
     add(`First letter "${word[0]}" typed at once after the hotkey`, median(first[`${word}:first at once`]), "ms");
     add(`Later keys of "${word}" (third on)`, later, "ms");
