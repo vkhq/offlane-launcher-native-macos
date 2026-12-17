@@ -1,0 +1,368 @@
+// The launcher's bench on a Mac: the built app (release) against the core's
+// launcher test server, driven as a person drives it, with keys posted to
+// the session as a keyboard sends them, and measured as Activity Monitor
+// measures it. Compiled and run by scripts/perf/run.sh:
+//   bench <launcher pid> <core pid> <out.json>
+// It reads the launcher's trace lines (OFFLANE_TRACE=launcher) from the
+// unified log, and each process's memory, CPU time and wakeups from
+// proc_pid_rusage. Nothing here decides a budget: scripts/perf-gate.mjs
+// does, from what this writes.
+import AppKit
+import CoreGraphics
+import Darwin
+import Foundation
+
+setvbuf(stdout, nil, _IOLBF, 0)
+
+let args = CommandLine.arguments
+guard args.count >= 4, let launcher = Int32(args[1]), let core = Int32(args[2]) else {
+    FileHandle.standardError.write(Data("bench <launcher pid> <core pid> <out.json> [quick]\n".utf8))
+    exit(2)
+}
+let outPath = args[3]
+let quick = args.count > 4 && args[4] == "quick"
+
+func say(_ text: String) { print("bench: \(text)") }
+
+// MARK: Time
+
+func nowMs() -> Double { Date().timeIntervalSince1970 * 1000 }
+func sleepMs(_ ms: Double) { if ms > 0 { usleep(useconds_t(ms * 1000)) } }
+
+// MARK: Usage (Activity Monitor's Memory, CPU time and Idle Wake Ups)
+
+struct Usage {
+    var footprint: Double  // MB
+    var cpu: Double  // s
+    var idleWakeups: Double
+    var wakeups: Double  // idle and interrupt
+}
+
+let timebase: Double = {
+    var info = mach_timebase_info_data_t()
+    mach_timebase_info(&info)
+    return Double(info.numer) / Double(info.denom)
+}()
+
+func usage(_ pid: Int32) -> Usage? {
+    var info = rusage_info_v4()
+    let ok = withUnsafeMutablePointer(to: &info) {
+        $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(pid, RUSAGE_INFO_V4, $0) }
+    }
+    guard ok == 0 else { return nil }
+    let ticks = Double(info.ri_user_time + info.ri_system_time)
+    return Usage(
+        footprint: Double(info.ri_phys_footprint) / 1_048_576,
+        cpu: ticks * timebase / 1e9,
+        idleWakeups: Double(info.ri_pkg_idle_wkups),
+        wakeups: Double(info.ri_pkg_idle_wkups + info.ri_interrupt_wkups))
+}
+
+func alive(_ pid: Int32) -> Bool { kill(pid, 0) == 0 }
+
+/// CPU % and wakeups a second over `seconds`, at rest.
+func atRest(_ pid: Int32, seconds: Double) -> [String: Double] {
+    guard let a = usage(pid) else { return [:] }
+    sleepMs(seconds * 1000)
+    guard let b = usage(pid) else { return [:] }
+    return [
+        "cpuPercent": (b.cpu - a.cpu) / seconds * 100,
+        "idleWakeupsPerSecond": (b.idleWakeups - a.idleWakeups) / seconds,
+        "wakeupsPerSecond": (b.wakeups - a.wakeups) / seconds,
+        "memoryMB": b.footprint,
+    ]
+}
+
+// MARK: The trace, from the unified log
+
+final class TraceLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var lines: [[String: Any]] = []
+    private let process = Process()
+
+    init() {
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/log")
+        process.arguments = [
+            "stream", "--style", "ndjson", "--level", "default",
+            "--predicate", #"subsystem == "app.offlane.launcher" AND category == "trace""#,
+        ]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        var pending = Data()
+        pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
+            let data = handle.availableData
+            guard let self, !data.isEmpty else { return }
+            pending.append(data)
+            while let end = pending.firstIndex(of: 0x0A) {
+                let line = pending[pending.startIndex..<end]
+                pending.removeSubrange(pending.startIndex...end)
+                guard let event = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+                      let message = event["eventMessage"] as? String,
+                      let at = message.range(of: "launcher-trace ")
+                else { continue }
+                let json = Data(message[at.upperBound...].utf8)
+                guard let object = try? JSONSerialization.jsonObject(with: json) as? [String: Any] else { continue }
+                self.lock.withLock { self.lines.append(object) }
+            }
+        }
+        try? process.run()
+    }
+
+    var count: Int { lock.withLock { lines.count } }
+
+    func since(_ index: Int) -> [[String: Any]] {
+        lock.withLock { Array(lines[min(index, lines.count)...]) }
+    }
+
+    func stop() { process.terminate() }
+}
+
+/// A query line's laid-out ms, from the key.
+func laidOut(_ line: [String: Any]) -> Double? {
+    guard line["what"] == nil, let ms = line["ms"] as? [String: Double] else { return nil }
+    return ms["laidOut"]
+}
+
+// MARK: Keys, posted to the session as a keyboard sends them
+
+let keyCodes: [Character: CGKeyCode] = [
+    "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12,
+    "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23,
+    "=": 24, "9": 25, "7": 26, "-": 27, "8": 28, "0": 29, "o": 31, "u": 32, "i": 34, "p": 35, "l": 37,
+    "j": 38, "k": 40, "n": 45, "m": 46, ".": 47, " ": 49, "+": 24,
+]
+let source = CGEventSource(stateID: .hidSystemState)
+
+func post(_ code: CGKeyCode, flags: CGEventFlags = [], text: String? = nil) {
+    for down in [true, false] {
+        guard let event = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else { continue }
+        event.flags = flags
+        if let text {
+            let units = Array(text.utf16)
+            event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
+        }
+        event.post(tap: .cghidEventTap)
+    }
+}
+
+/// Types `text`, a key every `apart` ms, each on its own time (not after
+/// the last one's posting, so the gaps don't stretch).
+func type(_ text: String, apart: Double) {
+    let start = nowMs()
+    for (index, character) in text.enumerated() {
+        let due = start + Double(index) * apart
+        sleepMs(due - nowMs())
+        let lower = Character(character.lowercased())
+        post(keyCodes[lower] ?? 49, flags: character == "+" ? .maskShift : [], text: String(character))
+    }
+}
+
+func escape() { post(53) }
+func hotkey() { post(49, flags: .maskAlternate) }
+
+/// Whether the launcher's panel is on screen (a window of its, wider than
+/// the menu bar's icon).
+func panelShown() -> Bool {
+    guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else {
+        return false
+    }
+    return list.contains { window in
+        guard (window[kCGWindowOwnerPID as String] as? Int32) == launcher,
+              let bounds = window[kCGWindowBounds as String] as? [String: Double]
+        else { return false }
+        return (bounds["Width"] ?? 0) > 300
+    }
+}
+
+func waitFor(_ ms: Double, _ done: () -> Bool) -> Bool {
+    let end = nowMs() + ms
+    while nowMs() < end {
+        if done() { return true }
+        sleepMs(10)
+    }
+    return done()
+}
+
+@discardableResult
+func show() -> Bool {
+    if panelShown() { return true }
+    hotkey()
+    return waitFor(2000, panelShown)
+}
+
+func hide() {
+    for _ in 0..<3 where panelShown() {
+        escape()
+        _ = waitFor(300) { !panelShown() }
+    }
+    if panelShown() {
+        hotkey()
+        _ = waitFor(1000) { !panelShown() }
+    }
+}
+
+// MARK: The run
+
+let trace = TraceLog()
+sleepMs(1500)
+var results: [String: Any] = ["quick": quick]
+var notes: [String] = []
+
+func median(_ values: [Double]) -> Double? {
+    let sorted = values.sorted()
+    guard !sorted.isEmpty else { return nil }
+    let middle = sorted.count / 2
+    return sorted.count % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+func write() {
+    results["notes"] = notes
+    if let data = try? JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys]) {
+        FileManager.default.createFile(atPath: outPath, contents: data)
+    }
+}
+
+let restSeconds: Double = quick ? 15 : 60
+
+// 1. At rest, never shown (the launcher started and connected, settled).
+say("at rest, never shown")
+results["restNeverShown"] = atRest(launcher, seconds: restSeconds)
+results["restNeverShownCore"] = atRest(core, seconds: 1)
+write()
+
+// 2. One show: memory 5 s and 60 s after, CPU and wakeups at rest after it.
+say("one show")
+guard show() else {
+    notes.append("the panel didn't show for the posted hotkey: nothing else measured")
+    write()
+    trace.stop()
+    exit(3)
+}
+sleepMs(1000)
+hide()
+sleepMs(5000)
+var afterShow: [String: Double] = ["memoryMB5s": usage(launcher)?.footprint ?? -1]
+let restAfter = atRest(launcher, seconds: max(restSeconds, 55))
+afterShow["memoryMB60s"] = usage(launcher)?.footprint ?? -1
+for (key, value) in restAfter where key != "memoryMB" { afterShow[key] = value }
+results["afterOneShow"] = afterShow
+write()
+
+// 3. The first letter from the empty query's suggestions, 80 ms a key.
+say("first letter")
+let rounds = quick ? 4 : 10
+var firstLetter: [String: [Double]] = [:]
+for word in ["safari", "zoom"] {
+    for _ in 0..<rounds {
+        show()
+        sleepMs(700)
+        let mark = trace.count
+        type(word, apart: 80)
+        sleepMs(600)
+        for line in trace.since(mark) {
+            guard let q = line["q"] as? String, let ms = laidOut(line) else { continue }
+            let key = q.count == 1 ? "\(word):first" : q.count == 2 ? "\(word):second" : "\(word):third on"
+            firstLetter[key, default: []].append(ms)
+        }
+        hide()
+        sleepMs(300)
+    }
+}
+results["firstLetter"] = firstLetter
+write()
+
+// 4. Bursts: the last key, keys 5 ms and 80 ms apart; and the same last key
+// typed after a pause (a single key).
+say("bursts")
+var bursts: [String: [Double]] = [:]
+for word in ["safari", "weather tokyo"] {
+    for apart in [5.0, 80.0] {
+        for _ in 0..<rounds {
+            show()
+            sleepMs(700)
+            let mark = trace.count
+            type(word, apart: apart)
+            sleepMs(1000)
+            if let last = trace.since(mark).last(where: { ($0["q"] as? String) == word && laidOut($0) != nil }) {
+                bursts["\(word) \(Int(apart)) ms", default: []].append(laidOut(last)!)
+            }
+            hide()
+            sleepMs(300)
+        }
+    }
+    for _ in 0..<rounds {
+        show()
+        sleepMs(700)
+        type(String(word.dropLast()), apart: 80)
+        sleepMs(700)
+        let mark = trace.count
+        type(String(word.last!), apart: 0)
+        sleepMs(700)
+        if let last = trace.since(mark).last(where: { ($0["q"] as? String) == word && laidOut($0) != nil }) {
+            bursts["\(word) single key", default: []].append(laidOut(last)!)
+        }
+        hide()
+        sleepMs(300)
+    }
+}
+results["bursts"] = bursts
+write()
+
+// 5. A long query, 80 ms a key: every key's laid-out ms.
+say("long query")
+var long: [Double] = []
+for _ in 0..<(quick ? 2 : 5) {
+    show()
+    sleepMs(700)
+    let mark = trace.count
+    type("convert video to gif", apart: 80)
+    sleepMs(800)
+    long += trace.since(mark).compactMap(laidOut)
+    hide()
+    sleepMs(300)
+}
+results["longQuery"] = long
+write()
+
+// 6. CPU while typing 20 queries (80 ms a key), the launcher's and the
+// core's; then memory after 50 queries.
+say("typing")
+let queries = [
+    "safari", "zoom", "notes", "calendar", "weather tokyo", "convert video to gif", "terminal", "mail",
+    "music", "photos", "settings", "clipboard", "finder", "preview", "messages", "maps", "reminders",
+    "calculator", "timer 5 min", "2+2",
+]
+let beforeL = usage(launcher), beforeC = usage(core)
+for query in queries {
+    show()
+    sleepMs(300)
+    type(query, apart: 80)
+    sleepMs(500)
+    hide()
+    sleepMs(200)
+}
+if let beforeL, let beforeC, let afterL = usage(launcher), let afterC = usage(core) {
+    results["typing20"] = [
+        "launcherCpuSeconds": afterL.cpu - beforeL.cpu,
+        "coreCpuSeconds": afterC.cpu - beforeC.cpu,
+    ]
+}
+for query in queries + queries.prefix(10) {
+    show()
+    sleepMs(200)
+    type(query, apart: 30)
+    sleepMs(300)
+    hide()
+    sleepMs(150)
+}
+sleepMs(5000)
+results["after50Queries"] = ["memoryMB": usage(launcher)?.footprint ?? -1]
+results["restAfterUse"] = atRest(launcher, seconds: restSeconds)
+write()
+
+results["alive"] = alive(launcher)
+results["traceLines"] = trace.count
+write()
+trace.stop()
+say("done")
