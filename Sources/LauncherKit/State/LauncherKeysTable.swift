@@ -33,6 +33,7 @@ public enum LauncherKeysTable {
         Row(id: "rows-⌘1…9", group: "rows", chords: ["⌘1…9"], does: "Does what ↵ does on one of the first nine rows; hold ⌘ to see their numbers", set: nil),
         Row(id: "rows-⇥", group: "rows", chords: ["⇥"], does: "Holds the selected file, fills in what a link takes, or picks a tool first", set: nil),
         Row(id: "rows-⇧⇥", group: "rows", chords: ["⇧⇥"], does: "Lets go of what is held, or of the tool picked", set: nil),
+        Row(id: "rows-←-→", group: "rows", chords: ["←", "→"], does: "At the end of the text, moves the selected row’s scale to the stop before or after", set: nil),
         Row(id: "rows-⌘⇧P", group: "rows", chords: ["⌘⇧P"], does: "Pins the selected row to the empty launcher, or unpins it", set: nil),
         Row(id: "rows-⌃X", group: "rows", chords: ["⌃X"], does: "Deletes the selected copy from Clipboard History", set: nil),
         Row(id: "quick-look", group: "files", chords: ["⌘Y"], does: "Shows a file, or what is held, in Quick Look", set: nil),

@@ -1,20 +1,24 @@
-// Toolkits: the native programs and libraries tools depend on (FFmpeg, and
-// later PDF, OCR and AI ones). The app doesn't ship them; they are
+// Toolkits: the native programs and libraries tools depend on (FFmpeg, the
+// Office document converter, and later PDF, OCR and AI ones). The app
+// doesn't ship them; they are
 // downloaded on demand, in groups, from pinned sources (see
 // src/toolkits). yt-dlp is never one: the app neither ships nor
 // downloads it, and uses one only if the person installed it themselves
 // (see ./externalTools.ts). A tool's manifest lists the toolkits it needs in
-// `requires`, and the tool can't be used until they are installed.
+// `requires`, and the tool can't be used until they are installed; those
+// it needs only for some files, in `requiresFor`, are asked for only when
+// one of those files is run on.
 //
 // No Electron, Node or React import: both processes use this file.
 
-export const toolkitIds = ['media', 'pdf', 'ocr', 'ai'] as const;
+export const toolkitIds = ['media', 'documents', 'pdf', 'ocr', 'ai'] as const;
 
 export type ToolkitId = (typeof toolkitIds)[number];
 
 /** Each toolkit's name, for messages that name one. */
 export const toolkitNames: Record<ToolkitId, string> = {
   media: 'Media',
+  documents: 'Documents',
   pdf: 'PDF',
   ocr: 'Text Recognition',
   ai: 'AI',
@@ -22,6 +26,33 @@ export const toolkitNames: Record<ToolkitId, string> = {
 
 export const isToolkitId = (value: unknown): value is ToolkitId =>
   toolkitIds.includes(value as ToolkitId);
+
+/**
+ * Toolkits a tool needs only for some files, by their extensions (lower
+ * case, without the dot), as its manifest's `requiresFor` gives them.
+ */
+export type FileToolkits = Partial<Record<ToolkitId, readonly string[]>>;
+
+/** A file's extension from its name or path, lower case; '' for none. */
+const extensionOf = (name: string) =>
+  /\.([^./\\]+)$/.exec(name)?.[1]?.toLowerCase() ?? '';
+
+/**
+ * The toolkits the files called `names` need, of those `requiresFor`
+ * names for some files alone, in the order toolkits are listed: none for
+ * files that need none, or for no files at all, so a tool's page opens
+ * without them.
+ */
+export function toolkitsForFiles(
+  requiresFor: FileToolkits | undefined,
+  names: readonly string[],
+): ToolkitId[] {
+  if (!requiresFor) return [];
+  const extensions = new Set(names.map(extensionOf));
+  return toolkitIds.filter((id) =>
+    (requiresFor[id] ?? []).some((ext) => extensions.has(ext)),
+  );
+}
 
 /** How an install, update or removal of one toolkit is going. */
 export type ToolkitInstallState =
@@ -48,6 +79,12 @@ export type ToolkitVariantOffer = {
   license?: { name: string; url: string };
   /** Installed when no variant is named. */
   default: boolean;
+  /**
+   * What of `size` is a program the toolkit can do without, which comes
+   * with it on some Macs (LibRaw, the camera RAW reader, in the Media
+   * toolkit on Apple silicon): each by name, in bytes.
+   */
+  extras?: { name: string; size: number }[];
 };
 
 /** One toolkit, as Settings, the splash screen and the tool pages show it. */
@@ -73,8 +110,15 @@ export type ToolkitStatus = {
   } | null;
   /** The builds offered for this computer; empty if none is. */
   offers: ToolkitVariantOffer[];
-  /** The installed variant has a newer version on offer. */
+  /** The installed variant has a newer version on offer, or the build on
+   *  offer has a program the installed one lacks. */
   updateAvailable: boolean;
+  /**
+   * While an update is available: what it downloads, in bytes, and what it
+   * adds that the installed build lacks, by name ("LibRaw"). An update that
+   * only adds a program downloads only that program.
+   */
+  update?: { size: number; adds: string[] };
   install: ToolkitInstallState;
 };
 

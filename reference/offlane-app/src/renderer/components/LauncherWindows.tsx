@@ -5,6 +5,7 @@ import type {
 import { gapChoices, readGap } from '../../shared/launcher/windowGaps';
 import { Select } from './LauncherSettings';
 import { Row, Section } from './settingsParts';
+import { LAUNCHER_WINDOWS } from '../settings/launcher/group';
 
 /**
  * Settings › Launcher › Window Layouts: the space left between windows the
@@ -21,7 +22,8 @@ export function LauncherWindows({
 }) {
   return (
     <Section
-      title="Window Layouts"
+      title={LAUNCHER_WINDOWS.name}
+      anchor={LAUNCHER_WINDOWS.id}
       detail="Saved layouts and your own commands are made in the launcher, with Save Window Layout… and Create Window Command…, and deleted there with ⌘K."
     >
       <Row

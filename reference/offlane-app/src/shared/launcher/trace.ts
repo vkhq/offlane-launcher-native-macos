@@ -13,8 +13,20 @@ export const TRACE_LAUNCHER = 'launcher';
 /** What every line starts with, so the lines can be picked from the log. */
 export const TRACE_PREFIX = 'launcher-trace ';
 
-/** The launcher page's report of a query's times, one way to main. */
-export const TRACE_IPC = { report: 'launcher:trace' } as const;
+/** The launcher page's report of a query's times, and of a show's, one way
+ *  to main. */
+export const TRACE_IPC = {
+  report: 'launcher:trace',
+  show: 'launcher:show-trace',
+} as const;
+
+/** What the page reports of a show: when it had the first answer after it,
+ *  and when that answer's rows were drawn, both in epoch ms. Main writes the
+ *  line (see main/launcher/showTrace.ts). */
+export interface ShowReport {
+  answer: number;
+  paint: number;
+}
 
 /** Whether the trace is on in an environment such as `process.env`. */
 export const traceOn = (

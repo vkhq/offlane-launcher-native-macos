@@ -88,6 +88,34 @@ const place = `M8 14.25S3.25 10.25 3.25 6.75a4.75 4.75 0 0 1 9.5 0c0 3.5-4.75 7.
 /** A page of writing: its sheet and lines of text. */
 const page = `${rect(2.75, 1.75, 10.5, 12.5, 2.25)}M5.5 5.25h5M5.5 8h5M5.5 10.75h3`;
 
+/** An arrow down into a tray: what is saved as a file. */
+const download =
+  'M8 2v8.25M4.75 7 8 10.25 11.25 7M2.25 11v.75a2 2 0 0 0 2 2h7.5a2 2 0 0 0 2-2V11';
+
+/** A QR code: its three corner squares and a few dots of its pattern. */
+const qr = `${rect(2, 2, 4.5, 4.5, 1)}${rect(9.5, 2, 4.5, 4.5, 1)}${rect(2, 9.5, 4.5, 4.5, 1)}M9.75 9.75h.01M13.75 9.75h.01M11.75 11.75h.01M9.75 13.75h.01M13.75 13.75h.01`;
+
+/** A speaker with sound coming from it. */
+const speaker =
+  'M2.25 6.5v3a.75.75 0 0 0 .75.75h2l3.1 2.6a.5.5 0 0 0 .85-.4V3.55a.5.5 0 0 0-.85-.4L5 5.75H3a.75.75 0 0 0-.75.75ZM11 6a2.75 2.75 0 0 1 0 4M12.9 4a5.5 5.5 0 0 1 0 8';
+
+/** A cup of something hot: the Mac kept awake. */
+const cup =
+  'M2.75 6.25h8.5v3.5a3.5 3.5 0 0 1-3.5 3.5h-1.5a3.5 3.5 0 0 1-3.5-3.5ZM11.25 7.25h.75a1.75 1.75 0 0 1 0 3.5h-.75M5.5 2v2M8.5 2v2';
+
+/** A crescent: the Mac let sleep. */
+const crescent = 'M13.5 9.6A5.75 5.75 0 1 1 6.4 2.5a4.6 4.6 0 0 0 7.1 7.1Z';
+
+/** A video camera: a call joined. */
+const camera = `${rect(1.5, 4, 8.5, 8, 2)}M10 7.25l3.6-2.2a.5.5 0 0 1 .9.4v5.1a.5.5 0 0 1-.9.4L10 8.75`;
+
+/** A ring round a dot: what is recorded, or kept to. */
+const ringed = `${circle(8, 8, 6.25)}${circle(8, 8, 2.5)}`;
+
+/** A shield with a tick: something allowed in macOS. */
+const allow =
+  'M8 1.75 13.25 3.5v4c0 3.2-2.2 5.6-5.25 6.75C4.95 13.1 2.75 10.7 2.75 7.5v-4ZM5.6 7.9l1.75 1.75L10.5 6.3';
+
 /** Each action's lines. */
 const glyphs: Record<ActionId, string> = {
   open,
@@ -123,8 +151,7 @@ const glyphs: Record<ActionId, string> = {
   'paste-clip': paste,
   'copy-clip': copy,
   'open-link': globe,
-  'download-video':
-    'M8 2v8.25M4.75 7 8 10.25 11.25 7M2.25 11v.75a2 2 0 0 0 2 2h7.5a2 2 0 0 0 2-2V11',
+  'download-video': download,
   pin: 'M5.25 1.75h5.5M6 1.75v4.4L3.75 9v1h8.5V9L10 6.15v-4.4M8 10v4.25',
   unpin:
     'M6.25 1.75h4.5M10 1.75v4.4L12.25 9M5.75 6.5 3.75 9v1H9.75M8 10v4.25M2 2l12 12',
@@ -132,6 +159,16 @@ const glyphs: Record<ActionId, string> = {
   'save-elsewhere': `${folder}M8 7v3.75M6.25 9.25 8 11l1.75-1.75`,
   'delete-clip': trash,
   'delete-all-clips': trash,
+  // Copies picked to be pasted one after another, or all at once.
+  'pick-clip': 'M2.75 4h6.5M2.75 8h6.5M2.75 12h4M12 9.5v5M9.5 12h5',
+  'paste-in-order':
+    'M2.75 3.5h7M2.75 7h7M2.75 10.5h4.5M12.5 3v10M10.25 10.75 12.5 13l2.25-2.25',
+  'paste-together': `${frame}M4.75 6h6.5M4.75 8h6.5M4.75 10h4`,
+  // Copied text in capitals, sorted, encoded or any other shape: an A and
+  // an a.
+  'reshape-clip': `M1.75 12.25 4.75 3.75l3 8.5M2.85 9.25h3.8${circle(11.25, 10, 2.25)}M13.5 7.75v4.5`,
+  'paste-reshaped': paste,
+  'copy-reshaped': copy,
   'insert-snippet': paste,
   'copy-snippet': copy,
   'edit-snippet': pencil,
@@ -181,7 +218,7 @@ const glyphs: Record<ActionId, string> = {
   'minimise-window': `${windowFrame}M5.5 10h5`,
   'move-window-to-display': display,
   'lay-out-window': `${frame}M8 2.75v10.5`,
-  'allow-screen-recording': `${circle(8, 8, 6.25)}${circle(8, 8, 2.5)}`,
+  'allow-screen-recording': ringed,
   'move-window-here': `${display}M5.5 6.75l1.75 1.75 3.25-3.25`,
   'use-window-layout': tick,
   // A journey: how long it takes, copied, or opened in Maps.
@@ -192,6 +229,45 @@ const glyphs: Record<ActionId, string> = {
   'open-pad-page': page,
   'copy-pad-page': copy,
   'delete-pad-page': trash,
+  // What Copy Text from Screen found, copied.
+  'copy-screen-text': copy,
+  // A QR code: shown, its picture copied or saved, or its text copied.
+  'show-qr-code': qr,
+  'copy-qr-code': copy,
+  'save-qr-code': download,
+  'copy-qr-text': copy,
+  'read-aloud': speaker,
+  // The Mac kept awake, with its screen or letting the screen turn off, or
+  // let sleep again.
+  'stay-awake': cup,
+  'stay-awake-screen-off': `${display}M7.25 5.5a1.9 1.9 0 1 0 2.25 2.25 1.5 1.5 0 0 1-2.25-2.25Z`,
+  'let-sleep': crescent,
+  // A process, or a server on a port: ended, by force, or what started it;
+  // opened, copied, waited for, or its app brought to the front.
+  'end-process': power,
+  'force-end-process': `${circle(8, 8, 6.25)}M8 4.75v3.75M8 11.1h.01`,
+  'end-parent': `${circle(8, 3.75, 2)}${circle(8, 12.25, 2)}M8 5.75v4.5M11.75 2l3 3m0-3-3 3`,
+  'open-local': globe,
+  'copy-address': link,
+  'copy-free-port': copy,
+  'copy-pid': copy,
+  'stay-awake-until': cup,
+  'switch-to-app': open,
+  'open-airplay-setting': sliders,
+  'open-activity-board': 'M2 8.5h2.75L6.5 3.5l3 9 1.75-4H14',
+  // What was said in a recording: played from there, its recording left out
+  // of the search, or the next page of what was found.
+  'open-moment': play,
+  // An event's call and its recording; and a reminder's own.
+  'join-call': camera,
+  'record-meeting': ringed,
+  'allow-calendar': allow,
+  'allow-reminders': allow,
+  'tick-off': tick,
+  'move-to-tomorrow': go,
+  'focus-on-this': ringed,
+  'leave-out': hidden,
+  'show-more': 'M3.25 6 8 10.75 12.75 6',
 };
 
 export function ActionGlyph({ id }: { id: ActionId }) {

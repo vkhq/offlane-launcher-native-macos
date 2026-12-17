@@ -213,6 +213,20 @@ extension PanelCoreTests {
     /// for none).
     func testBudgetBurstOfKeys() async throws {
         try budgetsOnly()
+        try await burstOfKeys(apart: 5)
+    }
+
+    /// The same, the keys 80 ms apart, as a fast typist types: every
+    /// letter's rows come before the next key, and the last key to its rows
+    /// drawn is held to the same budget (no letter's margin, nor anything
+    /// else an earlier letter left, keeps the last waiting).
+    func testBudgetBurstOfKeys80ms() async throws {
+        try budgetsOnly()
+        try await burstOfKeys(apart: 80)
+    }
+
+    /// A burst of keys `apart` ms apart, as above.
+    private func burstOfKeys(apart: Int) async throws {
         let words = ["safari", "preview", "reminders", "terminal", "calendar", "messages", "contacts", "keychain"]
         let pool = 60
         var searches: [String: SearchAnswer] = [:]
@@ -285,7 +299,7 @@ extension PanelCoreTests {
             for (at, character) in word.enumerated() {
                 start = ContinuousClock.now
                 editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
-                if at < word.count - 1 { try await Task.sleep(for: .milliseconds(5)) }
+                if at < word.count - 1 { try await Task.sleep(for: .milliseconds(apart)) }
             }
             let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
             times.append(try XCTUnwrap(drawn, "no rows for \(word)"))
@@ -297,9 +311,267 @@ extension PanelCoreTests {
             controller.hide()
             try await eventually("hidden") { !self.controller.panel.isVisible }
         }
-        Self.record("burst of keys 5 ms apart, 30 app rows with icons each, last key to its rows drawn: \(Self.say(times)); the same key after a pause: \(Self.say(paused)); handed to the list per burst: \(counts); icons asked for per burst, of the last rows' keys: \(iconCounts) (budget: the burst's median within 15 ms of the pause's, at most 2 a burst)")
-        XCTAssertLessThan(Self.percentile(times, 0.5), Self.percentile(paused, 0.5) + 15, "a burst's last key over budget: \(Self.say(times)) against \(Self.say(paused))")
-        XCTAssertLessThanOrEqual(counts.max() ?? 0, 2, "the list was handed something per key: \(counts)")
+        // A control: the same bursts typed over a list already shown (the
+        // previous word's rows, the field's words chosen and typed over),
+        // where the burst above starts from no rows at all.
+        var overList: [Double] = []
+        for (at, word) in words.enumerated() {
+            let before = words[(at + words.count - 1) % words.count]
+            controller.show()
+            let editor = try XCTUnwrap(editor, "the field isn't being edited")
+            try await Task.sleep(for: .milliseconds(100))
+            editor.insertText(before, replacementRange: NSRange(location: NSNotFound, length: 0))
+            try await eventually("\(before)'s rows") { self.titles.first == "\(before) 1" }
+            try await Task.sleep(for: .milliseconds(150))
+            drawNow()
+            editor.selectAll(nil)
+            var start = ContinuousClock.now
+            for (at, character) in word.enumerated() {
+                start = ContinuousClock.now
+                editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
+                if at < word.count - 1 { try await Task.sleep(for: .milliseconds(apart)) }
+            }
+            let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
+            overList.append(try XCTUnwrap(drawn, "no rows for \(word) over \(before)'s"))
+            try await Task.sleep(for: .milliseconds(150))
+            controller.hide()
+            try await eventually("hidden") { !self.controller.panel.isVisible }
+        }
+        Self.record("burst of keys \(apart) ms apart typed over a list already shown (a control): last key to its rows drawn \(Self.say(overList))")
+        // Keys closer than the core answers: the list is handed the answers
+        // that come, not something per key. Farther apart, every letter's.
+        let perKey = apart > 6
+        Self.record("burst of keys \(apart) ms apart, 30 app rows with icons each, last key to its rows drawn: \(Self.say(times)); the same key after a pause: \(Self.say(paused)); handed to the list per burst: \(counts); icons asked for per burst, of the last rows' keys: \(iconCounts) (budget: the burst's median within 15 ms of the pause's\(perKey ? "" : ", at most 2 a burst"))")
+        XCTAssertLessThan(Self.percentile(times, 0.5), Self.percentile(paused, 0.5) + 15, "a burst's last key over budget (\(apart) ms apart): \(Self.say(times)) against \(Self.say(paused))")
+        if !perKey {
+            XCTAssertLessThanOrEqual(counts.max() ?? 0, 2, "the list was handed something per key: \(counts)")
+        }
+    }
+
+    /// The core's own answers (its test server at `CORE_PIN`, its fixture
+    /// world) for nothing typed and each letter of `safari`, `zoom` and
+    /// `notes`: the empty query's 181 rows (Suggestions, Commands, Getting
+    /// Started), a first letter's 55 to 67, later letters' 8 to 67.
+    static func coreAnswers() throws -> [String: SearchAnswer] {
+        let url = Snapshot.repo.appendingPathComponent("Tests/LauncherKitTests/Fixtures/core/first-letters.json")
+        let wire = try JSONDecoder().decode([String: Contract.NativeSearchAnswer].self, from: Data(contentsOf: url))
+        return wire.mapValues(SearchAnswer.init)
+    }
+
+    /// Runs `block` once, the next time the main run loop is about to wait,
+    /// at `order` among its observers.
+    static func beforeWaiting(order: CFIndex, _ block: @escaping @MainActor () -> Void) {
+        let observer = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue, false, order
+        ) { _, _ in
+            MainActor.assumeIsolated { block() }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+    }
+
+    /// The first letter, as a fast typist types it: from the empty query's
+    /// suggestions (the core's own 181 rows, shown and settled), each
+    /// letter of a word typed 80 ms after the last, the core's own answers
+    /// with their app icons. Each letter's points as the trace stamps them,
+    /// from the key; the first letter's answer in (`fromSocket`) to laid
+    /// out, the main thread's part, within 15 ms of the later letters'
+    /// (from the third on) at the median. Also said: the same first
+    /// letter after a pause, and how long the list took to take each
+    /// answer (the model and the panel's face, before SwiftUI's update).
+    func testBudgetFirstLetter() async throws {
+        try budgetsOnly()
+        var searches = try Self.coreAnswers()
+        let empty = try XCTUnwrap(searches.removeValue(forKey: ""), "no answer for nothing typed")
+        let words = ["safari", "zoom", "notes"]
+        let keys = Set((searches.values + [empty]).flatMap { $0.sections.flatMap { $0.items.compactMap { $0.icon?.key } } })
+        var iconURLs: [String: String] = [:]
+        for (at, key) in keys.sorted().enumerated() { iconURLs[key] = Self.iconURL(Self.appPaths[at % Self.appPaths.count]) }
+        if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
+        _ = try prepare(FakeScenario(
+            name: "first letter", searches: searches, searchDelays: searches.mapValues { _ in 1 },
+            shown: .init(search: empty), icons: iconURLs))
+        var lines: [String] = []
+        joined.driver.search.trace = LauncherTrace(sink: { lines.append($0) })
+        try await connect()
+        let icons = IconStore.shared
+        let connection = link.connection
+        icons.reset()
+        icons.fetch = { keys in
+            try await connection.call(Contract.Methods.Icons.self, Contract.IconsParams(keys: keys))
+        }
+        defer {
+            icons.fetch = nil
+            icons.reset()
+        }
+        var taking: [Double] = []
+        // For each traced query, by its id: when the list began to take its
+        // answer, when it had, and when the frame with it was committed
+        // (epoch ms), to say where the main thread's part goes.
+        var marks: [String: (took: Double, taken: Double, committed: Double?)] = [:]
+        // And the hosting views' layout passes (SwiftUI's update) in that
+        // time, by view.
+        var hosting: [String: Double] = [:]
+        var hosts: [String: [String: Double]] = [:]
+        var steps: [String: [Double]] = [:]
+        HostTiming.timed = { name, ms in hosting[name, default: 0] += ms }
+        defer { HostTiming.timed = nil }
+        let driver: PanelDriver = joined.driver
+        let inner = driver.onChange
+        driver.onChange = { shown in
+            let id = driver.search.trace?.awaitingLayout
+            let took = LauncherTrace.epochMs()
+            let start = ContinuousClock.now
+            if let id, marks[id] == nil { hosting = [:] }
+            inner(shown)
+            taking.append(Self.ms(since: start))
+            guard let id, marks[id] == nil else { return }
+            marks[id] = (took, LauncherTrace.epochMs(), nil)
+            AfterCommit.once {
+                marks[id]?.committed = LauncherTrace.epochMs()
+                hosts[id] = hosting
+            }
+            // The run loop's turn ending (its first observer before it
+            // waits) and the moment before Core Animation's commit (its
+            // observer is at 2,000,000): the turn's rest, then the updates
+            // run before the commit, then the commit.
+            for (order, at) in [(CFIndex(0), 0), (CFIndex(1_999_999), 1)] {
+                Self.beforeWaiting(order: order) { steps[id, default: [0, 0]][at] = LauncherTrace.epochMs() }
+            }
+        }
+        let objects = { (word: String) -> [[String: Any]?] in
+            (1...word.count).map { end in
+                let q = String(word.prefix(end))
+                guard let line = lines.last(where: { $0.contains(#""q":"\#(q)""#) }) else { return nil }
+                return try? JSONSerialization.jsonObject(
+                    with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any]
+            }
+        }
+        let points = { (word: String) -> [[String: Double]?] in
+            objects(word).map { $0?["ms"] as? [String: Double] }
+        }
+        // A query's main-thread part in three: its answer in to the list
+        // taking it (waiting for the main thread), the list taking it, and
+        // that to the frame committed (SwiftUI's update and the commit).
+        let parts = { (object: [String: Any]?) -> (wait: Double, take: Double, commit: Double)? in
+            guard let object, let id = object["id"] as? String, let at = object["at"] as? Double,
+                  let came = (object["ms"] as? [String: Double])?["fromSocket"],
+                  let mark = marks[id], let committed = mark.committed
+            else { return nil }
+            return (mark.took - (at + came), mark.taken - mark.took, committed - mark.taken)
+        }
+        var firstParts: [(wait: Double, take: Double, commit: Double)] = []
+        var laterParts: [(wait: Double, take: Double, commit: Double)] = []
+        var firstIds: [String] = []
+        var laterIds: [String] = []
+        let laidOut = { (word: String) -> [Double?] in points(word).map { $0?["laidOut"] } }
+        // The first letters' and the third on's answers in (fromSocket), to
+        // tell the main thread's part from the socket's.
+        var firstIn: [Double] = []
+        var laterIn: [Double] = []
+        // From the answer in to its rows laid out: the main thread's part.
+        var firstMain: [Double] = []
+        var laterMain: [Double] = []
+        var swapMain: [Double] = []
+        let suggestions = { () async throws in
+            self.controller.show()
+            try await self.eventually("the suggestions") { self.controller.results.shown.rows.count == 181 }
+            // As a person reads them (a results row is drawn ahead
+            // meanwhile).
+            try await Task.sleep(for: .milliseconds(200))
+            self.drawNow()
+        }
+        let hide = { () async throws in
+            try await Task.sleep(for: .milliseconds(150))
+            self.controller.hide()
+            try await self.eventually("hidden") { !self.controller.panel.isVisible }
+        }
+        var firsts: [Double] = []
+        var seconds: [Double] = []
+        var laters: [Double] = []
+        var paused: [Double] = []
+        var takingFirst: [Double] = []
+        for _ in 0..<4 {
+            for word in words {
+                try await suggestions()
+                let editor = try XCTUnwrap(editor, "the field isn't being edited")
+                lines.removeAll()
+                taking.removeAll()
+                for (at, character) in word.enumerated() {
+                    editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
+                    if at == 0 {
+                        try await eventually("\(character)'s rows") { !taking.isEmpty }
+                        takingFirst.append(taking[0])
+                    }
+                    try await Task.sleep(for: .milliseconds(80))
+                }
+                try await eventually("\(word)'s line") { laidOut(word).last.flatMap { $0 } != nil }
+                let times = laidOut(word)
+                let all = points(word)
+                if let first = all[0]?["fromSocket"] { firstIn.append(first) }
+                laterIn.append(contentsOf: all.dropFirst(2).compactMap { $0?["fromSocket"] })
+                let main = { (ms: [String: Double]?) -> Double? in
+                    guard let ms, let laid = ms["laidOut"], let came = ms["fromSocket"] else { return nil }
+                    return laid - came
+                }
+                if let first = main(all[0]) { firstMain.append(first) }
+                let each = objects(word)
+                if let first = parts(each[0]) { firstParts.append(first) }
+                laterParts.append(contentsOf: each.dropFirst(2).compactMap(parts))
+                if let id = each[0]?["id"] as? String { firstIds.append(id) }
+                laterIds.append(contentsOf: each.dropFirst(2).compactMap { $0?["id"] as? String })
+                laterMain.append(contentsOf: all.dropFirst(2).compactMap(main))
+                firsts.append(try XCTUnwrap(times[0], "no laidOut for \(word.prefix(1))"))
+                if let second = times[1] { seconds.append(second) }
+                laters.append(contentsOf: times.dropFirst(2).compactMap { $0 })
+                // A control: the word replaced by another's first letter,
+                // results for results with every row in sight changed
+                // (no row changes kind).
+                let other = String(words[(words.firstIndex(of: word)! + 1) % words.count].first!)
+                editor.selectAll(nil)
+                editor.insertText(other, replacementRange: NSRange(location: NSNotFound, length: 0))
+                let otherLine = { () -> [String: Double]? in
+                    guard let line = lines.last(where: { $0.contains(#""q":"\#(other)""#) }),
+                          let object = try? JSONSerialization.jsonObject(
+                              with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any]
+                    else { return nil }
+                    return object["ms"] as? [String: Double]
+                }
+                try await eventually("\(other)'s line") { otherLine()?["laidOut"] != nil }
+                if let swapped = main(otherLine()) { swapMain.append(swapped) }
+                try await hide()
+
+                // The same first letter, nothing typed after it.
+                try await suggestions()
+                let again = try XCTUnwrap(self.editor, "the field isn't being edited")
+                lines.removeAll()
+                again.insertText(String(word.first!), replacementRange: NSRange(location: NSNotFound, length: 0))
+                try await eventually("\(word.prefix(1))'s line") { laidOut(String(word.prefix(1))).first.flatMap { $0 } != nil }
+                paused.append(try XCTUnwrap(laidOut(String(word.prefix(1)))[0]))
+                try await hide()
+            }
+        }
+        Self.record("first letter from the suggestions (181 rows to 55-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)); answers in (fromSocket): first \(Self.say(firstIn)), third on \(Self.say(laterIn)); answer in to laid out: first \(Self.say(firstMain)), third on \(Self.say(laterMain)) (budget: the first letter's answer in to laid out, median, within 15 ms of the third on's; the answer's way in grows with its size in a debug build, as the fake core writes it and the launcher reads it)")
+        let say = { (all: [(wait: Double, take: Double, commit: Double)]) in
+            "waiting for the main thread \(Self.say(all.map { $0.wait })), the list taking it \(Self.say(all.map { $0.take })), to the frame committed \(Self.say(all.map { $0.commit }))"
+        }
+        Self.record("first letter's main-thread part: \(say(firstParts)); third on: \(say(laterParts))")
+        let hostsOf = { (ids: [String]) -> String in
+            let names = Set(ids.flatMap { hosts[$0]?.keys.map { $0 } ?? [] }).sorted()
+            return names.map { name in "\(name) \(Self.say(ids.compactMap { hosts[$0].map { $0[name] ?? 0 } }))" }.joined(separator: ", ")
+        }
+        Self.record("first letter's layout passes, by hosting view: \(hostsOf(firstIds)); third on: \(hostsOf(laterIds))")
+        let stepsOf = { (ids: [String]) -> String in
+            let split = ids.compactMap { id -> (Double, Double, Double)? in
+                guard let mark = marks[id], let committed = mark.committed, let step = steps[id], step[0] > 0, step[1] > 0
+                else { return nil }
+                return (step[0] - mark.taken, step[1] - step[0], committed - step[1])
+            }
+            return "the turn's rest \(Self.say(split.map { $0.0 })), updates before the commit \(Self.say(split.map { $0.1 })), the commit \(Self.say(split.map { $0.2 }))"
+        }
+        Self.record("results replaced by another letter's (every row in sight changes, none changes kind), answer in to laid out: \(Self.say(swapMain)); the first letter's \(Self.say(firstMain)), the third on's \(Self.say(laterMain))")
+        Self.record("first letter's frame, in steps: \(stepsOf(firstIds)); third on: \(stepsOf(laterIds))")
+        XCTAssertLessThan(Self.percentile(firstMain, 0.5), Self.percentile(laterMain, 0.5) + 15,
+                          "the first letter over budget: \(Self.say(firstMain)) against \(Self.say(laterMain))")
     }
 
     /// 500 rows scrolled a frame at a time, each frame laid out and drawn
@@ -337,6 +609,141 @@ extension PanelCoreTests {
         Self.record(String(format: "scrolling 500 rows: %@; %d of %d frames over %.2f ms (budget: 120 fps, at most 1 in 20 over)",
                            Self.say(times), over, times.count, frame))
         XCTAssertLessThanOrEqual(over, times.count / 20, "scrolling over budget: \(Self.say(times))")
+    }
+
+    /// The trace's lines (`OFFLANE_TRACE=launcher`) as JSON objects, from
+    /// what a sink kept.
+    static func traced(_ lines: [String]) -> [[String: Any]] {
+        lines.compactMap { line in
+            try? JSONSerialization.jsonObject(with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any]
+        }
+    }
+
+    /// The trace's scroll line: a list of 500 file rows scrolled by the
+    /// person (a step every 8 ms, down and back, about three seconds),
+    /// then left still; the line says the frames the display link fired
+    /// for and those it skipped. Said, not judged: what a runner's display
+    /// link does is the runner's.
+    func testBudgetTraceScrolling500FileRows() async throws {
+        try budgetsOnly()
+        let rows = (1...500).map { n in
+            Item(id: "file:/Users/test/Documents/Report \(n).pdf", source: "file", title: "Report \(n).pdf",
+                 subtitle: "~/Documents", actions: ["open", "reveal"])
+        }
+        _ = try prepare(FakeScenario(
+            name: "files", shown: .init(search: .init(sections: [ResultSection(heading: "Files", items: rows)]))))
+        var lines: [String] = []
+        joined.driver.search.trace = LauncherTrace(sink: { lines.append($0) })
+        try await connect()
+        controller.show()
+        try await eventually("500 rows") { self.titles.count == 500 }
+        drawNow()
+        let view = try XCTUnwrap(NativeListTests.find(ResultScrollView.self, in: controller.panel.contentView))
+        let bottom = max(0, (view.documentView?.frame.height ?? 0) - view.contentView.bounds.height)
+        var found: [[String: Any]] = []
+        for _ in 0..<3 {
+            lines.removeAll()
+            var y = 0.0
+            var step = 40.0
+            for _ in 0..<360 {
+                y += step
+                if y >= bottom || y <= 0 {
+                    y = min(max(y, 0), bottom)
+                    step = -step
+                }
+                view.contentView.scroll(to: CGPoint(x: 0, y: y))
+                view.reflectScrolledClipView(view.contentView)
+                try await Task.sleep(for: .milliseconds(8))
+            }
+            try await eventually("the scroll's line") { Self.traced(lines).contains { $0["what"] as? String == "scroll" } }
+            found.append(contentsOf: Self.traced(lines).filter { $0["what"] as? String == "scroll" })
+        }
+        let said = found.map { object -> String in
+            let frames = object["frames"] as? [String: Int] ?? [:]
+            let ms = (object["ms"] as? [String: Double])?["scrolled"] ?? 0
+            return String(format: "%d drawn, %d dropped in %.0f ms", frames["drawn"] ?? 0, frames["dropped"] ?? 0, ms)
+        }
+        Self.record("trace, scrolling 500 file rows (a step every 8 ms, about 3 s): \(said.joined(separator: "; ")); a line: \(lines.last ?? "none")")
+        XCTAssertEqual(found.count, 3, "a line for each scroll")
+        XCTAssertTrue(found.allSatisfy { $0["rows"] as? Int == 500 })
+    }
+
+    /// The trace's moments, with keys as macOS sends them: ⌘K on a row and
+    /// Esc closing it, ↵ opening a list view (Clipboard History) and a grid
+    /// view (Character Finder) and Esc back to the list, each from the key
+    /// to its first frame, 5 rounds. Said, with the median of each.
+    func testBudgetTraceMoments() async throws {
+        try budgetsOnly()
+        let list = try Self.pushed("19-list-view")
+        let grid = try Self.pushed("43-grid-characters")
+        let push = { (view: Contract.PushViewData) throws -> JSONValue in
+            try ["kind": "push", "viewId": .string(view.viewId), "view": JSONValue(encoding: view.view)]
+        }
+        let clipboard = Self.row("Clipboard History", "command")
+        let characters = Self.row("Character Finder", "command")
+        _ = try prepare(FakeScenario(
+            name: "moments",
+            searches: [
+                "clip": .init(sections: [ResultSection(heading: "Commands", items: [clipboard])]),
+                "char": .init(sections: [ResultSection(heading: "Commands", items: [characters])]),
+            ],
+            actions: [clipboard.id: [.init(id: "copy-deep-link", title: "Copy Deep Link", group: "main")]],
+            runs: [clipboard.id: [try push(list)], characters.id: [try push(grid)]]))
+        var lines: [String] = []
+        joined.driver.search.trace = LauncherTrace(sink: { lines.append($0) })
+        try await connect()
+        let moments = { (what: String) in Self.traced(lines).filter { $0["what"] as? String == what } }
+        let esc = { try self.send("\u{1b}", keyCode: 53, flags: []) }
+        let enter = { try self.send("\r", keyCode: 36, flags: []) }
+        for _ in 0..<5 {
+            controller.show()
+            try type("clip")
+            try await eventually("the row") { self.titles == ["Clipboard History"] }
+            try await Task.sleep(for: .milliseconds(100))
+            try send("k", keyCode: 40)
+            try await eventually("⌘K") { self.controller.actions.isOpen }
+            try await Task.sleep(for: .milliseconds(100))
+            try esc()
+            try await eventually("⌘K closed") { !self.controller.actions.isOpen }
+            try await Task.sleep(for: .milliseconds(100))
+            try enter()
+            try await eventually("the list view") { self.controller.views.top?.viewId == list.viewId }
+            try await Task.sleep(for: .milliseconds(100))
+            try esc()
+            try await eventually("back") { self.controller.views.top == nil }
+            try await Task.sleep(for: .milliseconds(100))
+            controller.hide()
+            try await eventually("hidden") { !self.controller.panel.isVisible }
+
+            controller.show()
+            try type("char")
+            try await eventually("the row") { self.titles == ["Character Finder"] }
+            try await Task.sleep(for: .milliseconds(100))
+            try enter()
+            try await eventually("the grid view") { self.controller.views.top?.viewId == grid.viewId }
+            try await Task.sleep(for: .milliseconds(100))
+            try esc()
+            try await eventually("back") { self.controller.views.top == nil }
+            try await Task.sleep(for: .milliseconds(100))
+            controller.hide()
+            try await eventually("hidden") { !self.controller.panel.isVisible }
+        }
+        let times = { (what: String, of: String) -> [Double] in
+            moments(what).filter { $0["of"] as? String == of }.compactMap { ($0["ms"] as? [String: Double])?["firstFrame"] }
+        }
+        let listTitle = "Search Snippets"
+        let gridTitle = "Character Finder"
+        let opened = times("actions", "⌘K")
+        let closed = times("back", "⌘K")
+        let listOpened = times("view", listTitle)
+        let gridOpened = times("view", gridTitle)
+        let back = times("back", listTitle) + times("back", gridTitle)
+        Self.record("trace, key to first frame: ⌘K opened \(Self.say(opened)); ⌘K closed (Esc) \(Self.say(closed)); a list view (\(listTitle)) \(Self.say(listOpened)); a grid view (\(gridTitle)) \(Self.say(gridOpened)); Esc back to the list \(Self.say(back)); a line: \(lines.first { $0.contains(#""what":"view""#) } ?? "none")")
+        XCTAssertEqual(opened.count, 5, "a line for each ⌘K")
+        XCTAssertEqual(closed.count, 5, "a line for each ⌘K closed")
+        XCTAssertEqual(listOpened.count, 5, "a line for each list view")
+        XCTAssertEqual(gridOpened.count, 5, "a line for each grid view")
+        XCTAssertEqual(back.count, 10, "a line for each Esc back")
     }
 }
 #endif

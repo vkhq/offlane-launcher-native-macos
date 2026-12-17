@@ -12,68 +12,107 @@ import SwiftUI
 struct RowPicture: View {
     let picture: RowLook.Picture
 
+    /// One view, whatever the picture: a tile's paint, one canvas drawing
+    /// the rest of what the picture has (the tile's light, its marks, a
+    /// line icon, an app's or file's icon), and a copied sample or a swatch
+    /// drawn live over it (nothing otherwise). A row whose picture changes kind (the
+    /// suggestions' tiles to a letter's apps) draws its canvas again and
+    /// builds no view anew; a canvas is one drawing, where layers of shapes
+    /// were each a view to bring up to date.
     var body: some View {
-        let tile = Look.tile
-        switch picture {
-        case .appIcon(let key):
-            AppIcon(key: key)
-                .frame(width: Look.appIcon, height: Look.appIcon)
-                .padding(-Look.appIconOutset)
-        case .clipSample(let image, let colour):
-            ClipSample(image: image, colour: colour)
-        case .swatch(let ground, let text):
-            CalcSwatch(ground: ground, text: text)
-        case .tile(let group, let id):
-            if let art = ArtStore.shared?.row(group, id) { TileView(art: art) } else { Color.clear.frame(width: tile, height: tile) }
-        case .lineIcon(let name, let tile):
-            TileBackground(tile: tile) {
-                LineIcon(name: name, size: Look.tileIcon, lineWidth: RowIconLine.width)
-            }
-        }
-    }
-}
-
-/// RowIcon's line icons: `strokeWidth={2.4}` on their 24-unit grid.
-enum RowIconLine {
-    static let width = Double(Tokens.BorderWidth.px2) * 1.2
-}
-
-/// A row picture from art.json on its tile: the tile's gradient, the marks
-/// in their tones, and a badge, on the 22-unit grid.
-struct TileView: View {
-    let art: Art.RowArt
-
-    var body: some View {
-        TileBackground(tile: art.tile) {
-            TileMarks(art: art)
-        }
-    }
-}
-
-/// A tile (RowIcon's tileClass): 22 pt, a continuous 6 pt corner, its
-/// gradient top to bottom (or its one fill), lit as an app's icon is
-/// (--shadow-launcher-tile: a line of light along its top and a faint
-/// ring inside); `none` is bare.
-struct TileBackground<Content: View>: View {
-    let tile: String
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        let size = Look.tile
-        let shape = RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
-        let style = ArtStore.shared?.tiles[tile]
+        let face = RowFace(picture)
         ZStack {
-            if let fill = Self.fill(style) {
-                shape.fill(fill)
-                TileLight(shape: shape)
-            }
-            content()
+            // The tile's paint as a shape's fill: its gradients are in
+            // Display P3, which a canvas would bring into sRGB.
+            RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
+                .fill(TileDrawing.paint(face.tile) ?? AnyShapeStyle(Color.clear))
+            RowDrawing(face: face)
+            LivePicture(picture: picture)
         }
-        .frame(width: size, height: size)
+        .frame(width: Look.tile, height: Look.tile)
+    }
+}
+
+/// `RowPicture`'s canvas: a tile, a line icon on its tile and an app's
+/// icon, in one drawing, on the app icon's box (the tile inset in it by
+/// the icon's outset). An app's or file's icon is watched as `AppIcon`
+/// watches it: only its own key's slot, asked for while it shows.
+struct RowDrawing: View {
+    let face: RowFace
+    @ObservedObject private var slot: IconSlot
+
+    init(face: RowFace) {
+        self.face = face
+        _slot = ObservedObject(wrappedValue: face.app.map { IconStore.shared.slot($0) } ?? IconSlot.none)
     }
 
-    /// The tile's paint: its gradient, or its one fill.
-    static func fill(_ style: Art.TileStyle?) -> AnyShapeStyle? {
+    var body: some View {
+        let key = face.app
+        let icon = key.flatMap { slot.image ?? IconStore.shared.fileIcon($0) }.map { Image(nsImage: $0).interpolation(.high) }
+        let tile = TileDrawing(tile: face.tile, art: face.art)
+        let line = face.line.map { LineDrawing(name: $0, lineWidth: RowIconLine.width) }
+        let inset = Look.appIconOutset
+        let side = Look.tile
+        let iconSide = Look.tileIcon
+        Canvas { context, size in
+            var onTile = context
+            onTile.translateBy(x: inset, y: inset)
+            tile.draw(in: &onTile, side: side)
+            if let line {
+                var place = onTile
+                place.translateBy(x: (side - iconSide) / 2, y: (side - iconSide) / 2)
+                line.draw(in: &place, side: iconSide)
+            }
+            if let icon { context.draw(icon, in: CGRect(origin: .zero, size: size)) }
+        }
+        .frame(width: Look.appIcon, height: Look.appIcon)
+        .padding(-inset)
+        .accessibilityHidden(true)
+        .onAppear { if let key { IconStore.shared.appeared(key) } }
+        .onDisappear { if let key { IconStore.shared.gone(key) } }
+        .onChange(of: key) { old, new in
+            if let old { IconStore.shared.gone(old) }
+            if let new { IconStore.shared.appeared(new) }
+        }
+    }
+}
+
+/// A tile as a drawing, over its paint (`paint`, the gradient top to
+/// bottom or its one fill): its light (--shadow-launcher-tile: the line
+/// along the top, the ring inside), where it has paint, and its marks and
+/// badge on the art's grid. Nothing for no tile.
+struct TileDrawing {
+    private var lit = false
+    private var marks: [(Path, GraphicsContext.Shading, Double?)] = []
+    private var badge: (spec: Art.Badge, path: Path)?
+    private var grid: Double
+
+    @MainActor
+    init(tile: String?, art: Art.RowArt?) {
+        let all = ArtStore.shared
+        lit = Self.paint(tile) != nil
+        grid = all?.tile.viewBox[2] ?? Tokens.Spacing.s5_5
+        guard let art else { return }
+        let cut = all?.tiles[art.tile]?.cut ?? Tokens.Color.white
+        marks = art.marks.map { mark in
+            let shading: GraphicsContext.Shading
+            switch all?.tones[mark.tone] {
+            case .shade?: shading = Self.shade(all)
+            case .color(let color)?: shading = .color(color.color)
+            case .cut?, nil: shading = .color(cut.color)
+            }
+            return (ArtStore.path(mark.path), shading, mark.lineWidth)
+        }
+        if let spec = all?.badge, let name = art.badge, let path = spec.paths[name] {
+            badge = (spec, ArtStore.path(path))
+        }
+    }
+
+    /// A tile's paint: its gradient top to bottom, or its one fill; nil for
+    /// none.
+    @MainActor
+    static func paint(_ tile: String?) -> AnyShapeStyle? {
+        let style = tile.flatMap { ArtStore.shared?.tiles[$0] }
         if let stops = style?.gradient?.stops, !stops.isEmpty {
             return AnyShapeStyle(LinearGradient(
                 stops: stops.map { Gradient.Stop(color: $0.color.color, location: $0.location) },
@@ -81,78 +120,6 @@ struct TileBackground<Content: View>: View {
         }
         if let fill = style?.fill { return AnyShapeStyle(fill.color) }
         return nil
-    }
-}
-
-/// --shadow-launcher-tile drawn inside a tile: each inset layer as a line
-/// along the edge it lights (a y offset lights the top; a spread rings it).
-struct TileLight<S: InsettableShape>: View {
-    let shape: S
-
-    var body: some View {
-        ZStack {
-            ForEach(Array(Tokens.Launcher.Shadow.tile.enumerated()), id: \.offset) { _, layer in
-                if layer.spread > 0 {
-                    shape.strokeBorder(layer.color.color, lineWidth: layer.spread)
-                } else if layer.y > 0 {
-                    // The light along the top: the shape's own edge, moved
-                    // down by the offset, showing only above the shape moved.
-                    shape.fill(layer.color.color)
-                        .mask(
-                            ZStack {
-                                shape.fill(Color.black)
-                                shape.fill(Color.black).offset(y: layer.y).blendMode(.destinationOut)
-                            }
-                            .compositingGroup()
-                        )
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-/// A row picture's marks and badge, drawn as RowIcon's SVG is.
-struct TileMarks: View {
-    let art: Art.RowArt
-
-    var body: some View {
-        let all = ArtStore.shared
-        let cut = all?.tiles[art.tile]?.cut ?? Tokens.Color.white
-        let marks = art.marks.map { mark -> (Path, GraphicsContext.Shading, Double?) in
-            let path = ArtStore.path(mark.path)
-            let shading: GraphicsContext.Shading
-            switch all?.tones[mark.tone] {
-            case .shade?: shading = Self.shade(all)
-            case .color(let color)?: shading = .color(color.color)
-            case .cut?, nil: shading = .color(cut.color)
-            }
-            return (path, shading, mark.lineWidth)
-        }
-        let spec = all?.badge
-        let badgePath = art.badge.flatMap { spec?.paths[$0] }.map { ArtStore.path($0) }
-        let grid = all?.tile.viewBox[2] ?? Tokens.Spacing.s5_5
-        Canvas { context, size in
-            context.scaleBy(x: size.width / grid, y: size.height / grid)
-            for (path, shading, line) in marks {
-                if let line {
-                    context.stroke(path, with: shading, style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
-                } else {
-                    context.fill(path, with: shading)
-                }
-            }
-            if let spec, let path = badgePath {
-                var place = context
-                place.translateBy(x: spec.center[0], y: spec.center[1])
-                let r = spec.radius
-                place.fill(Path(ellipseIn: CGRect(x: -r, y: -r, width: 2 * r, height: 2 * r)), with: .color(spec.fill.color))
-                place.stroke(
-                    path, with: .color(spec.stroke.color),
-                    style: StrokeStyle(lineWidth: spec.lineWidth, lineCap: .round, lineJoin: .round)
-                )
-            }
-        }
     }
 
     /// White as the reference paints it: #fff to #dedee3 down the grid.
@@ -164,6 +131,127 @@ struct TileMarks: View {
             startPoint: CGPoint(x: shade.x1, y: shade.y1), endPoint: CGPoint(x: shade.x2, y: shade.y2)
         )
     }
+
+    func draw(in context: inout GraphicsContext, side: CGFloat) {
+        let box = CGRect(x: 0, y: 0, width: side, height: side)
+        let shape = RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
+        let outline = shape.path(in: box)
+        if lit {
+            for layer in Tokens.Launcher.Shadow.tile {
+                if layer.spread > 0 {
+                    context.stroke(
+                        shape.inset(by: layer.spread / 2).path(in: box), with: .color(layer.color.color),
+                        lineWidth: layer.spread)
+                } else if layer.y > 0 {
+                    // The light along the top: the edge showing above the
+                    // shape moved down by the offset.
+                    context.drawLayer { light in
+                        light.fill(outline, with: .color(layer.color.color))
+                        light.blendMode = .destinationOut
+                        light.fill(outline.offsetBy(dx: 0, dy: layer.y), with: .color(.black))
+                    }
+                }
+            }
+        }
+        guard !marks.isEmpty || badge != nil else { return }
+        var grid = context
+        grid.scaleBy(x: side / self.grid, y: side / self.grid)
+        for (path, shading, line) in marks {
+            if let line {
+                grid.stroke(path, with: shading, style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
+            } else {
+                grid.fill(path, with: shading)
+            }
+        }
+        if let badge {
+            let (spec, path) = badge
+            var place = grid
+            place.translateBy(x: spec.center[0], y: spec.center[1])
+            let r = spec.radius
+            place.fill(Path(ellipseIn: CGRect(x: -r, y: -r, width: 2 * r, height: 2 * r)), with: .color(spec.fill.color))
+            place.stroke(
+                path, with: .color(spec.stroke.color),
+                style: StrokeStyle(lineWidth: spec.lineWidth, lineCap: .round, lineJoin: .round))
+        }
+    }
+}
+
+/// What each of `RowPicture`'s layers draws for a picture.
+struct RowFace {
+    var tile: String?
+    var art: Art.RowArt?
+    var line: String?
+    var app: String?
+
+    @MainActor
+    init(_ picture: RowLook.Picture) {
+        switch picture {
+        case .tile(let group, let id):
+            art = ArtStore.shared?.row(group, id)
+            tile = art?.tile
+        case .lineIcon(let name, let tile):
+            line = name
+            self.tile = tile
+        case .appIcon(let key):
+            app = key
+        case .clipSample, .swatch:
+            break
+        }
+    }
+}
+
+/// A copied picture's sample or a calculation's swatch, drawn live (they
+/// are the core's data, not the launcher's art).
+struct LivePicture: View {
+    let picture: RowLook.Picture
+
+    var body: some View {
+        switch picture {
+        case .clipSample(let image, let colour): ClipSample(image: image, colour: colour)
+        case .swatch(let ground, let text): CalcSwatch(ground: ground, text: text)
+        default: EmptyView()
+        }
+    }
+}
+
+/// Draws a results row once, off screen, while the suggestions show, so
+/// the first letter's rows find what they use ready: the row's fonts laid
+/// out in each of its styles, an app's icon and a tile drawn through the
+/// same views, the icon store's slot made.
+@MainActor
+enum RowWarmer {
+    private static var done: Set<CGFloat> = []
+
+    static func warm(scale: CGFloat) {
+        guard !done.contains(scale), ArtStore.shared != nil else { return }
+        done.insert(scale)
+        DispatchQueue.main.async {
+            let rows = VStack(spacing: 0) {
+                ForEach(Self.samples) { item in
+                    ResultRow(item: item, index: 0, active: item.id == Self.samples[0].id, numbers: false, aliases: ["warm": "w"])
+                }
+            }
+            .frame(width: Look.panelWidth)
+            .environment(\.colorScheme, .dark)
+            let renderer = ImageRenderer(content: rows)
+            renderer.scale = scale
+            _ = renderer.cgImage
+        }
+    }
+
+    /// A row of each kind a first letter brings: an app (title and kind), a
+    /// file (title and its folder), a command with an alias, a link.
+    static let samples: [Item] = [
+        Item(id: "app:/System/Applications/Calculator.app", source: "app", title: "Calculator"),
+        Item(id: "file:/warm.txt", source: "file", title: "warm.txt", subtitle: "~/Documents"),
+        Item(id: "warm", source: "command", title: "Warm", subtitle: "Offlane"),
+        Item(id: "quicklink:warm", source: "quicklink", title: "Search", subtitle: "Web"),
+    ]
+}
+
+/// RowIcon's line icons: `strokeWidth={2.4}` on their 24-unit grid.
+enum RowIconLine {
+    static let width = Double(Tokens.BorderWidth.px2) * 1.2
 }
 
 /// A copied picture's thumbnail, or a colour's swatch, in a tile's place:
@@ -248,6 +336,8 @@ struct AppIcon: View {
 @MainActor
 final class IconSlot: ObservableObject {
     @Published fileprivate(set) var image: NSImage?
+    /// The slot a picture that isn't an icon watches: never changes.
+    static let none = IconSlot()
 }
 
 /// Icons by path, kept until the file changes.

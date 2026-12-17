@@ -11,10 +11,31 @@ import type { NumberStyle } from './calc/numbers';
 import { FORGET_DISPLAYS_COMMAND, SAVE_DISPLAYS_COMMAND } from './displays';
 import { MENU_SEARCH_COMMAND, menuIdOf } from './menus';
 import { PICK_COLOUR_COMMAND, RECENT_COLOURS_COMMAND } from './colourSampler';
+import { isScreenTextId, SCREEN_TEXT_COMMAND } from './screenText';
+import { CAPTURE_COMMANDS } from '../capture/types';
+import { RECORD_COMMANDS } from '../capture/recording';
+import { SAVE_FOLDER_NAME } from '../saveFolder';
+import {
+  isSaidId,
+  SAID_ACTIONS,
+  SEARCH_RECORDINGS_COMMAND,
+} from '../recordings/said';
+import { isQrId, QR_CODE_COMMAND, WIFI_QR_COMMAND } from './qrCode';
+import { READ_ALOUD_COMMANDS } from './readAloud';
+import { isQuickAddId, QUICK_ADD_COMMAND } from './quickAdd';
+import { AGENDA_COMMAND, isAgendaId } from '../agenda/screens';
+import { TODAY_COMMAND } from '../agenda/todayRows';
 import { IDLE_CLOSER_COMMAND } from './idleCloser';
 import { WORK_SESSION_COMMANDS } from './workSessions';
 import { SHELF_COMMANDS } from './shelf';
+import {
+  PROJECT_ACTIONS,
+  PROJECT_COMMANDS,
+  projectActionTitle,
+  projectOfItem,
+} from '../projects/launcher';
 import { EDGE_TRAY_COMMANDS } from './edgeTray';
+import { FOLDER_COMMANDS } from '../folder/launcherCommands';
 import {
   MUTE_MICS_COMMAND,
   NEXT_OUTPUT_COMMAND,
@@ -33,7 +54,15 @@ import { PERMISSION_CHECK_COMMANDS } from './permissionCheck';
 import { BRIGHTER_DISPLAY_COMMAND, DIMMER_DISPLAY_COMMAND } from './brightness';
 import type { ColourFormat } from './calc/colour';
 import { CALC_ANSWER_ID, type CalcAnswer, checkAnswer } from './calc/types';
-import { CLIP_IMAGE_TOOLS, clipIdOf, PASTE_PLAIN_COMMAND } from './clipboard';
+import {
+  CLIP_IMAGE_TOOLS,
+  clipIdOf,
+  PASTE_PLAIN_COMMAND,
+  RESHAPE_COMMAND,
+  reshapeIdOfItem,
+} from './clipboard';
+import type { ReshapeId } from '../text/reshape';
+import { IN_ORDER_COMMANDS, isJoinWith, NOT_LINKED } from './clipboard/inOrder';
 import {
   ALL_CAPTURE_TOOLS,
   CAPTURE_ACTIONS,
@@ -56,11 +85,20 @@ import { CHOICE_ID } from './launch';
 import { checkArgs, QUICKLINK_ACTIONS, quicklinkIdOf } from './quicklinks';
 import { isLibraryId } from './quicklinks-library';
 import { NEW_TIMER_ID } from './timers';
+import { phraseRowOf } from './systemPhrases';
+import { checkStop } from './dial';
+import { isProcessItemId, PROCESS_ACTIONS } from './processRows';
 import { AUTOMATION_REFUSED_ID, SYSTEM_COMMANDS } from './systemCommands';
+import {
+  COMMON_FOLDER_ACTIONS,
+  type CommonFolder,
+  commonFolderOf,
+} from './commonFolders';
 import { isSettingId } from './settingsPanes';
 import { SCRIPT_ACTIONS, scriptFallbackIdOf, scriptIdOf } from './scripts';
 import { SNIPPET_ACTIONS, snippetIdOf } from './snippets';
 import { PAD_ACTIONS, padIdOf } from './pad';
+import { RECIPE_ACTIONS, recipeIdOfItem } from '../recipes/launcher';
 import { WINDOW_COMMANDS, WINDOW_MORE_COMMANDS } from '../windows/commands';
 import { windowSetOf } from '../windows/saved';
 import {
@@ -95,9 +133,11 @@ export const APP_COMMANDS = [
   },
   {
     id: 'command:show-save-folder',
-    title: 'Show Save Folder',
-    keywords: ['downloads', 'output', 'finder', 'reveal'],
+    title: `Show ${SAVE_FOLDER_NAME}`,
+    // Its old name still finds it.
+    keywords: ['downloads', 'output', 'finder', 'reveal', 'save folder'],
   },
+  ...FOLDER_COMMANDS,
   {
     id: 'command:pause-downloads',
     title: 'Pause All Downloads',
@@ -164,6 +204,8 @@ export const APP_COMMANDS = [
     keywords: ['copied', 'copy', 'paste', 'pasteboard'],
   },
   PASTE_PLAIN_COMMAND,
+  ...IN_ORDER_COMMANDS,
+  RESHAPE_COMMAND,
   TRANSLATE_COMMAND,
   CHARACTER_FINDER_COMMAND,
   SCREENSHOT_FINDER_COMMAND,
@@ -173,9 +215,20 @@ export const APP_COMMANDS = [
   MENU_SEARCH_COMMAND,
   PICK_COLOUR_COMMAND,
   RECENT_COLOURS_COMMAND,
+  SCREEN_TEXT_COMMAND,
+  ...CAPTURE_COMMANDS,
+  ...RECORD_COMMANDS,
+  SEARCH_RECORDINGS_COMMAND,
+  QR_CODE_COMMAND,
+  WIFI_QR_COMMAND,
+  ...READ_ALOUD_COMMANDS,
+  QUICK_ADD_COMMAND,
+  AGENDA_COMMAND,
+  TODAY_COMMAND,
   IDLE_CLOSER_COMMAND,
   ...WORK_SESSION_COMMANDS,
   ...SHELF_COMMANDS,
+  ...PROJECT_COMMANDS,
   ...EDGE_TRAY_COMMANDS,
   NEXT_OUTPUT_COMMAND,
   SOUND_OUTPUTS_COMMAND,
@@ -283,6 +336,10 @@ export const APP_COMMANDS = [
 
 export type CommandId = (typeof APP_COMMANDS)[number]['id'];
 
+/** The kinds of item a run names: a row's source, or one of the folders
+ *  everyone has, which is drawn as a file row but kept as apps are. */
+export type CheckedKind = Source | 'folder';
+
 /** What can be done to each kind of item, the first being what ↵ does. */
 export const ITEM_ACTIONS = {
   tool: [
@@ -349,6 +406,9 @@ export const ITEM_ACTIONS = {
     'set-alias',
     'set-hotkey',
     'copy-deep-link',
+    'pin',
+    'unpin',
+    'hide-item',
     'reset-ranking',
   ],
   fallback: ['open'],
@@ -375,10 +435,16 @@ export const ITEM_ACTIONS = {
     'copy-clip',
     'open-link',
     'download-video',
+    'show-qr-code',
+    'read-aloud',
     'pin',
     'unpin',
     'delete-clip',
     'delete-all-clips',
+    'pick-clip',
+    'paste-in-order',
+    'paste-together',
+    'reshape-clip',
   ],
   snippet: SNIPPET_ACTIONS,
   script: SCRIPT_ACTIONS,
@@ -464,16 +530,59 @@ export const ITEM_ACTIONS = {
   // A journey typed in the search shows its travel time in a view, whose
   // row copies it; either opens it in Maps.
   travel: ['show-travel-time', 'copy-travel-time', 'open-in-maps'],
+  // What Copy Text from Screen found: a link is opened or copied, other
+  // text only copied; the row that asks for Screen Recording only asks.
+  'screen-code': ['open-link', 'copy-screen-text', 'allow-screen-recording'],
+  // A QR code made: its picture copied or saved, and its text copied.
+  'qr-code': ['copy-qr-code', 'save-qr-code', 'copy-qr-text'],
   // A Pad page opens in Pad; its text can be copied, or it put in the bin.
   pad: PAD_ACTIONS,
-} as const satisfies Record<Source, readonly ActionId[]>;
+  // One of the folders everyone has, offered by name (commonFolders.ts):
+  // a file row's actions, but never Move to Trash, and kept as apps are.
+  folder: COMMON_FOLDER_ACTIONS,
+  // A row offered for a phrase: each offers only what fits it, as its
+  // feature says. None has a hotkey or a link: it is for what was typed.
+  // A row of Reshape Text: its result is pasted, or copied.
+  reshape: ['paste-reshaped', 'copy-reshaped'],
+  phrase: [
+    'run',
+    'stay-awake',
+    'stay-awake-screen-off',
+    'let-sleep',
+    'copy-free-port',
+    // An answer row's value, as the calculator's is copied.
+    'copy-result',
+  ],
+  // A process in one of the lists of the Mac's commands: each offers only
+  // what fits it, as its list says. None has a hotkey or a link, and only
+  // a press in the panel ends one.
+  process: PROCESS_ACTIONS,
+  // A kept recipe: ↵ runs it on the files held, or Finder's selection.
+  recipe: RECIPE_ACTIONS,
+  // A project opens, or is switched to; a part of one only opens.
+  project: PROJECT_ACTIONS,
+  // Quick Add's rows: what was typed is added, and what was added undone.
+  'quick-add': ['add', 'undo'],
+  // A passage found in a recording: ↵ opens it at that moment.
+  said: SAID_ACTIONS,
+  // An event: ↵ joins its call, where it has one.
+  agenda: [
+    'join-call',
+    'record-meeting',
+    'allow-calendar',
+    'tick-off',
+    'move-to-tomorrow',
+    'focus-on-this',
+    'allow-reminders',
+  ],
+} as const satisfies Record<CheckedKind, readonly ActionId[]>;
 
 /**
  * What ⌘↵ does to each kind of item, if anything. Not simply the second
  * action: for a command that would be Reset Ranking, which a shortcut
  * shouldn't do by surprise.
  */
-export const SECONDARY_ACTION: Record<Source, ActionId | null> = {
+export const SECONDARY_ACTION: Record<CheckedKind, ActionId | null> = {
   tool: 'open-background',
   command: null,
   app: 'reveal',
@@ -502,7 +611,20 @@ export const SECONDARY_ACTION: Record<Source, ActionId | null> = {
   'window-layout': null,
   window: null,
   travel: 'open-in-maps',
+  'screen-code': 'copy-screen-text',
+  'qr-code': 'save-qr-code',
   pad: 'copy-pad-page',
+  folder: 'reveal',
+  // Don't Sleep's dial: the screen may turn off meanwhile.
+  phrase: 'stay-awake-screen-off',
+  recipe: null,
+  project: 'edit',
+  reshape: 'copy-reshaped',
+  // What ⌘↵ does is each list's own to say, in its footer.
+  process: null,
+  'quick-add': null,
+  said: null,
+  agenda: 'record-meeting',
 };
 
 /** What ⌘↵ does to an item, if it has that action: a run's row offers only
@@ -567,6 +689,13 @@ const ACTION_TITLES: Record<ActionId, string> = {
   'save-elsewhere': 'Run and Save Elsewhere',
   'delete-clip': 'Delete',
   'delete-all-clips': 'Delete All',
+  'pick-clip': 'Add to Paste in Order',
+  'paste-in-order': 'Paste in Order',
+  // The clipboard view names each by how it joins them.
+  'paste-together': 'Paste All Together',
+  'reshape-clip': 'Reshape…',
+  'paste-reshaped': 'Paste',
+  'copy-reshaped': 'Copy to Clipboard',
   'insert-snippet': 'Paste Snippet',
   'copy-snippet': 'Copy to Clipboard',
   'edit-snippet': 'Edit Snippet',
@@ -612,6 +741,36 @@ const ACTION_TITLES: Record<ActionId, string> = {
   'open-pad-page': 'Open in Pad',
   'copy-pad-page': 'Copy Text',
   'delete-pad-page': 'Move to Bin',
+  'stay-awake': 'Stay Awake',
+  'stay-awake-screen-off': 'Screen May Turn Off',
+  'let-sleep': 'Let the Mac Sleep',
+  'copy-screen-text': 'Copy to Clipboard',
+  'show-qr-code': 'Show as QR Code',
+  'copy-qr-code': 'Copy Picture',
+  'save-qr-code': 'Save as PNG',
+  'copy-qr-text': 'Copy Text',
+  'read-aloud': 'Read Aloud',
+  'end-process': 'End Process',
+  'force-end-process': 'Force End',
+  'end-parent': 'End What Starts It',
+  'open-local': 'Open in Browser',
+  'copy-address': 'Copy Address',
+  'copy-free-port': 'Copy Port',
+  'copy-pid': 'Copy Process ID',
+  'stay-awake-until': 'Don’t Sleep Until It Ends',
+  'switch-to-app': 'Switch to App',
+  'open-airplay-setting': 'Open AirPlay Settings',
+  'open-activity-board': 'Open Activity Board',
+  'open-moment': 'Play from Here',
+  'leave-out': 'Leave Out of Search',
+  'show-more': 'Show More',
+  'join-call': 'Join Call',
+  'record-meeting': 'Record This Meeting',
+  'allow-calendar': 'Allow Calendar',
+  'tick-off': 'Tick Off',
+  'move-to-tomorrow': 'Move to Tomorrow',
+  'focus-on-this': 'Focus on This',
+  'allow-reminders': 'Allow Reminders',
 };
 
 /** The actions that copy an answer that is a colour, and the format each
@@ -679,6 +838,8 @@ const ACTION_KEYWORDS: Partial<Record<ActionId, string[]>> = {
   'copy-clip': ['clipboard'],
   'copy-snippet': ['clipboard'],
   'paste-clip': ['insert'],
+  'pick-clip': ['paste in order', 'queue', 'sequence'],
+  'reshape-clip': ['uppercase', 'lowercase', 'sort', 'json', 'base64'],
   'insert-snippet': ['paste'],
   'delete-clip': ['remove', 'forget'],
   'delete-all-clips': ['remove', 'clear', 'forget'],
@@ -713,6 +874,19 @@ const ACTION_KEYWORDS: Partial<Record<ActionId, string[]>> = {
   'lay-out-window': ['resize', 'half', 'tile', 'position'],
   'allow-screen-recording': ['permission', 'system settings', 'pictures'],
   undo: ['trash', 'delete', 'remove'],
+  'stay-awake': ['keep awake', 'caffeinate', 'no sleep'],
+  'stay-awake-screen-off': ['display', 'dim', 'screen off'],
+  'let-sleep': ['stop', 'allow sleep'],
+  'end-process': ['kill', 'quit', 'stop'],
+  'force-end-process': ['kill', 'force quit', 'stuck'],
+  'end-parent': ['kill', 'for good', 'watcher'],
+  'open-local': ['localhost', 'browser', 'web'],
+  'copy-address': ['url', 'localhost', 'clipboard'],
+  'copy-pid': ['pid', 'number', 'clipboard'],
+  'stay-awake-until': ['caffeinate', 'keep awake', 'no sleep'],
+  'switch-to-app': ['show', 'front', 'focus'],
+  'open-airplay-setting': ['system settings', 'receiver'],
+  'open-activity-board': ['graphs', 'history', 'monitor'],
 };
 
 /** The order of the ⌘K panel's groups. */
@@ -761,9 +935,16 @@ function groupOf(
 /** An action's name, as the footer and the ⌘K panel show it: Open is
  *  "Open Application" on an app, just that on a file, and what it opens on a
  *  row offered for what was noticed. */
-export const actionTitle = (action: ActionId, source?: Source, itemId = '') => {
+export const actionTitle = (
+  action: ActionId,
+  source?: CheckedKind,
+  itemId = '',
+) => {
   if (action === 'open' && source === 'app') return 'Open Application';
-  if (action === 'open' && (source === 'file' || source === 'output')) {
+  if (
+    action === 'open' &&
+    (source === 'file' || source === 'output' || source === 'folder')
+  ) {
     return 'Open';
   }
   if (action === 'open' && source === 'quicklink') return 'Open Quicklink';
@@ -773,12 +954,17 @@ export const actionTitle = (action: ActionId, source?: Source, itemId = '') => {
   }
   if (action === 'open' && source === 'run') return 'Open';
   if (action === 'run' && source === 'translate-pair') return 'Translate';
+  if (action === 'run' && source === 'recipe') return 'Run Recipe';
+  const projectTitle =
+    source === 'project' ? projectActionTitle(action, itemId) : null;
+  if (projectTitle) return projectTitle;
   // A saved layout lays out every window, and is deleted as a layout.
   if (source === 'window-layout' && windowSetOf(itemId)?.kind === 'layout') {
     if (action === 'run') return 'Apply Layout';
     if (action === 'delete-window-set') return 'Delete Layout';
   }
   if (action === 'open' && source === 'hint') return 'Turn On';
+  if (action === 'run' && source === 'phrase') return 'Open';
   if (action === 'reveal' && (source === 'run' || source === 'capture')) {
     return 'Show in Finder';
   }
@@ -811,6 +997,9 @@ export type CheckedItem =
   | { kind: 'command'; itemId: CommandId; id: CommandId }
   | { kind: 'app'; itemId: string }
   | { kind: 'file'; itemId: string }
+  /** One of the folders everyone has, by its own id ("folder:downloads"),
+   *  never its path. */
+  | { kind: 'folder'; itemId: string; folder: CommonFolder }
   | { kind: 'setting'; itemId: string }
   | { kind: 'fallback'; itemId: string }
   | { kind: 'context'; itemId: string }
@@ -846,7 +1035,29 @@ export type CheckedItem =
    *  done to one, handed out while its view is open. */
   | { kind: 'window'; itemId: string }
   /** The journey typed in the search, or the row of its view. */
-  | { kind: 'travel'; itemId: string };
+  | { kind: 'travel'; itemId: string }
+  /** A row offered for a phrase this show, by its card and its row. */
+  | { kind: 'phrase'; itemId: string; card: string; row: string }
+  /** A row of what Copy Text from Screen found, while main has it. */
+  | { kind: 'screen-code'; itemId: string }
+  /** The QR code shown, while main has it. */
+  | { kind: 'qr-code'; itemId: string }
+  /** A row of Reshape Text, by the reshape's id, while its view is open. */
+  | { kind: 'reshape'; itemId: string; id: ReshapeId }
+  /** A process in one of the lists of the Mac's commands, by the random
+   *  id it was handed out under this show. */
+  | { kind: 'process'; itemId: string }
+  /** A kept recipe, by its random id: one main still keeps. */
+  | { kind: 'recipe'; itemId: string; id: string }
+  /** A kept project by its random id, or one of its files or links while
+   *  it is open: one main still keeps. */
+  | { kind: 'project'; itemId: string; id: string }
+  /** A row of Quick Add's view, while it is open. */
+  | { kind: 'quick-add'; itemId: string }
+  /** A row of Search Recordings, while main has it out. */
+  | { kind: 'said'; itemId: string }
+  /** A row of the Agenda, while main has it out. */
+  | { kind: 'agenda'; itemId: string };
 
 /** A run request that passed the checks. */
 export type CheckedRun = CheckedItem & {
@@ -863,6 +1074,8 @@ export type CheckedRun = CheckedItem & {
   args?: Record<string, string>;
   /** For a run's row: which of the files it made. */
   index?: number;
+  /** For a row with a dial: the stop chosen, by its place. */
+  stop?: number;
 };
 
 const TOOL_ID = /^tool:([a-z0-9-]{1,64})$/;
@@ -893,6 +1106,10 @@ export function checkItemId(
   if (itemId.startsWith('file:') || itemId.startsWith('output:')) {
     return known.has(itemId) ? { kind: 'file', itemId } : null;
   }
+  // A folder everyone has: one of a fixed few, so any show may name it, as
+  // a hotkey or a link does. Whether it is on this Mac is asked as it runs.
+  const folder = commonFolderOf(itemId);
+  if (folder) return { kind: 'folder', itemId, folder };
   if (isSettingId(itemId)) return { kind: 'setting', itemId };
   // An option inside a pane: one main holds, read from the Mac's own files.
   if (itemId.startsWith('setting:')) {
@@ -944,6 +1161,11 @@ export function checkItemId(
   if (clip !== null) {
     return known.has(itemId) ? { kind: 'clip', itemId, id: clip } : null;
   }
+  // A row of Reshape Text: one main listed for the view open now.
+  const reshaped = reshapeIdOfItem(itemId);
+  if (reshaped !== null) {
+    return known.has(itemId) ? { kind: 'reshape', itemId, id: reshaped } : null;
+  }
   // A snippet, by its random id: one main listed this show.
   const snippet = snippetIdOf(itemId);
   if (snippet !== null) {
@@ -960,9 +1182,27 @@ export function checkItemId(
   if (script !== null) {
     return known.has(itemId) ? { kind: 'script', itemId, id: script } : null;
   }
+  // A kept recipe, by its random id: one main still keeps.
+  const recipe = recipeIdOfItem(itemId);
+  if (recipe !== null) {
+    return known.has(itemId) ? { kind: 'recipe', itemId, id: recipe } : null;
+  }
+  // A kept project, or a part of one: one main still keeps.
+  const project = projectOfItem(itemId);
+  if (project !== null) {
+    return known.has(itemId) ? { kind: 'project', itemId, id: project } : null;
+  }
   // Translate's rows: the ones main has in a view now.
   if (itemId === TRANSLATION_ID || sourceRowOf(itemId) !== undefined) {
     return known.has(itemId) ? { kind: 'translation', itemId } : null;
+  }
+  // Quick Add's rows: the ones main has in a view now.
+  if (isQuickAddId(itemId)) {
+    return known.has(itemId) ? { kind: 'quick-add', itemId } : null;
+  }
+  // The Agenda's rows: the ones main has out now.
+  if (isAgendaId(itemId)) {
+    return known.has(itemId) ? { kind: 'agenda', itemId } : null;
   }
   // Two languages saved as a command: one main still keeps.
   const pair = pairOf(itemId);
@@ -1002,6 +1242,27 @@ export function checkItemId(
   if (isTravelId(itemId)) {
     return known.has(itemId) ? { kind: 'travel', itemId } : null;
   }
+  // A row offered for a phrase: one main handed out this show, which is
+  // read again from what is typed before it runs.
+  const phrase = phraseRowOf(itemId);
+  if (phrase !== null) {
+    return known.has(itemId) ? { kind: 'phrase', itemId, ...phrase } : null;
+  }
+  if (isScreenTextId(itemId)) {
+    return known.has(itemId) ? { kind: 'screen-code', itemId } : null;
+  }
+  if (isQrId(itemId)) {
+    return known.has(itemId) ? { kind: 'qr-code', itemId } : null;
+  }
+  // A process in a list: one main handed out this show, under an id made
+  // for it then, so nothing can name one it wasn't handed.
+  if (isProcessItemId(itemId)) {
+    return known.has(itemId) ? { kind: 'process', itemId } : null;
+  }
+  // A row of Search Recordings: one main handed out while its view is open.
+  if (isSaidId(itemId)) {
+    return known.has(itemId) ? { kind: 'said', itemId } : null;
+  }
   const tool = TOOL_ID.exec(itemId);
   if (tool) {
     return toolIds.has(tool[1])
@@ -1026,11 +1287,22 @@ export function checkRunRequest(
   known: KnownIds = nothing,
 ): CheckedRun | null {
   if (!request || typeof request !== 'object') return null;
-  const { itemId, action, query, toolId, choice, calc, args, index } =
+  const { itemId, action, query, toolId, choice, calc, args, index, stop } =
     request as Partial<Record<keyof RunRequest, unknown>>;
   if (typeof query !== 'string' || query.length > MAX_QUERY) return null;
   const item = checkItemId(itemId, toolIds, known);
   if (!item) return null;
+  // A dial's stop, by its place: only a phrase's rows have dials, and
+  // whether this one has a stop there is its feature's to say.
+  const stopped = checkStop(stop);
+  if (stopped === null || (stopped !== undefined && item.kind !== 'phrase')) {
+    return null;
+  }
+  if (stopped !== undefined) {
+    const allowed: readonly string[] = ITEM_ACTIONS.phrase;
+    if (typeof action !== 'string' || !allowed.includes(action)) return null;
+    return { ...item, action: action as ActionId, query, stop: stopped };
+  }
   // Not among a file's fixed actions: there is one per tool that takes it.
   if (
     item.kind === 'file' &&
@@ -1049,6 +1321,12 @@ export function checkRunRequest(
     if (typeof toolId !== 'string' || !tools.includes(toolId)) return null;
     if (!toolIds.has(toolId)) return null;
     return { ...item, action, query, inTool: toolId };
+  }
+  // The copies picked, joined in one of a few ways, named by its choice.
+  if (item.kind === 'clip' && action === 'paste-together') {
+    return isJoinWith(choice)
+      ? { ...item, action, query, inChoice: choice }
+      : null;
   }
   // A screenshot or recording, in one of the tools for it; main checks
   // the tool is one for its kind.
@@ -1104,7 +1382,11 @@ const asksTwice = new Set<string>(
 
 /** Whether an item may have a hotkey: not one that is asked for twice, as
  *  there would be nowhere to ask. */
-export const mayHaveHotkey = (itemId: string) => !asksTwice.has(itemId);
+export const mayHaveHotkey = (itemId: string) =>
+  !asksTwice.has(itemId) &&
+  // Nor a process in a list, whose row is for one show of the panel, and
+  // may end it.
+  !itemId.startsWith('process:');
 
 /** The commands no list shows: the service hands each out itself. */
 const unlisted = new Set<string>(
@@ -1115,7 +1397,9 @@ const unlisted = new Set<string>(
  *  a hotkey's does, so not one that is asked for twice, and not a command
  *  that isn't listed. */
 export const mayDeepLink = (itemId: string) =>
-  mayHaveHotkey(itemId) && !unlisted.has(itemId);
+  mayHaveHotkey(itemId) &&
+  !unlisted.has(itemId) &&
+  !NOT_LINKED.includes(itemId);
 
 /** Every action for a checked item, as the ⌘K panel lists them, in its
  *  groups (orderActions); for files, with what can be run on them at once
@@ -1178,28 +1462,24 @@ export function describeActions(
     };
   });
   if (item.kind === 'file') {
-    const inTools = tools.map(
-      ({ id, name }): ActionDescriptor => ({
-        id: 'open-in-tool',
-        title: `Open in ${name}`,
-        group: 'tools',
-        toolId: id,
-      }),
-    );
+    const inTools = tools.map(({ id, name }): ActionDescriptor => ({
+      id: 'open-in-tool',
+      title: `Open in ${name}`,
+      group: 'tools',
+      toolId: id,
+    }));
     actions.splice(1, 0, ...inTools);
   }
   actions.splice(
     1,
     0,
-    ...quick.map(
-      ({ toolId, choice, title }): ActionDescriptor => ({
-        id: 'quick-run',
-        title,
-        group: 'tools',
-        toolId,
-        ...(choice && { choice }),
-      }),
-    ),
+    ...quick.map(({ toolId, choice, title }): ActionDescriptor => ({
+      id: 'quick-run',
+      title,
+      group: 'tools',
+      toolId,
+      ...(choice && { choice }),
+    })),
   );
   return orderActions(actions);
 }

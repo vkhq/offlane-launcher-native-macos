@@ -1240,8 +1240,8 @@ every row of section 9. `[owner]`
 | 36 ✅ | `CORE_PIN` v1.23.0 and `APP_PIN` offlane-app `a6213f64`; the wire types regenerated from v1.23.0's schema, the codec checked against its golden frames and recorded session. **Files only in the files view, the access view, and System Settings' options.** Follow the pinned Electron launcher (`LauncherApp.tsx`, `FileAccess.tsx`, `useSearch.ts`, `shared/launcher/filesView.ts`, `launcher.css`) and draw what the core now sends, deciding nothing yourself: (1) the main results never have a Files section and never wait for files; the **Search in Files** fallback row is first of "Use … with…" and ↵ on it opens the files view with the text carried over; (2) the files view lists only what the core's index answers; with nothing typed, the newest files; while the index's first look runs, the line at the top, "Listing your files… N so far", from the core's progress; past the candidate cap, the note the core sends; (3) the access view the core describes the first time the files view opens: title, body, **Allow Full Disk Access** (↵), **Home Folder Only**, **Not Now** (Esc) and the note line under the buttons, each sending the core's action; while the core waits for access the launcher stays as the core says, and comes back when the core brings it back; (4) the one-line note "Full Disk Access is off, so some folders aren't listed" with **Open Settings** when the core sends it; (5) System Settings option rows: the option's title, the pane's name under it, the pane's icon, ↵ runs the row's action (the core opens the pane). Accessibility: the access view's buttons in order with their roles; each option row reads title then pane. Goldens beside the Electron ones: the access view, the files view with results, with the "so far" line, empty, the lost-access note, and `menubar background` showing "Show menu bar background" under Menu Bar; focused panel included. Version 0.9.0; tag it when green (see Batch 36 in Native findings) | Core release v1.23.0 |
 | 37 ✅ | `CORE_PIN` v1.23.1 and `APP_PIN` offlane-app `f1da8f1a`; the wire types regenerated from v1.23.1's schema, the codec checked against its golden frames and recorded session. **What the first check on a Mac found.** (1) **Not Now's key reads "Esc"**, as the pinned Electron launcher draws the core's `Escape` in the access view (`shared/launcher/filesView.ts`: Enter → ↵, Escape → Esc); native maps `Esc` to `⎋` everywhere through `KeyGlyphs.macGlyph`. Match Electron in each place it draws a key, and nowhere else change. (2) **Keep up with fast typing.** With a query's keys posted a few ms apart, the last key took 210–330 ms (median) to be laid out, `toSocket` alone 54–177 ms, while one key after a pause took 30 ms and Electron 25 ms in both cases. The stale search is cancelled, so something on the main thread runs for every key: find it with the trace and Instruments-free timing (signposts are fine), and do only what the newest query needs (lay out only the newest answer; nothing per key that a newer key makes moot). Add a test that sends a burst of keys 5 ms apart through the driver and checks that only the last answer is laid out. (3) **The core takes about 6 ms to answer native and 1 ms to answer Electron** for the same query (the core's own `sent` in its trace): compare what the two ask for (the request's fields, icons, anything per row) and, if native asks for more than it draws, ask for what Electron does; say what you found in Native findings either way. Goldens for (1). Version 0.9.1; tag it when green (see Batch 37 in Native findings) | Core release v1.23.1 |
 | 38 ✅ | No new pins (`CORE_PIN` v1.23.1; `APP_PIN` offlane-app `4597c4c0`, which only adds the Settings rows' order the core already sends native). **Fast typing, the rest.** Measured on a Mac with 0.9.1 installed and the trace on, keys posted to the launcher's process a few ms apart, 10 runs, the last key's ms (median / worst): `safari` toSocket 134.6 / 156.4, fromSocket 148.7 / 171.6, laidOut 151.8 / 174.3; `weather tokyo` toSocket 20.0 / 41.9, fromSocket 71.8 / 90.1, laidOut 93.2 / 115.5. One key after a pause was 13 / 22 / 30 in 0.9.0, and Electron's burst is about 25 to paint. So: (1) for `safari`, the main thread is still busy for over 100 ms before the last key's query is even sent: the earlier letters' answers list apps (`s`, `sa`, `saf`…), so look first at what an answer with app rows costs on the main thread (icons asked for or decoded per row, image work, attributed text, accessibility elements), and move or skip what a newer key makes moot; (2) for `weather tokyo`, about 50 ms between sending and the answer arriving, against 1 ms core time: find where it goes (the socket read, waiting for the main thread to take the answer) and cut it. Make the burst test from batch 37 hold the real-row case (app rows with icons) to a budget near the after-a-pause figure. Version 0.9.2; tag it when green (see Batch 38 in Native findings) | — |
-| 39 | No new pins. **The first letter.** Measured on a Mac with 0.9.2 installed and the trace on, keys posted 80 ms apart (a fast typist), 10 runs each, starting from the empty query's suggestions: the first letter's answer arrives quickly (`fromSocket` 26–35 ms) but is laid out at 180–216 ms (`s` median 187.0, `z` 192.6); the second letter 143–151; from the third on, 16–27 ms, and one key after a pause 24. The Electron launcher paints a first letter in about 40–55 ms. So the switch from the suggestions to a results list costs about 160 ms on the main thread: find what (building every row's view at once, the sections' headings, the list's identity changing so SwiftUI rebuilds instead of diffing, scroll position, accessibility tree, the panel's height change and its animation, icons) with signposts, and make that first answer cost what a later one does. A test from the empty query: one letter's answer with a full first page of rows is laid out within a budget near a later key's. Version 0.9.3; tag it when green (see Batch 39 in Native findings) | — |
-| 40 | Batch 39's work, finished, and today's pins. (1) **Finish the first letter.** Bring batch 39's branch (`claude/step-prompt-launcher-batch-39-26td4v`) onto `main` and finish it: the switch from the empty query's suggestions to a results list costs what a later key does. Its tests stay: one letter's answer from the empty query laid out within a budget near a later key's, and the burst test at 5 ms and 80 ms. (2) **New pins.** `CORE_PIN` to the newest core release and `APP_PIN` to offlane-app's newest `main`; regenerate the wire types and the tokens from them and check the codec against that release's golden frames and recorded session. Fix what no longer compiles without drawing anything new: a field the launcher doesn't know is ignored, never a crash. (3) **Two more trace lines** in batch 35's format, with `OFFLANE_TRACE=launcher`: scrolling (frames drawn and frames dropped while a list of about 500 file rows is scrolled, counted from the display link), and opening ⌘K on a row, opening a view (Clipboard History, a grid view) and Esc back to the list (ms from the key to the first frame of each). The full suite and the end-to-end tests at the new pins; the trace numbers from the Mac run in Native findings. Version 0.10.0; tag it when green (see Batch 40 in Native findings) | — |
+| 39 ✅ | No new pins. **The first letter.** Measured on a Mac with 0.9.2 installed and the trace on, keys posted 80 ms apart (a fast typist), 10 runs each, starting from the empty query's suggestions: the first letter's answer arrives quickly (`fromSocket` 26–35 ms) but is laid out at 180–216 ms (`s` median 187.0, `z` 192.6); the second letter 143–151; from the third on, 16–27 ms, and one key after a pause 24. The Electron launcher paints a first letter in about 40–55 ms. So the switch from the suggestions to a results list costs about 160 ms on the main thread: find what (building every row's view at once, the sections' headings, the list's identity changing so SwiftUI rebuilds instead of diffing, scroll position, accessibility tree, the panel's height change and its animation, icons) with signposts, and make that first answer cost what a later one does. A test from the empty query: one letter's answer with a full first page of rows is laid out within a budget near a later key's. Version 0.9.3; tag it when green (see Batch 39 in Native findings) | — |
+| 40 ✅ | Batch 39's work, finished, and today's pins. (1) **Finish the first letter.** Bring batch 39's branch (`claude/step-prompt-launcher-batch-39-26td4v`) onto `main` and finish it: the switch from the empty query's suggestions to a results list costs what a later key does. Its tests stay: one letter's answer from the empty query laid out within a budget near a later key's, and the burst test at 5 ms and 80 ms. (2) **New pins.** `CORE_PIN` to the newest core release and `APP_PIN` to offlane-app's newest `main`; regenerate the wire types and the tokens from them and check the codec against that release's golden frames and recorded session. Fix what no longer compiles without drawing anything new: a field the launcher doesn't know is ignored, never a crash. (3) **Two more trace lines** in batch 35's format, with `OFFLANE_TRACE=launcher`: scrolling (frames drawn and frames dropped while a list of about 500 file rows is scrolled, counted from the display link), and opening ⌘K on a row, opening a view (Clipboard History, a grid view) and Esc back to the list (ms from the key to the first frame of each). The full suite and the end-to-end tests at the new pins; the trace numbers from the Mac run in Native findings. Version 0.10.0; tag it when green (see Batch 40 in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1868,6 +1868,8 @@ for a failing Mac run.
 - **Batch 36** (tag `v0.9.0` from `main` after merge). **Files and the access view.** Type `holiday`: no Files section, and Search in Files is the first row of "Use “holiday” with…"; ↵ on it puts `f holiday` in the field. On a Mac where Offlane has never asked: `f ` shows "Search Your Files with Offlane" with three buttons. ⇥ moves to them, ⇥ ⇧⇥ ← → between them, VoiceOver reads each as a button with its name. Allow Full Disk Access (↵): System Settings opens at Full Disk Access, the panel stays as the core says; turn Offlane on, and the panel comes back to the files view. Home Folder Only: the files view lists your home. Not Now (Esc): back to the main results with `holiday` and no `f `. While the first listing runs, "Listing your files… N so far" under the rows; with Full Disk Access turned off later, "Full Disk Access is off, so some folders aren’t listed". Type `menubar background`: "Show menu bar background" with Menu Bar beside it and Control Centre's icon under System Settings; ↵ opens that pane.
 - **Batch 37** (tag `v0.9.1` from `main` after merge). **Keys and fast typing.** `f ` on a Mac where Offlane hasn't asked: Not Now's key reads "Esc" and Allow Full Disk Access's "↵", as in the Electron launcher; the footer's keys read ↵ and ⌘↵ (not ↩), the walkthrough's main button ↵. VoiceOver still says "Return" and "Escape". With the trace on (batch 35), type `safari` as fast as you can, and paste-type it with a key-repeat tool: the last letter's `laidOut` should be close to one key after a pause (tens of ms, not 200–330), `toSocket` a few ms; superseded letters' lines stop at `fromSocket` or before. Hold a letter down: rows follow, nothing stutters. Slim Start on: the first letter still opens the panel at once, deleting back to nothing still shrinks it.
 - **Batch 38** (tag `v0.9.2` from `main` after merge). **Fast typing with app rows.** With the trace on (batch 35), post `safari` and `weather tokyo` a few ms apart as before, 10 runs each: `toSocket` should drop to a few ms (the request is written without waiting for the main thread; what's left is the key's own wait while an earlier letter's rows are laid out), `fromSocket` close to `toSocket` plus the core's own time, and the last letter's `laidOut` near one key after a pause (tens of ms). Superseded letters' lines may still reach `fromSocket` (the answer is read off the main thread) but not `laidOut`. Then by eye: type `s`, `sa`, `saf` slowly: each letter's app icons come in a moment after its rows, never another letter's; type `safari` fast: the icons come once, for Safari's rows. Quit and reopen the launcher, type fast again: same, with icons fetched fresh. Hold a letter down: rows follow, nothing stutters.
+- **Batch 39** (no tag: its branch wasn't merged on its own; its work comes to `main` with batch 40, `v0.10.0`). **The first letter.** With the trace on (batch 35), from the empty query's suggestions, post `safari` and `zoom` 80 ms apart, 10 runs each, as before: the first letter's `laidOut` should come down from 180–216 ms towards a later letter's (its main-thread part, `laidOut` less `fromSocket`, close to a later letter's), and the second letter's with it, as it no longer waits behind the first. Then by eye and hand: scroll the empty query's 145 rows to the bottom and back fast, with the trackpad and with the scroller: no blank band, no stutter, the headings in place; hold ↓ through all 145: the selection stays in sight and the rows are there as it comes; type a letter, scroll to the bottom of its answer, type another: back at the top with its rows. With VoiceOver on: VO-→ through the Results group reaches every row of a long answer in order, with its heading, each said as before ("Safari, Application, 1 of 67"), and VO-Space on a row far down runs it. In Instruments (Points of Interest or os_signpost, subsystem `app.offlane.launcher`, category `list`): each answer's "answer", "first frame" and "margin" intervals.
+- **Batch 40** (tag `v0.10.0` from `main` after merge; it brings batch 39's work too). **Today's pins, the first letter, two more trace lines.** With the trace on (batch 35), from the empty query's suggestions (181 rows at v1.55.0), post `safari` and `zoom` 80 ms apart and then a few ms apart, 10 runs each: the first letter's `laidOut` less `fromSocket` close to a later letter's, the last letter's `laidOut` near one key after a pause. Scroll a files view of about 500 rows (`f ` and a common word) fast for a few seconds and stop: one line `"what":"scroll"` with `frames.drawn` and `frames.dropped` (dropped should be a few in a hundred on your Mac). ⌘K on a row, Esc; ↵ on Clipboard History, Esc; open a grid view (Character Finder), Esc: one line each, `"what":"actions"`, `"view"` (`"of"` the view's title) and `"back"`, with `ms.firstFrame`. Type fast, then scroll at once: no blank band (the margin waits while a newer search is under way, and scrolling builds it at once). With VoiceOver on, the selected row is still said as it changes; with it off, nothing is posted. Settings and every view look as before (the new pins change no look the launcher draws). In Instruments with the release build (Time Profiler and the signposts), from the suggestions type one letter, then replace a letter's answer with another's whole list (⌘A and a new letter): where the main thread's time goes in each, the two side by side (the Mac runs say the whole-list change costs at least what the first letter does).
 
 ---
 
@@ -5378,6 +5380,267 @@ What the batches learned, newest last.
     recorded state) and the selection moving build everything at once.
 - **Version 0.9.2** (`LauncherKit.version`, the hello in `wire.json`).
   The owner tags `v0.9.2` from `main` after merge.
+
+**Batch 39 (no new pins, the first letter), 12 Dec 2026**
+
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 442
+  LauncherKit tests (6 new in `ListWindowTests`, over the core's own
+  answers among them; `InOrderCallsTests`' answers spaced wider, as a
+  busy runner once read them out of order). Mac: green, tests and
+  budgets
+  ([48911592859](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/48911592859));
+  eight runs in all, three failed: the audit before VoiceOver had the
+  rows outside the window, a model test's expectation, the timing test
+  above. No snapshot changed (the rows a
+  panel shows are drawn as before), so no goldens were recorded.
+- **What the first letter cost.** The core's own answers, asked of
+  v1.23.1's test server here (`launcher.native.search`, its fixture
+  world), kept as `Tests/LauncherKitTests/Fixtures/core/first-letters.json`:
+  nothing typed is **145 rows** (Suggestions 5, Commands 137, Getting
+  Started 3); `s` 67, `z` 54, `n` 67; the second letter 9–59; from the
+  third on 8–18. The list built every row as a view (batch 38 deferred
+  those out of sight by one turn, no more), so a show built all 145, and
+  the first letter, in its first frame, tore down the ~130 rows past the
+  first screen while building its own; the second letter waited behind
+  that and the first letter's remaining 50-odd rows built on the next
+  turn. From the third letter on, answers are a dozen rows, hence the
+  16–27 ms. Nothing in the model was slow: the list takes an answer in
+  under 1.5 ms (the Mac budget times it).
+- **Changed: only a window of rows is built** (`ListWindow`, LauncherKit,
+  tested here; `ResultsModel.window`, `ResultRows`). The rows in sight
+  and a screen above and below are views; the rest is room kept as
+  space (above and below), so every row keeps its place, the list its
+  height and the scroller its size. A new answer builds only the rows in
+  sight (and one more) in its first frame, the margin on the next turn
+  (as batch 38's rest did). Rows are keyed by their index across
+  sections, a row starting a section carrying its heading, so an answer
+  updates the rows already built in place. Scrolling moves the window
+  only when what shows comes within half a screen of what is built, and
+  then builds three screens beyond, so it builds every two and a half
+  screens rather than at each row crossed (the first try, at each row,
+  put 238–306 frames of 480 over budget). The selection moving and
+  scrolling to keep it in sight move the window first.
+- **VoiceOver still has every row.** The room above and below the window
+  carries, as accessibility children, each row it stands for
+  (`RowAccessibility`, as a built row has it: label, value, "n of N",
+  identifier, press) and the headings, in order; only while VoiceOver or
+  Switch Control is on (`ResultsModel.saysEveryRow`, following
+  `NSWorkspace`), as building them always cost as much as the rows (the
+  first Mac run with them on always: the first letter at 61 ms and
+  scrolling a frame in two over). The accessibility audit sets it, and
+  passes with every row said. Another accessibility client (a
+  key-posting tool, Accessibility Inspector without VoiceOver) sees the
+  window's rows only.
+- **Signposts** (`ListSignposts`, subsystem `app.offlane.launcher`,
+  category `list`): "answer" (rows in, window built), "first frame"
+  (from an answer to its frame committed) and "margin" (the rest of the
+  window built), for Instruments on the owner's Mac.
+- **The budget** (`testBudgetFirstLetter`): from the
+  suggestions (the core's 145 rows, shown and settled) each letter of
+  `safari`, `zoom` and `notes` 80 ms apart with the core's own answers
+  and app icons, 4 rounds, each letter's trace points. The answer's way
+  in grows with its size in a debug build (the fake core encodes it and
+  the launcher decodes it, 67 rows against a dozen): the first letter's
+  `fromSocket` 39–51 ms against 11–12 later, on runners whose other
+  budgets ran 2–4 times slower than usual. So the budget holds the main
+  thread's part, `laidOut` less `fromSocket`: the first letter's median
+  within 15 ms of the third on's. **Last run (debug build, a slow
+  runner: keystroke to first chunk 16.1 ms against 4.8 on a usual one):**
+  first letter's `laidOut` median 78.6 ms, second 58.2, third on 30.6, a
+  first letter alone 77.7; answer in to laid out, first 36.7 against 20.3
+  from the third on: **1.4 ms over** the budget, as it was 3 ms over the
+  run before; scrolling 500 rows 11 of 480 frames over (budget 24).
+  Where the rest of the first letter's main-thread part goes is not
+  known: the rows in sight change kind (the suggestions' app icons to
+  command tiles, a heading going), which later letters' rows don't, and
+  the hosting view's height changes from 145 rows' to 67's. The signposts
+  above, on the owner's Mac in a release build, are the next look; until
+  then the first letter can't be said to cost what a later one does, only
+  far less than before.
+- **Burst budget, missed.** 52.5 ms against 31.2 after a pause on the
+  last run (21 ms apart, against a budget of 15); 48.7 against 32.8 and 48.5 against
+  28.9 on earlier runs this batch; batch 38's green run had 34.6 against
+  25.9. The burst starts from an empty list and builds its 30 rows'
+  first screen as before, so the window shouldn't cost it more, but the
+  gap grew on every run here: worth the owner's look with the trace
+  (`safari` posted a few ms apart, as batch 38's check).
+- **Version 0.9.3** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.9.3` from `main` after merge.
+
+**Batch 40 (batch 39's work finished, today's pins, two more trace lines), 17 Dec 2026**
+
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 446
+  LauncherKit tests (4 new for the trace's lines, the core's own
+  first-letter answers asked again of v1.55.0's test server). Mac: green
+  on the last code commit, tests, end-to-end against v1.55.0's test
+  server, budgets, the app built, started and zipped
+  ([50024134547](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50024134547),
+  its second attempt: the first failed only on `41-keys-dark`, the known
+  wrap at its column's edge, and the drag-from-another-app timing test,
+  which this batch doesn't touch). Four runs in all: one cancelled by
+  the next, one failed on the two catalogue sheets (`24-tiles`,
+  `25-line-icons`), which change as the pin adds art; their goldens
+  were recorded (50020783257), looked at and committed.
+- **Batch 39's branch** is merged here whole (its window of rows, its
+  VoiceOver room, its signposts, its tests); its own tag `v0.9.3` was
+  never made.
+- **Pins.** `CORE_PIN` v1.55.0 (from v1.23.1), `APP_PIN` offlane-app
+  `0c00e8d6`. The wire types regenerated (536 structs, 213 methods); the
+  codec passes against v1.55.0's golden frames and recorded session, and
+  the end-to-end tests against its test server. What no longer
+  compiled: the core's new `openWindow` effect (noted and passed over,
+  as an effect the launcher doesn't know; nothing drawn), the alerts'
+  settings now `AlertSettings2` (the schema's own name), and a sub-action's
+  initialiser's order. The generators learnt three things the pinned CSS
+  now has: `color-mix(in srgb, A p%, B q%)` (premultiplied, as CSS Color 5
+  mixes), a declaration written over several lines, and an attribute
+  selector after a variant's utility; the art generator skips the icons
+  module's helpers (`iconNamed`). `scripts/update-reference.sh` copies the
+  files the Electron launcher's pages now import (settings groups, the
+  recorder, capture and agenda helpers). No token the native views use
+  changed value. The keys table has one new row (← → on a row's scale).
+  Nothing typed is now 181 rows (Suggestions 5, Commands 173, Getting
+  Started 3).
+- **The first letter, what changed.** (1) A new answer's margin (the rows
+  a screen beyond those in sight) waits while a newer search is under
+  way (`ResultsModel.holdsMargin`, as icons wait), looked at again a frame
+  later, rather than being built for rows about to go and holding the
+  newer answer up; the person scrolling builds it at once. (2) VoiceOver
+  announcements (each letter's selected row, the bar's notes) are posted
+  only while VoiceOver or Switch Control is on (`Assistive`, followed as
+  it changes). (3) The first-letter budget now says where the main
+  thread's part goes. **Where it goes:** waiting for the main thread
+  under 1 ms and the list taking the answer under 1.5 ms, first letter
+  and later alike; the rest is SwiftUI's update and the commit of the
+  frame: on a usual runner (50020783257) 29.5 ms for the first letter
+  against 17.7 from the third on, on a slow one (50024134547) 58.8
+  against 26.6. So the first letter still costs about one and a half to
+  two later letters on a CI runner's debug build, in drawing the rows in
+  sight when they change kind (the suggestions' rows to a letter's);
+  a later letter's rows are mostly the same rows and draw almost
+  nothing new. It can't yet be said to cost what a later key does; the
+  owner's release build on a real Mac, with the signposts, is the next
+  look.
+- **Budgets** (debug build; step reported, not failing). Usual runner
+  (50020783257, hotkey to visible 11.2 ms): all in. Burst 5 ms apart 38.9
+  against 25.4 after a pause (budget +15), 80 ms apart 29.0 against 38.0;
+  first letter answer in to laid out 30.5 against 18.0 (budget +15).
+  Slow runner (50024134547, hotkey to visible 28.9): burst 5 ms 86.3
+  against 42.5 (**missed**), 80 ms 56.6 against 45.7; first letter 62.1
+  against 27.8 (**missed**); hotkey to first row later shows 30.5
+  (**missed** by 0.5); the rest in, idle memory 23.0 MB, idle CPU 0.03 s.
+- **Two more trace lines** (`LauncherTrace+Moments`, the format of batch
+  35 with `what`): a **scroll** (`"what":"scroll"`, `rows`, `ms.scrolled`,
+  `frames.drawn`/`frames.dropped` from a display link on the list,
+  `FrameTally`: a fire n periods late drops n − 1) and a **moment**
+  (`"what"` `actions`, `view` or `back`, `of` what opened or closed,
+  `ms.firstFrame` from the key's own time to the frame committed). From
+  the Mac runs (debug build, keys sent as macOS sends them, 5 rounds):
+  ⌘K opened 17.8 / 36.6 ms (median, usual / slow runner), ⌘K closed with
+  Esc 11.6 / 38.0, a list view (Search Snippets) 48.4 / 98.0, a grid view
+  (Character Finder) 59.8 / 121.5, Esc back to the list 29.3 / 54.3.
+  Scrolling 500 file rows a step every 8 ms (the test's sleeps stretch
+  360 steps to about 7 s): 358–359 frames drawn and 41–47 dropped on the
+  usual runner, 358–368 and 58–77 on the slow one. A runner's display is
+  virtual, so the owner's numbers are the ones to judge.
+- **The first letter, after review (the owner's review of 17 Dec).**
+  What was asked: rows that keep their views when they change kind, what
+  a results row needs ready before the first letter, and the budget held.
+  What changed: (1) a row's picture (`RowPicture`) is one view whatever
+  its kind, its layers always there and empty where the picture has none
+  (the tile's paint and light, its marks, a line icon, an app's or file's
+  icon, a copied sample or a swatch; `RowFace` says what each draws), so
+  a suggestion's tile becoming an app's icon changes what layers draw
+  and builds nothing; (2) a row's parts are one chain whatever the row:
+  the title one modifier chain (a file's name capped, others free), the
+  subtitle always there (empty, with no gap, where none), the gaps
+  written on the part after them, the selection's ground always there
+  (clear where not selected); the window's rows and their frames were
+  already the same (rows keyed by their place, only those in sight built
+  for a new answer); (3) while the suggestions show, a results row of
+  each kind (an app, a file with its folder, a command with an alias, a
+  link) is drawn once off screen (`RowWarmer`), so the row's fonts, text
+  styles and layers have been through SwiftUI before the first letter.
+  Tried and not kept: drawing the launcher's tiles once into bitmaps and
+  showing those (50041455480): Core Graphics drew some marks unlike the
+  live view (the audio file's note lost its stem, which the Electron
+  launcher draws), so tiles stay drawn live; a section heading always
+  there with no height where none starts (50047655608, twice): the audit
+  found the first row of a scrolled list with no size for VoiceOver, so
+  headings are drawn only where a section starts, as before.
+  **Numbers** (debug build, answer in to laid out, median; budget: the
+  first letter within 15 ms of the third on's). Before: 30.5 against
+  18.0 (50020783257, usual runner), 62.1 against 27.8 (50024134547,
+  slow), 45.7 against 23.4 (50033992584, the review's). After: 29.8
+  against 18.4 (50043930617, usual, in), 20.0 against 13.9 (50052540923,
+  fast, in), 34.5 against 21.0 (50055760775, slow, in), 43.6 against 26.6
+  (50061514466, slow, **missed** by 2.0 ms). So the budget held on three
+  runs of four, and the first letter costs about 1.4–1.6 later letters
+  where it cost 1.7–2.2.
+  **What is left, and why.** The budget now says where a frame's time
+  goes. SwiftUI's layout passes are small (the rows' hosting view 1.8–4.1
+  ms for the first letter against 1.0–2.4 later, the panel's 0.7–1.2
+  against 0.2–0.3), the run loop's own updates before Core Animation's
+  commit and the commit itself under 0.4 ms; the rest is in the run
+  loop's turn that takes the answer (33.6 against 20.3 ms on 50055760775,
+  41.5 against 25.7 on 50061514466). A control in the same test settles
+  what it is: results replaced by another letter's whole list (every row
+  in sight changes, none changes kind) costs 49.9 ms on 50061514466,
+  more than the first letter's 43.6, against 26.6 for a later letter. So
+  what the first letter still costs over a later one is drawing a whole
+  screen of new rows (their words and pictures), not rows changing kind:
+  a later letter's rows are mostly the ones already drawn. Bringing it
+  to a later letter's cost means making a row's new content cheaper to
+  draw, or drawing fewer rows for a new answer; neither is a change of
+  kind, and the budget is left as it is.
+- **Cheaper new rows (the owner's answer to the above, 17 Dec).** What
+  changed: (1) Inter is made once for each size and weight
+  (`LauncherFonts`), where each of a row's words made its font again (a
+  variation descriptor and a new font) every time its row was brought up
+  to date; (2) a row's picture is the tile's paint as a shape's fill (its
+  gradients are Display P3, which a canvas brings into sRGB: tried first,
+  the saturated tiles lost colour) under one canvas that draws the rest
+  (the tile's light, marks and badge, a line icon, an app's or file's
+  icon), where it was five layers of views; (3) the list's geometry is
+  worked out once for the rows shown, not again for each scroll step or
+  each look at it. A new budget line says what a screen of 14 new rows
+  costs, laid out and drawn, whole and part by part (`testBudgetRowParts`):
+  whole rows 24.6 ms with the layered pictures (50066487962), 10.1–18.3
+  with the canvas (50073770052 to 50090447630, by runner); their words
+  4.3–8.2, their pictures 4.5–8.4, what VoiceOver has of them 0.6–1.2;
+  the rest of a row (its frame, gaps, ground, the kind's place) went from
+  about 7 ms to nothing measurable. Tried and dropped: sampling the
+  process with `sample` during the swaps (its samples fell outside them).
+  **Numbers** (first letter against the third on, answer in to laid out,
+  median): 46.2 against 24.9 (50066487962, fonts only, **missed**), 37.8
+  against 17.7 (50073770052, canvas, **missed**), then 26.1 against 17.6
+  (50078612112), 24.5 against 15.7 (50082386640), 16.9 against 11.3
+  (50086297297, every budget in), 26.5 against 16.8 (50090447630, the last
+  code commit): held on the last four runs. A first letter still costs
+  about 1.5 later letters, as a whole list replaced by another does
+  (19.7–41.3 ms on the same runs): the rest is SwiftUI bringing a screen
+  of rows' words and pictures up to date, in a debug build.
+- **The burst budget, and a speed-only Mac build (owner, 17 Dec).** The
+  Mac build has a speed-only switch (`-f speed=true`, and `-f budget=<word>`
+  for only the budgets whose names have it): setup, build and the speed
+  budgets, no other tests and no app, about 5 minutes where a run with
+  tests takes about 16; the hand-over still ends with a run with tests.
+  The burst at 5 ms missed its budget on most runs (47.8 against 31.5 + 15
+  on 50090447630). A control in its test (the same burst typed over a list
+  already shown) found why: the burst starts from an empty list, so its
+  rows' first frame made every row view anew (52.2 ms from empty against
+  37.7 over a list, 50095459644). Now the list keeps a screen of row views
+  while it has fewer rows (`ResultRows.spares`: in the places the next
+  answer's rows take, no room, nothing drawn, nothing for VoiceOver), so
+  that frame brings views up to date: 36.0 against 48.95 + 15 after a
+  pause (50096402991), 42.35 against 34.31 + 15 in the run with tests
+  (50099753800), every snapshot and the accessibility audit as before.
+  The same keeps the views across a hide (the list is emptied on every
+  hide). On 50099753800 the hotkey to first row (later shows) missed by
+  1.0 ms, on a slow runner (its hotkey to visible 29.4 ms, 7–17 on
+  others); alone on the next run (50104431975) 17.4.
+- **Version 0.10.0** (`LauncherKit.version`, the hello in `wire.json`).
+  The owner tags `v0.10.0` from `main` after merge.
 
 ## 10. Risks
 

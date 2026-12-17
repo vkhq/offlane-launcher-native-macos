@@ -4,6 +4,7 @@ import type {
 } from 'offlane-core/shared/launcher/types';
 import { pinWords } from '../../shared/launcher/pinWords';
 import { Row, Section, softButton } from './settingsParts';
+import { LAUNCHER_PINS } from '../settings/launcher/group';
 
 /**
  * Settings › Launcher › Pinned and Hidden: what is kept at the top of the
@@ -22,7 +23,7 @@ export function LauncherPins({
   onError: (failure: unknown) => void;
 }) {
   return (
-    <Section title="Pinned and Hidden">
+    <Section title={LAUNCHER_PINS.name} anchor={LAUNCHER_PINS.id}>
       {state.pins.length === 0 ? (
         <Row
           label="None Yet"

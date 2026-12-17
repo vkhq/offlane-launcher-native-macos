@@ -5,6 +5,7 @@
 // No Electron, Node or React imports, since both sides load this.
 import fuzzysort from 'fuzzysort';
 
+import { FOLDER_COMMANDS } from '../folder/launcherCommands';
 import {
   affinityKeys,
   AFFINITY_HALF_LIFE,
@@ -21,6 +22,11 @@ export { normalize };
 const SCORE = {
   titlePrefix: 1,
   wordPrefix: 0.92,
+  /** One of the words it goes by, typed whole ("dl" for Downloads): above
+   *  initials and every weaker match, but under a word of a title that
+   *  starts with it, as those words are often generic ("trash" finds Empty
+   *  Trash before a command that goes by "trash"). */
+  keywordWhole: 0.91,
   initials: 0.9,
   keywordPrefix: 0.85,
   titleContains: 0.7,
@@ -91,12 +97,16 @@ const AFFINITY_WEIGHT = 0.6;
 
 /** A small lift by kind of item, and the order kinds tie-break in. Less than
  *  the step from a name that starts with the query to one with a later word
- *  that does, so an app that starts with it isn't put below that. */
+ *  that does, so an app that starts with it isn't put below that. A file
+ *  row ranked here is one of the folders everyone has (the main search
+ *  lists no other file), lifted as a tool is: what it goes by ("apps" for
+ *  Applications) names it, where a command's title merely ends with it
+ *  (Hide All Apps). */
 const PRIOR: Record<Source, number> = {
   tool: 0.05,
   command: 0.03,
   app: 0,
-  file: 0,
+  file: 0.05,
   output: 0,
   setting: 0,
   fallback: 0,
@@ -120,7 +130,18 @@ const PRIOR: Record<Source, number> = {
   'window-layout': 0.03,
   window: 0,
   travel: 0,
+  'screen-code': 0,
+  'qr-code': 0,
   pad: 0,
+  phrase: 0,
+  reshape: 0,
+  process: 0,
+  // Named by the person, as a quicklink or a script is.
+  recipe: 0.03,
+  project: 0.03,
+  'quick-add': 0,
+  said: 0,
+  agenda: 0,
 };
 const SOURCE_ORDER: Record<Source, number> = {
   tool: 0,
@@ -150,14 +171,55 @@ const SOURCE_ORDER: Record<Source, number> = {
   'window-layout': 1,
   window: 13,
   travel: 8,
+  'screen-code': 13,
+  'qr-code': 13,
   pad: 12,
+  phrase: 8,
+  reshape: 13,
+  process: 13,
+  recipe: 1,
+  project: 1,
+  'quick-add': 13,
+  said: 13,
+  agenda: 13,
 };
 
-/** The order of scored items: by score, then kind, then title, so the
- *  order never jumps around as the query grows. Also merges items scored
- *  apart (apps in main, tools in the page) into one list. */
+/**
+ * Commands added after the rest, that give way to them: a word they share
+ * with an older command or app ("settings", "folder") still finds what it
+ * always found first. Unless one's whole title, or a phrase it goes by, is
+ * typed, it counts at most as a word of a title would, without a command's
+ * head start, and goes after the rest on an equal score. What use teaches
+ * still raises it. Among themselves they tie-break in the order listed, not
+ * by title: a word they all share ("folder") is most likely meant for Show
+ * Offlane Folder, and the title would put it last.
+ */
+const GIVE_WAY: ReadonlyMap<string, number> = new Map(
+  FOLDER_COMMANDS.map(({ id }, at) => [id, at + 1]),
+);
+
+const givesWay = (item: { id: string }) => GIVE_WAY.get(item.id) ?? 0;
+
+/** How well an item that gives way matches: in full where its title or a
+ *  phrase it goes by is typed whole, otherwise at most as a word would. */
+function givenWay(query: string, item: LauncherItem, matched: number) {
+  const q = normalize(query);
+  if (
+    normalize(item.title) === q ||
+    (item.keywords ?? []).some((keyword) => normalize(keyword) === q)
+  ) {
+    return 1;
+  }
+  return Math.min(matched, SCORE.wordPrefix);
+}
+
+/** The order of scored items: by score, then those that give way last,
+ *  then kind, then title, so the order never jumps around as the query
+ *  grows. Also merges items scored apart (apps in main, tools in the page)
+ *  into one list. */
 export const byScore = (a: ScoredItem, b: ScoredItem) =>
   b.score - a.score ||
+  givesWay(a.item) - givesWay(b.item) ||
   SOURCE_ORDER[a.item.source] - SOURCE_ORDER[b.item.source] ||
   a.item.title.localeCompare(b.item.title);
 
@@ -265,6 +327,12 @@ export function matchNormalized(
   const titleRunTogether = squashedStart(title, squashed);
   if (titleRunTogether === 'start') return SCORE.titlePrefix;
   if (titleRunTogether === 'word') return SCORE.wordPrefix;
+  // A word it goes by, typed whole ("dl" for Downloads), names it more
+  // surely than initials or letters found inside a name, which a short
+  // word often is in many other titles.
+  if (keywords.some((keyword) => isWholeKeyword(keyword, q, squashed))) {
+    return SCORE.keywordWhole;
+  }
   // "cv" → Convert Video, "vtg" → Video to GIF. Spaces in the query are
   // ignored here, and one letter is left to the prefix rules above.
   const compact = q.replace(/ /g, '');
@@ -288,6 +356,128 @@ export function matchNormalized(
   }
   return 0;
 }
+
+/** Whether a keyword, normalised, is all of what is typed, normalised: as
+ *  it is, or with the spaces on both sides taken out ("nightshift" is
+ *  "night shift"). A keyword with no letters or digits ("~") must be typed
+ *  as it is. */
+function isWholeKeyword(keyword: string, q: string, squashed: string) {
+  return keyword === q || (squashed !== '' && squash(keyword) === squashed);
+}
+
+/** How surely what is typed names an item, by its words alone. */
+const LEAD = {
+  /** It is the item's title ("downloads", "wifi" for Wi-Fi). */
+  title: 2,
+  /** The item's title, or a later word of it, starts with it ("saf" for
+   *  Safari, "trash" for Empty Trash), or it is one of the words the item
+   *  goes by ("dl" for Downloads). */
+  named: 1,
+  none: 0,
+} as const;
+
+/**
+ * How surely what is typed names an item, from the item's own words: its
+ * title typed whole; then the start of its title or of a word of it,
+ * letter for letter, or one of its keywords typed whole; 0 for any weaker
+ * match, words run together ("apps" in "App Store") among them. What it
+ * scores is left to rankScored: this only says which rows lead the list
+ * (leadersFirst).
+ */
+export function leadOf(query: string, item: Matchable): number {
+  const q = normalize(query);
+  if (!q) return LEAD.none;
+  const title = normalize(item.title);
+  const squashed = squash(q);
+  if (title === q || (squashed !== '' && squash(title) === squashed)) {
+    return LEAD.title;
+  }
+  if (
+    wordStartsWith(title, q) ||
+    (item.keywords ?? []).some((keyword) =>
+      isWholeKeyword(normalize(keyword), q, squashed),
+    )
+  ) {
+    return LEAD.named;
+  }
+  return LEAD.none;
+}
+
+/** Where a kind of row leads among those named surely, first to last:
+ *  what the person made (quicklinks, scripts, snippets), then the folders
+ *  the launcher offers of its own, then tools, then apps, then commands,
+ *  settings and every other kind. A file row in the main search is one of
+ *  those folders: it lists no other file. Commands and settings come after
+ *  apps so that a command whose title starts with what is typed ("Safe Mode
+ *  Help" for "saf") never pushes down the app the person meant. */
+const LEAD_KIND = { made: 0, folder: 1, tool: 2, app: 3, other: 4 } as const;
+
+function leadKind(source: Source): number {
+  switch (source) {
+    case 'quicklink':
+    case 'script':
+    case 'snippet':
+      return LEAD_KIND.made;
+    case 'file':
+      return LEAD_KIND.folder;
+    case 'tool':
+      return LEAD_KIND.tool;
+    case 'app':
+      return LEAD_KIND.app;
+    default:
+      return LEAD_KIND.other;
+  }
+}
+
+/**
+ * Search results as they are listed: the rows that what is typed names
+ * surely (leadOf: their title, the start of it or of a word of it, or a
+ * word they go by typed whole) first, whatever their kind; then the rest,
+ * as appsFirst lists them.
+ *
+ * Among the first, what the person made comes first, then the launcher's
+ * own folders, however each was named: "apps" puts Applications, which
+ * goes by it, above the Apps app. Then the rest by kind (LEAD_KIND: tools,
+ * apps, then commands, settings and every other kind), with those whose
+ * whole title was typed ahead of those named only by a word, so "music"
+ * still lists the Music app above a tool that goes by "music", while
+ * "trim" lists Trim Audio above Trimmer and "saf" lists Safari above a
+ * command called "Safe Mode Help". Each kind keeps the order given (best
+ * first), so use still breaks ties.
+ */
+export function leadersFirst<T extends Matchable & { source: Source }>(
+  query: string,
+  items: readonly T[],
+): T[] {
+  const made: T[] = [];
+  const folders: T[] = [];
+  const titled: T[] = [];
+  const named: T[] = [];
+  const rest: T[] = [];
+  for (const item of items) {
+    const lead = leadOf(query, item);
+    const kind = leadKind(item.source);
+    if (lead === LEAD.none) rest.push(item);
+    else if (kind === LEAD_KIND.made) made.push(item);
+    else if (kind === LEAD_KIND.folder) folders.push(item);
+    else if (lead === LEAD.title) titled.push(item);
+    else named.push(item);
+  }
+  return [
+    ...made,
+    ...folders,
+    ...byLeadKind(titled),
+    ...byLeadKind(named),
+    ...appsFirst(rest),
+  ];
+}
+
+/** Rows in their LEAD_KIND order, each kind kept in the order given. */
+const byLeadKind = <T extends { source: Source }>(items: readonly T[]): T[] =>
+  items
+    .map((item, at) => ({ item, at, kind: leadKind(item.source) }))
+    .sort((a, b) => a.kind - b.kind || a.at - b.at)
+    .map(({ item }) => item);
 
 /** Whether a title, normalised, holds a query, normalised, by the prefix
  *  rules (matchNormalized) without any keyword: a row that matches by its
@@ -498,17 +688,21 @@ export function rankScored(
   return items
     .map((item) => {
       const named = isAlias(query, context?.aliases?.[item.id]);
-      const matched = named
+      const found = named
         ? 1
         : match
           ? match(item)
           : matchQuality(query, item, strictness);
+      const gives = !named && GIVE_WAY.has(item.id);
+      const matched = gives && found > 0 ? givenWay(query, item, found) : found;
       const learnt = context
         ? FRECENCY_WEIGHT * frecencyOf(item.id, context, fMax) +
           AFFINITY_WEIGHT * affinityOf(item.id, query, context)
         : 0;
       const score =
-        matched * (1 + learnt) + PRIOR[item.source] + (named ? ALIAS_BONUS : 0);
+        matched * (1 + learnt) +
+        (gives ? 0 : PRIOR[item.source]) +
+        (named ? ALIAS_BONUS : 0);
       return { item, match: matched, score };
     })
     .filter(({ match }) => match >= least)

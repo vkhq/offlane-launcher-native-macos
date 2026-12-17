@@ -13,7 +13,7 @@ import {
   type OverlayKind,
   type OverlayView,
 } from '../../../shared/launcher/overlay';
-import { setDarkAppearance } from './appearance';
+import { setDarkAppearance, keepInactive } from './appearance';
 import type { OverlayWindow } from './overlay';
 import { pageUrl } from './window';
 
@@ -77,6 +77,7 @@ export function makeOverlayWindow(
     visibleOnFullScreen: true,
     skipTransformProcessType: true,
   });
+  keepInactive(window);
   const { webContents } = window;
   webContents.on('will-navigate', (event) => event.preventDefault());
   webContents.setWindowOpenHandler(() => ({ action: 'deny' }));

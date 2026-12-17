@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
+import { settingsSection, useSettingsModal } from '../settingsModal';
 import { smallButton } from '../toolkit/styles';
 
 // The Settings window's building blocks, shared by its groups: sections of
@@ -8,29 +9,43 @@ import { smallButton } from '../toolkit/styles';
 // SettingsModal, which imports it.
 
 // The tool pages' quiet text button.
-export const softButton = `${smallButton} disabled:cursor-default disabled:text-ink-faint disabled:hover:bg-transparent`;
+export const softButton = `${smallButton} disabled:text-ink-faint`;
 
 /**
  * A group of settings, drawn as a tool page draws a step that needs a
  * toolkit: a small heading (with an optional line beside it), then a
  * dashed, rounded panel holding the rows, divided by hairlines. `intro` is
- * the panel's own lead paragraph, centred, as on that page.
+ * the panel's own lead paragraph, centred, as on that page. `anchor` is the
+ * id a Settings search finds the section by (see `settings/searchGroups`).
  */
 export function Section({
   title,
   detail,
   intro,
   footer,
+  anchor,
   children,
 }: {
   title: string;
   detail?: ReactNode;
   intro?: ReactNode;
   footer?: ReactNode;
+  anchor?: string;
   children: ReactNode;
 }) {
+  // Found by a search in Settings, the section is brought into view, at
+  // once if it is drawn, else as soon as it is. The focus stays in the
+  // search field, where the person is typing.
+  const here = useRef<HTMLElement>(null);
+  const wanted = useSettingsModal().section;
+  useEffect(() => {
+    if (anchor !== undefined && wanted === anchor && settingsSection(anchor)) {
+      here.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [anchor, wanted]);
+
   return (
-    <section className="flex flex-col gap-1.5">
+    <section ref={here} className="flex flex-col gap-1.5">
       <header className="flex h-7 items-center gap-2 pl-1">
         <h2 className="shrink-0 text-[12px] font-semibold text-ink-soft">
           {title}

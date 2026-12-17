@@ -1091,6 +1091,12 @@ public final class PanelDriver {
                     host.sound(sound.sound)
                 case .menuBarNote(let note):
                     host.menuBarNote(note.text)
+                case .openWindow(let open):
+                    // One of Offlane's own windows: the app opens those, and
+                    // this launcher has none to show yet. Noted and passed
+                    // over, as an effect it doesn't know is.
+                    ContractLog.note("effect openWindow (\(open.window)) is not carried out here")
+                    continue
                 case .unknown:
                     // Noted as it was read.
                     continue

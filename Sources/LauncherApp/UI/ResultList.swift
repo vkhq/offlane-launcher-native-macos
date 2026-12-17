@@ -1,5 +1,6 @@
 #if canImport(AppKit)
 import AppKit
+import QuartzCore
 import LauncherKit
 import SwiftUI
 
@@ -21,52 +22,104 @@ struct ResultList: View {
     }
 }
 
-/// What scrolls: sections under headings, then the notes under them.
+/// What scrolls: sections under headings, then the notes under them. Only
+/// the rows in the model's window are built (`ListWindow`): the rest are
+/// room above and below them, so every row keeps its place and the list
+/// its height.
 struct ResultRows: View {
     let model: ResultsModel
     let isKey: Bool
 
+    /// A row built, with its heading over it when it starts a section.
+    struct Entry {
+        let index: Int
+        let item: Item
+        let heading: String?
+        /// A row view kept for the rows to come (`spares`), not a row.
+        var spare = false
+    }
+
+    /// How many row views a list keeps at least: a screen's rows and one
+    /// more, as a new answer builds.
+    static func keep(_ viewport: CGFloat) -> Int {
+        Int((Double(viewport) / PanelLayout.row).rounded(.up)) + 1
+    }
+
+    /// Row views kept after the rows built while there are fewer than
+    /// `keep` (an empty list, a short answer): in the places the next
+    /// answer's rows take (it starts at the top), so its first frame brings
+    /// views up to date rather than making them. They take no room, draw
+    /// nothing and say nothing.
+    static func spares(after built: [Entry], keep: Int) -> [Entry] {
+        let first = (built.last?.index ?? -1) + 1
+        guard built.count < keep else { return [] }
+        let blank = Item(id: "", source: "", title: "")
+        return (first..<(first + keep - built.count)).map { Entry(index: $0, item: blank, heading: nil, spare: true) }
+    }
+
+    /// The rows of `window` across `sections`, in order; sections without
+    /// rows have no place in the list (nor in its geometry).
+    static func entries(_ sections: [ResultSection], _ window: Range<Int>) -> [Entry] {
+        var entries: [Entry] = []
+        entries.reserveCapacity(window.count)
+        var start = 0
+        for section in sections where !section.items.isEmpty {
+            let end = start + section.items.count
+            if end > window.lowerBound, start < window.upperBound {
+                for index in max(start, window.lowerBound)..<min(end, window.upperBound) {
+                    let heading = index == start && !section.heading.isEmpty ? section.heading : nil
+                    entries.append(Entry(index: index, item: section.items[index - start], heading: heading))
+                }
+            }
+            if end >= window.upperBound { break }
+            start = end
+        }
+        return entries
+    }
+
     var body: some View {
         let shown = model.shown
-        let starts = shown.sections.reduce(into: [0]) { $0.append($0.last! + $1.items.count) }
-        let built = model.built ?? shown.rows.count
+        let window = model.window
+        let count = shown.rows.count
         VStack(alignment: .leading, spacing: 0) {
-            if !shown.rows.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(shown.sections.enumerated()), id: \.offset) { place, section in
-                        if !section.heading.isEmpty, starts[place] < built { SectionHeading(text: section.heading) }
-                        ForEach(Array(section.items.enumerated()), id: \.offset) { offset, item in
-                            let index = starts[place] + offset
-                            if index < built {
-                                ResultRow(
-                                    item: item, index: index, active: index == shown.selected,
-                                    numbers: shown.numbers, aliases: shown.aliases, count: shown.rows.count
-                                )
-                                .contentShape(Rectangle())
-                                .onContinuousHover { phase in
-                                    if case .active = phase { model.hovered(index) }
-                                }
-                                .onTapGesture { model.clicked(item) }
-                                // VoiceOver's press runs it, as a click does.
-                                .accessibilityAction { model.clicked(item) }
-                            }
-                        }
+            // Always there, rows or none, so the row views it holds outlive
+            // an empty list (see `spares`).
+            VStack(alignment: .leading, spacing: 0) {
+                // The rows above the window: their room, and what VoiceOver
+                // has of them.
+                RowsRoom(
+                    model: model, height: window.above,
+                    rows: 0..<window.rows.lowerBound, shown: shown, count: count)
+                let built = Self.entries(shown.sections, window.rows)
+                ForEach(built + Self.spares(after: built, keep: Self.keep(model.viewport)), id: \.index) { entry in
+                    if let heading = entry.heading { SectionHeading(text: heading) }
+                    ResultRow(
+                        item: entry.item, index: entry.index, active: entry.index == shown.selected,
+                        numbers: shown.numbers, aliases: shown.aliases, count: count
+                    )
+                    .contentShape(Rectangle())
+                    .onContinuousHover { phase in
+                        if case .active = phase { model.hovered(entry.index) }
                     }
-                    // The rows not built yet (the next turn builds them):
-                    // their room, so what is under them stays put.
-                    if built < shown.rows.count {
-                        Color.clear
-                            .frame(height: model.unbuiltHeight)
-                            .accessibilityHidden(true)
-                    }
+                    .onTapGesture { model.clicked(entry.item) }
+                    // VoiceOver's press runs it, as a click does.
+                    .accessibilityAction { model.clicked(entry.item) }
+                    .modifier(SpareRow(spare: entry.spare))
                 }
-                // 8 pt at the sides (px-2) and under the last row (pb-1).
-                .padding(.horizontal, Look.listSide)
-                .padding(.bottom, Look.listRowsBottom)
-                // The rows as one group, in order, under their headings.
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Results")
+                // The rows below it: their room, so what is under them stays
+                // put, and what VoiceOver has of them.
+                RowsRoom(
+                    model: model, height: window.below,
+                    rows: window.rows.upperBound..<count, shown: shown, count: count)
             }
+            // 8 pt at the sides (px-2) and under the last row (pb-1).
+            .padding(.horizontal, Look.listSide)
+            .padding(.bottom, count > 0 ? Look.listRowsBottom : 0)
+            // The rows as one group, in order, under their headings; none
+            // without rows.
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Results")
+            .accessibilityHidden(count == 0)
             ForEach(Array(shown.notes.enumerated()), id: \.offset) { _, note in
                 NoteView(note: note)
             }
@@ -81,6 +134,56 @@ struct ResultRows: View {
         .environment(\.rowPictures, model.pictures)
         // A hosting view of its own: the panel's look is given again here.
         .panelLook()
+    }
+}
+
+/// A spare row view (`ResultRows.spares`): no room, nothing drawn, no
+/// pointer, nothing for VoiceOver.
+struct SpareRow: ViewModifier {
+    let spare: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .frame(height: spare ? 0 : nil, alignment: .top)
+            .opacity(spare ? 0 : 1)
+            .allowsHitTesting(!spare)
+            .accessibilityHidden(spare)
+    }
+}
+
+/// The room kept for rows not built, with what VoiceOver has of each
+/// (`RowAccessibility`, as a built row has it: its label, value, place and
+/// press) and of their headings, in order: VoiceOver reads every row of
+/// the answer, though only the window's are drawn.
+struct RowsRoom: View {
+    let model: ResultsModel
+    let height: Double
+    let rows: Range<Int>
+    let shown: ResultsShown
+    let count: Int
+
+    var body: some View {
+        if rows.isEmpty || !model.saysEveryRow {
+            Color.clear
+                .frame(height: height)
+                .accessibilityHidden(true)
+        } else {
+            Color.clear
+                .frame(height: height)
+                .accessibilityElement(children: .contain)
+                .accessibilityChildren {
+                    ForEach(ResultRows.entries(shown.sections, rows), id: \.index) { entry in
+                        if let heading = entry.heading {
+                            Text(heading).accessibilityAddTraits(.isHeader)
+                        }
+                        Color.clear
+                            .modifier(RowAccessibility(
+                                speech: RowSpeech(item: entry.item, index: entry.index, count: count, aliases: shown.aliases),
+                                index: entry.index, active: entry.index == shown.selected))
+                            .accessibilityAction { model.clicked(entry.item) }
+                    }
+                }
+        }
     }
 }
 
@@ -100,7 +203,9 @@ struct ResultScroller: NSViewRepresentable {
 
     func makeNSView(context: Context) -> ResultScrollView {
         let view = ResultScrollView(rows: ResultRows(model: model, isKey: isKey), scrollerStyle: Self.scrollerStyle)
-        view.onScroll = { [weak model] top in model?.scrolled(to: top) }
+        view.onScroll = { [weak model] top, placing in model?.scrolled(to: top, placing: placing) }
+        view.scrollTrace.trace = { [weak model] in model?.trace() }
+        view.scrollTrace.about = { [weak model] in (model?.shown.query ?? "", model?.shown.rows.count ?? 0) }
         view.isKey = isKey
         view.set(contentHeight: contentHeight, ask: ask)
         return view
@@ -140,17 +245,21 @@ class PinnedScrollView: NSScrollView {
 /// a vertical scroller that comes and goes as the system's do, no sideways
 /// scrolling.
 final class ResultScrollView: PinnedScrollView {
-    let host: NSHostingView<ResultRows>
+    let host: TimedHostingView<ResultRows>
     var isKey = false
-    /// The person scrolled (or the view was scrolled as asked): the top of
-    /// what shows, in the rows' own coordinates.
-    var onScroll: (Double) -> Void = { _ in }
+    /// The person scrolled (or the view was scrolled as asked, or as it
+    /// was sized: `placing`): the top of what shows, in the rows' own
+    /// coordinates.
+    var onScroll: (Double, Bool) -> Void = { _, _ in }
+    /// Sizing the rows or scrolling as asked, now.
+    private var placing = false
     private var contentHeight: CGFloat = 0
     private var applied = -1
     private var pending: Double?
 
     init(rows: ResultRows, scrollerStyle style: NSScroller.Style? = nil) {
-        host = NSHostingView(rootView: rows)
+        host = TimedHostingView(rootView: rows)
+        host.name = "rows"
         host.sizingOptions = []
         super.init(scrollerStyle: style)
         drawsBackground = false
@@ -171,8 +280,12 @@ final class ResultScrollView: PinnedScrollView {
     }
 
     @objc private func clipScrolled(_ note: Notification) {
-        onScroll(Double(contentView.bounds.origin.y))
+        onScroll(Double(contentView.bounds.origin.y), placing)
+        if !placing { scrollTrace.scrolled(in: self) }
     }
+
+    /// The dev build's line for the person scrolling the list.
+    let scrollTrace = ScrollTrace()
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
@@ -203,6 +316,8 @@ final class ResultScrollView: PinnedScrollView {
     /// Sizes the rows to the view's width and their height, then scrolls as
     /// asked once there is room to.
     private func place() {
+        placing = true
+        defer { placing = false }
         let width = contentView.bounds.width > 0 ? contentView.bounds.width : Look.panelWidth
         let size = CGSize(width: width, height: max(contentHeight, contentSize.height))
         if documentView?.frame.size != size {
@@ -213,6 +328,60 @@ final class ResultScrollView: PinnedScrollView {
         pending = nil
         contentView.scroll(to: CGPoint(x: 0, y: top))
         reflectScrolledClipView(contentView)
+    }
+}
+
+/// The dev build's line for a scroll (`LauncherTrace.scrolled`): from the
+/// person's first scroll until the list has been still a moment, the
+/// frames the display link fired for and those it skipped. Nothing runs
+/// unless the trace is on.
+@MainActor
+final class ScrollTrace: NSObject {
+    /// The trace, nil while off; what the list shows (the query, its rows).
+    var trace: @MainActor () -> LauncherTrace? = { nil }
+    var about: @MainActor () -> (query: String, rows: Int) = { ("", 0) }
+    /// How long the list is still before the scroll is over (a
+    /// momentum scroll's frames come closer than this).
+    static let still: Double = 250
+
+    private var link: CADisplayLink?
+    private var at: Double = 0
+    private var frames = FrameTally()
+    /// The frames up to the last that drew a scroll, and its time.
+    private var counted = FrameTally()
+    private var lastFrame: Double = 0
+    private var lastScroll: Double = 0
+    private var moved = false
+
+    /// The list scrolled (not as it was placed).
+    func scrolled(in view: NSView) {
+        guard trace() != nil else { return }
+        let now = LauncherTrace.epochMs()
+        lastScroll = now
+        moved = true
+        guard link == nil else { return }
+        at = now
+        frames = FrameTally()
+        counted = FrameTally()
+        lastFrame = now
+        let link = view.displayLink(target: self, selector: #selector(fired(_:)))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    @objc private func fired(_ link: CADisplayLink) {
+        frames.frame(at: link.timestamp * 1000, period: (link.targetTimestamp - link.timestamp) * 1000)
+        let now = LauncherTrace.epochMs()
+        if moved {
+            moved = false
+            counted = frames
+            lastFrame = now
+        }
+        guard now - lastScroll > Self.still else { return }
+        link.invalidate()
+        self.link = nil
+        let shown = about()
+        trace()?.scrolled(query: shown.query, rows: shown.rows, at: at, end: lastFrame, frames: counted)
     }
 }
 
@@ -313,22 +482,27 @@ struct ResultRow: View {
         let picture = pictures[item.id]
             ?? ArtStore.shared.map { RowLook.picture(for: item, art: $0) }
             ?? .lineIcon(name: "File", tile: "system")
-        HStack(spacing: Look.rowGap) {
+        let subtitle = item.subtitle ?? ""
+        // The parts 12 pt apart, each gap written on the part after it, so
+        // a row without a subtitle keeps the same views (an empty one, no
+        // gap) as one with: a row whose kind changes builds nothing new.
+        HStack(spacing: 0) {
             RowPicture(picture: picture)
             title(answer: answer, leads: leads)
-            if let subtitle = item.subtitle, !subtitle.isEmpty {
-                // The subtitle gives way first (a long link stays one line).
-                line(subtitle, parts: item.calc?.subtitle)
-                    .launcherText(Look.Font.row, ink.soft)
-                    .truncationMode(leads ? .middle : .tail)
-                    .layoutPriority(0)
-            }
+            // The subtitle gives way first (a long link stays one line).
+            line(subtitle, parts: subtitle.isEmpty ? nil : item.calc?.subtitle)
+                .launcherText(Look.Font.row, ink.soft)
+                .truncationMode(leads ? .middle : .tail)
+                .padding(.leading, subtitle.isEmpty ? 0 : Look.rowGap)
+                .layoutPriority(0)
             if let alias {
                 AliasCapsule(text: alias)
                     .fixedSize()
+                    .padding(.leading, Look.rowGap)
                     .layoutPriority(2)
             }
             Spacer(minLength: 0)
+                .padding(.leading, Look.rowGap)
             // The kind, or with ⌘ held its key, in the same place (pl-3).
             ZStack(alignment: .trailing) {
                 Text(label).opacity(shortcut == nil ? 1 : 0)
@@ -338,7 +512,7 @@ struct ResultRow: View {
             .foregroundStyle(ink.soft)
             .lineLimit(1)
             .fixedSize()
-            .padding(.leading, Look.kindLeading)
+            .padding(.leading, Look.rowGap + Look.kindLeading)
             .layoutPriority(2)
         }
         .padding(.horizontal, Look.rowSide)
@@ -346,31 +520,29 @@ struct ResultRow: View {
             maxWidth: .infinity, minHeight: answer ? Look.answerHeight : Look.rowHeight,
             maxHeight: answer ? Look.answerHeight : Look.rowHeight, alignment: .leading)
         .background {
-            if active {
-                RoundedRectangle(cornerRadius: Look.rowRadius, style: .continuous)
-                    .fill(ink.active)
-            }
+            RoundedRectangle(cornerRadius: Look.rowRadius, style: .continuous)
+                .fill(active ? ink.active : Color.clear)
         }
         .opacity(item.dimmed == nil ? 1 : Look.dimmed)
         .modifier(RowAccessibility(
             speech: RowSpeech(item: item, index: index, count: count, aliases: aliases), index: index, active: active))
     }
 
-    /// The title: white (the answer in its own size). A file's name is
-    /// held to its share of the row at most; others give way.
-    @ViewBuilder
+    /// The title: white (the answer in its own size), the row's gap before
+    /// it. A file's name is held to its share of the row at most; others
+    /// give way.
     private func title(answer: Bool, leads: Bool) -> some View {
-        let text = line(item.title, parts: item.calc?.title)
+        // One chain whatever the row: a file's name capped and kept whole
+        // up to its share, any other title free (a frame with no bounds
+        // passes the proposal through), so a row whose kind changes keeps
+        // its views.
+        line(item.title, parts: item.calc?.title)
             .launcherText(answer ? Look.Font.answer : Look.Font.row, ink.ink)
             .truncationMode(leads ? .middle : .tail)
-        if leads {
-            text
-                .frame(maxWidth: Self.width * Look.titleShare, alignment: .leading)
-                .fixedSize(horizontal: true, vertical: false)
-                .layoutPriority(1)
-        } else {
-            text.layoutPriority(1)
-        }
+            .frame(maxWidth: leads ? Self.width * Look.titleShare : nil, alignment: .leading)
+            .fixedSize(horizontal: leads, vertical: false)
+            .padding(.leading, Look.rowGap)
+            .layoutPriority(1)
     }
 }
 
@@ -526,5 +698,29 @@ extension EnvironmentValues {
         get { self[RowPicturesKey.self] }
         set { self[RowPicturesKey.self] = newValue }
     }
+}
+#endif
+
+#if canImport(AppKit)
+/// A hosting view that can say how long each of its layout passes takes
+/// (SwiftUI's update of its views), when asked (the speed budgets).
+final class TimedHostingView<Content: View>: NSHostingView<Content> {
+    /// Its name, in what `HostTiming.timed` is told.
+    var name = ""
+
+    override func layout() {
+        guard let timed = HostTiming.timed else { return super.layout() }
+        let start = ContinuousClock.now
+        super.layout()
+        let took = ContinuousClock.now - start
+        timed(name, Double(took.components.attoseconds) / 1e15 + Double(took.components.seconds) * 1000)
+    }
+}
+
+/// Where `TimedHostingView`s say their times: told each pass's time in
+/// ms, with the view's name; nil, untimed.
+@MainActor
+enum HostTiming {
+    static var timed: ((String, Double) -> Void)?
 }
 #endif

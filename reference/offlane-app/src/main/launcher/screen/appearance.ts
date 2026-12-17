@@ -8,6 +8,10 @@ export interface WindowAppearance {
    *  material was clipped to a continuous corner of that radius. A build
    *  from before this was added doesn't have it. */
   setCorner?(handle: Buffer, radius: number): boolean;
+  /** Takes a panel's native handle; whether a click on it now leaves the
+   *  app in front where it is. A build from before this was added doesn't
+   *  have it. */
+  keepInactive?(handle: Buffer): boolean;
 }
 
 let loaded: WindowAppearance | null | undefined;
@@ -71,6 +75,28 @@ export function setContinuousCorners(
     console.warn('[launcher] The panel’s corners could not be rounded.');
   } catch (error) {
     console.warn('[launcher] The panel’s corners could not be rounded:', error);
+  }
+  return false;
+}
+
+/**
+ * Lets a panel be clicked without bringing Offlane forward. A window of
+ * the type `panel` should be, but Electron says so only after making the
+ * window, which macOS doesn't act on: each click then made Offlane the app
+ * in front, and its main window came over the person's own as the panel
+ * went. The panel still takes the keys. Does nothing where the native
+ * part, or this part of it, isn't there.
+ */
+export function keepInactive(
+  window: Pick<BrowserWindow, 'getNativeWindowHandle'>,
+  native: WindowAppearance | null = windowAppearance(),
+): boolean {
+  if (typeof native?.keepInactive !== 'function') return false;
+  try {
+    if (native.keepInactive(window.getNativeWindowHandle())) return true;
+    console.warn('[launcher] A click on a panel may bring Offlane forward.');
+  } catch (error) {
+    console.warn('[launcher] A panel couldn’t be kept inactive:', error);
   }
   return false;
 }

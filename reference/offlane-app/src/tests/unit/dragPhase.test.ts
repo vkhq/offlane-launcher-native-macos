@@ -12,8 +12,8 @@ import {
  *  lost the keys. Those without a note are as macOS 27 gave them. */
 const steps = (blur: [number, number], ...looks: [number, number][]) => {
   const phase = new DragPhase({ buttons: blur[0], dragCount: blur[1] });
-  return looks.map(
-    ([buttons, dragCount]): DragStep => phase.look({ buttons, dragCount }),
+  return looks.map(([buttons, dragCount]): DragStep =>
+    phase.look({ buttons, dragCount }),
   );
 };
 

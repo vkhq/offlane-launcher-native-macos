@@ -19,7 +19,7 @@
     "package": "electron-forge package",
     "make": "electron-forge make",
     "release": "electron-forge release",
-    "lint": "oxlint && oxfmt --check",
+    "lint": "oxlint && oxfmt --check && node scripts/ci/no-pointer-cursor.mjs",
     "lint:fix": "oxlint --fix && oxfmt --write",
     "typecheck": "tsc --noEmit",
     "secrets": "gitleaks dir . --redact --no-banner --verbose",
@@ -35,14 +35,15 @@
     "new-tool": "node scripts/new-tool.mjs",
     "pdf-bench": "tsx scripts/pdf-bench/server.ts",
     "start-time": "tsx scripts/start-time/run.ts",
+    "footprint": "tsx scripts/footprint/run.ts",
     "banners": "node scripts/bake-banners.mjs",
     "icons": "node scripts/make-icons.mjs",
     "icons:dev": "node scripts/make-dev-icons.mjs",
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "nativeLauncher": {
-    "version": "0.9.0",
-    "sha256": "801793f9de5bbb46f8bf7c68f6050b976d55be195eaf0e787eb3bab13fb05e70"
+    "version": "0.9.2",
+    "sha256": "04f983d0e80425c8ece741971ce51c8906d967df8acd359cf422074c91749f6c"
   },
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
@@ -66,7 +67,7 @@
     "esbuild": "0.28.2",
     "fork-ts-checker-webpack-plugin": "^7.3.0",
     "node-loader": "^2.1.0",
-    "oxfmt": "^0.41.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.87.0",
     "playwright-core": "1.63.0",
     "postcss": "^8.5.29",
@@ -91,7 +92,7 @@
     "markdown-it": "14.3.3",
     "mathjs": "15.3.0",
     "mupdf": "1.28.6",
-    "offlane-core": "https://github.com/vkhq/offlane-core/releases/download/v1.23.1/offlane-core-1.23.1.tgz",
+    "offlane-core": "https://github.com/vkhq/offlane-core/releases/download/v1.55.0/offlane-core-1.55.0.tgz",
     "prosemirror-commands": "1.7.2",
     "prosemirror-history": "1.5.2",
     "prosemirror-inputrules": "1.7.0",
@@ -107,5 +108,17 @@
     "react-markdown": "10.1.0",
     "react-router-dom": "^7.18.4",
     "sharp": "0.35.6"
+  },
+  "overrides": {
+    "@electron/rebuild": {
+      "node-gyp": "13.2.0"
+    },
+    "css-select": {
+      "css-what": "8.1.0"
+    },
+    "sockjs": {
+      "uuid": "11.1.1",
+      "websocket-driver": "0.8.3"
+    }
   }
 }

@@ -12,12 +12,15 @@ import {
   type Dropped,
   edgeScroll,
   kindsOfDrag,
+  namesOfDrag,
 } from '../../shared/launcher/dropped';
 
 /** What is being dragged over the panel. */
 export interface Dragging {
   /** The kinds of files, where that can be told. */
   kinds: FileKind[] | null;
+  /** Their names as their types say them (see namesOfDrag), with `kinds`. */
+  names: string[] | null;
   /** The row under the pointer, by its item's id. */
   itemId: string | null;
 }
@@ -75,7 +78,9 @@ export function useDrop(options: DropOptions): {
       setDragging((now) => {
         if (now && now.itemId === itemId) return now;
         // Its kinds don't change on the way.
-        return { kinds: now ? now.kinds : kindsOfDrag(items), itemId };
+        if (now) return { ...now, itemId };
+        const kinds = kindsOfDrag(items);
+        return { kinds, names: kinds && namesOfDrag(items), itemId };
       });
     };
     const onLeave = (event: DragEvent) => {

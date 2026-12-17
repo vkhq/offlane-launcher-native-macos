@@ -9,7 +9,7 @@
 import type { ExternalToolId } from '../shared/externalTools';
 import type { FileKind } from '../shared/fileKinds';
 import type { HelperNeed } from '../shared/helper/reasons';
-import type { ToolkitId } from '../shared/toolkits';
+import type { FileToolkits, ToolkitId } from '../shared/toolkits';
 
 /**
  * What the rest of Offlane knows about a tool: its manifest.ts. The sidebar,
@@ -32,10 +32,19 @@ export type ToolManifest = {
   accepts?: FileKind[];
   /**
    * It reads documents (text, Markdown, subtitles, Word and the rest that
-   * shared/text/detect.ts names), which have no kind of their own: a run's
-   * text outputs offer it as the next step, as a kind it accepts does.
+   * shared/text/detect.ts names). Subtitles have no kind of their own, so a
+   * run's text outputs offer it as the next step, as a kind it accepts
+   * does.
    */
   readsText?: boolean;
+  /**
+   * The files it takes, by extension, lower-case and without the dot: of
+   * the kinds it accepts, only these, and a file of another kind named as
+   * one of these. Convert Spreadsheet takes spreadsheets, not every
+   * document, and JSON, which is no document. The launcher offers it for no
+   * other file.
+   */
+  extensions?: string[];
   /**
    * Its page works on one file at a time (it has an editor), so it isn't
    * offered several at once.
@@ -52,6 +61,15 @@ export type ToolManifest = {
    * knows.
    */
   requires?: ToolkitId[];
+  /**
+   * Toolkits it needs only for some files, by extension: Convert to PDF
+   * needs the Documents toolkit for Office files, and none for Markdown or
+   * a book. Unlike `requires`, its page opens and runs without them; once
+   * a file named here is chosen, its page offers to install the toolkit,
+   * the launcher's rows for that file say it is needed, and the core
+   * refuses a run on it until it is installed (see toolkitsForFiles).
+   */
+  requiresFor?: FileToolkits;
   /**
    * What it needs of macOS (see shared/helper/reasons.ts). Where this Mac
    * can't do one, its page says why in place of its button, with what to do

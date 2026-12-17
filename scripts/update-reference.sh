@@ -57,6 +57,8 @@ paths=(
   src/renderer/components/LauncherWorkSessions.tsx
   src/renderer/components/LauncherSpeakHistory.tsx
   src/renderer/settings/keys/group.ts
+  src/renderer/settings/launcher/group.ts
+  src/renderer/settings/folder/group.ts
   src/renderer/settings/schemes
   src/renderer/settingsModal.ts
   src/renderer/usage/track.ts
@@ -66,6 +68,39 @@ paths=(
   src/renderer/tools/fromCatalog.ts
   src/renderer/tools/icons.ts
   src/shared/coreState.ts
+  src/renderer/components/LauncherAgenda.tsx
+  src/renderer/components/LauncherBreaks.tsx
+  src/renderer/components/LauncherCaptures.tsx
+  src/renderer/components/LauncherFileSearch.tsx
+  src/renderer/components/LauncherNotesFolder.tsx
+  src/renderer/components/LauncherProjects.tsx
+  src/renderer/components/LauncherRecordingSearch.tsx
+  src/renderer/components/LauncherSpeakSettings.tsx
+  src/renderer/toolkit/Recorder.tsx
+  src/renderer/toolkit/engines.ts
+  src/renderer/toolkit/playerIcons.tsx
+  src/renderer/tools/appTools.ts
+  src/shared/acceptFiles.ts
+  src/shared/capture/cardScreen.ts
+  src/shared/capture/keptList.ts
+  src/shared/recordScreen.ts
+  src/renderer/engines/downloads.ts
+  src/renderer/toolkit/SelectMenu.tsx
+  src/renderer/toolkit/leftover.ts
+  src/renderer/toolkit/readiness.ts
+  src/renderer/toolkit/ready.ts
+  src/renderer/toolkit/wavRecorder.ts
+  src/shared/agenda.ts
+  src/shared/breakNudges.ts
+  src/shared/notesFolder.ts
+  src/shared/projects.ts
+  src/shared/recordingSearch.ts
+  src/renderer/toolkit/Canvas.tsx
+  src/renderer/toolkit/jobs.ts
+  src/renderer/tools/index.ts
+  src/shared/recordings.ts
+  src/renderer/tabState.tsx
+  src/renderer/toolkit/canvasReveal.ts
   package.json
   assets/brand/trayTemplate.png
   assets/brand/trayTemplate@2x.png

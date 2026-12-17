@@ -13,6 +13,7 @@ import type { ComboShown } from 'offlane-core/shared/tweaks/comboKey';
 import {
   type FormAnswer,
   isTickList,
+  listedTicksFrom,
   sendsAgain,
   valuesToKeep,
 } from '../../../shared/launcher/formRules';
@@ -146,6 +147,17 @@ export function FormView({
   };
 
   const label = toast ?? (view.untitled ? null : view.title);
+  /** Where the list of ticks a project's form ends with starts. */
+  const ticksAt = listedTicksFrom(view.fields);
+  const tick = (field: FormField) => (
+    <Tick
+      key={field.id}
+      field={field}
+      value={values[field.id]}
+      error={Object.hasOwn(errors, field.id) ? errors[field.id] : ''}
+      onChange={(value) => change(field.id, value)}
+    />
+  );
   return (
     <>
       <ViewHeader onBack={onBack} plain>
@@ -190,21 +202,13 @@ export function FormView({
         className="min-h-0 flex-1 overflow-y-auto overscroll-none pt-1.5 pb-12"
       >
         {isTickList(view.fields) ? (
-          <div className="px-4">
-            {view.fields.map((field) => (
-              <Tick
-                key={field.id}
-                field={field}
-                value={values[field.id]}
-                error={Object.hasOwn(errors, field.id) ? errors[field.id] : ''}
-                onChange={(value) => change(field.id, value)}
-              />
-            ))}
-          </div>
+          <div className="px-4">{view.fields.map(tick)}</div>
         ) : (
           view.fields.map((field, index) =>
-            // Drawn at the end of the box before it.
-            field.kind === 'icon' ? null : (
+            // Drawn at the end of the box before it, or in the list of
+            // ticks after the fields.
+            field.kind === 'icon' ||
+            (ticksAt >= 0 && index >= ticksAt) ? null : (
               <Field
                 key={field.id}
                 field={
@@ -224,6 +228,11 @@ export function FormView({
               />
             ),
           )
+        )}
+        {ticksAt >= 0 && (
+          <div className="px-4 pt-1">
+            {view.fields.slice(ticksAt).map(tick)}
+          </div>
         )}
       </form>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 px-2 pb-2 *:pointer-events-auto">

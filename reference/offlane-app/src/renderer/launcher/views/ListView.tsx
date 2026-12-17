@@ -11,6 +11,7 @@ import {
   type ListView as List,
   type ViewSection,
 } from 'offlane-core/shared/launcher/views';
+import { detailPictureOf } from '../../../shared/launcher/detailPicture';
 import { asksMain, fieldText } from '../../../shared/launcher/listField';
 import { ChevronDown } from '../../components/icons';
 import { Footer } from '../Footer';
@@ -181,7 +182,7 @@ export function ListView({
           />
           {rows.length === 0 && !pending && (
             <p className="pt-3 pb-6 text-center text-launcher-body font-medium text-launcher-soft">
-              {query.trim() ? 'No results' : 'Nothing here yet'}
+              {query.trim() ? 'No results' : (view.empty ?? 'Nothing here yet')}
             </p>
           )}
         </div>
@@ -193,9 +194,11 @@ export function ListView({
 }
 
 /** The selected row's detail, at the side: its text or picture, and facts
- *  about it. Only what main sent for it. */
-function DetailPane({ item }: { item: LauncherItem | undefined }) {
+ *  about it. Only what main sent for it. A code to be scanned fills the
+ *  pane's width, whole and with sharp edges. */
+export function DetailPane({ item }: { item: LauncherItem | undefined }) {
   const detail = item?.detail;
+  const picture = item ? detailPictureOf(item) : null;
   return (
     <aside
       aria-label="Detail"
@@ -203,7 +206,15 @@ function DetailPane({ item }: { item: LauncherItem | undefined }) {
     >
       {item && detail && (
         <>
-          {(detail.image || detail.colour) && (
+          {picture?.kind === 'code' && (
+            <img
+              src={picture.image}
+              alt={picture.label}
+              draggable={false}
+              className="mt-3 aspect-square w-full rounded-launcher-code-block-css squircle object-contain crisp-pixels"
+            />
+          )}
+          {picture?.kind === 'sample' && (
             <ClipSample
               item={item}
               className={`mt-3 w-full rounded-launcher-code-block-css squircle border border-launcher-line ${

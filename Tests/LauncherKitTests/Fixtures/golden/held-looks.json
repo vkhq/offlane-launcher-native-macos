@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/gen-golden-held.mjs",
-  "appPin": "f1da8f1a0ae6d4379cab6c429e9c7d63c4693a84",
+  "appPin": "0c00e8d6f799eb425538689334cc48acad2a98f3",
   "rows": [
     {
       "id": "held:h1:file-open",
@@ -75,6 +75,30 @@
     {
       "id": "held:h1:again",
       "picture": "other/again",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-backdrop",
+      "does": "run",
+      "picture": "tool/add-backdrop",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-backdrop",
+      "does": "open",
+      "picture": "tool/add-backdrop",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:add-backdrop:small",
+      "does": "run",
+      "picture": "tool/add-backdrop",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:add-backdrop@video",
+      "does": "run",
+      "picture": "tool/add-backdrop",
       "label": "Run"
     },
     {
@@ -390,6 +414,78 @@
       "label": "Run"
     },
     {
+      "id": "held:h1:convert-pdf",
+      "does": "run",
+      "picture": "tool/convert-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-pdf",
+      "does": "open",
+      "picture": "tool/convert-pdf",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:convert-pdf:small",
+      "does": "run",
+      "picture": "tool/convert-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-pdf@video",
+      "does": "run",
+      "picture": "tool/convert-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-spreadsheet",
+      "does": "run",
+      "picture": "tool/convert-spreadsheet",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-spreadsheet",
+      "does": "open",
+      "picture": "tool/convert-spreadsheet",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:convert-spreadsheet:small",
+      "does": "run",
+      "picture": "tool/convert-spreadsheet",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-spreadsheet@video",
+      "does": "run",
+      "picture": "tool/convert-spreadsheet",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-to-pdf",
+      "does": "run",
+      "picture": "tool/convert-to-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-to-pdf",
+      "does": "open",
+      "picture": "tool/convert-to-pdf",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:convert-to-pdf:small",
+      "does": "run",
+      "picture": "tool/convert-to-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:convert-to-pdf@video",
+      "does": "run",
+      "picture": "tool/convert-to-pdf",
+      "label": "Run"
+    },
+    {
       "id": "held:h1:convert-video",
       "does": "run",
       "picture": "tool/convert-video",
@@ -486,6 +582,54 @@
       "label": "Run"
     },
     {
+      "id": "held:h1:cut-by-words",
+      "does": "run",
+      "picture": "tool/cut-by-words",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:cut-by-words",
+      "does": "open",
+      "picture": "tool/cut-by-words",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:cut-by-words:small",
+      "does": "run",
+      "picture": "tool/cut-by-words",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:cut-by-words@video",
+      "does": "run",
+      "picture": "tool/cut-by-words",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:cut-silences",
+      "does": "run",
+      "picture": "tool/cut-silences",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:cut-silences",
+      "does": "open",
+      "picture": "tool/cut-silences",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:cut-silences:small",
+      "does": "run",
+      "picture": "tool/cut-silences",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:cut-silences@video",
+      "does": "run",
+      "picture": "tool/cut-silences",
+      "label": "Run"
+    },
+    {
       "id": "held:h1:delete-pages",
       "does": "run",
       "picture": "tool/delete-pages",
@@ -531,6 +675,30 @@
       "id": "held:h1:download-video@video",
       "does": "run",
       "picture": "tool/download-video",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:easier-to-follow",
+      "does": "run",
+      "picture": "tool/easier-to-follow",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:easier-to-follow",
+      "does": "open",
+      "picture": "tool/easier-to-follow",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:easier-to-follow:small",
+      "does": "run",
+      "picture": "tool/easier-to-follow",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:easier-to-follow@video",
+      "does": "run",
+      "picture": "tool/easier-to-follow",
       "label": "Run"
     },
     {
@@ -651,6 +819,30 @@
       "id": "held:h1:images-to-pdf@video",
       "does": "run",
       "picture": "tool/images-to-pdf",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:mark-up-image",
+      "does": "run",
+      "picture": "tool/mark-up-image",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:mark-up-image",
+      "does": "open",
+      "picture": "tool/mark-up-image",
+      "label": "Opens"
+    },
+    {
+      "id": "held:h1:mark-up-image:small",
+      "does": "run",
+      "picture": "tool/mark-up-image",
+      "label": "Run"
+    },
+    {
+      "id": "held:h1:mark-up-image@video",
+      "does": "run",
+      "picture": "tool/mark-up-image",
       "label": "Run"
     },
     {
@@ -1896,6 +2088,30 @@
         "id": "held:h1:burn-in-subtitles",
         "title": "Burn In Subtitles",
         "section": "adjust"
+      },
+      {
+        "toolId": "cut-by-words",
+        "does": "open",
+        "id": "held:h1:cut-by-words",
+        "title": "Cut by Words",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "cut-silences",
+        "does": "open",
+        "id": "held:h1:cut-silences",
+        "title": "Cut Silences",
+        "section": "adjust",
+        "typed": true
+      },
+      {
+        "toolId": "easier-to-follow",
+        "does": "open",
+        "id": "held:h1:easier-to-follow",
+        "title": "Make Easier to Follow",
+        "section": "adjust",
+        "typed": true
       },
       {
         "toolId": "replace-audio",

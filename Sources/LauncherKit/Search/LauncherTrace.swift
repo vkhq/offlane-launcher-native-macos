@@ -173,6 +173,12 @@ public final class LauncherTrace {
         flush()
     }
 
+    /// A new id, as each line has one.
+    func newId() -> String { makeId() }
+
+    /// Writes a whole line, the prefix first.
+    func writeLine(_ object: String) { sink(Self.prefix + object) }
+
     /// The search stopped (the panel hid): the query still open is
     /// written as it got.
     public func flush() {

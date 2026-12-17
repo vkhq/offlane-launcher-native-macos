@@ -259,7 +259,9 @@ const walkDir = (dir) => {
       for (const m of text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[./]*(?:components\/)?icons'/g)) {
         for (const part of m[1].split(',')) {
           const n = part.trim();
-          if (n && !n.startsWith('type ')) used.add(n);
+          // Icons are components, named in capitals; the module's helpers
+          // (`iconNamed`) are not icons.
+          if (n && !n.startsWith('type ') && /^[A-Z]/.test(n)) used.add(n);
         }
       }
     }

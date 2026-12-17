@@ -153,9 +153,14 @@ final class LauncherPanel: NSPanel {
     /// file to show.
     weak var previews: Previews?
 
+    /// Any key that went down in the panel, before anything takes it: for
+    /// the dev build's trace (when a key opened ⌘K or a view). Nil, off.
+    var onAnyKey: ((NSEvent) -> Void)?
+
     override func sendEvent(_ event: NSEvent) {
         switch event.type {
         case .keyDown:
+            onAnyKey?(event)
             if firstLook(event) { return }
         case .flagsChanged:
             onFlagsChanged?(event)
@@ -182,6 +187,7 @@ final class LauncherPanel: NSPanel {
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if event.type == .keyDown {
+            onAnyKey?(event)
             if panelKeys(event) { return true }
             // ⌘Q never reaches the main menu's Quit from the panel: a
             // hotkey field recording may take it, else it is swallowed.

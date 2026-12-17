@@ -24,34 +24,56 @@ struct LineIcon: View {
     }
 
     var body: some View {
-        let icons = ArtStore.shared?.icons
-        let parts = icons?.set[name]
-        let grid = icons.map { $0.viewBox[2] } ?? 0
-        let width = lineWidth ?? icons?.lineWidth ?? 0
-        let dot = width * (icons?.dotFactor ?? 1)
-        let paint = paint ?? color.color
-        // Parsed here, on the main actor: the canvas draws them anywhere.
-        let strokes = [parts?.body, parts?.cut, parts?.lines].compactMap { $0 }.map { ArtStore.path($0) }
-        let dots = [parts?.cutDots, parts?.dots].compactMap { $0 }.map { ArtStore.path($0) }
-        let solids = [parts?.cutSolid, parts?.solid].compactMap { $0 }.map { ArtStore.path($0) }
+        let drawing = LineDrawing(name: name, lineWidth: lineWidth, paint: paint ?? color.color)
         Canvas { context, canvas in
-            guard grid > 0 else { return }
-            context.scaleBy(x: canvas.width / grid, y: canvas.height / grid)
-            func stroke(_ path: Path, _ lineWidth: Double) {
-                context.stroke(
-                    path, with: .color(paint),
-                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round)
-                )
-            }
-            for path in strokes { stroke(path, width) }
-            for path in dots { stroke(path, dot) }
-            for path in solids {
-                context.fill(path, with: .color(paint))
-                stroke(path, 1)
-            }
+            drawing.draw(in: &context, side: canvas.width)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+}
+
+/// A line icon as a drawing: its strokes, dots and solids on the icons'
+/// grid, in one paint.
+struct LineDrawing {
+    private var strokes: [Path] = []
+    private var dots: [Path] = []
+    private var solids: [Path] = []
+    private var grid: Double
+    private var width: Double
+    private var dot: Double
+    private var paint: Color
+
+    /// Parsed here, on the main actor: a canvas draws it anywhere.
+    @MainActor
+    init(name: String, lineWidth: Double?, paint: Color = Tokens.Color.white.color) {
+        let icons = ArtStore.shared?.icons
+        let parts = icons?.set[name]
+        grid = icons.map { $0.viewBox[2] } ?? 0
+        width = lineWidth ?? icons?.lineWidth ?? 0
+        dot = width * (icons?.dotFactor ?? 1)
+        self.paint = paint
+        strokes = [parts?.body, parts?.cut, parts?.lines].compactMap { $0 }.map { ArtStore.path($0) }
+        dots = [parts?.cutDots, parts?.dots].compactMap { $0 }.map { ArtStore.path($0) }
+        solids = [parts?.cutSolid, parts?.solid].compactMap { $0 }.map { ArtStore.path($0) }
+    }
+
+    func draw(in context: inout GraphicsContext, side: CGFloat) {
+        guard grid > 0 else { return }
+        var context = context
+        context.scaleBy(x: side / grid, y: side / grid)
+        func stroke(_ path: Path, _ lineWidth: Double) {
+            context.stroke(
+                path, with: .color(paint),
+                style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round)
+            )
+        }
+        for path in strokes { stroke(path, width) }
+        for path in dots { stroke(path, dot) }
+        for path in solids {
+            context.fill(path, with: .color(paint))
+            stroke(path, 1)
+        }
     }
 }
 #endif

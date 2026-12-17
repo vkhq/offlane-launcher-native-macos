@@ -21,6 +21,7 @@ import { Row, Section, softButton } from '../../components/settingsParts';
 import { goButton } from '../../toolkit/styles';
 import { SchemePreview } from './SchemePreview';
 import { APPEARANCE_OPTIONS, MODE_LABELS, TOKEN_LABELS } from './words';
+import { LAUNCHER_SCHEMES } from '../launcher/group';
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -96,7 +97,8 @@ export function ColourSchemes() {
 
   return (
     <Section
-      title="Colour Schemes"
+      title={LAUNCHER_SCHEMES.name}
+      anchor={LAUNCHER_SCHEMES.id}
       detail="The launcher’s colours, with a light and a dark set each."
     >
       <Row
@@ -129,10 +131,10 @@ export function ColourSchemes() {
               onClick={() =>
                 void doing(async () => setView(await api.choose(scheme.id)))
               }
-              className={`flex cursor-pointer flex-col gap-1.5 rounded-xl border p-2 text-left disabled:cursor-default ${
+              className={`flex flex-col gap-1.5 rounded-xl border p-2 text-left ${
                 scheme.id === view.chosen
                   ? 'border-accent bg-canvas shadow-float'
-                  : 'border-line hover:bg-ink/5'
+                  : 'border-line'
               }`}
             >
               <span className="flex gap-1.5">
@@ -295,10 +297,10 @@ function Segments<T extends string>({
           aria-checked={value === option.value}
           disabled={disabled}
           onClick={() => onChange(option.value)}
-          className={`h-7 cursor-pointer rounded-md px-2.5 text-[12px] font-medium disabled:cursor-default ${
+          className={`h-7 rounded-md px-2.5 text-[12px] font-medium ${
             value === option.value
               ? 'bg-canvas text-ink shadow-float'
-              : 'text-ink-soft hover:text-ink'
+              : 'text-ink-soft'
           }`}
         >
           {option.label}
@@ -385,7 +387,7 @@ function SchemeEditor({
                       hexOf({ ...rgbaOf(event.target.value), a: colour.a }),
                     )
                   }
-                  className="h-6.5 w-9 shrink-0 cursor-pointer rounded-md border border-line bg-transparent p-0.5"
+                  className="h-6.5 w-9 shrink-0 rounded-md border border-line bg-transparent p-0.5"
                 />
                 <input
                   type="number"

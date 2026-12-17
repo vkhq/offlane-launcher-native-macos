@@ -1,12 +1,13 @@
 // The panel's window takes the launcher's continuous corner where its
 // native part can draw it, and keeps the system's where it can't.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 
 import {
   canRoundCorners,
+  keepInactive,
   setContinuousCorners,
   type WindowAppearance,
 } from '../../../main/launcher/screen/appearance';
@@ -61,5 +62,39 @@ describe('the panel’s corner', () => {
     } finally {
       console.warn = warn;
     }
+  });
+});
+
+describe('a panel clicked', () => {
+  test('is kept from bringing Offlane forward, through the native part', () => {
+    const asked: Buffer[] = [];
+    const native: WindowAppearance = {
+      setDark: () => true,
+      keepInactive: (given) => {
+        asked.push(given);
+        return true;
+      },
+    };
+    assert.equal(keepInactive(window, native), true);
+    assert.deepEqual(asked, [handle]);
+  });
+
+  test('works as before without that part', () => {
+    assert.equal(keepInactive(window, { setDark: () => true }), false);
+    assert.equal(keepInactive(window, null), false);
+  });
+
+  test('every panel is', () => {
+    const main = path.join(import.meta.dirname, '../../../main');
+    const files = readdirSync(main, { recursive: true, encoding: 'utf8' });
+    let panels = 0;
+    for (const file of files.filter((one) => one.endsWith('.ts'))) {
+      const source = readFileSync(path.join(main, file), 'utf8');
+      const made = source.match(/type: 'panel'/g)?.length ?? 0;
+      const kept = source.match(/^ *keepInactive\(\w+\);$/gm)?.length ?? 0;
+      panels += made;
+      assert.equal(kept, made, file);
+    }
+    assert.ok(panels >= 7);
   });
 });

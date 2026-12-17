@@ -3,6 +3,7 @@
 // Electron, Node or React imports, so main, the launcher page and the unit
 // tests all load it.
 import { aliasProblem, sameAlias } from './bindings';
+import { isBundleId } from './clipboard';
 import { isQuicklinkIcon, type QuicklinkIcon } from './quicklinkIcons';
 import type { LeftOut } from './snippets';
 import {
@@ -21,6 +22,9 @@ export interface Quicklink {
   template: string;
   /** The app it opens in, if not the usual one: its path. */
   openWith?: string;
+  /** That app's bundle id, so it is found on another Mac where its path
+   *  differs. */
+  openWithBundleId?: string;
   /** What it is run by: "yt", so that "yt cats" fills it with "cats". The
    *  name is the same, unless it came with one of its own. */
   alias?: string;
@@ -41,6 +45,9 @@ export interface QuicklinkSummary {
   /** The icon of the app it opens in, by key; or its site's own icon,
    *  where Settings › Launcher has a source for those (favicons.ts). */
   iconKey?: string;
+  /** It came from the Offlane folder and would run something: it opens
+   *  only once approved on this Mac. */
+  needsApproval?: true;
 }
 
 /** What can be done to one, the first being what ↵ does. Filling in is only
@@ -48,6 +55,7 @@ export interface QuicklinkSummary {
 export const QUICKLINK_ACTIONS = [
   'open',
   'fill',
+  'show-qr-code',
   'edit',
   'delete',
   'set-alias',
@@ -187,10 +195,8 @@ export function readQuicklink(
   others: readonly Quicklink[],
 ): Quicklink | null {
   if (!value || typeof value !== 'object') return null;
-  const { id, name, template, openWith, alias, icon, tags } = value as Record<
-    string,
-    unknown
-  >;
+  const { id, name, template, openWith, openWithBundleId, alias, icon, tags } =
+    value as Record<string, unknown>;
   if (typeof id !== 'string' || !ID.test(id)) return null;
   if (others.some((other) => other.id === id)) return null;
   if (typeof name !== 'string' || typeof template !== 'string') return null;
@@ -200,6 +206,9 @@ export function readQuicklink(
     template,
     ...(typeof openWith === 'string' &&
       openWith.startsWith('/') && { openWith }),
+    ...(typeof openWith === 'string' &&
+      openWith.startsWith('/') &&
+      isBundleId(openWithBundleId) && { openWithBundleId }),
     ...(isQuicklinkIcon(icon) && { icon }),
     ...(Array.isArray(tags) &&
       tags.length > 0 &&
@@ -227,14 +236,19 @@ export function quicklinkItem(link: QuicklinkSummary, text = ''): LauncherItem {
     id: quicklinkItemId(link.id),
     source: 'quicklink',
     title: link.name,
-    subtitle: text || undefined,
+    subtitle:
+      text || (link.needsApproval ? 'Needs approval on this Mac' : undefined),
     keywords: [...(link.alias ? [link.alias] : []), ...(link.tags ?? [])],
     symbol: link.icon,
     ...(link.iconKey && {
       icon: { type: 'cached' as const, key: link.iconKey },
     }),
-    actions: QUICKLINK_ACTIONS.filter(
-      (action) => action !== 'fill' || link.arguments.length > 0,
+    // Filling in is for one that takes something; a code, for one that
+    // doesn't, whose address is whole.
+    actions: QUICKLINK_ACTIONS.filter((action) =>
+      action === 'fill'
+        ? link.arguments.length > 0
+        : action !== 'show-qr-code' || link.arguments.length === 0,
     ),
   };
 }
@@ -290,6 +304,7 @@ export function checkArgs(value: unknown): Record<string, string> | null {
 export const summaryOf = (
   link: Quicklink,
   iconKey?: string,
+  needsApproval = false,
 ): QuicklinkSummary => ({
   id: link.id,
   name: link.name,
@@ -299,6 +314,7 @@ export const summaryOf = (
   ...(link.tags && { tags: link.tags }),
   // One picked for it comes before its app's.
   ...(iconKey && !link.icon && { iconKey }),
+  ...(needsApproval && { needsApproval: true as const }),
 });
 
 // ---- Tags, typed

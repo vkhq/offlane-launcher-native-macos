@@ -10,6 +10,23 @@
 // Paths in requests are absolute and always made by main, never taken from
 // a page. Pure: no Electron, Node or React here.
 
+import type {
+  CalendarAccess,
+  CalendarInfo,
+  EventWhen,
+  HelperEvent,
+} from '../agenda/types';
+import type {
+  ReminderAccess,
+  ReminderDue,
+  ReminderList,
+  ReminderRepeat,
+} from '../agenda/reminders';
+import type { HelperReminder } from '../agenda/today';
+import type { ScrollLine, ScrollRequest } from '../capture/scroll';
+import type { KeysNoted } from '../capture/notes';
+import type { RecordingEnd } from '../capture/recording';
+import type { Rect } from '../capture/types';
 import type { ProbePermission, ProbeStatus } from '../launcher/permissionCheck';
 import type { TravelAnswer, TravelMode } from '../launcher/travel';
 
@@ -17,6 +34,9 @@ import type { TravelAnswer, TravelMode } from '../launcher/travel';
 export type HelperCommand =
   | 'capabilities'
   | 'recognize-text'
+  | 'read-codes'
+  | 'make-qr'
+  | 'voices'
   | 'lift-subject'
   | 'transcribe'
   | 'speech-language'
@@ -31,12 +51,31 @@ export type HelperCommand =
   | 'audio-devices'
   | 'audio-set'
   | 'microphone-access'
+  | 'microphone-in-use'
   | 'permission-probe'
-  | 'travel-time';
+  | 'travel-time'
+  | 'capture-pick'
+  | 'capture-take'
+  | 'join-recording'
+  | 'calendar-access'
+  | 'calendar-list'
+  | 'calendar-events'
+  | 'calendar-add'
+  | 'calendar-remove'
+  | 'reminder-access'
+  | 'reminder-lists'
+  | 'reminder-add'
+  | 'reminder-remove'
+  | 'reminder-day'
+  | 'reminder-done'
+  | 'reminder-move';
 
 export const HELPER_COMMANDS: readonly HelperCommand[] = [
   'capabilities',
   'recognize-text',
+  'read-codes',
+  'make-qr',
+  'voices',
   'lift-subject',
   'transcribe',
   'speech-language',
@@ -51,20 +90,49 @@ export const HELPER_COMMANDS: readonly HelperCommand[] = [
   'audio-devices',
   'audio-set',
   'microphone-access',
+  'microphone-in-use',
   'permission-probe',
   'travel-time',
+  'capture-pick',
+  'capture-take',
+  'join-recording',
+  'calendar-access',
+  'calendar-list',
+  'calendar-events',
+  'calendar-add',
+  'calendar-remove',
+  'reminder-access',
+  'reminder-lists',
+  'reminder-add',
+  'reminder-remove',
+  'reminder-day',
+  'reminder-done',
+  'reminder-move',
 ];
 
 /** What the helper can be asked to watch: it then writes a line each time
  *  what it watches changes, and goes on until main ends it or closes its
  *  stdin. Never a result. `capture-microphone` is a watch too: what it
  *  watches is the microphone, and each line is the sound heard since the
- *  one before. */
-export type HelperWatchCommand = 'watch-audio' | 'capture-microphone';
+ *  one before. So is `speak`: it reads text aloud, writes a line as each
+ *  word is spoken and one once all is, and stops speaking at once when
+ *  its stdin closes. `capture-scroll` takes pictures of an area as it is
+ *  scrolled, a line for each, until its stdin closes. `record-screen`
+ *  records the screen until its stdin closes, and is told on it to pause
+ *  and resume. */
+export type HelperWatchCommand =
+  | 'watch-audio'
+  | 'capture-microphone'
+  | 'speak'
+  | 'capture-scroll'
+  | 'record-screen';
 
 export const HELPER_WATCHES: readonly HelperWatchCommand[] = [
   'watch-audio',
   'capture-microphone',
+  'speak',
+  'capture-scroll',
+  'record-screen',
 ];
 
 /** What each watch is sent, as its one line on stdin. */
@@ -73,7 +141,81 @@ export type HelperWatchRequests = {
   /** The input device to hear, by its uid; null, or one that isn't
    *  connected, for the Mac's default input. */
   'capture-microphone': { device: string | null };
+  /** Text read aloud by the voice with this identifier, or the Mac's own
+   *  default where null, at `speed` times its usual pace. */
+  speak: { text: string; voice: string | null; speed: number };
+  /** Pictures of an area as it is scrolled (see ../capture/scroll.ts). */
+  'capture-scroll': ScrollRequest;
+  /** Records what `target` names through macOS's own recorder, with the
+   *  pointer, and with the windows of the apps in `leaveOut` left out: the
+   *  Mac's sound with `systemAudio`, the default microphone with
+   *  `microphone`, and the camera in a round bubble with `camera`. Part n
+   *  is written at `parts` + n + ".mov", from 1, a new one after each
+   *  resume. It stops, writing out the part under way, when its stdin
+   *  closes. It notes the pointer, each click and, with `keys`, each
+   *  shortcut in `notes`, with when each part began (see
+   *  ../capture/notes.ts). */
+  'record-screen': RecordRequest;
 };
+
+export interface RecordRequest {
+  target: CaptureShot;
+  parts: string;
+  leaveOut: string[];
+  systemAudio: boolean;
+  microphone: boolean;
+  camera: boolean;
+  notes: string;
+  keys: boolean;
+}
+
+/** What a recording is told on its stdin after its request, a line each:
+ *  to end the part under way, or to start the next. */
+export type RecordMessage = { do: 'pause' } | { do: 'resume' };
+
+/** What the helper can be told while it watches, by watch. */
+export type HelperWatchMessages = {
+  'watch-audio': never;
+  'capture-microphone': never;
+  speak: never;
+  'capture-scroll': never;
+  'record-screen': RecordMessage;
+};
+
+/** What a recording tells of: that macOS is recording, the size of the
+ *  picture in pixels, the display's pixels per point, the app shown and
+ *  whether shortcuts are noted (a helper before them doesn't say);
+ *  each pause and resume, once done; and, last, that it stopped, why, how
+ *  many parts it wrote and how long they last together in seconds. */
+export type RecordLine =
+  | {
+      type: 'recording';
+      width: number;
+      height: number;
+      scale: number;
+      app: string | null;
+      keys?: KeysNoted;
+    }
+  | { type: 'paused' }
+  | { type: 'resumed' }
+  | {
+      type: 'stopped';
+      why: Exclude<RecordingEnd, 'long' | 'stopping'>;
+      parts: number;
+      seconds: number;
+    };
+
+/** The slowest and fastest a voice is asked to read, as a share of its
+ *  usual pace. */
+export const SPEAK_SPEED_MIN = 0.5;
+export const SPEAK_SPEED_MAX = 2.5;
+
+/** What reading aloud tells of: the word being spoken, as where it starts
+ *  in the text and how long it is, in UTF-16 units as JavaScript counts
+ *  them; and, once, that all of it has been spoken. */
+export type SpeakLine =
+  | { type: 'speaking'; from: number; length: number }
+  | { type: 'spoken' };
 
 /** The sound a capture writes: 16 kHz, one channel, signed 16-bit samples,
  *  little-endian, as speech recognition wants it. */
@@ -94,6 +236,9 @@ export type CaptureLine =
 export type HelperWatchStates = {
   'watch-audio': AudioState;
   'capture-microphone': CaptureLine;
+  speak: SpeakLine;
+  'capture-scroll': ScrollLine;
+  'record-screen': RecordLine;
 };
 
 /** Whether macOS lets Offlane use the microphone: allowed, refused by the
@@ -139,8 +284,17 @@ export const HELPER_ERROR_CODES: readonly HelperErrorCode[] = [
   'failed',
 ];
 
-/** A line of transcript, with its times in seconds from the start. */
-export type HelperSegment = { start: number; end: number; text: string };
+/** One word of a line, with its times in seconds from the start. */
+export type HelperWord = { text: string; start: number; end: number };
+
+/** A line of transcript, with its times in seconds from the start; with
+ *  each of its words and their times where they were asked for. */
+export type HelperSegment = {
+  start: number;
+  end: number;
+  text: string;
+  words?: HelperWord[];
+};
 
 /** How a sound device is joined to the Mac, as Core Audio says. */
 export type AudioTransport =
@@ -209,6 +363,9 @@ export interface AudioChange {
 export type HelperWatchLine =
   | { type: 'devices'; value: AudioState }
   | CaptureLine
+  | SpeakLine
+  | ScrollLine
+  | RecordLine
   | { type: 'error'; code: HelperErrorCode; message: string };
 
 /** One line the helper writes. */
@@ -250,6 +407,46 @@ export type RecognizedLine = {
   confidence: number;
 };
 
+/** The kinds of code found in a picture: a QR code, the square and
+ *  stacked codes some tickets and labels carry, and every kind of barcode
+ *  in a line, which are told apart no further. */
+export type CodeType = 'qr' | 'aztec' | 'data-matrix' | 'pdf417' | 'barcode';
+
+export const CODE_TYPES: readonly CodeType[] = [
+  'qr',
+  'aztec',
+  'data-matrix',
+  'pdf417',
+  'barcode',
+];
+
+/** A code found in a picture: what it says, as text, and where it is, as
+ *  a recognized line's box is. A code holding only bytes that aren't text
+ *  isn't listed. */
+export type FoundCode = {
+  type: CodeType;
+  text: string;
+  box: [number, number, number, number];
+};
+
+/** How good a voice sounds, as macOS ranks them. */
+export type VoiceQuality = 'default' | 'enhanced' | 'premium';
+
+export const VOICE_QUALITIES: readonly VoiceQuality[] = [
+  'default',
+  'enhanced',
+  'premium',
+];
+
+/** A voice on this Mac that can read text aloud. */
+export type Voice = {
+  id: string;
+  name: string;
+  /** Its language, as a BCP 47 tag: "en-GB", "hi-IN". */
+  language: string;
+  quality: VoiceQuality;
+};
+
 /** What each command is sent. */
 export type HelperRequests = {
   capabilities: Record<string, never>;
@@ -258,10 +455,23 @@ export type HelperRequests = {
     languages: string[] | 'auto';
     fast?: boolean;
   };
+  /** The QR codes and barcodes in one picture. */
+  'read-codes': { image: string };
+  /** A QR code saying `text`, as its UTF-8 bytes, with medium error
+   *  correction. */
+  'make-qr': { text: string };
+  /** The voices that can read aloud, novelty voices left out. */
+  voices: Record<string, never>;
   'lift-subject': { image: string; out: string; crop: boolean };
   /** `vocabulary`: words and names the speech is likely to hold, spelled
-   *  as the person spells them. */
-  transcribe: { audio: string; language: string; vocabulary?: string[] };
+   *  as the person spells them. `words`: each line comes with its words
+   *  and their times. */
+  transcribe: {
+    audio: string;
+    language: string;
+    vocabulary?: string[];
+    words?: boolean;
+  };
   'speech-language': { language: string; install: boolean };
   translate: { from: string | null; to: string; texts: string[] };
   'translation-language': { from: string; to: string; install: boolean };
@@ -307,6 +517,9 @@ export type HelperRequests = {
    *  person first if they never were. Asked only as the person turns on
    *  something that needs it. */
   'microphone-access': { ask: boolean };
+  /** Whether any app is using a microphone now, as it does in a call.
+   *  Needs no permission, and hears nothing. */
+  'microphone-in-use': Record<string, never>;
   /** What macOS says of one permission in the helper; with `ask`, macOS
    *  is asked for it first. Only Permission Check asks this, and the core
    *  sends `ask` only where the app's Info.plist has the reason. */
@@ -315,7 +528,86 @@ export type HelperRequests = {
    *  where the Mac is for null, which macOS asks the person to allow the
    *  first time. */
   'travel-time': { mode: TravelMode; from: string | null; to: string };
+  /** Has the person pick an area of one display, by dragging, or a window,
+   *  by clicking it, over a dimmed screen; Esc picks nothing. The windows of
+   *  the apps whose bundle ids are in `leaveOut`, or start with one and a
+   *  dot, are never offered. */
+  'capture-pick': { mode: 'area' | 'window'; leaveOut: string[] };
+  /** Takes a picture of what `target` names, written at `out` as PNG at
+   *  the display's own sharpness, without the pointer, and with the
+   *  windows of the apps in `leaveOut` left out. */
+  'capture-take': { target: CaptureShot; out: string; leaveOut: string[] };
+  /** The parts of a recording, in order, joined into one file at `out`
+   *  without making the picture or sound again. */
+  'join-recording': { parts: string[]; out: string };
+  /** Whether Offlane may use the person's calendars; with `ask`, macOS
+   *  asks the person first, if they never were or allowed adding only.
+   *  Sent only when the person asks for it. */
+  'calendar-access': { ask: boolean };
+  /** The person's calendars. Never asks. */
+  'calendar-list': Record<string, never>;
+  /** Every event from `from` to `to` (ms since 1970) in the calendars
+   *  with these ids, or in all of them for null. Never asks. */
+  'calendar-events': { from: number; to: number; calendars: string[] | null };
+  /** Adds one event, to the calendar with this id, or to the one macOS
+   *  adds new events to for null. Never asks. */
+  'calendar-add': {
+    title: string;
+    location: string | null;
+    when: EventWhen;
+    calendar: string | null;
+  };
+  /** Takes back an event Offlane added, by the id EventKit gave it. Never
+   *  asks. */
+  'calendar-remove': { id: string };
+  /** Whether Offlane may use the person's reminders; with `ask`, macOS
+   *  asks the person first if they never were. Sent only as the person
+   *  adds their first reminder, or asks for it. */
+  'reminder-access': { ask: boolean };
+  /** The person's lists, and the one macOS adds new reminders to. Never
+   *  asks. */
+  'reminder-lists': Record<string, never>;
+  /** Adds one reminder, to the list with this id, or to the one macOS
+   *  adds new reminders to for null. Never asks. */
+  'reminder-add': {
+    title: string;
+    notes: string | null;
+    link: string | null;
+    list: string | null;
+    due: ReminderDue | null;
+    repeat: ReminderRepeat | null;
+  };
+  /** Takes back a reminder Offlane added, by the id EventKit gave it.
+   *  Never asks. */
+  'reminder-remove': { id: string };
+  /** The reminders not done that are due before `before`, late ones too,
+   *  and those ticked off from `doneFrom` to `doneTo`. Never asks. */
+  'reminder-day': { before: number; doneFrom: number; doneTo: number };
+  /** Ticks a reminder off, or back on. Never asks. */
+  'reminder-done': { id: string; done: boolean };
+  /** Changes when a reminder is due. Never asks. */
+  'reminder-move': { id: string; due: ReminderDue };
 };
+
+/** What a capture takes: an area of a display, in points from its top
+ *  left; a window, with or without its shadow; or the whole display the
+ *  pointer is on. */
+export type CaptureShot =
+  | { kind: 'area'; display: number; rect: Rect }
+  | { kind: 'window'; window: number; shadow: boolean }
+  | { kind: 'screen' };
+
+/** What was picked: an area, with the size of its display in points, or a
+ *  window by the number macOS gives it; null where the person pressed Esc. */
+export type CapturePicked =
+  | {
+      kind: 'area';
+      display: number;
+      rect: Rect;
+      bounds: { width: number; height: number };
+    }
+  | { kind: 'window'; window: number }
+  | null;
 
 /** What each command answers with, in its result line. */
 export type HelperResults = {
@@ -323,6 +615,12 @@ export type HelperResults = {
   'recognize-text': {
     pages: { lines: RecognizedLine[]; language: string | null }[];
   };
+  /** In the order Vision found them, each once. */
+  'read-codes': { codes: FoundCode[] };
+  /** The code as a black and white PNG, in base64, `size` pixels a side,
+   *  with a quiet border of four modules. */
+  'make-qr': { png: string; size: number };
+  voices: { voices: Voice[] };
   /** The picture, a PNG with alpha, is written at the request's `out`. */
   'lift-subject': { width: number; height: number; subjects: number };
   /** Its segments come before it, as `segment` lines. */
@@ -351,6 +649,7 @@ export type HelperResults = {
   'audio-set': { state: AudioState; failed: string[] };
   /** Whether it is allowed now, once asked if it was to be. */
   'microphone-access': { access: MicrophoneAccess };
+  'microphone-in-use': { inUse: boolean };
   /** The helper as it ran, the state before, what asking answered and
    *  how long that took in ms, and the state after. Without `ask` the
    *  answer and time are null; with it, the answer is null where none
@@ -370,6 +669,41 @@ export type HelperResults = {
   /** A journey, or why there is none; Maps that can't be reached is an
    *  error line instead. */
   'travel-time': TravelAnswer;
+  'capture-pick': { picked: CapturePicked };
+  /** The picture's size in pixels, the display's pixels per point, and the
+   *  name of the app it shows, where one does. */
+  'capture-take': {
+    width: number;
+    height: number;
+    scale: number;
+    app: string | null;
+  };
+  /** How long the file made lasts. */
+  'join-recording': { seconds: number };
+  'calendar-access': { access: CalendarAccess };
+  'calendar-list': { calendars: CalendarInfo[] };
+  /** In the order they start. `truncated` where there were more than one
+   *  answer can hold. */
+  'calendar-events': { events: HelperEvent[]; truncated: boolean };
+  /** The id EventKit gave the event, and the calendar it went to. */
+  'calendar-add': { id: string; calendar: string };
+  /** Whether it was there to take back. */
+  'calendar-remove': { removed: boolean };
+  'reminder-access': { access: ReminderAccess };
+  /** `default` is null where macOS has no list to add to. */
+  'reminder-lists': { lists: ReminderList[]; default: string | null };
+  /** The id EventKit gave the reminder, and the list it went to. */
+  'reminder-add': { id: string; list: string };
+  'reminder-remove': { removed: boolean };
+  /** `truncated` where there were more than one answer holds. */
+  'reminder-day': {
+    due: HelperReminder[];
+    done: HelperReminder[];
+    truncated: boolean;
+  };
+  /** Whether the reminder was there to change. */
+  'reminder-done': { changed: boolean };
+  'reminder-move': { changed: boolean };
 };
 
 /** The longest line main reads from the helper, in bytes. */
@@ -420,9 +754,11 @@ export function helperTimeoutMs<C extends HelperCommand>(
       const reading = ((instructions.length + prompt.length) / 1000) * 1000;
       return capped(2 * BASE_TIMEOUT_MS + reading + (maxTokens / 5) * 1000);
     }
+    case 'read-codes':
     case 'lift-subject':
-      // As text recognition, the first cut-out after macOS or the app is
-      // updated waits for Vision to get ready: well past half a minute.
+      // As text recognition, the first cut-out or code read after macOS or
+      // the app is updated waits for Vision to get ready: well past half a
+      // minute.
       return capped(6 * BASE_TIMEOUT_MS);
     case 'recognize-text': {
       const { images } = request as HelperRequests['recognize-text'];
@@ -457,6 +793,32 @@ export function helperTimeoutMs<C extends HelperCommand>(
       // The person may take a while to answer macOS.
       const { ask } = request as HelperRequests['microphone-access'];
       return ask ? 10 * BASE_TIMEOUT_MS : BASE_TIMEOUT_MS;
+    }
+    case 'calendar-access': {
+      // The person may take a while to answer macOS, as with the
+      // microphone.
+      const { ask } = request as HelperRequests['calendar-access'];
+      return ask ? 10 * BASE_TIMEOUT_MS : BASE_TIMEOUT_MS;
+    }
+    case 'reminder-access': {
+      // The person may take a while to answer macOS, as with Calendar.
+      const { ask } = request as HelperRequests['reminder-access'];
+      return ask ? 10 * BASE_TIMEOUT_MS : BASE_TIMEOUT_MS;
+    }
+    case 'calendar-events':
+      // The first read after the Mac starts waits for Calendar's own store.
+      return 2 * BASE_TIMEOUT_MS;
+    case 'capture-pick':
+      // The person picks at their own pace.
+      return 20 * BASE_TIMEOUT_MS;
+    case 'join-recording': {
+      // Joining copies what was recorded, far faster than it plays; an
+      // hour's length unknown.
+      const seconds = hints.inputSeconds;
+      if (seconds === undefined || !Number.isFinite(seconds) || seconds < 0) {
+        return capped(2 * BASE_TIMEOUT_MS + 3600 * 1000);
+      }
+      return capped(2 * BASE_TIMEOUT_MS + seconds * 1000);
     }
     case 'permission-probe': {
       // The person may take a while to answer macOS, as with the

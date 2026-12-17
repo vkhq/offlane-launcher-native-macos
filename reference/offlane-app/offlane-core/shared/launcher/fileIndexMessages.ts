@@ -16,12 +16,25 @@ import {
 /** The core to the process. */
 export type ToIndexProcess =
   /** Open the index in `dir`, making it if there is none, and keep it up
-   *  to date: `home` and `folders` are where to look. */
-  | { type: 'start'; dir: string; home: string; folders: string[] }
+   *  to date: `home` and `folders` are where to look. `fullDisk` is
+   *  whether Offlane has Full Disk Access, as the core found it: only then
+   *  are the media apps' libraries looked into. `offlane` is the Offlane
+   *  folder, when one is chosen: none when it is left out. */
+  | {
+      type: 'start';
+      dir: string;
+      home: string;
+      folders: string[];
+      fullDisk: boolean;
+      offlane?: string | null;
+    }
   /** The folders to look in, besides the home folder, changed. */
   | { type: 'folders'; folders: string[] }
-  /** Look through everything again. */
-  | { type: 'lookAgain' }
+  /** The Offlane folder was chosen, moved or is no longer used (null). */
+  | { type: 'offlane'; folder: string | null }
+  /** Look through everything again, with Full Disk Access as the core
+   *  found it just now. */
+  | { type: 'lookAgain'; fullDisk: boolean }
   /** Note where a look is, close the index and end. */
   | { type: 'stop' }
   /** Stop, delete every file of the index in `dir`, and end. */
@@ -83,6 +96,13 @@ const isFolders = (value: unknown): value is string[] =>
   value.length <= MAX_INDEX_FOLDERS &&
   value.every(isPlainPath);
 
+/** The Offlane folder as either side sends it: a plain path other than
+ *  the top of the disk, or null (or nothing) for none. */
+const isOfflane = (value: unknown): value is string | null | undefined =>
+  value === undefined ||
+  value === null ||
+  (isPlainPath(value) && value !== '/');
+
 /** A message for the process, from what came over its channel, or null. */
 export function checkToIndexProcess(raw: unknown): ToIndexProcess | null {
   const message = record(raw);
@@ -90,13 +110,24 @@ export function checkToIndexProcess(raw: unknown): ToIndexProcess | null {
     case 'start':
       return isPlainPath(message.dir) &&
         isPlainPath(message.home) &&
-        isFolders(message.folders)
+        isFolders(message.folders) &&
+        isOfflane(message.offlane)
         ? {
             type: 'start',
             dir: message.dir,
             home: message.home,
             folders: [...message.folders],
+            // Anything but a plain yes is no: the media libraries are then
+            // never looked into, so macOS asks nothing.
+            fullDisk: message.fullDisk === true,
+            ...(typeof message.offlane === 'string' && {
+              offlane: message.offlane,
+            }),
           }
+        : null;
+    case 'offlane':
+      return message.folder !== undefined && isOfflane(message.folder)
+        ? { type: 'offlane', folder: message.folder ?? null }
         : null;
     case 'folders':
       return isFolders(message.folders)
@@ -107,6 +138,7 @@ export function checkToIndexProcess(raw: unknown): ToIndexProcess | null {
         ? { type: 'delete', dir: message.dir }
         : null;
     case 'lookAgain':
+      return { type: 'lookAgain', fullDisk: message.fullDisk === true };
     case 'stop':
     case 'ping':
       return { type: message.type };

@@ -19,7 +19,17 @@ import {
   type ClipKind,
 } from 'offlane-core/shared/launcher/clipboard';
 import { rowShortcut } from '../../shared/launcher/commandHold';
+import {
+  DIAL_HINT,
+  type DialFace,
+  dialLabel,
+} from '../../shared/launcher/dialRow';
 import type { CommandId } from 'offlane-core/shared/launcher/commands';
+import {
+  CAPTURES_COMMAND,
+  keptRowOf,
+  keptRowSpoken,
+} from '../../shared/capture/keptList';
 import { SEARCH_FILES_ID } from 'offlane-core/shared/launcher/fallbacks';
 import { dragsOut } from '../../shared/launcher/escape';
 import { FINDER_REFUSED_ID } from 'offlane-core/shared/launcher/finder';
@@ -27,6 +37,7 @@ import {
   heldAgainOf,
   heldFileOf,
   heldInsideOf,
+  heldRecipeOf,
   heldToolOf,
 } from 'offlane-core/shared/launcher/held';
 import { PASTE_COPIED_ID } from 'offlane-core/shared/launcher/pasteRow';
@@ -37,6 +48,7 @@ import {
   tickable,
   type Ticks,
 } from '../../shared/launcher/multiSelect';
+import { keepsKeysOnPress, rowPress } from '../../shared/launcher/rowPress';
 import { type Swatch, swatchOf } from '../../shared/launcher/swatch';
 import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 import { COPIED_LINK_ID } from 'offlane-core/shared/launcher/urls';
@@ -46,10 +58,12 @@ import {
   File,
   FileImage,
   FilePdf,
+  FileText,
   Film,
   Music,
 } from '../components/icons';
 import { toolEntries } from './providers/tools';
+import { HOVER_TINT, usePointerTint } from './usePointerTint';
 import {
   commandArt,
   fallbackArt,
@@ -57,11 +71,16 @@ import {
   folderArt,
   heldFileArt,
   otherArt,
+  phraseArtOf,
+  projectArt,
+  reminderArt,
   type RowArt,
   type TileName,
   toolArt,
 } from './rowArt';
+import { keptArt } from './captureArt';
 import { LineIcon, RowIcon } from './RowIcon';
+import { focusedElement, giveKeysBack } from './rowKeys';
 import { useIcons } from './useIcons';
 import { quicklinkIcons } from './views/form/parts';
 
@@ -76,6 +95,7 @@ export const fileIcons: Record<FileKind, AppIcon> = {
   audio: Music,
   image: FileImage,
   pdf: FilePdf,
+  document: FileText,
   file: File,
 };
 
@@ -83,6 +103,18 @@ export const fileIcons: Record<FileKind, AppIcon> = {
  *  which gives way to it. */
 const isFile = (item: LauncherItem) =>
   item.source === 'file' || item.source === 'output';
+
+/** Whether a row's title stays in view and what follows it is cut instead:
+ *  a file's name, a calculation, and a run that ended, whose note can be a
+ *  whole sentence. */
+const keepsTitle = (item: LauncherItem) =>
+  isFile(item) || item.source === 'calc' || item.source === 'run';
+
+/** Whether a row's kind is left out of what is read aloud: a run that worked
+ *  is under Just Finished already, so "Result" says nothing more, while
+ *  "Failed" is still read. */
+const kindUnread = (item: LauncherItem) =>
+  item.source === 'run' && item.actions.includes('reveal');
 
 /** The picture of a row, or the line icon the person chose for it. */
 type Look = RowArt | { Icon: AppIcon; tile: TileName };
@@ -96,7 +128,10 @@ const chosen = (symbol: string | undefined, art: RowArt): Look =>
 function lookOf(item: LauncherItem): Look {
   switch (item.source) {
     case 'command':
-      return commandArt[item.id as CommandId];
+      // The list of captures is the app's own command, not the core's.
+      return item.id === CAPTURES_COMMAND.id
+        ? keptArt.list
+        : commandArt[item.id as CommandId];
     case 'quicklink':
       return chosen(item.symbol, otherArt.quicklink);
     case 'library':
@@ -109,6 +144,15 @@ function lookOf(item: LauncherItem): Look {
       return otherArt.newTimer;
     case 'calc':
       return otherArt.calc;
+    case 'phrase':
+      return phraseArtOf(item.id);
+    // A process in one of those commands' lists: a command in a terminal,
+    // an app, or what keeps the Mac awake.
+    case 'process':
+      return otherArt.phrase;
+    // One of the person's recipes: its steps, run as one.
+    case 'recipe':
+      return otherArt.recipe;
     case 'clip':
       return clipArt[item.clip ?? 'text'];
     case 'snippet':
@@ -121,8 +165,13 @@ function lookOf(item: LauncherItem): Look {
     // one be drawn as a row: its finder's picture.
     case 'character':
       return otherArt.character;
-    case 'capture':
-      return otherArt.capture;
+    // A row of the list of captures: a picture's own shows in its place,
+    // once it comes.
+    case 'capture': {
+      const kept = keptRowOf(item.id);
+      if (kept === 'all') return keptArt.deleteAll;
+      return kept !== null && !item.icon ? keptArt.recording : otherArt.capture;
+    }
     // A menu item of the app in front, a window that is open (whose app's
     // icon shows where the launcher knows it), a layout or window command
     // of the person's own, and a journey's travel time.
@@ -137,6 +186,14 @@ function lookOf(item: LauncherItem): Look {
     // A page of Pad's.
     case 'pad':
       return otherArt.pad;
+    // What Copy Text from Screen found, a QR code made, and a way to
+    // reshape copied text: each as the command it came from.
+    case 'screen-code':
+      return commandArt['command:copy-screen-text'];
+    case 'qr-code':
+      return commandArt['command:show-qr-code'];
+    case 'reshape':
+      return commandArt['command:reshape-text'];
     case 'setting':
       return otherArt.setting;
     case 'fallback':
@@ -144,6 +201,18 @@ function lookOf(item: LauncherItem): Look {
     // A first-run hint: quiet.
     case 'hint':
       return otherArt.hint;
+    case 'quick-add':
+      return commandArt['command:quick-add'];
+    case 'said':
+      return commandArt['command:search-recordings'];
+    case 'project':
+      return projectArt;
+    // Today's and the agenda's rows: a reminder, or an event.
+    case 'agenda':
+      return item.actions.includes('tick-off') ||
+        item.actions.includes('allow-reminders')
+        ? reminderArt
+        : commandArt['command:agenda'];
     // A run that ended lately: how it ended.
     case 'run':
       return item.actions.includes('change-settings') &&
@@ -158,6 +227,8 @@ function lookOf(item: LauncherItem): Look {
       if (file) return heldFileArt[file];
       // Two runs done again, one after the other.
       if (heldAgainOf(item.id)) return otherArt.again;
+      // One of the person's recipes that takes them all.
+      if (heldRecipeOf(item.id) !== null) return otherArt.recipe;
       // What is inside a folder held: as a file of that kind, or a folder.
       const inside = heldInsideOf(item.id);
       if (inside) return inside === 'all' ? folderArt : fileArt[inside];
@@ -214,6 +285,21 @@ const kindLabel: Record<LauncherItem['source'], string> = {
   'window-layout': 'Command',
   travel: 'Travel Time',
   pad: 'Pad Page',
+  // What Copy Text from Screen found, a QR code made, and copied text
+  // reshaped.
+  'screen-code': 'Found on Screen',
+  'qr-code': 'QR Code',
+  reshape: 'Reshape',
+  // A row offered for a phrase that names one of the Mac's commands.
+  phrase: 'Command',
+  process: 'Process',
+  recipe: 'Recipe',
+  // A typed line about to become a reminder, an event or a note; and a
+  // moment of a recording something was said at.
+  'quick-add': 'Quick Add',
+  said: 'Recording',
+  project: 'Project',
+  agenda: 'Today',
 };
 
 /** A copy's picture, by its kind; a picture and a colour show themselves. */
@@ -386,6 +472,84 @@ function CalcCardView({ card }: { card: CalcCard }) {
   );
 }
 
+/**
+ * A row drawn as a dial, which is its whole row: the stop chosen large at
+ * the left and its note at the right, and under them the scale, one cell
+ * for each stop, with the line filled in the brand colour up to the knob at
+ * the stop chosen, and the stop's label under it. A label pressed chooses
+ * its stop. The row is read as one, by its label, so nothing in here is
+ * read on its own.
+ */
+function DialCard({
+  face,
+  onStop,
+}: {
+  face: DialFace;
+  onStop: (at: number) => void;
+}) {
+  const last = face.stops.length - 1;
+  return (
+    <>
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="truncate text-launcher-dial font-semibold text-launcher-ink">
+          {face.stop.title}
+        </span>
+        <span className="shrink-0 text-launcher-soft">{face.stop.note}</span>
+      </span>
+      <span aria-hidden className="mt-3 flex">
+        {face.stops.map((stop, at) => (
+          <span
+            key={at}
+            className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
+            onMouseDown={(event) => {
+              // The keys stay in the search field.
+              event.preventDefault();
+            }}
+            onClick={(event) => {
+              // Chooses this stop; it doesn't run the row.
+              event.stopPropagation();
+              onStop(at);
+            }}
+          >
+            <span className="relative flex h-launcher-dial-knob w-full items-center">
+              <span
+                className={`h-launcher-dial-track flex-1 transition-colors ${
+                  at === 0
+                    ? 'invisible'
+                    : at <= face.at
+                      ? 'bg-brand'
+                      : 'bg-launcher-line'
+                }`}
+              />
+              <span
+                className={`h-launcher-dial-track flex-1 transition-colors ${
+                  at === last
+                    ? 'invisible'
+                    : at < face.at
+                      ? 'bg-brand'
+                      : 'bg-launcher-line'
+                }`}
+              />
+              {at === face.at && (
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="size-launcher-dial-knob rounded-launcher-pill-css squircle bg-launcher-ink" />
+                </span>
+              )}
+            </span>
+            <span
+              className={`max-w-full truncate text-launcher-caption ${
+                at === face.at ? 'text-launcher-ink' : 'text-launcher-soft'
+              }`}
+            >
+              {stop.label}
+            </span>
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
 /** The alias a row goes by: one the person gave it, or its own (a
  *  snippet's keyword). */
 const aliasOf = (
@@ -394,6 +558,8 @@ const aliasOf = (
 ) => aliases?.[item.id] ?? item.alias;
 
 function labelOf(item: LauncherItem): string {
+  // Some say what they are themselves: "Setting", or nothing at all.
+  if (item.label !== undefined) return item.label;
   if (item.source === 'clip') return CLIP_LABELS[item.clip ?? 'text'];
   if (item.folder) return 'Folder';
   if (item.id === COPIED_LINK_ID) return 'Copied Link';
@@ -427,7 +593,7 @@ type ResultListProps = {
   onSelect: (index: number) => void;
   /** The short names the person gave items, by id. */
   aliases?: Readonly<Record<string, string>>;
-  /** Runs a row's item: clicking it, as ↵ does. */
+  /** Runs a row's item: a double click on it, as ↵ does. */
   onRun: (item: LauncherItem) => void;
   /** ⌘1…⌘9 run the first nine rows here. */
   numbered?: boolean;
@@ -437,6 +603,13 @@ type ResultListProps = {
   ticks?: Ticks;
   /** ⌘-click on a row: chooses it, or no longer. */
   onToggle?: (item: LauncherItem) => void;
+  /** Whether the selected row is scrolled into view: not while the list
+   *  keeps its place after a re-rank. */
+  follow?: boolean;
+  /** How a row with a dial shows it now; null draws it as a plain row. */
+  dialOf?: (item: LauncherItem) => DialFace | null;
+  /** A stop of a row's dial was pressed. */
+  onDial?: (item: LauncherItem, index: number, at: number) => void;
 };
 
 /**
@@ -456,16 +629,19 @@ export function ResultList({
   numbers = false,
   ticks,
   onToggle,
+  follow = true,
+  dialOf,
+  onDial,
 }: ResultListProps) {
-  // Where the pointer last was. A row moving under a still pointer (as the
-  // list changes while typing) must not take the selection: only a pointer
-  // that really moves does.
-  const pointer = useRef<{ x: number; y: number } | null>(null);
+  // What had the keys when a row that drags out was pressed: such a press
+  // can't be cancelled, so the keys are given back after the click.
+  const hadKeys = useRef<HTMLElement | null>(null);
   const all = useMemo(
     () => sections.flatMap((section) => section.items),
     [sections],
   );
   const icons = useIcons(all);
+  const pointer = usePointerTint();
 
   if (all.length === 0) return null;
   let first = 0;
@@ -475,7 +651,9 @@ export function ResultList({
       role="listbox"
       aria-label="Results"
       aria-multiselectable={(ticks?.ids.length ?? 0) > 0 || undefined}
-      className="px-2 pb-1"
+      // Rows show the hover tint only once the pointer has moved over them.
+      {...pointer}
+      className="group/rows px-2 pb-1"
     >
       {sections.map(({ heading, items }, place) => {
         if (items.length === 0) return null;
@@ -503,6 +681,7 @@ export function ResultList({
               const ticked = ticks?.ids.includes(item.id) ?? false;
               const swatch = swatchOf(item);
               const card = cardOf(item);
+              const dial = card ? null : (dialOf?.(item) ?? null);
               return (
                 <div
                   key={item.id}
@@ -517,7 +696,7 @@ export function ResultList({
                   }
                   // Keeps the arrow-key selection on screen.
                   ref={
-                    active
+                    active && follow
                       ? (row) => row?.scrollIntoView({ block: 'nearest' })
                       : undefined
                   }
@@ -528,45 +707,71 @@ export function ResultList({
                     event.preventDefault();
                     window.launcher.dragOut(item.id);
                   }}
-                  onMouseMove={(event) => {
-                    const { clientX: x, clientY: y } = event;
-                    const last = pointer.current;
-                    pointer.current = { x, y };
-                    if (last && last.x === x && last.y === y) return;
-                    if (!active) onSelect(index);
+                  onMouseDown={(event) => {
+                    // Typing goes on in the search field after a click.
+                    if (keepsKeysOnPress(dragsOut(item))) {
+                      event.preventDefault();
+                    } else {
+                      hadKeys.current = focusedElement();
+                    }
                   }}
                   onClick={(event) => {
-                    // ⌘-click chooses a file, to hold several together.
-                    if (event.metaKey && onToggle && tickable(item)) {
-                      return onToggle(item);
-                    }
-                    // A double click isn't a second, deliberate one: not
-                    // for what asks twice, nor a second run.
-                    const once = item.confirm || item.does === 'run';
-                    if (!(once && event.detail > 1)) onRun(item);
+                    giveKeysBack(hadKeys);
+                    // ⌘-click chooses a file, to hold several together; a
+                    // click selects, and a double click runs, once.
+                    const press = rowPress(
+                      { count: event.detail, command: event.metaKey },
+                      Boolean(onToggle) && tickable(item),
+                    );
+                    if (press === 'tick') onToggle?.(item);
+                    else if (press === 'select') onSelect(index);
+                    else if (press === 'run') onRun(item);
                   }}
                   aria-disabled={item.dimmed ? true : undefined}
                   // A card is read as one: what was worked out, its answer,
-                  // and what ↵ does with it.
-                  aria-label={card ? cardLabel(card) : undefined}
+                  // and what ↵ does with it. So is a dial: its stop, and
+                  // how to move it; and a capture kept, what it is, when it
+                  // was taken and how large it is.
+                  aria-label={
+                    card
+                      ? cardLabel(card)
+                      : dial
+                        ? dialLabel(dial)
+                        : keptRowSpoken(item)
+                  }
                   aria-description={
                     item.dimmed ??
                     (card && item.actions.includes('copy-result')
                       ? 'Copy Answer'
-                      : undefined)
+                      : dial
+                        ? DIAL_HINT
+                        : undefined)
                   }
                   className={`${
-                    card
-                      ? `flex h-launcher-calc-card items-stretch rounded-launcher-card-css squircle px-4 ${
-                          active ? 'bg-launcher-active' : 'bg-launcher-field'
+                    dial
+                      ? `flex h-launcher-dial flex-col justify-center rounded-launcher-card-css squircle px-4 ${
+                          active
+                            ? 'bg-launcher-active'
+                            : `bg-launcher-field ${HOVER_TINT}`
                         }`
-                      : `flex ${answer ? 'h-launcher-answer' : 'h-launcher-row'} items-center gap-3 rounded-launcher-row-css squircle px-2 text-launcher-body font-medium ${
-                          active ? 'bg-launcher-active' : ''
-                        }`
+                      : card
+                        ? `flex h-launcher-calc-card items-stretch rounded-launcher-card-css squircle px-4 ${
+                            active
+                              ? 'bg-launcher-active'
+                              : `bg-launcher-field ${HOVER_TINT}`
+                          }`
+                        : `flex ${answer ? 'h-launcher-answer' : 'h-launcher-row'} items-center gap-3 rounded-launcher-row-css squircle px-2 text-launcher-body font-medium ${
+                            active ? 'bg-launcher-active' : HOVER_TINT
+                          }`
                   } ${item.dimmed ? 'opacity-40' : ''}`}
                 >
                   {card ? (
                     <CalcCardView card={card} />
+                  ) : dial ? (
+                    <DialCard
+                      face={dial}
+                      onStop={(at) => onDial?.(item, index, at)}
+                    />
                   ) : (
                     <>
                       {item.icon ? (
@@ -579,7 +784,14 @@ export function ResultList({
                               src={image}
                               alt=""
                               draggable={false}
-                              className="size-full"
+                              // A capture's picture is square, with a
+                              // tile's corners, as it has no shape of its
+                              // own.
+                              className={
+                                item.source === 'capture'
+                                  ? 'size-full rounded-launcher-tile-css squircle'
+                                  : 'size-full'
+                              }
                             />
                           )}
                         </span>
@@ -601,13 +813,13 @@ export function ResultList({
                         <LineIcon {...look} />
                       )}
                       <span
-                        className={`truncate text-launcher-ink ${answer ? 'text-launcher-answer' : ''} ${isFile(item) || item.source === 'calc' ? 'max-w-[70%] shrink-0' : ''}`}
+                        className={`truncate text-launcher-ink ${answer ? 'text-launcher-answer' : ''} ${keepsTitle(item) ? 'max-w-[70%] shrink-0' : ''}`}
                       >
                         <CalcLine line={item.title} parts={item.calc?.title} />
                       </span>
                       {item.subtitle && (
                         <span
-                          className={`text-launcher-soft ${isFile(item) || item.source === 'calc' ? 'min-w-0 truncate' : 'shrink-0'}`}
+                          className={`text-launcher-soft ${keepsTitle(item) ? 'min-w-0 truncate' : 'shrink-0'}`}
                         >
                           <CalcLine
                             line={item.subtitle}
@@ -625,6 +837,7 @@ export function ResultList({
                       the wider, so the row never moves. */}
                       <span className="ml-auto grid shrink-0 pl-3 text-launcher-soft">
                         <span
+                          aria-hidden={kindUnread(item) || undefined}
                           className={`col-start-1 row-start-1 ${numbers && shortcut ? 'invisible' : ''}`}
                         >
                           {labelOf(item)}

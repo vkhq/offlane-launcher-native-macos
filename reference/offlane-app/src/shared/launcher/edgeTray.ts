@@ -9,6 +9,16 @@
 // and closes, and what its page may ask are worked out here; no Electron,
 // Node or React imports, so main, the launcher page and the unit tests load
 // it.
+import { fileKindOf } from 'offlane-core/shared/fileKinds';
+import {
+  HELD_RECIPES,
+  recipesForFiles,
+} from 'offlane-core/shared/recipes/launcher';
+import {
+  isRecipeId,
+  type RecipeSummary,
+} from 'offlane-core/shared/recipes/types';
+
 import type { DragLook } from './dragPhase';
 
 export const EDGE_TRAY_IPC = {
@@ -293,9 +303,88 @@ export const sendChoice = (toolId: string) => `send:${toolId}`;
 export const toolOfChoice = (choice: string): string | null =>
   choice.startsWith('send:') ? choice.slice('send:'.length) || null : null;
 
+/** The id of a Run Recipe choice, by its recipe. */
+export const recipeChoice = (recipeId: string) => `recipe:${recipeId}`;
+
+/** The recipe a choice runs, if it is a Run Recipe one; null for any
+ *  other, or for one that names no recipe's id. */
+export function recipeOfChoice(choice: string): string | null {
+  if (!choice.startsWith('recipe:')) return null;
+  const id = choice.slice('recipe:'.length);
+  return isRecipeId(id) ? id : null;
+}
+
+/** A recipe as a row's menu offers it. */
+export interface TrayRecipe {
+  id: string;
+  name: string;
+}
+
+/** The most recipes a row's menu offers: as many as the launcher offers
+ *  for files held before anything is typed, and a few more, as a menu
+ *  can't be typed in. */
+export const TRAY_RECIPES = HELD_RECIPES * 3;
+
+/** What a row's menu needs of a recipe as the core lists it. */
+type ListedRecipe = Pick<
+  RecipeSummary,
+  'id' | 'name' | 'accepts' | 'used' | 'problem'
+>;
+
+/** The most recipes read from the core's list. */
+const MAX_LISTED = 1000;
+
+/** The recipes the core listed, each of the shape a menu needs; any other
+ *  is left out. */
+export function trayRecipesOf(listed: readonly unknown[]): ListedRecipe[] {
+  return listed.slice(0, MAX_LISTED).flatMap((raw): ListedRecipe[] => {
+    if (typeof raw !== 'object' || raw === null) return [];
+    const { id, name, accepts, used, problem } = raw as Record<string, unknown>;
+    if (
+      !isRecipeId(id) ||
+      typeof name !== 'string' ||
+      name.length === 0 ||
+      name.length > MAX_NAME ||
+      !Array.isArray(accepts) ||
+      !accepts.every((kind) => typeof kind === 'string') ||
+      typeof used !== 'number' ||
+      (problem !== null && typeof problem !== 'object')
+    ) {
+      return [];
+    }
+    return [
+      {
+        id,
+        name,
+        accepts: accepts as ListedRecipe['accepts'],
+        used,
+        problem: problem as ListedRecipe['problem'],
+      },
+    ];
+  });
+}
+
+/**
+ * The recipes a row's menu offers for a file, by the kind its name says:
+ * those that can run now and take it, the most used first, as the
+ * launcher offers them for files held.
+ */
+export function trayRecipesFor(
+  recipes: readonly ListedRecipe[],
+  name: string,
+): TrayRecipe[] {
+  return recipesForFiles(recipes, [fileKindOf(name)])
+    .slice(0, TRAY_RECIPES)
+    .map(({ id, name: title }) => ({ id, name: title }));
+}
+
 /** A row's menu: what can be done with a file that can be found, and only
- *  Remove from Tray for one that can't. */
-export function edgeTrayMenu(item: EdgeTrayItem): EdgeTrayChoice[] {
+ *  Remove from Tray for one that can't. Run Recipe is there only where the
+ *  person has a recipe that takes the file. */
+export function edgeTrayMenu(
+  item: EdgeTrayItem,
+  recipes: readonly TrayRecipe[] = [],
+): EdgeTrayChoice[] {
   const here = item.missing !== true;
   const tools = item.sendTo ?? [];
   return [
@@ -312,6 +401,20 @@ export function edgeTrayMenu(item: EdgeTrayItem): EdgeTrayChoice[] {
         enabled: here,
       })),
     },
+    ...(here && recipes.length > 0
+      ? [
+          {
+            id: 'recipes',
+            label: 'Run Recipe',
+            enabled: true,
+            submenu: recipes.map((recipe) => ({
+              id: recipeChoice(recipe.id),
+              label: recipe.name,
+              enabled: true,
+            })),
+          },
+        ]
+      : []),
     { id: TRAY_CHOICE.remove, label: 'Remove from Tray', enabled: true },
   ];
 }

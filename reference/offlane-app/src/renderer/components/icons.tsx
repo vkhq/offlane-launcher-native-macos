@@ -242,6 +242,13 @@ export const LayoutGrid = makeIcon('LayoutGrid', {
     rect(13.5, 13.5, 7, 7, 2),
 });
 
+// A sheet's table: a header row and a first column, as a spreadsheet's
+// launcher row draws it.
+export const Sheet = makeIcon('Sheet', {
+  body: rect(3.5, 3.5, 17, 17, 3.5),
+  cut: 'M3.5 9.25h17M3.5 14.75h17M9.25 9.25V20.5',
+});
+
 export const LayoutList = makeIcon('LayoutList', {
   body: rect(3.5, 4, 6, 6, 2) + rect(3.5, 14, 6, 6, 2),
   lines: 'M13.5 7h7M13.5 17h7',
@@ -395,6 +402,13 @@ export const CircleArrowDown = makeIcon('CircleArrowDown', {
 export const CircleDot = makeIcon('CircleDot', {
   body: circle(12, 12, 8.5),
   cutSolid: circle(12, 12, 2.5),
+});
+
+/** A pointer, with the marks of a click round its tip. */
+export const MousePointerClick = makeIcon('MousePointerClick', {
+  body: 'M9.2 8.2 20 12.1a.7.7 0 0 1 0 1.3l-4.3 1.8a1 1 0 0 0-.5.5L13.4 20a.7.7 0 0 1-1.3 0L8.2 9.2a.8.8 0 0 1 1-1Z',
+  lines:
+    'M8.5 2.75v2M2.75 8.5h2M4.4 4.4l1.5 1.5M12.6 4.4l-1.5 1.5M4.4 12.6l1.5-1.5',
 });
 
 export const RefreshCw = makeIcon('RefreshCw', {
@@ -683,4 +697,58 @@ export const ScanText = makeIcon('ScanText', {
 export const SquareTerminal = makeIcon('SquareTerminal', {
   body: rect(3, 4, 18, 16, 3.5),
   cut: 'm7.5 9.25 2.75 2.75-2.75 2.75M12.75 14.75h3.75',
+});
+
+// Marking up a picture
+
+/** A pen's nib: Mark Up Image. */
+export const PenTool = makeIcon('PenTool', {
+  body: 'M12 3.5 18 10l-2.5 6.5h-7L6 10Z',
+  cut: 'M12 3.75V10',
+  cutDots: 'M12 12.5h.01',
+  lines: 'M8.5 20.25h7',
+});
+
+/** A picture in a wide frame: Add Backdrop. */
+export const Frame = makeIcon('Frame', {
+  body: rect(3, 3, 18, 18, 4.5),
+  cut: rect(7.5, 7.5, 9, 9, 2),
+});
+
+export const MousePointer = makeIcon('MousePointer', {
+  body: 'M5.5 4.2 18.1 9.3a.6.6 0 0 1-.05 1.13l-5.3 1.6-1.6 5.3a.6.6 0 0 1-1.13.05Z',
+});
+
+export const ArrowUpRight = makeIcon('ArrowUpRight', {
+  lines: 'M6.5 17.5 17 7M9 7h8v8',
+});
+
+export const Slash = makeIcon('Slash', { lines: 'M5.5 18.5 18.5 5.5' });
+
+export const Oval = makeIcon('Oval', {
+  body: 'M3.5 12a8.5 6.5 0 1 0 17 0a8.5 6.5 0 1 0-17 0Z',
+});
+
+export const Highlighter = makeIcon('Highlighter', {
+  body: 'M15 4.25 19.75 9 11 17.75 6.25 13Z',
+  lines: 'M6.25 13 4.5 17.5l2 2 4.5-1.75M14 20.5h6.5',
+});
+
+/** A square of soft dots: a part made unreadable. */
+export const Blur = makeIcon('Blur', {
+  body: rect(4, 4, 16, 16, 4),
+  cutDots:
+    'M8.5 8.5h.01M12 8.5h.01M15.5 8.5h.01M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01',
+});
+
+/** A solid bar over a line of words: a part covered. */
+export const Cover = makeIcon('Cover', {
+  lines: 'M4 6h16M4 18h16',
+  solid: rect(4, 9, 16, 6, 2),
+});
+
+/** A circle with a 1 in it: a numbered step. */
+export const StepNumber = makeIcon('StepNumber', {
+  body: circle(12, 12, 8.5),
+  cut: 'M10.25 9.75 12.25 8.25v7.5',
 });

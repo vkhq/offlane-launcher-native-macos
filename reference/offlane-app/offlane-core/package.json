@@ -1,6 +1,6 @@
 {
   "name": "offlane-core",
-  "version": "1.23.1",
+  "version": "1.55.0",
   "private": true,
   "description": "The background process behind Offlane: its tools, jobs and data, served to the app and other clients on this Mac.",
   "license": "GPL-3.0-or-later",
@@ -35,6 +35,7 @@
     "build": "tsx scripts/build.ts && tsx scripts/api-schema.ts",
     "dev": "tsx scripts/dev.ts",
     "api-schema": "tsx scripts/api-schema.ts",
+    "folder-forms": "tsx scripts/folder-forms.ts",
     "catalog": "tsx scripts/catalog.ts",
     "new-tool": "tsx scripts/new-tool.ts",
     "build:helper": "scripts/build-helper.sh",
@@ -52,9 +53,10 @@
   },
   "devDependencies": {
     "@types/node": "26.6.5",
-    "electron": "44.7.0",
+    "@types/yauzl": "2.10.3",
+    "electron": "44.9.1",
     "esbuild": "0.28.2",
-    "oxfmt": "0.41.0",
+    "oxfmt": "0.83.0",
     "oxlint": "1.87.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3"
@@ -63,7 +65,10 @@
     "@fontsource-variable/noto-sans": "5.3.0",
     "extract-zip": "2.0.1",
     "fuzzysort": "4.0.2",
+    "markdown-it": "14.3.3",
     "mupdf": "1.28.6",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "yauzl": "2.10.0"
   }
 }

@@ -19,10 +19,12 @@ struct InOrderCallsTests {
         let calls = InOrderCalls()
         let log = Log()
         var pending: [PendingCall<String>] = []
-        for (name, ms) in [("s", 60), ("sa", 30), ("saf", 0)] {
+        // Answers far enough apart that a slow, busy runner (writes queued
+        // behind each other) can't put them in another order.
+        for (name, ms) in [("s", 300), ("sa", 150), ("saf", 0)] {
             pending.append(calls.start {
                 // A write that takes a moment, so a later one would overtake it.
-                try await Task.sleep(for: .milliseconds(ms / 10))
+                try await Task.sleep(for: .milliseconds(ms / 30))
                 log.add("wrote \(name)")
                 return {
                     try await Task.sleep(for: .milliseconds(ms))

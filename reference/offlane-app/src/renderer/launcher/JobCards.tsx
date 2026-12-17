@@ -224,8 +224,11 @@ function JobCard({
               {title}
             </p>
           )}
+          {/* Two lines, so a note on where it was saved is read whole. A
+          long name with no spaces breaks too, so its end is cut with "…" as
+          before, rather than clipped where the card ends. */}
           <p
-            className={`truncate text-launcher-small ${state === 'failed' ? 'text-launcher-error-soft' : 'text-launcher-soft'}`}
+            className={`line-clamp-2 break-words text-launcher-small ${state === 'failed' ? 'text-launcher-error-soft' : 'text-launcher-soft'}`}
           >
             {detail}
           </p>

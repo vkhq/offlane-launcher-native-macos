@@ -43,8 +43,36 @@ enum LauncherFonts {
         return false
     }
 
+    /// Fonts made, by size and weight: made once each, so a row's text
+    /// keeps the same font from one answer to the next.
+    private static var made: [FontKey: NSFont] = [:]
+    private static var madeForSwiftUI: [FontKey: Font] = [:]
+
+    private struct FontKey: Hashable {
+        let size: CGFloat
+        let weight: Double
+    }
+
     /// Inter at a size and weight (its own weight axis: 400, 500, 600).
     static func inter(size: CGFloat, weight: Double) -> NSFont {
+        let key = FontKey(size: size, weight: weight)
+        if let font = made[key] { return font }
+        let font = make(size: size, weight: weight)
+        // Kept once Inter is there (a fallback is asked for again).
+        if registered { made[key] = font }
+        return font
+    }
+
+    /// The same, for SwiftUI: one `Font` for each.
+    static func font(size: CGFloat, weight: Double) -> Font {
+        let key = FontKey(size: size, weight: weight)
+        if let font = madeForSwiftUI[key] { return font }
+        let font = Font(inter(size: size, weight: weight) as CTFont)
+        if registered { madeForSwiftUI[key] = font }
+        return font
+    }
+
+    private static func make(size: CGFloat, weight: Double) -> NSFont {
         register()
         guard let base = NSFont(name: name, size: size) else {
             return .systemFont(ofSize: size, weight: weight >= 600 ? .semibold : weight >= 500 ? .medium : .regular)
@@ -60,7 +88,7 @@ extension LauncherFont {
     @MainActor var nsFont: NSFont { LauncherFonts.inter(size: size, weight: weight) }
 
     /// The same, for SwiftUI.
-    @MainActor var font: Font { Font(nsFont as CTFont) }
+    @MainActor var font: Font { LauncherFonts.font(size: size, weight: weight) }
 }
 
 /// The launcher's colours (launcher.css's --color-launcher-*), with what

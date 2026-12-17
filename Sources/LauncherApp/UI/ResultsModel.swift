@@ -2,6 +2,7 @@
 import AppKit
 import LauncherKit
 import Observation
+import os
 
 /// What the result list shows and how far it is scrolled, with what the
 /// pointer and clicks do to it. The rows come from the core; the selection
@@ -43,7 +44,9 @@ final class ResultsModel {
     @ObservationIgnored private var sent = ResultsShown()
     /// The list's visible height: the panel's under the search bar (the
     /// fade and the footer float over its bottom).
-    var viewport: CGFloat = PanelLayout.viewport(panelHeight: Look.panelHeight)
+    var viewport: CGFloat = PanelLayout.viewport(panelHeight: Look.panelHeight) {
+        didSet { if viewport != oldValue { rewindow(whole: windowWhole) } }
+    }
     /// A row was clicked to run (the core decides what that does).
     @ObservationIgnored var onRun: (Item) -> Void = { _ in }
     /// The pointer moved onto a row and selected it.
@@ -60,13 +63,52 @@ final class ResultsModel {
     /// hidden (it holds the rows kept for its next show meanwhile).
     @ObservationIgnored private(set) var speaking = true
 
-    /// How many rows are built, when not all: new rows are built those in
-    /// sight first, the rest on the next turn of the run loop, so a long
-    /// answer's first frame (and the key after it) doesn't wait for rows
-    /// below the fold. Nil: all.
-    private(set) var built: Int?
-    /// Counts the limits set, so an older one's rest isn't built over a newer.
-    @ObservationIgnored private var builtTurn = 0
+    /// The rows built as views (`ListWindow`): those in sight and a
+    /// screen above and below, the rest kept as room. An answer, however
+    /// long, builds about a panel of rows, and the one before it lets go of
+    /// about as many: the empty query's 145 rows aren't all built, nor torn
+    /// down by the first letter. New rows are built only those in sight
+    /// first (and one more); the margin on the next turn of the run loop,
+    /// so the first frame (and the key after it) waits for no more.
+    private(set) var window = ListWindow()
+    /// Whether the rows outside the window are said to VoiceOver from the
+    /// room kept for them: while VoiceOver or Switch Control is on, so
+    /// they read every row of an answer; otherwise nothing is built for
+    /// them, and an answer and scrolling cost only the window's rows.
+    var saysEveryRow = ResultsModel.assistiveOn
+    @ObservationIgnored private var assistiveWatch: [NSKeyValueObservation] = []
+
+    /// VoiceOver or Switch Control is on now.
+    static var assistiveOn: Bool {
+        NSWorkspace.shared.isVoiceOverEnabled || NSWorkspace.shared.isSwitchControlEnabled
+    }
+
+    init() {
+        let follow = { [weak self] in
+            let model = self
+            Task { @MainActor in model?.saysEveryRow = ResultsModel.assistiveOn }
+        }
+        assistiveWatch = [
+            NSWorkspace.shared.observe(\.isVoiceOverEnabled) { _, _ in follow() },
+            NSWorkspace.shared.observe(\.isSwitchControlEnabled) { _, _ in follow() },
+        ]
+    }
+
+    /// The dev build's trace, when asked for: scrolling the list writes a
+    /// line (`ScrollTrace`). Nil, off.
+    @ObservationIgnored var trace: @MainActor () -> LauncherTrace? = { nil }
+
+    /// Whether a newer search is under way, whose rows will replace these:
+    /// the margin waits for it rather than be built for rows about to go
+    /// (and hold up the newer answer while it is). Scrolling builds it
+    /// at once.
+    @ObservationIgnored var holdsMargin: @MainActor () -> Bool = { false }
+
+    /// Counts the windows set, so an older answer's margin isn't built over
+    /// a newer.
+    @ObservationIgnored private var windowTurn = 0
+    /// Whether the window has its margin (not just the rows in sight).
+    @ObservationIgnored private var windowWhole = true
 
     struct ScrollAsk: Equatable {
         var top: Double
@@ -75,69 +117,104 @@ final class ResultsModel {
 
     /// New rows, notes or selection: the selected row is brought into sight.
     func show(_ new: ResultsShown) {
-        allBuilt()
         set(new)
         offset = new.scrollTop
         keepSelectedInView(force: true)
+        rewindow(whole: true)
     }
 
     /// What the core and the keys made of it now: the scroll kept where it
     /// was (at the top when the first row is selected, so its heading
     /// shows), the selected row brought into sight.
     func update(_ new: ResultsShown) {
+        let signpost = ListSignposts.begin("answer", "\(new.rows.count) rows")
+        defer { ListSignposts.end("answer", signpost, "window \(window.rows.count)") }
         let fresh = new.rows.map(\.id) != drawn.rows.map(\.id)
         set(new)
         if new.selected == 0 { offset = 0 }
         keepSelectedInView(force: new.selected == 0)
-        if fresh { buildInSightFirst() }
+        // The same rows: the window stays while it covers what shows.
+        if fresh { inSightFirst() } else if windowWhole { followScroll() } else { rewindow(whole: false) }
         if speaking { sayRow() }
     }
 
-    /// New rows: only those in sight (and one more) now; the rest once
+    /// New rows: only those in sight (and one more) now; the margin once
     /// this turn's frame is committed.
-    private func buildInSightFirst() {
-        builtTurn += 1
-        let rows = geometry.rows
-        let bottom = offset + Double(viewport) + PanelLayout.row
-        let inSight = rows.firstIndex { $0.lowerBound >= bottom } ?? rows.count
-        let limit = max(inSight, drawn.selected + 1, 1)
-        guard limit < rows.count else {
-            built = nil
-            return
-        }
-        built = limit
-        let turn = builtTurn
+    private func inSightFirst() {
+        windowTurn += 1
+        rewindow(whole: false)
+        let turn = windowTurn
+        let frame = ListSignposts.begin("first frame", "\(window.rows.count) rows built")
         AfterCommit.once { [weak self] in
+            ListSignposts.end("first frame", frame)
             // A turn of its own: the run loop wakes for it, and SwiftUI
-            // builds the rest then.
-            DispatchQueue.main.async { [weak self] in
-                guard let self, builtTurn == turn else { return }
-                built = nil
-            }
+            // builds the margin then.
+            DispatchQueue.main.async { [weak self] in self?.buildMargin(turn) }
         }
     }
 
-    /// The rows' total height below the last row built, kept as space so
-    /// what is under the rows stays in place; 0 when all are built.
-    var unbuiltHeight: CGFloat {
-        guard let built, built > 0 else { return 0 }
-        let rows = geometry.rows
-        guard built < rows.count, let last = rows.last else { return 0 }
-        return CGFloat(last.upperBound - rows[built - 1].upperBound)
+    /// The margin of window `turn`, unless a newer one was set: built now,
+    /// or, while a newer search is under way, once it has come (looked at
+    /// again a frame later), as the rows it would be built for are about
+    /// to go.
+    private func buildMargin(_ turn: Int) {
+        guard windowTurn == turn, !windowWhole else { return }
+        if holdsMargin() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.marginWait) { [weak self] in
+                self?.buildMargin(turn)
+            }
+            return
+        }
+        let margin = ListSignposts.begin("margin")
+        rewindow(whole: true)
+        AfterCommit.once { ListSignposts.end("margin", margin) }
+    }
+
+    /// How long the margin waits before it looks again for a newer search
+    /// come: a frame.
+    static let marginWait: DispatchTimeInterval = .milliseconds(16)
+
+    /// The rows to build for the scroll as it is now: with the margin
+    /// (a screen above and below), or only those in sight and one more.
+    /// Set only when it changes, so scrolling within a row redraws nothing.
+    private func rewindow(whole: Bool) {
+        windowWhole = whole
+        let height = Double(viewport)
+        let next = ListWindow.of(
+            drawn.sections, geometry: geometry, heading: PanelLayout.heading, top: offset,
+            viewport: whole ? height : height + PanelLayout.row, margin: whole ? height : 0,
+            topPadding: PanelLayout.listTop)
+        if next != window { window = next }
+    }
+
+    /// Scrolled (by the person, or to keep the selection in sight): the
+    /// window stays while it covers what shows and half a screen round it;
+    /// past that it moves, built three screens beyond what shows, so it
+    /// moves again only two and a half screens later.
+    private func followScroll() {
+        let height = Double(viewport)
+        let geometry = geometry
+        guard let end = geometry.rows.last?.upperBound,
+              !window.covers(top: offset, viewport: height, slack: height / 2, rowsEnd: end, topPadding: PanelLayout.listTop)
+        else { return }
+        let next = ListWindow.of(
+            drawn.sections, geometry: geometry, heading: PanelLayout.heading, top: offset, viewport: height,
+            margin: 3 * height, topPadding: PanelLayout.listTop)
+        if next != window { window = next }
     }
 
     /// Exactly as given, scroll included: for drawing a recorded state.
     func restore(_ new: ResultsShown) {
-        allBuilt()
         set(new)
         ask(new.scrollTop)
+        rewindow(whole: true)
     }
 
     /// Back to nothing, as every hide leaves it; quiet until it shows.
     func reset() {
-        allBuilt()
         set(ResultsShown())
         ask(0)
+        rewindow(whole: true)
         saidRow = nil
         speaking = false
     }
@@ -161,16 +238,12 @@ final class ResultsModel {
         announceRow(speech.line)
     }
 
-    private func allBuilt() {
-        builtTurn += 1
-        built = nil
-    }
-
     private func set(_ new: ResultsShown) {
         let said = drawn.footer?.said
         sent = new
         var next = away ? new.whileAway() : new
         next.scrollTop = 0
+        knownGeometry = nil
         drawn = next
         // New rows under a pointer that stays put don't take the selection.
         PanelPointer.still()
@@ -187,10 +260,20 @@ final class ResultsModel {
         next.selected = drawn.selected
         next.numbers = drawn.numbers
         next.scrollTop = 0
+        knownGeometry = nil
         drawn = next
     }
 
-    var geometry: ListGeometry { PanelLayout.geometry(drawn.sections) }
+    /// Where each heading and row is, worked out once for the rows shown
+    /// (not again for each scroll step or each look at it).
+    var geometry: ListGeometry {
+        if let known = knownGeometry { return known }
+        let geometry = PanelLayout.geometry(drawn.sections)
+        knownGeometry = geometry
+        return geometry
+    }
+    /// `geometry` for the rows shown; nil once they change.
+    @ObservationIgnored private var knownGeometry: ListGeometry?
 
     /// Everything in the scroll view: the rows and the notes under them.
     var contentHeight: CGFloat {
@@ -236,9 +319,27 @@ final class ResultsModel {
     }
 
     /// The scroll view is scrolled this far (by the person, or as asked).
-    func scrolled(to top: Double) {
-        if top != offset { PanelPointer.still() }
+    /// `placing`: the scroll view moved as it was sized or asked to (in
+    /// the middle of drawing): the window follows on the next turn rather
+    /// than in the middle of SwiftUI's update.
+    func scrolled(to top: Double, placing: Bool = false) {
+        let moved = top != offset
+        if moved { PanelPointer.still() }
         offset = top
+        guard windowWhole else {
+            // Scrolled by the person before the margin was built (it waits
+            // for a newer search): built now, round where it is.
+            if moved, !placing { rewindow(whole: true) }
+            return
+        }
+        if placing {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, windowWhole else { return }
+                followScroll()
+            }
+        } else {
+            followScroll()
+        }
     }
 
     /// Scrolls by `dy` points (down positive), within the list's ends, as a
@@ -250,6 +351,8 @@ final class ResultsModel {
     private func ask(_ top: Double) {
         offset = top
         scrollAsk = ScrollAsk(top: top, count: scrollAsk.count + 1)
+        // Built before the scroll view gets there.
+        if windowWhole { followScroll() } else { rewindow(whole: false) }
     }
 
     /// Brings the selected row into sight the least distance; with `force`
@@ -269,10 +372,55 @@ final class ResultsModel {
     }
 }
 
-/// Announcements to VoiceOver, on the panel (or the window with the keys).
+/// Intervals in the unified log for Instruments' Points of Interest
+/// (subsystem `app.offlane.launcher`, category `list`): an answer taken by
+/// the list, the frame that draws its rows in sight first, and the margin
+/// built after it. Nothing is written unless a tool is recording.
+enum ListSignposts {
+    static let poster = OSSignposter(subsystem: "app.offlane.launcher", category: "list")
+
+    static func begin(_ name: StaticString, _ note: String = "") -> OSSignpostIntervalState {
+        poster.beginInterval(name, id: poster.makeSignpostID(), "\(note, privacy: .public)")
+    }
+
+    static func end(_ name: StaticString, _ state: OSSignpostIntervalState, _ note: String = "") {
+        poster.endInterval(name, state, "\(note, privacy: .public)")
+    }
+}
+
+/// Whether VoiceOver or Switch Control is on, followed as it changes:
+/// read for nothing per answer.
+@MainActor
+final class Assistive {
+    static let shared = Assistive()
+    /// On now.
+    private(set) var on = ResultsModel.assistiveOn
+    private var watch: [NSKeyValueObservation] = []
+
+    private init() {
+        let follow = { [weak self] in
+            let assistive = self
+            Task { @MainActor in assistive?.on = ResultsModel.assistiveOn }
+        }
+        watch = [
+            NSWorkspace.shared.observe(\.isVoiceOverEnabled) { _, _ in follow() },
+            NSWorkspace.shared.observe(\.isSwitchControlEnabled) { _, _ in follow() },
+        ]
+    }
+}
+
+/// Announcements to VoiceOver, on the panel (or the window with the keys):
+/// only while VoiceOver or Switch Control is on, as with neither there is
+/// no one to hear them and posting one still costs the main thread (each
+/// letter's selected row is one).
 @MainActor
 enum Speech {
+    /// Whether an announcement is posted: as `Assistive` says, unless a
+    /// test sets its own.
+    static var heard: @MainActor () -> Bool = { Assistive.shared.on }
+
     static func announce(_ text: String, priority: NSAccessibilityPriorityLevel) {
+        guard heard() else { return }
         guard let window = NSApplication.shared.keyWindow
             ?? NSApplication.shared.windows.first(where: { $0 is LauncherPanel }) else { return }
         NSAccessibility.post(
