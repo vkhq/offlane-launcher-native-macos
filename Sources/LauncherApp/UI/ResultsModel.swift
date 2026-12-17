@@ -243,6 +243,7 @@ final class ResultsModel {
         sent = new
         var next = away ? new.whileAway() : new
         next.scrollTop = 0
+        knownGeometry = nil
         drawn = next
         // New rows under a pointer that stays put don't take the selection.
         PanelPointer.still()
@@ -259,10 +260,20 @@ final class ResultsModel {
         next.selected = drawn.selected
         next.numbers = drawn.numbers
         next.scrollTop = 0
+        knownGeometry = nil
         drawn = next
     }
 
-    var geometry: ListGeometry { PanelLayout.geometry(drawn.sections) }
+    /// Where each heading and row is, worked out once for the rows shown
+    /// (not again for each scroll step or each look at it).
+    var geometry: ListGeometry {
+        if let known = knownGeometry { return known }
+        let geometry = PanelLayout.geometry(drawn.sections)
+        knownGeometry = geometry
+        return geometry
+    }
+    /// `geometry` for the rows shown; nil once they change.
+    @ObservationIgnored private var knownGeometry: ListGeometry?
 
     /// Everything in the scroll view: the rows and the notes under them.
     var contentHeight: CGFloat {
