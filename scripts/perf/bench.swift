@@ -46,13 +46,13 @@ let timebase: Double = {
 
 /// Each thread's CPU time (user and system, seconds) by its handle, with
 /// its name: where a process's CPU goes.
-func threadTimes(_ pid: Int32) -> [UInt64: (name: String, cpu: Double)] {
+func threadTimes(_ pid: Int32) -> [UInt64: (name: String, cpu: Double, system: Double)] {
     var handles = [UInt64](repeating: 0, count: 512)
     let bytes = handles.withUnsafeMutableBytes {
         proc_pidinfo(pid, PROC_PIDLISTTHREADS, 0, $0.baseAddress, Int32($0.count))
     }
     guard bytes > 0 else { return [:] }
-    var out: [UInt64: (name: String, cpu: Double)] = [:]
+    var out: [UInt64: (name: String, cpu: Double, system: Double)] = [:]
     for handle in handles.prefix(Int(bytes) / 8) {
         var info = proc_threadinfo()
         let got = proc_pidinfo(pid, PROC_PIDTHREADINFO, handle, &info, Int32(MemoryLayout<proc_threadinfo>.size))
@@ -61,25 +61,27 @@ func threadTimes(_ pid: Int32) -> [UInt64: (name: String, cpu: Double)] {
             String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
         }
         let nanoseconds: UInt64 = info.pth_user_time + info.pth_system_time
-        out[handle] = (name: name, cpu: Double(nanoseconds) / 1e9)
+        out[handle] = (name: name, cpu: Double(nanoseconds) / 1e9, system: Double(info.pth_system_time) / 1e9)
     }
     return out
 }
 
 /// What each thread spent between two looks, biggest first.
-func threadSpend(_ before: [UInt64: (name: String, cpu: Double)], _ after: [UInt64: (name: String, cpu: Double)]) -> [[String: Any]] {
-    var spent: [(name: String, cpu: Double)] = []
+func threadSpend(_ before: [UInt64: (name: String, cpu: Double, system: Double)], _ after: [UInt64: (name: String, cpu: Double, system: Double)]) -> [[String: Any]] {
+    var spent: [(name: String, cpu: Double, system: Double)] = []
     for (handle, now) in after {
         let name: String = now.name.isEmpty ? "thread \(handle)" : now.name
         let earlier: Double = before[handle]?.cpu ?? 0
+        let earlierSystem: Double = before[handle]?.system ?? 0
         let cpu: Double = now.cpu - earlier
-        if cpu >= 0.01 { spent.append((name: name, cpu: cpu)) }
+        if cpu >= 0.01 { spent.append((name: name, cpu: cpu, system: now.system - earlierSystem)) }
     }
     spent.sort { $0.cpu > $1.cpu }
     var out: [[String: Any]] = []
     for thread in spent.prefix(12) {
         let rounded: Double = (thread.cpu * 1000).rounded() / 1000
-        out.append(["thread": thread.name, "cpuSeconds": rounded])
+        let system: Double = (thread.system * 1000).rounded() / 1000
+        out.append(["thread": thread.name, "cpuSeconds": rounded, "systemSeconds": system])
     }
     return out
 }
@@ -470,6 +472,7 @@ for query in queries {
 }
 if let beforeL, let beforeC, let afterL = usage(launcher), let afterC = usage(core) {
     results["typing20"] = [
+        "launcherWakeups": afterL.wakeups - beforeL.wakeups,
         "launcherCpuSeconds": afterL.cpu - beforeL.cpu,
         "coreCpuSeconds": afterC.cpu - beforeC.cpu,
     ]
@@ -485,6 +488,18 @@ for query in queries + queries.prefix(10) {
 }
 sleepMs(5000)
 results["after50Queries"] = ["memoryMB": usage(launcher)?.footprint ?? -1]
+// What the memory is, for reading.
+if args.count > 5 {
+    let summary = Process()
+    summary.executableURL = URL(fileURLWithPath: "/usr/bin/vmmap")
+    summary.arguments = ["--summary", String(launcher)]
+    let file = URL(fileURLWithPath: args[5]).deletingLastPathComponent().appendingPathComponent("vmmap-after-use.txt")
+    FileManager.default.createFile(atPath: file.path, contents: nil)
+    summary.standardOutput = try? FileHandle(forWritingTo: file)
+    summary.standardError = FileHandle.nullDevice
+    try? summary.run()
+    summary.waitUntilExit()
+}
 results["restAfterUse"] = atRest(launcher, seconds: restSeconds)
 write()
 
