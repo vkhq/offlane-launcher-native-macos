@@ -12,6 +12,14 @@ final class SwapRows {
     var items: [Item] = []
 }
 
+/// Set once, from any thread.
+final class Flag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    func set() { lock.withLock { value = true } }
+    var isSet: Bool { lock.withLock { value } }
+}
+
 /// A screen of rows, each drawn by `row`.
 struct SwapView<Row: View>: View {
     let rows: SwapRows
@@ -134,24 +142,41 @@ extension PanelCoreTests {
         let sampler = Process()
         sampler.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
         sampler.arguments = [String(ProcessInfo.processInfo.processIdentifier), "4", "1", "-mayDie", "-file", out.path]
-        sampler.standardOutput = FileHandle.nullDevice
-        sampler.standardError = FileHandle.nullDevice
+        // It says when it begins sampling ("Sampling process ..."): the
+        // swaps that count start then.
+        let said = Pipe()
+        let began = Flag()
+        said.fileHandleForReading.readabilityHandler = { handle in
+            if String(decoding: handle.availableData, as: UTF8.self).contains("Sampling") { began.set() }
+        }
+        sampler.standardOutput = said
+        sampler.standardError = said
         do { try sampler.run() } catch {
             Self.record("row swap profile: sample couldn't start (\(error))")
             return
         }
-        // Swapping until it has done (it takes a while to begin): its
-        // samples all fall on swaps.
-        let start = ContinuousClock.now
+        defer { said.fileHandleForReading.readabilityHandler = nil }
+        // Swapping from before it begins (it can take many seconds) until
+        // its four seconds are over: its samples all fall on swaps.
+        let waited = ContinuousClock.now
+        var start: ContinuousClock.Instant?
         var swaps = 0
-        while sampler.isRunning, Self.ms(since: start) < 20000 {
+        while Self.ms(since: waited) < 60000 {
+            if start == nil, began.isSet { start = .now }
+            if let start, Self.ms(since: start) > 4500 { break }
             rows.items = swaps.isMultiple(of: 2) ? b : a
             host.layoutSubtreeIfNeeded()
             window.displayIfNeeded()
             CATransaction.flush()
             swaps += 1
         }
-        Self.record("row swap profile: \(swaps) swaps of 14 rows in \(Int(Self.ms(since: start))) ms, 4 s of it sampled to row-swap-sample.txt")
+        guard let start else {
+            // Its word on beginning held back (its output buffered): a
+            // minute of swaps holds its four seconds all the same.
+            Self.record("row swap profile: \(swaps) swaps of 14 rows in 60 s, 4 s of them sampled, to row-swap-sample.txt")
+            return
+        }
+        Self.record("row swap profile: \(swaps) swaps of 14 rows in \(Int(Self.ms(since: start))) ms while sampled, to row-swap-sample.txt (sample began \(Int(Self.ms(since: waited) - Self.ms(since: start))) ms after it was started)")
     }
 }
 #endif
