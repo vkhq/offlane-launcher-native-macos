@@ -70,9 +70,7 @@ struct ResultRows: View {
                         model: model, height: window.above,
                         rows: 0..<window.rows.lowerBound, shown: shown, count: count)
                     ForEach(Self.entries(shown.sections, window.rows), id: \.index) { entry in
-                        // Always there, of no height where no section
-                        // starts: rows whose headings move keep their views.
-                        SectionHeading(text: entry.heading)
+                        if let heading = entry.heading { SectionHeading(text: heading) }
                         ResultRow(
                             item: entry.item, index: entry.index, active: entry.index == shown.selected,
                             numbers: shown.numbers, aliases: shown.aliases, count: count
@@ -357,20 +355,16 @@ final class FlippedView: NSView {
 /// A section's heading (ResultList.tsx): the caption, medium, soft, at
 /// the foot of its 32 pt band, 8 pt in and 6 pt up.
 struct SectionHeading: View {
-    /// Nil, none: nothing drawn, no room taken, nothing for VoiceOver.
-    let text: String?
+    let text: String
     @Environment(\.panelInk) private var ink
 
     var body: some View {
-        let height = text == nil ? 0 : Look.headerHeight
-        Text(text ?? "")
+        Text(text)
             .launcherText(Look.Font.caption, ink.soft)
             .padding(.horizontal, Look.headerSide)
             .padding(.bottom, Look.headerBottom)
-            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .bottomLeading)
-            .clipped()
+            .frame(maxWidth: .infinity, minHeight: Look.headerHeight, maxHeight: Look.headerHeight, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
-            .accessibilityHidden(text == nil)
     }
 }
 
