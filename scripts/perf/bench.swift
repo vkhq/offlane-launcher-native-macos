@@ -44,6 +44,38 @@ let timebase: Double = {
     return Double(info.numer) / Double(info.denom)
 }()
 
+/// Each thread's CPU time (user and system, seconds) by its handle, with
+/// its name: where a process's CPU goes.
+func threadTimes(_ pid: Int32) -> [UInt64: (name: String, cpu: Double)] {
+    var handles = [UInt64](repeating: 0, count: 512)
+    let bytes = handles.withUnsafeMutableBytes {
+        proc_pidinfo(pid, PROC_PIDLISTTHREADS, 0, $0.baseAddress, Int32($0.count))
+    }
+    guard bytes > 0 else { return [:] }
+    var out: [UInt64: (name: String, cpu: Double)] = [:]
+    for handle in handles.prefix(Int(bytes) / 8) {
+        var info = proc_threadinfo()
+        let got = proc_pidinfo(pid, PROC_PIDTHREADINFO, handle, &info, Int32(MemoryLayout<proc_threadinfo>.size))
+        guard got == Int32(MemoryLayout<proc_threadinfo>.size) else { continue }
+        let name = withUnsafeBytes(of: info.pth_name) { raw in
+            String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+        }
+        out[handle] = (name, Double(info.pth_user_time + info.pth_system_time) / 1e9)
+    }
+    return out
+}
+
+/// What each thread spent between two looks, biggest first.
+func threadSpend(_ before: [UInt64: (name: String, cpu: Double)], _ after: [UInt64: (name: String, cpu: Double)]) -> [[String: Any]] {
+    after.map { handle, now in
+        (name: now.name.isEmpty ? "thread \(handle)" : now.name, cpu: now.cpu - (before[handle]?.cpu ?? 0))
+    }
+    .filter { $0.cpu >= 0.01 }
+    .sorted { $0.cpu > $1.cpu }
+    .prefix(12)
+    .map { ["thread": $0.name, "cpuSeconds": ($0.cpu * 1000).rounded() / 1000] }
+}
+
 func usage(_ pid: Int32) -> Usage? {
     var info = rusage_info_v4()
     let ok = withUnsafeMutablePointer(to: &info) {
@@ -377,6 +409,19 @@ let queries = [
     "calculator", "timer 5 min", "2+2",
 ]
 let beforeL = usage(launcher), beforeC = usage(core)
+let threadsBefore = threadTimes(launcher)
+// `sample` every 5 ms beside the typing, for where the launcher's CPU goes.
+var typingSampler: Process?
+if args.count > 5 {
+    let sampler = Process()
+    sampler.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
+    let file = URL(fileURLWithPath: args[5]).deletingLastPathComponent().appendingPathComponent("sample-typing.txt").path
+    sampler.arguments = [String(launcher), "30", "5", "-mayDie", "-file", file]
+    sampler.standardOutput = FileHandle.nullDevice
+    sampler.standardError = FileHandle.nullDevice
+    try? sampler.run()
+    typingSampler = sampler
+}
 for query in queries {
     show()
     sleepMs(300)
@@ -391,6 +436,8 @@ if let beforeL, let beforeC, let afterL = usage(launcher), let afterC = usage(co
         "coreCpuSeconds": afterC.cpu - beforeC.cpu,
     ]
 }
+results["typing20Threads"] = threadSpend(threadsBefore, threadTimes(launcher))
+typingSampler?.waitUntilExit()
 for query in queries + queries.prefix(10) {
     show()
     sleepMs(200)
