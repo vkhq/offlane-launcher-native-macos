@@ -517,5 +517,140 @@ extension PanelCoreTests {
                            Self.say(times), over, times.count, frame))
         XCTAssertLessThanOrEqual(over, times.count / 20, "scrolling over budget: \(Self.say(times))")
     }
+
+    /// The trace's lines (`OFFLANE_TRACE=launcher`) as JSON objects, from
+    /// what a sink kept.
+    static func traced(_ lines: [String]) -> [[String: Any]] {
+        lines.compactMap { line in
+            try? JSONSerialization.jsonObject(with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any]
+        }
+    }
+
+    /// The trace's scroll line: a list of 500 file rows scrolled by the
+    /// person (a step every 8 ms, down and back, about three seconds),
+    /// then left still; the line says the frames the display link fired
+    /// for and those it skipped. Said, not judged: what a runner's display
+    /// link does is the runner's.
+    func testBudgetTraceScrolling500FileRows() async throws {
+        try budgetsOnly()
+        let rows = (1...500).map { n in
+            Item(id: "file:/Users/test/Documents/Report \(n).pdf", source: "file", title: "Report \(n).pdf",
+                 subtitle: "~/Documents", actions: ["open", "reveal"])
+        }
+        _ = try prepare(FakeScenario(
+            name: "files", shown: .init(search: .init(sections: [ResultSection(heading: "Files", items: rows)]))))
+        var lines: [String] = []
+        joined.driver.search.trace = LauncherTrace(sink: { lines.append($0) })
+        try await connect()
+        controller.show()
+        try await eventually("500 rows") { self.titles.count == 500 }
+        drawNow()
+        let view = try XCTUnwrap(NativeListTests.find(ResultScrollView.self, in: controller.panel.contentView))
+        let bottom = max(0, (view.documentView?.frame.height ?? 0) - view.contentView.bounds.height)
+        var found: [[String: Any]] = []
+        for _ in 0..<3 {
+            lines.removeAll()
+            var y = 0.0
+            var step = 40.0
+            for _ in 0..<360 {
+                y += step
+                if y >= bottom || y <= 0 {
+                    y = min(max(y, 0), bottom)
+                    step = -step
+                }
+                view.contentView.scroll(to: CGPoint(x: 0, y: y))
+                view.reflectScrolledClipView(view.contentView)
+                try await Task.sleep(for: .milliseconds(8))
+            }
+            try await eventually("the scroll's line") { Self.traced(lines).contains { $0["what"] as? String == "scroll" } }
+            found.append(contentsOf: Self.traced(lines).filter { $0["what"] as? String == "scroll" })
+        }
+        let said = found.map { object -> String in
+            let frames = object["frames"] as? [String: Int] ?? [:]
+            let ms = (object["ms"] as? [String: Double])?["scrolled"] ?? 0
+            return String(format: "%d drawn, %d dropped in %.0f ms", frames["drawn"] ?? 0, frames["dropped"] ?? 0, ms)
+        }
+        Self.record("trace, scrolling 500 file rows (a step every 8 ms, about 3 s): \(said.joined(separator: "; ")); a line: \(lines.last ?? "none")")
+        XCTAssertEqual(found.count, 3, "a line for each scroll")
+        XCTAssertTrue(found.allSatisfy { $0["rows"] as? Int == 500 })
+    }
+
+    /// The trace's moments, with keys as macOS sends them: ⌘K on a row and
+    /// Esc closing it, ↵ opening a list view (Clipboard History) and a grid
+    /// view (Character Finder) and Esc back to the list, each from the key
+    /// to its first frame, 5 rounds. Said, with the median of each.
+    func testBudgetTraceMoments() async throws {
+        try budgetsOnly()
+        let list = try Self.pushed("19-list-view")
+        let grid = try Self.pushed("43-grid-characters")
+        let push = { (view: Contract.PushViewData) throws -> JSONValue in
+            try ["kind": "push", "viewId": .string(view.viewId), "view": JSONValue(encoding: view.view)]
+        }
+        let clipboard = Self.row("Clipboard History", "command")
+        let characters = Self.row("Character Finder", "command")
+        _ = try prepare(FakeScenario(
+            name: "moments",
+            searches: [
+                "clip": .init(sections: [ResultSection(heading: "Commands", items: [clipboard])]),
+                "char": .init(sections: [ResultSection(heading: "Commands", items: [characters])]),
+            ],
+            actions: [clipboard.id: [.init(id: "copy-deep-link", title: "Copy Deep Link", group: "main")]],
+            runs: [clipboard.id: [try push(list)], characters.id: [try push(grid)]]))
+        var lines: [String] = []
+        joined.driver.search.trace = LauncherTrace(sink: { lines.append($0) })
+        try await connect()
+        let moments = { (what: String) in Self.traced(lines).filter { $0["what"] as? String == what } }
+        let esc = { try self.send("\u{1b}", keyCode: 53, flags: []) }
+        let enter = { try self.send("\r", keyCode: 36, flags: []) }
+        for _ in 0..<5 {
+            controller.show()
+            try type("clip")
+            try await eventually("the row") { self.titles == ["Clipboard History"] }
+            try await Task.sleep(for: .milliseconds(100))
+            try send("k", keyCode: 40)
+            try await eventually("⌘K") { self.controller.actions.isOpen }
+            try await Task.sleep(for: .milliseconds(100))
+            try esc()
+            try await eventually("⌘K closed") { !self.controller.actions.isOpen }
+            try await Task.sleep(for: .milliseconds(100))
+            try enter()
+            try await eventually("the list view") { self.controller.views.top?.viewId == list.viewId }
+            try await Task.sleep(for: .milliseconds(100))
+            try esc()
+            try await eventually("back") { self.controller.views.top == nil }
+            try await Task.sleep(for: .milliseconds(100))
+            controller.hide()
+            try await eventually("hidden") { !self.controller.panel.isVisible }
+
+            controller.show()
+            try type("char")
+            try await eventually("the row") { self.titles == ["Character Finder"] }
+            try await Task.sleep(for: .milliseconds(100))
+            try enter()
+            try await eventually("the grid view") { self.controller.views.top?.viewId == grid.viewId }
+            try await Task.sleep(for: .milliseconds(100))
+            try esc()
+            try await eventually("back") { self.controller.views.top == nil }
+            try await Task.sleep(for: .milliseconds(100))
+            controller.hide()
+            try await eventually("hidden") { !self.controller.panel.isVisible }
+        }
+        let times = { (what: String, of: String) -> [Double] in
+            moments(what).filter { $0["of"] as? String == of }.compactMap { ($0["ms"] as? [String: Double])?["firstFrame"] }
+        }
+        let listTitle = SearchRow.title(list.view) ?? list.viewId
+        let gridTitle = SearchRow.title(grid.view) ?? grid.viewId
+        let opened = times("actions", "⌘K")
+        let closed = times("back", "⌘K")
+        let listOpened = times("view", listTitle)
+        let gridOpened = times("view", gridTitle)
+        let back = times("back", "")
+        Self.record("trace, key to first frame: ⌘K opened \(Self.say(opened)); ⌘K closed (Esc) \(Self.say(closed)); a list view (\(listTitle)) \(Self.say(listOpened)); a grid view (\(gridTitle)) \(Self.say(gridOpened)); Esc back to the list \(Self.say(back)); a line: \(lines.first { $0.contains(#""what":"view""#) } ?? "none")")
+        XCTAssertEqual(opened.count, 5, "a line for each ⌘K")
+        XCTAssertEqual(closed.count, 5, "a line for each ⌘K closed")
+        XCTAssertEqual(listOpened.count, 5, "a line for each list view")
+        XCTAssertEqual(gridOpened.count, 5, "a line for each grid view")
+        XCTAssertEqual(back.count, 10, "a line for each Esc back")
+    }
 }
 #endif
