@@ -136,7 +136,11 @@ let keyCodes: [Character: CGKeyCode] = [
 ]
 let source = CGEventSource(stateID: .hidSystemState)
 
-func post(_ code: CGKeyCode, flags: CGEventFlags = [], text: String? = nil) {
+/// A key down and up: to the session (the hotkey, which the window server
+/// takes), or to the launcher's process (typing: its panel has the keys
+/// without its app being frontmost, and keys sent to the session go to the
+/// frontmost app).
+func post(_ code: CGKeyCode, flags: CGEventFlags = [], text: String? = nil, toLauncher: Bool = true) {
     for down in [true, false] {
         guard let event = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else { continue }
         event.flags = flags
@@ -144,7 +148,7 @@ func post(_ code: CGKeyCode, flags: CGEventFlags = [], text: String? = nil) {
             let units = Array(text.utf16)
             event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
         }
-        event.post(tap: .cghidEventTap)
+        if toLauncher { event.postToPid(launcher) } else { event.post(tap: .cghidEventTap) }
     }
 }
 
@@ -161,7 +165,7 @@ func type(_ text: String, apart: Double) {
 }
 
 func escape() { post(53) }
-func hotkey() { post(49, flags: .maskAlternate) }
+func hotkey() { post(49, flags: .maskAlternate, toLauncher: false) }
 
 /// Whether the launcher's panel is on screen (a window of its, wider than
 /// the menu bar's icon).

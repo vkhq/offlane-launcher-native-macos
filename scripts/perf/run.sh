@@ -28,6 +28,9 @@ secret="$(sed -n 's/.*OFFLANE_DEV_SECRET=\([^ ]*\).*/\1/p' <<<"$line")"
 core_pid="$(cat .e2e/server.pid)"
 [ -n "$socket" ] && [ -n "$secret" ] || { echo "no core test server" >&2; exit 1; }
 
+# The test world's timer would tick beside the menu bar icon every second.
+node scripts/perf/cancel-timers.mjs "$socket" "$secret" || true
+
 OFFLANE_CORE_SOCKET="$socket" OFFLANE_DEV_SECRET="$secret" OFFLANE_TRACE=launcher \
   "$exe" >"$out/launcher.log" 2>&1 &
 pid=$!

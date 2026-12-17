@@ -170,6 +170,12 @@ struct EdgeTrayTests {
         #expect(rig.timers.first?.ms == EdgeTrayRules.idleTickMs)
         rig.step(EdgeTrayRules.idleTickMs)
         #expect(rig.timers.isEmpty)
+        // Still, near the edge but off the zone: nothing either.
+        rig.pointer = OverlayRules.Point(x: 100, y: 40)
+        rig.tray.pointerEvent()
+        rig.step(EdgeTrayRules.idleTickMs)
+        #expect(rig.timers.isEmpty)
+        rig.pointer = OverlayRules.Point(x: 100, y: 600)
         // A press, then a drag to the zone: looked at often, and it opens.
         rig.buttons = 1
         rig.tray.pointerEvent()
