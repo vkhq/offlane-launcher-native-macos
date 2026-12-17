@@ -110,6 +110,49 @@ extension PanelCoreTests {
                     speech: RowSpeech(item: item, index: index, count: 14), index: index, active: index == 0))
         })
         Self.record("a screen of rows (14) swapped between the suggestions' and a letter's, laid out and drawn: " + lines.joined(separator: "; "))
+        try await profileWholeRows(a, b)
+    }
+
+    /// The whole rows swapped for a few seconds, the main thread sampled
+    /// meanwhile by macOS's `sample` (row-swap-sample.txt with the
+    /// budgets): where a screen of new rows spends its time.
+    private func profileWholeRows(_ a: [Item], _ b: [Item]) async throws {
+        let rows = SwapRows()
+        rows.items = a
+        let window = NSPanel(
+            contentRect: CGRect(x: 40, y: 40, width: Look.panelWidth, height: 14 * Look.rowHeight + 40),
+            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        let host = NSHostingView(rootView: SwapView(rows: rows) { item, index in
+            ResultRow(item: item, index: index, active: index == 0, numbers: false, aliases: [:], count: 14)
+        })
+        host.frame = window.contentLayoutRect
+        window.contentView = host
+        window.orderFrontRegardless()
+        defer { window.orderOut(nil) }
+        let out = Snapshot.outFolder.appendingPathComponent("row-swap-sample.txt")
+        try? FileManager.default.createDirectory(at: Snapshot.outFolder, withIntermediateDirectories: true)
+        let sampler = Process()
+        sampler.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
+        sampler.arguments = [String(ProcessInfo.processInfo.processIdentifier), "3", "1", "-mayDie", "-file", out.path]
+        sampler.standardOutput = FileHandle.nullDevice
+        sampler.standardError = FileHandle.nullDevice
+        do { try sampler.run() } catch {
+            Self.record("row swap profile: sample couldn't start (\(error))")
+            return
+        }
+        // Its first samples come a moment after it starts.
+        try await Task.sleep(for: .milliseconds(300))
+        let start = ContinuousClock.now
+        var swaps = 0
+        while Self.ms(since: start) < 3500 {
+            rows.items = swaps.isMultiple(of: 2) ? b : a
+            host.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+            CATransaction.flush()
+            swaps += 1
+        }
+        for _ in 0..<100 where sampler.isRunning { try await Task.sleep(for: .milliseconds(100)) }
+        Self.record("row swap profile: \(swaps) swaps of 14 rows in 3.5 s sampled to row-swap-sample.txt")
     }
 }
 #endif
