@@ -190,6 +190,18 @@ var shows = 0
 var showsFailed = 0
 var showsAlreadyUp = 0
 
+/// The launcher's windows on screen, as the window server lists them.
+func launcherWindows() -> [String] {
+    let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+    return list.compactMap { window in
+        guard (window[kCGWindowOwnerPID as String] as? Int32) == launcher else { return nil }
+        let bounds = window[kCGWindowBounds as String] as? [String: Double] ?? [:]
+        let layer = window[kCGWindowLayer as String] as? Int ?? 0
+        let alpha = window[kCGWindowAlpha as String] as? Double ?? 1
+        return "\(Int(bounds["X"] ?? 0)),\(Int(bounds["Y"] ?? 0)) \(Int(bounds["Width"] ?? 0))x\(Int(bounds["Height"] ?? 0)) layer \(layer) alpha \(alpha)"
+    }
+}
+
 @discardableResult
 func show() -> Bool {
     shows += 1
@@ -236,6 +248,8 @@ func write() {
 
 let restSeconds: Double = quick ? 15 : 60
 
+notes.append("windows at the start: \(launcherWindows())")
+
 // 1. At rest, never shown (the launcher started and connected, settled).
 say("at rest, never shown")
 results["restNeverShown"] = atRest(launcher, seconds: restSeconds)
@@ -249,8 +263,10 @@ guard show() else {
     write()
     exit(3)
 }
+notes.append("windows shown: \(launcherWindows())")
 sleepMs(1000)
 hide()
+notes.append("windows hidden: \(launcherWindows())")
 sleepMs(5000)
 var afterShow: [String: Double] = ["memoryMB5s": usage(launcher)?.footprint ?? -1]
 let restAfter = atRest(launcher, seconds: max(restSeconds, 55))
