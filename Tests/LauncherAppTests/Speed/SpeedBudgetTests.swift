@@ -474,7 +474,7 @@ extension PanelCoreTests {
         }
         Self.record("first letter from the suggestions (181 rows to 55-67), keys 80 ms apart, laidOut: first \(Self.say(firsts)); second \(Self.say(seconds)); third on \(Self.say(laters)); a first letter alone \(Self.say(paused)); the first answer taken by the list in \(Self.say(takingFirst)); answers in (fromSocket): first \(Self.say(firstIn)), third on \(Self.say(laterIn)); answer in to laid out: first \(Self.say(firstMain)), third on \(Self.say(laterMain)) (budget: the first letter's answer in to laid out, median, within 15 ms of the third on's; the answer's way in grows with its size in a debug build, as the fake core writes it and the launcher reads it)")
         let say = { (all: [(wait: Double, take: Double, commit: Double)]) in
-            "waiting for the main thread \(Self.say(all.map(\.wait))), the list taking it \(Self.say(all.map(\.take))), to the frame committed \(Self.say(all.map(\.commit)))"
+            "waiting for the main thread \(Self.say(all.map { $0.wait })), the list taking it \(Self.say(all.map { $0.take })), to the frame committed \(Self.say(all.map { $0.commit }))"
         }
         Self.record("first letter's main-thread part: \(say(firstParts)); third on: \(say(laterParts))")
         XCTAssertLessThan(Self.percentile(firstMain, 0.5), Self.percentile(laterMain, 0.5) + 15,
