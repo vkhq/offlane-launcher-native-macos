@@ -358,15 +358,6 @@ extension PanelCoreTests {
         return wire.mapValues(SearchAnswer.init)
     }
 
-    /// The first letter, as a fast typist types it: from the empty query's
-    /// suggestions (the core's own 181 rows, shown and settled), each
-    /// letter of a word typed 80 ms after the last, the core's own answers
-    /// with their app icons. Each letter's points as the trace stamps them,
-    /// from the key; the first letter's answer in (`fromSocket`) to laid
-    /// out, the main thread's part, within 15 ms of the later letters'
-    /// (from the third on) at the median. Also said: the same first
-    /// letter after a pause, and how long the list took to take each
-    /// answer (the model and the panel's face, before SwiftUI's update).
     /// Runs `block` once, the next time the main run loop is about to wait,
     /// at `order` among its observers.
     static func beforeWaiting(order: CFIndex, _ block: @escaping @MainActor () -> Void) {
@@ -378,6 +369,15 @@ extension PanelCoreTests {
         CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
     }
 
+    /// The first letter, as a fast typist types it: from the empty query's
+    /// suggestions (the core's own 181 rows, shown and settled), each
+    /// letter of a word typed 80 ms after the last, the core's own answers
+    /// with their app icons. Each letter's points as the trace stamps them,
+    /// from the key; the first letter's answer in (`fromSocket`) to laid
+    /// out, the main thread's part, within 15 ms of the later letters'
+    /// (from the third on) at the median. Also said: the same first
+    /// letter after a pause, and how long the list took to take each
+    /// answer (the model and the panel's face, before SwiftUI's update).
     func testBudgetFirstLetter() async throws {
         try budgetsOnly()
         var searches = try Self.coreAnswers()
