@@ -16,7 +16,7 @@ setvbuf(stdout, nil, _IOLBF, 0)
 
 let args = CommandLine.arguments
 guard args.count >= 4, let launcher = Int32(args[1]), let core = Int32(args[2]) else {
-    FileHandle.standardError.write(Data("bench <launcher pid> <core pid> <out.json> [quick]\n".utf8))
+    FileHandle.standardError.write(Data("bench <launcher pid> <core pid> <out.json> [quick|full] [sample-show.txt]\n".utf8))
     exit(2)
 }
 let outPath = args[3]
@@ -364,6 +364,30 @@ sleepMs(5000)
 results["after50Queries"] = ["memoryMB": usage(launcher)?.footprint ?? -1]
 results["restAfterUse"] = atRest(launcher, seconds: restSeconds)
 write()
+
+// 7. Where the main thread's time goes as the panel shows and a word is
+// typed at once (`sample`, every ms, beside the shows): for reading, not
+// judged.
+if args.count > 5 {
+    say("profile")
+    let sampler = Process()
+    sampler.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
+    sampler.arguments = [String(launcher), "8", "1", "-mayDie", "-file", args[5]]
+    sampler.standardOutput = FileHandle.nullDevice
+    sampler.standardError = FileHandle.nullDevice
+    try? sampler.run()
+    sleepMs(500)
+    let end = nowMs() + 7000
+    while nowMs() < end {
+        show()
+        sleepMs(50)
+        type("safari", apart: 5)
+        sleepMs(500)
+        hide()
+        sleepMs(200)
+    }
+    sampler.waitUntilExit()
+}
 
 results["alive"] = alive(launcher)
 results["traceLines"] = trace.count

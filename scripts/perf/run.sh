@@ -5,6 +5,7 @@
 # with keys posted as a keyboard sends them. Writes to build/perf:
 #   results.json  what was measured (scripts/perf-gate.mjs judges it)
 #   sample-rest.txt  a sample of the launcher at rest after use
+#   sample-show.txt  a sample of it shown and typed in at once, again and again
 #   launcher.log  the launcher's own output
 #   scripts/perf/run.sh [quick]
 set -euo pipefail
@@ -40,7 +41,7 @@ sleep 20
 kill -0 "$pid"
 
 status=0
-"$out/bench" "$pid" "$core_pid" "$out/results.json" $mode || status=$?
+"$out/bench" "$pid" "$core_pid" "$out/results.json" "${mode:-full}" "$out/sample-show.txt" || status=$?
 
 if kill -0 "$pid" 2>/dev/null; then
   sample "$pid" 10 -mayDie -file "$out/sample-rest.txt" >/dev/null 2>&1 || true
