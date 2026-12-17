@@ -408,6 +408,48 @@ for _ in 0..<(quick ? 2 : 5) {
     sleepMs(300)
 }
 
+// 5b. Where the launcher's CPU goes while it is used: per show (no key),
+// per second shown with nothing typed, per key; for reading, not judged.
+say("cpu split")
+func spent(_ body: () -> Void) -> Double {
+    let before = usage(launcher)?.cpu ?? 0
+    body()
+    return (usage(launcher)?.cpu ?? 0) - before
+}
+var split: [String: Double] = [:]
+split["tenShowsNoKeys"] = spent {
+    for _ in 0..<10 {
+        show()
+        sleepMs(300)
+        hide()
+        sleepMs(300)
+    }
+}
+split["shownFiveSecondsNoKeys"] = spent {
+    show()
+    sleepMs(5000)
+    hide()
+    sleepMs(300)
+}
+split["shownFiveSecondsAfterSafari"] = spent {
+    show()
+    type("safari", apart: 80)
+    sleepMs(5000)
+    hide()
+    sleepMs(300)
+}
+split["fiveSafarisTyped"] = spent {
+    for _ in 0..<5 {
+        show()
+        sleepMs(300)
+        type("safari", apart: 80)
+        sleepMs(500)
+        hide()
+        sleepMs(300)
+    }
+}
+results["cpuSplit"] = split
+
 // 6. CPU while typing 20 queries (80 ms a key), the launcher's and the
 // core's; then memory after 50 queries.
 say("typing")
@@ -418,18 +460,6 @@ let queries = [
 ]
 let beforeL = usage(launcher), beforeC = usage(core)
 let threadsBefore = threadTimes(launcher)
-// `sample` every 5 ms beside the typing, for where the launcher's CPU goes.
-var typingSampler: Process?
-if args.count > 5 {
-    let sampler = Process()
-    sampler.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
-    let file = URL(fileURLWithPath: args[5]).deletingLastPathComponent().appendingPathComponent("sample-typing.txt").path
-    sampler.arguments = [String(launcher), "30", "5", "-mayDie", "-file", file]
-    sampler.standardOutput = FileHandle.nullDevice
-    sampler.standardError = FileHandle.nullDevice
-    try? sampler.run()
-    typingSampler = sampler
-}
 for query in queries {
     show()
     sleepMs(300)
@@ -445,7 +475,6 @@ if let beforeL, let beforeC, let afterL = usage(launcher), let afterC = usage(co
     ]
 }
 results["typing20Threads"] = threadSpend(threadsBefore, threadTimes(launcher))
-typingSampler?.waitUntilExit()
 for query in queries + queries.prefix(10) {
     show()
     sleepMs(200)
