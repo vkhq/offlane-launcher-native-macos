@@ -1,0 +1,115 @@
+#if canImport(AppKit)
+import AppKit
+import LauncherKit
+import Observation
+import SwiftUI
+import XCTest
+@testable import LauncherApp
+
+/// The rows a swap draws, as an observed list.
+@MainActor @Observable
+final class SwapRows {
+    var items: [Item] = []
+}
+
+/// A screen of rows, each drawn by `row`.
+struct SwapView<Row: View>: View {
+    let rows: SwapRows
+    let row: (Item, Int) -> Row
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<rows.items.count, id: \.self) { index in
+                row(rows.items[index], index)
+            }
+        }
+        .frame(width: Look.panelWidth, alignment: .topLeading)
+        .panelLook()
+    }
+}
+
+extension PanelCoreTests {
+    /// What a screen of new rows costs, part by part: 14 rows swapped
+    /// between the suggestions' and a letter's (every row changes), drawn
+    /// as a whole row, and as each of its parts alone (its words, its
+    /// picture, what VoiceOver has of it); and the same rows set again (no
+    /// change), for the floor. Said, not held to a number: it says where a
+    /// new answer's rows spend their time.
+    func testBudgetRowParts() async throws {
+        try budgetsOnly()
+        if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
+        let art = try XCTUnwrap(ArtStore.shared)
+        let answers = try Self.coreAnswers()
+        let a = Array(try XCTUnwrap(answers[""]).sections.flatMap(\.items).prefix(14))
+        let b = Array(try XCTUnwrap(answers["s"]).sections.flatMap(\.items).prefix(14))
+        XCTAssertEqual(a.count, 14)
+        XCTAssertEqual(b.count, 14)
+
+        func measure<Row: View>(_ name: String, _ row: @escaping (Item, Int) -> Row) async -> String {
+            let rows = SwapRows()
+            rows.items = a
+            let window = NSPanel(
+                contentRect: CGRect(x: 40, y: 40, width: Look.panelWidth, height: 14 * Look.rowHeight + 40),
+                styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            let host = NSHostingView(rootView: SwapView(rows: rows, row: row))
+            host.frame = window.contentLayoutRect
+            window.contentView = host
+            window.orderFrontRegardless()
+            defer { window.orderOut(nil) }
+            let draw = {
+                host.layoutSubtreeIfNeeded()
+                window.displayIfNeeded()
+                CATransaction.flush()
+            }
+            draw()
+            // Both sets drawn once, as the launcher has drawn rows before.
+            for set in [b, a, b, a] {
+                rows.items = set
+                draw()
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            var swapped: [Double] = []
+            var same: [Double] = []
+            for round in 0..<24 {
+                let set = round.isMultiple(of: 2) ? b : a
+                let start = ContinuousClock.now
+                rows.items = set
+                draw()
+                swapped.append(Self.ms(since: start))
+                try? await Task.sleep(for: .milliseconds(20))
+                let again = ContinuousClock.now
+                rows.items = set
+                draw()
+                same.append(Self.ms(since: again))
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            return "\(name): every row new \(Self.say(swapped)); the same rows \(Self.say(same))"
+        }
+
+        var lines: [String] = []
+        lines.append(await measure("whole rows") { item, index in
+            ResultRow(item: item, index: index, active: index == 0, numbers: false, aliases: [:], count: 14)
+        })
+        lines.append(await measure("their words alone") { item, _ in
+            HStack(spacing: 0) {
+                Text(item.title).launcherText(Look.Font.row, .white)
+                Text(item.subtitle ?? "").launcherText(Look.Font.row, .gray).padding(.leading, Look.rowGap)
+                Spacer(minLength: 0)
+                Text(RowLook.label(for: item)).launcherText(Look.Font.row, .gray)
+            }
+            .frame(height: Look.rowHeight)
+        })
+        lines.append(await measure("their pictures alone") { item, _ in
+            RowPicture(picture: RowLook.picture(for: item, art: art))
+                .frame(maxWidth: .infinity, minHeight: Look.rowHeight, maxHeight: Look.rowHeight, alignment: .leading)
+        })
+        lines.append(await measure("what VoiceOver has of them alone") { item, index in
+            Color.clear
+                .frame(height: Look.rowHeight)
+                .modifier(RowAccessibility(
+                    speech: RowSpeech(item: item, index: index, count: 14), index: index, active: index == 0))
+        })
+        Self.record("a screen of rows (14) swapped between the suggestions' and a letter's, laid out and drawn: " + lines.joined(separator: "; "))
+    }
+}
+#endif
