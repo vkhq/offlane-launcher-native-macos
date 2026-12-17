@@ -77,6 +77,9 @@ export interface PanelShown {
   kept: boolean;
   interfaceSize: InterfaceSize;
   slimStart: boolean;
+  /** This show's number, which the page sends back once it has drawn the
+   *  show, for the panel to be revealed. */
+  seq: number;
 }
 
 /** The launcher page's messages about its own window, which are the app's:

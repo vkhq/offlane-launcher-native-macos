@@ -28,15 +28,20 @@ import { swallowedInPanel } from '../../../shared/launcher/quitKey';
 import {
   type InterfaceSize,
   type ReturnAfter,
-  returnsToSearch,
 } from 'offlane-core/shared/launcher/panel';
 import { LAUNCHER_IPC } from 'offlane-core/shared/launcher/types';
 import {
   canRoundCorners,
   setContinuousCorners,
   setDarkAppearance,
+  keepInactive,
 } from './appearance';
+import { experimentOn } from '../../experiments';
+import { recoverPage } from '../../pageRecovery';
+import { logWindowLife } from '../../windowLog';
+import { hiddenSaving } from './hiddenSaving';
 import { quickLookState } from './quickLook';
+import { forgetAfterMs, keepsAtHide, keptAtShow, revealGate } from './showGate';
 
 declare const LAUNCHER_WINDOW_WEBPACK_ENTRY: string;
 declare const LAUNCHER_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
@@ -116,8 +121,9 @@ export interface PanelControl {
   slim(on: unknown): void;
   /** The page has cleared itself after `will-hide`: hide now. */
   ready(): void;
-  /** The page has drawn its first frame since `shown`: reveal it. */
-  painted(): void;
+  /** The page has drawn the show it was last told of, by its number,
+   *  which is from the page and untrusted: reveal it. */
+  painted(seq: unknown): void;
 }
 
 const isBuilt = () => LAUNCHER_WINDOW_WEBPACK_ENTRY.startsWith('file:');
@@ -160,6 +166,9 @@ export function createPanel(
   /** Whether its glass is macOS's dark one, as the launcher's own colours
    *  are drawn on, or the light one, for a colour scheme's light set. */
   dark = true,
+  /** Called each time the page drops its views: what main keeps for the
+   *  rows they show can go with them. */
+  forgot: () => void = () => {},
 ): PanelControl {
   // Its own continuous corner, set below, where the native part can; the
   // system's rounded one otherwise.
@@ -197,6 +206,7 @@ export function createPanel(
       spellcheck: false,
     },
   });
+  logWindowLife(window, 'launcher');
   // Dark even while the rest of the app is light; left light, as the app
   // is, only for a light set of colours.
   if (dark) setDarkAppearance(window);
@@ -209,6 +219,29 @@ export function createPanel(
   window.setVisibleOnAllWorkspaces(true, {
     visibleOnFullScreen: true,
     skipTransformProcessType: true,
+  });
+  keepInactive(window);
+
+  /** The size its continuous corner was last cut for; null once its
+   *  material has been made again, which drops the corner (see below). */
+  let cornerFor: InterfaceSize | null = 'default';
+  /**
+   * What the hidden panel gives back, where an experiment asks for it: its
+   * page throttled again after a while, and its material dropped. Both are
+   * taken back at the start of a show, before the page draws; material
+   * made again has lost its corner, which the show then cuts again.
+   */
+  const saving = hiddenSaving({
+    throttle: experimentOn('throttle-hidden', app.isPackaged),
+    bare: experimentOn('bare-hidden', app.isPackaged),
+    setThrottling: (on) => {
+      if (!window.isDestroyed()) window.webContents.setBackgroundThrottling(on);
+    },
+    setMaterial: (on) => {
+      if (window.isDestroyed()) return;
+      window.setVibrancy(on ? 'hud' : null);
+      if (on) cornerFor = null;
+    },
   });
 
   // The panel's page never navigates, and opens no window but a menu's.
@@ -264,6 +297,7 @@ export function createPanel(
       visibleOnFullScreen: true,
       skipTransformProcessType: true,
     });
+    keepInactive(child);
     child.webContents.on('will-navigate', (event) => event.preventDefault());
     child.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     child.on('blur', settleFocus);
@@ -294,6 +328,7 @@ export function createPanel(
     if (isQuitting()) return;
     event.preventDefault();
     window.hide();
+    saving.hidden();
   });
 
   void window.loadURL(pageUrl());
@@ -390,10 +425,12 @@ export function createPanel(
       window.hide();
       // After the panel: closing it first would hand the panel the keyboard.
       if (previewing) window.closeFilePreview();
+      saving.hidden();
     }
     endPreview();
     endDragWatch();
     endDragOut();
+    gate.end();
     setKeptOpen(false);
     forgetLater();
     settle();
@@ -401,10 +438,11 @@ export function createPanel(
 
   /** A show waiting for the page's fresh frame, or its timeout. */
   let revealing: ReturnType<typeof setTimeout> | null = null;
+  /** Which show's frame it waits for. */
+  const gate = revealGate();
 
-  /** The size the panel was last shown at, and its corner cut for. */
+  /** The size the panel was last shown at. */
   let size: InterfaceSize = 'default';
-  let cornerFor: InterfaceSize = 'default';
   /** The work area of the display it was last shown on. */
   let shownOn: Bounds | null = null;
   /** Whether the page says only its search field shows. */
@@ -427,17 +465,41 @@ export function createPanel(
    */
   const forgetLater = () => {
     endForgetting();
-    const { returnAfter } = look();
-    if (!toldKeep || returnAfter === 'never' || returnAfter === 0) return;
+    const after = forgetAfterMs(look().returnAfter, toldKeep);
+    if (after === null) return;
     forgetting = setTimeout(() => {
       forgetting = null;
       if (window.isDestroyed() || isVisible()) return;
       toldKeep = false;
       window.webContents.send(PANEL_IPC.forget);
-    }, returnAfter * 1000);
+      forgot();
+    }, after);
   };
   /** Rises with each show: an answer for an older one is dropped. */
   let shows = 0;
+
+  // Without its page it is blank and takes no keys, so it is put away, with
+  // nothing kept. Shown again before the page is back, it is loaded at once,
+  // and told of that show once it can hear it.
+  let recovering = false;
+  const recovery = recoverPage(window, {
+    label: 'launcher',
+    gone: () => {
+      recovering = true;
+      toldKeep = false;
+      slim = false;
+      // A page loaded again has no views.
+      forgot();
+      if (isVisible() || hiding) finishHide();
+    },
+  });
+  window.webContents.on('did-finish-load', () => {
+    if (!recovering) return;
+    recovering = false;
+    if (!isVisible() || hiding) return;
+    shows += 1;
+    tellShown(shows, false);
+  });
 
   /** Puts the panel where it belongs on the display it shows on, as tall
    *  as what the page shows now. */
@@ -452,13 +514,21 @@ export function createPanel(
     // Told: an answer that comes after this one finds its show has passed.
     shows += 1;
     const { slimStart } = look();
-    const told: PanelShown = { kept, interfaceSize: size, slimStart };
+    const told: PanelShown = {
+      kept,
+      interfaceSize: size,
+      slimStart,
+      seq: show,
+    };
     window.webContents.send(LAUNCHER_IPC.shown, told);
+    // Told it can't keep what it had, the page drops its views.
+    if (!kept) forgot();
   };
 
   const reveal = () => {
     if (revealing) clearTimeout(revealing);
     revealing = null;
+    gate.end();
     if (!window.isDestroyed()) window.setOpacity(1);
   };
 
@@ -467,16 +537,20 @@ export function createPanel(
    * the panel, and after a while drops what it last drew: shown at once,
    * the panel would flash blank or stale before the page caught up. So it
    * is shown fully transparent, taking the keys at once, and made opaque
-   * when the page says its first frame is drawn; or after 150 ms anyway.
+   * when the page says it has drawn this show's own rows, found for it, so
+   * the first frame seen is the one that stays; or after 150 ms anyway.
    */
   const show = () => {
     // A show during a hide (the hotkey pressed again at once) cancels it;
     // the panel is still on screen, so it needs no reveal.
     const stillShown = isVisible();
+    recovery.now();
     endForgetting();
     // What is on the page is what it shows: it was never hidden, or was
     // told to keep it as the hide now cancelled began.
     const live = stillShown && (!hiding || toldKeep);
+    // Whatever the hidden panel gave back, taken again before it draws.
+    if (!stillShown) saving.showing();
     if (hiding) {
       clearTimeout(hiding);
       hiding = null;
@@ -502,13 +576,20 @@ export function createPanel(
     window.focus();
     // The page is told once it is known whether its place was kept, which
     // the service decides; asked of the core's own process, that takes a
-    // moment, and is not waited for long.
+    // moment, and is not waited for long. Where the page kept nothing as
+    // it hid, it isn't waited for at all (keptAtShow).
     shows += 1;
     const show = shows;
+    // Still transparent from a show a moment ago, it is revealed by this
+    // show's frame now, not that one's.
+    if (!stillShown || revealing) gate.wait(show);
     const kept = onShown();
-    if (live) tellShown(show, true);
-    else if (typeof kept === 'boolean') tellShown(show, kept);
-    else {
+    const told = keptAtShow({ live, toldKeep, kept });
+    if (told !== null) {
+      tellShown(show, told);
+      // Not waited for, but a failure is still caught.
+      if (typeof kept !== 'boolean') void kept.catch(() => false);
+    } else if (typeof kept !== 'boolean') {
       const late = setTimeout(() => tellShown(show, false), KEPT_TIMEOUT_MS);
       void kept
         .catch(() => false)
@@ -539,8 +620,10 @@ export function createPanel(
       finishHide();
     }, HIDE_TIMEOUT_MS);
     // Kept at all, for however long.
-    toldKeep = !returnsToSearch(look().returnAfter, 0);
+    toldKeep = keepsAtHide(look().returnAfter);
     window.webContents.send(LAUNCHER_IPC.willHide, toldKeep);
+    // Told to keep nothing, the page drops its views as it hides.
+    if (!toldKeep) forgot();
     return done;
   };
 
@@ -651,6 +734,7 @@ export function createPanel(
   screen.on('display-removed', hideOnDisplayChange);
   screen.on('display-metrics-changed', hideOnDisplayChange);
   window.on('closed', () => {
+    saving.end();
     endForgetting();
     endPreview();
     endDragWatch();
@@ -698,8 +782,8 @@ export function createPanel(
       menu.show();
       menu.focus();
     },
-    painted: () => {
-      if (revealing) reveal();
+    painted: (seq) => {
+      if (revealing && gate.painted(seq)) reveal();
     },
     slim: (on) => {
       slim = on === true;

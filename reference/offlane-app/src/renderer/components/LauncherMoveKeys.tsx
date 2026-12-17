@@ -8,6 +8,7 @@ import type {
 } from 'offlane-core/shared/launcher/types';
 import { moveSetTitle } from '../launcher/keys';
 import { Row, Section, Switch } from './settingsParts';
+import { LAUNCHER_KEYS } from '../settings/launcher/group';
 
 /** What is said under each set of keys. */
 const NOTES: Record<MoveKeySet, string> = {
@@ -28,7 +29,11 @@ export function LauncherMoveKeys({
   save: (patch: LauncherSettingsPatch) => void;
 }) {
   return (
-    <Section title="Keys" detail="⌘/ in the launcher lists every key.">
+    <Section
+      title={LAUNCHER_KEYS.name}
+      anchor={LAUNCHER_KEYS.id}
+      detail="⌘/ in the launcher lists every key."
+    >
       {MOVE_KEY_SETS.map((set) => (
         <Row key={set} label={moveSetTitle(set)} note={NOTES[set]}>
           <Switch

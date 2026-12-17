@@ -60,6 +60,9 @@ export type TextSetting = {
   label: string;
   value: string;
   placeholder?: string;
+  /** The text as a summary says it, when it alone wouldn't say what it is
+   *  ("3 MB" → "Under 3 MB"); null leaves it out. */
+  summary?: (value: string) => string | null;
 };
 export type PasswordSetting = {
   kind: 'password';
@@ -174,6 +177,17 @@ export type Setting = (
    *  recorder (see RecordInput.choice), never in the options bar; still
    *  in the summary, as any other choice. */
   inList?: boolean;
+  /** Shown only while the files chosen include a camera RAW file (see
+   *  `isRawName`): a choice that means nothing for other pictures. While
+   *  it is hidden its value still goes to the handler, which uses it only
+   *  for RAW files. */
+  rawOnly?: boolean;
+  /** Shown only while the files chosen include one with one of these
+   *  extensions (lower case, without the dot): a choice that means nothing
+   *  for the others, as a paper size means nothing for a slide deck that
+   *  has its own. Hidden, its value still goes to the handler, which uses
+   *  it only for those files. */
+  onlyFor?: readonly string[];
 };
 
 export type SettingValue = string | number | boolean;
@@ -273,6 +287,9 @@ function summarize(setting: Setting, value: SettingValue): string | null {
         ? `${setting.label} ${clock(Number(value))}`
         : `${setting.label} ${value}${setting.unit ?? ''}`;
     case 'text':
+      return setting.summary
+        ? setting.summary(String(value))
+        : String(value) || null;
     case 'file':
       return String(value) || null;
     case 'colour':
@@ -295,6 +312,25 @@ function summarize(setting: Setting, value: SettingValue): string | null {
 export const inList = <S extends Setting>(setting: S): S => ({
   ...setting,
   inList: true,
+});
+
+/** `setting`, shown only while a camera RAW file is among the files
+ *  chosen (see `Setting.rawOnly`). */
+export const rawOnly = <S extends Setting>(
+  setting: S,
+): S & { rawOnly: true } => ({
+  ...setting,
+  rawOnly: true,
+});
+
+/** `setting`, shown only while a file with one of `extensions` is among
+ *  the files chosen (see `Setting.onlyFor`). */
+export const onlyFor = <S extends Setting>(
+  setting: S,
+  extensions: readonly string[],
+): S & { onlyFor: readonly string[] } => ({
+  ...setting,
+  onlyFor: [...extensions],
 });
 
 /** `setting`, shown only while option `option` is one of `is`. */
@@ -825,6 +861,10 @@ export type ToolJob = {
   progress: number | null;
   /** Names of the files it wrote. */
   outputs: string[];
+  /** Once done, the name of the folder it made for its files, when every
+   *  one of them is in it ("Year" for a workbook's sheets); none for files
+   *  saved directly in the save folder or beside their original. */
+  folder?: string;
   /** The input file's size in bytes; unknown for a link. */
   inputSize?: number;
   /** Once done, the size of what it wrote, all its files together. */

@@ -8,7 +8,7 @@
         "method": "challenge",
         "params": {
           "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
-          "connection": "6NF0Dpro1cDPz_mJ"
+          "connection": "MRKsbVbY89tUu-xs"
         }
       }
     },
@@ -34,13 +34,13 @@
         "id": 1,
         "result": {
           "protocol": 1,
-          "core": "1.23.1",
+          "core": "1.55.0",
           "principal": {
             "kind": "launcher",
             "name": "Offlane Launcher"
           },
           "scopes": ["catalog.read", "launcher"],
-          "connection": "6NF0Dpro1cDPz_mJ"
+          "connection": "MRKsbVbY89tUu-xs"
         }
       }
     },
@@ -107,7 +107,7 @@
           "topic": "launcher:screen",
           "data": {
             "request": "holdHotkey",
-            "id": "R0Q3m-Seu66R",
+            "id": "DaNuxpLP_YOV",
             "accelerator": "Alt+Space"
           }
         }
@@ -126,9 +126,9 @@
             "runs": [],
             "timers": [
               {
-                "id": "b26712a8-3f00-4d28-aa69-b640afb11692",
+                "id": "b8ffc6db-9a4f-400b-97c7-f694ff4b9d9b",
                 "name": "bread",
-                "ends": "7:00"
+                "ends": "18:20"
               }
             ],
             "clipboard": "on",
@@ -137,7 +137,7 @@
               "jobsLine": null,
               "downloads": []
             },
-            "nextTimer": 1797058834299
+            "nextTimer": 1797531631733
           }
         }
       }
@@ -357,7 +357,7 @@
         "id": 4,
         "method": "launcher.hotkeyResult",
         "params": {
-          "id": "R0Q3m-Seu66R",
+          "id": "DaNuxpLP_YOV",
           "ok": true
         }
       }
@@ -446,7 +446,14 @@
                   "source": "command",
                   "title": "Stay Awake for 1 Hour",
                   "subtitle": "System",
-                  "keywords": ["keep awake", "no sleep", "prevent sleep"],
+                  "keywords": [
+                    "keep awake",
+                    "no sleep",
+                    "prevent sleep",
+                    "don't sleep",
+                    "caffeinate",
+                    "caffeine"
+                  ],
                   "actions": [
                     "run",
                     "set-alias",
@@ -463,7 +470,14 @@
                   "source": "command",
                   "title": "Stay Awake for 15 Minutes",
                   "subtitle": "System",
-                  "keywords": ["keep awake", "no sleep", "prevent sleep"],
+                  "keywords": [
+                    "keep awake",
+                    "no sleep",
+                    "prevent sleep",
+                    "don't sleep",
+                    "caffeinate",
+                    "caffeine"
+                  ],
                   "actions": [
                     "run",
                     "set-alias",
@@ -480,7 +494,31 @@
                   "source": "command",
                   "title": "Stay Awake for 3 Hours",
                   "subtitle": "System",
-                  "keywords": ["keep awake", "no sleep", "prevent sleep"],
+                  "keywords": [
+                    "keep awake",
+                    "no sleep",
+                    "prevent sleep",
+                    "don't sleep",
+                    "caffeinate",
+                    "caffeine"
+                  ],
+                  "actions": [
+                    "run",
+                    "set-alias",
+                    "set-hotkey",
+                    "copy-deep-link",
+                    "pin",
+                    "unpin",
+                    "hide-item",
+                    "reset-ranking"
+                  ]
+                },
+                {
+                  "id": "command:save-offlane-folder",
+                  "source": "command",
+                  "title": "Save to Offlane Folder Now",
+                  "subtitle": "No Offlane folder yet",
+                  "keywords": ["save offlane folder"],
                   "actions": [
                     "run",
                     "set-alias",
@@ -495,9 +533,15 @@
                 {
                   "id": "command:show-save-folder",
                   "source": "command",
-                  "title": "Show Save Folder",
+                  "title": "Show Download Folder",
                   "subtitle": "Offlane",
-                  "keywords": ["downloads", "output", "finder", "reveal"],
+                  "keywords": [
+                    "downloads",
+                    "output",
+                    "finder",
+                    "reveal",
+                    "save folder"
+                  ],
                   "actions": [
                     "run",
                     "set-alias",
@@ -521,6 +565,23 @@
                     "find in files",
                     "contains"
                   ],
+                  "actions": [
+                    "run",
+                    "set-alias",
+                    "set-hotkey",
+                    "copy-deep-link",
+                    "pin",
+                    "unpin",
+                    "hide-item",
+                    "reset-ranking"
+                  ]
+                },
+                {
+                  "id": "command:show-offlane-folder",
+                  "source": "command",
+                  "title": "Show Offlane Folder",
+                  "subtitle": "Offlane",
+                  "keywords": ["offlane folder", "reveal offlane folder"],
                   "actions": [
                     "run",
                     "set-alias",
@@ -631,6 +692,16 @@
                 "keys": ["⌘", "K"]
               }
             ],
+            "command:save-offlane-folder": [
+              {
+                "label": "Run Command",
+                "keys": ["↵"]
+              },
+              {
+                "label": "Actions",
+                "keys": ["⌘", "K"]
+              }
+            ],
             "command:show-save-folder": [
               {
                 "label": "Run Command",
@@ -642,6 +713,16 @@
               }
             ],
             "command:search-file-contents": [
+              {
+                "label": "Run Command",
+                "keys": ["↵"]
+              },
+              {
+                "label": "Actions",
+                "keys": ["⌘", "K"]
+              }
+            ],
+            "command:show-offlane-folder": [
               {
                 "label": "Run Command",
                 "keys": ["↵"]
@@ -943,7 +1024,7 @@
                     "source": "file",
                     "title": "Holiday Plans.txt",
                     "subtitle": "~/Documents",
-                    "kind": "file",
+                    "kind": "document",
                     "actions": [
                       "open",
                       "reveal",
@@ -1208,7 +1289,7 @@
         "result": {
           "value": {
             "kind": "push",
-            "viewId": "b9378f38-801b-4d4d-a934-355880abb56f",
+            "viewId": "911b2740-dd47-4635-9285-053d0c6cc658",
             "view": {
               "type": "list",
               "title": "Clipboard History",
@@ -1278,7 +1359,7 @@
         "result": {
           "value": {
             "kind": "push",
-            "viewId": "4b46925c-277a-434a-b54f-054ae81331d1",
+            "viewId": "b82b0dbb-549f-4d20-8fe0-0a5a498b2390",
             "view": {
               "type": "form",
               "title": "Create Quicklink",
@@ -1372,10 +1453,10 @@
         "id": 12,
         "method": "launcher.submitForm",
         "params": {
-          "viewId": "4b46925c-277a-434a-b54f-054ae81331d1",
+          "viewId": "b82b0dbb-549f-4d20-8fe0-0a5a498b2390",
           "values": {
             "template": "https://example.com/?q={query}",
-            "alias": "e2ec2f6f5",
+            "alias": "e2ed36a93",
             "icon": "",
             "openWith": "",
             "tags": ""
@@ -1403,7 +1484,7 @@
         "id": 13,
         "method": "launcher.native.search",
         "params": {
-          "text": "e2ec2f6f5",
+          "text": "e2ed36a93",
           "seq": 5
         }
       }
@@ -1422,10 +1503,10 @@
               "heading": "Results",
               "items": [
                 {
-                  "id": "quicklink:34a70d21-8d9d-4e7e-906b-7e17ffc1fc15",
+                  "id": "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3",
                   "source": "quicklink",
-                  "title": "e2ec2f6f5",
-                  "keywords": ["e2ec2f6f5"],
+                  "title": "e2ed36a93",
+                  "keywords": ["e2ed36a93"],
                   "symbol": "globe",
                   "actions": [
                     "open",
@@ -1441,7 +1522,7 @@
               ]
             },
             {
-              "heading": "Use “e2ec2f6f5” with…",
+              "heading": "Use “e2ed36a93” with…",
               "items": [
                 {
                   "id": "fallback:files",
@@ -1492,10 +1573,10 @@
           ],
           "notes": [],
           "aliases": {
-            "quicklink:34a70d21-8d9d-4e7e-906b-7e17ffc1fc15": "e2ec2f6f5"
+            "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3": "e2ed36a93"
           },
           "footers": {
-            "quicklink:34a70d21-8d9d-4e7e-906b-7e17ffc1fc15": [
+            "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3": [
               {
                 "label": "Open Quicklink",
                 "keys": ["↵"]
@@ -1778,14 +1859,14 @@
             "runs": [],
             "timers": [
               {
-                "id": "8739b29f-bbdb-4bc7-a5ee-88d81a6c3111",
+                "id": "2ac9ad96-a754-4792-b4ac-98e883eae218",
                 "name": "e2e tea",
-                "ends": "19:05"
+                "ends": "6:25"
               },
               {
-                "id": "b26712a8-3f00-4d28-aa69-b640afb11692",
+                "id": "b8ffc6db-9a4f-400b-97c7-f694ff4b9d9b",
                 "name": "bread",
-                "ends": "7:00"
+                "ends": "18:20"
               }
             ],
             "clipboard": "on",
@@ -1794,7 +1875,7 @@
               "jobsLine": null,
               "downloads": []
             },
-            "nextTimer": 1797015934407
+            "nextTimer": 1797488731929
           }
         }
       }
@@ -1808,7 +1889,7 @@
           "topic": "launcher:screen",
           "data": {
             "request": "effects",
-            "id": "BgSNspWO4Cwh",
+            "id": "ekF1mEAdcNWI",
             "effects": [
               {
                 "kind": "hide"
@@ -1825,7 +1906,7 @@
         "id": 16,
         "method": "launcher.carriedOut",
         "params": {
-          "id": "BgSNspWO4Cwh",
+          "id": "ekF1mEAdcNWI",
           "ok": true
         }
       }
@@ -1874,7 +1955,7 @@
           "topic": "launcher:screen",
           "data": {
             "request": "effects",
-            "id": "LaAiQ8VXKRHf",
+            "id": "FUNK_u06_CV_",
             "effects": [
               {
                 "kind": "show"
@@ -1891,7 +1972,7 @@
         "id": 18,
         "method": "launcher.carriedOut",
         "params": {
-          "id": "LaAiQ8VXKRHf",
+          "id": "FUNK_u06_CV_",
           "ok": true
         }
       }
@@ -1905,7 +1986,7 @@
           "topic": "launcher:screen",
           "data": {
             "request": "choose",
-            "id": "T0zhg3vUxs6W",
+            "id": "3CazrRbU1K0C",
             "choice": "files"
           }
         }
@@ -1926,7 +2007,7 @@
         "id": 19,
         "method": "launcher.chosen",
         "params": {
-          "id": "T0zhg3vUxs6W",
+          "id": "3CazrRbU1K0C",
           "cancelled": true
         }
       }
@@ -1974,7 +2055,7 @@
         "result": {
           "value": {
             "kind": "push",
-            "viewId": "981159d8-c534-4167-bed7-bba35c476b77",
+            "viewId": "2b0fcd54-8d7c-4b4d-b98f-721fc96859d8",
             "view": {
               "type": "list",
               "title": "Clipboard History",
@@ -2019,16 +2100,20 @@
                       "id": "clip:1",
                       "source": "clip",
                       "clip": "text",
-                      "title": "offlane e2e 4b597377",
+                      "title": "offlane e2e 967c676d",
                       "actions": [
                         "paste-clip",
                         "copy-clip",
+                        "show-qr-code",
+                        "read-aloud",
+                        "reshape-clip",
+                        "pick-clip",
                         "pin",
                         "delete-clip",
                         "delete-all-clips"
                       ],
                       "detail": {
-                        "text": "offlane e2e 4b597377",
+                        "text": "offlane e2e 967c676d",
                         "metadata": [
                           {
                             "label": "Type",
@@ -2036,7 +2121,7 @@
                           },
                           {
                             "label": "Copied",
-                            "value": "Today at 19:00"
+                            "value": "Today at 06:20"
                           },
                           {
                             "label": "Size",
@@ -2325,7 +2410,7 @@
                 "problems": []
               },
               {
-                "itemId": "quicklink:0473e0fc-12c5-496e-a300-69e0eb4db6c3",
+                "itemId": "quicklink:a299d102-3a0f-4459-9e9c-db3450afd52f",
                 "kind": "quicklink",
                 "title": "docs",
                 "can": {
@@ -2337,19 +2422,19 @@
                 "problems": []
               },
               {
-                "itemId": "quicklink:34a70d21-8d9d-4e7e-906b-7e17ffc1fc15",
+                "itemId": "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3",
                 "kind": "quicklink",
-                "title": "e2ec2f6f5",
+                "title": "e2ed36a93",
                 "can": {
                   "alias": true,
                   "hotkey": true,
                   "remove": true
                 },
-                "alias": "e2ec2f6f5",
+                "alias": "e2ed36a93",
                 "problems": []
               },
               {
-                "itemId": "quicklink:b869554c-aae0-4f4b-8da3-7b4257ae4b96",
+                "itemId": "quicklink:0d0fc9c4-c0de-49aa-8ccf-4dc4099e9e0e",
                 "kind": "quicklink",
                 "title": "wiki",
                 "can": {
@@ -2361,7 +2446,7 @@
                 "problems": []
               },
               {
-                "itemId": "snippet:1d16282ea3729248d44901a00ac0948e",
+                "itemId": "snippet:4ba2af25761910782473909c761006a5",
                 "kind": "snippet",
                 "title": "Address",
                 "alias": "addr!",
@@ -2373,7 +2458,7 @@
                 "problems": []
               },
               {
-                "itemId": "snippet:4aba962f037e740bee5b69d3f4f82ebe",
+                "itemId": "snippet:1f2258c4150cfe4582d897ee26c26699",
                 "kind": "snippet",
                 "title": "Greeting",
                 "alias": "hi!",
@@ -2454,7 +2539,7 @@
               "problems": []
             },
             {
-              "itemId": "quicklink:0473e0fc-12c5-496e-a300-69e0eb4db6c3",
+              "itemId": "quicklink:a299d102-3a0f-4459-9e9c-db3450afd52f",
               "kind": "quicklink",
               "title": "docs",
               "can": {
@@ -2466,19 +2551,19 @@
               "problems": []
             },
             {
-              "itemId": "quicklink:34a70d21-8d9d-4e7e-906b-7e17ffc1fc15",
+              "itemId": "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3",
               "kind": "quicklink",
-              "title": "e2ec2f6f5",
+              "title": "e2ed36a93",
               "can": {
                 "alias": true,
                 "hotkey": true,
                 "remove": true
               },
-              "alias": "e2ec2f6f5",
+              "alias": "e2ed36a93",
               "problems": []
             },
             {
-              "itemId": "quicklink:b869554c-aae0-4f4b-8da3-7b4257ae4b96",
+              "itemId": "quicklink:0d0fc9c4-c0de-49aa-8ccf-4dc4099e9e0e",
               "kind": "quicklink",
               "title": "wiki",
               "can": {
@@ -2490,7 +2575,7 @@
               "problems": []
             },
             {
-              "itemId": "snippet:1d16282ea3729248d44901a00ac0948e",
+              "itemId": "snippet:4ba2af25761910782473909c761006a5",
               "kind": "snippet",
               "title": "Address",
               "alias": "addr!",
@@ -2502,7 +2587,7 @@
               "problems": []
             },
             {
-              "itemId": "snippet:4aba962f037e740bee5b69d3f4f82ebe",
+              "itemId": "snippet:1f2258c4150cfe4582d897ee26c26699",
               "kind": "snippet",
               "title": "Greeting",
               "alias": "hi!",
@@ -2775,7 +2860,7 @@
                 "problems": []
               },
               {
-                "itemId": "quicklink:0473e0fc-12c5-496e-a300-69e0eb4db6c3",
+                "itemId": "quicklink:a299d102-3a0f-4459-9e9c-db3450afd52f",
                 "kind": "quicklink",
                 "title": "docs",
                 "can": {
@@ -2787,19 +2872,19 @@
                 "problems": []
               },
               {
-                "itemId": "quicklink:34a70d21-8d9d-4e7e-906b-7e17ffc1fc15",
+                "itemId": "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3",
                 "kind": "quicklink",
-                "title": "e2ec2f6f5",
+                "title": "e2ed36a93",
                 "can": {
                   "alias": true,
                   "hotkey": true,
                   "remove": true
                 },
-                "alias": "e2ec2f6f5",
+                "alias": "e2ed36a93",
                 "problems": []
               },
               {
-                "itemId": "quicklink:b869554c-aae0-4f4b-8da3-7b4257ae4b96",
+                "itemId": "quicklink:0d0fc9c4-c0de-49aa-8ccf-4dc4099e9e0e",
                 "kind": "quicklink",
                 "title": "wiki",
                 "can": {
@@ -2811,7 +2896,7 @@
                 "problems": []
               },
               {
-                "itemId": "snippet:1d16282ea3729248d44901a00ac0948e",
+                "itemId": "snippet:4ba2af25761910782473909c761006a5",
                 "kind": "snippet",
                 "title": "Address",
                 "alias": "addr!",
@@ -2823,7 +2908,7 @@
                 "problems": []
               },
               {
-                "itemId": "snippet:4aba962f037e740bee5b69d3f4f82ebe",
+                "itemId": "snippet:1f2258c4150cfe4582d897ee26c26699",
                 "kind": "snippet",
                 "title": "Greeting",
                 "alias": "hi!",

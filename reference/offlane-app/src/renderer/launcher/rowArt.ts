@@ -10,6 +10,8 @@ import {
   type WindowCommandId,
 } from 'offlane-core/shared/windows/commands';
 import { layoutFrame } from 'offlane-core/shared/windows/layout';
+import { phraseRowOf } from 'offlane-core/shared/launcher/systemPhrases';
+import { captureArt } from './captureArt';
 
 /** white (shaded), soft (see-through white), cut (the tile's colour), dark,
  *  and three for what a colour says. */
@@ -103,6 +105,31 @@ const folderMarks: readonly Mark[] = [
   ['white', rect(3.5, 8.5, 15, 9, 2)],
 ];
 
+// The Offlane folder: a folder with Offlane's own mark cut out of its front,
+// drawn small from Open Offlane's.
+const offlaneFolderMarks: readonly Mark[] = [
+  ...folderMarks,
+  ['cut', 'M12.12 11.2h-1.84a2.04 2.04 0 1 0 2.06 2', 1.1],
+  ['cut', circle(13.3, 11.2, 0.5)],
+];
+
+// A folder with a small gear cut out of its front, for its settings.
+const folderSettingsMarks: readonly Mark[] = (() => {
+  let spokes = '';
+  for (let step = 0; step < 8; step += 1) {
+    const angle = (step * Math.PI) / 4;
+    const at = (r: number) =>
+      `${(11 + r * Math.cos(angle)).toFixed(2)} ${(13 + r * Math.sin(angle)).toFixed(2)}`;
+    spokes += `M${at(1.9)}L${at(3.1)}`;
+  }
+  return [
+    ...folderMarks,
+    ['cut', spokes, 1.1],
+    ['cut', circle(11, 13, 2.2)],
+    ['white', circle(11, 13, 0.9)],
+  ];
+})();
+
 const clockMarks: readonly Mark[] = [
   ['white', circle(11, 11, 7)],
   ['cut', 'M11 7v4.25l2.75 1.75', 1.6],
@@ -183,6 +210,32 @@ const cup: readonly Mark[] = [
   ['white', 'M5 8.5h10v4.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4Z'],
   ['white', 'M15 9.75h1a2 2 0 0 1 0 4h-1', 1.7],
   ['white', 'M8 3.5V6M12 3.5V6', 1.6],
+];
+
+/** A screen with a line of readings on it: what the Mac is doing. */
+const readings: readonly Mark[] = [
+  ['white', screen],
+  ['cut', 'M6 13.5l2.75-3.25 2.5 2 4.75-5', 1.6],
+];
+
+/** A gauge with its needle: how fast the connection is. */
+const speedGauge: readonly Mark[] = [
+  ['white', 'M4.25 15.5a6.75 6.75 0 1 1 13.5 0', 2.2],
+  ['white', 'M11 15.5l3.5-4.25', 2],
+  ['white', circle(11, 15.5, 1.7)],
+];
+
+/** A disk drive, with its light. */
+const drive: readonly Mark[] = [
+  ['white', rect(3.5, 6.5, 15, 9, 2.5)],
+  ['cut', 'M6.75 11h.01', 2.2],
+  ['cut', 'M10.25 11h5', 1.5],
+];
+
+/** A plug: a server listening on a port. */
+const plug: readonly Mark[] = [
+  ['white', 'M8.25 3.5v4M13.75 3.5v4M11 15.5v3.25', 2],
+  ['white', 'M5.75 7.5h10.5v2.75a5.25 5.25 0 0 1-10.5 0Z'],
 ];
 
 const slash: Mark = ['dark', 'M4.5 4.5l13 13', 2];
@@ -308,13 +361,23 @@ const smiley: readonly Mark[] = [
 ];
 
 /** A picture inside the corners of what was taken of the screen. */
+/** The corners of what is taken, as a capture's picker draws them. */
+const captureCorners: Mark = [
+  'white',
+  'M3.5 7V5A1.5 1.5 0 0 1 5 3.5h2M15 3.5h2A1.5 1.5 0 0 1 18.5 5v2M18.5 15v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 18.5H5A1.5 1.5 0 0 1 3.5 17v-2',
+  1.8,
+];
+
 const captureMarks: readonly Mark[] = [
-  [
-    'white',
-    'M3.5 7V5A1.5 1.5 0 0 1 5 3.5h2M15 3.5h2A1.5 1.5 0 0 1 18.5 5v2M18.5 15v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 18.5H5A1.5 1.5 0 0 1 3.5 17v-2',
-    1.8,
-  ],
+  captureCorners,
   ...picture(6.25, 6.75, 9.5, 8.5),
+];
+
+/** A window inside the corners of what is taken. */
+const captureWindowMarks: readonly Mark[] = [
+  captureCorners,
+  ['white', rect(6.5, 7, 9, 8, 1.5)],
+  ['cut', 'M6.5 9.25h9', 1.2],
 ];
 
 /** A display, seen faintly, with where a window goes on it in white. */
@@ -480,6 +543,14 @@ const padMarks: readonly Mark[] = [
   ['cut', 'M8 10.25h6M8 13h6M8 15.75h3.5', 1.4],
 ];
 
+/** A card of steps joined in order, for a recipe: its tools, run as one. */
+const recipeMarks: readonly Mark[] = [
+  ['white', rect(4, 3.5, 14, 15, 2.5)],
+  ['cut', 'M8 7.5v7', 1.2],
+  ['cut', circle(8, 7.5, 1.6) + circle(8, 11, 1.6) + circle(8, 14.5, 1.6)],
+  ['cut', 'M11.25 7.5h3.75M11.25 11h3.75M11.25 14.5h2.5', 1.4],
+];
+
 /** Two windows put away on a shelf, for the session shelved. */
 const shelfMarks: readonly Mark[] = [
   ['white', rect(4, 4.5, 6.5, 9, 1.6) + rect(12, 7, 6, 6.5, 1.6)],
@@ -512,8 +583,105 @@ const permissionMarks: readonly Mark[] = [
   ['cut', 'M8 11.25l2.1 2.1 4-4.1', 1.8],
 ];
 
+/** A clipboard with numbered lines: copies pasted one after another. */
+const inOrderMarks: readonly Mark[] = [
+  ['white', rect(5, 4.5, 12, 14, 2.25)],
+  ['cut', rect(8, 3, 6, 3.25, 1.2)],
+  ['cut', 'M8 9.5h.01M8 12.25h.01M8 15h.01', 1.7],
+  ['cut', 'M10.25 9.5h4M10.25 12.25h4M10.25 15h2.75', 1.4],
+];
+
+/** An A and an a: text given another shape. */
+const reshapeMarks: readonly Mark[] = [
+  ['white', 'M3.5 16.5 7.75 5.5 12 16.5M5.1 12.75h5.3', 2],
+  ['white', circle(15.6, 13.6, 2.6), 1.9],
+  ['white', 'M18.2 10.5v6', 1.9],
+];
+
+/** The corners of an area of the screen, with a letter in it. */
+const screenTextMarks: readonly Mark[] = [
+  [
+    'white',
+    'M3.5 7V5A1.5 1.5 0 0 1 5 3.5h2M15 3.5h2A1.5 1.5 0 0 1 18.5 5v2M18.5 15v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 18.5H5A1.5 1.5 0 0 1 3.5 17v-2',
+    1.8,
+  ],
+  ['white', 'M7.5 7.75h7M11 7.75v7', 2.2],
+];
+
+/** A square with a smaller one cut in it: a QR code's corner. */
+const qrCorner = (x: number, y: number): Mark[] => [
+  ['white', rect(x, y, 6.5, 6.5, 1.6)],
+  ['cut', rect(x + 2, y + 2, 2.5, 2.5, 0.6)],
+];
+
+/** A QR code: its three corners and a few squares of its pattern. */
+const qrMarks: readonly Mark[] = [
+  ...qrCorner(3.5, 3.5),
+  ...qrCorner(12, 3.5),
+  ...qrCorner(3.5, 12),
+  [
+    'white',
+    rect(12, 12, 2.75, 2.75, 0.6) +
+      rect(15.75, 15.75, 2.75, 2.75, 0.6) +
+      rect(15.75, 12, 2.75, 2.75, 0.6),
+  ],
+];
+
+/** A network's waves, for a code that joins one. */
+const wifiMarks: readonly Mark[] = [
+  [
+    'white',
+    'M3.75 9.25a10.25 10.25 0 0 1 14.5 0M6.6 12.4a6.2 6.2 0 0 1 8.8 0',
+    2,
+  ],
+  ['white', circle(11, 15.75, 1.75)],
+];
+
+/** Lines of text with sound coming from them: text read aloud. */
+const readAloudMarks: readonly Mark[] = [
+  ['white', 'M3.75 6.5h7.5M3.75 10.5h7.5M3.75 14.5h4.5', 2],
+  ['white', 'M14.25 8.5a3.75 3.75 0 0 1 0 5M16.5 6.25a7 7 0 0 1 0 9.5', 1.8],
+];
+
+/** A ticked line over two more: things to remember. */
+const quickAddMarks: readonly Mark[] = [
+  ['white', 'M3.75 6.25 5.5 8l3-3.75', 2],
+  ['white', 'M11.5 6.25h6.75M4.25 11.5h14M4.25 16h8', 2],
+];
+
+/** A month's page with its two rings and a day marked: an event. */
+const calendarMarks: readonly Mark[] = [
+  ['white', rect(4, 5, 14, 13, 2.5)],
+  ['white', 'M7.75 3.25v3M14.25 3.25v3', 2],
+  ['cut', 'M4 9.25h14', 1.5],
+  ['cut', rect(11.75, 11.75, 3.5, 3.5, 0.9)],
+];
+
+/** The sun coming up over a line: the day ahead. */
+const todayMarks: readonly Mark[] = [
+  ['white', 'M6.25 14.25a4.75 4.75 0 0 1 9.5 0Z'],
+  [
+    'white',
+    'M3.25 17.5h15.5M11 4.25v2.5M4.9 7.4l1.5 1.5M17.1 7.4l-1.5 1.5',
+    1.9,
+  ],
+];
+
+/** Sheets one behind another: a piece of work's apps, files and links. */
+const projectMarks: readonly Mark[] = [
+  ['soft', rect(6.5, 3.5, 9, 6, 1.6)],
+  ['soft', rect(5, 5.75, 12, 6, 1.8)],
+  ['white', rect(3.5, 8.25, 15, 10, 2.25)],
+  ['cut', 'M7 12h8M7 14.75h4.5', 1.5],
+];
+
+/** A project's own row, and one for a reminder due today. */
+export const projectArt: RowArt = { tile: 'files', marks: projectMarks };
+export const reminderArt: RowArt = { tile: 'timer', marks: quickAddMarks };
+
 /** Each command's. */
 export const commandArt: Record<CommandId, RowArt> = {
+  ...captureArt,
   'command:open-offlane': {
     tile: 'brand',
     marks: [
@@ -533,6 +701,16 @@ export const commandArt: Record<CommandId, RowArt> = {
   'command:show-save-folder': {
     tile: 'folder',
     marks: [...folderMarks, ['cut', 'M11 10.25v4.5M9 13l2 2 2-2', 1.5]],
+  },
+  'command:show-offlane-folder': { tile: 'folder', marks: offlaneFolderMarks },
+  'command:offlane-folder-settings': {
+    tile: 'folder',
+    marks: folderSettingsMarks,
+  },
+  'command:save-offlane-folder': {
+    tile: 'folder',
+    marks: offlaneFolderMarks,
+    badge: 'down',
   },
   'command:pause-downloads': {
     tile: 'video',
@@ -628,6 +806,19 @@ export const commandArt: Record<CommandId, RowArt> = {
     tile: 'images',
     marks: captureMarks,
     badge: 'cross',
+  },
+  'command:capture-area': { tile: 'images', marks: captureMarks },
+  'command:capture-window': { tile: 'images', marks: captureWindowMarks },
+  'command:capture-screen': { tile: 'images', marks: [['white', screen]] },
+  'command:capture-last-area': {
+    tile: 'images',
+    marks: captureMarks,
+    badge: 'cycle',
+  },
+  'command:capture-scrolling-area': {
+    tile: 'images',
+    marks: captureMarks,
+    badge: 'down',
   },
   'command:search-file-contents': {
     tile: 'files',
@@ -807,6 +998,9 @@ export const commandArt: Record<CommandId, RowArt> = {
     marks: cup,
     badge: 'cross',
   },
+  'command:system-activity-board': { tile: 'system', marks: readings },
+  'command:system-disk-tidy': { tile: 'system', marks: drive, badge: 'minus' },
+  'command:system-speed-test': { tile: 'system', marks: speedGauge },
   'command:system-dnd-on': { tile: 'system', marks: [['white', moon]] },
   'command:system-dnd-off': {
     tile: 'system',
@@ -871,6 +1065,26 @@ export const commandArt: Record<CommandId, RowArt> = {
     ],
     badge: 'list',
   },
+  'command:search-recordings': {
+    tile: 'audio',
+    marks: mic,
+    badge: 'search',
+  },
+  'command:quick-add': { tile: 'timer', marks: quickAddMarks, badge: 'plus' },
+  'command:agenda': { tile: 'web', marks: calendarMarks },
+  'command:today': { tile: 'timer', marks: todayMarks },
+  'command:new-project': { tile: 'files', marks: projectMarks, badge: 'plus' },
+  'command:save-as-project': {
+    tile: 'files',
+    marks: projectMarks,
+    badge: 'down',
+  },
+  'command:close-project': {
+    tile: 'files',
+    marks: projectMarks,
+    badge: 'cross',
+  },
+  'command:projects': { tile: 'files', marks: projectMarks, badge: 'list' },
   'command:mute-microphones': { tile: 'system', marks: [...mic, slash] },
   'command:unmute-microphones': { tile: 'system', marks: mic },
   'command:search-windows': {
@@ -993,6 +1207,49 @@ export const commandArt: Record<CommandId, RowArt> = {
     marks: middleWindow,
     badge: 'plus',
   },
+  // Copies pasted one after another: the next, collecting them as they are
+  // copied, and stopping.
+  'command:paste-next-in-order': {
+    tile: 'clipboard',
+    marks: inOrderMarks,
+    badge: 'play',
+  },
+  'command:collect-copies': {
+    tile: 'clipboard',
+    marks: inOrderMarks,
+    badge: 'plus',
+  },
+  'command:stop-paste-in-order': {
+    tile: 'clipboard',
+    marks: inOrderMarks,
+    badge: 'cross',
+  },
+  'command:reshape-text': { tile: 'text', marks: reshapeMarks },
+  'command:copy-screen-text': { tile: 'text', marks: screenTextMarks },
+  'command:show-qr-code': { tile: 'link', marks: qrMarks },
+  'command:wifi-qr-code': { tile: 'link', marks: wifiMarks },
+  // Read Aloud, and what is done while it reads.
+  'command:read-aloud': { tile: 'audio', marks: readAloudMarks },
+  'command:pause-reading': {
+    tile: 'audio',
+    marks: readAloudMarks,
+    badge: 'pause',
+  },
+  'command:stop-reading': {
+    tile: 'audio',
+    marks: readAloudMarks,
+    badge: 'cross',
+  },
+  'command:read-faster': {
+    tile: 'audio',
+    marks: readAloudMarks,
+    badge: 'plus',
+  },
+  'command:read-slower': {
+    tile: 'audio',
+    marks: readAloudMarks,
+    badge: 'minus',
+  },
 };
 
 /** Each tool's, by its id. */
@@ -1016,6 +1273,24 @@ export const toolArt: Record<string, RowArt> = {
     ],
   },
   'convert-video': { tile: 'video', marks: [['white', cycle, 2.1]] },
+  // A waveform whose quiet middle is closed up: the sound either side,
+  // and two marks pushing it together.
+  'cut-silences': {
+    tile: 'video',
+    marks: [
+      ['white', 'M3.75 9.5v3M6.5 6.5v9M15.5 6.5v9M18.25 9.5v3', 1.9],
+      ['white', 'M8.6 8.9 10.3 11l-1.7 2.1M13.4 8.9 11.7 11l1.7 2.1', 1.6],
+    ],
+  },
+  // Lines of a transcript, one word in the middle struck out.
+  'cut-by-words': {
+    tile: 'video',
+    marks: [
+      ['white', 'M4 6.5h14M4 15.5h9M4 11h3.5M16.5 11h1.5', 1.9],
+      ['soft', 'M9.5 11h5', 1.9],
+      ['white', 'M9 13.5 15 8.5', 1.4],
+    ],
+  },
   'merge-videos': {
     tile: 'video',
     marks: [
@@ -1060,6 +1335,17 @@ export const toolArt: Record<string, RowArt> = {
     tile: 'video',
     marks: [
       ['white', 'M7 3.5v9.5a2 2 0 0 0 2 2h9.5M3.5 7H13a2 2 0 0 1 2 2v9.5', 2.1],
+    ],
+  },
+  // A pointer, with a ring where it clicked.
+  'easier-to-follow': {
+    tile: 'video',
+    marks: [
+      ['soft', rect(3.5, 3.5, 9.5, 9.5, 4.75)],
+      [
+        'white',
+        'M8.6 7.6 18 11.1a.6.6 0 0 1 0 1.1l-3.6 1.5a1 1 0 0 0-.6.6L12.3 18a.6.6 0 0 1-1.1 0L7.6 8.6a.8.8 0 0 1 1-1Z',
+      ],
     ],
   },
   'change-speed': {
@@ -1162,6 +1448,22 @@ export const toolArt: Record<string, RowArt> = {
     ],
   },
   'remove-metadata': { tile: 'images', marks: tagMarks, badge: 'cross' },
+  // A picture with an arrow drawn on it.
+  'mark-up-image': {
+    tile: 'images',
+    marks: [
+      ['white', rect(3.25, 3.25, 15.5, 15.5, 3.25)],
+      ['cut', 'M7.25 14.75 14.25 7.75M10 7.25h4.75V12', 1.8],
+    ],
+  },
+  // A picture on a wider backdrop round it.
+  'add-backdrop': {
+    tile: 'images',
+    marks: [
+      ['soft', rect(2.5, 2.5, 17, 17, 4)],
+      ['white', rect(6, 6, 10, 10, 2)],
+    ],
+  },
   // PDF
   'split-pdf': {
     tile: 'pdf',
@@ -1262,6 +1564,42 @@ export const toolArt: Record<string, RowArt> = {
       ['white', pageAt(3.5, 6.25, 10.5, 13)],
     ],
   },
+  // Documents
+  // A page of writing, as a document's own row has it, made into a PDF: on
+  // the PDF tools' tile, with the converting tools' badge.
+  'convert-to-pdf': {
+    tile: 'pdf',
+    marks: [
+      ['white', pageAt(5.5, 2.75, 11, 15)],
+      ['cut', 'M8.25 9h5.5M8.25 11.5h5.5M8.25 14h3.5', 1.25],
+    ],
+    badge: 'cycle',
+  },
+  // A sheet's grid, with the converting tools' badge: on the text tools'
+  // tile, the blue a document's own row has.
+  'convert-spreadsheet': {
+    tile: 'text',
+    marks: [
+      ['white', rect(4.25, 4.25, 13.5, 13.5, 2.5)],
+      [
+        'cut',
+        'M4.25 8.25h13.5M4.25 11.5h13.5M4.25 14.75h13.5M9 8.25v9.5',
+        1.25,
+      ],
+    ],
+    badge: 'cycle',
+  },
+  // A table with lines around its cells, as a PDF made into a spreadsheet
+  // or a document has it: on the PDF tools' tile, with the converting
+  // tools' badge.
+  'convert-pdf': {
+    tile: 'pdf',
+    marks: [
+      ['white', pageAt(5.5, 2.75, 11, 15)],
+      ['cut', 'M7.75 8.25h6.5v6.5h-6.5ZM7.75 11.5h6.5M11 8.25v6.5', 1.1],
+    ],
+    badge: 'cycle',
+  },
   // Text
   translate: { tile: 'text', marks: translateMarks },
   summarize: {
@@ -1335,6 +1673,9 @@ export const fileArt: Record<FileKind, RowArt> = {
   ]),
   image: filePage(['green', 'M6 17l3-4.25 1.75 2.25L13 11.5 16 17Z', 0.8]),
   pdf: filePage(['red', 'M7 11h8M7 14h8M7 17h4.5', 1.5]),
+  // Writing: a paragraph of four lines, in blue, apart from a PDF's three
+  // red ones by more than its colour.
+  document: filePage(['blue', 'M7 10.5h8M7 13h8M7 15.5h8M7 18h5', 1.25]),
   file: filePage(['cut', 'M7 11h8M7 14h8M7 17h4.5', 1.5]),
 };
 
@@ -1418,6 +1759,8 @@ export const otherArt = {
   window: { tile: 'system', marks: windowsMarks },
   windowLayout: { tile: 'system', marks: middleWindow },
   pad: { tile: 'text', marks: padMarks },
+  phrase: { tile: 'system', marks: terminal },
+  recipe: { tile: 'brand', marks: recipeMarks },
   travel: {
     tile: 'images',
     marks: [
@@ -1454,3 +1797,24 @@ export const otherArt = {
     ],
   },
 } as const satisfies Record<string, RowArt>;
+
+/** The rows offered for a phrase that names one of the Mac's commands, by
+ *  the command's card: Don't Sleep's cup, Top's readings, a port's plug. */
+export const phraseArt: Readonly<Record<string, RowArt>> = {
+  'dont-sleep': { tile: 'system', marks: cup },
+  'awake-why': { tile: 'system', marks: cup, badge: 'search' },
+  top: { tile: 'system', marks: readings },
+  ports: { tile: 'system', marks: plug },
+  port: { tile: 'system', marks: plug },
+  'free-port': { tile: 'system', marks: plug, badge: 'cross' },
+  kill: { tile: 'system', marks: terminal, badge: 'cross' },
+};
+
+/** A phrase row's picture, by its card; a card drawn nowhere yet has the
+ *  terminal's, as it stands for a command typed there. */
+export function phraseArtOf(itemId: string): RowArt {
+  const card = phraseRowOf(itemId)?.card;
+  return card !== undefined && Object.hasOwn(phraseArt, card)
+    ? phraseArt[card]
+    : otherArt.phrase;
+}

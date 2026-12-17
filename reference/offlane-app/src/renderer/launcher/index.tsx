@@ -7,7 +7,11 @@ import './launcher.css';
 
 import { LauncherApp } from './LauncherApp';
 import { Pill } from './Pill';
+import { RecordingBar } from './RecordingBar';
 import { followScheme } from './scheme';
+import { CaptureCardsView } from './views/CaptureCardsView';
+import { CapturePinView } from './views/CapturePinView';
+import { ScrollPreviewView } from './views/ScrollPreviewView';
 import { EdgeTrayView } from './views/EdgeTrayView';
 import { OverlayView } from './views/OverlayView';
 
@@ -19,8 +23,8 @@ followScheme();
 // overlayWindow.ts and edgeTrayWindow.ts).
 const { hash } = window.location;
 // An overlay that is only an outline has no material behind it, and so no
-// tint over it either.
-if (hash === '#overlay-clear') {
+// tint over it either; nor have the capture cards, which draw their own.
+if (hash === '#overlay-clear' || hash === '#capture-cards') {
   document.documentElement.dataset.launcherClear = '';
 }
 createRoot(document.getElementById('root')!).render(
@@ -30,6 +34,14 @@ createRoot(document.getElementById('root')!).render(
     <OverlayView />
   ) : hash === '#edge-tray' ? (
     <EdgeTrayView />
+  ) : hash === '#capture-cards' ? (
+    <CaptureCardsView />
+  ) : hash === '#capture-pin' ? (
+    <CapturePinView />
+  ) : hash === '#capture-preview' ? (
+    <ScrollPreviewView />
+  ) : hash === '#recording-bar' ? (
+    <RecordingBar />
   ) : (
     <LauncherApp />
   ),

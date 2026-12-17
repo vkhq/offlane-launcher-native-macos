@@ -74,14 +74,39 @@ export function parseColor(text) {
   }
   // color-mix(in <space>, C p%, transparent): C at p of its alpha. Mixing with
   // transparent keeps the colour itself in any space (premultiplied).
-  m = t.match(/^color-mix\(\s*in [a-z0-9-]+,\s*(.*?)\s*\)$/s);
+  m = t.match(/^color-mix\(\s*in ([a-z0-9-]+),\s*(.*?)\s*\)$/s);
   if (m) {
-    const args = splitTop(m[1], ',');
+    const args = splitTop(m[2], ',');
     if (args.length === 2 && args[1].trim() === 'transparent') {
-      const pm = args[0].trim().match(/^(.*)\s+([\d.]+)%$/);
+      const pm = args[0].trim().match(/^(.*)\s+([\d.]+)%$/s);
       if (pm) {
         const c = parseColor(pm[1]);
         if (c) return { lin: c.lin, alpha: c.alpha * (parseFloat(pm[2]) / 100) };
+      }
+    }
+    // color-mix(in srgb, A p%, B q%): two colours mixed in gamma-encoded
+    // sRGB with premultiplied alpha (CSS Color 5); a missing percentage is
+    // what the other leaves of 100%.
+    if (args.length === 2 && m[1] === 'srgb') {
+      const part = (arg) => {
+        const pm = arg.trim().match(/^(.*?)(?:\s+([\d.]+)%)?$/s);
+        return { c: parseColor(pm[1]), p: pm[2] === undefined ? null : parseFloat(pm[2]) / 100 };
+      };
+      const [a, b] = args.map(part);
+      if (a.c && b.c) {
+        let pa = a.p ?? (b.p === null ? 0.5 : 1 - b.p);
+        let pb = b.p ?? 1 - pa;
+        const sum = pa + pb;
+        if (sum > 0) {
+          pa /= sum;
+          pb /= sum;
+          const alpha = a.c.alpha * pa + b.c.alpha * pb;
+          const ea = a.c.lin.map(linearToSrgb);
+          const eb = b.c.lin.map(linearToSrgb);
+          const mixed = ea.map((v, i) => (alpha === 0 ? 0 : (v * a.c.alpha * pa + eb[i] * b.c.alpha * pb) / alpha));
+          // Percentages under 100% in all leave the rest transparent.
+          return { lin: mixed.map(srgbToLinear), alpha: alpha * Math.min(1, sum) };
+        }
       }
     }
   }

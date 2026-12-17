@@ -9,6 +9,7 @@ const KIND_WORDS: Record<string, string> = {
   audio: 'sound files',
   image: 'images',
   pdf: 'PDFs',
+  document: 'documents',
 };
 
 export interface PinWords {

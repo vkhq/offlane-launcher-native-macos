@@ -63,6 +63,31 @@ export function valuesToKeep(
 export const isTickList = (fields: readonly FormField[]): boolean =>
   fields.length > 0 && fields.every(({ kind }) => kind === 'checkbox');
 
+/** The ticks a project's form ends with, by the ids the core gives them:
+ *  each app, document, file and tab it opens, each browser to allow, and
+ *  where its windows are. */
+const LISTED_TICK = /^(?:(?:app|doc|file|tab|allow):.+|windows)$/;
+
+/**
+ * Where the list of ticks that ends a project's form starts, after its
+ * other fields; -1 where the form has none. Made, changed or saved from
+ * what is open, a project's form ticks each app, document and tab to open:
+ * those are drawn as a list of ticks across the panel, as a form of ticks
+ * alone is, since a tab's title or a document's name can't be held in the
+ * labels' column. Every other form is drawn as it was.
+ */
+export function listedTicksFrom(fields: readonly FormField[]): number {
+  let at = fields.length;
+  while (
+    at > 0 &&
+    fields[at - 1].kind === 'checkbox' &&
+    LISTED_TICK.test(fields[at - 1].id)
+  ) {
+    at -= 1;
+  }
+  return at > 0 && at < fields.length ? at : -1;
+}
+
 /**
  * Whether a rule is drawn under the choice at `index`. A note sets a choice
  * apart ("Default"), and the rule ends those set apart: so it follows the

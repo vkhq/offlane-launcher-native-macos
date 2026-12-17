@@ -17,16 +17,26 @@ import recordAudioManifest from '../../tools/audio/record-audio/manifest';
 import { options as recordAudioOptions } from '../../tools/audio/record-audio/options';
 import trimAudioManifest from '../../tools/audio/trim-audio/manifest';
 import { options as trimAudioOptions } from '../../tools/audio/trim-audio/options';
+import convertPdfManifest from '../../tools/documents/convert-pdf/manifest';
+import { options as convertPdfOptions } from '../../tools/documents/convert-pdf/options';
+import convertSpreadsheetManifest from '../../tools/documents/convert-spreadsheet/manifest';
+import { options as convertSpreadsheetOptions } from '../../tools/documents/convert-spreadsheet/options';
+import convertToPdfManifest from '../../tools/documents/convert-to-pdf/manifest';
+import { options as convertToPdfOptions } from '../../tools/documents/convert-to-pdf/options';
 import batchRenameManifest from '../../tools/files/batch-rename/manifest';
 import { options as batchRenameOptions } from '../../tools/files/batch-rename/options';
 import createArchiveManifest from '../../tools/files/create-archive/manifest';
 import { options as createArchiveOptions } from '../../tools/files/create-archive/options';
 import extractArchiveManifest from '../../tools/files/extract-archive/manifest';
 import { options as extractArchiveOptions } from '../../tools/files/extract-archive/options';
+import addBackdropManifest from '../../tools/images/add-backdrop/manifest';
+import { options as addBackdropOptions } from '../../tools/images/add-backdrop/options';
 import compressImagesManifest from '../../tools/images/compress-images/manifest';
 import { options as compressImagesOptions } from '../../tools/images/compress-images/options';
 import convertImagesManifest from '../../tools/images/convert-images/manifest';
 import { options as convertImagesOptions } from '../../tools/images/convert-images/options';
+import markUpImageManifest from '../../tools/images/mark-up-image/manifest';
+import { options as markUpImageOptions } from '../../tools/images/mark-up-image/options';
 import removeBackgroundManifest from '../../tools/images/remove-background/manifest';
 import { options as removeBackgroundOptions } from '../../tools/images/remove-background/options';
 import removeMetadataManifest from '../../tools/images/remove-metadata/manifest';
@@ -87,7 +97,13 @@ import convertVideoManifest from '../../tools/video/convert-video/manifest';
 import { options as convertVideoOptions } from '../../tools/video/convert-video/options';
 import cropVideoManifest from '../../tools/video/crop-video/manifest';
 import { options as cropVideoOptions } from '../../tools/video/crop-video/options';
+import cutByWordsManifest from '../../tools/video/cut-by-words/manifest';
+import { options as cutByWordsOptions } from '../../tools/video/cut-by-words/options';
+import cutSilencesManifest from '../../tools/video/cut-silences/manifest';
+import { options as cutSilencesOptions } from '../../tools/video/cut-silences/options';
 import downloadVideoManifest from '../../tools/video/download-video/manifest';
+import easierToFollowManifest from '../../tools/video/easier-to-follow/manifest';
+import { options as easierToFollowOptions } from '../../tools/video/easier-to-follow/options';
 import mergeVideosManifest from '../../tools/video/merge-videos/manifest';
 import { options as mergeVideosOptions } from '../../tools/video/merge-videos/options';
 import muteVideoManifest from '../../tools/video/mute-video/manifest';
@@ -137,6 +153,21 @@ export const catalog: readonly CatalogEntry[] = [
   },
   { group: 'audio', manifest: trimAudioManifest, options: trimAudioOptions },
   {
+    group: 'documents',
+    manifest: convertPdfManifest,
+    options: convertPdfOptions,
+  },
+  {
+    group: 'documents',
+    manifest: convertSpreadsheetManifest,
+    options: convertSpreadsheetOptions,
+  },
+  {
+    group: 'documents',
+    manifest: convertToPdfManifest,
+    options: convertToPdfOptions,
+  },
+  {
     group: 'files',
     manifest: batchRenameManifest,
     options: batchRenameOptions,
@@ -153,6 +184,11 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     group: 'images',
+    manifest: addBackdropManifest,
+    options: addBackdropOptions,
+  },
+  {
+    group: 'images',
     manifest: compressImagesManifest,
     options: compressImagesOptions,
   },
@@ -160,6 +196,11 @@ export const catalog: readonly CatalogEntry[] = [
     group: 'images',
     manifest: convertImagesManifest,
     options: convertImagesOptions,
+  },
+  {
+    group: 'images',
+    manifest: markUpImageManifest,
+    options: markUpImageOptions,
   },
   {
     group: 'images',
@@ -247,7 +288,18 @@ export const catalog: readonly CatalogEntry[] = [
     options: convertVideoOptions,
   },
   { group: 'video', manifest: cropVideoManifest, options: cropVideoOptions },
+  { group: 'video', manifest: cutByWordsManifest, options: cutByWordsOptions },
+  {
+    group: 'video',
+    manifest: cutSilencesManifest,
+    options: cutSilencesOptions,
+  },
   { group: 'video', manifest: downloadVideoManifest },
+  {
+    group: 'video',
+    manifest: easierToFollowManifest,
+    options: easierToFollowOptions,
+  },
   {
     group: 'video',
     manifest: mergeVideosManifest,

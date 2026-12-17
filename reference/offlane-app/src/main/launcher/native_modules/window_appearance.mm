@@ -66,9 +66,30 @@ static napi_value SetCorner(napi_env env, napi_callback_info info) {
   dispatch_async(dispatch_get_main_queue(), ^{ [window invalidateShadow]; });
   napi_get_boolean(env, found > 0, &done); return done;
 }
+// macOS decides whether a click on a panel brings its app forward as the
+// panel is made. Electron makes the window first and says it is such a
+// panel after, which macOS then doesn't act on, so each click brought the
+// whole app forward. This says it again in the one way macOS hears late.
+@interface NSWindow (OfflanePanel)
+- (void)_setPreventsActivation:(BOOL)prevents;
+@end
+// Takes a window's native handle; whether its clicks now leave the app in
+// front where it is.
+static napi_value KeepInactive(napi_env env, napi_callback_info info) {
+  size_t argc = 1; napi_value argv[1];
+  napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+  napi_value done; napi_get_boolean(env, false, &done);
+  if (argc < 1) return done;
+  NSWindow *window = WindowOf(env, argv[0]);
+  if (!window || !NSThread.isMainThread || !(window.styleMask & NSWindowStyleMaskNonactivatingPanel)) return done;
+  if (![window respondsToSelector:@selector(_setPreventsActivation:)]) return done;
+  [window _setPreventsActivation:YES];
+  napi_get_boolean(env, true, &done); return done;
+}
 NAPI_MODULE_INIT() {
   napi_value fn;
   napi_create_function(env, "setDark", NAPI_AUTO_LENGTH, SetDark, nullptr, &fn); napi_set_named_property(env, exports, "setDark", fn);
   napi_create_function(env, "setCorner", NAPI_AUTO_LENGTH, SetCorner, nullptr, &fn); napi_set_named_property(env, exports, "setCorner", fn);
+  napi_create_function(env, "keepInactive", NAPI_AUTO_LENGTH, KeepInactive, nullptr, &fn); napi_set_named_property(env, exports, "keepInactive", fn);
   return exports;
 }

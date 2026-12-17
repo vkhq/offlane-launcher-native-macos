@@ -92,7 +92,15 @@ walk(css, null);
 // ---------------------------------------------------------------------------
 // 3. Resolving values.
 
+/** A value on one line: a declaration written over several lines (a
+ *  `color-mix(` with its arguments below it) reads as one. */
+const oneLine = (value) => value.replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
+
 function resolveVars(value, local, seen = new Set()) {
+  return oneLine(resolveVarsAsWritten(value, local, seen));
+}
+
+function resolveVarsAsWritten(value, local, seen) {
   let out = '';
   let i = 0;
   while (i < value.length) {
@@ -250,7 +258,9 @@ function parseShadows(text) {
 }
 
 for (const [cls, decls] of resolved) {
-  const bare = cls.replace(/^(?:[a-z-]+:|\[[^\]]*\]:)+/, '');
+  // Variants before the utility, and an attribute selector a variant adds
+  // after it (`aria-expanded:bg-ink/5[aria-expanded="true"]`).
+  const bare = cls.replace(/^(?:[a-z-]+:|\[[^\]]*\]:)+/, '').replace(/\[(?:aria|data)-[^\]]*\]$/, '');
   const value = bare.replace(UTILITY_PREFIX, '');
 
   for (const [p, v] of Object.entries(decls)) {

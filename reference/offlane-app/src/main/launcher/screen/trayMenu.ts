@@ -10,6 +10,12 @@ import type { TrayState as CoreTrayState } from 'offlane-core/dist/types/src/lau
 
 import { QUIT_OFFLANE } from '../../quitting';
 import {
+  canReadFaster,
+  canReadSlower,
+  type ReadingCommand,
+} from '../../../shared/launcher/reading';
+import type { RulesMenu } from '../../../shared/rules/sentence';
+import {
   endsEarly,
   sessionCountdown,
   sessionMenuDetail,
@@ -46,6 +52,13 @@ export interface TrayActions {
   /** Ends the session; `early` while it has work left, so the person is
    *  asked first. */
   endWorkSession(early: boolean): void;
+  /** Pauses or resumes, stops, or changes the speed of what is read
+   *  aloud. */
+  reading(command: ReadingCommand): void;
+  /** Pauses every folder rule, or carries on. */
+  pauseRules(paused: boolean): void;
+  /** Close Project: puts away what the open project started. */
+  closeProject(id: string): void;
   /** Quit Offlane: the core, the app and the launcher, asked first while
    *  work is under way. */
   quit(): void;
@@ -75,18 +88,22 @@ export function trayTitle(text: string, micsMuted: boolean): string {
 
 /**
  * What is said beside the icon, before the sign: a note while there is
- * one, else the countdown of a work session under way and the time left of
- * the next timer (`timerEnds`), in that order. Empty for nothing.
+ * one, else the countdown of a work session under way, the time left of
+ * the next timer (`timerEnds`) and the next event (`agenda`), in that
+ * order. Empty for nothing.
  */
 export function trayText(
   {
     said,
     session,
     timerEnds,
+    agenda = null,
   }: {
     said: string | null;
     session: WorkSessionLine | null;
     timerEnds: number | null;
+    /** The next event and its countdown, as the core words it. */
+    agenda?: string | null;
   },
   now: number,
 ): string {
@@ -94,6 +111,7 @@ export function trayText(
   return [
     session && sessionCountdown(session, now),
     timerEnds !== null && writeLeft(timerEnds - now),
+    agenda,
   ]
     .filter(Boolean)
     .join('  ');
@@ -138,9 +156,13 @@ export function trayMenu(
     awake,
     micsMuted,
     workSession,
+    reading,
     background,
+    project,
   }: TrayState,
   actions: TrayActions,
+  /** The folder rules at work, or paused; null for none. */
+  rules: RulesMenu | null = null,
 ): MenuItemConstructorOptions[] {
   const running = downloads.filter(({ status }) =>
     RUNNING.includes(status),
@@ -194,6 +216,53 @@ export function trayMenu(
           { type: 'separator' as const },
         ]
       : []),
+    // While a project is open: its name, and Close Project, which puts away
+    // what it started.
+    ...(project
+      ? [
+          { type: 'header' as const, label: 'Project' },
+          { label: menuName(project.name), enabled: false },
+          {
+            label: 'Close Project',
+            click: () => actions.closeProject(project.id),
+          },
+          { type: 'separator' as const },
+        ]
+      : []),
+    // While something is read aloud, or paused: its first words and its
+    // speed, then Pause or Resume, the speed changed a step either way
+    // (each greyed at its end) and Stop.
+    ...(reading
+      ? [
+          { type: 'header' as const, label: 'Reading Aloud' },
+          {
+            label: menuName(reading.title),
+            sublabel: reading.paused
+              ? `Paused · ${reading.speedText}`
+              : reading.speedText,
+            enabled: false,
+          },
+          {
+            label: reading.paused ? 'Resume Reading' : 'Pause Reading',
+            click: () => actions.reading('pause'),
+          },
+          {
+            label: 'Read Faster',
+            enabled: canReadFaster(reading),
+            click: () => actions.reading('faster'),
+          },
+          {
+            label: 'Read Slower',
+            enabled: canReadSlower(reading),
+            click: () => actions.reading('slower'),
+          },
+          {
+            label: 'Stop Reading',
+            click: () => actions.reading('stop'),
+          },
+          { type: 'separator' as const },
+        ]
+      : []),
     // While the Mac is kept awake, how, as the core says it ("Staying
     // Awake Until 15:42"), with a way to stop, as a timer has.
     ...(awake
@@ -219,6 +288,27 @@ export function trayMenu(
             label: 'Unmute All Microphones',
             click: () => actions.unmuteMics(),
           },
+          { type: 'separator' as const },
+        ]
+      : []),
+    // While a folder rule is at work: its folder and what it is doing,
+    // with Pause All Rules; while they are paused, the way to carry on.
+    ...(rules
+      ? [
+          { type: 'header' as const, label: 'Folder Rules' },
+          ...rules.lines.map((line) => ({
+            label: menuName(line),
+            enabled: false,
+          })),
+          rules.paused
+            ? {
+                label: 'Resume All Rules',
+                click: () => actions.pauseRules(false),
+              }
+            : {
+                label: 'Pause All Rules',
+                click: () => actions.pauseRules(true),
+              },
           { type: 'separator' as const },
         ]
       : []),

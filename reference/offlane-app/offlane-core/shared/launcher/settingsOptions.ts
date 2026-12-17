@@ -4,9 +4,14 @@
 // more words, and the key of the spot in the pane) and its own strings, of
 // which the ones that name an option are picked out by the rule below.
 // Apple documents none of these files, so everything here takes what it is
-// given as untrusted and keeps what has the expected shape. No Electron, Node
-// or React imports: this only parses values main has already read.
-import { isSettingId, settingItems } from './settingsPanes';
+// given as untrusted and keeps what has the expected shape. The strings come
+// in one `.loctable` per file holding every language, or, on older versions
+// of macOS, in a `.strings` file in each language's `.lproj` folder; plutil
+// turns either, binary or text, into the plain values parsed here. No
+// Electron, Node or React imports: this only parses values main has already
+// read.
+import { normalize } from './normalize';
+import { tableName } from './settingsPanes';
 import type { LauncherItem } from './types';
 
 /** The extension point a Settings pane declares. */
@@ -16,8 +21,14 @@ export const SETTINGS_EXTENSION_POINT = 'com.apple.Settings.extension.ui';
  *  below, or to what an option or the cache holds, raises it, so a cache
  *  written by an earlier version is built again rather than trusted. 2: the
  *  cache keeps where each pane's extension is, for its icon. 3: an option
- *  picked from a pane's strings opens at the spot its label names. */
-export const SETTINGS_READER_VERSION = 3;
+ *  picked from a pane's strings opens at the spot its label names. 4: the
+ *  cache keeps every pane the Mac has, with its name, and strings are read
+ *  from `.strings` files where a pane has no `.loctable`. 5: an option
+ *  picked from a pane's strings is known by its title rather than its
+ *  string's key. 6: every search-terms entry is kept, where a pane has
+ *  several under one spot, and System Settings' own folder of panes is
+ *  read too. */
+export const SETTINGS_READER_VERSION = 6;
 
 /** The most options kept from one pane, and from all of them: several times
  *  what a Mac gives, so that strange files can't fill the memory. */
@@ -146,22 +157,26 @@ export function isLinkablePane(info: unknown): boolean {
   );
 }
 
-/** The hand-written name of a pane, if it is one listed there. */
-const handWrittenName = (id: string) =>
-  isSettingId(`setting:${id}`)
-    ? settingItems.find((item) => item.id === `setting:${id}`)?.title
-    : undefined;
+/** A pane's names from an older version of macOS: its `InfoPlist.strings`
+ *  in the person's language's `.lproj` folder and in English's, each as
+ *  read, either missing. */
+export interface PaneNameStrings {
+  local?: unknown;
+  english?: unknown;
+}
 
 /**
  * A pane from its extension's Info.plist and the names in its
- * `InfoPlist.loctable`: null unless it is a Settings pane that may be opened
- * by link and has an id. Its name is the person's language's, else
- * English's, else the hand-written one, else the bundle's own.
+ * `InfoPlist.loctable`, or failing that its `InfoPlist.strings`: null unless
+ * it is a Settings pane that may be opened by link and has an id. Its name
+ * is the person's language's, else English's, else the hand-written one,
+ * else the bundle's own.
  */
 export function readPane(
   info: unknown,
   names: unknown,
   language: string,
+  older: PaneNameStrings = {},
 ): SettingPane | null {
   if (!isLinkablePane(info) || !isDict(info)) return null;
   const id = text(info.CFBundleIdentifier);
@@ -171,13 +186,31 @@ export function readPane(
   const english = pickLanguage(tables.keys(), 'en');
   const nameIn = (code: string | null) =>
     code === null ? null : text(tables.get(code)?.CFBundleDisplayName);
+  const olderName = (value: unknown) =>
+    text(parseStrings(value).CFBundleDisplayName);
   const name =
     nameIn(local) ??
     nameIn(english) ??
-    handWrittenName(id) ??
+    olderName(older.local) ??
+    olderName(older.english) ??
+    tableName(id) ??
     text(info.CFBundleDisplayName) ??
     text(info.CFBundleName);
   return name && showable(name) ? { id, name } : null;
+}
+
+/**
+ * A `.strings` file, as plutil gives it: one dictionary of strings by key,
+ * in one language. Values that aren't text are skipped; anything that isn't
+ * a dictionary gives none.
+ */
+export function parseStrings(value: unknown): PaneStrings {
+  const strings: Record<string, string> = {};
+  if (!isDict(value)) return strings;
+  for (const [key, string] of Object.entries(value)) {
+    if (typeof string === 'string') strings[key] = string;
+  }
+  return strings;
 }
 
 /**
@@ -189,12 +222,7 @@ export function parseLoctable(value: unknown): Map<string, PaneStrings> {
   const tables = new Map<string, PaneStrings>();
   if (!isDict(value)) return tables;
   for (const [language, table] of Object.entries(value)) {
-    if (!isDict(table)) continue;
-    const strings: Record<string, string> = {};
-    for (const [key, string] of Object.entries(table)) {
-      if (typeof string === 'string') strings[key] = string;
-    }
-    tables.set(language, strings);
+    if (isDict(table)) tables.set(language, parseStrings(table));
   }
   return tables;
 }
@@ -362,6 +390,24 @@ export function labelKey(label: string): string | null {
 /** A key for an option's id: its characters kept to a safe few. */
 const idPart = (key: string) => key.replace(/[^\w.-]/g, '_').slice(0, 120);
 
+/**
+ * The part of an option's id made from its title, for one picked from its
+ * pane's strings: the title as it is compared (normalised), its letters and
+ * digits kept and joined by `-` ("Show menu bar background" is
+ * show-menu-bar-background). The strings' own keys may change from one
+ * version of macOS to the next while the option stays, so an id made from
+ * the title keeps what was pinned, named or hidden across an update. Null
+ * for a title with no plain letters or digits.
+ */
+export function titleIdPart(title: string): string | null {
+  const part = normalize(title)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120)
+    .replace(/-+$/, '');
+  return part || null;
+}
+
 /** Words, without repeats (compared in lower case) and without the title,
  *  at most MAX_KEYWORDS of them. */
 function keywordsFor(title: string, words: readonly string[]) {
@@ -384,7 +430,10 @@ function keywordsFor(title: string, words: readonly string[]) {
  * 1. Strong: every search-terms title, with its `index` words as keywords
  *    and its key as the spot it opens at; and every string `X` for which the
  *    pane also has `Change X` (in English, matched in any case), titled as
- *    the pane spells it.
+ *    the pane spells it. A pane may list several entries under one spot
+ *    ("Keyboard sensitivity" is under Keyboard's `Keyboard`, after "Set up
+ *    Bluetooth keyboard"): each is kept, the first known by its spot and
+ *    the others by their English title, and each opens at that spot.
  * 2. Weak: every other string that looksLikeOption.
  *
  * Which strings are options is decided on the English strings, by key, and
@@ -416,31 +465,49 @@ export function paneOptions({
     });
   };
 
-  const englishTerms = new Map<string, SearchTerm>();
+  // Each spot's English entries, in order: the person's language's entries
+  // under a spot are matched to them by their place among the spot's.
+  const englishTerms = new Map<string, SearchTerm[]>();
   for (const term of terms.english) {
-    if (!englishTerms.has(term.key)) englishTerms.set(term.key, term);
+    englishTerms.set(term.key, [...(englishTerms.get(term.key) ?? []), term]);
   }
-  // The person's language's entries first, each with its English words;
-  // then English entries the person's language has no entry for.
-  const localKeys = new Set<string>();
-  const termOption = (term: SearchTerm, english?: SearchTerm) => {
+  /** An entry's id: its spot for the first entry under it, and its title,
+   *  in English where there is one, for each after, so that it is the same
+   *  whatever the person's language. */
+  const termId = (term: SearchTerm, place: number, english?: SearchTerm) => {
+    if (place === 0) return `setting:${pane.id}?${idPart(term.key)}`;
+    const titled = titleIdPart(english?.title ?? term.title);
+    return titled === null
+      ? `setting:${pane.id}?${idPart(term.key)}-${place}`
+      : `setting:${pane.id}/${titled}`;
+  };
+  const termOption = (
+    term: SearchTerm,
+    place: number,
+    english?: SearchTerm,
+  ) => {
     const words = english
       ? [...term.words, english.title, ...english.words]
       : term.words;
     add({
-      id: `setting:${pane.id}?${idPart(term.key)}`,
+      id: termId(term, place, english),
       title: term.title,
       anchor: term.key,
       keywords: keywordsFor(term.title, words),
       strong: true,
     });
   };
+  // The person's language's entries first, each with its English words;
+  // then the English entries the person's language has none in place of.
+  const localCount = new Map<string, number>();
   for (const term of terms.local) {
-    localKeys.add(term.key);
-    termOption(term, englishTerms.get(term.key));
+    const place = localCount.get(term.key) ?? 0;
+    localCount.set(term.key, place + 1);
+    termOption(term, place, englishTerms.get(term.key)?.[place]);
   }
-  for (const term of terms.english) {
-    if (!localKeys.has(term.key)) termOption(term);
+  for (const [key, list] of englishTerms) {
+    const from = localCount.get(key) ?? 0;
+    list.slice(from).forEach((term, at) => termOption(term, from + at));
   }
 
   // Strings are judged in English where the pane has English, so that the
@@ -470,7 +537,9 @@ export function paneOptions({
     // has it, as System Settings' keys are.
     const anchor = labelKey(judgedTitle);
     add({
-      id: `setting:${pane.id}/${idPart(key)}`,
+      // By its title as judged, in English where the pane has it, so that
+      // the id is the same whatever the person's language.
+      id: `setting:${pane.id}/${titleIdPart(judgedTitle) ?? idPart(key)}`,
       title,
       ...(anchor ? { anchor } : {}),
       keywords: title === judgedTitle ? undefined : [judgedTitle],
@@ -498,13 +567,24 @@ export const optionItem = (option: SettingOption): LauncherItem => ({
   title: option.title,
   subtitle: option.pane,
   keywords: option.keywords,
-  actions: ['open', 'set-alias', 'set-hotkey', 'reset-ranking'],
+  actions: [
+    'open',
+    'set-alias',
+    'set-hotkey',
+    'pin',
+    'unpin',
+    'hide-item',
+    'reset-ranking',
+  ],
 });
 
-/** Where a pane's extension is, so that its icon can be drawn. */
+/** A pane the Mac has: its name, and where its extension is, so that its
+ *  icon can be drawn. */
 export interface PaneBundle {
   /** The pane's id: its extension's bundle id. */
   id: string;
+  /** Its name, in the language the cache was read for. */
+  name: string;
   /** The `.appex` bundle. */
   bundle: string;
   /** When its Info.plist last changed (ms), so that a new icon is drawn
@@ -522,7 +602,8 @@ export interface SettingsIndexFile {
   /** Files that couldn't be read or understood while building it. */
   skipped: number;
   options: SettingOption[];
-  /** The extensions of the panes that gave options. */
+  /** Every pane the Mac has that may be opened by link, whether or not it
+   *  gave options. */
   panes: PaneBundle[];
 }
 
@@ -562,14 +643,18 @@ function cachedOption(value: unknown): SettingOption | null {
   };
 }
 
-/** One pane's extension from the cache, if it has the shape one has: an
- *  `.appex` bundle, named by a full path with nothing odd in it. */
+/** One pane's extension from the cache, if it has the shape one has: a
+ *  name a row can show, and an `.appex` bundle, named by a full path with
+ *  nothing odd in it. */
 function cachedPane(value: unknown): PaneBundle | null {
   if (!isDict(value)) return null;
-  const { id, bundle, mtime } = value;
+  const { id, name, bundle, mtime } = value;
   if (
     typeof id !== 'string' ||
     !/^[\w.-]+$/.test(id) ||
+    typeof name !== 'string' ||
+    !name.trim() ||
+    !showable(name) ||
     typeof bundle !== 'string' ||
     !/^\/[^\p{Cc}]*\.appex$/u.test(bundle) ||
     bundle.split('/').includes('..') ||
@@ -579,7 +664,7 @@ function cachedPane(value: unknown): PaneBundle | null {
   ) {
     return null;
   }
-  return { id, bundle, mtime };
+  return { id, name, bundle, mtime };
 }
 
 /**

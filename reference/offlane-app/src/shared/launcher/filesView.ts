@@ -14,6 +14,8 @@ import type {
 import { checkFileAccessChoice } from 'offlane-core/shared/launcher/fileAccess';
 import { parseFileFilters } from 'offlane-core/shared/launcher/fileFilters';
 import { parseScope } from 'offlane-core/shared/launcher/query';
+import { settleSettingRows } from 'offlane-core/shared/launcher/settingsSearch';
+import type { PhraseSection } from 'offlane-core/shared/launcher/systemPhrases';
 import type { LauncherItem } from 'offlane-core/shared/launcher/types';
 import type { LauncherTopic } from 'offlane-core/shared/core/launcherApi';
 
@@ -48,22 +50,32 @@ export interface Section {
 
 /**
  * The main results for something typed, in the core's order: anything that
- * asks for permission, the timer, the calculator's answer, what matched,
+ * asks for permission, the rows for a phrase that names one of the Mac's
+ * commands under the phrase's own title and in the core's order, the timer, the calculator's answer, what matched,
  * then a few of System Settings' options not already listed, then the rows
  * that use what was typed some other way (Search in Files first). Files are
  * never among them, and the last rows never wait for anything: they come
- * with the first answer, whatever else matched.
+ * with the first answer, whatever else matched. As in the core, a pane
+ * listed by hand that is found only by its words ("night shift" finds
+ * Displays) leaves the results for the System Settings section, after the
+ * options whose title holds what is typed, so both launchers order these
+ * rows the same; nothing moves where no option's title holds it.
  */
 export function searchSections({
   allow,
+  phrase,
   timer,
   calc,
   hits,
   settings,
   fallbacks,
   text,
+  keep,
 }: {
   allow: LauncherItem[];
+  /** Left out where a quicklink's alias was typed, as the core leaves it
+   *  out. */
+  phrase?: PhraseSection | null;
   timer: LauncherItem | null;
   calc: LauncherItem | null;
   hits: LauncherItem[];
@@ -72,19 +84,24 @@ export function searchSections({
   fallbacks: LauncherItem[];
   /** What was typed, without a scope. */
   text: string;
+  /** The row whose alias was typed whole, which stays first among the
+   *  results whatever it is. */
+  keep?: string;
 }): Section[] {
   const listed = new Set(hits.map(({ id }) => id));
+  const { results, options } = settleSettingRows(
+    text,
+    hits,
+    settings.filter(({ id }) => !listed.has(id)).slice(0, SETTING_ROWS),
+    keep,
+  );
   return [
     { heading: 'Permission Needed', items: allow },
+    ...(phrase ? [{ heading: phrase.title, items: [...phrase.items] }] : []),
     { heading: 'Timer', items: timer ? [timer] : [] },
     { heading: 'Calculator', items: calc ? [calc] : [] },
-    { heading: 'Results', items: hits },
-    {
-      heading: 'System Settings',
-      items: settings
-        .filter(({ id }) => !listed.has(id))
-        .slice(0, SETTING_ROWS),
-    },
+    { heading: 'Results', items: results },
+    { heading: 'System Settings', items: options },
     { heading: `Use “${text.trim()}” with…`, items: fallbacks },
   ];
 }
@@ -142,4 +159,67 @@ export function accessKeyChoice(
   return (
     view.buttons.find(({ keys }) => keys?.includes(symbol))?.choice ?? null
   );
+}
+
+/**
+ * Whether the search field takes the keys back: after any answer about
+ * access (a button pressed, or the core's wait ending by itself), as the
+ * button pressed may be gone, or the person's next keys are for the
+ * files; and when the view closes, whatever closed it. Not while the view
+ * stays with nothing answered, so ⇥ to its buttons is left alone.
+ */
+export const fieldTakesKeys = (
+  /** Whether the view was drawn before, and is now. */
+  shown: { before: boolean; now: boolean },
+  answered: boolean,
+): boolean => answered || (shown.before && !shown.now);
+
+/** Something that bears on whether Kept Open is the access wait's. */
+export type KeptOpenEvent =
+  /** An answer about access: to the person's choice (with whether Kept
+   *  Open was on before it), or the core's wait ending by itself. */
+  | {
+      kind: 'answer';
+      choice: FileAccessChoice | null;
+      keptBefore: boolean;
+      answer: FileAccessAnswer;
+    }
+  /** The view that asks for access is no longer drawn. */
+  | { kind: 'closed' }
+  /** Kept Open was turned on or off: by the person, or as the panel hid. */
+  | { kind: 'keptOpen'; on: boolean };
+
+/**
+ * Whether Kept Open is on only for the wait for Full Disk Access, and
+ * whether to turn it off now. Allow Full Disk Access keeps the panel open
+ * while the person is in System Settings; once access is given, another
+ * choice is made, the wait ends, or the view closes, it is turned off
+ * again. If the person had it on before, or turns it off and on again
+ * meanwhile, it is theirs, and left as it is.
+ */
+export function waitKeptOpen(
+  byWait: boolean,
+  event: KeptOpenEvent,
+): { byWait: boolean; turnOff: boolean } {
+  switch (event.kind) {
+    case 'answer': {
+      const { answer } = event;
+      if (
+        event.choice === 'fullDisk' &&
+        answer.next === 'view' &&
+        answer.view.waiting
+      ) {
+        return { byWait: byWait || !event.keptBefore, turnOff: false };
+      }
+      // Still waiting, though told so again: nothing changes.
+      if (answer.next === 'view' && answer.view.waiting) {
+        return { byWait, turnOff: false };
+      }
+      return { byWait: false, turnOff: byWait };
+    }
+    case 'closed':
+      return { byWait: false, turnOff: byWait };
+    case 'keptOpen':
+      return { byWait: byWait && event.on, turnOff: false };
+  }
 }

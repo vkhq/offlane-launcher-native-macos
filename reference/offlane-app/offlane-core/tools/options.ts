@@ -16,10 +16,12 @@ export {
   macChoice,
   notYet,
   number,
+  onlyFor,
   pageRange,
   password,
   plan,
   quality,
+  rawOnly,
   select,
   shownWhen,
   text,
@@ -30,6 +32,23 @@ export {
   type OptionValues,
   type Options,
 } from '../shared/tools';
+
+// Fit Under, which the compress tools share (see targetSize.ts).
+export {
+  alreadyUnder,
+  cannotFit,
+  cannotFitPicture,
+  fitDetail,
+  fitOptions,
+  fitTarget,
+  fitVideo,
+  fitWords,
+  missedFit,
+  nextPictureTry,
+  retryRate,
+  VIDEO_TRIES,
+  type PictureTried,
+} from './targetSize';
 
 // Language codes as names ("es" → "Spanish"), for tracks offered by language.
 export { languageName, sameLanguage } from '../shared/languages';
@@ -51,6 +70,28 @@ export {
   FIRST_COLOUR,
 } from '../shared/images/cutout';
 export type { CutoutValues } from '../shared/images/cutout';
+export {
+  SUFFIX as MARK_UP_SUFFIX,
+  UNREADABLE as MARK_UP_UNREADABLE,
+  readWork as readMarkUpWork,
+} from '../shared/images/markup';
+export {
+  BACKDROP_SUFFIX,
+  CORNERS_CHOICES as BACKDROP_CORNERS,
+  FILL_CHOICES as BACKDROP_FILLS,
+  OWN_COLOUR as BACKDROP_OWN_COLOUR,
+  SHADOW_CHOICES as BACKDROP_SHADOWS,
+  SHAPE_CHOICES as BACKDROP_SHAPES,
+  SPACE_CHOICES as BACKDROP_SPACES,
+  backdropOfValues,
+} from '../shared/images/backdrop';
+export {
+  FILLER_LANGUAGES,
+  FILLERS_ABOUT,
+  PAUSE_LEFT,
+  SHORTEST_PAUSE,
+} from '../shared/media/silences';
+export { CUT_SUBTITLES } from '../shared/media/cutWords';
 export { FFMPEG_ONLY } from '../shared/media/engines';
 export { RECORD_INPUTS } from '../shared/media/recordInputs';
 export { volumes } from '../shared/media/replaceAudio';
@@ -160,6 +201,11 @@ export type {
   Where,
 } from '../shared/rename/modes';
 export type { RenameOrder } from '../shared/rename/order';
+export {
+  SAME_FORMAT as SAME_SHEET_FORMAT,
+  SHEET_EXTENSIONS,
+  SHEET_FORMAT_NAMES,
+} from '../shared/sheets/formats';
 export { TRANSCRIPT_FORMATS } from '../shared/text/subtitles';
 export { MAX_PLAN_BYTES } from '../shared/tools';
 export type { FormatSummary, ProbeResult } from '../shared/types';

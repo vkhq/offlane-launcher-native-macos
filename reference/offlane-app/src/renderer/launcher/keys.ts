@@ -289,6 +289,11 @@ const OTHER_KEYS: readonly KeyRow[] = [
     does: 'Lets go of what is held, or of the tool picked',
   },
   {
+    group: 'rows',
+    chords: [['←'], ['→']],
+    does: 'At the end of the text, moves the selected row’s scale to the stop before or after',
+  },
+  {
     group: 'files',
     chords: [['→']],
     does: 'At the end of the text, holds the selected file, as ⇥ does',

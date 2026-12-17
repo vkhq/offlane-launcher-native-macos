@@ -16,6 +16,15 @@
   --color-launcher-faint: rgb(255 255 255 / 0.4);
   /* The selected row. */
   --color-launcher-active: rgb(255 255 255 / 0.1);
+  /* A row or cell under the pointer: the selected row's fill at half its
+     strength. It is made from that fill, never written out, so a Colour
+     Scheme and Increase Contrast, which set the selected row's fill on the
+     same element, change it too. */
+  --color-launcher-hover: color-mix(
+    in srgb,
+    var(--color-launcher-active) 50%,
+    transparent
+  );
   /* The footer's bar, and the lines round it and its keys. */
   --color-launcher-bar: rgb(255 255 255 / 0.13);
   --color-launcher-line: rgb(255 255 255 / 0.2);
@@ -44,6 +53,49 @@
      colour: the answer's ink, and the soft white of what was worked out. */
   --color-launcher-calc-unit: var(--color-sky-300);
   --color-launcher-calc-operator: var(--color-amber-300);
+  /* A grid's other looks. Each is made from a colour above, so it follows
+     a Colour Scheme and Increase Contrast through that one. A tile's dot:
+     a server only this Mac reaches, one open to the network, and macOS's
+     own. */
+  --color-launcher-state-private: var(--color-launcher-done);
+  --color-launcher-state-network: var(--color-launcher-calc-operator);
+  --color-launcher-state-system: var(--color-launcher-faint);
+  /* A cell or row asked for once already: the second press ends it. */
+  --color-launcher-asks: color-mix(
+    in srgb,
+    var(--color-launcher-danger) 22%,
+    transparent
+  );
+  /* A share drawn behind a row of a list with bars. */
+  --color-launcher-meter: color-mix(
+    in srgb,
+    var(--color-launcher-calc-unit) 16%,
+    transparent
+  );
+  /* A heat map's block, from none of the processor to all of it, in six
+     steps. */
+  --color-launcher-heat-0: var(--color-launcher-bar);
+  --color-launcher-heat-1: color-mix(
+    in srgb,
+    var(--color-launcher-danger) 20%,
+    var(--color-launcher-bar)
+  );
+  --color-launcher-heat-2: color-mix(
+    in srgb,
+    var(--color-launcher-danger) 40%,
+    var(--color-launcher-bar)
+  );
+  --color-launcher-heat-3: color-mix(
+    in srgb,
+    var(--color-launcher-danger) 60%,
+    var(--color-launcher-bar)
+  );
+  --color-launcher-heat-4: color-mix(
+    in srgb,
+    var(--color-launcher-danger) 80%,
+    var(--color-launcher-bar)
+  );
+  --color-launcher-heat-5: var(--color-launcher-danger);
   /* The tile behind a quicklink's chosen icon. */
   --color-launcher-icon-tile: var(--color-indigo-500);
 
@@ -67,6 +119,10 @@
   --text-launcher-calc-card: 26px;
   --text-launcher-calc-card-middle: 22px;
   --text-launcher-calc-card-least: 18px;
+  /* A dial's stop chosen, large, as a calculation's card has its answer. */
+  --text-launcher-dial: 26px;
+  /* A tile's number, as the switchboard shows a port. */
+  --text-launcher-tile: 20px;
   /* A character in a grid's cell. */
   --text-launcher-glyph: 28px;
   /* The lines of a field's note. */
@@ -99,6 +155,11 @@
   --spacing-launcher-calc-card: 112px;
   --spacing-launcher-calc-arrow: 24px;
   --spacing-launcher-calc-name: 18px;
+  /* A row drawn as a dial, which is its row as a calculation's card is;
+     the line of its scale, and the knob on it at the stop chosen. */
+  --spacing-launcher-dial: 112px;
+  --spacing-launcher-dial-track: 6px;
+  --spacing-launcher-dial-knob: 18px;
   /* A row's picture on its tile, and an app's own icon, which has a margin
      of its own. */
   --spacing-launcher-tile: 22px;
@@ -113,6 +174,15 @@
   /* A grid's cell: how tall it is. Its width is the panel's, shared among
      the cells across, which main says. */
   --spacing-launcher-cell: 56px;
+  /* A grid's other looks: a tile of the switchboard, how tall a heat map
+     is, a column of figures at a bar's right, the pane at the right with
+     the selected cell's chain, and a tile's dot and a link's in the chain. */
+  --spacing-launcher-tiles: 84px;
+  --spacing-launcher-map: 338px;
+  --spacing-launcher-bar-column: 74px;
+  --spacing-launcher-bar-last: 108px;
+  --spacing-launcher-side: 232px;
+  --spacing-launcher-dot: 8px;
   /* A window in Window Cycler's strip: its cell, across and down, the
      picture of it in the cell, and its app's icon in the picture's place
      where there is none. The same as the overlay's STRIP_CELL_WIDTH and
@@ -153,6 +223,18 @@
   --spacing-launcher-dropdown-filter: 40px;
   /* A run's card: its buttons. */
   --spacing-launcher-card-button: 28px;
+  /* A capture's card in the corner of the screen: how wide and how tall,
+     the gap between cards, the space round them that holds their shadows,
+     and the note under them. The same as CARD_WIDTH, CARD_HEIGHT,
+     CARD_GAP, CARD_PAD and NOTE_HEIGHT in shared/capture/cardScreen.ts,
+     which size their window. */
+  --spacing-launcher-capture-card: 208px;
+  --spacing-launcher-capture-card-tall: 136px;
+  --spacing-launcher-capture-gap: 10px;
+  --spacing-launcher-capture-pad: 12px;
+  --spacing-launcher-capture-note: 32px;
+  --spacing-launcher-capture-preview: 168px;
+  --spacing-launcher-capture-preview-pad: 8px;
   /* How thick the edge of the snap preview is (see the snap-preview
      utility below). */
   --spacing-launcher-snap-edge: 2px;
@@ -198,6 +280,8 @@
   /* A run's card and a calculation's, and the buttons on a run's card. */
   --radius-launcher-card: 10px;
   --radius-launcher-card-button: 8px;
+  /* A capture's card in the corner of the screen. */
+  --radius-launcher-capture: 11px;
   /* Code in a line of text, or a run's name to press; a block of code, and
      a copied picture at the side. */
   --radius-launcher-code: 4px;
@@ -233,6 +317,7 @@
   --radius-launcher-card-button-css: calc(
     var(--radius-launcher-card-button) * 1.4
   );
+  --radius-launcher-capture-css: calc(var(--radius-launcher-capture) * 1.4);
   --radius-launcher-code-css: calc(var(--radius-launcher-code) * 1.4);
   --radius-launcher-code-block-css: calc(
     var(--radius-launcher-code-block) * 1.4
@@ -245,6 +330,10 @@
   --shadow-launcher-tile:
     inset 0 0.5px 0 rgb(255 255 255 / 0.35),
     inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  /* A capture's card's lift off whatever is behind it: it lies on the
+     person's own windows, with no panel round it. */
+  --shadow-launcher-capture:
+    0 0 0 0.5px rgb(0 0 0 / 0.25), 0 6px 18px rgb(0 0 0 / 0.3);
   /* A dark line just inside the snap preview's light edge, so the edge
      shows over a white page as well as a dark one. */
   --shadow-launcher-snap: inset 0 0 0 0.5px rgb(0 0 0 / 0.3);
@@ -255,6 +344,23 @@
 /* A continuous corner, as macOS draws it, for any launcher radius. */
 @utility squircle {
   corner-shape: superellipse(1.585);
+}
+
+/* A pinned picture moves with its window as it is dragged; its buttons
+   stay buttons. */
+@utility window-drag {
+  -webkit-app-region: drag;
+}
+
+@utility window-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* A picture made of square dots, such as a QR code, drawn larger than it
+   was made: each dot stays a sharp square, so a camera can read it off the
+   screen. */
+@utility crisp-pixels {
+  image-rendering: pixelated;
 }
 
 /* The snap preview, where a window dragged to a screen's edge will go: a
@@ -357,4 +463,14 @@ body {
   overflow: hidden;
   user-select: none;
   cursor: default;
+}
+
+/* The body's arrow doesn't reach a link: Chromium's own stylesheet gives
+   every link the pointing hand, and a link's insides inherit it. So a link
+   inside the app shows the arrow too, and only a link to a web page keeps
+   the hand. In the base layer, so a class on a link still wins. */
+@layer base {
+  a:any-link:not([href^='http:']):not([href^='https:']):not([href^='mailto:']) {
+    cursor: default;
+  }
 }

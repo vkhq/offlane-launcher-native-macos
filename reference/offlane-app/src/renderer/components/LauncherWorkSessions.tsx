@@ -11,6 +11,7 @@ import {
   totalText,
 } from '../../shared/launcher/workSessions';
 import { Row, Section, softButton } from './settingsParts';
+import { LAUNCHER_WORK } from '../settings/launcher/group';
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -108,7 +109,8 @@ export function LauncherWorkSessions() {
   const { running, lists, totals } = state;
   return (
     <Section
-      title="Work Sessions"
+      title={LAUNCHER_WORK.name}
+      anchor={LAUNCHER_WORK.id}
       detail="Start one in the launcher with Start Work Session"
     >
       {running && (

@@ -18,6 +18,11 @@ import type {
 import { hiddenWith, moveChange } from '../../shared/launcher/noMatch';
 import { Select } from './LauncherSettings';
 import { Row, Section, softButton, Switch } from './settingsParts';
+import {
+  LAUNCHER_FALLBACKS,
+  LAUNCHER_PANEL,
+  LAUNCHER_SEARCH,
+} from '../settings/launcher/group';
 
 const RETURN_LABEL: Record<ReturnAfter, string> = {
   0: 'At Once',
@@ -77,7 +82,7 @@ export function LauncherPanel({
   const { noMatchChoices: rows, inputSources } = state;
   return (
     <>
-      <Section title="Panel">
+      <Section title={LAUNCHER_PANEL.name} anchor={LAUNCHER_PANEL.id}>
         <Row
           label="Return to Main Search"
           note="How long after closing the launcher opens empty again. Until then it opens with what you typed, and the view you were in."
@@ -152,7 +157,7 @@ export function LauncherPanel({
           )}
         </Row>
       </Section>
-      <Section title="Search">
+      <Section title={LAUNCHER_SEARCH.name} anchor={LAUNCHER_SEARCH.id}>
         <Row
           label="Matching"
           note="Loose forgives more missing or mistyped letters. Strict lists only what starts with what you typed, word by word."
@@ -183,7 +188,8 @@ export function LauncherPanel({
         </Row>
       </Section>
       <Section
-        title="When Nothing Else Matches"
+        title={LAUNCHER_FALLBACKS.name}
+        anchor={LAUNCHER_FALLBACKS.id}
         detail="The rows listed after every search, in this order."
       >
         {rows.map(({ id, title, shown }, at) => (

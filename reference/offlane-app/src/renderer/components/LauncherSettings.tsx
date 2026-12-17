@@ -29,16 +29,33 @@ import { KEYS_GROUP } from '../settings/keys/group';
 import { ColourSchemes } from '../settings/schemes/ColourSchemes';
 import { setSettingsGroup } from '../settingsModal';
 import { ChevronRight } from './icons';
+import { LauncherAgenda } from './LauncherAgenda';
+import { LauncherBreaks } from './LauncherBreaks';
+import { LauncherProjects } from './LauncherProjects';
+import { LauncherCaptures } from './LauncherCaptures';
 import { LauncherChoices } from './LauncherChoices';
+import { LauncherFileSearch } from './LauncherFileSearch';
 import { LauncherMacSwitches } from './LauncherMacSwitches';
 import { LauncherGauges } from './LauncherGauges';
 import { LauncherPanel } from './LauncherPanel';
 import { LauncherMoveKeys } from './LauncherMoveKeys';
+import { LauncherNotesFolder } from './LauncherNotesFolder';
 import { LauncherPins } from './LauncherPins';
+import { LauncherRecordingSearch } from './LauncherRecordingSearch';
 import { LauncherSpeakHistory } from './LauncherSpeakHistory';
 import { LauncherWindows } from './LauncherWindows';
 import { LauncherWorkSessions } from './LauncherWorkSessions';
 import { Row, Section, softButton, Switch } from './settingsParts';
+import {
+  LAUNCHER_ALIASES,
+  LAUNCHER_CLIPBOARD,
+  LAUNCHER_DISK_TIDY,
+  LAUNCHER_FINDER,
+  LAUNCHER_LEARNING,
+  LAUNCHER_MAIN,
+  LAUNCHER_PERMISSIONS,
+  LAUNCHER_SCRIPTS,
+} from '../settings/launcher/group';
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -65,15 +82,23 @@ export function LauncherSettings() {
     load();
     // Back from System Settings, where Login Items may have changed.
     window.addEventListener('focus', load);
+    // The core changed them, as the file index went on with a look, say.
+    const stopFollowing = window.fileSearch?.onChanged(load);
     return () => {
       window.removeEventListener('focus', load);
+      stopFollowing?.();
       if (recordingRef.current) void api?.stopRecording();
     };
   }, [api]);
 
   if (!api || !state) return null;
 
-  const save = async (patch: LauncherSettingsPatch) => {
+  /** Saves a change. Why it couldn't be is said at the foot of the page,
+   *  or by `failed`, for a part that says it beside what was changed. */
+  const save = async (
+    patch: LauncherSettingsPatch,
+    failed?: (failure: unknown) => void,
+  ) => {
     setError('');
     setNote('');
     try {
@@ -88,7 +113,8 @@ export function LauncherSettings() {
         );
       }
     } catch (failure) {
-      setError(errorText(failure));
+      if (failed) failed(failure);
+      else setError(errorText(failure));
     }
   };
 
@@ -112,7 +138,7 @@ export function LauncherSettings() {
 
   return (
     <>
-      <Section title="Launcher">
+      <Section title={LAUNCHER_MAIN.name} anchor={LAUNCHER_MAIN.id}>
         <LauncherKindRow />
         <Row
           label="Enable Launcher"
@@ -259,7 +285,7 @@ export function LauncherSettings() {
         </Row>
       </Section>
       <ColourSchemes />
-      <Section title="Aliases and Hotkeys">
+      <Section title={LAUNCHER_ALIASES.name} anchor={LAUNCHER_ALIASES.id}>
         <Row
           label="Keys and Names"
           note="Every alias and hotkey you gave something in the launcher, to change or remove, with any that clash with macOS or each other."
@@ -281,10 +307,11 @@ export function LauncherSettings() {
       />
       <LauncherPanel state={state} save={(patch) => void save(patch)} />
       <LauncherChoices state={state} save={(patch) => void save(patch)} />
+      <LauncherCaptures />
       <LauncherMoveKeys state={state} save={(patch) => void save(patch)} />
       <LauncherGauges state={state} save={(patch) => void save(patch)} />
       <LauncherWindows state={state} save={(patch) => void save(patch)} />
-      <Section title="Finder">
+      <Section title={LAUNCHER_FINDER.name} anchor={LAUNCHER_FINDER.id}>
         <Row
           label="Use Finder Selection"
           note="Opened from Finder, the launcher starts with the files you have selected there and lists the tools that take them. macOS will ask if Offlane may control Finder: that is how it learns what is selected, and it does nothing else there."
@@ -308,6 +335,11 @@ export function LauncherSettings() {
           />
         </Row>
       </Section>
+      <LauncherFileSearch
+        state={state}
+        onState={setState}
+        onError={(failure) => setError(errorText(failure))}
+      />
       <LauncherMacSwitches
         api={api}
         state={state}
@@ -316,9 +348,15 @@ export function LauncherSettings() {
         onError={(failure) => setError(errorText(failure))}
       />
       <LauncherWorkSessions />
+      <LauncherBreaks />
+      <LauncherAgenda />
+      <LauncherProjects />
+      <LauncherNotesFolder />
+      <LauncherRecordingSearch />
       {window.diskTidy && (
         <Section
-          title="Disk Tidy"
+          title={LAUNCHER_DISK_TIDY.name}
+          anchor={LAUNCHER_DISK_TIDY.id}
           detail="Space you can win back, in a window of its own."
         >
           <Row
@@ -335,8 +373,11 @@ export function LauncherSettings() {
           </Row>
         </Section>
       )}
-      <LauncherSpeakHistory state={state} save={(patch) => void save(patch)} />
-      <Section title="Clipboard History">
+      <LauncherSpeakHistory
+        state={state}
+        save={(patch, failed) => void save(patch, failed)}
+      />
+      <Section title={LAUNCHER_CLIPBOARD.name} anchor={LAUNCHER_CLIPBOARD.id}>
         <Row
           label="Keep Clipboard History"
           note="Keeps the text, links, colours and pictures you copy, for the time below, on this Mac only. They are encrypted with a key kept in your Keychain. Copies that password managers mark as secret or temporary are skipped, and nothing is read from the clipboard while this is off. In the launcher, type c and a space to search them."
@@ -402,7 +443,7 @@ export function LauncherSettings() {
           </button>
         </Row>
       </Section>
-      <Section title="Script Commands">
+      <Section title={LAUNCHER_SCRIPTS.name} anchor={LAUNCHER_SCRIPTS.id}>
         <Row
           label="Scripts Folder"
           note={
@@ -490,7 +531,10 @@ export function LauncherSettings() {
           </Row>
         </Section>
       )}
-      <Section title="Permissions">
+      <Section
+        title={LAUNCHER_PERMISSIONS.name}
+        anchor={LAUNCHER_PERMISSIONS.id}
+      >
         {state.permissions.map(({ name, state: allowed }) => (
           <Row
             key={name}
@@ -520,7 +564,7 @@ export function LauncherSettings() {
           </Row>
         ))}
       </Section>
-      <Section title="Learning">
+      <Section title={LAUNCHER_LEARNING.name} anchor={LAUNCHER_LEARNING.id}>
         <Row
           label="Reset Learning"
           note={
@@ -649,7 +693,7 @@ export function Select({
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        className="absolute inset-0 opacity-0"
       >
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((option) => (

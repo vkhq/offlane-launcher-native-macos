@@ -67,6 +67,18 @@ const PACKAGES = new Set([
  *  themselves, in their thousands. */
 const NEVER = new Set(['node_modules', '.git', '.Trash', '.Trashes']);
 
+/**
+ * The folders the Music and TV apps keep their libraries in, as each folder
+ * inside its parent ("Music/Music" is ~/Music/Music). macOS guards what is
+ * inside them as the media library: a look reading there without Full Disk
+ * Access made it ask the person to let Offlane use "your music, video
+ * activity and media library". Offlane never asks for that, so without Full
+ * Disk Access each is listed as one folder and never looked into. With it,
+ * macOS asks nothing, and the person's own tracks and films in them are
+ * listed like any other files.
+ */
+const MEDIA_LIBRARIES = new Set(['Music/Music', 'Music/iTunes', 'Movies/TV']);
+
 /** What the index does with a folder it comes to. */
 export type FolderPlan =
   /** Lists it and looks inside. */
@@ -88,13 +100,20 @@ export function isPackage(name: string): boolean {
  * What to do with the folder `name`, found inside the folder `parent` (its
  * name alone). Library caches, node_modules, .git and the Trash are never
  * listed. A package is listed but not looked into, and so is a hidden
- * folder: those hold a program's own files, not the person's.
+ * folder: those hold a program's own files, not the person's. A media
+ * app's library is looked into only with Full Disk Access (`fullDisk`), as
+ * the host found it: probing inside to find out is what made macOS ask.
  */
-export function planFolder(name: string, parent: string): FolderPlan {
+export function planFolder(
+  name: string,
+  parent: string,
+  fullDisk = false,
+): FolderPlan {
   if (NEVER.has(name)) return 'skip';
   // ~/Library/Caches, and the same in each app's container.
   if (name === 'Caches' && parent === 'Library') return 'skip';
   if (isPackage(name) || name.startsWith('.')) return 'list';
+  if (!fullDisk && MEDIA_LIBRARIES.has(`${parent}/${name}`)) return 'list';
   return 'enter';
 }
 
@@ -103,8 +122,13 @@ export function planFolder(name: string, parent: string): FolderPlan {
  * way to it, from the folder looked in (`root`), is one it looks inside, and
  * it is not one that is never listed. `root` itself is always looked in, as
  * the person chose it. Both are absolute, with no slash at the end.
+ * `fullDisk` is whether Offlane has Full Disk Access, as for planFolder.
  */
-export function belongsInIndex(filePath: string, root: string): boolean {
+export function belongsInIndex(
+  filePath: string,
+  root: string,
+  fullDisk = false,
+): boolean {
   if (filePath === root) return true;
   if (!filePath.startsWith(root === '/' ? '/' : `${root}/`)) return false;
   const parts = filePath
@@ -114,7 +138,7 @@ export function belongsInIndex(filePath: string, root: string): boolean {
   if (parts.length === 0) return false;
   let parent = root.slice(root.lastIndexOf('/') + 1);
   for (let at = 0; at < parts.length; at++) {
-    const plan = planFolder(parts[at], parent);
+    const plan = planFolder(parts[at], parent, fullDisk);
     if (plan === 'skip') return false;
     // A package or hidden folder is listed, but nothing inside it is.
     if (plan === 'list' && at < parts.length - 1) return false;
@@ -246,10 +270,6 @@ export function leftOutOfHome(
   return rootOf(filePath, roots) === home;
 }
 
-/** How long after the core starts the index is opened: the core's own
- *  start, and the person's first searches, come first. */
-export const START_DELAY_MS = 30_000;
-
 /** The most often the index says how it is getting on. */
 export const REPORT_EVERY_MS = 500;
 
@@ -331,9 +351,120 @@ export interface FileIndexStatus {
   message?: string;
 }
 
+/** The least time between two tellings of how the index stands while only
+ *  its counts change during a look: a Settings page open on it keeps up
+ *  without being told of every batch. */
+export const STATUS_EVERY_MS = 1_000;
+
+/** The same while it only watches the folders: the person's own work may
+ *  change files all the time, and a count a few seconds old is fine. */
+export const STATUS_WATCHING_EVERY_MS = 10_000;
+
+/**
+ * How long after the last telling a change from `before` to `after` is
+ * told, in ms; null if it isn't worth telling. A new state, access found
+ * or lost, a message or other folders are told at once (0), and so is the
+ * size once it is first known, as it is measured just after a start and
+ * Settings would show "under 1 KB" until it is told. Counts alone wait
+ * their turn, as a look changes them with every batch it writes and the
+ * person's work with every file it saves.
+ */
+export function statusTelling(
+  before: FileIndexStatus,
+  after: FileIndexStatus,
+): number | null {
+  if (
+    before.state !== after.state ||
+    before.asked !== after.asked ||
+    before.fullDiskAccess !== after.fullDiskAccess ||
+    before.accessLost !== after.accessLost ||
+    before.message !== after.message ||
+    (before.bytes === 0 && after.bytes > 0) ||
+    before.folders.length !== after.folders.length ||
+    before.folders.some((folder, at) => folder !== after.folders[at])
+  ) {
+    return 0;
+  }
+  if (
+    before.files !== after.files ||
+    before.bytes !== after.bytes ||
+    before.unreadable !== after.unreadable ||
+    before.firstLook !== after.firstLook
+  ) {
+    return after.state === 'looking' || after.state === 'converting'
+      ? STATUS_EVERY_MS
+      : STATUS_WATCHING_EVERY_MS;
+  }
+  return null;
+}
+
+const counted = (count: number): string => count.toLocaleString('en-GB');
+
+/** The log's line when the index is deleted. */
+export const DELETED_LINE = 'File index: deleted';
+
+/**
+ * The log's line for a look starting, ending or stopping part way, if the
+ * change from `before` to `after` is one of those. `tookMs` is how long
+ * the look ran, when its start was seen. Counts only: never a path or a
+ * name, as the log may be sent with a report.
+ */
+export function lookLine(
+  before: FileIndexProgress,
+  after: FileIndexProgress,
+  tookMs: number | null,
+): string | null {
+  const was = before.state === 'looking';
+  const is = after.state === 'looking';
+  if (!was && is) {
+    return after.firstLook
+      ? 'File index: looking (first look)'
+      : 'File index: looking again';
+  }
+  if (!was || is) return null;
+  if (after.state === 'ready') {
+    const took =
+      tookMs === null ? '' : ` in ${(Math.max(0, tookMs) / 1000).toFixed(1)} s`;
+    const folders = after.unreadable === 1 ? 'folder' : 'folders';
+    return `File index: looked, ${counted(after.files)} listed${took}, ${counted(after.unreadable)} ${folders} unreadable`;
+  }
+  // Failing is said where it happens, with why.
+  if (after.state === 'failed') return null;
+  return `File index: look stopped part way, ${counted(before.files)} listed so far`;
+}
+
 /** The files view's line while the first look runs. */
 export const listingNote = (files: number): string =>
   `Listing your files… ${files.toLocaleString('en-GB')} so far`;
+
+/** What main search shows first while the index looks through the
+ *  person's files for them: how many are listed so far. */
+export interface PreparingItem {
+  files: number;
+}
+
+/** The title main search shows while the index looks. */
+export const PREPARING_TITLE = 'Preparing Offlane…';
+
+/** The line under it. */
+export const preparingLine = (files: number): string =>
+  `Listing your files · ${files.toLocaleString('en-GB')} so far`;
+
+/**
+ * What main search shows while the index looks, if it is looking: the
+ * first look through everything, or one the person asked for with Look
+ * Again. A look the index makes by itself (the weekly one, or after
+ * macOS lost track of changes) is the index's own business, and the
+ * launcher says nothing of it.
+ */
+export function preparingItem(
+  progress: FileIndexProgress,
+  askedToLook: boolean,
+): PreparingItem | null {
+  if (progress.state !== 'looking') return null;
+  if (!progress.firstLook && !askedToLook) return null;
+  return { files: progress.files };
+}
 
 /** The files view's line once Full Disk Access was taken away. */
 export const ACCESS_LOST_NOTE =

@@ -45,8 +45,15 @@ interface Window {
   externalTools: import('offlane-core/shared/externalTools').ExternalToolsApi;
   storage: import('offlane-core/shared/storage').StorageApi;
   tools: import('offlane-core/shared/tools').ToolsApi;
-  sessions: import('offlane-core/shared/types').SessionsApi;
+  sessions: import('../shared/sessions').SessionsApi;
   media: import('offlane-core/shared/types').MediaApi;
+  /** Cut Silences: what would be cut of the file its page shows. */
+  silences: import('../shared/silences').SilencesApi;
+  /** Every tool's page: where its results will be saved, said by its Run
+   *  button before it runs. */
+  savesTo: import('../shared/savesTo').SavesToApi;
+  /** Cut by Words: the words of the file its page shows. */
+  cutWords: import('../shared/cutWords').CutWordsApi;
   /** Files a tool page is given that main reads for it: a paste's, a
    *  dropped folder's. */
   pageInput: import('offlane-core/shared/pageInput').PageInputApi;
@@ -60,6 +67,9 @@ interface Window {
   /** Settings › Launcher's apps that stay open as their last window
    *  closes; macOS only. */
   lastWindowApps?: import('../shared/launcher/macSwitches').LastWindowAppsApi;
+  /** Settings › Launcher › File Search: the file index's folders, Look
+   *  Again and Delete Index; macOS only. */
+  fileSearch?: import('../shared/launcher/fileSearch').FileSearchApi;
   /** The Activity Board's readings, and opening its window; macOS only. */
   activityBoard?: import('../shared/launcher/activityBoard').ActivityBoardApi;
   /** Disk Tidy's scans and moves to the Trash, and opening its window;
@@ -68,9 +78,41 @@ interface Window {
   /** Settings › Launcher › Work Sessions: the lists saved and the time
    *  kept; macOS only. */
   workSessions?: import('../shared/launcher/workSessions').WorkSessionsApi;
+  /** Settings › Launcher › Captures: the wait before a capture, and a
+   *  window's shadow; macOS only. */
+  captureOptions?: import('../shared/capture/cardScreen').CaptureOptionsApi;
+  /** Settings › Launcher › Notes Folder: the folder notes are added to,
+   *  and the name of the day's note; macOS only. */
+  notesFolder?: import('../shared/notesFolder').NotesFolderApi;
+  /** The Offlane folder, asked for on first start and from Home; macOS
+   *  only. */
+  offlaneFolder?: import('../shared/offlaneFolder').OfflaneFolderApi;
+  /** Settings › Launcher › Break Nudges: whether a nudge comes after a
+   *  stretch of work, and when; macOS only. */
+  breakNudges?: import('../shared/breakNudges').BreakNudgesApi;
+  /** Settings › Launcher › Agenda: the notification before an event, the
+   *  menu bar line, the calendars read; macOS only. */
+  agenda?: import('../shared/agenda').AgendaApi;
+  /** The Today page: the day's events, reminders and free time; macOS
+   *  only. */
+  today?: import('../shared/today').TodayApi;
+  /** Settings › Launcher › Save as Project: the browsers whose tabs it may
+   *  read; macOS only. */
+  projects?: import('../shared/projects').ProjectsApi;
+  /** Search Recordings: its switches, and recordings left out of it;
+   *  macOS only. */
+  recordingSearch?: import('../shared/recordingSearch').RecordingSearchApi;
+  /** Make Notes: notes from a recording, its switch, and the reminder
+   *  before the first meeting is recorded; macOS only. */
+  meetingNotes?: import('../shared/meetingNotes').MeetingNotesApi;
   /** Settings › Launcher › Speak to Type: what was said, and how much;
    *  macOS only. */
   speakHistory?: import('../shared/launcher/speakHistory').SpeakHistoryApi;
+  /** Settings › Launcher › Speak to Type: the microphones it can hear;
+   *  macOS only. */
+  speakToType?: import('../shared/launcher/speakSettings').SpeakToTypeApi;
+  /** Read Aloud, for a run's text result; macOS only. */
+  readAloud?: import('../shared/launcher/reading').ReadAloudApi;
   /** Settings › Keys and Names: the launcher's short names and hotkeys;
    *  macOS only. */
   launcherKeys?: import('../shared/launcher/keysPage').KeysApi;
@@ -93,6 +135,13 @@ interface Window {
   support: import('../shared/support').SupportApi;
   /** The Recordings Library: its list, a take kept, and the edits. */
   recordings: import('../shared/recordings').RecordingsApi;
+  /** Record Screen: the sound chosen, a start, and how a recording stands;
+   *  only the main window's page has it. */
+  recordScreen: import('../shared/recordScreen').RecordScreenApi;
+  /** Recipes: the list, the editor, and Save as Recipe. */
+  recipes: import('../shared/recipes/ipc').RecipesApi;
+  /** Folder rules, on the Recipes page's Folder Rules tab. */
+  rules: import('../shared/rules/ipc').RulesApi;
   /** Record Meeting: its window, the meeting and its transcript. */
   meetings: import('../shared/meetings').MeetingsApi;
   /** Sharing anonymous usage data: the person's answer, what was sent, and

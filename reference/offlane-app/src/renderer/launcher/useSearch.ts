@@ -3,15 +3,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FileKind } from 'offlane-core/shared/fileKinds';
 import type { FileAccessView } from 'offlane-core/shared/launcher/fileAccess';
 import type { FrecencyTable } from 'offlane-core/shared/launcher/frecency';
+import type { PreparingItem } from 'offlane-core/shared/launcher/fileIndex';
 import { normalize } from 'offlane-core/shared/launcher/normalize';
 import { parseScope, type Scope } from 'offlane-core/shared/launcher/query';
+import type { PhraseSection } from 'offlane-core/shared/launcher/systemPhrases';
 import {
-  appsFirst,
   byScore,
+  leadersFirst,
+  type RankContext,
   rankScored,
   type Strictness,
   suggestScored,
 } from 'offlane-core/shared/launcher/rank';
+import { preparingOf } from '../../shared/launcher/preparing';
 import { mixSuggestions, SUGGESTIONS } from '../../shared/launcher/suggestions';
 import { launcherTrace, type TraceRun } from './trace';
 import type {
@@ -25,6 +29,54 @@ export interface Learnt {
   affinity: Record<string, FrecencyTable>;
   /** The short names the person gave items, by id. */
   aliases: Record<string, string>;
+}
+
+/** What a show's first frame waits for in the page: what main knows now
+ *  (`state`), and the rows found for the show (`answer`). */
+export type ShowPart = 'state' | 'answer';
+
+/**
+ * The page's half of revealing the panel on its first frame (main's half is
+ * screen/showGate.ts). The state and the search a show needs are asked for
+ * side by side as main says it shows, and the show is drawn once both are
+ * in; each answer counts for the show that was latest when it was asked, so
+ * one asked for an older show is never taken for the newer one's. A request
+ * that failed counts as in, so the show isn't held up by it: main reveals
+ * what there is.
+ */
+export interface ShowPaints {
+  /** Show `seq` is under way: whatever an older one waited for isn't. */
+  shown(seq: number): void;
+  /** The show a request asked now is for, if one still waits. */
+  current(): number | null;
+  /** Part of show `seq` is in. True once, when this completes the show
+   *  still waiting: its frame is then drawn and reported. */
+  got(seq: number | null, part: ShowPart): boolean;
+}
+
+export function showPaints(): ShowPaints {
+  let waiting: { seq: number; parts: Set<ShowPart> } | null = null;
+  return {
+    shown(seq) {
+      waiting = { seq, parts: new Set() };
+    },
+    current: () => waiting?.seq ?? null,
+    got(seq, part) {
+      if (!waiting || seq !== waiting.seq) return false;
+      waiting.parts.add(part);
+      if (waiting.parts.size < 2) return false;
+      waiting = null;
+      return true;
+    },
+  };
+}
+
+/** What the main results tell the show they are asked for. */
+export interface ShowAnswers {
+  /** The show a request asked now is for, if one still waits. */
+  current(): number | null;
+  /** The answer asked for show `seq` is in, or failed. */
+  answered(seq: number | null): void;
 }
 
 /** The most results listed; the list scrolls. */
@@ -52,13 +104,15 @@ const noFiles: FileResults = { items: [], done: true };
  * System Settings that match; in the files view (and for a tool picked
  * first), the files that match, which follow as they are found. The main
  * results never have files. Or only one of these, for a query with a scope
- * (parseScope). Asked on every change of query, again whenever `learnt`
- * changes (on each show, and after Reset Ranking), and when `again` does
- * (the index has just started). An answer to an older request is dropped;
+ * (parseScope). Asked on every change of query, again on each show (the
+ * show's own answer, which it is revealed with), whenever `learnt` changes
+ * (after Reset Ranking), and when `again` does (the index has just
+ * started). An answer to an older request is dropped;
  * until the new one comes, the last answer for the same mode (typed or not)
  * stands, so app rows don't blink out on each keystroke. Files found for
  * the last query stay while they match the new one by name, for the same
- * reason, and so does the view that asks for access.
+ * reason, and so does the view that asks for access. While the file index
+ * looks, the main results' answer also says how far it has got.
  */
 export function useMainResults(
   query: string,
@@ -69,6 +123,10 @@ export function useMainResults(
   kinds?: readonly FileKind[],
   /** Changed to search again for the same query. */
   again = 0,
+  /** The show under way, by its number: each show searches afresh. */
+  show = 0,
+  /** Told when the answer asked for a show is in. */
+  forShow?: ShowAnswers,
 ): {
   apps: ScoredItem[];
   files: FileResults;
@@ -78,6 +136,11 @@ export function useMainResults(
   fallbacks: LauncherItem[];
   /** Options in System Settings' panes that match, best first. */
   settings: LauncherItem[];
+  /** The rows for a phrase that names one of the Mac's commands, under
+   *  its title, as the core ordered them. */
+  phrase: PhraseSection | null;
+  /** While the file index looks: how many files are listed so far. */
+  preparing: PreparingItem | null;
 } {
   const [suggested, setSuggested] = useState<ScoredItem[]>([]);
   const [found, setFound] = useState<ScoredItem[]>([]);
@@ -85,6 +148,8 @@ export function useMainResults(
   const [clips, setClips] = useState<LauncherItem[]>([]);
   const [fallbacks, setFallbacks] = useState<LauncherItem[]>([]);
   const [settings, setSettings] = useState<LauncherItem[]>([]);
+  const [phrase, setPhrase] = useState<PhraseSection | null>(null);
+  const [preparing, setPreparing] = useState<PreparingItem | null>(null);
   const [files, setFiles] = useState<FileResults & { query: string }>({
     ...noFiles,
     query: '',
@@ -97,6 +162,8 @@ export function useMainResults(
 
   /** The query the latest request was for, for files that answer it. */
   const asked = useRef('');
+  const showAnswers = useRef(forShow);
+  showAnswers.current = forShow;
 
   useEffect(
     () =>
@@ -119,6 +186,9 @@ export function useMainResults(
     const requestId = ++latest.current;
     asked.current = `${only}|${query}`;
     const run = launcherTrace().begin(query);
+    // The show this request is for: its rows are what the panel is
+    // revealed with.
+    const seq = showAnswers.current?.current() ?? null;
     window.launcher
       .search({
         requestId,
@@ -138,15 +208,21 @@ export function useMainResults(
         setClips(response.clips ?? []);
         setFallbacks(response.fallbacks ?? []);
         setSettings(response.settings ?? []);
+        setPhrase(response.phrase ?? null);
+        // Gone as soon as an answer has none.
+        setPreparing(preparingOf(response));
         // A new search starts with none: not the last one's.
         if (!typed) setFound([]);
         if (run) setShown(run);
+        showAnswers.current?.answered(seq);
       })
       .catch((error) => {
         run?.failed();
         console.error('[launcher] search failed:', error);
+        // A newer request has the show now, if there is one.
+        if (requestId === latest.current) showAnswers.current?.answered(seq);
       });
-  }, [query, typed, learnt, clipboard, only, again]);
+  }, [query, typed, learnt, clipboard, only, again, show]);
 
   // The rows of a traced answer are drawn in the frame after the render
   // that shows them. A newer answer shown first ends this one as dropped.
@@ -186,6 +262,8 @@ export function useMainResults(
     clips,
     fallbacks,
     settings,
+    phrase,
+    preparing,
   };
 }
 
@@ -193,32 +271,50 @@ export function useMainResults(
  *  shared/launcher/rank.ts and src/launcher/ordered.ts): the page's tools
  *  and commands and main's apps, ranked by the same rule and merged by
  *  score, lifted by what was used often and lately, and what this query led
- *  to before; then the apps on top (appsFirst). With a scope, only main's
- *  apps, or none. */
-export function useSearch(
+ *  to before; then those the text names surely on top, whatever their kind,
+ *  and the apps first within each (leadersFirst). So "dl" lists the
+ *  Downloads folder above every app that merely holds the letters. With a
+ *  scope, only main's apps, or none. */
+export function orderResults(
   { scope, text }: { scope: Scope | null; text: string },
+  items: readonly LauncherItem[],
+  learnt: RankContext,
+  fromMain: readonly ScoredItem[],
+): LauncherItem[] {
+  const local = scope ? [] : rankScored(text, items, learnt, MAX_RESULTS);
+  return leadersFirst(
+    text,
+    [...local, ...(scope && scope !== 'apps' ? [] : fromMain)]
+      .sort(byScore)
+      .slice(0, MAX_RESULTS)
+      .map(({ item }) => item),
+  );
+}
+
+/** orderResults for the page, again only when what it is given changes. */
+export function useSearch(
+  search: { scope: Scope | null; text: string },
   items: readonly LauncherItem[],
   learnt: Learnt,
   fromMain: ScoredItem[],
   /** How strictly what is typed is matched (Settings › Launcher). */
   strictness: Strictness = 'default',
 ): LauncherItem[] {
-  return useMemo(() => {
-    const local = scope
-      ? []
-      : rankScored(
-          text,
-          items,
-          { ...learnt, now: Date.now(), strictness },
-          MAX_RESULTS,
-        );
-    return appsFirst(
-      [...local, ...(scope && scope !== 'apps' ? [] : fromMain)]
-        .sort(byScore)
-        .slice(0, MAX_RESULTS)
-        .map(({ item }) => item),
-    );
-  }, [scope, text, items, learnt, fromMain, strictness]);
+  const { scope, text } = search;
+  return useMemo(
+    () =>
+      orderResults(
+        { scope, text },
+        items,
+        {
+          ...learnt,
+          now: Date.now(),
+          strictness,
+        },
+        fromMain,
+      ),
+    [scope, text, items, learnt, fromMain, strictness],
+  );
 }
 
 /**

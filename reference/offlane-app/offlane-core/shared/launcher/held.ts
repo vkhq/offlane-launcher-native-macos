@@ -4,6 +4,7 @@
 // Electron, Node or React imports, so main, the launcher page and the unit
 // tests all load it.
 import { type FileKind, fileKindOf } from '../fileKinds';
+import { megapixelsText, takenText } from '../images/camera';
 import { normalize } from './normalize';
 import { rankScored } from './rank';
 import type { ActionId, LauncherItem } from './types';
@@ -28,6 +29,11 @@ export type HeldFileAction =
   | 'privacy'
   | 'open-link'
   | 'copy-link';
+
+/** One of the files held, as the launcher's answer of where a run will
+ *  save names it: its place among the files held, in the order they were
+ *  held, and its name as the page shows it. Never its path. */
+export type HeldSaveInput = { held: number; name: string };
 
 /** What main tells the page is held. Names, never paths. */
 export interface HeldState {
@@ -91,6 +97,8 @@ export interface HeldRow {
   /** Does again two runs done one after the other, the second on what the
    *  first made. */
   again?: true;
+  /** Runs a kept recipe on all the files, by its id. */
+  recipe?: string;
   /** Does what was typed: a setting main read from it ("1.5x"), whose
    *  values main keeps. */
   setting?: true;
@@ -155,10 +163,20 @@ const HOLD_ID = /^[A-Za-z0-9_-]{1,32}$/;
  *  id, then its choice's, then the kind of file it is for, of several
  *  kinds. */
 const ROW_ID =
-  /^held:([A-Za-z0-9_-]{1,32}):((?:file-[a-z-]{1,24})|(?:inside-(?:video|audio|image|pdf|file|all))|again|(?:(?!file-|inside-|again$)[a-z0-9-]{1,64}(?::[a-z0-9-]{1,32})?(?:@(?:video|audio|image|pdf))?))$/;
+  /^held:([A-Za-z0-9_-]{1,32}):((?:file-[a-z-]{1,24})|(?:inside-(?:video|audio|image|pdf|document|file|all))|again|(?:(?!file-|inside-|again$)[a-z0-9-]{1,64}(?::[a-z0-9-]{1,32})?(?:@(?:video|audio|image|pdf|document))?))$/;
 
 /** The key of the row that does again two runs done one after the other. */
 export const AGAIN_KEY = 'again';
+
+/** The key of a row that runs a kept recipe on what is held. */
+export const heldRecipeKey = (recipeId: string) => `recipe-${recipeId}`;
+
+/** The kept recipe a held row runs, by its id; null for any other row. */
+export function heldRecipeOf(itemId: string): string | null {
+  const key = parseHeldRowId(itemId)?.key;
+  const id = key?.startsWith('recipe-') ? key.slice('recipe-'.length) : '';
+  return /^[0-9a-f]{32}$/.test(id) ? id : null;
+}
 
 /** Whether a held row does again two runs done one after the other. */
 export const heldAgainOf = (itemId: string) =>
@@ -217,7 +235,8 @@ export function heldInsideOf(itemId: string): FileKind | 'all' | null {
 export const heldOnlyDone = (itemId: string) =>
   heldFileOf(itemId) !== null ||
   heldInsideOf(itemId) !== null ||
-  heldAgainOf(itemId);
+  heldAgainOf(itemId) ||
+  heldRecipeOf(itemId) !== null;
 
 /** The tool a held row opens or runs, by its id; null for a row of the
  *  File section, or a folder's. */
@@ -225,6 +244,7 @@ export function heldToolOf(itemId: string): string | null {
   const key = parseHeldRowId(itemId)?.key;
   if (key === undefined || key.startsWith('file-')) return null;
   if (key.startsWith('inside-') || key === AGAIN_KEY) return null;
+  if (heldRecipeOf(itemId) !== null) return null;
   return key.split(/[:@]/)[0];
 }
 
@@ -278,6 +298,7 @@ const NOUNS: Record<FileKind, string> = {
   audio: 'audio files',
   image: 'images',
   pdf: 'PDFs',
+  document: 'documents',
   file: 'files',
 };
 
@@ -286,6 +307,7 @@ const NOUN: Record<FileKind, string> = {
   audio: 'audio file',
   image: 'image',
   pdf: 'PDF',
+  document: 'document',
   file: 'file',
 };
 
@@ -361,6 +383,7 @@ const KIND_NAMES: Partial<Record<FileKind, string>> = {
   audio: 'Audio',
   image: 'Image',
   pdf: 'PDF',
+  document: 'Document',
 };
 
 /** Said of a folder held with other things: what is in it is offered only
@@ -413,7 +436,9 @@ const rowItem = (row: HeldRow): LauncherItem => ({
   ...((row.blocked?.short ?? row.detail) && {
     subtitle: row.blocked?.short ?? row.detail,
   }),
-  ...(row.toolId && { does: row.does }),
+  // What ↵ does, for a row that can open instead; a recipe and two runs
+  // done again are only ever run.
+  ...((row.toolId || row.recipe || row.again) && { does: row.does }),
   ...(row.blocked && { dimmed: row.blocked.reason }),
   actions: heldActions(row),
 });
@@ -593,6 +618,14 @@ export interface HeldFacts {
   pages?: number;
   /** Whether a PDF needs its password to be opened at all. */
   locked?: boolean;
+  /** A camera RAW file's details, where the camera RAW reader is
+   *  installed: the camera ("Canon EOS R5"), the lens, the exposure ("1/250
+   *  s · f/4 · ISO 400") and when it was taken, by the camera's own clock
+   *  ("2026-12-12T09:30:05"). Its width and height are the full picture's. */
+  camera?: string;
+  lens?: string;
+  exposure?: string;
+  taken?: string;
 }
 
 /** A size as the footer says it: "248 MB", "1.2 GB", "900 KB". */
@@ -631,13 +664,26 @@ export function factsDetails(facts: HeldFacts): string | undefined {
           `${facts.count} files`,
           facts.size !== undefined && sizeText(facts.size),
         ]
-      : [
-          facts.locked && 'Locked',
-          facts.pages !== undefined && pagesText(facts.pages),
-          facts.duration !== undefined && durationText(facts.duration),
-          facts.size !== undefined && sizeText(facts.size),
-          facts.width && facts.height && `${facts.width} × ${facts.height}`,
-        ];
+      : facts.camera !== undefined
+        ? [
+            // A RAW file read by the camera RAW reader: what a photographer
+            // looks for first.
+            facts.camera,
+            facts.lens,
+            facts.exposure,
+            facts.width &&
+              facts.height &&
+              megapixelsText(facts.width, facts.height),
+            takenText(facts.taken),
+            facts.size !== undefined && sizeText(facts.size),
+          ]
+        : [
+            facts.locked && 'Locked',
+            facts.pages !== undefined && pagesText(facts.pages),
+            facts.duration !== undefined && durationText(facts.duration),
+            facts.size !== undefined && sizeText(facts.size),
+            facts.width && facts.height && `${facts.width} × ${facts.height}`,
+          ];
   const said = parts.filter((part): part is string => !!part);
   return said.length > (facts.count > 1 ? 1 : 0) ? said.join(' · ') : undefined;
 }

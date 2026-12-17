@@ -1,8 +1,15 @@
+import { useEffect, useRef } from 'react';
+
 import { isDecimalSetting } from 'offlane-core/shared/launcher/calc/numbers';
 import type {
   LauncherSettingsPatch,
   LauncherSettingsState,
 } from 'offlane-core/shared/launcher/types';
+import {
+  LAUNCHER_FILES_RESULTS,
+  SAVE_RESULTS_SECTION,
+} from '../settings/launcher/group';
+import { settingsSection } from '../settingsModal';
 import { Select } from './LauncherSettings';
 import { Row, Section, Switch } from './settingsParts';
 
@@ -19,8 +26,21 @@ export function LauncherChoices({
   state: LauncherSettingsState;
   save: (patch: LauncherSettingsPatch) => void;
 }) {
+  // Opened from the line by a Run button that says where its results go:
+  // Save Results is brought into view, its menu ready to change.
+  const saveResults = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (settingsSection(SAVE_RESULTS_SECTION)) {
+      saveResults.current?.scrollIntoView({ block: 'center' });
+      saveResults.current?.querySelector('select')?.focus();
+    }
+  }, []);
+
   return (
-    <Section title="Files and Results">
+    <Section
+      title={LAUNCHER_FILES_RESULTS.name}
+      anchor={LAUNCHER_FILES_RESULTS.id}
+    >
       <Row
         label="Return on a File"
         note="What ↵ does on a file the launcher finds. ⇥ always shows what can be done with it."
@@ -37,22 +57,24 @@ export function LauncherChoices({
           }
         />
       </Row>
-      <Row
-        label="Save Results"
-        note="For every tool, from the launcher or a page. Beside the original, macOS may ask first for some folders; links, downloads and pasted or recorded files always go to the save folder, as does a file in a folder Offlane can't write to. ⌘K on an action saves the other way once."
-      >
-        <Select
-          label="Save results"
-          value={state.saveResults}
-          options={[
-            { value: 'folder', label: 'In the Save Folder' },
-            { value: 'beside', label: 'Beside the Original' },
-          ]}
-          onChange={(value) =>
-            save({ saveResults: value === 'beside' ? 'beside' : 'folder' })
-          }
-        />
-      </Row>
+      <div ref={saveResults}>
+        <Row
+          label="Save Results"
+          note="For every tool, from the launcher or a page. Beside the original, macOS may ask first for some folders; links, downloads, what was pasted, and captures and screen recordings, which Offlane deletes after a while, always go to the Download Folder, as does a file in a folder Offlane can't write to. ⌘K on an action saves the other way once."
+        >
+          <Select
+            label="Save results"
+            value={state.saveResults}
+            options={[
+              { value: 'folder', label: 'In the Download Folder' },
+              { value: 'beside', label: 'Beside the Original' },
+            ]}
+            onChange={(value) =>
+              save({ saveResults: value === 'beside' ? 'beside' : 'folder' })
+            }
+          />
+        </Row>
+      </div>
       <Row
         label="Just Now"
         note="As the launcher opens, offer a screenshot or download made in the last two minutes, one ⇥ away. It asks Spotlight, so no folder is opened, and never holds the launcher up."

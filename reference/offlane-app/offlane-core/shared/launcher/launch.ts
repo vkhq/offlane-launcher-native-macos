@@ -27,6 +27,17 @@ export type { HeldFacts } from './held';
 /** A tool's option values, by key. */
 export type Values = Record<string, SettingValue>;
 
+/** A row offered first for what a run made: a tool, and the choice of it
+ *  to run, if it has choices. */
+export interface NextStep {
+  toolId: string;
+  choice?: string;
+}
+
+/** Whether two steps name the same row. */
+export const sameStep = (a: NextStep, b: NextStep) =>
+  a.toolId === b.toolId && a.choice === b.choice;
+
 /** One choice a tool offers as a row of its own: "Convert to MP3". */
 export interface LaunchChoice {
   /** Stable: it is in row ids and in what the launcher learns. */
@@ -59,6 +70,10 @@ export interface Launch {
   words?: { doing: string; done: string };
   /** In first-use order. */
   choices?: LaunchChoice[];
+  /** The id of a choice offered before anything is typed whatever was
+   *  done before: the one most asked for (Convert PDF to Word), which a
+   *  choice used last would otherwise push out of sight. */
+  lead?: string;
   /** Choices made from the languages one of its options takes from this
    *  Mac (a `macChoice`), once they are known: one a language, the
    *  person's own first ("Translate to French"). They come after any in
@@ -76,6 +91,10 @@ export interface Launch {
   detail?: (values: Values) => string | null;
   /** Option keys worth remembering between runs. */
   remember?: string[];
+  /** What is offered first for the files a run of it with these values
+   *  made: Extract Text's searchable copy of a scan goes on to Convert PDF
+   *  to Word, which needs the text it gave. */
+  next?: (values: Values) => readonly NextStep[];
   /** Why it can't be done to this file (a codec it can't read), or null. */
   refuses?: (facts: HeldFacts) => string | null;
   /** Why it can't run on this file until the person gives something only
@@ -345,6 +364,12 @@ export function checkLaunch(options: Options, launch: Launch): string[] {
     problems.push(
       `its languages set ${launch.languages.key}, which isn’t a language from this Mac`,
     );
+  }
+  if (
+    launch.lead !== undefined &&
+    !launch.choices?.some(({ id }) => id === launch.lead)
+  ) {
+    problems.push(`it leads with "${launch.lead}", which isn’t a choice`);
   }
   const seen = new Set<string>();
   for (const choice of launch.choices ?? []) {

@@ -24,8 +24,10 @@ import {
   edgeTrayMenu,
   edgeTrayRows,
   isTrayIcon,
+  recipeOfChoice,
   toolOfChoice,
   trayBounds,
+  type TrayRecipe,
   trayZone,
 } from '../../../shared/launcher/edgeTray';
 import type { DragLook } from '../../../shared/launcher/dragPhase';
@@ -76,6 +78,13 @@ export interface EdgeTrayDeps {
   remove(ids: string[]): void;
   clear(): void;
   send(ids: string[], toolId: string): void;
+  /** The person's recipes that take a file, by its name, for its row's
+   *  menu: asked each time the menu opens. Without it, the menu offers no
+   *  recipe. */
+  recipesFor?: (name: string) => Promise<TrayRecipe[]>;
+  /** Runs a kept recipe, by its id, on rows, as the core does: it asks
+   *  first what the recipe asks at each run, or shows the run's card. */
+  runRecipe?: (ids: string[], recipeId: string) => void;
   /** Calls back after a time; what it answers stops it. The clock's own
    *  timer unless a test gives another. */
   later?: (fn: () => void, ms: number) => () => void;
@@ -87,6 +96,9 @@ const clockLater = (fn: () => void, ms: number) => {
   const timer = setTimeout(fn, ms);
   return () => clearTimeout(timer);
 };
+
+/** How long a row's menu waits for the person's recipes, in ms. */
+export const RECIPES_WAIT_MS = 1500;
 
 /** The most icons kept, by path, so a long-lived tray doesn't grow. */
 const MAX_ICONS = 400;
@@ -225,8 +237,7 @@ export class EdgeTray {
 
   private openMenu(id: string): void {
     const item = this.state.items.find((held) => held.id === id);
-    const window = this.window;
-    if (!item || !window) return;
+    if (!item || !this.window) return;
     /** One more menu open, and how it is told it has gone: once. */
     const opened = () => {
       this.menusOpen += 1;
@@ -237,9 +248,54 @@ export class EdgeTray {
         this.menusOpen = Math.max(this.menusOpen - 1, 0);
       };
     };
+    // Counted as open while the recipes are asked for, so the tray stays.
     const closed = opened();
+    const recipesFor = this.deps.recipesFor;
+    if (!recipesFor || item.missing) {
+      this.showMenu(id, edgeTrayMenu(item), opened, closed);
+      return;
+    }
+    // A core that doesn't answer in time leaves the menu without recipes,
+    // rather than the tray held open for good.
+    let stop = () => {};
+    const late = new Promise<TrayRecipe[]>((resolve) => {
+      stop = this.later(() => resolve([]), RECIPES_WAIT_MS);
+    });
+    Promise.race([recipesFor(item.name), late])
+      .catch((error: unknown) => {
+        console.warn('[launcher] The tray’s recipes couldn’t be read:', error);
+        return [];
+      })
+      .then((recipes) => {
+        stop();
+        // What is shown is of the tray as it is now: the row, or the tray,
+        // may have gone meanwhile.
+        const now = this.state.items.find((held) => held.id === id);
+        if (!now || !this.shown) return closed();
+        this.showMenu(id, edgeTrayMenu(now, recipes), opened, closed);
+      })
+      .catch((error: unknown) => {
+        closed();
+        console.warn('[launcher] The tray’s menu couldn’t be shown:', error);
+      });
+  }
+
+  /** Shows a row's menu, and does what is picked from it. */
+  private showMenu(
+    id: string,
+    choices: EdgeTrayChoice[],
+    opened: () => () => void,
+    closed: () => void,
+  ): void {
+    const window = this.window;
+    if (!window) return closed();
+    const offered = new Set(
+      choices.flatMap((choice) =>
+        (choice.submenu ?? []).map((one) => recipeOfChoice(one.id)),
+      ),
+    );
     window.menu(
-      edgeTrayMenu(item),
+      choices,
       (choice) => {
         // What was picked is of the tray as it is now: the row may have
         // gone while the menu was open.
@@ -264,6 +320,12 @@ export class EdgeTray {
         const toolId = toolOfChoice(choice);
         if (toolId && now.sendTo?.some((tool) => tool.id === toolId)) {
           this.deps.send([id], toolId);
+          return;
+        }
+        // Only a recipe the menu offered, on a file that can be found.
+        const recipeId = recipeOfChoice(choice);
+        if (recipeId && offered.has(recipeId) && here) {
+          this.deps.runRecipe?.([id], recipeId);
         }
       },
       closed,

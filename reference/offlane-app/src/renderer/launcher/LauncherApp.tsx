@@ -25,6 +25,13 @@ import type { NumberStyle } from 'offlane-core/shared/launcher/calc/numbers';
 import type { Rates } from 'offlane-core/shared/launcher/calc/rates';
 import { CALC_ANSWER_ID } from 'offlane-core/shared/launcher/calc/types';
 import {
+  dialFace,
+  dialKey,
+  type DialHold,
+  footerCommand,
+  runStop,
+} from '../../shared/launcher/dialRow';
+import {
   orderActions,
   secondaryOf,
 } from 'offlane-core/shared/launcher/commands';
@@ -86,6 +93,12 @@ import {
 } from 'offlane-core/shared/launcher/quickJobs';
 import { CommandHold, rowOfKey } from '../../shared/launcher/commandHold';
 import { hideDelay, LaterHide } from '../../shared/launcher/laterHide';
+import {
+  type HeldPlace,
+  holdAfterRerank,
+  holdsPlace,
+  keptScroll,
+} from '../../shared/launcher/rerankHold';
 import type { FormAnswer } from '../../shared/launcher/formRules';
 import {
   extendTicks,
@@ -114,14 +127,16 @@ import {
   accessKeyChoice,
   afterFileAccess,
   emptyLine,
+  fieldTakesKeys,
   filesHeading,
+  type KeptOpenEvent,
   searchSections,
+  waitKeptOpen,
 } from '../../shared/launcher/filesView';
 import { TAGGED_HEADING, taggedRows } from '../../shared/launcher/tagged';
 import { undoKeyIsLaunchers } from '../../shared/launcher/undoKey';
 import {
   firstChoice,
-  fitsTool,
   type ToolFirst,
   toolFirstStep,
   toolFirstVerb,
@@ -139,12 +154,22 @@ import type {
   Walkthrough,
 } from 'offlane-core/shared/launcher/walkthrough';
 import { walkPlace } from '../../shared/launcher/walkthrough';
+import {
+  type ListShowing,
+  preparingRow,
+  searchesOnChange,
+} from '../../shared/launcher/preparing';
 import { MapPin, Search } from '../components/icons';
 import { useLauncherCoreAway } from '../coreState';
+import { isProcessItemId } from 'offlane-core/shared/launcher/processRows';
 import { ActionPanel } from './ActionPanel';
+import { ConfirmDialog } from './ConfirmDialog';
+import { DELETE_ALL_ID, keptRowOf } from '../../shared/capture/keptList';
 import { FileAccess } from './FileAccess';
 import { Footer } from './Footer';
 import { HeldChip } from './HeldChip';
+import { ListNotes } from './ListNotes';
+import { PreparingRow } from './PreparingRow';
 import { ToolChip } from './ToolChip';
 import { useDrop } from './useDrop';
 import { focusedJob, focusJobs, JobCards } from './JobCards';
@@ -164,6 +189,7 @@ import {
   type CantRunTools,
   featuredToolItems,
   finderItems,
+  fitsToolFirst,
   listedToolItems,
   toolKindsOf,
   toolLaunches,
@@ -174,6 +200,8 @@ import { ResultList, RESULTS_ID, resultId } from './ResultList';
 import {
   type Learnt,
   MAX_RESULTS,
+  type ShowAnswers,
+  showPaints,
   useMainResults,
   useSearch,
   useSuggestions,
@@ -349,10 +377,27 @@ export function LauncherApp() {
   const [focusJob, setFocusJob] = useState<string | null>(null);
   /** The destructive action awaiting its second ↵ in the ⌘K panel. */
   const [confirming, setConfirming] = useState<ActionId | null>(null);
+  /** What a row of the list of captures asks in a dialog before it is
+   *  done: the row, the action and the question main sent. */
+  const [asking, setAsking] = useState<{
+    item: LauncherItem;
+    action: ActionId;
+    question: string;
+  } | null>(null);
   /** A short note of what an action did, shown in the footer for a moment. */
   const [toast, setToast] = useState<string | null>(null);
+  // The stop a row's dial was moved to, kept while the same text is typed.
+  const [dialHold, setDialHold] = useState<DialHold | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  /** After Reset Ranking, Pin, Unpin or Hide: the place the selection keeps
+   *  in the re-ranked list, until the next key or click. */
+  const [place, setPlace] = useState<HeldPlace | null>(null);
+  /** The list's scroll while it keeps its place, as the person left it. */
+  const heldTop = useRef(0);
+  /** The selected row's place as last drawn, for an answer that comes
+   *  after the person has moved on. */
+  const selectedPlace = useRef(0);
   /** The buttons of the view that asks for access to files, when shown. */
   const accessButtons = useRef<HTMLDivElement>(null);
   /** Hides the panel once a note has been seen; called off by a key or
@@ -392,8 +437,24 @@ export function LauncherApp() {
     ],
   );
   /** Rises to search again for the same query: the file index has just
-   *  started, or the view that asks for access to files has changed. */
+   *  started, the view that asks for access to files has changed, or the
+   *  core says the index's count has. */
   const [searchAgain, setSearchAgain] = useState(0);
+  /** The show under way, by main's number for it: each searches afresh. */
+  const [showSeq, setShowSeq] = useState(0);
+  /** What the show waits for before its first frame is reported. */
+  const paints = useRef(showPaints()).current;
+  /** The show whose state and rows are both in, for its frame. */
+  const [drawnShow, setDrawnShow] = useState<number | null>(null);
+  const showAnswers = useMemo<ShowAnswers>(
+    () => ({
+      current: () => paints.current(),
+      answered: (seq) => {
+        if (paints.got(seq, 'answer')) setDrawnShow(seq);
+      },
+    }),
+    [paints],
+  );
   // Apps, which only main knows, ranked there and merged in by score, and
   // System Settings' options that match; in the files view, the files,
   // which the main results never list.
@@ -404,6 +465,8 @@ export function LauncherApp() {
     clips,
     fallbacks: scriptFallbacks,
     settings: settingOptions,
+    phrase,
+    preparing,
     // Nothing is searched for while something is held: only what can be
     // done with it is listed.
   } = useMainResults(
@@ -413,6 +476,8 @@ export function LauncherApp() {
     // For a tool picked first, only the files it takes.
     !attached ? toolFirst?.kinds : undefined,
     searchAgain,
+    showSeq,
+    showAnswers,
   );
   // "o gif" searches only outputs for "gif"; and so on.
   const { scope, text } = parseScope(query, { clipboard: clipboardOn });
@@ -532,11 +597,62 @@ export function LauncherApp() {
   });
   // What they can be dropped on, where that is known before they are.
   const dragKinds = view ? null : (dragging?.kinds ?? null);
+  const dragNames = dragging?.names ?? null;
   const dropItems = useMemo(
     () =>
-      dragKinds ? toolsForDrag(dragKinds, enabledExternal, readyTools) : [],
-    [dragKinds, enabledExternal, readyTools],
+      dragKinds
+        ? toolsForDrag(dragKinds, dragNames, enabledExternal, readyTools)
+        : [],
+    [dragKinds, dragNames, enabledExternal, readyTools],
   );
+  // While the file index looks, "Preparing Offlane…" first, above the main
+  // results only: outside the rows, so it is never chosen.
+  const showing: ListShowing = {
+    scope,
+    held: attached !== null,
+    toolFirst: toolFirst !== null,
+    view: !!view,
+    dropping: dropItems.length > 0,
+  };
+  const preparingNow = preparingRow(preparing, showing);
+  const showingNow = useRef(showing);
+  showingNow.current = showing;
+  // The line above the files view, when it is drawn: while the first look
+  // runs, how far it is, which the files view follows as main results do.
+  const filesNote = files.note && (!attached || adding) ? files.note : null;
+  const filesNoteNow = useRef(filesNote);
+  filesNoteNow.current = filesNote;
+  // Whether the panel shows, so that a hidden one isn't searched again.
+  const panelShown = useRef(false);
+  // The core says the settings changed, the index's count among them: the
+  // main results are searched again, for the line's count, or for it to go;
+  // and so is the files view while it says how far the first look is.
+  useEffect(() => {
+    const stopShown = window.launcher.onShown(() => {
+      panelShown.current = true;
+    });
+    const stopHiding = window.launcher.onWillHide(() => {
+      panelShown.current = false;
+      // A dial's stop was chosen for this show only.
+      setDialHold(null);
+    });
+    const stopChanged = window.launcher.onPreparingChanged(() => {
+      if (
+        searchesOnChange(
+          panelShown.current,
+          showingNow.current,
+          filesNoteNow.current ?? undefined,
+        )
+      ) {
+        setSearchAgain((count) => count + 1);
+      }
+    });
+    return () => {
+      stopShown();
+      stopHiding();
+      stopChanged();
+    };
+  }, []);
   // With files attached, the tools that take them. Otherwise a copied link
   // goes before the suggestions.
   const listed = useMemo(() => {
@@ -558,7 +674,8 @@ export function LauncherApp() {
     // For a tool picked first: what Offlane made lately, then files found,
     // only those it takes.
     if (toolFirst) {
-      const fits = (item: LauncherItem) => fitsTool(item, toolFirst.kinds);
+      const fits = (item: LauncherItem) =>
+        fitsToolFirst(item, toolFirst.toolId, toolFirst.kinds);
       return [
         { heading: 'Recent Outputs', items: outputs.filter(fits) },
         { heading: 'Files', items: files.items.filter(fits) },
@@ -610,6 +727,9 @@ export function LauncherApp() {
     return searching
       ? searchSections({
           allow,
+          // A quicklink's alias typed whole is what was meant, as in the
+          // core: no phrase rows above it.
+          phrase: alias ? null : phrase,
           timer: timer ? newTimerItem(timer) : null,
           calc: calc
             ? answerItem(calc, numberStyle ?? separatorsOf(locale))
@@ -621,6 +741,7 @@ export function LauncherApp() {
             noMatchRows,
           ),
           text,
+          keep: named[0]?.id,
         })
       : [
           // What was just made, first: the newest is selected, until seen.
@@ -677,6 +798,7 @@ export function LauncherApp() {
     finished,
     scriptFallbacks,
     settingOptions,
+    phrase,
     clipboardOn,
     noMatchRows,
   ]);
@@ -759,8 +881,12 @@ export function LauncherApp() {
   // the selection to another item.
   // With none chosen, the first; but a run that ended a while ago, already
   // seen, doesn't take it.
-  const chosenRow =
-    choosing && selectedId === null
+  // After a re-rank in place, by place instead: the row now where the
+  // selected one was, so nothing the person was looking at moves.
+  const holding = place && !view && place.query === query ? place : null;
+  const chosenRow = holding
+    ? holdAfterRerank(holding.index, rows)
+    : choosing && selectedId === null
       ? firstChoice(rows, choosing)
       : rows.findIndex((item) => item.id === selectedId);
   const selected =
@@ -773,8 +899,38 @@ export function LauncherApp() {
             : rows,
         )
       : chosenRow;
-  const select = (index: number) => setSelectedId(rows[index]?.id ?? null);
+  const select = (index: number) => {
+    setPlace(null);
+    setSelectedId(rows[index]?.id ?? null);
+  };
   selectedItem.current = rows[selected]?.id ?? null;
+  selectedPlace.current = selected;
+  /** Ends the place kept after a re-rank: from here the selection follows
+   *  its item again, starting from the row it is on now. */
+  const keepPlaceNoMore = () => {
+    if (!holding) return;
+    setPlace(null);
+    setSelectedId(selectedItem.current);
+  };
+  /** Keeps the list where it is while the re-ranked answer comes: where
+   *  it is now, not where it was when the action was asked for. A place
+   *  kept for the text then lapses if something else has been typed. */
+  const holdPlace = () => {
+    heldTop.current = listRef.current?.scrollTop ?? 0;
+    setPlace({ index: selectedPlace.current, query });
+  };
+
+  // While the list keeps its place, every new answer leaves the scroll as
+  // the person left it, only shortened to fit, before it is drawn.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!holding || !list) return;
+    list.scrollTop = keptScroll(
+      heldTop.current,
+      list.scrollHeight,
+      list.clientHeight,
+    );
+  }, [holding, rows]);
 
   // ↵ pressed while what was typed was being read: done now, on what is
   // selected, if the text is as it was.
@@ -791,8 +947,11 @@ export function LauncherApp() {
   }, [typedNow]);
 
   // At the first row, the list shows its heading too.
+  // Not while the list keeps its place after a re-rank.
   useEffect(() => {
-    if (selected === 0) listRef.current?.scrollTo({ top: 0 });
+    if (selected === 0 && !holding) listRef.current?.scrollTo({ top: 0 });
+    // Only as the selection or the text changes, as before.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, query]);
 
   /** What comes of something done: a view, or a note of it. */
@@ -893,8 +1052,10 @@ export function LauncherApp() {
     // Filled with what follows its alias; only the alias is learnt from.
     const fromAlias =
       !view && alias && quicklinkIdOf(item.id) === alias.link.id ? alias : null;
-    // Asked for twice: the ⌘K panel stays for the second ↵.
-    if (!ASKS_TWICE.includes(chosen)) setActionPanel(null);
+    // Asked for twice: the ⌘K panel stays for the second ↵. Anything done to
+    // a process may be, so it stays until what came of it is known.
+    const stays = ASKS_TWICE.includes(chosen) || isProcessItemId(item.id);
+    if (!stays) setActionPanel(null);
     // What was typed to find it, for ↑ another time.
     if (!view && !attached && typed.trim() && query.trim()) {
       window.launcher.searched(query);
@@ -909,9 +1070,13 @@ export function LauncherApp() {
         ...((chosen === 'open-in-tool' || chosen === 'quick-run') && {
           toolId,
         }),
-        ...(chosen === 'quick-run' && choice && { choice }),
+        // A capture's Run Recipe names its recipe the same way.
+        ...((chosen === 'quick-run' || keptRowOf(item.id) !== null) &&
+          choice && { choice }),
         ...(index !== undefined && { index }),
         ...(item.id === CALC_ANSWER_ID && calc && { calc }),
+        // A dial's row runs at the stop it shows.
+        ...(item.dial && { stop: runStop(item, dialHold, query) }),
       })
       .then((result) => {
         // A run of what was held has let it go: what was typed to find the
@@ -932,12 +1097,30 @@ export function LauncherApp() {
         if (chosen === 'hide-item' && result.kind === 'done' && result.toast) {
           lastHide.current = Date.now();
         }
+        // Re-ranked with the panel open: the list stays where it is.
+        if (!view && holdsPlace(chosen, result)) holdPlace();
+        // A capture kept is asked about once, in a dialog, rather than by
+        // ↵ again: the second ask is the dialog's button.
+        if (
+          result.kind === 'done' &&
+          result.confirm &&
+          chosen === 'delete' &&
+          keptRowOf(item.id) !== null
+        ) {
+          setActionPanel(null);
+          setConfirming(null);
+          setAsking({ item, action: chosen, question: result.toast ?? '' });
+          return;
+        }
         if (result.kind === 'done' && result.confirm) {
           setConfirming(chosen);
           // From its row: said in the footer.
           if (result.toast) setToast(result.toast);
           // Where the second ↵ goes, with ⌘K closed.
-          if (chosen === 'run' || chosen === 'run-script' || chosen === 'do')
+          if (
+            !(stays && actionPanel) &&
+            (chosen === 'run' || chosen === 'run-script' || chosen === 'do')
+          )
             inputRef.current?.focus();
         } else settle(result);
       })
@@ -973,7 +1156,8 @@ export function LauncherApp() {
       .undo()
       .then((said) => {
         setToast(said);
-        // What came back is listed again.
+        // What came back is listed again, with the list where it is.
+        if (!view) holdPlace();
         void refreshState();
       })
       .catch((error) => {
@@ -1069,11 +1253,55 @@ export function LauncherApp() {
     }
   };
 
+  /** Whether Kept Open is on only because Allow Full Disk Access turned it
+   *  on for the wait, and so is turned off again as the wait ends. */
+  const keptByWait = useRef(false);
+  const keptForWait = useRef((event: KeptOpenEvent) => {
+    const next = waitKeptOpen(keptByWait.current, event);
+    keptByWait.current = next.byWait;
+    if (next.turnOff) window.launcher.keepOpen(false);
+  }).current;
+  // Turned off by the person, or as the panel hid: no longer the wait's.
+  useEffect(() => {
+    keptForWait({ kind: 'keptOpen', on: keptOpen });
+  }, [keptOpen, keptForWait]);
+  const keptOpenNow = useRef(keptOpen);
+  keptOpenNow.current = keptOpen;
+  // The view that asks for access closed, by an answer or by the person
+  // leaving it: the keys go back to the search field, from a button that
+  // may be gone, and Kept Open goes if the wait turned it on.
+  const accessShown = accessView !== null;
+  const accessShownBefore = useRef(accessShown);
+  useEffect(() => {
+    const before = accessShownBefore.current;
+    accessShownBefore.current = accessShown;
+    if (before && !accessShown) keptForWait({ kind: 'closed' });
+    if (fieldTakesKeys({ before, now: accessShown }, false)) {
+      inputRef.current?.focus();
+    }
+  }, [accessShown, keptForWait]);
+
   /** What a choice in the access view, or the end of the core's wait for
    *  access, leads to: the files view searched again, or back to the main
-   *  results (from adding files to what is held, back to what is held). */
-  const accessAnswered = useRef<(answer: FileAccessAnswer) => void>(() => {});
-  accessAnswered.current = (answer) => {
+   *  results (from adding files to what is held, back to what is held).
+   *  Either way the keys are the search field's again. */
+  const accessAnswered = useRef<
+    (
+      answer: FileAccessAnswer,
+      chose?: { choice: FileAccessChoice; keptBefore: boolean },
+    ) => void
+  >(() => {});
+  accessAnswered.current = (answer, chose) => {
+    keptForWait({
+      kind: 'answer',
+      choice: chose?.choice ?? null,
+      keptBefore: chose?.keptBefore ?? keptOpenNow.current,
+      answer,
+    });
+    // Answered: the keys go back to the search field, whatever comes next.
+    if (fieldTakesKeys({ before: accessShown, now: accessShown }, true)) {
+      inputRef.current?.focus();
+    }
     const next = afterFileAccess(answer, query, clipboardOn);
     if (next.kind === 'search') {
       setSearchAgain((count) => count + 1);
@@ -1082,13 +1310,15 @@ export function LauncherApp() {
     if (attached && adding) toggleAdding();
     else setQuery(next.query);
     setSelectedId(null);
-    inputRef.current?.focus();
   };
-  const chooseAccess = (choice: FileAccessChoice) =>
-    window.launcher
+  const chooseAccess = (choice: FileAccessChoice) => {
+    // Whether the person had Kept Open on before Allow turns it on.
+    const keptBefore = keptOpenNow.current;
+    return window.launcher
       .fileAccess(choice)
-      .then((answer) => accessAnswered.current(answer))
+      .then((answer) => accessAnswered.current(answer, { choice, keptBefore }))
       .catch(failed('answering the access view'));
+  };
   // The core's wait for Full Disk Access ended by itself.
   useEffect(
     () =>
@@ -1189,7 +1419,9 @@ export function LauncherApp() {
   ) => {
     const tool = toolFirstRef.current;
     if (!tool || picking.current) return;
-    const these = chosen.filter((item) => fitsTool(item, tool.kinds));
+    const these = chosen.filter((item) =>
+      fitsToolFirst(item, tool.toolId, tool.kinds),
+    );
     if (these.length === 0) return;
     picking.current = true;
     const typed = query;
@@ -1353,10 +1585,15 @@ export function LauncherApp() {
         setHints(state.hints);
         setWalkthrough(state.walkthrough);
         setConfirmTime(state.confirmMs);
-        setLearnt({
-          frecency: state.frecency,
-          affinity: state.affinity,
-          aliases: state.aliases,
+        // Kept as it is while it says the same: a new one would search
+        // again, after the show's own search.
+        setLearnt((known) => {
+          const next = {
+            frecency: state.frecency,
+            affinity: state.affinity,
+            aliases: state.aliases,
+          };
+          return JSON.stringify(known) === JSON.stringify(next) ? known : next;
         });
       })
       .catch((error) => console.error('[launcher] state failed:', error));
@@ -1398,26 +1635,45 @@ export function LauncherApp() {
     const refresh = refreshState;
     void refresh();
     return window.launcher.onShown((shown) => {
+      // The show's first rows are timed from here, when the trace is on.
+      launcherTrace().shown();
+      // What it is revealed with: what main knows now, and the rows found
+      // for it, asked for side by side from here.
+      paints.shown(shown.seq);
       // Drawn as main has sized the panel, from the first frame. And with
       // what it had as it hid only if the core kept its place: otherwise
       // what was typed and the views go now, before anything is seen.
       flushSync(() => {
         setInterfaceSize(shown.interfaceSize);
         setSlimStart(shown.slimStart);
+        // A place kept after a re-rank doesn't outlast the panel.
+        setPlace(null);
+        setShowSeq(shown.seq);
         if (shown.kept) return;
         setQuery('');
         setSelectedId(null);
         clearViews();
       });
       // Showing: the cursor goes to the search box. Main keeps the panel
-      // transparent until a fresh frame is drawn, then reveals it. What
-      // was typed before is selected, so typing starts afresh.
+      // transparent until this show's rows are drawn, then reveals it.
+      // What was typed before is selected, so typing starts afresh.
       inputRef.current?.focus();
       if (shown.kept) inputRef.current?.select();
-      afterPaint(() => window.launcher.painted());
-      void refresh();
+      void refresh()
+        .then(() => {
+          if (paints.got(shown.seq, 'state')) setDrawnShow(shown.seq);
+        })
+        .catch((error) => console.error('[launcher] show failed:', error));
     });
-  }, [clearViews]);
+  }, [clearViews, paints]);
+
+  // The show's state and rows are in and rendered: once they are drawn,
+  // main reveals the panel. A frame for a show that has since passed is
+  // ignored there.
+  useEffect(() => {
+    if (drawnShow === null) return;
+    afterPaint(() => window.launcher.painted(drawnShow));
+  }, [drawnShow]);
 
   // A copied link follows just after showing, usually before it is seen;
   // Finder's selection a moment later.
@@ -1551,6 +1807,7 @@ export function LauncherApp() {
           setSelectedId(null);
           setActionPanel(null);
           setConfirming(null);
+          setAsking(null);
           setCopiedHost(null);
           setCopied(null);
           setKeptOpen(false);
@@ -1784,6 +2041,9 @@ export function LauncherApp() {
                 // Keys that build a character in an input method (Japanese,
                 // Chinese) belong to it, not to the list.
                 if (event.nativeEvent.isComposing) return;
+                // Any key ends the place kept after a re-rank: the arrows
+                // move on from the row it is on, as they did before.
+                keepPlaceNoMore();
                 // The view that asks for access to files: ↵ and Esc press
                 // the buttons that say so, and ⇥ goes to the buttons.
                 if (accessView) {
@@ -1836,6 +2096,20 @@ export function LauncherApp() {
                     : keyedAction(event, item);
                 const commandOnly =
                   event.metaKey && !event.ctrlKey && !event.altKey;
+                // Where ← or → moves the selected row's dial, if they do.
+                const dialMoved = view
+                  ? null
+                  : dialKey(
+                      event,
+                      {
+                        length: event.currentTarget.value.length,
+                        selectionStart: event.currentTarget.selectionStart ?? 0,
+                        selectionEnd: event.currentTarget.selectionEnd ?? 0,
+                      },
+                      item,
+                      dialHold,
+                      query,
+                    );
                 if (
                   step < 0 &&
                   selected === 0 &&
@@ -1860,6 +2134,11 @@ export function LauncherApp() {
                   event.preventDefault();
                   if (rows.length > 0)
                     select(movedIndex(move, selected, rows.length));
+                } else if (dialMoved) {
+                  // ← and → move the selected row's dial, when nothing
+                  // after the phrase could need the caret.
+                  event.preventDefault();
+                  setDialHold(dialMoved);
                 } else if (
                   (event.key === 'ArrowDown' || event.key === 'ArrowUp') &&
                   event.shiftKey &&
@@ -2142,12 +2421,33 @@ export function LauncherApp() {
               onAbove={() => jobs.length > 0 && focusJobs()}
             />
           )}
+          {/* What the core says of what is listed, above it, so it is seen
+          with a full list. */}
+          {!slim && (
+            <ListNotes
+              notes={[
+                filesNote,
+                typedNow?.note,
+                !adding ? attached?.note : undefined,
+              ].filter((note): note is string => !!note)}
+            />
+          )}
           {/* The list runs on under the bar, fading out; a selected row always
           stops clear of it. Slim, there is neither list nor bar. */}
           <div
             ref={listRef}
             hidden={slim}
-            className={`min-h-0 flex-1 scroll-pb-14 overflow-y-auto overscroll-none mask-b-from-85% pb-14 ${dragging && dropItems.length === 0 ? 'opacity-40' : coreAway ? 'opacity-50' : ''}`}
+            // While it keeps its place after a re-rank, where the person
+            // scrolls it to is the place kept; and the browser mustn't
+            // scroll it to follow a row that moved.
+            onScroll={
+              holding
+                ? (event) => {
+                    heldTop.current = event.currentTarget.scrollTop;
+                  }
+                : undefined
+            }
+            className={`min-h-0 flex-1 scroll-pb-14 overflow-y-auto overscroll-none mask-b-from-85% pb-14 ${holding ? '[overflow-anchor:none]' : ''} ${dragging && dropItems.length === 0 ? 'opacity-40' : coreAway ? 'opacity-50' : ''}`}
           >
             {accessView && dropItems.length === 0 && (
               <FileAccess
@@ -2160,6 +2460,7 @@ export function LauncherApp() {
                 }}
               />
             )}
+            {preparingNow && <PreparingRow row={preparingNow} />}
             <ResultList
               sections={
                 dropItems.length > 0
@@ -2178,22 +2479,13 @@ export function LauncherApp() {
               onSelect={select}
               onToggle={(item) => setTicks((now) => toggleTick(now, item))}
               onRun={(item) => run(item)}
+              follow={!holding}
+              dialOf={(item) => dialFace(item, dialHold, query)}
+              onDial={(item, index, at) => {
+                select(index);
+                setDialHold({ query, itemId: item.id, at });
+              }}
             />
-            {files.note && (!attached || adding) && (
-              <p className="px-4 pt-1 pb-3 text-launcher-small text-launcher-soft">
-                {files.note}
-              </p>
-            )}
-            {typedNow?.note && (
-              <p className="px-4 pt-1 pb-3 text-launcher-small text-launcher-soft">
-                {typedNow.note}
-              </p>
-            )}
-            {attached?.note && !adding && (
-              <p className="px-4 pt-1 pb-3 text-launcher-small text-launcher-soft">
-                {attached.note}
-              </p>
-            )}
             {toolFirst && !attached && !searching && rows.length === 0 && (
               <p className="pt-3 pb-6 text-center text-launcher-body font-medium text-launcher-soft">
                 Type part of a file’s name
@@ -2218,6 +2510,7 @@ export function LauncherApp() {
           {!dragging && !slim && (
             <Footer
               item={rows[selected]}
+              command={footerCommand(rows[selected], dialHold, query)}
               toast={coreAway ?? toast}
               frontApp={frontApp}
               ticked={tickedInOrder(ticks, rows).length}
@@ -2274,6 +2567,22 @@ export function LauncherApp() {
           onClose={() => {
             setActionPanel(null);
             setConfirming(null);
+            inputRef.current?.focus();
+          }}
+        />
+      )}
+      {asking && (
+        <ConfirmDialog
+          question={asking.question}
+          confirm={asking.item.id === DELETE_ALL_ID ? 'Delete All' : 'Delete'}
+          onConfirm={() => {
+            setAsking(null);
+            run(asking.item, asking.action);
+          }}
+          onCancel={() => {
+            setAsking(null);
+            // Main drops the question too, so a later delete asks again.
+            run(asking.item, 'dismiss');
             inputRef.current?.focus();
           }}
         />

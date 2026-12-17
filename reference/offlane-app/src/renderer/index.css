@@ -127,6 +127,17 @@
   }
 }
 
+/* A link inside the app shows the arrow, like the rest of a Mac window;
+   only a link to a web page keeps the pointing hand. Chromium's own
+   stylesheet gives every link the hand, and a link's insides inherit it,
+   so this undoes it for links that stay in the app. It is in the base
+   layer, so a class on a link still wins. */
+@layer base {
+  a:any-link:not([href^='http:']):not([href^='https:']):not([href^='mailto:']) {
+    cursor: default;
+  }
+}
+
 html,
 body,
 #root {

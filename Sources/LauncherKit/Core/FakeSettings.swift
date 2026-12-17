@@ -66,7 +66,7 @@ extension FakeScenario {
             gridRows: 4,
             installFromDiskImages: false,
             menuBarGauges: [],
-            systemAlerts: Contract.AlertSettings(disk: true, battery: true, cpu: true),
+            systemAlerts: Contract.AlertSettings2(disk: true, battery: true, cpu: true),
             closeLastWindowQuits: false,
             lastWindowKeep: [],
             dismissNotifications: false,

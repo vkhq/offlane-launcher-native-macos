@@ -15,13 +15,14 @@ import {
   type HeldRow,
   heldRowId,
 } from './held';
-import { type Launch, runs } from './launch';
+import { type Launch, type NextStep, runs, sameStep } from './launch';
 
 /** The most rows offered for tools before anything is typed: the rest are
  *  found by typing. */
 export const MAX_ROWS = 12;
 
-/** The most choices of one tool before anything is typed. */
+/** The most choices of one tool before anything is typed, besides the
+ *  one it leads with (see Launch.lead). */
 export const MAX_CHOICES = 2;
 
 /** The order tools are offered in for a kind of file, before use has
@@ -64,6 +65,8 @@ export const KIND_ORDER: Readonly<Record<FileKind, readonly string[]>> = {
     'remove-password',
     'organize-pdf',
   ],
+  // No tool of its own yet: those that take any file follow, by name.
+  document: [],
   file: [],
 };
 
@@ -137,6 +140,9 @@ export interface HeldRowsInput {
   used?: Readonly<Record<string, number>>;
   /** What was done last to a file of this kind, the same way. */
   last?: string;
+  /** What the run that made the files offers next (see Launch.next):
+   *  before anything else, in this order. */
+  first?: readonly NextStep[];
   /** What is known of each file so far: at least its name. */
   facts?: readonly HeldFacts[];
   /** What a tool's row says it will do: "quality 80". */
@@ -154,18 +160,24 @@ export interface HeldRowsInput {
 /** A row being built, with what decides whether it is shown before typing. */
 interface Draft {
   row: HeldRow;
-  /** 1: each tool's first row; 2: second choices; 3: a choice tool's row
-   *  that opens it; never: only once something is typed. */
+  /** 1: each tool's first row, and the choice it leads with; 2: second
+   *  choices; 3: a choice tool's row that opens it; never: only once
+   *  something is typed. */
   phase: 1 | 2 | 3 | 'typed';
 }
 
-/** The tools in the order they are offered: the one used last for this
- *  kind, then Merge for several files, then what was used most for this
- *  kind, then the order set for it, then by name. */
+/** The tools in the order they are offered: those the run that made the
+ *  files offers next, then the one used last for this kind, then Merge
+ *  for several files, then what was used most for this kind, then the
+ *  order set for it, then by name. */
 export function orderTools(
   tools: readonly ToolInfo[],
-  { kind, count, launchOf, used = {}, last }: HeldRowsInput,
+  { kind, count, launchOf, used = {}, last, first = [] }: HeldRowsInput,
 ): ToolInfo[] {
+  const offered = (id: string) => {
+    const at = first.findIndex(({ toolId }) => toolId === id);
+    return at === -1 ? first.length : at;
+  };
   const order = KIND_ORDER[kind];
   const place = (id: string) => {
     if (ANY_KIND_LAST.includes(id)) return order.length + 1;
@@ -176,6 +188,7 @@ export function orderTools(
   const joins = (id: string) => count > 1 && launchOf(id)?.kind === 'combine';
   return [...tools].sort(
     (a, b) =>
+      offered(a.id) - offered(b.id) ||
       Number(b.id === lastTool) - Number(a.id === lastTool) ||
       Number(joins(b.id)) - Number(joins(a.id)) ||
       (used[b.id] ?? 0) - (used[a.id] ?? 0) ||
@@ -200,7 +213,7 @@ export function theFiles(count: number, kind: FileKind): string {
 }
 
 /** A word naming the kind of file, at the end of an action: "Mute Video". */
-const KIND_WORD = /\s+(Videos?|Audio|Images?|PDFs?|Files?)$/;
+const KIND_WORD = /\s+(Videos?|Audio|Images?|PDFs?|Documents?|Files?)$/;
 
 /** An action without the word naming the files it is for ("Mute Video" for
  *  videos is "Mute"), but with one naming what it makes of other files
@@ -256,7 +269,15 @@ interface Scope {
  * found by typing.
  */
 export function heldRows(input: HeldRowsInput): HeldRow[] {
-  const { holdId, launchOf, detailOf, facts = [], used = {}, last } = input;
+  const {
+    holdId,
+    launchOf,
+    detailOf,
+    facts = [],
+    used = {},
+    last,
+    first = [],
+  } = input;
   const drafts: Draft[] = [];
 
   const draft = (tools: readonly ToolInfo[], scope: Scope) => {
@@ -297,7 +318,10 @@ export function heldRows(input: HeldRowsInput): HeldRow[] {
         files ? kindTitle(title, files, { choice }) : title;
       if (launch.kind === 'choice') {
         // One its name shows would change nothing isn't offered at all. The
-        // one done last, then those used most, take the first places.
+        // one offered next for what a run made, then the one done last,
+        // then those used most, take the first places.
+        const next = (id: string) =>
+          first.some((step) => sameStep(step, { toolId: tool.id, choice: id }));
         const learnt = (id: string) =>
           last === `${tool.id}:${id}`
             ? Infinity
@@ -310,7 +334,9 @@ export function heldRows(input: HeldRowsInput): HeldRow[] {
           .map((choice, place) => ({ choice, place }))
           .sort(
             (a, b) =>
-              learnt(b.choice.id) - learnt(a.choice.id) || a.place - b.place,
+              Number(next(b.choice.id)) - Number(next(a.choice.id)) ||
+              learnt(b.choice.id) - learnt(a.choice.id) ||
+              a.place - b.place,
           )
           .map(({ choice }) => choice);
         useful.forEach((choice, index) => {
@@ -322,7 +348,14 @@ export function heldRows(input: HeldRowsInput): HeldRow[] {
               title: titled(choice.title, true),
               section: 'now',
             },
-            phase: index === 0 ? 1 : index < MAX_CHOICES ? 2 : 'typed',
+            // The one it leads with is offered with its first, as each
+            // tool's first is, so what was done last never hides it.
+            phase:
+              index === 0 || choice.id === launch.lead
+                ? 1
+                : index < MAX_CHOICES
+                  ? 2
+                  : 'typed',
           });
         });
         // Its other settings, on its page: for all the files only.

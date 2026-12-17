@@ -17,6 +17,11 @@ import type {
 } from 'offlane-core/shared/launcher/types';
 import { withGauge } from '../../shared/launcher/gauges';
 import { Row, Section, softButton, Switch } from './settingsParts';
+import {
+  LAUNCHER_ACTIVITY,
+  LAUNCHER_ALERTS,
+  LAUNCHER_GAUGES,
+} from '../settings/launcher/group';
 
 /** What is said under each gauge. */
 const GAUGE_NOTES: Record<GaugeId, string> = {
@@ -58,7 +63,8 @@ export function LauncherGauges({
   return (
     <>
       <Section
-        title="Menu Bar Gauges"
+        title={LAUNCHER_GAUGES.name}
+        anchor={LAUNCHER_GAUGES.id}
         detail="Each shows beside Offlane’s icon while the launcher is on."
       >
         {available.length === 0 ? (
@@ -83,7 +89,8 @@ export function LauncherGauges({
         )}
       </Section>
       <Section
-        title="Activity Board"
+        title={LAUNCHER_ACTIVITY.name}
+        anchor={LAUNCHER_ACTIVITY.id}
         detail="Graphs of the processor, memory, energy, disk and network, while the launcher is on."
       >
         <Row label="Open Activity Board" note="A gauge’s menu opens it too.">
@@ -108,7 +115,8 @@ export function LauncherGauges({
         </Row>
       </Section>
       <Section
-        title="System Alerts"
+        title={LAUNCHER_ALERTS.name}
+        anchor={LAUNCHER_ALERTS.id}
         detail="A notification as it starts, and not again until it clears."
       >
         {ALERTS.map((id) => (

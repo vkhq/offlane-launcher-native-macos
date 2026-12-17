@@ -1,5 +1,6 @@
 // The launcher's shared types, used by the main process and the launcher page.
 // No Electron, Node or React imports, since both sides load this.
+import type { SaidMoment } from '../recordings/said';
 import type { ExternalToolId } from '../externalTools';
 import type { FileKind } from '../fileKinds';
 import type { SettingValue } from '../tools';
@@ -30,10 +31,11 @@ import type { BrightnessStatus } from './brightness';
 import type { SpeakToTypeStatus } from './speakToType';
 import type { ComboShown } from '../tweaks/comboKey';
 import type { FileAccessView } from './fileAccess';
-import type { FileIndexStatus } from './fileIndex';
+import type { FileIndexStatus, PreparingItem } from './fileIndex';
 import type { InputSource } from './inputSource';
 import type { EscapeKey, InterfaceSize, ReturnAfter, ShowOn } from './panel';
 import type { Strictness } from './rank';
+import type { PhraseSection } from './systemPhrases';
 
 /** Where an item came from. */
 export type Source =
@@ -64,7 +66,24 @@ export type Source =
   | 'window-layout'
   | 'window'
   | 'travel'
-  | 'pad';
+  | 'pad'
+  | 'phrase'
+  | 'screen-code'
+  | 'qr-code'
+  | 'pad'
+  | 'reshape'
+  /** A process in one of the lists of the Mac's commands (Ports, Top),
+   *  handed out for one show of the panel under a new id. */
+  | 'process'
+  | 'recipe'
+  /** A kept project, or one of its files or links while it is open. */
+  | 'project'
+  /** A row of Quick Add's view. */
+  | 'quick-add'
+  /** A passage of Search Recordings, handed out while its view is open. */
+  | 'said'
+  /** An event of the Agenda, handed out while main has it out. */
+  | 'agenda';
 
 /** What can be done to an item: a tool opens (now, or in a background
  *  tab), a command runs, an app opens, shows in Finder, has its path
@@ -81,7 +100,11 @@ export type Source =
  *  item of the app in front used, an open window switched to, closed,
  *  minimised or moved, and any but a file can have its ranking reset. Main
  *  item of the app in front used, a journey's travel time shown, copied or
- *  opened in Maps, a Pad page opened, copied or put in the bin, and any but a file can have its ranking reset. Main
+ *  opened in Maps, a Pad page opened, copied or put in the bin, the Mac
+ *  kept awake (its screen too, or not) or let sleep again, a process
+ *  ended (asked twice), its server opened, its address or number copied,
+ *  or the Mac kept awake until it ends, and any but a
+ *  file can have its ranking reset. Main
  *  runs each by id, and refuses one the item doesn't have. */
 export type ActionId =
   | 'open'
@@ -128,6 +151,12 @@ export type ActionId =
   | 'save-elsewhere'
   | 'delete-clip'
   | 'delete-all-clips'
+  | 'pick-clip'
+  | 'paste-in-order'
+  | 'paste-together'
+  | 'reshape-clip'
+  | 'paste-reshaped'
+  | 'copy-reshaped'
   | 'insert-snippet'
   | 'copy-snippet'
   | 'edit-snippet'
@@ -172,7 +201,37 @@ export type ActionId =
   | 'open-in-maps'
   | 'open-pad-page'
   | 'copy-pad-page'
-  | 'delete-pad-page';
+  | 'delete-pad-page'
+  | 'stay-awake'
+  | 'stay-awake-screen-off'
+  | 'let-sleep'
+  | 'copy-screen-text'
+  | 'show-qr-code'
+  | 'copy-qr-code'
+  | 'save-qr-code'
+  | 'copy-qr-text'
+  | 'read-aloud'
+  | 'end-process'
+  | 'force-end-process'
+  | 'end-parent'
+  | 'open-local'
+  | 'copy-address'
+  | 'copy-free-port'
+  | 'copy-pid'
+  | 'stay-awake-until'
+  | 'switch-to-app'
+  | 'open-airplay-setting'
+  | 'open-activity-board'
+  | 'open-moment'
+  | 'leave-out'
+  | 'show-more'
+  | 'join-call'
+  | 'record-meeting'
+  | 'allow-calendar'
+  | 'tick-off'
+  | 'move-to-tomorrow'
+  | 'focus-on-this'
+  | 'allow-reminders';
 
 /** Where an action is in the ⌘K panel, in this order: what is done to the
  *  item itself, to its file, the tools it can go to, and what can't be
@@ -247,6 +306,38 @@ export interface LauncherItem {
   icon?: { type: 'cached'; key: string };
   /** What can be done to it, the first being what ↵ does. */
   actions: ActionId[];
+  /** The row is a scale with stops; ← and → move along it (dial.ts). A
+   *  face that doesn't know it shows the row's title, and ↵ runs it at
+   *  `at`. */
+  dial?: Dial;
+  /** The terminal command the row stands for, shown at the footer's left:
+   *  plain text, never run. */
+  command?: string;
+  /** What ↵ does, said in the footer in place of its first action's own
+   *  words: "Restart Finder". */
+  enter?: string;
+  /** What kind of thing the row is, said at its right in place of its
+   *  source's word: "Setting". */
+  label?: string;
+}
+
+/** One stop of a dial. */
+export interface DialStop {
+  /** Under the scale: "2h". */
+  label: string;
+  /** Large, while it is chosen: "For 2 Hours". */
+  title: string;
+  /** At the right, while it is chosen: "Until 13:35". */
+  note: string;
+  /** The terminal command the row stands for at this stop, in place of
+   *  the row's own. */
+  command?: string;
+}
+
+/** A row's scale: its stops, in order, and the one chosen to start with. */
+export interface Dial {
+  stops: DialStop[];
+  at: number;
 }
 
 /** What a side pane shows of an item: only what is seen, never more. */
@@ -277,6 +368,9 @@ export interface RunRequest {
   calc?: CalcAnswer;
   /** For a quicklink: what it is filled with, by name. */
   args?: Record<string, string>;
+  /** For a row with a dial: the stop chosen, by its place. Without it,
+   *  the dial's own `at`. */
+  stop?: number;
 }
 
 /** An item with the score it ranked by, so results ranked in main and in
@@ -317,6 +411,19 @@ export interface SearchResponse {
   /** Options inside System Settings' panes that match what was typed,
    *  best first: listed in a section of their own, after the results. */
   settings?: LauncherItem[];
+  /** The rows for a phrase that names one of the Mac's commands ("don't
+   *  sleep 2h"), in a section of their own above the results, which it
+   *  never takes the place of. */
+  phrase?: PhraseSection;
+  /** While Offlane's file index looks through the person's files for the
+   *  first time, or as they asked with Look Again: a status shown first,
+   *  above the results, in a part of its own with no heading. Titled
+   *  PREPARING_TITLE, with preparingLine(files) under it. It is no result:
+   *  it can't be selected and does nothing, so ↵, ⌘K and the arrow keys
+   *  pass over it. In main search only, with or without a query; gone as
+   *  the look ends. Asked again on `launcher:settings`, told as its count
+   *  changes. */
+  preparing?: PreparingItem;
 }
 
 /** Results that take main a while to find (files), sent as they come with
@@ -467,6 +574,11 @@ export interface LauncherState {
   rates?: Rates;
   /** Whether clipboard history is on: its command and its scope are. */
   clipboardHistory: boolean;
+  /** A command's subtitle in place of its usual one, by command id, while
+   *  how things stand is worth saying before it is run: Save to Offlane
+   *  Folder Now with no folder chosen. Left out when there is none, and a
+   *  face that doesn't know it shows the usual subtitle. */
+  commandSubtitles?: Record<string, string>;
   /** What is pinned to the empty launcher, and what is never listed. */
   pins: PinState;
   /** What ↵ does on a file found (Settings › Launcher). */
@@ -499,6 +611,10 @@ export interface LauncherState {
   /** While Combo Key runs, hotkeys made of its modifiers are shown with ✦
    *  (formatAccelerator in hotkey.ts); null while it doesn't. */
   comboKey: ComboShown | null;
+  /** System Settings' panes as this Mac has them, as rows to rank with the
+   *  rest: read from the Mac, under its own names. A page that isn't told
+   *  lists the hand-written table's (settingItems). */
+  settingPanes?: LauncherItem[];
 }
 
 /** The launcher's settings, kept in launcher.json (Settings › Launcher). */
@@ -687,8 +803,10 @@ export interface LauncherSettingsState extends LauncherSettings {
   databaseProblem?: { message: string; resets: 'all' | 'clipboard' };
   /** What macOS lets it do. */
   permissions: PermissionRow[];
-  /** Script commands: how many are listed, and why none can be, if so. */
-  scripts: { count: number; problem?: string };
+  /** Script commands: how many are listed, and why none can be, if so.
+   *  `moveOffered` while the folder the person chose could be moved into
+   *  the Offlane folder's (launcher.scripts.moveToFolder). */
+  scripts: { count: number; problem?: string; moveOffered?: boolean };
   /** Screenshot Finder: how many captures it lists, and how far reading
    *  the text in the pictures has got. All zero while it is off. */
   screenshots: {
@@ -806,4 +924,8 @@ export interface OpenRequest {
   /** The app it was opened from, which it offers to go back to once it
    *  has run: by name, or "" where that isn't known. */
   from?: string;
+  /** A recording to play from a moment, found by Search Recordings: one of
+   *  the Recordings Library's, by its id, or a transcribed file's run in
+   *  History, by the run's id. */
+  moment?: SaidMoment;
 }

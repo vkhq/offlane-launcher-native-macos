@@ -266,6 +266,9 @@ export function ActionPanel({
                           });
                           return;
                         }
+                        // Chosen too, as VoiceOver presses a row without the
+                        // pointer: the ↵ it then asks for is this row's.
+                        setMenu({ selected: index, open: false, sub: 0 });
                         // Nor is a double click a second, deliberate one.
                         if (!(action.destructive && event.detail > 1)) {
                           onRun(action);

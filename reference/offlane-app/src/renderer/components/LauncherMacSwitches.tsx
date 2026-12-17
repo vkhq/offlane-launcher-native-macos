@@ -11,6 +11,7 @@ import {
 } from '../../shared/launcher/macSwitches';
 import { Select } from './LauncherSettings';
 import { Row, softButton, Section, Switch } from './settingsParts';
+import { LAUNCHER_APPS } from '../settings/launcher/group';
 
 /**
  * Settings › Launcher › Apps and Notifications: what Settings › Tweaks
@@ -38,7 +39,8 @@ export function LauncherMacSwitches({
   const keep = state.lastWindowKeep;
   return (
     <Section
-      title="Apps and Notifications"
+      title={LAUNCHER_APPS.name}
+      anchor={LAUNCHER_APPS.id}
       detail="Close Last Window Quits is in Settings › Tweaks."
     >
       {apps && (

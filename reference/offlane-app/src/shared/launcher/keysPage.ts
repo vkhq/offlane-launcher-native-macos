@@ -124,6 +124,10 @@ export function problemLines(row: KeysRow): string[] {
 
 /** Why a row's short name and hotkey don't work as it stands, or null. */
 export function offNote(row: KeysRow): string | null {
+  // A System Settings pane or option that a macOS update took away is kept,
+  // in case a later one brings it back, so it says where it went rather
+  // than that it is gone.
+  if (row.missing) return 'Not in System Settings on this Mac.';
   if (!row.off) return null;
   if (row.kind === 'launcher') return 'The launcher is turned off.';
   return row.can.alias || row.can.hotkey

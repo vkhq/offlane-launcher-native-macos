@@ -94,8 +94,8 @@ export function createGaugeItem(
 const SAY_MS = 60_000;
 
 /** The time left of the timer that ends next, and of a work session under
- *  way, beside the menu bar icon, and the red sign while every microphone
- *  is muted. */
+ *  way, and the next event, beside the menu bar icon, and the red sign
+ *  while every microphone is muted. */
 export class TrayClock {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private said: { text: string; until: number } | null = null;
@@ -109,6 +109,9 @@ export class TrayClock {
     /** The work session under way, as the core last said it; null for
      *  none. */
     private readonly session: () => WorkSessionLine | null,
+    /** The next event and its countdown, where that line is on; null for
+     *  none. */
+    private readonly agenda: () => string | null = () => null,
   ) {}
 
   /** Says something there for a while instead. */
@@ -129,7 +132,12 @@ export class TrayClock {
     const timerEnds = this.ends();
     const session = this.session();
     const text = trayText(
-      { said: this.said?.text ?? null, session, timerEnds },
+      {
+        said: this.said?.text ?? null,
+        session,
+        timerEnds,
+        agenda: this.agenda(),
+      },
       now,
     );
     const muted = this.micsMuted();

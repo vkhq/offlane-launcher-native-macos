@@ -42,8 +42,14 @@ import type {
   FileAccessChoice,
 } from 'offlane-core/shared/launcher/fileAccess';
 import { FILE_ACCESS_IPC } from '../shared/launcher/filesView';
+import { PREPARING_IPC } from '../shared/launcher/preparing';
 import type { GridInput } from 'offlane-core/shared/windows/grid';
-import { type PageReport, TRACE_IPC, traceOn } from '../shared/launcher/trace';
+import {
+  type PageReport,
+  type ShowReport,
+  TRACE_IPC,
+  traceOn,
+} from '../shared/launcher/trace';
 import type {
   WalkStep,
   Walkthrough,
@@ -56,7 +62,20 @@ import {
   type EdgeTrayAct,
   type EdgeTrayView,
 } from '../shared/launcher/edgeTray';
+import {
+  type BarView,
+  isRecordAct,
+  RECORD_SCREEN_IPC,
+  type RecordAct,
+} from '../shared/recordScreen';
 import { OVERLAY_IPC, type OverlayView } from '../shared/launcher/overlay';
+import {
+  CAPTURE_SCREEN_IPC,
+  type CardsView,
+  type PinView,
+  type PreviewView,
+  type ScreenAct,
+} from '../shared/capture/cardScreen';
 import { PANEL_IPC, type PanelShown } from '../shared/launcher/size';
 import {
   type HotkeyAnswer,
@@ -84,13 +103,16 @@ const launcher = {
   },
   /** After will-hide: the page has cleared itself, and that is drawn. */
   ready: (): void => ipcRenderer.send(LAUNCHER_IPC.ready),
-  /** After shown: the page's first fresh frame is drawn. */
-  painted: (): void => ipcRenderer.send(LAUNCHER_IPC.painted),
+  /** After shown: the show with this number is drawn, its rows with it. */
+  painted: (seq: number): void => ipcRenderer.send(LAUNCHER_IPC.painted, seq),
   /** Whether each query's times are traced, as the app was started. */
   traceOn: traceOn(process.env),
   /** A query's times, for main to write with its own. */
   trace: (report: PageReport): void =>
     ipcRenderer.send(TRACE_IPC.report, report),
+  /** A show's times in the page, for main to write with its own. */
+  showTrace: (report: ShowReport): void =>
+    ipcRenderer.send(TRACE_IPC.show, report),
   /** Does something to an item (opens a tool, runs a command), named by
    *  its id; main checks it and does the rest. */
   run: async (request: RunRequest): Promise<RunResult> => {
@@ -145,6 +167,15 @@ const launcher = {
     const listener = (_event: unknown, answer: FileAccessAnswer) => cb(answer);
     ipcRenderer.on(FILE_ACCESS_IPC.answer, listener);
     return () => ipcRenderer.removeListener(FILE_ACCESS_IPC.answer, listener);
+  },
+  /** The launcher's settings changed, the file index's progress among
+   *  them: the main results may be searched again, for "Preparing
+   *  Offlane…". Nothing comes with it. Returns a function that stops
+   *  listening. */
+  onPreparingChanged: (cb: () => void): (() => void) => {
+    const listener = () => cb();
+    ipcRenderer.on(PREPARING_IPC.changed, listener);
+    return () => ipcRenderer.removeListener(PREPARING_IPC.changed, listener);
   },
   /** Changes to an open view; returns a function that stops listening. */
   onViewPatch: (cb: (patch: ViewPatch) => void): (() => void) => {
@@ -480,6 +511,42 @@ const launcher = {
   /** Something done to the tray's rows, by their ids. */
   edgeTrayAct: (act: EdgeTrayAct): void =>
     ipcRenderer.send(EDGE_TRAY_IPC.act, act),
+  /** For the capture cards' own window: what it shows, or null for
+   *  nothing. */
+  onCaptureCards: (cb: (view: CardsView | null) => void): (() => void) => {
+    const listener = (_event: unknown, view: CardsView | null) => cb(view);
+    ipcRenderer.on(CAPTURE_SCREEN_IPC.cards, listener);
+    return () => ipcRenderer.removeListener(CAPTURE_SCREEN_IPC.cards, listener);
+  },
+  /** For a pinned picture's own window: what it shows. */
+  onCapturePin: (cb: (view: PinView | null) => void): (() => void) => {
+    const listener = (_event: unknown, view: PinView | null) => cb(view);
+    ipcRenderer.on(CAPTURE_SCREEN_IPC.pin, listener);
+    return () => ipcRenderer.removeListener(CAPTURE_SCREEN_IPC.pin, listener);
+  },
+  /** For a scrolling capture's preview: what it shows, or null for
+   *  nothing. */
+  onCapturePreview: (cb: (view: PreviewView | null) => void): (() => void) => {
+    const listener = (_event: unknown, view: PreviewView | null) => cb(view);
+    ipcRenderer.on(CAPTURE_SCREEN_IPC.preview, listener);
+    return () =>
+      ipcRenderer.removeListener(CAPTURE_SCREEN_IPC.preview, listener);
+  },
+  /** Something done to a capture's card or pinned picture, by its id. */
+  captureAct: (act: ScreenAct): void =>
+    ipcRenderer.send(CAPTURE_SCREEN_IPC.act, act),
+  /** For a recording's bar: how the recording stands; returns a function
+   *  that stops listening. */
+  onRecordingBar: (cb: (view: BarView | null) => void): (() => void) => {
+    const listener = (_event: unknown, view: BarView | null) => cb(view);
+    ipcRenderer.on(RECORD_SCREEN_IPC.barView, listener);
+    return () =>
+      ipcRenderer.removeListener(RECORD_SCREEN_IPC.barView, listener);
+  },
+  /** Pause, Resume or Stop pressed on the bar. */
+  recordingBarAct: (act: RecordAct): void => {
+    if (isRecordAct(act)) ipcRenderer.send(RECORD_SCREEN_IPC.barAct, act);
+  },
   /** The words to show while Offlane's core is away, or null: now, and on
    *  every change. Returns a function that stops listening. */
   onCoreAway: (cb: (away: CoreAway) => void): (() => void) => {
