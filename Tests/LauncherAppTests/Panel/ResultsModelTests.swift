@@ -273,6 +273,28 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertGreaterThan(model.window.above, 0)
     }
 
+    /// The launcher's own row pictures are drawn once into bitmaps, ahead
+    /// while asked: every tile the art has, at the scale given; asked again,
+    /// the same bitmap. An app's icon and a copied sample aren't.
+    func testRowPicturesAreDrawnAheadOnce() async throws {
+        if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
+        let art = try XCTUnwrap(ArtStore.shared)
+        let cache = RowPictureCache.shared
+        cache.reset()
+        cache.warm(items: [Item(id: "app:/Applications/Safari.app", source: "app", title: "Safari")], scale: 2)
+        for _ in 0..<500 where cache.isWarming { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(cache.isWarming)
+        let tiles = art.rows.values.reduce(0) { $0 + $1.count }
+        XCTAssertEqual(cache.count, tiles)
+        let (group, rows) = try XCTUnwrap(art.rows.first)
+        let id = try XCTUnwrap(rows.keys.first)
+        let image = try XCTUnwrap(cache.image(.tile(group: group, id: id), scale: 2))
+        XCTAssertTrue(image === cache.image(.tile(group: group, id: id), scale: 2))
+        XCTAssertEqual(image.size, NSSize(width: Look.tile, height: Look.tile))
+        XCTAssertNil(cache.image(.appIcon(key: "app.icon.1"), scale: 2))
+        XCTAssertNil(cache.image(.clipSample(image: nil, colour: "#fff"), scale: 2))
+    }
+
     func testCopiedPicturesAndColours() throws {
         let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='red'/></svg>"
         let url = "data:image/svg+xml;base64," + Data(svg.utf8).base64EncodedString()

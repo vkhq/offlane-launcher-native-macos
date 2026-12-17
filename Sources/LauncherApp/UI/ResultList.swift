@@ -443,22 +443,27 @@ struct ResultRow: View {
         let picture = pictures[item.id]
             ?? ArtStore.shared.map { RowLook.picture(for: item, art: $0) }
             ?? .lineIcon(name: "File", tile: "system")
-        HStack(spacing: Look.rowGap) {
+        let subtitle = item.subtitle ?? ""
+        // The parts 12 pt apart, each gap written on the part after it, so
+        // a row without a subtitle keeps the same views (an empty one, no
+        // gap) as one with: a row whose kind changes builds nothing new.
+        HStack(spacing: 0) {
             RowPicture(picture: picture)
             title(answer: answer, leads: leads)
-            if let subtitle = item.subtitle, !subtitle.isEmpty {
-                // The subtitle gives way first (a long link stays one line).
-                line(subtitle, parts: item.calc?.subtitle)
-                    .launcherText(Look.Font.row, ink.soft)
-                    .truncationMode(leads ? .middle : .tail)
-                    .layoutPriority(0)
-            }
+            // The subtitle gives way first (a long link stays one line).
+            line(subtitle, parts: subtitle.isEmpty ? nil : item.calc?.subtitle)
+                .launcherText(Look.Font.row, ink.soft)
+                .truncationMode(leads ? .middle : .tail)
+                .padding(.leading, subtitle.isEmpty ? 0 : Look.rowGap)
+                .layoutPriority(0)
             if let alias {
                 AliasCapsule(text: alias)
                     .fixedSize()
+                    .padding(.leading, Look.rowGap)
                     .layoutPriority(2)
             }
             Spacer(minLength: 0)
+                .padding(.leading, Look.rowGap)
             // The kind, or with ⌘ held its key, in the same place (pl-3).
             ZStack(alignment: .trailing) {
                 Text(label).opacity(shortcut == nil ? 1 : 0)
@@ -468,7 +473,7 @@ struct ResultRow: View {
             .foregroundStyle(ink.soft)
             .lineLimit(1)
             .fixedSize()
-            .padding(.leading, Look.kindLeading)
+            .padding(.leading, Look.rowGap + Look.kindLeading)
             .layoutPriority(2)
         }
         .padding(.horizontal, Look.rowSide)
@@ -476,31 +481,29 @@ struct ResultRow: View {
             maxWidth: .infinity, minHeight: answer ? Look.answerHeight : Look.rowHeight,
             maxHeight: answer ? Look.answerHeight : Look.rowHeight, alignment: .leading)
         .background {
-            if active {
-                RoundedRectangle(cornerRadius: Look.rowRadius, style: .continuous)
-                    .fill(ink.active)
-            }
+            RoundedRectangle(cornerRadius: Look.rowRadius, style: .continuous)
+                .fill(active ? ink.active : Color.clear)
         }
         .opacity(item.dimmed == nil ? 1 : Look.dimmed)
         .modifier(RowAccessibility(
             speech: RowSpeech(item: item, index: index, count: count, aliases: aliases), index: index, active: active))
     }
 
-    /// The title: white (the answer in its own size). A file's name is
-    /// held to its share of the row at most; others give way.
-    @ViewBuilder
+    /// The title: white (the answer in its own size), the row's gap before
+    /// it. A file's name is held to its share of the row at most; others
+    /// give way.
     private func title(answer: Bool, leads: Bool) -> some View {
-        let text = line(item.title, parts: item.calc?.title)
+        // One chain whatever the row: a file's name capped and kept whole
+        // up to its share, any other title free (a frame with no bounds
+        // passes the proposal through), so a row whose kind changes keeps
+        // its views.
+        line(item.title, parts: item.calc?.title)
             .launcherText(answer ? Look.Font.answer : Look.Font.row, ink.ink)
             .truncationMode(leads ? .middle : .tail)
-        if leads {
-            text
-                .frame(maxWidth: Self.width * Look.titleShare, alignment: .leading)
-                .fixedSize(horizontal: true, vertical: false)
-                .layoutPriority(1)
-        } else {
-            text.layoutPriority(1)
-        }
+            .frame(maxWidth: leads ? Self.width * Look.titleShare : nil, alignment: .leading)
+            .fixedSize(horizontal: leads, vertical: false)
+            .padding(.leading, Look.rowGap)
+            .layoutPriority(1)
     }
 }
 
