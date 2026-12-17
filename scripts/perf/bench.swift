@@ -60,20 +60,28 @@ func threadTimes(_ pid: Int32) -> [UInt64: (name: String, cpu: Double)] {
         let name = withUnsafeBytes(of: info.pth_name) { raw in
             String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
         }
-        out[handle] = (name, Double(info.pth_user_time + info.pth_system_time) / 1e9)
+        let nanoseconds: UInt64 = info.pth_user_time + info.pth_system_time
+        out[handle] = (name: name, cpu: Double(nanoseconds) / 1e9)
     }
     return out
 }
 
 /// What each thread spent between two looks, biggest first.
 func threadSpend(_ before: [UInt64: (name: String, cpu: Double)], _ after: [UInt64: (name: String, cpu: Double)]) -> [[String: Any]] {
-    after.map { handle, now in
-        (name: now.name.isEmpty ? "thread \(handle)" : now.name, cpu: now.cpu - (before[handle]?.cpu ?? 0))
+    var spent: [(name: String, cpu: Double)] = []
+    for (handle, now) in after {
+        let name: String = now.name.isEmpty ? "thread \(handle)" : now.name
+        let earlier: Double = before[handle]?.cpu ?? 0
+        let cpu: Double = now.cpu - earlier
+        if cpu >= 0.01 { spent.append((name: name, cpu: cpu)) }
     }
-    .filter { $0.cpu >= 0.01 }
-    .sorted { $0.cpu > $1.cpu }
-    .prefix(12)
-    .map { ["thread": $0.name, "cpuSeconds": ($0.cpu * 1000).rounded() / 1000] }
+    spent.sort { $0.cpu > $1.cpu }
+    var out: [[String: Any]] = []
+    for thread in spent.prefix(12) {
+        let rounded: Double = (thread.cpu * 1000).rounded() / 1000
+        out.append(["thread": thread.name, "cpuSeconds": rounded])
+    }
+    return out
 }
 
 func usage(_ pid: Int32) -> Usage? {
