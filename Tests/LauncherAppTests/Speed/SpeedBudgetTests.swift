@@ -416,9 +416,8 @@ extension PanelCoreTests {
         let suggestions = { () async throws in
             self.controller.show()
             try await self.eventually("the suggestions") { self.controller.results.shown.rows.count == 181 }
-            // As a person reads them: the pictures a letter's rows need
-            // are drawn ahead meanwhile.
-            try await self.eventually("the pictures drawn ahead") { !RowPictureCache.shared.isWarming }
+            // As a person reads them (a results row is drawn ahead
+            // meanwhile).
             try await Task.sleep(for: .milliseconds(200))
             self.drawNow()
         }

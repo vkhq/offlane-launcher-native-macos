@@ -11,42 +11,82 @@ import SwiftUI
 /// 26 pt reaching 2 pt past the tile's box.
 struct RowPicture: View {
     let picture: RowLook.Picture
-    @Environment(\.displayScale) private var scale
 
-    /// One view, whatever the picture: an image (a tile and a line icon
-    /// drawn once into `RowPictureCache`, an app's or file's icon as it
-    /// comes), and a live drawing only for a copied sample or a swatch.
-    /// A row whose picture changes kind (the suggestions' to a letter's
-    /// rows) changes an image and a size, and SwiftUI builds nothing new.
+    /// One view, whatever the picture: a tile (its paint and light), its
+    /// marks, a line icon, an app's or file's icon, and a copied sample or
+    /// a swatch, each layer always there and empty where the picture has
+    /// none. A row whose picture changes kind (the suggestions' tiles to a
+    /// letter's apps) changes what the layers draw, and SwiftUI builds no
+    /// view anew.
     var body: some View {
-        let app = RowPictureCache.appKey(picture)
-        let side = app == nil ? Look.tile : Look.appIcon
+        let face = RowFace(picture)
         ZStack {
-            PictureImage(key: app, drawn: app == nil ? RowPictureCache.shared.image(picture, scale: scale) : nil)
-            if RowPictureCache.isLive(picture) { LivePicture(picture: picture) }
+            TileGround(tile: face.tile)
+            TileMarks(art: face.art)
+            LineIcon(name: face.line ?? "", size: Look.tileIcon, lineWidth: RowIconLine.width)
+            PictureImage(key: face.app)
+                .frame(width: Look.appIcon, height: Look.appIcon)
+                .padding(-Look.appIconOutset)
+            LivePicture(picture: picture)
         }
-        .frame(width: side, height: side)
-        .padding(app == nil ? 0 : -Look.appIconOutset)
+        .frame(width: Look.tile, height: Look.tile)
     }
 }
 
-/// The image of a row's picture: the cache's drawing, or the icon for
-/// `key` (an app's or file's), which it watches as `AppIcon` did: only
-/// its own key's slot, asked for while it shows.
+/// What each of `RowPicture`'s layers draws for a picture.
+struct RowFace {
+    var tile: String?
+    var art: Art.RowArt?
+    var line: String?
+    var app: String?
+
+    @MainActor
+    init(_ picture: RowLook.Picture) {
+        switch picture {
+        case .tile(let group, let id):
+            art = ArtStore.shared?.row(group, id)
+            tile = art?.tile
+        case .lineIcon(let name, let tile):
+            line = name
+            self.tile = tile
+        case .appIcon(let key):
+            app = key
+        case .clipSample, .swatch:
+            break
+        }
+    }
+}
+
+/// A tile's paint and light (`TileBackground` without its content), or
+/// nothing: the same views either way, clear where there's no tile.
+struct TileGround: View {
+    let tile: String?
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
+        let fill = tile.flatMap { TileBackground<EmptyView>.fill(ArtStore.shared?.tiles[$0]) }
+        ZStack {
+            shape.fill(fill ?? AnyShapeStyle(Color.clear))
+            TileLight(shape: shape).opacity(fill == nil ? 0 : 1)
+        }
+        .frame(width: Look.tile, height: Look.tile)
+    }
+}
+
+/// An app's or file's icon for `key`, watched as `AppIcon` does (only its
+/// own key's slot, asked for while it shows); clear without a key.
 struct PictureImage: View {
     let key: String?
-    let drawn: NSImage?
     @ObservedObject private var slot: IconSlot
 
-    init(key: String?, drawn: NSImage?) {
+    init(key: String?) {
         self.key = key
-        self.drawn = drawn
         _slot = ObservedObject(wrappedValue: key.map { IconStore.shared.slot($0) } ?? IconSlot.none)
     }
 
     var body: some View {
-        let image = drawn ?? key.flatMap { slot.image ?? IconStore.shared.fileIcon($0) }
-        Image(nsImage: image ?? RowPictureCache.blank)
+        let image = key.flatMap { slot.image ?? IconStore.shared.fileIcon($0) }
+        Image(nsImage: image ?? Self.blank)
             .resizable()
             .interpolation(.high)
             .onAppear { if let key { IconStore.shared.appeared(key) } }
@@ -56,6 +96,9 @@ struct PictureImage: View {
                 if let new { IconStore.shared.appeared(new) }
             }
     }
+
+    /// A transparent picture, for no icon (yet).
+    static let blank = NSImage(size: NSSize(width: 1, height: 1))
 }
 
 /// A copied picture's sample or a calculation's swatch, drawn live (they
@@ -72,118 +115,39 @@ struct LivePicture: View {
     }
 }
 
-/// The launcher's own row pictures (art.json's tiles, line icons on their
-/// tiles), each drawn once at a scale into a bitmap: a row shows the
-/// bitmap, so a new answer's rows draw images rather than building a
-/// tile's gradient, light and marks each time. Drawn as they are first
-/// asked for, or ahead (`warm`) while the panel waits for a key.
+/// Draws a results row once, off screen, while the suggestions show, so
+/// the first letter's rows find what they use ready: the row's fonts laid
+/// out in each of its styles, an app's icon and a tile drawn through the
+/// same views, the icon store's slot made.
 @MainActor
-final class RowPictureCache {
-    static let shared = RowPictureCache()
-    /// A transparent picture, for one not drawn (yet).
-    static let blank = NSImage(size: NSSize(width: 1, height: 1))
+enum RowWarmer {
+    private static var done: Set<CGFloat> = []
 
-    private var images: [String: NSImage] = [:]
-    /// Pictures waiting to be drawn ahead, at a scale.
-    private var queue: [(RowLook.Picture, CGFloat)] = []
-    private var warming = false
-    /// Whether warming waits (a search is under way: its answer comes
-    /// first).
-    var holds: @MainActor () -> Bool = { false }
-
-    /// The key an app's or file's icon is watched by; nil for the others.
-    static func appKey(_ picture: RowLook.Picture) -> String? {
-        if case .appIcon(let key) = picture { return key }
-        return nil
-    }
-
-    /// Whether the picture is drawn live, not from the cache.
-    static func isLive(_ picture: RowLook.Picture) -> Bool {
-        switch picture {
-        case .clipSample, .swatch: return true
-        default: return false
-        }
-    }
-
-    /// The picture drawn at `scale`; nil for one drawn live or an icon.
-    func image(_ picture: RowLook.Picture, scale: CGFloat) -> NSImage? {
-        guard let key = Self.key(picture, scale) else { return nil }
-        if let image = images[key] { return image }
-        let image = Self.draw(picture, scale: scale)
-        images[key] = image
-        return image
-    }
-
-    /// Draws ahead every picture the art has for rows and those of
-    /// `items`, a few each turn of the run loop while nothing waits, so a
-    /// first answer finds its pictures drawn.
-    func warm(items: [Item], scale: CGFloat) {
-        guard let art = ArtStore.shared else { return }
-        let wanted = items.map { RowLook.picture(for: $0, art: art) }
-            + art.rows.flatMap { group, rows in rows.keys.sorted().map { RowLook.Picture.tile(group: group, id: $0) } }
-        for picture in wanted {
-            guard let key = Self.key(picture, scale), images[key] == nil else { continue }
-            queue.append((picture, scale))
-        }
-        step()
-    }
-
-    private func step() {
-        guard !warming, !queue.isEmpty else { return }
-        warming = true
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            warming = false
-            if holds() {
-                DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(50)) { [weak self] in self?.step() }
-                return
+    static func warm(scale: CGFloat) {
+        guard !done.contains(scale), ArtStore.shared != nil else { return }
+        done.insert(scale)
+        DispatchQueue.main.async {
+            let rows = VStack(spacing: 0) {
+                ForEach(Self.samples) { item in
+                    ResultRow(item: item, index: 0, active: item.id == Self.samples[0].id, numbers: false, aliases: ["warm": "w"])
+                }
             }
-            let started = ContinuousClock.now
-            while let next = queue.first, ContinuousClock.now - started < .milliseconds(4) {
-                queue.removeFirst()
-                _ = image(next.0, scale: next.1)
-            }
-            step()
+            .frame(width: Look.panelWidth)
+            .environment(\.colorScheme, .dark)
+            let renderer = ImageRenderer(content: rows)
+            renderer.scale = scale
+            _ = renderer.cgImage
         }
     }
 
-    /// Forgets every drawing (tests).
-    func reset() {
-        images.removeAll()
-        queue.removeAll()
-    }
-
-    var count: Int { images.count }
-    /// Whether pictures are still waiting to be drawn ahead.
-    var isWarming: Bool { !queue.isEmpty }
-
-    private static func key(_ picture: RowLook.Picture, _ scale: CGFloat) -> String? {
-        switch picture {
-        case .tile(let group, let id): return "tile \(group) \(id) @\(scale)"
-        case .lineIcon(let name, let tile): return "line \(name) \(tile) @\(scale)"
-        default: return nil
-        }
-    }
-
-    /// The picture as `RowPicture` drew it live, on its 22 pt tile.
-    private static func draw(_ picture: RowLook.Picture, scale: CGFloat) -> NSImage {
-        let tile = Look.tile
-        let view: AnyView
-        switch picture {
-        case .tile(let group, let id):
-            if let art = ArtStore.shared?.row(group, id) { view = AnyView(TileView(art: art)) } else { return blank }
-        case .lineIcon(let name, let tile):
-            view = AnyView(TileBackground(tile: tile) {
-                LineIcon(name: name, size: Look.tileIcon, lineWidth: RowIconLine.width)
-            })
-        default:
-            return blank
-        }
-        let renderer = ImageRenderer(content: view.frame(width: tile, height: tile).environment(\.colorScheme, .dark))
-        renderer.scale = scale
-        renderer.isOpaque = false
-        return renderer.nsImage ?? blank
-    }
+    /// A row of each kind a first letter brings: an app (title and kind), a
+    /// file (title and its folder), a command with an alias, a link.
+    static let samples: [Item] = [
+        Item(id: "app:/System/Applications/Calculator.app", source: "app", title: "Calculator"),
+        Item(id: "file:/warm.txt", source: "file", title: "warm.txt", subtitle: "~/Documents"),
+        Item(id: "warm", source: "command", title: "Warm", subtitle: "Offlane"),
+        Item(id: "quicklink:warm", source: "quicklink", title: "Search", subtitle: "Web"),
+    ]
 }
 
 /// RowIcon's line icons: `strokeWidth={2.4}` on their 24-unit grid.
@@ -268,12 +232,13 @@ struct TileLight<S: InsettableShape>: View {
 
 /// A row picture's marks and badge, drawn as RowIcon's SVG is.
 struct TileMarks: View {
-    let art: Art.RowArt
+    /// Nil draws nothing (a row whose picture isn't a tile of the art).
+    let art: Art.RowArt?
 
     var body: some View {
         let all = ArtStore.shared
-        let cut = all?.tiles[art.tile]?.cut ?? Tokens.Color.white
-        let marks = art.marks.map { mark -> (Path, GraphicsContext.Shading, Double?) in
+        let cut = art.flatMap { all?.tiles[$0.tile]?.cut } ?? Tokens.Color.white
+        let marks = (art?.marks ?? []).map { mark -> (Path, GraphicsContext.Shading, Double?) in
             let path = ArtStore.path(mark.path)
             let shading: GraphicsContext.Shading
             switch all?.tones[mark.tone] {
@@ -284,7 +249,7 @@ struct TileMarks: View {
             return (path, shading, mark.lineWidth)
         }
         let spec = all?.badge
-        let badgePath = art.badge.flatMap { spec?.paths[$0] }.map { ArtStore.path($0) }
+        let badgePath = art?.badge.flatMap { spec?.paths[$0] }.map { ArtStore.path($0) }
         let grid = all?.tile.viewBox[2] ?? Tokens.Spacing.s5_5
         Canvas { context, size in
             context.scaleBy(x: size.width / grid, y: size.height / grid)

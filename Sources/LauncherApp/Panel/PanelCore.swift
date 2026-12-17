@@ -129,10 +129,11 @@ final class PanelCore {
         driver.onChange = { [weak self] shown in
             guard let self else { return }
             panel.results.update(shown)
-            // While the suggestions show (nothing typed), the pictures a
-            // first letter's rows will need are drawn ahead.
+            // While the suggestions show (nothing typed), a results row
+            // is drawn once off screen, so a first letter's rows find
+            // their fonts and layers ready.
             if shown.query.isEmpty, panel.isShown {
-                RowPictureCache.shared.warm(items: shown.rows, scale: panel.panel.backingScaleFactor)
+                RowWarmer.warm(scale: panel.panel.backingScaleFactor)
             }
             panel.setFace(size: driver.face.interfaceSize, slim: driver.slim)
             traceLayout()
@@ -146,8 +147,6 @@ final class PanelCore {
             guard let self else { return false }
             return panel.isShown && driver.search.isWaiting
         }
-        // So do the row pictures drawn ahead.
-        RowPictureCache.shared.holds = { [weak self] in self?.driver.search.isWaiting ?? false }
         // So does the list's margin (the rows a screen beyond those in
         // sight).
         panel.results.holdsMargin = { [weak self] in

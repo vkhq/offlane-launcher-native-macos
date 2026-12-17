@@ -273,26 +273,28 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertGreaterThan(model.window.above, 0)
     }
 
-    /// The launcher's own row pictures are drawn once into bitmaps, ahead
-    /// while asked: every tile the art has, at the scale given; asked again,
-    /// the same bitmap. An app's icon and a copied sample aren't.
-    func testRowPicturesAreDrawnAheadOnce() async throws {
+    /// A row's picture is the same layers whatever its kind: each kind
+    /// fills only its own.
+    func testRowPictureLayersByKind() throws {
         if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
         let art = try XCTUnwrap(ArtStore.shared)
-        let cache = RowPictureCache.shared
-        cache.reset()
-        cache.warm(items: [Item(id: "app:/Applications/Safari.app", source: "app", title: "Safari")], scale: 2)
-        for _ in 0..<500 where cache.isWarming { try await Task.sleep(for: .milliseconds(10)) }
-        XCTAssertFalse(cache.isWarming)
-        let tiles = art.rows.values.reduce(0) { $0 + $1.count }
-        XCTAssertEqual(cache.count, tiles)
         let (group, rows) = try XCTUnwrap(art.rows.first)
-        let id = try XCTUnwrap(rows.keys.first)
-        let image = try XCTUnwrap(cache.image(.tile(group: group, id: id), scale: 2))
-        XCTAssertTrue(image === cache.image(.tile(group: group, id: id), scale: 2))
-        XCTAssertEqual(image.size, NSSize(width: Look.tile, height: Look.tile))
-        XCTAssertNil(cache.image(.appIcon(key: "app.icon.1"), scale: 2))
-        XCTAssertNil(cache.image(.clipSample(image: nil, colour: "#fff"), scale: 2))
+        let (id, row) = try XCTUnwrap(rows.first)
+        let tile = RowFace(.tile(group: group, id: id))
+        XCTAssertEqual(tile.tile, row.tile)
+        XCTAssertNotNil(tile.art)
+        XCTAssertNil(tile.line)
+        XCTAssertNil(tile.app)
+        let line = RowFace(.lineIcon(name: "File", tile: "system"))
+        XCTAssertEqual(line.line, "File")
+        XCTAssertEqual(line.tile, "system")
+        XCTAssertNil(line.art)
+        let app = RowFace(.appIcon(key: "app.icon.1"))
+        XCTAssertEqual(app.app, "app.icon.1")
+        XCTAssertNil(app.tile)
+        XCTAssertNil(app.art)
+        let sample = RowFace(.clipSample(image: nil, colour: "#fff"))
+        XCTAssertNil(sample.tile ?? sample.line ?? sample.app)
     }
 
     func testCopiedPicturesAndColours() throws {
