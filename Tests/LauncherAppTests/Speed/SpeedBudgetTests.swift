@@ -234,23 +234,36 @@ extension PanelCoreTests {
     /// main thread included.
     func postKeys(_ text: String, apart: Int) async -> ContinuousClock.Instant {
         let window = controller.panel.windowNumber
-        let keys = Array(text).map { String($0) }
+        // Each key's down and up, made here (where AppKit is the main
+        // actor's) and posted by the thread.
+        nonisolated(unsafe) let events: [[NSEvent]] = Array(text).map { character in
+            let key = String(character)
+            return [NSEvent.EventType.keyDown, .keyUp].compactMap { type in
+                NSEvent.keyEvent(
+                    with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window, context: nil, characters: key, charactersIgnoringModifiers: key,
+                    isARepeat: false, keyCode: Self.keyCode(key))
+            }
+        }
+        // `postEvent(_:atStart:)` may be called from any thread (AppKit
+        // says so), but Swift holds NSApplication to the main actor: it is
+        // called through the runtime.
+        nonisolated(unsafe) let app: NSObject = NSApplication.shared
+        typealias Post = @convention(c) (AnyObject, Selector, NSEvent, Bool) -> Void
+        nonisolated(unsafe) let selector = #selector(NSApplication.postEvent(_:atStart:))
+        nonisolated(unsafe) let post = unsafeBitCast(app.method(for: selector), to: Post.self)
         return await withCheckedContinuation { (done: CheckedContinuation<ContinuousClock.Instant, Never>) in
             let thread = Thread {
                 let start = ContinuousClock.now
                 var last = start
-                for (at, key) in keys.enumerated() {
+                for (at, key) in events.enumerated() {
                     let due = start + .milliseconds(apart * at)
                     let wait = due - ContinuousClock.now
-                    if wait > .zero { Thread.sleep(forTimeInterval: Double(wait.components.attoseconds) / 1e18 + Double(wait.components.seconds)) }
-                    last = ContinuousClock.now
-                    for type in [NSEvent.EventType.keyDown, .keyUp] {
-                        guard let event = NSEvent.keyEvent(
-                            with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                            windowNumber: window, context: nil, characters: key, charactersIgnoringModifiers: key,
-                            isARepeat: false, keyCode: Self.keyCode(key)) else { continue }
-                        NSApplication.shared.postEvent(event, atStart: false)
+                    if wait > .zero {
+                        Thread.sleep(forTimeInterval: Double(wait.components.seconds) + Double(wait.components.attoseconds) / 1e18)
                     }
+                    last = ContinuousClock.now
+                    for event in key { post(app, selector, event, false) }
                 }
                 done.resume(returning: last)
             }
