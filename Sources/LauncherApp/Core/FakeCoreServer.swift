@@ -10,6 +10,9 @@ final class FakeCoreServer: @unchecked Sendable {
     let path: String
     let core: FakeCore
     private let listener: Int32
+    /// A pipe written to on stop: the accepting thread sleeps until a
+    /// connection or this, so a server with nobody connecting wakes nothing.
+    private let wake: (read: Int32, write: Int32)
     private let lock = NSLock()
     private var stopped = false
 
@@ -47,12 +50,24 @@ final class FakeCoreServer: @unchecked Sendable {
             throw Failure(call: "bind", code: code)
         }
         listener = descriptor
+        var ends: [Int32] = [0, 0]
+        guard pipe(&ends) == 0 else {
+            let code = errno
+            close(descriptor)
+            throw Failure(call: "pipe", code: code)
+        }
+        wake = (ends[0], ends[1])
         let thread = Thread { [self] in acceptAll() }
         thread.name = "Offlane Launcher: fake core"
         thread.start()
     }
 
-    deinit { stop() }
+    deinit {
+        stop()
+        // Only now: stop() writes to it, and the thread holds the server
+        // until it has stopped.
+        close(wake.write)
+    }
 
     private var isStopped: Bool {
         lock.lock()
@@ -60,13 +75,20 @@ final class FakeCoreServer: @unchecked Sendable {
         return stopped
     }
 
-    /// Accepts until stopped, looking every 50 ms (a listener blocked in
-    /// `accept` isn't reliably woken by closing it); then closes it.
+    /// Accepts until stopped, asleep between connections (a listener
+    /// blocked in `accept` isn't reliably woken by closing it, so stopping
+    /// writes to the wake pipe); then closes the listener.
     private func acceptAll() {
-        defer { close(listener) }
+        defer {
+            close(listener)
+            close(wake.read)
+        }
         while !isStopped {
-            var ready = pollfd(fd: listener, events: Int16(POLLIN), revents: 0)
-            guard poll(&ready, 1, 50) > 0 else { continue }
+            var ready = [
+                pollfd(fd: listener, events: Int16(POLLIN), revents: 0),
+                pollfd(fd: wake.read, events: Int16(POLLIN), revents: 0),
+            ]
+            guard poll(&ready, 2, -1) > 0, ready[0].revents & Int16(POLLIN) != 0 else { continue }
             let accepted = accept(listener, nil, nil)
             if accepted < 0 { continue }
             if isStopped {
@@ -86,6 +108,8 @@ final class FakeCoreServer: @unchecked Sendable {
         stopped = true
         lock.unlock()
         guard !was else { return }
+        var byte: UInt8 = 1
+        _ = write(wake.write, &byte, 1)
         unlink(path)
         let core = core
         Task { await core.dropAll() }
