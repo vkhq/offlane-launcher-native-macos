@@ -5797,6 +5797,27 @@ What's left of the first letter is drawing a whole screen of new rows (SwiftUI's
   later budget waited 107 ms for a key "already down". Its keys are now
   handed to the main thread at their times.
 - **Version 0.10.1.**
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 448
+  LauncherKit tests. Mac, run
+  [50181659323](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50181659323)
+  with tests on the last code commit: the build job green (tests, the
+  speed budgets with the burst budget passing again, end to end against
+  v1.55.0's test server, the idle budgets, the app built, started and
+  zipped; no snapshot changed). The perf job red: the bursts at 5 ms
+  ("safari" 73.9 ms against 1.5 × 30.3; "weather tokyo" 38.3 against
+  1.5 × 24.9), memory after 50 queries 41.3 MB, and, against the
+  baseline, measures that moved with the runner (the first letter "z"
+  82.2 ms against 51.0, CPU at rest never shown 0.05 % against 0.01 %):
+  both jobs ran at once on that run, and a key's time moves by more than
+  half between GitHub's Macs.
+- **Open, for the owner.** (1) The bursts at 5 ms: their last key now
+  pays for a whole screen of new rows, as the first letter does; meet
+  "≤ 1.5× a single key" by making that cheaper (the first letter's work),
+  or judge a burst's last key against a whole list replaced. (2) Memory
+  after 50 queries in the test world: 40.5–41.4 MB against < 40. (3) The
+  baseline check: on GitHub's Macs a key's time moves by more than 10 %
+  and 15 ms between runs, so either a wider margin for latencies or the
+  baseline only for memory and CPU.
 
 ## 10. Risks
 
