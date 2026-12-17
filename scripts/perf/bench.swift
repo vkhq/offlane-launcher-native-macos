@@ -413,10 +413,17 @@ for _ in 0..<(quick ? 2 : 5) {
 // 5b. Where the launcher's CPU goes while it is used: per show (no key),
 // per second shown with nothing typed, per key; for reading, not judged.
 say("cpu split")
+// With the launcher's own sampler on (BENCH_PROFILE), each part is
+// profiled alone: SIGUSR1 starts its counts again, SIGUSR2 writes them
+// (profile.txt.1, .2, …).
+let profiling = ProcessInfo.processInfo.environment["BENCH_PROFILE"] == "1"
 func spent(_ body: () -> Void) -> Double {
+    if profiling { kill(launcher, SIGUSR1) }
     let before = usage(launcher)?.cpu ?? 0
     body()
-    return (usage(launcher)?.cpu ?? 0) - before
+    let cpu = (usage(launcher)?.cpu ?? 0) - before
+    if profiling { kill(launcher, SIGUSR2) }
+    return cpu
 }
 var split: [String: Double] = [:]
 split["tenShowsNoKeys"] = spent {

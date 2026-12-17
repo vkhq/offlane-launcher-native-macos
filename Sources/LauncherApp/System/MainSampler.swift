@@ -7,7 +7,9 @@ import Foundation
 /// running, it is stopped for a moment and its stack read (its frame
 /// pointers), then let go. Every few seconds the file gets the functions
 /// the samples were in (inclusive and at the top), with their counts, for
-/// the bench to keep. Nothing runs unless asked.
+/// the bench to keep. SIGUSR1 starts the counts again; SIGUSR2 writes
+/// them at once to the file's name with the next number added (a phase of
+/// the bench's own). Nothing runs unless asked.
 final class MainSampler: @unchecked Sendable {
     private let path: String
     private let port: thread_act_t
@@ -21,12 +23,16 @@ final class MainSampler: @unchecked Sendable {
     private var top: [UInt: Int] = [:]
     private var looked = 0
     private var running = 0
+    private let lock = NSLock()
+    private var phase = 0
+    private var signals: [DispatchSourceSignal] = []
 
     /// Starts it, from the main thread, when asked for.
     @MainActor
     static func startIfAsked() {
         guard let path = ProcessInfo.processInfo.environment["OFFLANE_PROFILE"], !path.isEmpty else { return }
         let sampler = MainSampler(path: path)
+        sampler.listen()
         let thread = Thread { sampler.run() }
         thread.name = "Offlane Launcher: main sampler"
         thread.qualityOfService = .userInteractive
@@ -42,14 +48,44 @@ final class MainSampler: @unchecked Sendable {
         low = high - UInt(pthread_get_stacksize_np(me))
     }
 
+    private func listen() {
+        let queue = DispatchQueue(label: "Offlane Launcher: main sampler signals")
+        signal(SIGUSR1, SIG_IGN)
+        signal(SIGUSR2, SIG_IGN)
+        let starts = DispatchSource.makeSignalSource(signal: SIGUSR1, queue: queue)
+        starts.setEventHandler { [self] in reset() }
+        starts.resume()
+        let writes = DispatchSource.makeSignalSource(signal: SIGUSR2, queue: queue)
+        writes.setEventHandler { [self] in writePhase() }
+        writes.resume()
+        signals = [starts, writes]
+    }
+
+    private func reset() {
+        lock.withLock {
+            inclusive.removeAll()
+            top.removeAll()
+            looked = 0
+            running = 0
+        }
+    }
+
+    private func writePhase() {
+        let number = lock.withLock { () -> Int in
+            phase += 1
+            return phase
+        }
+        write(to: "\(path).\(number)")
+    }
+
     private func run() {
         var lastWrite = Date()
         while true {
             usleep(1000)
-            sampleOnce()
+            lock.withLock { sampleOnce() }
             if Date().timeIntervalSince(lastWrite) > 5 {
                 lastWrite = Date()
-                write()
+                write(to: path)
             }
         }
     }
@@ -116,7 +152,8 @@ final class MainSampler: @unchecked Sendable {
         return "\(name)  [\(image)]"
     }
 
-    private func write() {
+    private func write(to file: String) {
+        let (inclusive, top, looked, running) = lock.withLock { (self.inclusive, self.top, self.looked, self.running) }
         // By symbol, adding the addresses in it.
         var bySymbol: [String: Int] = [:]
         for (address, count) in inclusive {
@@ -127,7 +164,7 @@ final class MainSampler: @unchecked Sendable {
             topBySymbol[Self.symbol(address, returnAddress: false), default: 0] += count
         }
         var lines = ["looked \(looked) times, main thread running in \(running)", "", "inclusive:"]
-        for (name, count) in bySymbol.sorted(by: { $0.value > $1.value }).prefix(150) {
+        for (name, count) in bySymbol.sorted(by: { $0.value > $1.value }).prefix(400) {
             lines.append("\(count)\t\(name)")
         }
         lines.append("")
@@ -135,7 +172,7 @@ final class MainSampler: @unchecked Sendable {
         for (name, count) in topBySymbol.sorted(by: { $0.value > $1.value }).prefix(80) {
             lines.append("\(count)\t\(name)")
         }
-        try? (lines.joined(separator: "\n") + "\n").write(toFile: path, atomically: true, encoding: .utf8)
+        try? (lines.joined(separator: "\n") + "\n").write(toFile: file, atomically: true, encoding: .utf8)
     }
 }
 #endif

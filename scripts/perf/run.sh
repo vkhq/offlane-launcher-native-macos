@@ -8,7 +8,8 @@
 #   sample-show.txt  a sample of it shown and typed in at once, again and again
 #   launcher.log  the launcher's own output
 #   profile.txt  with "profile", where the launcher's main thread spent its
-#                time (its own sampler; the bench's numbers are then slower)
+#                time (its own sampler; the bench's numbers are then slower);
+#                profile.txt.1 to .4 the CPU split's parts alone
 #   scripts/perf/run.sh [quick] [profile]
 set -euo pipefail
 
@@ -49,7 +50,7 @@ sleep 20
 kill -0 "$pid"
 
 status=0
-"$out/bench" "$pid" "$core_pid" "$out/results.json" "${mode:-full}" "$out/sample-show.txt" || status=$?
+BENCH_PROFILE="$([ -n "$profile" ] && echo 1 || echo 0)" "$out/bench" "$pid" "$core_pid" "$out/results.json" "${mode:-full}" "$out/sample-show.txt" || status=$?
 
 if kill -0 "$pid" 2>/dev/null; then
   sample "$pid" 10 -mayDie -file "$out/sample-rest.txt" >/dev/null 2>&1 || true
