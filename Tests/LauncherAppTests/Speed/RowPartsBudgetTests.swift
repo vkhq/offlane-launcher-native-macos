@@ -111,6 +111,5 @@ extension PanelCoreTests {
         })
         Self.record("a screen of rows (14) swapped between the suggestions' and a letter's, laid out and drawn: " + lines.joined(separator: "; "))
     }
-
 }
 #endif
