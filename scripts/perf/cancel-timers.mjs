@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Cancels the timers the core's test world starts (its 12-hour one counts
+// Skips the first-run walkthrough and cancels the timers the core's test world starts (its 12-hour one counts
 // down beside the menu bar icon every second), so the bench measures the
 // launcher at rest. Speaks the core's wire (frames: a 4-byte big-endian
 // length, a kind byte, then JSON-RPC) as a development client, before the
@@ -58,6 +58,10 @@ socket.on("connect", async () => {
     const timers = menu?.timers ?? [];
     for (const timer of timers) await send("launcher.cancelTimer", { id: timer.id });
     console.log(`cancel-timers: ${timers.length} cancelled`);
+    // The first-run walkthrough would take the panel over after the first
+    // show, and the bench's keys would go to its page.
+    await send("launcher.walkthrough.skip", {});
+    console.log("cancel-timers: walkthrough skipped");
   } catch (error) {
     console.error(`cancel-timers: ${error.message}`);
   }
