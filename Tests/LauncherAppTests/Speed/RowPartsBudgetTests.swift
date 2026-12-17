@@ -133,26 +133,25 @@ extension PanelCoreTests {
         try? FileManager.default.createDirectory(at: Snapshot.outFolder, withIntermediateDirectories: true)
         let sampler = Process()
         sampler.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
-        sampler.arguments = [String(ProcessInfo.processInfo.processIdentifier), "3", "1", "-mayDie", "-file", out.path]
+        sampler.arguments = [String(ProcessInfo.processInfo.processIdentifier), "4", "1", "-mayDie", "-file", out.path]
         sampler.standardOutput = FileHandle.nullDevice
         sampler.standardError = FileHandle.nullDevice
         do { try sampler.run() } catch {
             Self.record("row swap profile: sample couldn't start (\(error))")
             return
         }
-        // Its first samples come a moment after it starts.
-        try await Task.sleep(for: .milliseconds(300))
+        // Swapping until it has done (it takes a while to begin): its
+        // samples all fall on swaps.
         let start = ContinuousClock.now
         var swaps = 0
-        while Self.ms(since: start) < 3500 {
+        while sampler.isRunning, Self.ms(since: start) < 20000 {
             rows.items = swaps.isMultiple(of: 2) ? b : a
             host.layoutSubtreeIfNeeded()
             window.displayIfNeeded()
             CATransaction.flush()
             swaps += 1
         }
-        for _ in 0..<100 where sampler.isRunning { try await Task.sleep(for: .milliseconds(100)) }
-        Self.record("row swap profile: \(swaps) swaps of 14 rows in 3.5 s sampled to row-swap-sample.txt")
+        Self.record("row swap profile: \(swaps) swaps of 14 rows in \(Int(Self.ms(since: start))) ms, 4 s of it sampled to row-swap-sample.txt")
     }
 }
 #endif
