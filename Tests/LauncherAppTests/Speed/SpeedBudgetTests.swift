@@ -444,6 +444,7 @@ extension PanelCoreTests {
         // From the answer in to its rows laid out: the main thread's part.
         var firstMain: [Double] = []
         var laterMain: [Double] = []
+        var swapMain: [Double] = []
         let suggestions = { () async throws in
             self.controller.show()
             try await self.eventually("the suggestions") { self.controller.results.shown.rows.count == 181 }
@@ -495,6 +496,21 @@ extension PanelCoreTests {
                 firsts.append(try XCTUnwrap(times[0], "no laidOut for \(word.prefix(1))"))
                 if let second = times[1] { seconds.append(second) }
                 laters.append(contentsOf: times.dropFirst(2).compactMap { $0 })
+                // A control: the word replaced by another's first letter,
+                // results for results with every row in sight changed
+                // (no row changes kind).
+                let other = String(words[(words.firstIndex(of: word)! + 1) % words.count].first!)
+                editor.selectAll(nil)
+                editor.insertText(other, replacementRange: NSRange(location: NSNotFound, length: 0))
+                let otherLine = { () -> [String: Double]? in
+                    guard let line = lines.last(where: { $0.contains(#""q":"\#(other)""#) }),
+                          let object = try? JSONSerialization.jsonObject(
+                              with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any]
+                    else { return nil }
+                    return object["ms"] as? [String: Double]
+                }
+                try await eventually("\(other)'s line") { otherLine()?["laidOut"] != nil }
+                if let swapped = main(otherLine()) { swapMain.append(swapped) }
                 try await hide()
 
                 // The same first letter, nothing typed after it.
@@ -525,6 +541,7 @@ extension PanelCoreTests {
             }
             return "the turn's rest \(Self.say(split.map { $0.0 })), updates before the commit \(Self.say(split.map { $0.1 })), the commit \(Self.say(split.map { $0.2 }))"
         }
+        Self.record("results replaced by another letter's (every row in sight changes, none changes kind), answer in to laid out: \(Self.say(swapMain)); the first letter's \(Self.say(firstMain)), the third on's \(Self.say(laterMain))")
         Self.record("first letter's frame, in steps: \(stepsOf(firstIds)); third on: \(stepsOf(laterIds))")
         XCTAssertLessThan(Self.percentile(firstMain, 0.5), Self.percentile(laterMain, 0.5) + 15,
                           "the first letter over budget: \(Self.say(firstMain)) against \(Self.say(laterMain))")
