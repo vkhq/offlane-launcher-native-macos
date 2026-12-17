@@ -340,6 +340,17 @@ extension PanelCoreTests {
     /// (from the third on) at the median. Also said: the same first
     /// letter after a pause, and how long the list took to take each
     /// answer (the model and the panel's face, before SwiftUI's update).
+    /// Runs `block` once, the next time the main run loop is about to wait,
+    /// at `order` among its observers.
+    static func beforeWaiting(order: CFIndex, _ block: @escaping @MainActor () -> Void) {
+        let observer = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue, false, order
+        ) { _, _ in
+            MainActor.assumeIsolated { block() }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+    }
+
     func testBudgetFirstLetter() async throws {
         try budgetsOnly()
         var searches = try Self.coreAnswers()
@@ -374,6 +385,7 @@ extension PanelCoreTests {
         // time, by view.
         var hosting: [String: Double] = [:]
         var hosts: [String: [String: Double]] = [:]
+        var steps: [String: [Double]] = [:]
         HostTiming.timed = { name, ms in hosting[name, default: 0] += ms }
         defer { HostTiming.timed = nil }
         let driver: PanelDriver = joined.driver
@@ -390,6 +402,13 @@ extension PanelCoreTests {
             AfterCommit.once {
                 marks[id]?.committed = LauncherTrace.epochMs()
                 hosts[id] = hosting
+            }
+            // The run loop's turn ending (its first observer before it
+            // waits) and the moment before Core Animation's commit (its
+            // observer is at 2,000,000): the turn's rest, then the updates
+            // run before the commit, then the commit.
+            for (order, at) in [(CFIndex(0), 0), (CFIndex(1_999_999), 1)] {
+                Self.beforeWaiting(order: order) { steps[id, default: [0, 0]][at] = LauncherTrace.epochMs() }
             }
         }
         let objects = { (word: String) -> [[String: Any]?] in
@@ -498,6 +517,15 @@ extension PanelCoreTests {
             return names.map { name in "\(name) \(Self.say(ids.compactMap { hosts[$0].map { $0[name] ?? 0 } }))" }.joined(separator: ", ")
         }
         Self.record("first letter's layout passes, by hosting view: \(hostsOf(firstIds)); third on: \(hostsOf(laterIds))")
+        let stepsOf = { (ids: [String]) -> String in
+            let split = ids.compactMap { id -> (Double, Double, Double)? in
+                guard let mark = marks[id], let committed = mark.committed, let step = steps[id], step[0] > 0, step[1] > 0
+                else { return nil }
+                return (step[0] - mark.taken, step[1] - step[0], committed - step[1])
+            }
+            return "the turn's rest \(Self.say(split.map { $0.0 })), updates before the commit \(Self.say(split.map { $0.1 })), the commit \(Self.say(split.map { $0.2 }))"
+        }
+        Self.record("first letter's frame, in steps: \(stepsOf(firstIds)); third on: \(stepsOf(laterIds))")
         XCTAssertLessThan(Self.percentile(firstMain, 0.5), Self.percentile(laterMain, 0.5) + 15,
                           "the first letter over budget: \(Self.say(firstMain)) against \(Self.say(laterMain))")
     }
