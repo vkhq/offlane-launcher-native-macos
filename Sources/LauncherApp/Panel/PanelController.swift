@@ -89,7 +89,8 @@ final class PanelController {
 
     /// A file or folder is being chosen in a window of its own.
     private(set) var held = false
-    /// A moment after a hide, what the show freed goes back to the system.
+    /// A moment after a hide, icons beyond a screen or two are let go of,
+    /// and what the show freed goes back to the system.
     private var relief: Timer?
     static let reliefAfter: TimeInterval = 2
     /// Files are being dragged out of it: it stays until the drag ends.
@@ -381,6 +382,8 @@ final class PanelController {
             MainActor.assumeIsolated {
                 guard let self, !self.panel.isVisible else { return }
                 self.relief = nil
+                IconStore.shared.trim()
+                IconCache.trim()
                 malloc_zone_pressure_relief(nil, 0)
             }
         }

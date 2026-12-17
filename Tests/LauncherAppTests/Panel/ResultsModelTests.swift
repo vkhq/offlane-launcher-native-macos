@@ -326,6 +326,31 @@ final class ResultsModelTests: XCTestCase {
 
     /// An icon larger than a row needs is kept small (its proportions
     /// kept); a small one is kept as it came.
+    /// At rest the store keeps the newest icons only, and any a row still
+    /// shows; one let go of is asked for again when a row shows it.
+    func testIconsAtRestAreFew() {
+        let store = IconStore.shared
+        let saved = store.fetch
+        defer {
+            store.fetch = saved
+            store.reset()
+        }
+        store.reset()
+        store.fetch = nil
+        let picture = NSImage(size: NSSize(width: 2, height: 2))
+        let extra = 6
+        let keys = (0..<(IconStore.keptAtRest + extra)).map { "com.example.App\($0)-1" }
+        for key in keys { store.put(key, picture) }
+        store.appeared(keys[0])
+        defer { store.gone(keys[0]) }
+        store.trim()
+        XCTAssertNotNil(store.icon(keys[0]), "shown by a row: kept")
+        for key in keys[1...extra] { XCTAssertNil(store.icon(key), "\(key): among the oldest, let go of") }
+        for key in keys[(extra + 1)...] { XCTAssertNotNil(store.icon(key), "\(key): among the newest, kept") }
+        store.trim()
+        XCTAssertNotNil(store.icon(keys[extra + 1]), "within the limit now: nothing more goes")
+    }
+
     func testLargeIconsAreKeptSmall() throws {
         func png(_ width: Int, _ height: Int) throws -> String {
             let rep = try XCTUnwrap(NSBitmapImageRep(

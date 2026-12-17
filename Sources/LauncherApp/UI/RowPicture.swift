@@ -356,6 +356,11 @@ enum IconCache {
         icons[path] = Entry(modified: modified, icon: icon)
         return icon
     }
+
+    /// At rest, the files' icons are let go of (macOS keeps its own).
+    static func trim() {
+        icons.removeAll()
+    }
 }
 
 /// Row icons by the core's key. A key that is a path (a file's) is drawn
@@ -570,8 +575,36 @@ final class IconStore: ObservableObject {
     }
 
     private func set(_ key: String, _ image: NSImage) {
+        if icons[key] == nil { order.append(key) }
         icons[key] = image
         slots[key]?.image = image
+    }
+
+    /// The keys of the icons kept, oldest first.
+    private var order: [String] = []
+    /// How many icons are kept at rest: those of a screen or two of rows,
+    /// so the next show's are mostly here; the rest are asked for again
+    /// should a row show them. Without a limit every app and file ever
+    /// shown stays decoded.
+    static let keptAtRest = 64
+
+    /// The panel is at rest: icons beyond the newest `keptAtRest` that no
+    /// row shows are let go of.
+    func trim() {
+        order.removeAll { icons[$0] == nil }
+        var over = order.count - Self.keptAtRest
+        guard over > 0 else { return }
+        var kept: [String] = []
+        for key in order {
+            if over > 0, showing[key] == nil, !ShowPictures.forThisShow(key) {
+                icons[key] = nil
+                slots[key]?.image = nil
+                over -= 1
+            } else {
+                kept.append(key)
+            }
+        }
+        order = kept
     }
 
     /// A picture put in by hand, by key (fixture mode and the snapshots).
@@ -584,6 +617,7 @@ final class IconStore: ObservableObject {
     func reset() {
         noneThisShow.removeAll()
         icons.removeAll()
+        order.removeAll()
         for slot in slots.values { slot.image = nil }
         asked.removeAll()
         none.removeAll()
