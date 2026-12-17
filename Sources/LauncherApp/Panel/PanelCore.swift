@@ -371,10 +371,12 @@ final class PanelCore {
         if depth != viewsDepth {
             let deeper = depth > viewsDepth
             viewsDepth = depth
+            // Named as the view names itself (a list's or a grid's title).
+            let name = { (open: OpenView) in open.list?.title ?? open.grid?.title ?? SearchRow.title(open.view) ?? open.viewId }
             if deeper, let top {
-                traceMoment(.view, of: SearchRow.title(top.view) ?? top.viewId)
+                traceMoment(.view, of: name(top))
             } else if !deeper {
-                traceMoment(.back, of: top.flatMap { SearchRow.title($0.view) } ?? "")
+                traceMoment(.back, of: top.map(name) ?? "")
             }
         }
         guard top?.viewId != before else { return }

@@ -638,8 +638,8 @@ extension PanelCoreTests {
         let times = { (what: String, of: String) -> [Double] in
             moments(what).filter { $0["of"] as? String == of }.compactMap { ($0["ms"] as? [String: Double])?["firstFrame"] }
         }
-        let listTitle = SearchRow.title(list.view) ?? list.viewId
-        let gridTitle = SearchRow.title(grid.view) ?? grid.viewId
+        let listTitle = "Search Snippets"
+        let gridTitle = "Character Finder"
         let opened = times("actions", "⌘K")
         let closed = times("back", "⌘K")
         let listOpened = times("view", listTitle)
