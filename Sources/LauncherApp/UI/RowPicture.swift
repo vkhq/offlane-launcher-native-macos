@@ -12,16 +12,20 @@ import SwiftUI
 struct RowPicture: View {
     let picture: RowLook.Picture
 
-    /// One view, whatever the picture: one canvas drawing what the picture
-    /// has (a tile's paint and light, its marks, a line icon on its tile,
-    /// an app's or file's icon), and a copied sample or a swatch drawn live
-    /// over it (nothing otherwise). A row whose picture changes kind (the
+    /// One view, whatever the picture: a tile's paint, one canvas drawing
+    /// the rest of what the picture has (the tile's light, its marks, a
+    /// line icon, an app's or file's icon), and a copied sample or a swatch
+    /// drawn live over it (nothing otherwise). A row whose picture changes kind (the
     /// suggestions' tiles to a letter's apps) draws its canvas again and
     /// builds no view anew; a canvas is one drawing, where layers of shapes
     /// were each a view to bring up to date.
     var body: some View {
         let face = RowFace(picture)
         ZStack {
+            // The tile's paint as a shape's fill: its gradients are in
+            // Display P3, which a canvas would bring into sRGB.
+            RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
+                .fill(TileDrawing.paint(face.tile) ?? AnyShapeStyle(Color.clear))
             RowDrawing(face: face)
             LivePicture(picture: picture)
         }
@@ -73,13 +77,12 @@ struct RowDrawing: View {
     }
 }
 
-/// A tile as a drawing: its paint (the gradient top to bottom, or its one
-/// fill), its light (--shadow-launcher-tile: the line along the top, the
-/// ring inside), its marks and badge on the art's grid. Nothing for no
-/// tile; marks for no tile's paint where the art's tile is bare.
+/// A tile as a drawing, over its paint (`paint`, the gradient top to
+/// bottom or its one fill): its light (--shadow-launcher-tile: the line
+/// along the top, the ring inside), where it has paint, and its marks and
+/// badge on the art's grid. Nothing for no tile.
 struct TileDrawing {
-    private var fill: GraphicsContext.Shading?
-    private var gradient: Gradient?
+    private var lit = false
     private var marks: [(Path, GraphicsContext.Shading, Double?)] = []
     private var badge: (spec: Art.Badge, path: Path)?
     private var grid: Double
@@ -87,12 +90,7 @@ struct TileDrawing {
     @MainActor
     init(tile: String?, art: Art.RowArt?) {
         let all = ArtStore.shared
-        let style = tile.flatMap { all?.tiles[$0] }
-        if let stops = style?.gradient?.stops, !stops.isEmpty {
-            gradient = Gradient(stops: stops.map { Gradient.Stop(color: $0.color.color, location: $0.location) })
-        } else if let one = style?.fill {
-            fill = .color(one.color)
-        }
+        lit = Self.paint(tile) != nil
         grid = all?.tile.viewBox[2] ?? Tokens.Spacing.s5_5
         guard let art else { return }
         let cut = all?.tiles[art.tile]?.cut ?? Tokens.Color.white
@@ -110,6 +108,20 @@ struct TileDrawing {
         }
     }
 
+    /// A tile's paint: its gradient top to bottom, or its one fill; nil for
+    /// none.
+    @MainActor
+    static func paint(_ tile: String?) -> AnyShapeStyle? {
+        let style = tile.flatMap { ArtStore.shared?.tiles[$0] }
+        if let stops = style?.gradient?.stops, !stops.isEmpty {
+            return AnyShapeStyle(LinearGradient(
+                stops: stops.map { Gradient.Stop(color: $0.color.color, location: $0.location) },
+                startPoint: .top, endPoint: .bottom))
+        }
+        if let fill = style?.fill { return AnyShapeStyle(fill.color) }
+        return nil
+    }
+
     /// White as the reference paints it: #fff to #dedee3 down the grid.
     @MainActor
     static func shade(_ art: Art?) -> GraphicsContext.Shading {
@@ -124,11 +136,7 @@ struct TileDrawing {
         let box = CGRect(x: 0, y: 0, width: side, height: side)
         let shape = RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
         let outline = shape.path(in: box)
-        let paint: GraphicsContext.Shading? = gradient.map {
-            .linearGradient($0, startPoint: CGPoint(x: box.midX, y: box.minY), endPoint: CGPoint(x: box.midX, y: box.maxY))
-        } ?? fill
-        if let paint {
-            context.fill(outline, with: paint)
+        if lit {
             for layer in Tokens.Launcher.Shadow.tile {
                 if layer.spread > 0 {
                     context.stroke(
