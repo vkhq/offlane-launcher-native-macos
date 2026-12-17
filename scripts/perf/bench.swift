@@ -75,47 +75,49 @@ func atRest(_ pid: Int32, seconds: Double) -> [String: Double] {
 
 // MARK: The trace, from the unified log
 
-final class TraceLog: @unchecked Sendable {
-    private let lock = NSLock()
-    private var lines: [[String: Any]] = []
-    private let process = Process()
-
-    init() {
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/log")
-        process.arguments = [
-            "stream", "--style", "ndjson", "--level", "default",
-            "--predicate", #"subsystem == "app.offlane.launcher" AND category == "trace""#,
-        ]
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = FileHandle.nullDevice
-        var pending = Data()
-        pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
-            let data = handle.availableData
-            guard let self, !data.isEmpty else { return }
-            pending.append(data)
-            while let end = pending.firstIndex(of: 0x0A) {
-                let line = pending[pending.startIndex..<end]
-                pending.removeSubrange(pending.startIndex...end)
-                guard let event = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
-                      let message = event["eventMessage"] as? String,
-                      let at = message.range(of: "launcher-trace ")
-                else { continue }
-                let json = Data(message[at.upperBound...].utf8)
-                guard let object = try? JSONSerialization.jsonObject(with: json) as? [String: Any] else { continue }
-                self.lock.withLock { self.lines.append(object) }
-            }
-        }
-        try? process.run()
+/// The launcher's trace lines since `start`, read once the rounds are done
+/// (`log stream` into a pipe holds its lines back until its buffer fills).
+func traceLines(since start: Date) -> [[String: Any]] {
+    let format = DateFormatter()
+    format.dateFormat = "yyyy-MM-dd HH:mm:ss"
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/log")
+    process.arguments = [
+        "show", "--style", "ndjson", "--info", "--start", format.string(from: start.addingTimeInterval(-2)),
+        "--predicate", #"subsystem == "app.offlane.launcher" AND category == "trace""#,
+    ]
+    let pipe = Pipe()
+    process.standardOutput = pipe
+    process.standardError = FileHandle.nullDevice
+    guard (try? process.run()) != nil else { return [] }
+    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+    process.waitUntilExit()
+    var lines: [[String: Any]] = []
+    for line in data.split(separator: 0x0A) {
+        guard let event = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any],
+              let message = event["eventMessage"] as? String,
+              let at = message.range(of: "launcher-trace "),
+              let object = try? JSONSerialization.jsonObject(with: Data(message[at.upperBound...].utf8)) as? [String: Any]
+        else { continue }
+        lines.append(object)
     }
+    return lines
+}
 
-    var count: Int { lock.withLock { lines.count } }
+/// A round of typing: what was typed, and when (epoch ms), so its trace
+/// lines are those whose key went down in it.
+struct Round {
+    let kind: String
+    let word: String
+    let start: Double
+    let end: Double
+}
+var rounds: [Round] = []
 
-    func since(_ index: Int) -> [[String: Any]] {
-        lock.withLock { Array(lines[min(index, lines.count)...]) }
-    }
-
-    func stop() { process.terminate() }
+func round(_ kind: String, _ word: String, _ typing: () -> Void) {
+    let start = nowMs()
+    typing()
+    rounds.append(Round(kind: kind, word: word, start: start - 1, end: nowMs()))
 }
 
 /// A query line's laid-out ms, from the key.
@@ -184,11 +186,21 @@ func waitFor(_ ms: Double, _ done: () -> Bool) -> Bool {
     return done()
 }
 
+var shows = 0
+var showsFailed = 0
+var showsAlreadyUp = 0
+
 @discardableResult
 func show() -> Bool {
-    if panelShown() { return true }
+    shows += 1
+    if panelShown() {
+        showsAlreadyUp += 1
+        return true
+    }
     hotkey()
-    return waitFor(2000, panelShown)
+    if waitFor(2000, panelShown) { return true }
+    showsFailed += 1
+    return false
 }
 
 func hide() {
@@ -204,8 +216,7 @@ func hide() {
 
 // MARK: The run
 
-let trace = TraceLog()
-sleepMs(1500)
+let began = Date()
 var results: [String: Any] = ["quick": quick]
 var notes: [String] = []
 
@@ -236,7 +247,6 @@ say("one show")
 guard show() else {
     notes.append("the panel didn't show for the posted hotkey: nothing else measured")
     write()
-    trace.stop()
     exit(3)
 }
 sleepMs(1000)
@@ -251,83 +261,58 @@ write()
 
 // 3. The first letter from the empty query's suggestions, 80 ms a key.
 say("first letter")
-let rounds = quick ? 4 : 10
-var firstLetter: [String: [Double]] = [:]
+let rounds_ = quick ? 4 : 10
 // From the suggestions shown and settled; and typed at once after the
 // hotkey (50 ms after the panel is on screen), as people type.
 for (settle, tag) in [(700.0, ""), (50.0, " at once")] {
     for word in ["safari", "zoom"] {
-        for _ in 0..<rounds {
+        for _ in 0..<rounds_ {
             show()
             sleepMs(settle)
-            let mark = trace.count
-            type(word, apart: 80)
+            round("first\(tag)", word) { type(word, apart: 80) }
             sleepMs(600)
-            for line in trace.since(mark) {
-                guard let q = line["q"] as? String, let ms = laidOut(line) else { continue }
-                let key = q.count == 1 ? "first" : q.count == 2 ? "second" : "third on"
-                firstLetter["\(word):\(key)\(tag)", default: []].append(ms)
-            }
             hide()
             sleepMs(300)
         }
     }
 }
-results["firstLetter"] = firstLetter
-write()
 
 // 4. Bursts: the last key, keys 5 ms and 80 ms apart; and the same last key
 // typed after a pause (a single key).
 say("bursts")
-var bursts: [String: [Double]] = [:]
 for word in ["safari", "weather tokyo"] {
     for apart in [5.0, 80.0] {
-        for _ in 0..<rounds {
+        for _ in 0..<rounds_ {
             show()
             sleepMs(700)
-            let mark = trace.count
-            type(word, apart: apart)
+            round("burst \(Int(apart)) ms", word) { type(word, apart: apart) }
             sleepMs(1000)
-            if let last = trace.since(mark).last(where: { ($0["q"] as? String) == word && laidOut($0) != nil }) {
-                bursts["\(word) \(Int(apart)) ms", default: []].append(laidOut(last)!)
-            }
             hide()
             sleepMs(300)
         }
     }
-    for _ in 0..<rounds {
+    for _ in 0..<rounds_ {
         show()
         sleepMs(700)
         type(String(word.dropLast()), apart: 80)
         sleepMs(700)
-        let mark = trace.count
-        type(String(word.last!), apart: 0)
+        round("single key", word) { type(String(word.last!), apart: 0) }
         sleepMs(700)
-        if let last = trace.since(mark).last(where: { ($0["q"] as? String) == word && laidOut($0) != nil }) {
-            bursts["\(word) single key", default: []].append(laidOut(last)!)
-        }
         hide()
         sleepMs(300)
     }
 }
-results["bursts"] = bursts
-write()
 
 // 5. A long query, 80 ms a key: every key's laid-out ms.
 say("long query")
-var long: [Double] = []
 for _ in 0..<(quick ? 2 : 5) {
     show()
     sleepMs(700)
-    let mark = trace.count
-    type("convert video to gif", apart: 80)
+    round("long", "convert video to gif") { type("convert video to gif", apart: 80) }
     sleepMs(800)
-    long += trace.since(mark).compactMap(laidOut)
     hide()
     sleepMs(300)
 }
-results["longQuery"] = long
-write()
 
 // 6. CPU while typing 20 queries (80 ms a key), the launcher's and the
 // core's; then memory after 50 queries.
@@ -389,8 +374,43 @@ if args.count > 5 {
     sampler.waitUntilExit()
 }
 
+// The rounds' trace lines: each line belongs to the round its key went
+// down in.
+let lines = traceLines(since: began)
+var firstLetter: [String: [Double]] = [:]
+var bursts: [String: [Double]] = [:]
+var long: [Double] = []
+for round in rounds {
+    let mine = lines.filter { line in
+        guard let at = line["at"] as? Double, laidOut(line) != nil else { return false }
+        return at >= round.start && at <= round.end + 1
+    }
+    switch round.kind {
+    case "first", "first at once":
+        let tag = round.kind == "first" ? "" : " at once"
+        for line in mine {
+            guard let q = line["q"] as? String, round.word.hasPrefix(q), let ms = laidOut(line) else { continue }
+            let key = q.count == 1 ? "first" : q.count == 2 ? "second" : "third on"
+            firstLetter["\(round.word):\(key)\(tag)", default: []].append(ms)
+        }
+    case "long":
+        long += mine.compactMap(laidOut)
+    default:
+        if let last = mine.last(where: { ($0["q"] as? String) == round.word }), let ms = laidOut(last) {
+            let kind = round.kind.replacingOccurrences(of: "burst ", with: "")
+            bursts["\(round.word) \(kind)", default: []].append(ms)
+        }
+    }
+}
+results["firstLetter"] = firstLetter
+results["bursts"] = bursts
+results["longQuery"] = long
 results["alive"] = alive(launcher)
-results["traceLines"] = trace.count
+results["shows"] = ["asked": shows, "failed": showsFailed, "alreadyUp": showsAlreadyUp]
+results["traceLines"] = lines.count
+if let data = try? JSONSerialization.data(withJSONObject: lines, options: [.sortedKeys]) {
+    FileManager.default.createFile(atPath: (outPath as NSString).deletingLastPathComponent + "/trace.json", contents: data)
+}
+results["rounds"] = rounds.count
 write()
-trace.stop()
 say("done")

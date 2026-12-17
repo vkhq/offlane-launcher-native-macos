@@ -462,8 +462,26 @@ final class AppHub: ScreenHost {
             carryOut: { effects in _ = await driver.carryOutForCore(effects) },
             note: { [weak self] text in self?.notice(text) }))
         made = tray
+        // Looked at as the pointer moves or a button goes down or up,
+        // anywhere (another app's window: the global monitor; the
+        // launcher's own: the local one), and not on a clock while
+        // nothing moves. Mouse events need no permission to be watched.
+        tray.wokenByEvents = true
+        let kinds: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDown, .leftMouseUp, .leftMouseDragged]
+        trayMonitors = [
+            NSEvent.addGlobalMonitorForEvents(matching: kinds) { _ in
+                MainActor.assumeIsolated { made?.pointerEvent() }
+            },
+            NSEvent.addLocalMonitorForEvents(matching: kinds) { event in
+                MainActor.assumeIsolated { made?.pointerEvent() }
+                return event
+            },
+        ].compactMap { $0 }
         return tray
     }
+
+    /// The edge tray's event monitors, kept while the hub is.
+    private var trayMonitors: [Any] = []
 
     /// Overlays in windows of their own; what is done on them told to the
     /// core, which decides what it means.
