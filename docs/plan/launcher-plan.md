@@ -489,6 +489,7 @@ results need no goldens: the core produces them for both launchers.
 | D5 | The Exact experiment | **Paused**, compared at the end | Stopped now |
 | D6 | Where launcher settings are edited | **The native launcher's own Settings window** (it works without the main window). Offlane's Settings › Launcher pane becomes a button that opens it (core plan L7) | Keep both, both talking to the core |
 | D7 | Signing | **Ad-hoc in this repo**; Offlane's packaging signs the embedded copy (core plan L6) | Its own Developer ID release as well |
+| D8 | The performance gate (owner, 18 Dec 2026) | **`scripts/perf-gate.mjs` in the `perf` job of `mac.yml`.** The job runs alone (after the build job, never beside it) and benches the release app five times; each measure is judged by its median over the five. It fails on a budget missed, on a budgeted measure not taken, or on a measure worse than `perf/baseline.json`: more than 10 % worse and, for a time, also more than 5 ms worse (memory, CPU and wakeups: more than 10 % only). Memory at rest (never shown, after a show) stays < 40 MB; memory after 50 queries may grow at most 5 MB over the same run's figure after a show. A budget the owner accepts as missed for a version is a known miss: shown ❌ in the report, not failing (0.10.1: the last key of a burst 5 ms apart). The baseline is written from such a five-run job | One run, any measure more than 10 % worse failing |
 
 Settled by the rewrite: calculator engine, data import and storage design all
 belong to the core now.
@@ -5783,15 +5784,17 @@ What's left of the first letter is drawing a whole screen of new rows (SwiftUI's
   9.9–11.3 s → 8.4–8.7 s; with the core's, 10.5 s on the full run
   50170872113 (budget ≤ 11.24 s). A show and hide costs 115–140 ms of CPU
   here, a key 45–55 ms.
-- **The gate.** `scripts/perf-gate.mjs` judges `results.json` against the
-  budgets and `perf/baseline.json` (written from 50170872113, a full run):
-  a budget missed, a measure not taken that has one, or a measure more
-  than 10 % worse than its baseline and by more than its unit's noise
-  (15 ms, 3 MB, 0.03 %, 0.5 /s, 0.5 s) fails it. The first letter is held
-  to its baseline only, its budget waiting for the owner. The `perf` job in
-  `mac.yml` runs with `tests=true`, or alone with `-f perf=true`
-  (`-f quick=true` for fewer rounds, `-f profile=true` for the sampler);
-  its artifact `perf` has the report, results, trace and memory dumps.
+- **The gate** (rule D8, as the owner set it on 18 Dec 2026).
+  `scripts/perf-gate.mjs` takes the five runs' `results.json` and judges
+  each measure's median against its budget and `perf/baseline.json`: a
+  budget missed (but for a known miss), a measure not taken that has one,
+  or a measure more than 10 % worse than its baseline (and, for a time,
+  more than 5 ms worse) fails it. The first letter is held to its
+  baseline only, its budget waiting for the owner. The `perf` job in
+  `mac.yml` runs after the build job with `tests=true`, or alone with
+  `-f perf=true` (`-f quick=true` for fewer rounds, `-f profile=true` for
+  the sampler); its artifact `perf` has the report, and each run's
+  results, trace and memory dumps.
 - **The burst budget test** posted its keys with `NSApp.postEvent`, which
   nothing in a test run takes from the queue: the bursts failed and every
   later budget waited 107 ms for a key "already down". Its keys are now
@@ -5818,6 +5821,19 @@ What's left of the first letter is drawing a whole screen of new rows (SwiftUI's
   baseline check: on GitHub's Macs a key's time moves by more than 10 %
   and 15 ms between runs, so either a wider margin for latencies or the
   baseline only for memory and CPU.
+- **Decided by the owner (18 Dec 2026), answering the above.** (1) The
+  bursts at 5 ms are a known miss for 0.10.1: the budget (≤ 1.5× a single
+  key) stays in the gate unchanged and its ❌ stays in the report, but it
+  doesn't fail the job; a later batch works on the first letter's time,
+  which should clear it too. (2) Memory after 50 queries is judged by its
+  growth over the same run's memory 60 s after a show, at most 5 MB, in
+  place of an absolute < 40 MB; memory at rest (never shown, after a
+  show) keeps < 40 MB. (3) The baseline rule: the perf job runs alone,
+  after the build job; it benches five times and judges each measure's
+  median; a measure is worse than its baseline only if more than 10 %
+  worse and, for a time, also more than 5 ms worse (memory and CPU: more
+  than 10 % only); `perf/baseline.json` is written again from such a run.
+  The rule is D8 in section 6.
 
 ## 10. Risks
 
