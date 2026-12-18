@@ -1900,7 +1900,8 @@ for a failing Mac run.
     names the row's action; press ↵ once more: the row runs again, Copy is
     never pressed;
   - with a card showing, ↑ from the first row: the card's main button
-    gets the ring and the bar reads its title and ↵; ↵ (or a click on the
+    gets the ring, no row shows as selected, and the bar reads its title
+    and ↵; ↵ (or a click on the
     bar's entry) presses it; Esc or typing gives the keys back;
   - press Try Again on a failed card: the keys don't follow the new card;
     once the run ends, ↵ runs the selected row;
@@ -6062,7 +6063,9 @@ change adds is drawn with tokens already generated (see the gap below).
   the keys the bar shows one entry, its title and ↵ (`JobCards.footerEntry`,
   Footer.tsx's `card`), in place of the row's actions; the note or the
   runs' summary stays at its left. Clicking it presses that button, not
-  the row (`PanelDriver.pressCard`).
+  the row (`PanelDriver.pressCard`). Meanwhile no row is drawn selected
+  (`shownSelected`: only one thing ever shows as having the keys); the
+  selection itself is kept for when they come back.
 - **List placing (done).** `ListPlace` is `placedFromTop` and `placeList`:
   from the top only as the panel shows, as the cards or what is held
   change, as the field is cleared with no row chosen, and while only the
