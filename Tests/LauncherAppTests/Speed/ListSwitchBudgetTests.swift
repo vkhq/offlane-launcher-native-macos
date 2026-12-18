@@ -1,0 +1,159 @@
+#if canImport(AppKit)
+import AppKit
+import LauncherKit
+import XCTest
+
+@testable import LauncherApp
+
+/// The list's own part of a key: one answer's rows put in place of
+/// another's, laid out, drawn and committed, timed apart from the core and
+/// the socket. The rows are the core's own (the fixture's answers, taken
+/// as the panel showed them); each switch is also timed with one of its
+/// differences taken away, to say what the first letter's switch from the
+/// suggestions costs beyond a later key's.
+extension PanelCoreTests {
+    func testBudgetListSwitch() async throws {
+        try budgetsOnly()
+        var searches = try Self.coreAnswers()
+        let empty = try XCTUnwrap(searches.removeValue(forKey: ""), "no answer for nothing typed")
+        let keys = Set((searches.values + [empty]).flatMap { $0.sections.flatMap { $0.items.compactMap { $0.icon?.key } } })
+        var iconURLs: [String: String] = [:]
+        for (at, key) in keys.sorted().enumerated() { iconURLs[key] = Self.iconURL(Self.appPaths[at % Self.appPaths.count]) }
+        if ArtStore.shared == nil { ArtStore.shared = try Art(contentsOf: SnapshotTests.art) }
+        _ = try prepare(FakeScenario(
+            name: "list switch", searches: searches, searchDelays: searches.mapValues { _ in 1 },
+            shown: .init(search: empty), icons: iconURLs))
+        try await connect()
+        let icons = IconStore.shared
+        let connection = link.connection
+        icons.reset()
+        icons.fetch = { keys in
+            try await connection.call(Contract.Methods.Icons.self, Contract.IconsParams(keys: keys))
+        }
+        defer {
+            icons.fetch = nil
+            icons.reset()
+        }
+        controller.show()
+        try await eventually("the suggestions") { self.controller.results.shown.rows.count == 181 }
+        try await Task.sleep(for: .milliseconds(300))
+        var shown: [String: ResultsShown] = ["": controller.results.shown]
+        for query in ["s", "sa", "z", "zo", "n", "no"] {
+            let editor = try XCTUnwrap(editor, "the field isn't being edited")
+            editor.selectAll(nil)
+            editor.insertText(query, replacementRange: NSRange(location: NSNotFound, length: 0))
+            try await eventually("\(query)'s rows") {
+                self.controller.results.shown.query == query && !self.controller.results.shown.rows.isEmpty
+            }
+            try await Task.sleep(for: .milliseconds(300))
+            shown[query] = controller.results.shown
+        }
+        // Every icon fetched and drawn once, as the bench's are by then.
+        for (_, rows) in shown {
+            controller.results.update(rows)
+            drawNow()
+            try await Task.sleep(for: .milliseconds(150))
+        }
+        // The keys are done with: nothing more comes from the core.
+        let results = controller.results
+        var lines: [String] = []
+
+        /// Times `to` put in place of `from`, `rounds` times: the list
+        /// taking it, its layout, its drawing and Core Animation's commit.
+        func time(_ name: String, _ from: ResultsShown, _ to: ResultsShown, margin: Bool = true) async throws {
+            var take: [Double] = []
+            var layout: [Double] = []
+            var display: [Double] = []
+            var commit: [Double] = []
+            var total: [Double] = []
+            for _ in 0..<16 {
+                results.update(from)
+                drawNow()
+                CATransaction.flush()
+                // The margin is built on the next turn, as between keys.
+                try await Task.sleep(for: .milliseconds(margin ? 150 : 0))
+                if margin { drawNow(); CATransaction.flush() }
+                try await Task.sleep(for: .milliseconds(margin ? 80 : 0))
+                let start = ContinuousClock.now
+                results.update(to)
+                let taken = Self.ms(since: start)
+                controller.panel.contentView?.layoutSubtreeIfNeeded()
+                let laid = Self.ms(since: start)
+                controller.panel.displayIfNeeded()
+                let drawn = Self.ms(since: start)
+                CATransaction.flush()
+                let committed = Self.ms(since: start)
+                take.append(taken)
+                layout.append(laid - taken)
+                display.append(drawn - laid)
+                commit.append(committed - drawn)
+                total.append(committed)
+                try await Task.sleep(for: .milliseconds(40))
+            }
+            let med = { (values: [Double]) in String(format: "%.2f", Self.percentile(values, 0.5)) }
+            lines.append("\(name): \(med(total)) ms (take \(med(take)), layout \(med(layout)), display \(med(display)), commit \(med(commit)))")
+        }
+
+        func noHeadings(_ rows: ResultsShown) -> ResultsShown {
+            var next = rows
+            next.sections = [ResultSection(heading: "", items: rows.rows)]
+            return next
+        }
+        func commands(_ rows: ResultsShown) -> ResultsShown {
+            var next = rows
+            next.sections = rows.sections.map { section in
+                ResultSection(heading: section.heading, items: section.items.map { item in
+                    Item(id: item.id, source: "command", title: item.title, subtitle: item.subtitle,
+                         alias: item.alias, actions: item.actions)
+                })
+            }
+            return next
+        }
+        func footer(_ rows: ResultsShown, from other: ResultsShown) -> ResultsShown {
+            var next = rows
+            next.footer = other.footer
+            return next
+        }
+        /// Each row in the place of the row after it, as a key that keeps
+        /// the rows but puts one before them.
+        func shifted(_ rows: ResultsShown) -> ResultsShown {
+            var next = rows
+            var items = rows.rows
+            items.insert(items.removeLast(), at: 0)
+            next.sections = [ResultSection(heading: rows.sections.first?.heading ?? "", items: items)]
+            return next
+        }
+
+        let e = try XCTUnwrap(shown[""])
+        let s = try XCTUnwrap(shown["s"])
+        let sa = try XCTUnwrap(shown["sa"])
+        let z = try XCTUnwrap(shown["z"])
+        let zo = try XCTUnwrap(shown["zo"])
+        let n = try XCTUnwrap(shown["n"])
+        let no = try XCTUnwrap(shown["no"])
+        for _ in 0..<2 {
+            lines.removeAll()
+            try await time("\"\" to s", e, s)
+            try await time("s to sa", s, sa)
+            try await time("\"\" to z", e, z)
+            try await time("z to zo", z, zo)
+            try await time("\"\" to n", e, n)
+            try await time("n to no", n, no)
+            try await time("s to z", s, z)
+            try await time("z to s", z, s)
+            try await time("sa to s", sa, s)
+            try await time("s to s shifted", s, shifted(s))
+            try await time("\"\" to s, margin not built", e, s, margin: false)
+            try await time("s to sa, margin not built", s, sa, margin: false)
+            try await time("\"\" to s, no headings either side", noHeadings(e), noHeadings(s))
+            try await time("s to sa, no headings either side", noHeadings(s), noHeadings(sa))
+            try await time("\"\" to s, every row a command either side", commands(e), commands(s))
+            try await time("s to sa, every row a command either side", commands(s), commands(sa))
+            try await time("\"\" to s, the same footer", footer(e, from: s), s)
+            try await time("\"\" to s, no headings, every row a command, the same footer",
+                           footer(commands(noHeadings(e)), from: s), commands(noHeadings(s)))
+        }
+        Self.record("the list switched from one answer's rows to another's, median of 16, the second of two passes (taking it, layout, display, commit): " + lines.joined(separator: "; "))
+    }
+}
+#endif
