@@ -1246,6 +1246,7 @@ every row of section 9. `[owner]`
 | 41 ✅ | **Performance: fix what the bench found, then gate it.** Start from the bench of 0.9.2 against the Electron launcher on GitHub's Mac and batch 40's final first-letter numbers (both in Native findings, "Batch 41: where it starts"). Fix every measure that misses its budget or is worse than the Electron launcher, biggest gap first: (1) **keys 5 ms apart**: the last key of a fast burst (`safari` 339 ms against 29; `weather tokyo` 206 against 21; budget ≤ 1.5× a single key); (2) **CPU and wakeups at rest**: 0.58 % CPU and 14.6 wakeups a second with gauges off (0.85 % and 14.7 on), against 0.03 % and 0.2; budgets < 0.1 % and < 1 a second; (3) **memory after a show**: 91 MB 5 s and 60 s after one show, against < 40 MB (all of Offlane 158 MB against < 150; 81 MB after 50 queries); (4) **CPU while typing** 20 queries: all of Offlane 20.5 s against the Electron launcher's 11.2 s (budget ≤ it); then (5) the first letter, if it still misses on a slow runner. For each, find the cause with signposts or the trace before changing code, and say what each change bought. Then the **performance gate**: `scripts/perf-gate.mjs` and a `perf` job in `mac.yml` that fail on any budget missed, or on a measure more than 10 % worse than `perf/baseline.json` (written from this batch's final run). Version 0.10.1, or 0.11.0 if the changes are large; tag it when green (see Batch 41 in Native findings) | 40 |
 | 41b | **The first letter.** Two latency budgets are known misses at 0.10.1: the first letter typed into the empty query's suggestions (within 1.5× a later key, and no slower than the Electron launcher), and a burst of keys 5 ms apart (the last key within 1.5× a single key after a pause; at 0.10.1's end on GitHub's Mac: `safari` 46–74 ms against 30–37; `weather tokyo` 35–51 against 21–25). Batch 41 found the cause: the last key's answer replaces the suggestions with a whole screen of new rows, while a single key after a pause only changes the rows that differ. Make the switch from the suggestions to results cost what a later key does, for instance by updating rows in place by id rather than replacing the list; this should clear the burst too. Measure both with the perf job (run alone, median of 5 runs) and record the numbers in Native findings beside batch 41's. Keep every other budget green under the gate's rule. Version 0.10.2; tag it when green **Stopped by the owner (18 Dec 2026), not done:** no variant had a green gate run, so the code stays as on `main` (no version change, no tag); what was measured and tried, and the next step, are in Native findings "Batch 41b" | 41 |
 | 41c ✅ | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main` `79556f3`). Done but for the scroll-bar gutter, which waits for a pin bump (Native findings, "Batch 41c"). **The run cards and the list keep the keys where a person expects.** Match the Electron launcher's result-stack rules: (1) after a run, Try Again, a reopen or the field cleared, the list starts at its top with the first heading whole and the keys stay in the search field (caret visible); a card's buttons get the keys only on ↑ from the first row, and then show a ring; one ↵ after a run never presses a card's button; (2) every other selection change (keys, going back from a tool picked first, leaving a refused held-file row) scrolls just enough to show the selected row; (3) the stack returns to its top when the keys leave it and when a card arrives; its scroll bar sits in its own gutter beside the cards, never over them, and the list's bar beside the rows. Read the Electron launcher's change on offlane-app `main` (result stack and list) for the exact behaviour, and test each rule. Version 0.10.3 (or the next patch); tag it when green | 41 |
+| 41d | **Blocked: the gate run never got a Mac (see Batch 41d in Native findings).** No new pins. **The footer variant, and the first letter judged by the launcher's own part.** (1) Land batch 41b's best variant (its branch's history up to `43974d3`): the bar reads the model's footer in a view of its own, in a fixed box (panel width, bar height), so a new footer doesn't lay out the field and the rows again; no tooltip on the footer's entries; three entry views and two keycap views kept, the unused ones hidden spares; the search's call and the reading of its answer at a person's priority. Tests that a new footer (two entries, three, two, none) leaves the panel, the field and the rows where they were. (2) The gate's first-letter rule (D8): the first letter's total less the core's own time from the joined trace, within 1.5× the second letter's own part; the core's time is in the report and judged apart. (3) One five-run gate run; if it misses, one fix and one more run, then park for the owner. Version 0.10.4; tag it when green (see Batch 41d in Native findings) | 41b |
 | Secrets hook ✅ | No new pins, no version change, no UI change. The pre-commit hook no longer stops when gitleaks isn't installed: it fetches the pinned gitleaks 8.30.1 into `~/.cache/gitleaks/8.30.1/`, checks the archive's SHA-256 against the hash written in the hook (Linux x64 and arm64, macOS arm64), unpacks only the binary and runs it; any failure stops the commit with "Secrets check couldn't run: don't skip it; report it." A `gitleaks` workflow scans every pull request's commits with the same pinned, checked release (see Secrets hook in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
@@ -1910,6 +1911,20 @@ for a failing Mac run.
     moves only as far as it must, and never stops with a heading cut;
   - with several cards, ↓ through them: the stack follows the keys; Esc:
     it goes back to its top.
+
+- **Batch 41d (0.10.4):**
+  - from the empty query's suggestions type `s`: the bar goes from two
+    entries to three (Open, Reveal in Finder ⌘↵, Actions ⌘K) with
+    nothing else moving: the field, the rows and the panel's edges stay
+    put; delete it: two entries again, nothing left where the third was;
+  - hover the bar's entries: no tooltip (as in the Electron launcher);
+    click each: it does what its keys do;
+  - with VoiceOver, VO-→ through the bar: only the entries shown are
+    said (no empty button), each with its keys in words; with full
+    keyboard access, ⇥ reaches only those;
+  - with the trace on, type a first letter from the suggestions: its
+    `laidOut` close to a later letter's once the core's own time (its
+    line's `ms.sent`) is taken from each.
 
 ---
 
@@ -6107,6 +6122,50 @@ change adds is drawn with tokens already generated (see the gap below).
   waits for the same bump. Its look is the row's ↵ entry's (the same
   classes in Footer.tsx), drawn by the same view, so no new look is made
   here; the native golden `57-jobs-keys` is its render.
+
+### Batch 41d: the footer variant, and the first letter judged by the launcher's own part (blocked: no gate run)
+
+- **Landed (code).** Batch 41b's best variant, re-applied from its
+  branch's history up to `43974d3` onto `main` (0.10.3): the bar
+  (`PanelBar`) reads the model's footer in a view of its own, in a fixed
+  box (panel width × bar height plus its bottom gap); no tooltip on the
+  footer's entries; `ActionPill` keeps three entry views and `Keycaps` two
+  keycap views, the ones past the footer's as spares (no room, opacity 0,
+  no hits, disabled, hidden from VoiceOver); the socket's reading thread
+  user-interactive and the search's call tasks high priority; the trace's
+  `answered` point (the answer read off the socket, before it is decoded);
+  the bench's profile phase sampling only from a key to its rows. Left out:
+  41b's list-switch speed test (`ListSwitchBudgetTests`, a measuring aid,
+  kept on that branch's history) and 41b's gate change (the bursts at 5 ms
+  stay known misses, as on `main`).
+- **Tests.** `FooterLayoutTests` (Mac): a footer of two entries, then three
+  (⌘↵'s second keycap), two, none: the panel's frame, the field's and the
+  list's frames in the window are unchanged; VoiceOver finds exactly the
+  footer's entries, each with its keys in words, the bar's height, inside
+  the bar's box at the panel's bottom, on one line, none over another; the
+  pill's last entry keeps its right edge and size as a third entry comes.
+  On the Mac (run 50346213868, build job): all 242 tests passed, the new
+  ones among them; the end-to-end tests passed; the report-only speed step
+  flagged the 5 ms burst (median 46.5 ms against 39.6), the known miss
+  carried from 0.10.1.
+- **The gate's rule (D8).** The bench keeps each first-letter sample's
+  trace id (`firstLetterIds`); the gate reads each run's `core-trace.txt`
+  (the core's own lines, `OFFLANE_TRACE=launcher`) and joins them by id.
+  The core at v1.55.0 writes `{"side":"core","id":…,"ms":{…,"sent":…}}`,
+  `sent` being the time from the request's arrival to the answer's write.
+  Judged: `First letter "s"/"z": the launcher's own part (less the core's
+  time)` ≤ 1.5× `Second letter "sa"/"zo": the launcher's own part`. Shown
+  without a budget: the totals (the names the baseline has) and each
+  letter's core time. A first letter with no core line to join is not
+  taken and fails. Rules tested in `scripts/perf-gate.test.mjs`.
+- **Not run: the gate.** The perf job never got a Mac: GitHub cancelled it
+  three times with "The job was not acquired by Runner of type hosted even
+  after multiple attempts" (the rerun of run 50346213868's perf job twice,
+  and a perf-only run 50358237073), each after about 15 minutes queued. The
+  Mac did about 14 minutes of work in all (the build job). So no numbers,
+  no "batch done", no tag; the batch waits for the owner to start the one
+  gate run (`gh workflow run mac.yml --ref <branch> -f perf=true`) when
+  GitHub's Macs take jobs again.
 
 ## 10. Risks
 
