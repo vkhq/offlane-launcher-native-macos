@@ -158,6 +158,89 @@ struct JobDriverTests {
         await rig.close()
     }
 
+    /// A Just Finished row, as the core gives it with nothing typed: the
+    /// run's row first and selected, an app's row under it.
+    nonisolated static let finishedRun = Item(
+        id: "run:00000000-0000-4000-8000-000000000001", source: "run", title: "Compressed a.pdf",
+        subtitle: "Saved as a.pdf", actions: ["open", "reveal", "quick-look", "dismiss"])
+    nonisolated static let safari = Item(id: "app:Safari", source: "app", title: "Safari", actions: ["open"])
+
+    nonisolated static func rows(finished: Bool) -> SearchAnswer {
+        SearchAnswer(
+            sections: [
+                ResultSection(heading: "Just Finished", items: finished ? [finishedRun] : []),
+                ResultSection(heading: "Applications", items: [safari]),
+            ],
+            footers: [finishedRun.id: [.init(label: "Open", keys: ["↵"])]],
+            selected: finished ? finishedRun.id : nil)
+    }
+
+    static func finishedScenario() -> FakeScenario {
+        FakeScenario(
+            name: "finished-dismiss",
+            searches: ["": rows(finished: true)],
+            shown: .init(search: rows(finished: true)),
+            actions: [
+                finishedRun.id: [
+                    .init(id: "open", title: "Open", group: "main"),
+                    .init(id: "reveal", title: "Show in Finder", group: "main"),
+                    .init(id: "dismiss", title: "Dismiss", group: "main"),
+                ],
+            ],
+            runs: ["\(finishedRun.id) dismiss": [["kind": "done", "hide": false]]])
+    }
+
+    /// ⌘K on a Just Finished row offers Dismiss, as the core lists it;
+    /// chosen, it is the core's to do, and the row goes as the core says
+    /// its runs changed (the rows for no text asked for again).
+    @Test func aJustFinishedRowCanBeDismissedFromCommandK() async {
+        let rig = await DriverRig(Self.finishedScenario())
+        rig.driver.showing()
+        await rig.until("the run's row") { rig.titles == ["Compressed a.pdf", "Safari"] }
+        #expect(rig.driver.presentation.selectedItem?.id == Self.finishedRun.id)
+        rig.driver.key(.command("k", shift: false))
+        await rig.until("its list") { !rig.actions.isEmpty }
+        guard case .open(let list) = rig.actions.first else {
+            Issue.record("not opened: \(rig.actions)")
+            return
+        }
+        #expect(list.rows.map(\.id).contains("dismiss"))
+        rig.driver.runAction(ActionsShown.Action(id: "dismiss", title: "Dismiss"))
+        await rig.until("dismissed by the core") {
+            await rig.requests(Contract.Methods.Run.name).last?.objectValue?["action"] == "dismiss"
+        }
+        #expect(await rig.requests(Contract.Methods.Run.name).last?.objectValue?["itemId"]
+            == .string(Self.finishedRun.id))
+        // The core has let go of it, and says its runs changed.
+        await rig.core.change { $0.searches[""] = Self.rows(finished: false) }
+        await rig.core.send(topic: "launcher:finished", data: [])
+        await rig.until("the row gone") { rig.titles == ["Safari"] }
+        #expect(rig.driver.presentation.selectedItem?.id == Self.safari.id)
+        await rig.close()
+    }
+
+    /// A Just Finished row whose file is gone (moved to the Trash, from
+    /// its own ⌘K or elsewhere) goes as the core stops offering it, while
+    /// the panel shows; with something typed, the typed rows are left be.
+    @Test func aJustFinishedRowGoesOnceTheCoreDropsIt() async {
+        var scenario = Self.finishedScenario()
+        scenario.searches["saf"] = SearchAnswer(sections: [ResultSection(heading: "Applications", items: [Self.safari])])
+        let rig = await DriverRig(scenario)
+        rig.driver.showing()
+        await rig.until("the run's row") { rig.titles == ["Compressed a.pdf", "Safari"] }
+        await rig.core.change { $0.searches[""] = Self.rows(finished: false) }
+        await rig.core.send(topic: "launcher:finished", data: [])
+        await rig.until("the row gone") { rig.titles == ["Safari"] }
+        // Typed: the core's runs changing asks nothing for the typed text.
+        rig.type("saf")
+        await rig.until("saf's rows") { rig.last.query == "saf" && rig.titles == ["Safari"] }
+        let asked = await rig.requests(Contract.Methods.NativeSearch.name).count
+        await rig.core.send(topic: "launcher:finished", data: [])
+        try? await Task.sleep(for: .milliseconds(150))
+        #expect(await rig.requests(Contract.Methods.NativeSearch.name).count == asked)
+        await rig.close()
+    }
+
     @Test func justFinishedIsAskedForAgainAsRunsEnd() async {
         let rig = await DriverRig(FakeScenario(name: "finished"))
         rig.driver.showing()
