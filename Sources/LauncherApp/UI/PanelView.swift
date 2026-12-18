@@ -100,18 +100,33 @@ struct PanelBody: View {
             // VoiceOver reads the field and the rows, then the bar over them.
             .accessibilitySortPriority(1)
             if state.notice == nil, !slim {
-                if let open {
-                    if case .form = open.view {
-                        FormBar(views: views, open: open, note: results.footer?.said)
-                    } else {
-                        FooterView(footer: open.footer(note: results.footer?.said), onEntry: { views.entry($0) })
-                    }
-                } else {
-                    FooterView(footer: results.footer ?? FooterShown(), onEntry: onFooterEntry)
-                }
+                PanelBar(results: results, views: views, open: open, onFooterEntry: onFooterEntry)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// The bar over the rows: the selected row's actions, a view's or a
+/// form's. It reads the model's footer itself, so a new one (the first
+/// letter's rows after the suggestions') brings only the bar up to date,
+/// not the panel's body around it.
+struct PanelBar: View {
+    let results: ResultsModel
+    let views: ViewsModel
+    let open: OpenView?
+    let onFooterEntry: (FooterShown.Entry) -> Void
+
+    var body: some View {
+        if let open {
+            if case .form = open.view {
+                FormBar(views: views, open: open, note: results.footer?.said)
+            } else {
+                FooterView(footer: open.footer(note: results.footer?.said), onEntry: { views.entry($0) })
+            }
+        } else {
+            FooterView(footer: results.footer ?? FooterShown(), onEntry: onFooterEntry)
+        }
     }
 }
 

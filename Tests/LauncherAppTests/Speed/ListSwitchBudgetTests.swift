@@ -67,6 +67,7 @@ extension PanelCoreTests {
             var display: [Double] = []
             var commit: [Double] = []
             var total: [Double] = []
+            var hosts: [String: [Double]] = [:]
             for _ in 0..<16 {
                 results.update(from)
                 drawNow()
@@ -75,6 +76,8 @@ extension PanelCoreTests {
                 try await Task.sleep(for: .milliseconds(margin ? 150 : 0))
                 if margin { drawNow(); CATransaction.flush() }
                 try await Task.sleep(for: .milliseconds(margin ? 80 : 0))
+                var hosting: [String: Double] = [:]
+                HostTiming.timed = { name, ms in hosting[name, default: 0] += ms }
                 let start = ContinuousClock.now
                 results.update(to)
                 let taken = Self.ms(since: start)
@@ -84,6 +87,8 @@ extension PanelCoreTests {
                 let drawn = Self.ms(since: start)
                 CATransaction.flush()
                 let committed = Self.ms(since: start)
+                HostTiming.timed = nil
+                for (name, ms) in hosting { hosts[name, default: []].append(ms) }
                 take.append(taken)
                 layout.append(laid - taken)
                 display.append(drawn - laid)
@@ -92,7 +97,7 @@ extension PanelCoreTests {
                 try await Task.sleep(for: .milliseconds(40))
             }
             let med = { (values: [Double]) in String(format: "%.2f", Self.percentile(values, 0.5)) }
-            lines.append("\(name): \(med(total)) ms (take \(med(take)), layout \(med(layout)), display \(med(display)), commit \(med(commit)))")
+            lines.append("\(name): \(med(total)) ms (take \(med(take)), layout \(med(layout)), display \(med(display)), commit \(med(commit)); hosts' layout: \(hosts.keys.sorted().map { "\($0) \(med(hosts[$0]!))" }.joined(separator: " ")))")
         }
 
         func footer(_ rows: ResultsShown, from other: ResultsShown) -> ResultsShown {
@@ -146,6 +151,8 @@ extension PanelCoreTests {
             try await time("sa to s, each row only its picture", picturesOnly(sa), picturesOnly(s))
             try await time("\"\" to s, no subtitles", noSubtitles(e), noSubtitles(s))
             try await time("\"\" to s, the same footer", footer(e, from: s), s)
+            try await time("s, only its footer changed", footer(s, from: e), s)
+            try await time("s to sa, the footer changed", footer(s, from: e), sa)
         }
         // Each picture of the rows in sight drawn on its own, as an image.
         var each: [String] = []
