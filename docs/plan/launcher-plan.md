@@ -1881,7 +1881,8 @@ What the batches learned, newest last.
 
 **Batch 1 (N0.1, N0.2), 3 Dec 2026**
 
-- **Batch 41** (tag `v0.10.1` from `main` after merge). **Performance.**
+- **Batch 41** (push the tag `v0.10.1`, on `main` after merge or on the
+  batch's last commit, so `release.yml` builds the zip). **Performance.**
   Hold the pointer at a screen edge with the edge tray on: it still opens
   on hover and on a drag of files to the edge, and closes as the pointer
   leaves (it now looks only on the pointer's events while nothing can
@@ -5890,7 +5891,8 @@ What's left of the first letter is drawing a whole screen of new rows (SwiftUI's
   queries 9.3 s for the launcher, 11.2 s with the core (budget 11.24 s,
   close); both bursts at 5 ms within budget on this Mac ("safari" 44.5 ms
   against 51.0, "weather tokyo" 27.6 against 31.2). Linux (session): 448
-  LauncherKit tests. Tagged `v0.10.1`.
+  LauncherKit tests. The tag `v0.10.1` is left to the owner: this
+  session may not push tags (refused by git and by the API alike).
 
 ## 10. Risks
 
