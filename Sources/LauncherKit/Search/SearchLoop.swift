@@ -96,7 +96,7 @@ public final class SearchLoop {
     /// How long a search under way holds the next one at most: about a
     /// search's time in the core, so a slow one (a first letter's) is
     /// cancelled rather than waited for.
-    public var holdMs = 40.0
+    public var holdMs = 0.0
     /// Milliseconds on a clock that only goes forward.
     public var now: () -> Double = { ProcessInfo.processInfo.systemUptime * 1000 }
 
