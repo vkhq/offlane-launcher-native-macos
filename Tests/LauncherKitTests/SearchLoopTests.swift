@@ -93,11 +93,12 @@ struct SearchLoopTests {
         try? await Task.sleep(for: .milliseconds(400))
         #expect(rig.answers.map(\.text) == ["saf"])
         #expect(rig.titles == ["Safari"])
-        // Every key is asked at once; each ask before the last is
-        // cancelled, the core told.
+        // Every key is asked at once; each ask before the last is stopped
+        // by the core as the next comes, or cancelled (the core told) where
+        // that answer hadn't come yet.
         let sent = await rig.searchesSent()
         #expect(sent == ["s", "sa", "saf"])
-        #expect(await rig.cancels() == sent.count - 1)
+        #expect(await rig.cancels() <= sent.count - 1)
         #expect(rig.answers.last?.search.seq == 3)
         await rig.close()
     }
@@ -122,19 +123,25 @@ struct SearchLoopTests {
         try? await Task.sleep(for: .milliseconds(100))
         #expect(await rig.searchesSent() == texts)
         #expect(rig.answers.map(\.text) == [word])
-        #expect(await rig.cancels() == texts.count - 1)
+        #expect(await rig.cancels() <= texts.count - 1)
         await rig.close()
     }
 
     /// A search the core stopped for a later one answers `superseded`, no
-    /// rows: never handed on, even if it is the only answer that comes.
-    @Test func aSupersededAnswerIsNeverDrawn() async {
+    /// rows: never handed on. The latest stopped so (by a search this loop
+    /// didn't send) is asked again, three times at most, then said failed.
+    @Test func aSupersededAnswerIsNeverDrawnAndTheLatestIsAskedAgain() async {
         let rig = await Rig(FakeScenario(
             name: "superseded",
             searches: ["x": SearchAnswer(sections: [], superseded: true)]))
+        var errors = 0
+        rig.loop.onError = { _ in errors += 1 }
         rig.loop.search("x")
-        try? await Task.sleep(for: .milliseconds(150))
+        await rig.until("the failure") { errors == 1 }
+        try? await Task.sleep(for: .milliseconds(100))
         #expect(rig.answers.isEmpty)
+        #expect(await rig.searchesSent() == ["x", "x", "x", "x"])
+        #expect(!rig.loop.isWaiting)
         await rig.close()
     }
 

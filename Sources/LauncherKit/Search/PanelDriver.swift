@@ -235,23 +235,32 @@ public final class PanelDriver {
         Task { @MainActor [weak self] in
             let shown: @Sendable () async throws -> Contract.ShownAnswer
             let state: @Sendable () async throws -> Contract.LauncherState
-            let found: @Sendable () async throws -> Contract.NativeSearchAnswer
+            var found: (@Sendable () async throws -> Contract.NativeSearchAnswer)?
             do {
                 shown = try await core.send(Contract.Methods.Shown.self, Contract.Nothing())
                 state = try await core.send(Contract.Methods.State.self, Contract.Nothing())
-                found = try await core.send(
-                    Contract.Methods.NativeSearch.self, Contract.NativeSearchParams(text: "", seq: 0))
+                // Typed already: that search answers, and one for no text
+                // sent after it would only stop it in the core.
+                if self?.presentation.query.isEmpty != false {
+                    found = try await core.send(
+                        Contract.Methods.NativeSearch.self, Contract.NativeSearchParams(text: "", seq: 0))
+                }
             } catch {
                 self?.onError(error)
                 return
             }
             // Each answer taken as it comes; every one waited for.
-            do {
-                let first = SearchAnswer(try await found())
-                // Typed meanwhile: that search's rows are drawn instead.
-                if let self, turn == self.showTurn, self.presentation.query.isEmpty { self.search.showing(first) }
-            } catch {
-                self?.onError(error)
+            if let found {
+                do {
+                    let first = SearchAnswer(try await found())
+                    // Typed meanwhile: that search's rows are drawn instead.
+                    // Stopped by a key's search: never drawn.
+                    if let self, turn == self.showTurn, self.presentation.query.isEmpty, !first.superseded {
+                        self.search.showing(first)
+                    }
+                } catch {
+                    self?.onError(error)
+                }
             }
             do {
                 let kept = try await state()
