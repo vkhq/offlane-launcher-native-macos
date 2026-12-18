@@ -82,7 +82,10 @@ struct ActionPill: View {
 }
 
 extension ActionPill {
-    static let blank = FooterShown.Entry(label: "", keys: [])
+    /// A spare entry: two keycaps, as most entries have (⌘K, ⌘↵), so the
+    /// entry it becomes brings its keycaps up to date rather than making
+    /// them. Not drawn, so its keys are never seen.
+    static let blank = FooterShown.Entry(label: "", keys: ["⌘", "K"])
 }
 
 /// One of the pill's actions: its label (mr-1; after the first, ml-3 and
@@ -127,9 +130,9 @@ struct FooterEntry: View {
     }
 }
 
-/// A spare view of the bar's (an entry or a key kept for a footer to
-/// come): no room, nothing drawn, no clicks, not reached by keys or
-/// VoiceOver.
+/// A spare entry of the bar's, kept for a footer to come: no room,
+/// nothing drawn, no clicks (its content spills past its zero width),
+/// not reached by keys, not said by VoiceOver.
 struct SpareEntry: ViewModifier {
     let spare: Bool
 

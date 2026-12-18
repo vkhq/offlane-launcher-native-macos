@@ -152,13 +152,12 @@ final class FooterLayoutTests: XCTestCase {
         XCTAssertEqual(two.width, three.width, accuracy: 0.5, "Actions ⌘K changed its size")
     }
 
-    /// The pill keeps three entry views and an entry two keycap views,
-    /// whatever the footer holds; the ones past it are spares.
+    /// The pill keeps three entry views, whatever the footer holds; the
+    /// ones past it are spares with two keycaps, as most entries have.
     func testSpareViewsAreKept() {
         XCTAssertEqual(ActionPill.kept, 3)
-        XCTAssertEqual(Keycaps.kept, 2)
         XCTAssertEqual(ActionPill.blank.label, "")
-        XCTAssertEqual(ActionPill.blank.keys, [])
+        XCTAssertEqual(ActionPill.blank.keys.count, 2)
     }
 }
 #endif

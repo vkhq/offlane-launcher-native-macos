@@ -208,22 +208,12 @@ struct Keycap: View {
 }
 
 /// Keys one after another, each in its keycap (⌘ then K), gap-1 apart.
-/// Two keycap views at least, the ones past the keys as spares, so a
-/// footer whose keys grow (↵ to ⌘↵) brings views up to date rather than
-/// making them.
 struct Keycaps: View {
     let keys: [String]
 
-    static let kept = 2
-
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(0..<max(keys.count, Self.kept), id: \.self) { index in
-                let spare = index >= keys.count
-                Keycap(glyph: spare ? "" : keys[index])
-                    .padding(.leading, index == 0 || spare ? 0 : Look.pillGap)
-                    .modifier(SpareEntry(spare: spare))
-            }
+        HStack(spacing: Look.pillGap) {
+            ForEach(Array(keys.enumerated()), id: \.offset) { _, key in Keycap(glyph: key) }
         }
     }
 }
