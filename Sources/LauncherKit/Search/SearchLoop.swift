@@ -81,12 +81,25 @@ public final class SearchLoop {
     /// When the key that changes the text next went down (epoch ms), for
     /// the trace; taken by the next search.
     public var keyAt: Double?
+    /// How many times the latest text was asked again because another
+    /// search on the connection took its place (see `Superseded`).
+    private var askedAgain = 0
+
+    /// The core stopped the latest search for a later one this loop didn't
+    /// send (the show's search for no text, written after a key): it is
+    /// asked again, a few times at most.
+    struct Superseded: Error {}
 
     public init(core: any CoreCaller) {
         self.core = core
         call.onAnswer = { [weak self] found in self?.take(found, seq: found.seq) }
         call.onError = { [weak self] error in
             guard let self else { return }
+            if error is Superseded, askedAgain < 3 {
+                askedAgain += 1
+                ask(text)
+                return
+            }
             answered = seq
             onError(error)
         }
@@ -99,6 +112,11 @@ public final class SearchLoop {
     /// answer read and decoded, off the main actor (in the order asked), so
     /// neither waits for the main thread; only the answer handed on does.
     public func search(_ text: String) {
+        askedAgain = 0
+        ask(text)
+    }
+
+    private func ask(_ text: String) {
         seq += 1
         part = -1
         self.text = text
@@ -128,8 +146,10 @@ public final class SearchLoop {
                     throw CoreCallError.badAnswer("\(method.name): \(error)")
                 }
                 var found = SearchAnswer(wire)
-                // Stopped by the core for a later search: never drawn.
-                if found.superseded { throw CancellationError() }
+                // Stopped by the core for a later search: never drawn. (One
+                // of this loop's own is cancelled already, so it is
+                // dropped.)
+                if found.superseded { throw Superseded() }
                 if let trace, let id { trace.stamp(.fromSocket, id: id) }
                 // Answered for this ask, whatever seq it carries.
                 found.seq = seq

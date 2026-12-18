@@ -255,6 +255,8 @@ public actor FakeCore {
         var greeted = false
         var topics: Set<String> = []
         var seen = SchemaCheck.Conversation()
+        /// The connection's search still to answer, by request id.
+        var searching: Int?
     }
 
     private var peers: [ObjectIdentifier: Peer] = [:]
@@ -450,6 +452,12 @@ public actor FakeCore {
         switch message {
         case .request(let request):
             received.append(message)
+            if request.method == Contract.Methods.NativeSearch.name {
+                // As the core: a later search from the same connection
+                // stops the one before.
+                if let before = peers[key]?.searching { supersede(before, on: key) }
+                peers[key]?.searching = request.id
+            }
             var delay = scenario.delays[request.method] ?? 0
             if request.method == Contract.Methods.NativeSearch.name,
                let text = request.params?.objectValue?["text"]?.stringValue,
@@ -464,7 +472,11 @@ public actor FakeCore {
             received.append(message)
             if notification.method == Contract.Connection.cancelMethod,
                let id = notification.params?.objectValue?["id"]?.safeInteger {
-                cancelled.insert(id)
+                if peers[key]?.searching == id {
+                    supersede(id, on: key)
+                } else {
+                    cancelled.insert(id)
+                }
             }
         default:
             break
@@ -492,9 +504,21 @@ public actor FakeCore {
             method: Contract.Connection.eventMethod, params: ["topic": .string(topic), "data": data])), to: key)
     }
 
+    /// Stops the search asked as `id`, as the core does for a later search
+    /// or a cancel: answered at once, `superseded`, no rows, seq -1; its
+    /// own answer and later parts never come.
+    private func supersede(_ id: Int, on key: ObjectIdentifier) {
+        cancelled.insert(id)
+        if peers[key]?.searching == id { peers[key]?.searching = nil }
+        let stopped = SearchAnswer(seq: -1, part: 0, done: true, superseded: true)
+        guard let value = try? JSONValue(encoding: stopped) else { return }
+        write(.response(WireResponse(id: id, result: value)), to: key)
+    }
+
     private func answer(_ request: WireRequest, from key: ObjectIdentifier) async {
         let outcome = await result(for: request, from: key)
         if cancelled.contains(request.id) { return }
+        if peers[key]?.searching == request.id { peers[key]?.searching = nil }
         let response: WireResponse
         switch outcome {
         case .success(let value): response = WireResponse(id: request.id, result: value)

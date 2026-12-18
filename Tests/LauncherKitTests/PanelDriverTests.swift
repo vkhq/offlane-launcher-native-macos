@@ -62,6 +62,22 @@ struct PanelDriverTests {
         }
     }
 
+    /// Typed as the panel shows, before the show's search for no text is
+    /// sent: that search isn't sent (in the core it would stop the typed
+    /// one, as a later search from the same connection), and the typed
+    /// text's rows are drawn.
+    @Test func typedAsItShowsTheSearchForNoTextIsLeftOut() async throws {
+        let word = "safari"
+        let rig = await DriverRig(Self.burst(word, delayMs: 1))
+        rig.driver.showing()
+        rig.driver.edited("s")
+        await rig.until("s's row") { rig.titles == ["row s"] }
+        await rig.until("the show told") { await rig.requests(Contract.Methods.Shown.name).count == 1 }
+        let texts = await rig.requests(Contract.Methods.NativeSearch.name).map { $0.objectValue?["text"]?.stringValue }
+        #expect(texts == ["s"])
+        await rig.close()
+    }
+
     /// A burst of keys 5 ms apart, each answered after the next has gone
     /// down: no key hands the list anything (the rows and the selection
     /// stay until an answer), and only the last text's answer is laid out.
@@ -83,12 +99,13 @@ struct PanelDriverTests {
         #expect(after.map(\.query) == [word], "laid out: \(after.map(\.query))")
         #expect(after.allSatisfy { $0.rows.map(\.title) == ["row safari"] })
         // Every key was asked at once, each in place of the one before,
-        // which was cancelled (the core told). (The show asked for no text
-        // first.)
+        // which the core stopped (answered `superseded`), or the launcher
+        // cancelled where that answer hadn't come yet. (The show asked for
+        // no text first.)
         let asked = await rig.requests(Contract.Methods.NativeSearch.name).count - 1
         #expect(asked == word.count)
         let cancels = await rig.requests(Contract.Connection.cancelMethod).count
-        #expect(cancels == asked - 1, "asked \(asked), cancelled \(cancels)")
+        #expect(cancels <= asked - 1, "asked \(asked), cancelled \(cancels)")
         await rig.close()
     }
 
