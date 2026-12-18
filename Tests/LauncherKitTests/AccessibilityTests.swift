@@ -38,6 +38,36 @@ import Testing
         #expect(RowSpeech.selected(in: ResultsShown()) == nil)
     }
 
+    /// A row's press is called by what it does, as the footer says ↵ does,
+    /// then by the row's name; the row's own name doesn't take the press.
+    @Test func aRowsPressSaysWhatItDoesAndToWhichRow() {
+        let command = Item(id: "command:capture-window", source: "command", title: "Capture Window", actions: ["run"])
+        let shown = ResultsShown(
+            sections: [ResultSection(heading: "Commands", items: [command, Self.safari])],
+            rowFooters: [command.id: [.init(label: "Run Command", keys: ["↵"]), .init(label: "Actions", keys: ["⌘", "K"])]])
+        let speech = RowSpeech(item: command, index: 0, count: 2)
+        #expect(speech.label == "Capture Window")
+        #expect(!speech.label.contains("Run Command") && !speech.value.contains("Run Command"))
+        #expect(shown.press(of: command) == "Run Command")
+        #expect(speech.press(shown.press(of: command)) == "Run Command, Capture Window")
+        // The name once: neither the row's name twice nor the press's.
+        let said = speech.press(shown.press(of: command))
+        #expect(said.components(separatedBy: "Capture Window").count == 2)
+        // No footer for the row: "Choose".
+        #expect(shown.press(of: Self.safari) == "Choose")
+        #expect(RowSpeech(item: Self.safari, index: 1, count: 2).press("Choose") == "Choose, Safari")
+    }
+
+    /// The panel's shown rows carry the core's footer for every row, so each
+    /// row's press is named, not only the selected one's.
+    @Test func everyRowsFooterIsKeptForItsPress() {
+        let answer = SearchAnswer(
+            sections: [ResultSection(heading: "Applications", items: [Self.safari])],
+            footers: [Self.safari.id: [.init(label: "Open Application", keys: ["↵"])]])
+        let shown = ResultsShown(sections: answer.sections, rowFooters: answer.footers)
+        #expect(shown.press(of: Self.safari) == "Open Application")
+    }
+
     /// ⇥ is the launcher's only on a row it fills in; elsewhere the window
     /// moves the keys on (to the bar's buttons with full keyboard access).
     @Test func tabIsTakenOnlyWhereItFills() {

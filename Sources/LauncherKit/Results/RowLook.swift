@@ -277,6 +277,17 @@ public struct RowSpeech: Equatable, Sendable {
     /// Label and value as one announcement.
     public var line: String { value.isEmpty ? label : "\(label), \(value)" }
 
+    /// What a press is called where the row's footer names nothing for ↵.
+    public static let choose = "Choose"
+
+    /// What VoiceOver calls the row's press: what it does ("Run Command",
+    /// as the footer says ↵ does), then the row it does it to ("Run
+    /// Command, Capture Window"). The row's own name stays its label alone,
+    /// so it is said once there, never with the press in it.
+    public func press(_ does: String) -> String {
+        label.isEmpty ? does : "\(does), \(label)"
+    }
+
     /// The selected row of what is shown, as said when it changes; nil with
     /// nothing selected.
     public static func selected(in shown: ResultsShown) -> RowSpeech? {

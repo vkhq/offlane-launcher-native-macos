@@ -141,7 +141,15 @@ public struct OpenView: Sendable, Equatable {
             let typed = !query.trimmingCharacters(in: .whitespaces).isEmpty
             notes = [ResultsShown.Note(text: typed ? "No results" : "Nothing here yet", kind: .empty)]
         }
-        return ResultsShown(query: query, sections: sections, selected: selected, notes: notes)
+        // Each row's footer, from its section's, for what its press is called.
+        var footers: [String: [FooterShown.Entry]] = [:]
+        for section in self.sections {
+            for (id, entries) in section.footers ?? [:] {
+                footers[id] = entries.map { FooterShown.Entry(label: $0.label, keys: $0.keys) }
+            }
+        }
+        return ResultsShown(
+            query: query, sections: sections, selected: selected, notes: notes, rowFooters: footers.isEmpty ? nil : footers)
     }
 
     /// Whether the core is asked for the list's rows: once something is

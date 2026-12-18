@@ -37,12 +37,16 @@ public struct ResultsShown: Codable, Sendable, Equatable {
     public var access: Contract.FileAccessView?
     /// The button of that view the keys are on (nil: the search field).
     public var accessFocus: Int?
+    /// Each row's footer as the core sent it, by row id (what ↵, ⌘↵ and
+    /// ⌘K do to it): what VoiceOver's press on a row is called by
+    /// (`press(of:)`). Nil where nothing says (a recorded state).
+    public var rowFooters: [String: [FooterShown.Entry]]?
 
     public init(
         query: String = "", sections: [ResultSection] = [], selected: Int = 0, numbers: Bool = false,
         aliases: [String: String] = [:], notes: [Note] = [], scrollTop: Double = 0,
         footer: FooterShown? = nil, actions: ActionsShown? = nil, access: Contract.FileAccessView? = nil,
-        accessFocus: Int? = nil
+        accessFocus: Int? = nil, rowFooters: [String: [FooterShown.Entry]]? = nil
     ) {
         self.query = query
         self.sections = sections.filter { !$0.items.isEmpty }
@@ -55,10 +59,17 @@ public struct ResultsShown: Codable, Sendable, Equatable {
         self.actions = actions
         self.access = access
         self.accessFocus = access == nil ? nil : accessFocus
+        self.rowFooters = rowFooters
     }
 
     /// Every row, in order across sections.
     public var rows: [Item] { sections.flatMap(\.items) }
+
+    /// What a press on the row does, as its footer names ↵ ("Open", "Run
+    /// Command"); "Choose" where its footer says nothing of ↵.
+    public func press(of item: Item) -> String {
+        rowFooters?[item.id]?.first { $0.keys == ["↵"] }?.label ?? RowSpeech.choose
+    }
 }
 
 extension ResultsShown {
