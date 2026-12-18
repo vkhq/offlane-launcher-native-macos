@@ -10,11 +10,11 @@ import os
 /// writes one line, `launcher-trace ` and one JSON object:
 ///
 ///     {"side":"native","id":"1a2b3c4d","q":"saf","at":1765450000123,
-///      "ms":{"toSocket":0.4,"answered":5.2,"fromSocket":6.1,"laidOut":9.8}}
+///      "ms":{"toSocket":0.4,"fromSocket":6.1,"laidOut":9.8}}
 ///
 /// `at` is when the key that made the query went down (epoch ms); each
 /// point is in ms after it, to 0.1: the request written to the socket, its
-/// answer read off it, then decoded, the panel laid out with the new rows. `id` goes
+/// answer read and decoded, the panel laid out with the new rows. `id` goes
 /// to the core with the request (`traceId`), so its own line can be put
 /// beside this one. A query superseded before it is shown writes the
 /// points it reached. The clock and where lines go are given, so tests
@@ -23,9 +23,7 @@ import os
 public final class LauncherTrace {
     /// The points a query passes, in order.
     public enum Point: String, CaseIterable, Sendable {
-        /// `answered`: the core's answer read off the socket, before it is
-        /// decoded (`fromSocket`).
-        case toSocket, answered, fromSocket, laidOut
+        case toSocket, fromSocket, laidOut
     }
 
     /// One query's timing.

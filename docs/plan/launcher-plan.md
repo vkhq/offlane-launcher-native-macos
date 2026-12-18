@@ -1244,7 +1244,7 @@ every row of section 9. `[owner]`
 | 39 ✅ | No new pins. **The first letter.** Measured on a Mac with 0.9.2 installed and the trace on, keys posted 80 ms apart (a fast typist), 10 runs each, starting from the empty query's suggestions: the first letter's answer arrives quickly (`fromSocket` 26–35 ms) but is laid out at 180–216 ms (`s` median 187.0, `z` 192.6); the second letter 143–151; from the third on, 16–27 ms, and one key after a pause 24. The Electron launcher paints a first letter in about 40–55 ms. So the switch from the suggestions to a results list costs about 160 ms on the main thread: find what (building every row's view at once, the sections' headings, the list's identity changing so SwiftUI rebuilds instead of diffing, scroll position, accessibility tree, the panel's height change and its animation, icons) with signposts, and make that first answer cost what a later one does. A test from the empty query: one letter's answer with a full first page of rows is laid out within a budget near a later key's. Version 0.9.3; tag it when green (see Batch 39 in Native findings) | — |
 | 40 ✅ | Batch 39's work, finished, and today's pins. (1) **Finish the first letter.** Bring batch 39's branch (`claude/step-prompt-launcher-batch-39-26td4v`) onto `main` and finish it: the switch from the empty query's suggestions to a results list costs what a later key does. Its tests stay: one letter's answer from the empty query laid out within a budget near a later key's, and the burst test at 5 ms and 80 ms. (2) **New pins.** `CORE_PIN` to the newest core release and `APP_PIN` to offlane-app's newest `main`; regenerate the wire types and the tokens from them and check the codec against that release's golden frames and recorded session. Fix what no longer compiles without drawing anything new: a field the launcher doesn't know is ignored, never a crash. (3) **Two more trace lines** in batch 35's format, with `OFFLANE_TRACE=launcher`: scrolling (frames drawn and frames dropped while a list of about 500 file rows is scrolled, counted from the display link), and opening ⌘K on a row, opening a view (Clipboard History, a grid view) and Esc back to the list (ms from the key to the first frame of each). The full suite and the end-to-end tests at the new pins; the trace numbers from the Mac run in Native findings. Version 0.10.0; tag it when green (see Batch 40 in Native findings) | — |
 | 41 ✅ | **Performance: fix what the bench found, then gate it.** Start from the bench of 0.9.2 against the Electron launcher on GitHub's Mac and batch 40's final first-letter numbers (both in Native findings, "Batch 41: where it starts"). Fix every measure that misses its budget or is worse than the Electron launcher, biggest gap first: (1) **keys 5 ms apart**: the last key of a fast burst (`safari` 339 ms against 29; `weather tokyo` 206 against 21; budget ≤ 1.5× a single key); (2) **CPU and wakeups at rest**: 0.58 % CPU and 14.6 wakeups a second with gauges off (0.85 % and 14.7 on), against 0.03 % and 0.2; budgets < 0.1 % and < 1 a second; (3) **memory after a show**: 91 MB 5 s and 60 s after one show, against < 40 MB (all of Offlane 158 MB against < 150; 81 MB after 50 queries); (4) **CPU while typing** 20 queries: all of Offlane 20.5 s against the Electron launcher's 11.2 s (budget ≤ it); then (5) the first letter, if it still misses on a slow runner. For each, find the cause with signposts or the trace before changing code, and say what each change bought. Then the **performance gate**: `scripts/perf-gate.mjs` and a `perf` job in `mac.yml` that fail on any budget missed, or on a measure more than 10 % worse than `perf/baseline.json` (written from this batch's final run). Version 0.10.1, or 0.11.0 if the changes are large; tag it when green (see Batch 41 in Native findings) | 40 |
-| 41b | **The first letter.** Two latency budgets are known misses at 0.10.1: the first letter typed into the empty query's suggestions (within 1.5× a later key, and no slower than the Electron launcher), and a burst of keys 5 ms apart (the last key within 1.5× a single key after a pause; at 0.10.1's end on GitHub's Mac: `safari` 46–74 ms against 30–37; `weather tokyo` 35–51 against 21–25). Batch 41 found the cause: the last key's answer replaces the suggestions with a whole screen of new rows, while a single key after a pause only changes the rows that differ. Make the switch from the suggestions to results cost what a later key does, for instance by updating rows in place by id rather than replacing the list; this should clear the burst too. Measure both with the perf job (run alone, median of 5 runs) and record the numbers in Native findings beside batch 41's. Keep every other budget green under the gate's rule. Version 0.10.2; tag it when green | 41 |
+| 41b | **The first letter.** Two latency budgets are known misses at 0.10.1: the first letter typed into the empty query's suggestions (within 1.5× a later key, and no slower than the Electron launcher), and a burst of keys 5 ms apart (the last key within 1.5× a single key after a pause; at 0.10.1's end on GitHub's Mac: `safari` 46–74 ms against 30–37; `weather tokyo` 35–51 against 21–25). Batch 41 found the cause: the last key's answer replaces the suggestions with a whole screen of new rows, while a single key after a pause only changes the rows that differ. Make the switch from the suggestions to results cost what a later key does, for instance by updating rows in place by id rather than replacing the list; this should clear the burst too. Measure both with the perf job (run alone, median of 5 runs) and record the numbers in Native findings beside batch 41's. Keep every other budget green under the gate's rule. Version 0.10.2; tag it when green **Stopped by the owner (18 Dec 2026), not done:** no variant had a green gate run, so the code stays as on `main` (no version change, no tag); what was measured and tried, and the next step, are in Native findings "Batch 41b" | 41 |
 | Secrets hook ✅ | No new pins, no version change, no UI change. The pre-commit hook no longer stops when gitleaks isn't installed: it fetches the pinned gitleaks 8.30.1 into `~/.cache/gitleaks/8.30.1/`, checks the archive's SHA-256 against the hash written in the hook (Linux x64 and arm64, macOS arm64), unpacks only the binary and runs it; any failure stops the commit with "Secrets check couldn't run: don't skip it; report it." A `gitleaks` workflow scans every pull request's commits with the same pinned, checked release (see Secrets hook in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
@@ -5934,6 +5934,94 @@ What's left of the first letter is drawing a whole screen of new rows (SwiftUI's
   the hook changed and an empty cache: refused with the message above,
   nothing left under `~/.cache`. `sh -n`, `dash -n` and shellcheck 0.12.0
   pass. The scan the workflow runs, over this branch's commits: no leaks.
+
+### Batch 41b: the first letter (stopped, not merged as code)
+
+Stopped by the owner after about six hours of measuring: no more Mac runs,
+the code left as on `main`, this write-up kept. **Owner's rule from now on:
+never keep a Mac runner busy for hours; check in after 2 hours.**
+
+- **Where it started.** Batch 41's last green run
+  ([50232848852](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50232848852)):
+  first letter "s" 53.4 ms against "sa" 27.8 (1.92×), "z" 44.3 against
+  "zo" 33.15 (1.34×); the bursts at 5 ms passed there ("safari" 41.3,
+  "weather tokyo" 29.6).
+- **Where the time goes (traced).** A perf run with the core's own trace
+  joined to the launcher's (`OFFLANE_TRACE=launcher` on both, quick, a slow
+  runner), medians, ms: key to request sent / to the core / the core's own
+  time / back / decode / list (answer in to laid out) / total.
+
+  | Query | sent | to core | core | back | decode | list | total |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | "s" from the suggestions | 3.5 | 0.6 | 19.8 | 2.5 | 3.6 | 33.0 | 65.2 |
+  | "sa" | 2.4 | 0.6 | 7.6 | 1.8 | 2.7 | 19.5 | 37.0 |
+  | "z" from the suggestions | 3.7 | 0.8 | 11.5 | 2.7 | 3.2 | 24.7 | 44.8 |
+  | "safari", burst 5 ms, last key | 23.1 | 0.4 | 6.5 | 1.0 | 0.5 | 43.2 | 67.3 |
+  | "safari", one key after a pause | 3.1 | 0.9 | 9.8 | 0.5 | 0.7 | 20.4 | 38.5 |
+  | "weather tokyo", burst 5 ms, last key | 13.1 | 0.4 | 6.6 | 0.6 | 0.3 | 12.2 | 36.5 |
+  | "weather tokyo", one key after a pause | 3.6 | 0.6 | 9.8 | 0.7 | 0.6 | 6.7 | 24.4 |
+
+  The first letter's extra is two things: the core's own time (19.8 ms for
+  "s" against 7.6 for "sa", the core's, not the launcher's) and the list
+  (33.0 against 19.5). A burst's extra is the hold (the last key waits for
+  the search under way: 13 to 23 ms) and, for "safari", the list (its
+  stale answers are dropped, so the last one still replaces the
+  suggestions).
+- **The list's part alone (a Mac speed test, 16 rounds, kept on the
+  branch's history as `ListSwitchBudgetTests`).** One answer's rows put in
+  place of another's and timed to the commit: "" to "s" 35.7 ms, "s" to
+  "sa" 10.9, "" to "z" 15.0, "z" to "zo" 16.1. Taking parts away: the rows'
+  words cost nothing measurable (no subtitles, or only pictures: the
+  same); the same footer on both sides took "" to "s" to 27.4; one picture
+  for every row took it to 17.7–21 on some runners and to nothing on
+  others. A footer change alone cost 9.2 ms of the panel's layout, and made
+  the rows' layout dearer too (14.8 against 8.7 ms). "" to "s" changes the
+  footer from two entries to three (a command's, then Safari's with Reveal
+  in Finder ⌘↵); "" to "z" keeps two and cost half as much in the panel.
+- **Tried, kept in the best variant** (never gated green, so not merged):
+  (1) the bar reads the model's footer in a view of its own, in a fixed
+  box (panel width, bar height), so a new footer doesn't lay out the field
+  and the rows again: a footer change 9.2 → 5.4 ms; (2) no tooltip on the
+  footer's entries (the Electron footer has none): about 3 ms of each new
+  footer; (3) the footer keeps three entry views and two keycap views, the
+  unused ones hidden spares, so a footer with more entries updates views
+  rather than making them: "" to "s" 21.3 ms against "s" to "sa" 20.3 on
+  the same runner (run 50295745154); (4) the search's call and the reading
+  of its answer at a person's priority (the socket thread user-interactive,
+  the call tasks high). Gate run of (1), (2) and (4), five runs
+  ([50267664396](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50267664396)):
+  "s" **51.0 ms against a budget of 47.4** (1.5× "sa" 31.6; a miss by 3.6
+  ms); "z" 42.8 within 44.1; burst "safari" 43.3 within 50.85; burst
+  "weather tokyo" **39.7 against 27.2** (1.5× a single key, which fell to
+  18.1; a miss by 12.5 ms); memory and CPU green (typing 20 queries 10.34 s
+  against 11.24). (3) was in the final run with tests, cancelled when the
+  owner stopped the batch, so it has no gate run.
+- **Tried, dropped.** (a) No hold (every key asked at once, the search
+  under way cancelled and the core told): bursts 72.8 and 56.6 ms
+  (quick run 50278348487); the core doesn't stop a cancelled search soon
+  enough, so batch 41's hold stays. (b) Keys a few ms apart asked once they
+  pause 8 ms: bursts 55.5 and 53.4 ms (quick run 50285591446); on the Mac
+  the keys reach the main thread bunched, so every key looked quick and the
+  last waited longer (key to sent 43.7 and 22.9 ms). (c) Taking each part
+  of the row's picture away in turn (the tile's paint, the canvas, the live
+  picture, the icon handlers): no clear difference on a noisy runner (run
+  50292560191). (d) Keying rows by id: not built; "s" to "sa" shifts every
+  row by one, so by id the later key would get cheaper and the first
+  letter, whose rows are mostly new, not: the ratio would worsen.
+- **The gate as it was changed on the branch** (`FIRST_LETTER` 1.5× the
+  second letter and at most Classic; no known misses) is not on `main`
+  either; `main` keeps batch 41's gate.
+- **Next step for the first letter, proposed.** (1) Land the footer
+  variant ((1)–(4) above, on the branch's history up to `43974d3`) and give
+  it one five-run gate run, no more: it brings the launcher's own part of
+  the first letter to a later key's. (2) What is left is the core's: it
+  takes 2.5× as long for the first letter after the suggestions as for the
+  second ("s" 19.8 ms against 7.6). Either ask the core to answer the
+  first letter faster, or hold the launcher to its own part (key to laid
+  out less the core's own time, which the joined trace gives) for the 1.5×
+  rule. (3) For the bursts: ask the core to stop a cancelled search at
+  once; then the hold can go, and a burst's last key costs about a single
+  key.
 
 ## 10. Risks
 

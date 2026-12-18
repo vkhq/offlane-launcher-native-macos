@@ -59,18 +59,10 @@ struct ActionPill: View {
     let onEntry: (FooterShown.Entry) -> Void
     @Environment(\.panelInk) private var ink
 
-    /// Entry views kept at least, the ones past the footer's entries as
-    /// spares: a footer with more entries than the one before (a command's
-    /// two after the suggestions, an app's three for the first letter)
-    /// brings views up to date rather than making them.
-    static let kept = 3
-
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(0..<max(entries.count, Self.kept), id: \.self) { index in
-                let spare = index >= entries.count
-                let entry = spare ? Self.blank : entries[index]
-                FooterEntry(entry: entry, index: index, form: form, spare: spare) { onEntry(entry) }
+            ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+                FooterEntry(entry: entry, index: index, form: form) { onEntry(entry) }
             }
         }
         .padding(.leading, Look.pillLeading)
@@ -81,10 +73,6 @@ struct ActionPill: View {
     }
 }
 
-extension ActionPill {
-    static let blank = FooterShown.Entry(label: "", keys: [])
-}
-
 /// One of the pill's actions: its label (mr-1; after the first, ml-3 and
 /// soft; the first at most 240 pt, a second 176) and its keys, as a plain
 /// button.
@@ -92,9 +80,6 @@ struct FooterEntry: View {
     let entry: FooterShown.Entry
     let index: Int
     var form = false
-    /// Kept for an entry to come (`ActionPill.kept`): no room, nothing
-    /// drawn, not reached by keys or VoiceOver.
-    var spare = false
     let action: () -> Void
     @Environment(\.panelInk) private var ink
 
@@ -115,31 +100,12 @@ struct FooterEntry: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // No tooltip, as the Electron launcher's footer has none: the keys
-        // are on the pill already, and a tooltip's region set again for
-        // each new footer cost its frame about 3 ms.
+        .help("\(entry.label) (\(entry.shortcut))")
         // Its keys in words ("Command K"): VoiceOver doesn't read ⌘.
         .accessibilityLabel(entry.label)
         .accessibilityValue(entry.spoken)
         .accessibilityIdentifier(PanelControl.action.identifier(index))
-        .modifier(SpareEntry(spare: spare))
         .layoutPriority(first ? 0 : 1)
-    }
-}
-
-/// A spare view of the bar's (an entry or a key kept for a footer to
-/// come): no room, nothing drawn, no clicks, not reached by keys or
-/// VoiceOver.
-struct SpareEntry: ViewModifier {
-    let spare: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .frame(width: spare ? 0 : nil, alignment: .leading)
-            .opacity(spare ? 0 : 1)
-            .allowsHitTesting(!spare)
-            .disabled(spare)
-            .accessibilityHidden(spare)
     }
 }
 
