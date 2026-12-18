@@ -158,6 +158,12 @@ enum AccessibilityAudit {
         return problems
     }
 
+    /// The host of the last audit, while a test keeps it (`keepsHost`):
+    /// left in its window, to look inside after the audit.
+    static var lastHost: NSView?
+    static var lastWindow: NSWindow?
+    static var keepsHost = false
+
     /// Tells AppKit and SwiftUI an assistive app is here, as VoiceOver
     /// does on connecting: SwiftUI only builds its elements for one.
     static func switchOn() {
@@ -185,13 +191,15 @@ enum AccessibilityAudit {
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
         let nodes = nodes(of: host)
         defer { window.orderOut(nil) }
+        lastHost = keepsHost ? host : nil
+        lastWindow = keepsHost ? window : nil
         let problems = problems(nodes, panel: panel)
         let out = Snapshot.outFolder.appendingPathComponent("a11y")
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         let text = nodes.map(\.line).joined(separator: "\n")
             + (problems.isEmpty ? "" : "\n\nProblems:\n" + problems.joined(separator: "\n")) + "\n"
         try text.write(to: out.appendingPathComponent("\(name).txt"), atomically: true, encoding: .utf8)
-        window.contentView = nil
+        if !keepsHost { window.contentView = nil }
         return (nodes, problems)
     }
 }
@@ -228,9 +236,6 @@ final class AccessibilityAuditTests: XCTestCase {
             state.isKey = true
             state.keptOpen = name == "18-kept-open"
             let results = ResultsModel()
-            // As with VoiceOver on: every row said, those outside the
-            // rows built too.
-            results.saysEveryRow = true
             var rows = shown
             rows.actions = nil
             results.restore(rows)
@@ -314,6 +319,111 @@ final class AccessibilityAuditTests: XCTestCase {
         }
         XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
     }
+
+    /// The rows are rows of the list itself, as VoiceOver needs to say
+    /// "selected" and "2 of 3": each its own child, selected only while it
+    /// is the selected row, its place its index; between them the
+    /// sections' headings, and nothing else. Each is named by its own name
+    /// once; its press says what it does to which row, and runs it.
+    func testTheRowsAreRowsOfTheList() throws {
+        let capture = Item(id: "command:capture-window", source: "command", title: "Capture Window", actions: ["run"])
+        let safari = Item(id: "app:Safari", source: "app", title: "Safari", actions: ["open", "reveal"])
+        let notes = Item(id: "app:Notes", source: "app", title: "Notes", actions: ["open"])
+        let shown = ResultsShown(
+            sections: [
+                ResultSection(heading: "Commands", items: [capture]),
+                ResultSection(heading: "Applications", items: [safari, notes]),
+            ],
+            selected: 1,
+            rowFooters: [
+                capture.id: [.init(label: "Run Command", keys: ["↵"]), .init(label: "Actions", keys: ["⌘", "K"])],
+                safari.id: [.init(label: "Open Application", keys: ["↵"])],
+            ])
+        let field = KeyField.search()
+        let state = PanelState()
+        state.isKey = true
+        let results = ResultsModel()
+        var ran: [String] = []
+        results.onRun = { ran.append($0.id) }
+        results.restore(shown)
+        AccessibilityAudit.keepsHost = true
+        defer {
+            AccessibilityAudit.keepsHost = false
+            AccessibilityAudit.lastWindow?.contentView = nil
+            AccessibilityAudit.lastHost = nil
+            AccessibilityAudit.lastWindow = nil
+        }
+        let (nodes, problems) = try AccessibilityAudit.audit(
+            "rows-of-the-list", PanelView(field: field, state: state, results: results), size: Self.panelSize)
+        XCTAssertEqual(problems, [])
+
+        // Each row once, a row inside the list, and no other row anywhere.
+        let rows = nodes.filter { PanelControl(identifier: $0.identifier) == .row }
+        XCTAssertEqual(rows.map(\.named), ["Capture Window", "Safari", "Notes"])
+        for row in rows {
+            XCTAssertEqual(row.role, NSAccessibility.Role.row.rawValue, row.line)
+            XCTAssertEqual(row.within.last, NSAccessibility.Role.list.rawValue, row.line)
+        }
+        XCTAssertEqual(nodes.filter { $0.role == NSAccessibility.Role.list.rawValue && $0.named == "Results" }.count, 1)
+
+        let host = try XCTUnwrap(Self.lastHost)
+        let scroll = try XCTUnwrap(Self.find(ResultScrollView.self, in: host))
+        let list = scroll.rowsElement
+        let children = list.accessibilityChildren() ?? []
+        // The list's own children: the headings and the rows, in order.
+        let said = children.map { child -> String in
+            if let row = child as? ResultRowElement { return "row \(row.accessibilityLabel() ?? "")" }
+            return "\((child as? NSAccessibilityElement)?.accessibilityRole()?.rawValue ?? "?") "
+                + ((child as? NSAccessibilityElement)?.accessibilityLabel() ?? "")
+        }
+        XCTAssertEqual(said, [
+            "AXHeading Commands", "row Capture Window", "AXHeading Applications", "row Safari", "row Notes",
+        ])
+        let elements = children.compactMap { $0 as? ResultRowElement }
+        XCTAssertEqual(elements.map { $0.isAccessibilitySelected() }, [false, true, false])
+        XCTAssertEqual(elements.map { $0.accessibilityIndex() }, [0, 1, 2])
+        XCTAssertTrue(elements.allSatisfy { $0.accessibilityParent() as? ResultsListElement === list })
+        let selected = (list.accessibilitySelectedChildren() ?? []).compactMap { $0 as? ResultRowElement }
+        XCTAssertEqual(selected.map(\.index), [1])
+        XCTAssertEqual(
+            elements.map { $0.accessibilityValue() as? String },
+            shown.rows.indices.map { RowSpeech(item: shown.rows[$0], index: $0, count: 3).value })
+        XCTAssertTrue(elements.allSatisfy { ($0.accessibilityValue() as? String)?.hasSuffix(" of 3") == true })
+        // Its press: what it does, then the row, the row's name once.
+        XCTAssertEqual(elements.map { $0.accessibilityActionDescription(.press) }, [
+            "Run Command, Capture Window", "Open Application, Safari", "Choose, Notes",
+        ])
+        for element in elements {
+            let label = element.accessibilityLabel() ?? ""
+            XCTAssertFalse(label.contains(","), "the row's name is its own alone: \(label)")
+        }
+        // Each where it is drawn: a row's height, inside the list.
+        let listFrame = list.accessibilityFrame()
+        for element in elements {
+            let frame = element.accessibilityFrame()
+            XCTAssertGreaterThan(frame.height, 0)
+            XCTAssertTrue(listFrame.insetBy(dx: -1, dy: -1).contains(frame), "\(frame) in \(listFrame)")
+        }
+        // A press runs the row, as ↵ does.
+        XCTAssertTrue(elements[0].accessibilityPerformPress())
+        XCTAssertEqual(ran, [capture.id])
+
+        // The selection moves: the list says so the next time it is asked.
+        results.select(2)
+        let after = (list.accessibilityChildren() ?? []).compactMap { $0 as? ResultRowElement }
+        XCTAssertEqual(after.map { $0.isAccessibilitySelected() }, [false, false, true])
+        XCTAssertEqual((list.accessibilitySelectedChildren() ?? []).compactMap { ($0 as? ResultRowElement)?.index }, [2])
+    }
+
+    /// The first view of a type inside a view.
+    static func find<T: NSView>(_ type: T.Type, in view: NSView) -> T? {
+        if let found = view as? T { return found }
+        for subview in view.subviews { if let found = find(type, in: subview) { return found } }
+        return nil
+    }
+
+    /// The host the last audit drew, kept for a test to look inside.
+    static var lastHost: NSView? { AccessibilityAudit.lastHost }
 
     func testTheViews() throws {
         var failures: [String] = []
