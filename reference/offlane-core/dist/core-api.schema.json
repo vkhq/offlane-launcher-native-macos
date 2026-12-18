@@ -3,7 +3,7 @@
   "$id": "https://github.com/vkhq/offlane-core/core-api.schema.json",
   "title": "Offlane's core API",
   "description": "Every method, topic and message of the socket protocol, generated from the code. Messages are JSON-RPC 2.0 without batches; a client says hello before anything else.",
-  "version": "1.55.0",
+  "version": "1.63.0",
   "protocol": {
     "lowest": 1,
     "highest": 1
@@ -95,6 +95,7 @@
                 "launcher:schemes",
                 "launcher:screen",
                 "launcher:settings",
+                "launcher:undo-next",
                 "launcher:view-patch",
                 "mac:changed",
                 "meeting",
@@ -155,6 +156,7 @@
                 "launcher:schemes",
                 "launcher:screen",
                 "launcher:settings",
+                "launcher:undo-next",
                 "launcher:view-patch",
                 "mac:changed",
                 "meeting",
@@ -216,6 +218,7 @@
                 "launcher:schemes",
                 "launcher:screen",
                 "launcher:settings",
+                "launcher:undo-next",
                 "launcher:view-patch",
                 "mac:changed",
                 "meeting",
@@ -276,6 +279,7 @@
                 "launcher:schemes",
                 "launcher:screen",
                 "launcher:settings",
+                "launcher:undo-next",
                 "launcher:view-patch",
                 "mac:changed",
                 "meeting",
@@ -349,6 +353,7 @@
               "launcher:schemes",
               "launcher:screen",
               "launcher:settings",
+              "launcher:undo-next",
               "launcher:view-patch",
               "mac:changed",
               "meeting",
@@ -917,8 +922,8 @@
           },
           "action": {
             "enum": [
-              "recipe",
               "tool",
+              "recipe",
               "drag",
               "copy",
               "save",
@@ -2267,6 +2272,19 @@
               "inside",
               "make"
             ]
+          },
+          "clash": {
+            "enum": [
+              "folder",
+              "both",
+              "mac"
+            ]
+          },
+          "setUpLike": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": "string"
           }
         },
         "required": [
@@ -2275,6 +2293,16 @@
       },
       "result": {
         "$ref": "#/$defs/FolderChosen"
+      }
+    },
+    "folder.keepOld": {
+      "scope": "settings",
+      "params": {
+        "type": "object",
+        "additionalProperties": {}
+      },
+      "result": {
+        "$ref": "#/$defs/FolderOldDone"
       }
     },
     "folder.move": {
@@ -2301,6 +2329,16 @@
         "$ref": "#/$defs/FolderChosen"
       }
     },
+    "folder.putBack": {
+      "scope": "settings",
+      "params": {
+        "type": "object",
+        "additionalProperties": {}
+      },
+      "result": {
+        "$ref": "#/$defs/FolderView"
+      }
+    },
     "folder.saveNow": {
       "scope": "settings",
       "params": {
@@ -2317,6 +2355,9 @@
         "type": "object",
         "properties": {
           "password": {
+            "type": "string"
+          },
+          "current": {
             "type": "string"
           }
         },
@@ -2338,6 +2379,23 @@
         "$ref": "#/$defs/FolderView"
       }
     },
+    "folder.stillNeeded": {
+      "scope": "settings",
+      "params": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number"
+          }
+        }
+      },
+      "result": {
+        "$ref": "#/$defs/StillNeededPage"
+      }
+    },
     "folder.stop": {
       "scope": "settings",
       "params": {
@@ -2346,6 +2404,16 @@
       },
       "result": {
         "$ref": "#/$defs/FolderView"
+      }
+    },
+    "folder.trashOld": {
+      "scope": "settings",
+      "params": {
+        "type": "object",
+        "additionalProperties": {}
+      },
+      "result": {
+        "$ref": "#/$defs/FolderOldDone"
       }
     },
     "folder.unlock": {
@@ -2365,11 +2433,32 @@
         "$ref": "#/$defs/FolderView"
       }
     },
-    "folder.useHere": {
+    "folder.updateAgain": {
       "scope": "settings",
       "params": {
         "type": "object",
         "additionalProperties": {}
+      },
+      "result": {
+        "$ref": "#/$defs/FolderView"
+      }
+    },
+    "folder.useHere": {
+      "scope": "settings",
+      "params": {
+        "type": "object",
+        "properties": {
+          "clash": {
+            "enum": [
+              "folder",
+              "both",
+              "mac"
+            ]
+          },
+          "setUpLike": {
+            "type": "boolean"
+          }
+        }
       },
       "result": {
         "$ref": "#/$defs/FolderView"
@@ -3047,8 +3136,8 @@
         "properties": {
           "action": {
             "enum": [
-              "recipe",
               "tool",
+              "recipe",
               "drag",
               "open",
               "reveal",
@@ -3450,6 +3539,9 @@
                 "type": "string"
               },
               "note": {
+                "type": "string"
+              },
+              "startAt": {
                 "type": "string"
               },
               "shown": {
@@ -4172,13 +4264,13 @@
                 "why": {
                   "enum": [
                     "link",
+                    "download",
+                    "pasted",
+                    "capture",
                     "recording",
                     "unwritable",
                     "setting",
-                    "capture",
-                    "download",
                     "split",
-                    "pasted",
                     "in-place"
                   ]
                 }
@@ -4546,8 +4638,8 @@
           },
           "saveResults": {
             "enum": [
-              "folder",
-              "beside"
+              "beside",
+              "folder"
             ]
           },
           "confirmSeconds": {
@@ -4743,6 +4835,34 @@
         "$ref": "#/$defs/LauncherSettingsState"
       }
     },
+    "launcher.showItem": {
+      "scope": "launcher",
+      "params": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "chooseFolder": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "itemId"
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "shown": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "shown"
+        ]
+      }
+    },
     "launcher.shown": {
       "scope": "launcher",
       "result": {
@@ -4866,6 +4986,12 @@
       "scope": "launcher",
       "result": {
         "type": "string"
+      }
+    },
+    "launcher.undoNext": {
+      "scope": "launcher",
+      "result": {
+        "$ref": "#/$defs/UndoNext"
       }
     },
     "launcher.viewSearch": {
@@ -7138,13 +7264,13 @@
                 "why": {
                   "enum": [
                     "link",
+                    "download",
+                    "pasted",
+                    "capture",
                     "recording",
                     "unwritable",
                     "setting",
-                    "capture",
-                    "download",
                     "split",
-                    "pasted",
                     "in-place"
                   ]
                 }
@@ -8467,11 +8593,11 @@
         "properties": {
           "id": {
             "enum": [
-              "system",
               "signatures",
               "history",
               "settings",
               "scripts",
+              "system",
               "other",
               "saved-files",
               "toolkits",
@@ -8532,11 +8658,11 @@
         "properties": {
           "id": {
             "enum": [
-              "system",
               "signatures",
               "history",
               "settings",
               "scripts",
+              "system",
               "other",
               "saved-files",
               "toolkits",
@@ -9029,13 +9155,13 @@
                 "why": {
                   "enum": [
                     "link",
+                    "download",
+                    "pasted",
+                    "capture",
                     "recording",
                     "unwritable",
                     "setting",
-                    "capture",
-                    "download",
                     "split",
-                    "pasted",
                     "in-place"
                   ]
                 }
@@ -9402,6 +9528,13 @@
         "$ref": "#/$defs/LauncherSettingsState"
       }
     },
+    "launcher:undo-next": {
+      "scope": "launcher",
+      "kind": "state",
+      "data": {
+        "$ref": "#/$defs/UndoNext"
+      }
+    },
     "launcher:view-patch": {
       "scope": "launcher",
       "kind": "stream",
@@ -9568,7 +9701,7 @@
             "method": "challenge",
             "params": {
               "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
-              "connection": "MRKsbVbY89tUu-xs"
+              "connection": "w-85lDUtvIOGhJA0"
             }
           }
         },
@@ -9597,7 +9730,7 @@
             "id": 1,
             "result": {
               "protocol": 1,
-              "core": "1.55.0",
+              "core": "1.63.0",
               "principal": {
                 "kind": "launcher",
                 "name": "Offlane Launcher"
@@ -9606,7 +9739,7 @@
                 "catalog.read",
                 "launcher"
               ],
-              "connection": "MRKsbVbY89tUu-xs"
+              "connection": "w-85lDUtvIOGhJA0"
             }
           }
         },
@@ -9673,7 +9806,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "holdHotkey",
-                "id": "DaNuxpLP_YOV",
+                "id": "9x0pYlHYjsJV",
                 "accelerator": "Alt+Space"
               }
             }
@@ -9692,9 +9825,9 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "b8ffc6db-9a4f-400b-97c7-f694ff4b9d9b",
+                    "id": "0cc93e10-531d-48dc-bd47-f1a435eab483",
                     "name": "bread",
-                    "ends": "18:20"
+                    "ends": "7:15"
                   }
                 ],
                 "clipboard": "on",
@@ -9703,7 +9836,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1797531631733
+                "nextTimer": 1797664544422
               }
             }
           }
@@ -9925,7 +10058,7 @@
             "id": 4,
             "method": "launcher.hotkeyResult",
             "params": {
-              "id": "DaNuxpLP_YOV",
+              "id": "9x0pYlHYjsJV",
               "ok": true
             }
           }
@@ -10085,7 +10218,7 @@
                       "id": "command:save-offlane-folder",
                       "source": "command",
                       "title": "Save to Offlane Folder Now",
-                      "subtitle": "No Offlane folder yet",
+                      "subtitle": "No Offlane folder chosen yet",
                       "keywords": [
                         "save offlane folder"
                       ],
@@ -11082,7 +11215,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "911b2740-dd47-4635-9285-053d0c6cc658",
+                "viewId": "e405b1a5-1e55-4c49-9dda-5d862a7015b2",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -11152,7 +11285,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "b82b0dbb-549f-4d20-8fe0-0a5a498b2390",
+                "viewId": "5e78dade-da59-451c-9b8f-35e0c7c69516",
                 "view": {
                   "type": "form",
                   "title": "Create Quicklink",
@@ -11172,13 +11305,20 @@
                       "required": true
                     },
                     {
+                      "id": "name",
+                      "kind": "text",
+                      "label": "Name",
+                      "value": "",
+                      "placeholder": "YouTube Search",
+                      "hint": "Left empty, it is named by its alias or its link."
+                    },
+                    {
                       "id": "alias",
                       "kind": "text",
                       "label": "Alias & Icon",
                       "value": "",
                       "placeholder": "yt",
-                      "hint": "With yt, “yt cats” opens it with cats filled in.",
-                      "required": true
+                      "hint": "With yt, “yt cats” opens it with cats filled in."
                     },
                     {
                       "id": "icon",
@@ -11246,10 +11386,11 @@
             "id": 12,
             "method": "launcher.submitForm",
             "params": {
-              "viewId": "b82b0dbb-549f-4d20-8fe0-0a5a498b2390",
+              "viewId": "5e78dade-da59-451c-9b8f-35e0c7c69516",
               "values": {
                 "template": "https://example.com/?q={query}",
-                "alias": "e2ed36a93",
+                "name": "",
+                "alias": "e2e7222c9",
                 "icon": "",
                 "openWith": "",
                 "tags": ""
@@ -11277,7 +11418,7 @@
             "id": 13,
             "method": "launcher.native.search",
             "params": {
-              "text": "e2ed36a93",
+              "text": "e2e7222c9",
               "seq": 5
             }
           }
@@ -11296,11 +11437,11 @@
                   "heading": "Results",
                   "items": [
                     {
-                      "id": "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3",
+                      "id": "quicklink:291b9edf-ed1d-4566-b658-ea26f9668422",
                       "source": "quicklink",
-                      "title": "e2ed36a93",
+                      "title": "e2e7222c9",
                       "keywords": [
-                        "e2ed36a93"
+                        "e2e7222c9"
                       ],
                       "symbol": "globe",
                       "actions": [
@@ -11317,7 +11458,7 @@
                   ]
                 },
                 {
-                  "heading": "Use “e2ed36a93” with…",
+                  "heading": "Use “e2e7222c9” with…",
                   "items": [
                     {
                       "id": "fallback:files",
@@ -11382,10 +11523,10 @@
               ],
               "notes": [],
               "aliases": {
-                "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3": "e2ed36a93"
+                "quicklink:291b9edf-ed1d-4566-b658-ea26f9668422": "e2e7222c9"
               },
               "footers": {
-                "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3": [
+                "quicklink:291b9edf-ed1d-4566-b658-ea26f9668422": [
                   {
                     "label": "Open Quicklink",
                     "keys": [
@@ -11764,14 +11905,14 @@
                 "runs": [],
                 "timers": [
                   {
-                    "id": "2ac9ad96-a754-4792-b4ac-98e883eae218",
+                    "id": "75c55c66-63d1-424e-9f62-f8bc92c941e7",
                     "name": "e2e tea",
-                    "ends": "6:25"
+                    "ends": "19:20"
                   },
                   {
-                    "id": "b8ffc6db-9a4f-400b-97c7-f694ff4b9d9b",
+                    "id": "0cc93e10-531d-48dc-bd47-f1a435eab483",
                     "name": "bread",
-                    "ends": "18:20"
+                    "ends": "7:15"
                   }
                 ],
                 "clipboard": "on",
@@ -11780,7 +11921,7 @@
                   "jobsLine": null,
                   "downloads": []
                 },
-                "nextTimer": 1797488731929
+                "nextTimer": 1797621644642
               }
             }
           }
@@ -11794,7 +11935,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "ekF1mEAdcNWI",
+                "id": "6ILjhrYHR99L",
                 "effects": [
                   {
                     "kind": "hide"
@@ -11811,7 +11952,7 @@
             "id": 16,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "ekF1mEAdcNWI",
+              "id": "6ILjhrYHR99L",
               "ok": true
             }
           }
@@ -11860,7 +12001,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "effects",
-                "id": "FUNK_u06_CV_",
+                "id": "YUhUkAMBpOZ_",
                 "effects": [
                   {
                     "kind": "show"
@@ -11877,7 +12018,7 @@
             "id": 18,
             "method": "launcher.carriedOut",
             "params": {
-              "id": "FUNK_u06_CV_",
+              "id": "YUhUkAMBpOZ_",
               "ok": true
             }
           }
@@ -11891,7 +12032,7 @@
               "topic": "launcher:screen",
               "data": {
                 "request": "choose",
-                "id": "3CazrRbU1K0C",
+                "id": "PoKK8C5L41hB",
                 "choice": "files"
               }
             }
@@ -11912,7 +12053,7 @@
             "id": 19,
             "method": "launcher.chosen",
             "params": {
-              "id": "3CazrRbU1K0C",
+              "id": "PoKK8C5L41hB",
               "cancelled": true
             }
           }
@@ -11960,7 +12101,7 @@
             "result": {
               "value": {
                 "kind": "push",
-                "viewId": "2b0fcd54-8d7c-4b4d-b98f-721fc96859d8",
+                "viewId": "83cab883-f361-4d60-a245-6c38a325e452",
                 "view": {
                   "type": "list",
                   "title": "Clipboard History",
@@ -12005,7 +12146,7 @@
                           "id": "clip:1",
                           "source": "clip",
                           "clip": "text",
-                          "title": "offlane e2e 967c676d",
+                          "title": "offlane e2e ce11c1ff",
                           "actions": [
                             "paste-clip",
                             "copy-clip",
@@ -12018,7 +12159,7 @@
                             "delete-all-clips"
                           ],
                           "detail": {
-                            "text": "offlane e2e 967c676d",
+                            "text": "offlane e2e ce11c1ff",
                             "metadata": [
                               {
                                 "label": "Type",
@@ -12026,7 +12167,7 @@
                               },
                               {
                                 "label": "Copied",
-                                "value": "Today at 06:20"
+                                "value": "Today at 19:15"
                               },
                               {
                                 "label": "Size",
@@ -12325,7 +12466,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:a299d102-3a0f-4459-9e9c-db3450afd52f",
+                    "itemId": "quicklink:4d095fc2-5ce9-4e0a-a04d-2bff2bbd0984",
                     "kind": "quicklink",
                     "title": "docs",
                     "can": {
@@ -12337,19 +12478,19 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3",
+                    "itemId": "quicklink:291b9edf-ed1d-4566-b658-ea26f9668422",
                     "kind": "quicklink",
-                    "title": "e2ed36a93",
+                    "title": "e2e7222c9",
                     "can": {
                       "alias": true,
                       "hotkey": true,
                       "remove": true
                     },
-                    "alias": "e2ed36a93",
+                    "alias": "e2e7222c9",
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:0d0fc9c4-c0de-49aa-8ccf-4dc4099e9e0e",
+                    "itemId": "quicklink:3a6459ce-445d-4e13-b193-fa9ea61f239f",
                     "kind": "quicklink",
                     "title": "wiki",
                     "can": {
@@ -12361,7 +12502,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:4ba2af25761910782473909c761006a5",
+                    "itemId": "snippet:4970f928d7e3df9a80510d8259e0893d",
                     "kind": "snippet",
                     "title": "Address",
                     "alias": "addr!",
@@ -12373,7 +12514,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:1f2258c4150cfe4582d897ee26c26699",
+                    "itemId": "snippet:8a23a694d6e77e31bbd5514a9d519d45",
                     "kind": "snippet",
                     "title": "Greeting",
                     "alias": "hi!",
@@ -12454,7 +12595,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:a299d102-3a0f-4459-9e9c-db3450afd52f",
+                  "itemId": "quicklink:4d095fc2-5ce9-4e0a-a04d-2bff2bbd0984",
                   "kind": "quicklink",
                   "title": "docs",
                   "can": {
@@ -12466,19 +12607,19 @@
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3",
+                  "itemId": "quicklink:291b9edf-ed1d-4566-b658-ea26f9668422",
                   "kind": "quicklink",
-                  "title": "e2ed36a93",
+                  "title": "e2e7222c9",
                   "can": {
                     "alias": true,
                     "hotkey": true,
                     "remove": true
                   },
-                  "alias": "e2ed36a93",
+                  "alias": "e2e7222c9",
                   "problems": []
                 },
                 {
-                  "itemId": "quicklink:0d0fc9c4-c0de-49aa-8ccf-4dc4099e9e0e",
+                  "itemId": "quicklink:3a6459ce-445d-4e13-b193-fa9ea61f239f",
                   "kind": "quicklink",
                   "title": "wiki",
                   "can": {
@@ -12490,7 +12631,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "snippet:4ba2af25761910782473909c761006a5",
+                  "itemId": "snippet:4970f928d7e3df9a80510d8259e0893d",
                   "kind": "snippet",
                   "title": "Address",
                   "alias": "addr!",
@@ -12502,7 +12643,7 @@
                   "problems": []
                 },
                 {
-                  "itemId": "snippet:1f2258c4150cfe4582d897ee26c26699",
+                  "itemId": "snippet:8a23a694d6e77e31bbd5514a9d519d45",
                   "kind": "snippet",
                   "title": "Greeting",
                   "alias": "hi!",
@@ -12777,7 +12918,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:a299d102-3a0f-4459-9e9c-db3450afd52f",
+                    "itemId": "quicklink:4d095fc2-5ce9-4e0a-a04d-2bff2bbd0984",
                     "kind": "quicklink",
                     "title": "docs",
                     "can": {
@@ -12789,19 +12930,19 @@
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:2171ca50-c872-4fdc-8e3c-7dcf94f15ba3",
+                    "itemId": "quicklink:291b9edf-ed1d-4566-b658-ea26f9668422",
                     "kind": "quicklink",
-                    "title": "e2ed36a93",
+                    "title": "e2e7222c9",
                     "can": {
                       "alias": true,
                       "hotkey": true,
                       "remove": true
                     },
-                    "alias": "e2ed36a93",
+                    "alias": "e2e7222c9",
                     "problems": []
                   },
                   {
-                    "itemId": "quicklink:0d0fc9c4-c0de-49aa-8ccf-4dc4099e9e0e",
+                    "itemId": "quicklink:3a6459ce-445d-4e13-b193-fa9ea61f239f",
                     "kind": "quicklink",
                     "title": "wiki",
                     "can": {
@@ -12813,7 +12954,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:4ba2af25761910782473909c761006a5",
+                    "itemId": "snippet:4970f928d7e3df9a80510d8259e0893d",
                     "kind": "snippet",
                     "title": "Address",
                     "alias": "addr!",
@@ -12825,7 +12966,7 @@
                     "problems": []
                   },
                   {
-                    "itemId": "snippet:1f2258c4150cfe4582d897ee26c26699",
+                    "itemId": "snippet:8a23a694d6e77e31bbd5514a9d519d45",
                     "kind": "snippet",
                     "title": "Greeting",
                     "alias": "hi!",
@@ -14090,8 +14231,8 @@
           "enum": [
             "done",
             "failed",
-            "running",
-            "cancelled"
+            "cancelled",
+            "running"
           ]
         },
         "progress": {
@@ -14636,8 +14777,8 @@
         "outcome": {
           "enum": [
             "done",
-            "refused",
-            "failed"
+            "failed",
+            "refused"
           ]
         }
       },
@@ -15159,33 +15300,7 @@
           ]
         },
         "sent": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "to": {
-                  "const": "tool"
-                }
-              },
-              "required": [
-                "to"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "to": {
-                  "const": "recipe"
-                },
-                "job": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "to"
-              ]
-            }
-          ]
+          "$ref": "#/$defs/CardSent"
         },
         "id": {
           "type": "string"
@@ -15228,8 +15343,8 @@
     },
     "CaptureKind": {
       "enum": [
-        "picture",
-        "recording"
+        "recording",
+        "picture"
       ]
     },
     "CaptureOptions": {
@@ -15282,6 +15397,77 @@
       "required": [
         "value",
         "effects"
+      ]
+    },
+    "CardSent": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "enum": [
+            "tool",
+            "recipe"
+          ]
+        },
+        "tool": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ]
+        },
+        "job": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "done",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "savedTo": {
+          "enum": [
+            "beside",
+            "download-folder",
+            "recipe-folder"
+          ]
+        },
+        "savedWhy": {
+          "enum": [
+            "link",
+            "download",
+            "pasted",
+            "capture",
+            "recording",
+            "unwritable",
+            "setting",
+            "split",
+            "in-place"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "undone": {
+          "const": true
+        }
+      },
+      "required": [
+        "to"
       ]
     },
     "CardStack": {
@@ -15354,8 +15540,8 @@
         "takes": {
           "enum": [
             "links",
-            "files",
-            "both"
+            "both",
+            "files"
           ]
         },
         "options": {
@@ -16242,6 +16428,9 @@
             },
             "view": {
               "$ref": "#/$defs/LauncherView"
+            },
+            "press": {
+              "type": "string"
             }
           },
           "required": [
@@ -16526,6 +16715,7 @@
     },
     "EngineArea": {
       "enum": [
+        "document",
         "text",
         "translation",
         "subject",
@@ -16773,8 +16963,8 @@
     },
     "EngineKind": {
       "enum": [
-        "macos",
-        "download"
+        "download",
+        "macos"
       ]
     },
     "EngineLanguage": {
@@ -17338,9 +17528,9 @@
     },
     "FileIndexState": {
       "enum": [
+        "failed",
         "off",
         "ready",
-        "failed",
         "waiting",
         "looking",
         "starting",
@@ -17405,10 +17595,10 @@
     },
     "FileKind": {
       "enum": [
-        "image",
         "file",
         "video",
         "audio",
+        "image",
         "pdf",
         "document"
       ]
@@ -17497,6 +17687,21 @@
         "worked"
       ]
     },
+    "FolderBefore": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "at",
+        "version"
+      ]
+    },
     "FolderChecked": {
       "type": "object",
       "properties": {
@@ -17556,6 +17761,101 @@
         }
       ]
     },
+    "FolderInside": {
+      "type": "object",
+      "properties": {
+        "usedBy": {
+          "enum": [
+            "unknown",
+            "none",
+            "this",
+            "other"
+          ]
+        },
+        "macName": {
+          "type": "string"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "holds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "name",
+              "count"
+            ]
+          }
+        },
+        "short": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShortPart"
+          }
+        },
+        "shortWords": {
+          "type": "string"
+        },
+        "setUpLike": {
+          "type": "boolean"
+        },
+        "savedAt": {
+          "type": "number"
+        },
+        "version": {
+          "type": "number"
+        },
+        "needs": {
+          "$ref": "#/$defs/FolderNeeds"
+        }
+      },
+      "required": [
+        "usedBy",
+        "locked",
+        "holds",
+        "short",
+        "setUpLike"
+      ]
+    },
+    "FolderMigration": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "failed",
+            "password",
+            "running",
+            "put-back",
+            "waiting",
+            "mac-full"
+          ]
+        },
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        },
+        "words": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "from",
+        "to",
+        "words"
+      ]
+    },
     "FolderNeeds": {
       "type": "object",
       "properties": {
@@ -17567,10 +17867,68 @@
         }
       }
     },
+    "FolderOldDone": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/FolderView"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "view",
+        "note"
+      ]
+    },
     "FolderOnErase": {
       "enum": [
         "keep",
         "too"
+      ]
+    },
+    "FolderOpeningView": {
+      "type": "object",
+      "properties": {
+        "clash": {
+          "enum": [
+            "folder",
+            "both",
+            "mac"
+          ]
+        },
+        "setUpLike": {
+          "type": "boolean"
+        },
+        "left": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Part"
+          }
+        },
+        "short": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShortPart"
+          }
+        },
+        "shortWords": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "clash",
+        "setUpLike",
+        "left",
+        "short"
+      ]
+    },
+    "FolderOwner": {
+      "enum": [
+        "recipe",
+        "quicklink",
+        "rule"
       ]
     },
     "FolderPasswordSet": {
@@ -17626,6 +17984,9 @@
               "items": {
                 "$ref": "#/$defs/PickNote"
               }
+            },
+            "inside": {
+              "$ref": "#/$defs/FolderInside"
             }
           },
           "required": [
@@ -17858,6 +18219,18 @@
         },
         "needs": {
           "$ref": "#/$defs/FolderNeeds"
+        },
+        "opening": {
+          "$ref": "#/$defs/FolderOpeningView"
+        },
+        "old": {
+          "type": "string"
+        },
+        "migration": {
+          "$ref": "#/$defs/FolderMigration"
+        },
+        "before": {
+          "$ref": "#/$defs/FolderBefore"
         }
       },
       "required": [
@@ -18587,8 +18960,8 @@
               "toolkits",
               "launcher",
               "usage",
-              "storage",
               "downloads",
+              "storage",
               "catalog.read",
               "tools.run",
               "jobs.own",
@@ -18682,8 +19055,8 @@
               "toolkits",
               "launcher",
               "usage",
-              "storage",
               "downloads",
+              "storage",
               "catalog.read",
               "tools.run",
               "jobs.own",
@@ -18772,8 +19145,8 @@
               "toolkits",
               "launcher",
               "usage",
-              "storage",
               "downloads",
+              "storage",
               "catalog.read",
               "tools.run",
               "jobs.own",
@@ -19221,9 +19594,9 @@
         },
         "section": {
           "enum": [
+            "now",
             "file",
-            "adjust",
-            "now"
+            "adjust"
           ]
         },
         "does": {
@@ -19263,10 +19636,10 @@
         },
         "inside": {
           "enum": [
-            "image",
             "file",
             "video",
             "audio",
+            "image",
             "pdf",
             "document",
             "all"
@@ -19341,6 +19714,9 @@
           "type": "string"
         },
         "note": {
+          "type": "string"
+        },
+        "startAt": {
           "type": "string"
         }
       },
@@ -19921,12 +20297,12 @@
         },
         "kind": {
           "enum": [
+            "setting",
             "tool",
             "app",
             "command",
             "quicklink",
             "snippet",
-            "setting",
             "script",
             "translate-pair",
             "window-layout",
@@ -20120,10 +20496,10 @@
         },
         "kind": {
           "enum": [
-            "image",
             "file",
             "video",
             "audio",
+            "image",
             "pdf",
             "document"
           ]
@@ -20135,8 +20511,8 @@
           "enum": [
             "colour",
             "link",
-            "text",
-            "image"
+            "image",
+            "text"
           ]
         },
         "calc": {
@@ -20989,8 +21365,8 @@
         },
         "saveResults": {
           "enum": [
-            "folder",
-            "beside"
+            "beside",
+            "folder"
           ]
         },
         "confirmSeconds": {
@@ -21738,8 +22114,8 @@
           "properties": {
             "source": {
               "enum": [
-                "tool",
-                "download"
+                "download",
+                "tool"
               ]
             },
             "jobId": {
@@ -22303,6 +22679,12 @@
         },
         "selected": {
           "type": "string"
+        },
+        "none": {
+          "const": true
+        },
+        "superseded": {
+          "const": true
         }
       },
       "required": [
@@ -22686,8 +23068,8 @@
       "properties": {
         "source": {
           "enum": [
-            "tool",
-            "download"
+            "download",
+            "tool"
           ]
         },
         "jobId": {
@@ -23727,10 +24109,10 @@
         },
         "kind": {
           "enum": [
-            "image",
             "file",
             "video",
             "audio",
+            "image",
             "pdf",
             "document"
           ]
@@ -23785,8 +24167,8 @@
           "properties": {
             "source": {
               "enum": [
-                "tool",
-                "download"
+                "download",
+                "tool"
               ]
             },
             "jobId": {
@@ -24159,6 +24541,7 @@
     },
     "PrivateState": {
       "enum": [
+        "unknown",
         "locked",
         "saved",
         "no-password"
@@ -24593,6 +24976,12 @@
         "made": {
           "type": "number"
         },
+        "saved": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SavedPlace"
+          }
+        },
         "endedAt": {
           "type": "number"
         },
@@ -24652,12 +25041,12 @@
           "enum": [
             "calendar",
             "link",
-            "camera",
-            "image",
             "file",
+            "image",
+            "download",
+            "camera",
             "folder",
             "languages",
-            "download",
             "play",
             "lock",
             "globe",
@@ -24905,10 +25294,10 @@
         "save": {
           "anyOf": [
             {
-              "const": "settings"
+              "const": "beside"
             },
             {
-              "const": "beside"
+              "const": "settings"
             },
             {
               "type": "object",
@@ -24979,8 +25368,8 @@
           "enum": [
             "done",
             "failed",
-            "running",
-            "cancelled"
+            "cancelled",
+            "running"
           ]
         },
         "progress": {
@@ -24999,6 +25388,18 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        },
+        "saved": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SavedPlace"
+          }
+        },
+        "sizes": {
+          "type": "array",
+          "items": {
+            "type": "number"
           }
         },
         "failed": {
@@ -25604,8 +26005,8 @@
       "properties": {
         "source": {
           "enum": [
-            "tool",
-            "download"
+            "download",
+            "tool"
           ]
         },
         "id": {
@@ -25865,6 +26266,9 @@
         },
         "slow": {
           "type": "boolean"
+        },
+        "whole": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -26109,6 +26513,30 @@
         "type"
       ]
     },
+    "SavedPlace": {
+      "type": "object",
+      "properties": {
+        "savedTo": {
+          "$ref": "#/$defs/SaveTo"
+        },
+        "savedWhy": {
+          "enum": [
+            "link",
+            "download",
+            "pasted",
+            "capture",
+            "recording",
+            "unwritable",
+            "setting",
+            "split",
+            "in-place"
+          ]
+        }
+      },
+      "required": [
+        "savedTo"
+      ]
+    },
     "SchemeBody": {
       "type": "object",
       "properties": {
@@ -26305,6 +26733,9 @@
         },
         "preparing": {
           "$ref": "#/$defs/PreparingItem"
+        },
+        "superseded": {
+          "const": true
         }
       },
       "required": [
@@ -26433,9 +26864,9 @@
       "enum": [
         "done",
         "failed",
+        "cancelled",
         "draft",
         "running",
-        "cancelled",
         "paused"
       ]
     },
@@ -27072,6 +27503,25 @@
         "toolkitsOnboarded"
       ]
     },
+    "ShortPart": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "should": {
+          "type": "number"
+        },
+        "has": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "should",
+        "has"
+      ]
+    },
     "ShortcutResult": {
       "type": "object",
       "properties": {
@@ -27094,8 +27544,8 @@
           "enum": [
             "done",
             "failed",
-            "running",
             "cancelled",
+            "running",
             "waiting"
           ]
         },
@@ -27229,18 +27679,19 @@
     },
     "Source": {
       "enum": [
+        "file",
+        "capture",
+        "setting",
         "window",
         "held",
-        "recipe",
         "tool",
+        "recipe",
         "app",
         "command",
         "quicklink",
         "snippet",
         "pad",
-        "file",
         "output",
-        "setting",
         "fallback",
         "context",
         "calc",
@@ -27254,7 +27705,6 @@
         "translation",
         "translate-pair",
         "character",
-        "capture",
         "menu",
         "window-layout",
         "travel",
@@ -27456,6 +27906,208 @@
         "more"
       ]
     },
+    "StillNeededItem": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "app",
+            "rule",
+            "folder",
+            "script",
+            "hotkey",
+            "permission",
+            "toolkit"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "press": {
+          "$ref": "#/$defs/StillNeededPress"
+        },
+        "size": {
+          "type": "number"
+        },
+        "busy": {
+          "const": true
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "title",
+        "detail",
+        "label",
+        "press"
+      ]
+    },
+    "StillNeededPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StillNeededItem"
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "next": {
+          "type": "string"
+        },
+        "scriptsOff": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "items",
+        "total"
+      ]
+    },
+    "StillNeededPress": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "const": "download"
+            },
+            "toolkit": {
+              "enum": [
+                "pdf",
+                "media",
+                "documents",
+                "ocr",
+                "ai"
+              ]
+            }
+          },
+          "required": [
+            "do",
+            "toolkit"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "const": "open-settings"
+            },
+            "need": {
+              "enum": [
+                "camera",
+                "accessibility",
+                "input-monitoring",
+                "screen-recording",
+                "bluetooth",
+                "full-disk"
+              ]
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "do",
+            "need",
+            "url"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "const": "review-script"
+            },
+            "itemId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "do",
+            "itemId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "const": "review-rule"
+            },
+            "ruleId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "do",
+            "ruleId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "const": "change-hotkey"
+            },
+            "itemId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "do",
+            "itemId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "const": "find-app"
+            },
+            "bundleId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "do",
+            "bundleId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "const": "choose-folder"
+            },
+            "owner": {
+              "$ref": "#/$defs/FolderOwner"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "do",
+            "owner",
+            "id"
+          ]
+        }
+      ]
+    },
     "StopAnswer": {
       "anyOf": [
         {
@@ -27521,11 +28173,11 @@
       "properties": {
         "id": {
           "enum": [
-            "system",
             "signatures",
             "history",
             "settings",
             "scripts",
+            "system",
             "other",
             "saved-files",
             "toolkits",
@@ -28201,6 +28853,25 @@
         "note": {
           "type": "string"
         },
+        "savedTo": {
+          "enum": [
+            "beside",
+            "download-folder"
+          ]
+        },
+        "savedWhy": {
+          "enum": [
+            "link",
+            "download",
+            "pasted",
+            "capture",
+            "recording",
+            "unwritable",
+            "setting",
+            "split",
+            "in-place"
+          ]
+        },
         "error": {
           "type": "string"
         },
@@ -28209,6 +28880,9 @@
         },
         "partial": {
           "type": "string"
+        },
+        "slow": {
+          "const": true
         },
         "renamed": {
           "type": "number"
@@ -28231,8 +28905,8 @@
       "enum": [
         "done",
         "failed",
-        "running",
         "cancelled",
+        "running",
         "queued"
       ]
     },
@@ -28819,6 +29493,62 @@
         "text"
       ]
     },
+    "UndoNext": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "what": {
+              "type": "null"
+            },
+            "until": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "what",
+            "until"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "what": {
+              "enum": [
+                "hide",
+                "quickAdd"
+              ]
+            },
+            "until": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "what",
+            "until"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "what": {
+              "const": "run"
+            },
+            "runId": {
+              "type": "string"
+            },
+            "until": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "what",
+            "runId",
+            "until"
+          ]
+        }
+      ]
+    },
     "UsageSent": {
       "type": "object",
       "properties": {
@@ -29272,8 +30002,8 @@
               "toolkits",
               "launcher",
               "usage",
-              "storage",
               "downloads",
+              "storage",
               "catalog.read",
               "tools.run",
               "jobs.own",
@@ -29385,9 +30115,9 @@
         },
         "section": {
           "enum": [
+            "now",
             "file",
-            "adjust",
-            "now"
+            "adjust"
           ]
         },
         "does": {
@@ -29427,10 +30157,10 @@
         },
         "inside": {
           "enum": [
-            "image",
             "file",
             "video",
             "audio",
+            "image",
             "pdf",
             "document",
             "all"
