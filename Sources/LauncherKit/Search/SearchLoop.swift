@@ -96,7 +96,17 @@ public final class SearchLoop {
     /// How long a search under way holds the next one at most: about a
     /// search's time in the core, so a slow one (a first letter's) is
     /// cancelled rather than waited for.
-    public var holdMs = 0.0
+    public var holdMs = 40.0
+    /// How long the keys pause before a held text is asked: keys faster
+    /// than this (a burst, as when the main thread was busy or text is
+    /// typed for the person) are asked once, after the last, which then
+    /// finds no earlier search still under way in the core. A person's
+    /// keys are 50 ms apart or more, and a text held for a search under
+    /// way waits only for its answer.
+    public var quietMs = 8.0
+    /// When the field's text last changed (ms, `now`).
+    private var lastKey: Double?
+    private var quietTimer: Task<Void, Never>?
     /// Milliseconds on a clock that only goes forward.
     public var now: () -> Double = { ProcessInfo.processInfo.systemUptime * 1000 }
 
@@ -121,6 +131,22 @@ public final class SearchLoop {
         self.text = text
         let at = keyAt
         keyAt = nil
+        let key = now()
+        let quick = lastKey.map { key - $0 < quietMs } ?? false
+        lastKey = key
+        // Held until the keys pause: this key moves the pause on.
+        if held, quietTimer != nil {
+            heldAt = at
+            return
+        }
+        // A key right after another: held until the keys pause, so a
+        // burst's searches don't queue in the core ahead of its last.
+        if quick, flying == nil {
+            held = true
+            heldAt = at
+            waitQuiet(until: key + quietMs)
+            return
+        }
         if let flying, now() - flying.since < holdMs {
             held = true
             heldAt = at
@@ -143,6 +169,8 @@ public final class SearchLoop {
         heldAt = nil
         holdTimer?.cancel()
         holdTimer = nil
+        quietTimer?.cancel()
+        quietTimer = nil
         let seq = seq
         let core = core
         let trace = trace
@@ -191,13 +219,32 @@ public final class SearchLoop {
 
     private func sendHeld() {
         guard held else { return }
+        if let lastKey, now() - lastKey < quietMs {
+            waitQuiet(until: lastKey + quietMs)
+            return
+        }
         send(at: heldAt)
+    }
+
+    /// The held text is asked once the keys have paused (`quietMs`),
+    /// looked at again then in case another key came meanwhile.
+    private func waitQuiet(until: Double) {
+        quietTimer?.cancel()
+        let wait = until - now()
+        quietTimer = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(max(1, Int(wait.rounded(.up)))))
+            guard let self, !Task.isCancelled else { return }
+            quietTimer = nil
+            sendHeld()
+        }
     }
 
     /// Nothing waits for a search under way any more.
     private func unhold() {
         flying = nil
         held = false
+        quietTimer?.cancel()
+        quietTimer = nil
         heldAt = nil
         holdTimer?.cancel()
         holdTimer = nil
