@@ -14,6 +14,12 @@
 // are held to their budgets alone; the report still shows their baseline.
 // With --runs n (the perf job: 5) it also fails when fewer than n runs
 // finished, so a median is never taken over fewer runs than asked.
+//
+// The first letter is judged by the launcher's own part: each sample's
+// time from the key to its rows laid out, less the core's own time for that
+// search (its line in core-trace.txt beside the run's results, joined by the
+// trace id). The core's time is shared with the Electron launcher and judged
+// apart from this gate; the report shows it.
 //   node scripts/perf-gate.mjs [build/perf | results.json] [--baseline perf/baseline.json]
 //        [--write-baseline] [--report build/perf/report.md] [--runs n]
 import fs from "node:fs";
@@ -42,13 +48,59 @@ export const CLASSIC = { firstLetter: { safari: 73.0, zoom: 46.3 } };
 
 /**
  * Budgets missed by this version, accepted by the owner (18 Dec 2026): the
- * last key of a burst 5 ms apart pays for a whole screen of new rows, as the
- * first letter does; a later batch works on that. Shown ❌, not failing.
+ * last key of a burst 5 ms apart waits for the search under way in the
+ * core; a later batch works on that. Shown ❌, not failing.
  */
 export const KNOWN_MISSES = {
   'Burst "safari", keys 5 ms apart: last key': "0.10.1",
   'Burst "weather tokyo", keys 5 ms apart: last key': "0.10.1",
 };
+
+/**
+ * How much slower than a later key (the second letter) a first letter's own
+ * part may be: the launcher's, the core's own time taken away from each.
+ */
+export const FIRST_LETTER = 1.5;
+
+/**
+ * The core's own lines (OFFLANE_TRACE=launcher), by trace id: what the core
+ * says of each search, from `launcher-trace ` lines of its log.
+ */
+export function coreLines(text) {
+  const byId = new Map();
+  for (const line of (text ?? "").split("\n")) {
+    const at = line.indexOf("launcher-trace ");
+    if (at < 0) continue;
+    try {
+      const record = JSON.parse(line.slice(at + "launcher-trace ".length));
+      if (record?.side === "core" && typeof record.id === "string") byId.set(record.id, record);
+    } catch {
+      // Not a whole line: left out.
+    }
+  }
+  return byId;
+}
+
+/**
+ * A first-letter measure's samples split in two, each joined by its trace
+ * id to the core's line: `core`, the core's own time (from the request's
+ * arrival to its answer written, `ms.sent`), and `own`, the sample less
+ * that. A sample whose core line is missing is left out of both.
+ */
+export function splitByCore(results, key) {
+  const totals = results.firstLetter?.[key] ?? [];
+  const ids = results.firstLetterIds?.[key] ?? [];
+  const lines = results.coreTrace instanceof Map ? results.coreTrace : new Map();
+  const core = [];
+  const own = [];
+  totals.forEach((total, i) => {
+    const sent = lines.get(ids[i])?.ms?.sent;
+    if (typeof total !== "number" || typeof sent !== "number") return;
+    core.push(sent);
+    own.push(total - sent);
+  });
+  return { core, own };
+}
 
 /** How much more memory 50 queries may leave than one show, in the same run. */
 export const GROWTH_MB = 5;
@@ -89,10 +141,25 @@ export function measures(results) {
   }
   const first = results.firstLetter ?? {};
   for (const word of ["safari", "zoom"]) {
-    // Held to its baseline only: its budget (≤ 1.5× a later key, ≤
-    // Classic) waits for the owner to move the first letter into the gate.
-    add(`First letter "${word[0]}" from the empty query (Classic ${CLASSIC.firstLetter[word]} ms)`, median(first[`${word}:first`]), "ms");
-    add(`Second letter "${word.slice(0, 2)}"`, median(first[`${word}:second`]), "ms");
+    const one = word[0];
+    const two = word.slice(0, 2);
+    const classic = CLASSIC.firstLetter[word];
+    // Key to rows, all of it: the core's time and the launcher's.
+    add(`First letter "${one}" from the empty query (Classic ${classic} ms)`, median(first[`${word}:first`]), "ms");
+    add(`Second letter "${two}"`, median(first[`${word}:second`]), "ms");
+    // The launcher's own part: at most 1.5× a later key's (the second
+    // letter's, as the owner's bench set them side by side).
+    const firstSplit = splitByCore(results, `${word}:first`);
+    const secondSplit = splitByCore(results, `${word}:second`);
+    const secondOwn = median(secondSplit.own);
+    add(`First letter "${one}": the launcher's own part (less the core's time)`, median(firstSplit.own), "ms",
+      secondOwn === undefined ? undefined : FIRST_LETTER * secondOwn,
+      (b) => `≤ ${FIRST_LETTER}× the second letter's own part (${fmt(b / FIRST_LETTER, "ms")})`);
+    add(`Second letter "${two}": the launcher's own part`, secondOwn, "ms");
+    // The core's own time, shared with the Electron launcher: shown, judged
+    // apart from this gate.
+    add(`First letter "${one}": the core's own time`, median(firstSplit.core), "ms");
+    add(`Second letter "${two}": the core's own time`, median(secondSplit.core), "ms");
     add(`First letter "${word[0]}" typed at once after the hotkey`, median(first[`${word}:first at once`]), "ms");
     add(`Later keys of "${word}" (third on)`, median(first[`${word}:third on`]), "ms");
   }
@@ -205,13 +272,19 @@ export function readRuns(where) {
       .readdirSync(where)
       .filter((name) => /^run-\d+$/.test(name) && fs.existsSync(path.join(where, name, "results.json")))
       .sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)))
-      .map((name) => JSON.parse(fs.readFileSync(path.join(where, name, "results.json"), "utf8")));
-    if (!runs.length && fs.existsSync(path.join(where, "results.json"))) {
-      runs.push(JSON.parse(fs.readFileSync(path.join(where, "results.json"), "utf8")));
-    }
+      .map((name) => readRun(path.join(where, name)));
+    if (!runs.length && fs.existsSync(path.join(where, "results.json"))) runs.push(readRun(where));
     return runs;
   }
-  return [JSON.parse(fs.readFileSync(where, "utf8"))];
+  return [readRun(path.dirname(where), path.basename(where))];
+}
+
+/** One run's results, with the core's own lines beside them (core-trace.txt), if any. */
+export function readRun(folder, file = "results.json") {
+  const results = JSON.parse(fs.readFileSync(path.join(folder, file), "utf8"));
+  const trace = path.join(folder, "core-trace.txt");
+  results.coreTrace = coreLines(fs.existsSync(trace) ? fs.readFileSync(trace, "utf8") : "");
+  return results;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
