@@ -1247,6 +1247,7 @@ every row of section 9. `[owner]`
 | 41b | **The first letter.** Two latency budgets are known misses at 0.10.1: the first letter typed into the empty query's suggestions (within 1.5× a later key, and no slower than the Electron launcher), and a burst of keys 5 ms apart (the last key within 1.5× a single key after a pause; at 0.10.1's end on GitHub's Mac: `safari` 46–74 ms against 30–37; `weather tokyo` 35–51 against 21–25). Batch 41 found the cause: the last key's answer replaces the suggestions with a whole screen of new rows, while a single key after a pause only changes the rows that differ. Make the switch from the suggestions to results cost what a later key does, for instance by updating rows in place by id rather than replacing the list; this should clear the burst too. Measure both with the perf job (run alone, median of 5 runs) and record the numbers in Native findings beside batch 41's. Keep every other budget green under the gate's rule. Version 0.10.2; tag it when green **Stopped by the owner (18 Dec 2026), not done:** no variant had a green gate run, so the code stays as on `main` (no version change, no tag); what was measured and tried, and the next step, are in Native findings "Batch 41b" | 41 |
 | 41c ✅ | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main` `79556f3`). Done but for the scroll-bar gutter, which waits for a pin bump (Native findings, "Batch 41c"). **The run cards and the list keep the keys where a person expects.** Match the Electron launcher's result-stack rules: (1) after a run, Try Again, a reopen or the field cleared, the list starts at its top with the first heading whole and the keys stay in the search field (caret visible); a card's buttons get the keys only on ↑ from the first row, and then show a ring; one ↵ after a run never presses a card's button; (2) every other selection change (keys, going back from a tool picked first, leaving a refused held-file row) scrolls just enough to show the selected row; (3) the stack returns to its top when the keys leave it and when a card arrives; its scroll bar sits in its own gutter beside the cards, never over them, and the list's bar beside the rows. Read the Electron launcher's change on offlane-app `main` (result stack and list) for the exact behaviour, and test each rule. Version 0.10.3 (or the next patch); tag it when green | 41 |
 | 41d ✅ | No new pins. **The footer variant, and the first letter judged by the launcher's own part.** (1) Land batch 41b's best variant (its branch's history up to `43974d3`): the bar reads the model's footer in a view of its own, in a fixed box (panel width, bar height), so a new footer doesn't lay out the field and the rows again; no tooltip on the footer's entries; three entry views and two keycap views kept, the unused ones hidden spares; the search's call and the reading of its answer at a person's priority. Tests that a new footer (two entries, three, two, none) leaves the panel, the field and the rows where they were. (2) The gate's first-letter rule (D8): the first letter's total less the core's own time from the joined trace, within 1.5× the second letter's own part; the core's time is in the report and judged apart. (3) One five-run gate run; if it misses, one fix and one more run, then park for the owner. Version 0.10.4; tag it when green (see Batch 41d in Native findings) | 41b |
+| Remove hold ✅ | `CORE_PIN` v1.63.0 (the core stops a launcher search as soon as a later one from the same connection, or a cancel, comes, and answers it `superseded`, from v1.62.0); the wire types regenerated. **The burst hold goes.** Every key is asked at once, the search under way cancelled (the core told), and a `superseded` answer is never drawn; the show's search for no text is left out once text is typed (it would stop the typed one), and the latest search stopped by one the loop didn't send is asked again (three times at most). The fake core stops a search for a later one as the core does. The gate judges the 5 ms bursts again (no known misses). One five-run gate run, green. Version 0.10.5; tag `v0.10.5` (see "Batch Remove hold" in Native findings) | 41d |
 | Secrets hook ✅ | No new pins, no version change, no UI change. The pre-commit hook no longer stops when gitleaks isn't installed: it fetches the pinned gitleaks 8.30.1 into `~/.cache/gitleaks/8.30.1/`, checks the archive's SHA-256 against the hash written in the hook (Linux x64 and arm64, macOS arm64), unpacks only the binary and runs it; any failure stops the commit with "Secrets check couldn't run: don't skip it; report it." A `gitleaks` workflow scans every pull request's commits with the same pinned, checked release (see Secrets hook in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
@@ -1925,6 +1926,13 @@ for a failing Mac run.
   - with the trace on, type a first letter from the suggestions: its
     `laidOut` close to a later letter's once the core's own time (its
     line's `ms.sent`) is taken from each.
+
+- **Remove hold (0.10.5):**
+  - type a word fast (or paste-type it) right after ⌥Space: the rows are
+    the word's, never the suggestions or nothing; a burst's last key feels
+    as quick as a single key;
+  - with the trace on, a burst writes one line per key, the earlier ones
+    ending at `toSocket` or `answered` (stopped), the last laid out.
 
 ---
 
@@ -6203,6 +6211,46 @@ change adds is drawn with tokens already generated (see the gap below).
   none, nothing else moving, and VoiceOver finding only the entries shown:
   `FooterLayoutTests` on the Mac. Hovering for a tooltip and ⇥ with Full
   Keyboard Access need a person at a Mac (Owner checks, "Batch 41d").
+
+### Batch Remove hold: every key asked at once, the core stopping the search before
+
+- **Pin.** `CORE_PIN` v1.55.0 → v1.63.0. From v1.62.0 the core ends a
+  launcher search at its next stop once a later search from the same
+  connection, a cancel or a closed connection takes its place, and answers
+  it `superseded: true`, no rows, `done`, seq -1 (checked here against the
+  v1.63.0 test server: a 5 ms burst of "greeting" answers the seven earlier
+  keys `superseded` and the last with its rows 51 ms after the first key,
+  against 58 ms for the word asked once). The wire types regenerated
+  (`superseded`, `none` on the answer, and the rest of the schema's
+  additions); nothing new drawn.
+- **The hold removed** (`SearchLoop`): no `holdMs`, no waiting for the
+  search under way; each key asks at once in place of the one before
+  (cancelled, the core told). A `superseded` answer is never handed on.
+- **Found by the first Mac run, fixed.** Two end-to-end tests failed (the
+  snippet "greeting", the quicklink by its new alias): the panel's show
+  sends its search for no text from a task, and when the test typed before
+  that task ran, the search for no text reached the core after the typed
+  one and, as a later search from the same connection, stopped it. Now the
+  show leaves its search out once text is typed (`PanelDriver.showing`,
+  test `typedAsItShowsTheSearchForNoTextIsLeftOut`), and the loop asks its
+  latest text again if the core stopped it for a search the loop didn't
+  send (three times at most, then said failed; test
+  `aSupersededAnswerIsNeverDrawnAndTheLatestIsAskedAgain`). The fake core
+  now stops a search for a later one, or a cancel, as the core does.
+- **The gate** ([50394564984](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50394564984),
+  five runs, every measure green; `KNOWN_MISSES` is empty):
+  burst "safari" 5 ms **44.6 ms** within 54.6 (1.5× a single key 36.4;
+  0.10.4's baseline 50.3); burst "weather tokyo" 5 ms **32.65 ms** within
+  36.75 (single key 24.5; baseline 40.25); 80 ms bursts 24.75 and 17.6;
+  first letter "s" own part 28.85 within 32.2, "z" 27.55 within 40.8;
+  typing 20 queries 10.23 s of CPU (all of Offlane) against 11.24.
+- **Speed budgets (report only, fake core):** the 5 ms burst still reads
+  75 ms against 47 for a key after a pause: the fake core answers each
+  search after a fixed 6 ms, so an earlier key's answer can land and be
+  laid out before the last; the real core's gate above is the measure
+  that counts.
+- **Mac time:** about 90 minutes (two build jobs, 12 and 16 minutes; one
+  gate run, 62).
 
 ## 10. Risks
 
