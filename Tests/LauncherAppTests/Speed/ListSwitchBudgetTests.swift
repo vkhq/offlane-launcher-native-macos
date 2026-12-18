@@ -11,7 +11,8 @@ import XCTest
 /// the socket. The rows are the core's own (the fixture's answers, taken
 /// as the panel showed them); each switch is also timed with one of its
 /// differences taken away, to say what the first letter's switch from the
-/// suggestions costs beyond a later key's.
+/// suggestions costs beyond a later key's. Said, not judged: the bench's
+/// first letter is (`scripts/perf-gate.mjs`).
 extension PanelCoreTests {
     func testBudgetListSwitch() async throws {
         try budgetsOnly()
@@ -128,7 +129,6 @@ extension PanelCoreTests {
             }
             return next
         }
-        let art = try XCTUnwrap(ArtStore.shared)
         /// Times the switch with every row given one picture.
         func onePicture(_ name: String, _ from: ResultsShown, _ to: ResultsShown) async throws {
             let one = RowLook.Picture.lineIcon(name: "File", tile: "system")
@@ -140,12 +140,14 @@ extension PanelCoreTests {
             lines.removeAll()
             try await time("\"\" to s", e, s)
             try await time("s to sa", s, sa)
+            try await time("sa to s", sa, s)
+            try await time("\"\" to z", e, z)
             try await time("\"\" to s, the same footer", footer(e, from: s), s)
-            for trial in 0...4 {
-                FooterEntry.trial = trial
-                try await time("s, only its footer changed, trial \(trial)", footer(s, from: e), s)
-            }
-            FooterEntry.trial = 0
+            try await time("s, only its footer changed", footer(s, from: e), s)
+            try await onePicture("\"\" to s, one picture for every row", e, s)
+            try await onePicture("s to sa, one picture for every row", s, sa)
+            try await time("\"\" to s, each row only its picture", picturesOnly(e), picturesOnly(s))
+            try await time("\"\" to s, no subtitles", noSubtitles(e), noSubtitles(s))
         }
         Self.record("the list switched from one answer's rows to another's, median of 16, the second of two passes (taking it, layout, display, commit): " + lines.joined(separator: "; "))
     }

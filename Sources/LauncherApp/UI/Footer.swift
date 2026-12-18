@@ -85,53 +85,29 @@ struct FooterEntry: View {
 
     var first: Bool { index == 0 }
 
-    /// Temporary, for timing: 0 as it is; 1 no help; 2 no button; 3 no
-    /// accessibility; 4 none of them.
-    @MainActor static var trial = 0
-
     var body: some View {
-        let trial = Self.trial
-        let label = HStack(spacing: Look.pillGap) {
-            Text(entry.label)
-                .launcherText(form ? Look.Font.bodyMedium : Look.Font.smallMedium, first ? ink.ink : ink.soft)
-                .truncationMode(.tail)
-                .frame(maxWidth: index == 0 ? Look.firstLabelWidth : index == 1 ? Look.secondLabelWidth : nil, alignment: .leading)
-                .padding(.trailing, Look.labelAfter)
-            Keycaps(keys: entry.keycaps)
-        }
-        .padding(.leading, first ? 0 : Look.labelBefore + Look.pillGap)
-        .frame(height: Look.barHeight)
-        .contentShape(Rectangle())
-        Group {
-            if trial == 2 || trial == 4 {
-                label.onTapGesture(perform: action)
-            } else if trial == 1 {
-                Button(action: action) { label }.buttonStyle(.plain)
-            } else {
-                Button(action: action) { label }.buttonStyle(.plain)
-                    .help("\(entry.label) (\(entry.shortcut))")
+        Button(action: action) {
+            HStack(spacing: Look.pillGap) {
+                Text(entry.label)
+                    .launcherText(form ? Look.Font.bodyMedium : Look.Font.smallMedium, first ? ink.ink : ink.soft)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: index == 0 ? Look.firstLabelWidth : index == 1 ? Look.secondLabelWidth : nil, alignment: .leading)
+                    .padding(.trailing, Look.labelAfter)
+                Keycaps(keys: entry.keycaps)
             }
+            .padding(.leading, first ? 0 : Look.labelBefore + Look.pillGap)
+            .frame(height: Look.barHeight)
+            .contentShape(Rectangle())
         }
-        .modifier(EntryAccessibility(entry: entry, index: index, on: trial != 3 && trial != 4))
+        .buttonStyle(.plain)
+        // No tooltip, as the Electron launcher's footer has none: the keys
+        // are on the pill already, and a tooltip's region set again for
+        // each new footer cost its frame about 3 ms.
+        // Its keys in words ("Command K"): VoiceOver doesn't read ⌘.
+        .accessibilityLabel(entry.label)
+        .accessibilityValue(entry.spoken)
+        .accessibilityIdentifier(PanelControl.action.identifier(index))
         .layoutPriority(first ? 0 : 1)
-    }
-}
-
-struct EntryAccessibility: ViewModifier {
-    let entry: FooterShown.Entry
-    let index: Int
-    let on: Bool
-
-    func body(content: Content) -> some View {
-        if on {
-            content
-                // Its keys in words ("Command K"): VoiceOver doesn't read ⌘.
-                .accessibilityLabel(entry.label)
-                .accessibilityValue(entry.spoken)
-                .accessibilityIdentifier(PanelControl.action.identifier(index))
-        } else {
-            content
-        }
     }
 }
 
