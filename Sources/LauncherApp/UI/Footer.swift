@@ -140,6 +140,7 @@ struct SpareEntry: ViewModifier {
             .allowsHitTesting(!spare)
             .disabled(spare)
             .accessibilityHidden(spare)
+    }
 }
 
 /// A form's bar (FormView.tsx): its title (or what was said) at the left,
