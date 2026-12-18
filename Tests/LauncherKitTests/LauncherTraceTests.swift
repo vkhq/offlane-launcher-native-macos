@@ -172,7 +172,7 @@ struct LauncherTraceTests {
         #expect(rig.lines.isEmpty)
         rig.loop.trace?.laidOut(id: "1a2b3c4d")
         #expect(rig.lines == [
-            #"launcher-trace {"side":"native","id":"1a2b3c4d","q":"s","at":1765449999998,"ms":{"toSocket":2.0,"fromSocket":2.0,"laidOut":2.0}}"#,
+            #"launcher-trace {"side":"native","id":"1a2b3c4d","q":"s","at":1765449999998,"ms":{"toSocket":2.0,"answered":2.0,"fromSocket":2.0,"laidOut":2.0}}"#,
         ])
         #expect(rig.loop.keyAt == nil)
         await rig.close()
@@ -192,7 +192,7 @@ struct LauncherTraceTests {
         await rig.until("sa's answer", seconds: 15) { rig.answers.map(\.text) == ["sa"] }
         rig.loop.stop()
         #expect(rig.lines.count == 2)
-        #expect(rig.lines.last?.hasSuffix(#""ms":{"toSocket":0.0,"fromSocket":0.0}}"#) == true)
+        #expect(rig.lines.last?.hasSuffix(#""ms":{"toSocket":0.0,"answered":0.0,"fromSocket":0.0}}"#) == true)
         await rig.close()
     }
 

@@ -135,7 +135,7 @@ final class PanelCoreTests: XCTestCase {
         let object = try XCTUnwrap(
             JSONSerialization.jsonObject(with: Data(line.dropFirst(LauncherTrace.prefix.count).utf8)) as? [String: Any])
         let ms = try XCTUnwrap(object["ms"] as? [String: Double])
-        XCTAssertEqual(Set(ms.keys), ["toSocket", "fromSocket", "laidOut"])
+        XCTAssertEqual(Set(ms.keys), ["toSocket", "answered", "fromSocket", "laidOut"])
         XCTAssertLessThanOrEqual(ms["toSocket"]!, ms["fromSocket"]!)
         XCTAssertLessThanOrEqual(ms["fromSocket"]!, ms["laidOut"]!)
         let id = try XCTUnwrap(object["id"] as? String)

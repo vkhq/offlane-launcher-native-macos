@@ -35,6 +35,9 @@ final class SocketChannel: ByteChannel, @unchecked Sendable {
             continuation.finish()
         }
         thread.name = "Offlane Launcher: core socket"
+        // A person waits on what it reads: it runs as soon as the answer
+        // comes, not after other work.
+        thread.qualityOfService = .userInteractive
         thread.start()
     }
 

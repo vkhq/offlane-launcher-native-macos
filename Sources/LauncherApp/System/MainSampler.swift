@@ -9,7 +9,9 @@ import Foundation
 /// the samples were in (inclusive and at the top), with their counts, for
 /// the bench to keep. SIGUSR1 starts the counts again; SIGUSR2 writes
 /// them at once to the file's name with the next number added (a phase of
-/// the bench's own). Nothing runs unless asked.
+/// the bench's own); SIGWINCH stops sampling and SIGURG starts it again,
+/// so a phase can count only its moments (a key to its rows). Nothing runs
+/// unless asked.
 final class MainSampler: @unchecked Sendable {
     private let path: String
     private let port: thread_act_t
@@ -25,6 +27,7 @@ final class MainSampler: @unchecked Sendable {
     private var running = 0
     private let lock = NSLock()
     private var phase = 0
+    private var paused = false
     private var signals: [DispatchSourceSignal] = []
 
     /// Starts it, from the main thread, when asked for.
@@ -52,13 +55,21 @@ final class MainSampler: @unchecked Sendable {
         let queue = DispatchQueue(label: "Offlane Launcher: main sampler signals")
         signal(SIGUSR1, SIG_IGN)
         signal(SIGUSR2, SIG_IGN)
+        signal(SIGWINCH, SIG_IGN)
+        signal(SIGURG, SIG_IGN)
         let starts = DispatchSource.makeSignalSource(signal: SIGUSR1, queue: queue)
         starts.setEventHandler { [self] in reset() }
         starts.resume()
         let writes = DispatchSource.makeSignalSource(signal: SIGUSR2, queue: queue)
         writes.setEventHandler { [self] in writePhase() }
         writes.resume()
-        signals = [starts, writes]
+        let pauses = DispatchSource.makeSignalSource(signal: SIGWINCH, queue: queue)
+        pauses.setEventHandler { [self] in lock.withLock { paused = true } }
+        pauses.resume()
+        let resumes = DispatchSource.makeSignalSource(signal: SIGURG, queue: queue)
+        resumes.setEventHandler { [self] in lock.withLock { paused = false } }
+        resumes.resume()
+        signals = [starts, writes, pauses, resumes]
     }
 
     private func reset() {
@@ -82,7 +93,7 @@ final class MainSampler: @unchecked Sendable {
         var lastWrite = Date()
         while true {
             usleep(1000)
-            lock.withLock { sampleOnce() }
+            lock.withLock { if !paused { sampleOnce() } }
             if Date().timeIntervalSince(lastWrite) > 5 {
                 lastWrite = Date()
                 write(to: path)
