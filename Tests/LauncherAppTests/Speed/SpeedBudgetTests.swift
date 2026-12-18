@@ -204,9 +204,10 @@ extension PanelCoreTests {
 
     /// A burst of keys 5 ms apart, the core taking 6 ms to answer each,
     /// every answer 30 app rows with their icons (as letters typed in the
-    /// main search list apps): the last key to its rows drawn, beside the
-    /// same last key typed after a pause (the burst's median within 15 ms
-    /// of the pause's), and the list handed something only for answers, not
+    /// main search list apps), the keys posted as macOS queues them
+    /// (`postKeys`): the last key to its rows drawn, beside the same last
+    /// key typed after a pause (the burst's median at most 1.5 times the
+    /// pause's), and the list handed something only for answers, not
     /// per key (at most two a burst: an answer can land between two keys).
     /// Also said: how many icons each burst asked the core for, against the
     /// last word's rows' (a letter's rows replaced before they settle ask
@@ -223,6 +224,61 @@ extension PanelCoreTests {
     func testBudgetBurstOfKeys80ms() async throws {
         try budgetsOnly()
         try await burstOfKeys(apart: 80)
+    }
+
+    /// Keys as a person types them: each handed to the main thread at its
+    /// own time, `apart` ms after the one before, from a thread of its own,
+    /// whatever the main thread is doing, and sent to the panel there when
+    /// the main thread gets to it (as a key from the window server waits
+    /// for it). Returns when the last was handed over; the time from then
+    /// is what the person waits, the keys queued behind a busy main thread
+    /// included. (Not `postEvent`: nothing in a test process takes events
+    /// off the app's queue, so they would stay there, a key ever waiting.)
+    func postKeys(_ text: String, apart: Int) async -> ContinuousClock.Instant {
+        let window = controller.panel.windowNumber
+        // Each key's down and up, made here (where AppKit is the main
+        // actor's) and handed over by the thread.
+        nonisolated(unsafe) let events: [[NSEvent]] = Array(text).map { character in
+            let key = String(character)
+            return [NSEvent.EventType.keyDown, .keyUp].compactMap { type in
+                NSEvent.keyEvent(
+                    with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window, context: nil, characters: key, charactersIgnoringModifiers: key,
+                    isARepeat: false, keyCode: Self.keyCode(key))
+            }
+        }
+        return await withCheckedContinuation { (done: CheckedContinuation<ContinuousClock.Instant, Never>) in
+            let thread = Thread {
+                let start = ContinuousClock.now
+                var last = start
+                for (at, key) in events.enumerated() {
+                    let due = start + .milliseconds(apart * at)
+                    let wait = due - ContinuousClock.now
+                    if wait > .zero {
+                        Thread.sleep(forTimeInterval: Double(wait.components.seconds) + Double(wait.components.attoseconds) / 1e18)
+                    }
+                    last = ContinuousClock.now
+                    nonisolated(unsafe) let key = key
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated {
+                            for event in key { NSApplication.shared.sendEvent(event) }
+                        }
+                    }
+                }
+                done.resume(returning: last)
+            }
+            thread.start()
+        }
+    }
+
+    /// A key's code on a US keyboard (enough for the budgets' words).
+    nonisolated static func keyCode(_ key: String) -> UInt16 {
+        let codes: [String: UInt16] = [
+            "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12,
+            "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "o": 31, "u": 32, "i": 34, "p": 35, "l": 37, "j": 38,
+            "k": 40, "n": 45, "m": 46, " ": 49,
+        ]
+        return codes[key.lowercased()] ?? 49
     }
 
     /// A burst of keys `apart` ms apart, as above.
@@ -278,8 +334,7 @@ extension PanelCoreTests {
             try await eventually("\(head)'s rows") { self.titles.first == "\(head) 1" }
             try await Task.sleep(for: .milliseconds(150))
             drawNow()
-            let start = ContinuousClock.now
-            editor.insertText(String(word.last!), replacementRange: NSRange(location: NSNotFound, length: 0))
+            let start = await postKeys(String(word.last!), apart: apart)
             let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
             paused.append(try XCTUnwrap(drawn, "no rows for \(word)"))
             try await Task.sleep(for: .milliseconds(150))
@@ -293,14 +348,10 @@ extension PanelCoreTests {
             let editor = try XCTUnwrap(editor, "the field isn't being edited")
             try await Task.sleep(for: .milliseconds(100))
             drawNow()
+            _ = editor
             handed = 0
             let askedBefore = await askedKeys().count
-            var start = ContinuousClock.now
-            for (at, character) in word.enumerated() {
-                start = ContinuousClock.now
-                editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
-                if at < word.count - 1 { try await Task.sleep(for: .milliseconds(apart)) }
-            }
+            let start = await postKeys(word, apart: apart)
             let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
             times.append(try XCTUnwrap(drawn, "no rows for \(word)"))
             try await Task.sleep(for: .milliseconds(150))
@@ -325,12 +376,7 @@ extension PanelCoreTests {
             try await Task.sleep(for: .milliseconds(150))
             drawNow()
             editor.selectAll(nil)
-            var start = ContinuousClock.now
-            for (at, character) in word.enumerated() {
-                start = ContinuousClock.now
-                editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
-                if at < word.count - 1 { try await Task.sleep(for: .milliseconds(apart)) }
-            }
+            let start = await postKeys(word, apart: apart)
             let drawn = await millis(from: start) { self.titles.first == "\(word) 1" }
             overList.append(try XCTUnwrap(drawn, "no rows for \(word) over \(before)'s"))
             try await Task.sleep(for: .milliseconds(150))
@@ -341,8 +387,8 @@ extension PanelCoreTests {
         // Keys closer than the core answers: the list is handed the answers
         // that come, not something per key. Farther apart, every letter's.
         let perKey = apart > 6
-        Self.record("burst of keys \(apart) ms apart, 30 app rows with icons each, last key to its rows drawn: \(Self.say(times)); the same key after a pause: \(Self.say(paused)); handed to the list per burst: \(counts); icons asked for per burst, of the last rows' keys: \(iconCounts) (budget: the burst's median within 15 ms of the pause's\(perKey ? "" : ", at most 2 a burst"))")
-        XCTAssertLessThan(Self.percentile(times, 0.5), Self.percentile(paused, 0.5) + 15, "a burst's last key over budget (\(apart) ms apart): \(Self.say(times)) against \(Self.say(paused))")
+        Self.record("burst of keys \(apart) ms apart, 30 app rows with icons each, last key to its rows drawn: \(Self.say(times)); the same key after a pause: \(Self.say(paused)); handed to the list per burst: \(counts); icons asked for per burst, of the last rows' keys: \(iconCounts) (budget: the burst's median at most 1.5 times the pause's\(perKey ? "" : ", at most 2 a burst"))")
+        XCTAssertLessThanOrEqual(Self.percentile(times, 0.5), Self.percentile(paused, 0.5) * 1.5, "a burst's last key over budget (\(apart) ms apart): \(Self.say(times)) against \(Self.say(paused))")
         if !perKey {
             XCTAssertLessThanOrEqual(counts.max() ?? 0, 2, "the list was handed something per key: \(counts)")
         }

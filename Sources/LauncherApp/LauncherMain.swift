@@ -10,6 +10,9 @@ enum LauncherMain {
         app.delegate = delegate
         // A menu bar app: no Dock icon and no menu bar of its own.
         app.setActivationPolicy(.accessory)
+        #if arch(arm64)
+        MainSampler.startIfAsked()
+        #endif
         withExtendedLifetime(delegate) { app.run() }
     }
 }

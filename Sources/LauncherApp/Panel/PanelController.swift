@@ -89,6 +89,10 @@ final class PanelController {
 
     /// A file or folder is being chosen in a window of its own.
     private(set) var held = false
+    /// A moment after a hide, icons beyond a screen or two are let go of,
+    /// and what the show freed goes back to the system.
+    private var relief: Timer?
+    static let reliefAfter: TimeInterval = 2
     /// Files are being dragged out of it: it stays until the drag ends.
     private(set) var draggingOut = false
     private var dropping: Task<Void, Never>?
@@ -370,6 +374,19 @@ final class PanelController {
         panel.contentView?.layoutSubtreeIfNeeded()
         panel.displayIfNeeded()
         panel.orderOut(nil)
+        // Hidden a moment: memory the show used and freed is handed back
+        // (malloc keeps freed pages for reuse, and they count as the
+        // launcher's), so at rest it holds only what it keeps.
+        relief?.invalidate()
+        relief = Timer.scheduledTimer(withTimeInterval: Self.reliefAfter, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, !self.panel.isVisible else { return }
+                self.relief = nil
+                IconStore.shared.trim()
+                IconCache.trim()
+                malloc_zone_pressure_relief(nil, 0)
+            }
+        }
     }
 
     /// Keeps it open when it loses the keys, or no longer; until it hides.

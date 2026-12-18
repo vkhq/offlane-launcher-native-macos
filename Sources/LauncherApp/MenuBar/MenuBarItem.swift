@@ -138,34 +138,43 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         let now = Date().timeIntervalSince1970 * 1000
         if let said, said.until <= now { self.said = nil }
         let text = MenuBarMenu.besideIcon(said: said?.text, session: session, timerEnds: timerEnds, now: now)
-        let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
-        let title = NSMutableAttributedString()
-        if micsMuted {
-            title.append(NSAttributedString(
-                string: " \(MenuBarMenu.micsMutedSign)", attributes: [.foregroundColor: NSColor.systemRed, .font: font]))
-        }
-        if !text.isEmpty {
-            title.append(NSAttributedString(string: " \(text)", attributes: [.font: font]))
-        }
-        if title.length == 0 {
-            button.title = ""
-            button.imagePosition = .imageOnly
-        } else {
-            button.attributedTitle = title
-            button.imagePosition = .imageLeading
-        }
         let tip = MenuBarMenu.toolTip(micsMuted: micsMuted, session: session, now: now)
-        button.toolTip = tip
-        button.setAccessibilityLabel(tip)
+        // The status item is laid out again for each title it is given: only
+        // when what it says changed.
+        let shows = Beside(text: text, micsMuted: micsMuted, tip: tip)
+        if shows != shown {
+            shown = shows
+            let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
+            let title = NSMutableAttributedString()
+            if micsMuted {
+                title.append(NSAttributedString(
+                    string: " \(MenuBarMenu.micsMutedSign)", attributes: [.foregroundColor: NSColor.systemRed, .font: font]))
+            }
+            if !text.isEmpty {
+                title.append(NSAttributedString(string: " \(text)", attributes: [.font: font]))
+            }
+            if title.length == 0 {
+                button.title = ""
+                button.imagePosition = .imageOnly
+            } else {
+                button.attributedTitle = title
+                button.imagePosition = .imageLeading
+            }
+            button.toolTip = tip
+            button.setAccessibilityLabel(tip)
+        }
         // Just after the next second of whichever countdown turns first, so
-        // none is skipped; or when the note goes.
+        // none is skipped; or when the note goes. A countdown at zero says
+        // "0:00" until the core's next menu, and nothing wakes for it.
         var wait: Double?
         if let said {
             wait = said.until - now
         } else {
-            let waits = [timerEnds, session?.until].compactMap { $0 }.map { end -> Double in
+            let waits = [timerEnds, session?.until].compactMap { $0 }.compactMap { end -> Double? in
                 let left = end - now
-                return left > 0 ? (left.truncatingRemainder(dividingBy: 1000) == 0 ? 1000 : left.truncatingRemainder(dividingBy: 1000)) : 1000
+                guard left > 0 else { return nil }
+                let part = left.truncatingRemainder(dividingBy: 1000)
+                return part == 0 ? 1000 : part
             }
             wait = waits.min()
         }
@@ -173,7 +182,18 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         tick = Timer.scheduledTimer(withTimeInterval: (wait + 5) / 1000, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.updateBeside() }
         }
+        // It need not be on time to the millisecond: macOS may fold its
+        // wakeup in with others.
+        tick?.tolerance = 0.05
     }
+
+    /// What is beside the icon, as last given to the button.
+    private struct Beside: Equatable {
+        let text: String
+        let micsMuted: Bool
+        let tip: String
+    }
+    private var shown: Beside?
 
     /// The menu's items from the entries.
     private func rebuild() {

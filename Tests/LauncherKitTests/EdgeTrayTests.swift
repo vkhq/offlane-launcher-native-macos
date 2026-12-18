@@ -156,6 +156,51 @@ struct EdgeTrayTests {
         #expect(rig.timers.count == looks)
     }
 
+    /// Woken by the pointer's events, the watch looks only while something
+    /// can happen soon: a still Mac schedules nothing, and an event brings
+    /// one look, no sooner than the idle step after the last.
+    @Test func wokenByEventsAStillMacSchedulesNoLook() async throws {
+        let rig = Rig()
+        rig.tray.wokenByEvents = true
+        rig.tray.take(zones: [Self.zone])
+        #expect(rig.timers.isEmpty)
+        rig.tray.pointerEvent()
+        rig.tray.pointerEvent()
+        #expect(rig.timers.count == 1)
+        #expect(rig.timers.first?.ms == EdgeTrayRules.idleTickMs)
+        rig.step(EdgeTrayRules.idleTickMs)
+        #expect(rig.timers.isEmpty)
+        // Still, near the edge but off the zone: nothing either.
+        rig.pointer = OverlayRules.Point(x: 100, y: 40)
+        rig.tray.pointerEvent()
+        rig.step(EdgeTrayRules.idleTickMs)
+        #expect(rig.timers.isEmpty)
+        rig.pointer = OverlayRules.Point(x: 100, y: 600)
+        // A press, then a drag to the zone: looked at often, and it opens.
+        rig.buttons = 1
+        rig.tray.pointerEvent()
+        rig.step(EdgeTrayRules.idleTickMs)
+        #expect(rig.timers.last?.ms == EdgeTrayRules.tickMs)
+        rig.dragCount = 6
+        rig.step(50)
+        rig.pointer = OverlayRules.Point(x: 700, y: 10)
+        rig.step(50)
+        #expect(rig.tray.isShown)
+        // Let go and go away: it still closes after a while, then rests.
+        rig.buttons = 0
+        rig.pointer = OverlayRules.Point(x: 100, y: 600)
+        rig.step(50)
+        rig.step(700)
+        #expect(!rig.tray.isShown)
+        #expect(rig.timers.isEmpty)
+        // Resting on the zone with files held: it opens without a drag.
+        rig.tray.take(Contract.EdgeTrayState(items: [try Self.entry.decode(Contract.EdgeTrayEntry.self)], full: false))
+        rig.pointer = OverlayRules.Point(x: 700, y: 10)
+        rig.tray.pointerEvent()
+        for _ in 0..<12 where !rig.tray.isShown && !rig.timers.isEmpty { rig.step(rig.timers.last!.ms) }
+        #expect(rig.tray.isShown)
+    }
+
     @Test func whatIsDroppedAndDoneIsToldToTheCore() async throws {
         let rig = Rig()
         let state: JSONValue = ["items": [Self.entry], "full": false]

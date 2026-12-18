@@ -162,6 +162,10 @@ public struct EdgeTrayWatch: Sendable {
         return .close
     }
 
+    /// Whether a look is counting time (the pointer resting on the zone,
+    /// or away from an open tray), which only further looks can finish.
+    public var isWatching: Bool { zoneSince != nil || awaySince != nil || dragging }
+
     /// How long until the next look: soon while anything may happen.
     public func nextTick(buttons: Int, tray: OverlayRules.Rect?, pointer: OverlayRules.Point, zone: OverlayRules.Rect) -> Double {
         let near = pointer.y < zone.y + zone.height * 2

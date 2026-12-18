@@ -161,9 +161,27 @@ public final class EdgeTray {
         OverlayRules.Rect(x: r.x, y: r.y, width: r.width, height: r.height)
     }
 
+    /// Whether the pointer's events wake the watch (`pointerEvent`): then,
+    /// while nothing can change without one (no tray, no button down, no
+    /// rest on the zone being timed), no look is scheduled, so a still Mac
+    /// wakes nothing; otherwise it looks every `idleTickMs` all the same.
+    public var wokenByEvents = false
+    /// When the last look was (`deps.now`).
+    private var lastLook: Double?
+
+    /// The pointer moved or a button went down or up, anywhere: a look,
+    /// unless one is due already, no sooner than `idleTickMs` after the last.
+    public func pointerEvent() {
+        guard cancelTick == nil, !zones.isEmpty else { return }
+        let since = lastLook.map { deps.now() - $0 } ?? .infinity
+        let wait = max(0, EdgeTrayRules.idleTickMs - since)
+        cancelTick = deps.later(wait) { [weak self] in self?.tick() }
+    }
+
     /// One look, then the next one scheduled.
     func tick() {
         cancelTick = nil
+        lastLook = deps.now()
         let pointer = deps.pointer()
         guard let near = shownAt ?? zone(for: pointer) else { return }
         let look = TrayLook(
@@ -177,6 +195,12 @@ public final class EdgeTray {
         }
         let next = watch.nextTick(
             buttons: look.buttons, tray: shownAt.map { Self.rect($0.tray) }, pointer: pointer, zone: look.zone)
+        // Nothing can change until the pointer moves or a button does: an
+        // event will say when to look again. (Near the edge but not resting
+        // on the zone counts as nothing: moving onto it is an event.) A
+        // tray shown, a button held (a drag from another app may send no
+        // events here) or a rest on the zone being timed keep it looking.
+        if wokenByEvents && shownAt == nil && look.buttons & 1 == 0 && !watch.isWatching { return }
         cancelTick = deps.later(next) { [weak self] in self?.tick() }
     }
 

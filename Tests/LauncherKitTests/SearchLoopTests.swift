@@ -93,12 +93,43 @@ struct SearchLoopTests {
         try? await Task.sleep(for: .milliseconds(400))
         #expect(rig.answers.map(\.text) == ["saf"])
         #expect(rig.titles == ["Safari"])
-        // An ask cancelled before it went out isn't sent at all; each sent
-        // and then cancelled is told to the core.
+        // The keys after the first wait for its answer, then only the
+        // latest is asked; the first, slow, is cancelled after `holdMs`
+        // and the core told.
         let sent = await rig.searchesSent()
-        #expect(sent.last == "saf")
+        #expect(sent == ["s", "saf"])
         #expect(await rig.cancels() == sent.count - 1)
         #expect(rig.answers.last?.search.seq == 3)
+        await rig.close()
+    }
+
+    /// Keys faster than the core answers: each waits for the search under
+    /// way instead of piling up behind it in the core; once its answer
+    /// comes, only the latest text is asked.
+    @Test func aBurstAsksOnlyTheLatest() async {
+        let word = "weather tokyo"
+        var searches: [String: SearchAnswer] = [:]
+        var delays: [String: Int] = [:]
+        for end in 1...word.count {
+            let text = String(word.prefix(end))
+            searches[text] = found([ResultSection(heading: "Results", items: [app(text)])])
+            delays[text] = 30
+        }
+        let rig = await Rig(FakeScenario(name: "burst", searches: searches, searchDelays: delays))
+        // The keys come all at once, as when the main thread was busy.
+        for end in 1...word.count { rig.loop.search(String(word.prefix(end))) }
+        await rig.until("the last text's rows") { rig.answers.last?.text == word }
+        try? await Task.sleep(for: .milliseconds(100))
+        let sent = await rig.searchesSent()
+        #expect(sent == ["w", word])
+        #expect(rig.answers.map(\.text) == [word])
+        // (The first is cancelled only if it took longer than the hold.)
+        #expect(await rig.cancels() <= 1)
+        // A key after a pause is asked at once.
+        try? await Task.sleep(for: .milliseconds(50))
+        rig.loop.search("w")
+        await rig.until("w's rows") { rig.answers.last?.text == "w" }
+        #expect((await rig.searchesSent()).count == sent.count + 1)
         await rig.close()
     }
 

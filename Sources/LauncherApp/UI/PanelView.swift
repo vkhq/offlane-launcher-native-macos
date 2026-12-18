@@ -82,13 +82,13 @@ struct PanelBody: View {
                 } else if let open {
                     ViewBody(views: views, open: open, isKey: state.isKey)
                         .frame(maxHeight: .infinity)
-                } else if let access = results.shown.access {
+                } else if let access = results.access {
                     // The files view, until the person says whether Offlane
                     // may list their files: the view that asks, in place of
                     // the rows (there are none meanwhile).
                     VStack(spacing: 0) {
                         FileAccessView(
-                            view: access, focus: results.shown.accessFocus, onChoose: { state.onAccessChoice($0) })
+                            view: access, focus: results.accessFocus, onChoose: { state.onAccessChoice($0) })
                         Spacer(minLength: 0)
                     }
                     .frame(maxHeight: .infinity)
@@ -102,12 +102,12 @@ struct PanelBody: View {
             if state.notice == nil, !slim {
                 if let open {
                     if case .form = open.view {
-                        FormBar(views: views, open: open, note: results.shown.footer?.said)
+                        FormBar(views: views, open: open, note: results.footer?.said)
                     } else {
-                        FooterView(footer: open.footer(note: results.shown.footer?.said), onEntry: { views.entry($0) })
+                        FooterView(footer: open.footer(note: results.footer?.said), onEntry: { views.entry($0) })
                     }
                 } else {
-                    FooterView(footer: results.shown.footer ?? FooterShown(), onEntry: onFooterEntry)
+                    FooterView(footer: results.footer ?? FooterShown(), onEntry: onFooterEntry)
                 }
             }
         }

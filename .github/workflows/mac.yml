@@ -8,6 +8,10 @@
 #   gh workflow run mac.yml --ref <branch> -f speed=true [-f budget=FirstLetter]
 #     (only the speed budgets, or those whose names have the word: no other
 #     tests, no app; budgets.txt in the "snapshots" artifact)
+#   gh workflow run mac.yml --ref <branch> -f perf=true [-f quick=true]
+#     (with tests=true it runs after the build job, never beside it)
+#     (only the perf job: the release app against the core's test server,
+#     judged by scripts/perf-gate.mjs; it also runs with tests=true)
 name: mac
 
 on:
@@ -29,13 +33,72 @@ on:
         description: With speed, only the budgets whose test names have this word (e.g. FirstLetter)
         type: string
         default: ""
+      perf:
+        description: Only the perf job (the release app's bench and gate)
+        type: boolean
+        default: false
+      quick:
+        description: With perf, fewer rounds and shorter rests (not for the gate's last word)
+        type: boolean
+        default: false
+      profile:
+        description: With perf, the launcher samples its own main thread (profile.txt; slower numbers)
+        type: boolean
+        default: false
 
 concurrency:
   group: mac-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # The performance gate: the release app driven against the core's
+  # launcher test server as a person drives it (keys posted to the
+  # session), measured (memory, CPU and wakeups at rest, the first letter,
+  # bursts, typing), and judged by scripts/perf-gate.mjs against the
+  # budgets and perf/baseline.json. A miss fails the run.
+  # It runs alone: after the build job (with tests=true), never beside it,
+  # and five times, each measure judged by its median over the five.
+  perf:
+    needs: build
+    if: ${{ !cancelled() && (inputs.tests || inputs.perf) && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    runs-on: xcode-27
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: The gate's rules
+        run: node --test scripts/perf-gate.test.mjs
+
+      - name: Bench
+        id: bench
+        continue-on-error: true
+        env:
+          PERF_RUNS: 5
+        run: scripts/perf/run.sh ${{ inputs.quick && 'quick' || 'full' }} ${{ inputs.profile && 'profile' || '' }}
+
+      - name: Gate
+        run: node scripts/perf-gate.mjs build/perf --runs 5
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        continue-on-error: true
+        with:
+          name: perf
+          path: build/perf
+          if-no-files-found: ignore
+          retention-days: 14
+
   build:
+    if: ${{ !inputs.perf }}
     runs-on: xcode-27  # macOS 27 with Xcode 27.1 and Swift 6.4
     timeout-minutes: 45
     defaults:

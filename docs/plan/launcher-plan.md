@@ -489,6 +489,7 @@ results need no goldens: the core produces them for both launchers.
 | D5 | The Exact experiment | **Paused**, compared at the end | Stopped now |
 | D6 | Where launcher settings are edited | **The native launcher's own Settings window** (it works without the main window). Offlane's Settings › Launcher pane becomes a button that opens it (core plan L7) | Keep both, both talking to the core |
 | D7 | Signing | **Ad-hoc in this repo**; Offlane's packaging signs the embedded copy (core plan L6) | Its own Developer ID release as well |
+| D8 | The performance gate (owner, 18 Dec 2026) | **`scripts/perf-gate.mjs` in the `perf` job of `mac.yml`.** The job runs alone (after the build job, never beside it) and benches the release app five times; each measure is judged by its median over the five. It fails on a budget missed, on a measure with a budget or a baseline not taken in all five runs, or on a measure that gates on `perf/baseline.json` being more than 10 % worse than it. Only memory (every memory measure) and the CPU time of typing 20 queries gate on the baseline (owner, 18 Dec 2026, second decision): they move little between GitHub's Macs, while times, CPU at rest and idle wakeups move far more than 10 % from one Mac to the next with the same code (three five-run jobs: "z" typed at once after the hotkey 32.5, 42.1 and 23.7 ms; "sa" 27.3, 40.3 and 25.5 ms; CPU at rest after a show 0.03, 0.06 and 0.03 %), so those are held to their budgets alone; the report still shows every measure's baseline and marks the ones that gate. Memory at rest (never shown, after a show) stays < 40 MB; memory after 50 queries may grow at most 5 MB over the same run's figure after a show. A budget the owner accepts as missed for a version is a known miss: shown ❌ in the report, not failing (0.10.1: the last key of a burst 5 ms apart). The baseline is written from such a five-run job | One run, any measure more than 10 % worse failing; every measure judged against the baseline, times also by 5 ms (18 Dec, first decision: it failed between Macs with the same code) |
 
 Settled by the rewrite: calculator engine, data import and storage design all
 belong to the core now.
@@ -1242,7 +1243,7 @@ every row of section 9. `[owner]`
 | 38 ✅ | No new pins (`CORE_PIN` v1.23.1; `APP_PIN` offlane-app `4597c4c0`, which only adds the Settings rows' order the core already sends native). **Fast typing, the rest.** Measured on a Mac with 0.9.1 installed and the trace on, keys posted to the launcher's process a few ms apart, 10 runs, the last key's ms (median / worst): `safari` toSocket 134.6 / 156.4, fromSocket 148.7 / 171.6, laidOut 151.8 / 174.3; `weather tokyo` toSocket 20.0 / 41.9, fromSocket 71.8 / 90.1, laidOut 93.2 / 115.5. One key after a pause was 13 / 22 / 30 in 0.9.0, and Electron's burst is about 25 to paint. So: (1) for `safari`, the main thread is still busy for over 100 ms before the last key's query is even sent: the earlier letters' answers list apps (`s`, `sa`, `saf`…), so look first at what an answer with app rows costs on the main thread (icons asked for or decoded per row, image work, attributed text, accessibility elements), and move or skip what a newer key makes moot; (2) for `weather tokyo`, about 50 ms between sending and the answer arriving, against 1 ms core time: find where it goes (the socket read, waiting for the main thread to take the answer) and cut it. Make the burst test from batch 37 hold the real-row case (app rows with icons) to a budget near the after-a-pause figure. Version 0.9.2; tag it when green (see Batch 38 in Native findings) | — |
 | 39 ✅ | No new pins. **The first letter.** Measured on a Mac with 0.9.2 installed and the trace on, keys posted 80 ms apart (a fast typist), 10 runs each, starting from the empty query's suggestions: the first letter's answer arrives quickly (`fromSocket` 26–35 ms) but is laid out at 180–216 ms (`s` median 187.0, `z` 192.6); the second letter 143–151; from the third on, 16–27 ms, and one key after a pause 24. The Electron launcher paints a first letter in about 40–55 ms. So the switch from the suggestions to a results list costs about 160 ms on the main thread: find what (building every row's view at once, the sections' headings, the list's identity changing so SwiftUI rebuilds instead of diffing, scroll position, accessibility tree, the panel's height change and its animation, icons) with signposts, and make that first answer cost what a later one does. A test from the empty query: one letter's answer with a full first page of rows is laid out within a budget near a later key's. Version 0.9.3; tag it when green (see Batch 39 in Native findings) | — |
 | 40 ✅ | Batch 39's work, finished, and today's pins. (1) **Finish the first letter.** Bring batch 39's branch (`claude/step-prompt-launcher-batch-39-26td4v`) onto `main` and finish it: the switch from the empty query's suggestions to a results list costs what a later key does. Its tests stay: one letter's answer from the empty query laid out within a budget near a later key's, and the burst test at 5 ms and 80 ms. (2) **New pins.** `CORE_PIN` to the newest core release and `APP_PIN` to offlane-app's newest `main`; regenerate the wire types and the tokens from them and check the codec against that release's golden frames and recorded session. Fix what no longer compiles without drawing anything new: a field the launcher doesn't know is ignored, never a crash. (3) **Two more trace lines** in batch 35's format, with `OFFLANE_TRACE=launcher`: scrolling (frames drawn and frames dropped while a list of about 500 file rows is scrolled, counted from the display link), and opening ⌘K on a row, opening a view (Clipboard History, a grid view) and Esc back to the list (ms from the key to the first frame of each). The full suite and the end-to-end tests at the new pins; the trace numbers from the Mac run in Native findings. Version 0.10.0; tag it when green (see Batch 40 in Native findings) | — |
-| 41 | **Performance: fix what the bench found, then gate it.** Start from the bench of 0.9.2 against the Electron launcher on GitHub's Mac and batch 40's final first-letter numbers (both in Native findings, "Batch 41: where it starts"). Fix every measure that misses its budget or is worse than the Electron launcher, biggest gap first: (1) **keys 5 ms apart**: the last key of a fast burst (`safari` 339 ms against 29; `weather tokyo` 206 against 21; budget ≤ 1.5× a single key); (2) **CPU and wakeups at rest**: 0.58 % CPU and 14.6 wakeups a second with gauges off (0.85 % and 14.7 on), against 0.03 % and 0.2; budgets < 0.1 % and < 1 a second; (3) **memory after a show**: 91 MB 5 s and 60 s after one show, against < 40 MB (all of Offlane 158 MB against < 150; 81 MB after 50 queries); (4) **CPU while typing** 20 queries: all of Offlane 20.5 s against the Electron launcher's 11.2 s (budget ≤ it); then (5) the first letter, if it still misses on a slow runner. For each, find the cause with signposts or the trace before changing code, and say what each change bought. Then the **performance gate**: `scripts/perf-gate.mjs` and a `perf` job in `mac.yml` that fail on any budget missed, or on a measure more than 10 % worse than `perf/baseline.json` (written from this batch's final run). Version 0.10.1, or 0.11.0 if the changes are large; tag it when green (see Batch 41 in Native findings) | 40 |
+| 41 ✅ | **Performance: fix what the bench found, then gate it.** Start from the bench of 0.9.2 against the Electron launcher on GitHub's Mac and batch 40's final first-letter numbers (both in Native findings, "Batch 41: where it starts"). Fix every measure that misses its budget or is worse than the Electron launcher, biggest gap first: (1) **keys 5 ms apart**: the last key of a fast burst (`safari` 339 ms against 29; `weather tokyo` 206 against 21; budget ≤ 1.5× a single key); (2) **CPU and wakeups at rest**: 0.58 % CPU and 14.6 wakeups a second with gauges off (0.85 % and 14.7 on), against 0.03 % and 0.2; budgets < 0.1 % and < 1 a second; (3) **memory after a show**: 91 MB 5 s and 60 s after one show, against < 40 MB (all of Offlane 158 MB against < 150; 81 MB after 50 queries); (4) **CPU while typing** 20 queries: all of Offlane 20.5 s against the Electron launcher's 11.2 s (budget ≤ it); then (5) the first letter, if it still misses on a slow runner. For each, find the cause with signposts or the trace before changing code, and say what each change bought. Then the **performance gate**: `scripts/perf-gate.mjs` and a `perf` job in `mac.yml` that fail on any budget missed, or on a measure more than 10 % worse than `perf/baseline.json` (written from this batch's final run). Version 0.10.1, or 0.11.0 if the changes are large; tag it when green (see Batch 41 in Native findings) | 40 |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1871,6 +1872,17 @@ for a failing Mac run.
 - **Batch 38** (tag `v0.9.2` from `main` after merge). **Fast typing with app rows.** With the trace on (batch 35), post `safari` and `weather tokyo` a few ms apart as before, 10 runs each: `toSocket` should drop to a few ms (the request is written without waiting for the main thread; what's left is the key's own wait while an earlier letter's rows are laid out), `fromSocket` close to `toSocket` plus the core's own time, and the last letter's `laidOut` near one key after a pause (tens of ms). Superseded letters' lines may still reach `fromSocket` (the answer is read off the main thread) but not `laidOut`. Then by eye: type `s`, `sa`, `saf` slowly: each letter's app icons come in a moment after its rows, never another letter's; type `safari` fast: the icons come once, for Safari's rows. Quit and reopen the launcher, type fast again: same, with icons fetched fresh. Hold a letter down: rows follow, nothing stutters.
 - **Batch 39** (no tag: its branch wasn't merged on its own; its work comes to `main` with batch 40, `v0.10.0`). **The first letter.** With the trace on (batch 35), from the empty query's suggestions, post `safari` and `zoom` 80 ms apart, 10 runs each, as before: the first letter's `laidOut` should come down from 180–216 ms towards a later letter's (its main-thread part, `laidOut` less `fromSocket`, close to a later letter's), and the second letter's with it, as it no longer waits behind the first. Then by eye and hand: scroll the empty query's 145 rows to the bottom and back fast, with the trackpad and with the scroller: no blank band, no stutter, the headings in place; hold ↓ through all 145: the selection stays in sight and the rows are there as it comes; type a letter, scroll to the bottom of its answer, type another: back at the top with its rows. With VoiceOver on: VO-→ through the Results group reaches every row of a long answer in order, with its heading, each said as before ("Safari, Application, 1 of 67"), and VO-Space on a row far down runs it. In Instruments (Points of Interest or os_signpost, subsystem `app.offlane.launcher`, category `list`): each answer's "answer", "first frame" and "margin" intervals.
 - **Batch 40** (tag `v0.10.0` from `main` after merge; it brings batch 39's work too). **Today's pins, the first letter, two more trace lines.** With the trace on (batch 35), from the empty query's suggestions (181 rows at v1.55.0), post `safari` and `zoom` 80 ms apart and then a few ms apart, 10 runs each: the first letter's `laidOut` less `fromSocket` close to a later letter's, the last letter's `laidOut` near one key after a pause. Scroll a files view of about 500 rows (`f ` and a common word) fast for a few seconds and stop: one line `"what":"scroll"` with `frames.drawn` and `frames.dropped` (dropped should be a few in a hundred on your Mac). ⌘K on a row, Esc; ↵ on Clipboard History, Esc; open a grid view (Character Finder), Esc: one line each, `"what":"actions"`, `"view"` (`"of"` the view's title) and `"back"`, with `ms.firstFrame`. Type fast, then scroll at once: no blank band (the margin waits while a newer search is under way, and scrolling builds it at once). With VoiceOver on, the selected row is still said as it changes; with it off, nothing is posted. Settings and every view look as before (the new pins change no look the launcher draws). In Instruments with the release build (Time Profiler and the signposts), from the suggestions type one letter, then replace a letter's answer with another's whole list (⌘A and a new letter): where the main thread's time goes in each, the two side by side (the Mac runs say the whole-list change costs at least what the first letter does).
+- **Batch 41** (push the tag `v0.10.1`, on `main` after merge or on the
+  batch's last commit, so `release.yml` builds the zip). **Performance.**
+  Hold the pointer at a screen edge with the edge tray on: it still opens
+  on hover and on a drag of files to the edge, and closes as the pointer
+  leaves (it now looks only on the pointer's events while nothing can
+  happen soon). With a timer running, the countdown beside the menu bar
+  icon still counts each second and rests at zero. Type fast in the panel
+  (a word in one go): the last text's rows show, never an earlier
+  letter's. Run the owner's bench again with real Offlane: memory 5 s and
+  60 s after a show and after 50 queries, and the bursts, against
+  Native findings "Batch 41".
 
 ---
 
@@ -5697,6 +5709,198 @@ What the batches learned, newest last.
 | 50061514466 | slow | 43.6 ms | 26.6 ms | missed by 2.0 ms |
 
 What's left of the first letter is drawing a whole screen of new rows (SwiftUI's update and the frame's commit).
+
+**Batch 41 (performance: what the bench found, and a gate), 17 Dec 2026**
+
+- **The bench here.** `scripts/perf/run.sh` builds the release app,
+  starts the core's launcher test server (`CORE_PIN` v1.55.0, its test
+  world of five apps), cancels the world's timer and skips the first-run
+  walkthrough (`scripts/perf/cancel-timers.mjs`; the walkthrough took the
+  panel over after the first show and the keys went to its page), starts
+  the app with the trace on, and `scripts/perf/bench.swift` drives it as a
+  person does: ⌥Space posted to the session, keys posted to the
+  launcher's process at set times, Esc to hide. It measures what the
+  owner's bench measured (memory, CPU and wakeups at rest from
+  `proc_pid_rusage`; first letter, bursts and the long query from the
+  trace lines; CPU while typing 20 queries; memory after 50) and writes
+  `build/perf/results.json`, plus the memory's make-up (`vmmap`, `heap`)
+  after a show and after use, each thread's CPU while typing, and the
+  launcher's CPU split into shows, time shown and keys. Its numbers are
+  the test world's, not real Offlane's: the core here is small (1.6–2.1 s
+  of CPU for the 20 queries), and no Electron launcher runs beside it, so
+  "Classic" in the gate is the owner's bench's number.
+- **Keys 5 ms apart.** Cause, from the trace: every key of a burst wrote
+  its own search, and the core answered them one after another (the last
+  key's request written 2–11 ms after its key, its answer 25–69 ms after;
+  the owner's 339 ms is about 13 searches of 25 ms each in the real core).
+  Now the search loop holds the latest text while one search is under way
+  and asks it when that answer comes, or after 40 ms (the slow one is
+  then cancelled, the core told): a burst asks two to four searches in
+  place of one a key, and a key after a pause is asked at once
+  (`SearchLoop`, tests `aBurstAsksOnlyTheLatest`, `typingFast`,
+  `aBurstOfKeysLaysOutOnlyTheLast`). Bought: "safari" 63 → 46–58 ms,
+  "weather tokyo" 96 → 35–51 ms (quick runs 50134205954 → 50170872113,
+  50178284883). Still over 1.5× a single key (21–37 ms): no answer
+  between the first key and the last is drawn now, so the last key's
+  answer replaces the suggestions with a whole screen of new rows
+  (laid out 25–35 ms after it comes), where "a single key after a pause"
+  changes a few rows. That is the first letter's cost again.
+- **CPU and wakeups at rest.** Causes, from `sample` at rest: the menu
+  bar's countdown ticked every second (the test world's 12-hour timer)
+  and set its title each tick; the edge tray looked every 50 ms while the
+  pointer was near an edge and every few hundred ms otherwise; the fixture
+  mode's server looked for a connection every 50 ms (tests only). Now the
+  edge tray looks only on the pointer's events while nothing can happen
+  soon (`EdgeTray.wokenByEvents`, test `wokenByEventsAStillMacSchedulesNoLook`),
+  the countdown rests at zero and sets the title only when it changes, and
+  the fixture server sleeps until a connection comes. Bought: 0.01–0.07 %
+  CPU and 0–0.17 idle wakeups a second (never shown, after a show, after
+  use) where it was 0.58 % and 14.6.
+- **Memory after a show.** An app's icon as the core sends it can be
+  1024 px a side (4 MB decoded); rows' icons are now kept at most 128 px
+  (test `testLargeIconsAreKeptSmall`), at rest only the newest 64 icons
+  and those a row shows (`IconStore.trim`, test `testIconsAtRestAreFew`),
+  files' icons are let go of, and 2 s after a hide what malloc keeps freed
+  goes back to the system. Here: 35.9–37.8 MB 5 s and 60 s after a show
+  (budget < 40). After 50 queries 40.5–41.4 MB (budget < 40): against
+  after one show, 1.8 MB more live (text layout caches, SwiftUI's) and
+  2.3 MB more of malloc's fragments; nothing of the launcher's own grows
+  with the queries. The owner's 91 and 81 MB came with real Offlane's
+  icons, which this world has few of.
+- **CPU while typing 20 queries.** `sample` on GitHub's Mac saw the main
+  thread idle while its own CPU time said it was a quarter busy, so the
+  launcher can sample itself: with `OFFLANE_PROFILE=<file>` a thread
+  stops the main thread every millisecond it is running and reads its
+  frame pointers (`MainSampler`; `-f profile=true` on the perf job; the
+  bench profiles each part of its CPU split alone). Where the time went:
+  SwiftUI's graph update and layout (stacks and frames) about 60 %, Core
+  Animation's commit about 30 %, the field's own key handling (input
+  method, the system's input analytics) about 7 %, and colours: each
+  token's colour was made anew on every look, so SwiftUI compared it by
+  its colour space's description (`CGColorCopyPropertyList`, 6 %). Now a
+  token's colour is made once, the panel around the list watches only
+  the bar's and the files view's parts (it was brought up to date for
+  every new list and selection), and an answer the same as the one drawn
+  hands the list nothing. Bought: the launcher's CPU for the 20 queries
+  9.9–11.3 s → 8.4–8.7 s; with the core's, 10.5 s on the full run
+  50170872113 (budget ≤ 11.24 s). A show and hide costs 115–140 ms of CPU
+  here, a key 45–55 ms.
+- **The gate** (as first built, on 17 Dec 2026; the owner's two
+  decisions of 18 Dec below replace its baseline rule).
+  `scripts/perf-gate.mjs` takes the five runs' `results.json` and judges
+  each measure's median against its budget and `perf/baseline.json`: a
+  budget missed (but for a known miss), a measure not taken that has one,
+  or a measure more than 10 % worse than its baseline (and, for a time,
+  more than 5 ms worse) fails it. The first letter is held to its
+  baseline only, its budget waiting for the owner. The `perf` job in
+  `mac.yml` runs after the build job with `tests=true`, or alone with
+  `-f perf=true` (`-f quick=true` for fewer rounds, `-f profile=true` for
+  the sampler); its artifact `perf` has the report, and each run's
+  results, trace and memory dumps.
+- **The burst budget test** posted its keys with `NSApp.postEvent`, which
+  nothing in a test run takes from the queue: the bursts failed and every
+  later budget waited 107 ms for a key "already down". Its keys are now
+  handed to the main thread at their times.
+- **Version 0.10.1.**
+- **Verified.** Linux (session): `swift build --target LauncherKit`, 448
+  LauncherKit tests. Mac, run
+  [50181659323](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50181659323)
+  with tests on the last code commit: the build job green (tests, the
+  speed budgets with the burst budget passing again, end to end against
+  v1.55.0's test server, the idle budgets, the app built, started and
+  zipped; no snapshot changed). The perf job red: the bursts at 5 ms
+  ("safari" 73.9 ms against 1.5 × 30.3; "weather tokyo" 38.3 against
+  1.5 × 24.9), memory after 50 queries 41.3 MB, and, against the
+  baseline, measures that moved with the runner (the first letter "z"
+  82.2 ms against 51.0, CPU at rest never shown 0.05 % against 0.01 %):
+  both jobs ran at once on that run, and a key's time moves by more than
+  half between GitHub's Macs.
+- **Open, for the owner.** (1) The bursts at 5 ms: their last key now
+  pays for a whole screen of new rows, as the first letter does; meet
+  "≤ 1.5× a single key" by making that cheaper (the first letter's work),
+  or judge a burst's last key against a whole list replaced. (2) Memory
+  after 50 queries in the test world: 40.5–41.4 MB against < 40. (3) The
+  baseline check: on GitHub's Macs a key's time moves by more than 10 %
+  and 15 ms between runs, so either a wider margin for latencies or the
+  baseline only for memory and CPU.
+- **Decided by the owner (18 Dec 2026), answering the above.** (1) The
+  bursts at 5 ms are a known miss for 0.10.1: the budget (≤ 1.5× a single
+  key) stays in the gate unchanged and its ❌ stays in the report, but it
+  doesn't fail the job; a later batch works on the first letter's time,
+  which should clear it too. (2) Memory after 50 queries is judged by its
+  growth over the same run's memory 60 s after a show, at most 5 MB, in
+  place of an absolute < 40 MB; memory at rest (never shown, after a
+  show) keeps < 40 MB. (3) The baseline rule: the perf job runs alone,
+  after the build job; it benches five times and judges each measure's
+  median; a measure is worse than its baseline only if more than 10 %
+  worse and, for a time, also more than 5 ms worse (memory and CPU: more
+  than 10 % only); `perf/baseline.json` is written again from such a run.
+  The rule is D8 in section 6.
+- **The gate under D8 (18 Dec 2026).** The perf job now runs after the
+  build job and benches five times. On the first such run two of the
+  five runs never started: the core's release was downloaded again for
+  each run and GitHub's Mac lost its DNS for a moment. The release is now
+  downloaded once and kept, a failed run is tried once more, and the gate
+  fails when fewer runs finished than asked (`--runs 5`). The baseline
+  was written from run
+  [50199788061](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50199788061)
+  (every budget met, the bursts at 5 ms a known miss). The run after it,
+  [50212220762](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50212220762)
+  on the same launcher code, had its build job green and its perf job
+  red on three measures worse than the baseline, all within their
+  budgets: idle wakeups at rest never shown 0.05 /s against 0.03, after a
+  show 0.18 against 0.12, and the "weather tokyo" burst at 80 ms 21.9 ms
+  against 15.6.
+- **Why the baseline rule can't hold on GitHub's Macs.** The five runs of
+  one job sit close together, but each job gets a different Mac, and a
+  measure's median moves between Macs by far more than 10 % and 5 ms:
+  "z" typed at once after the hotkey 23.7, 32.5 and 42.1 ms on three
+  jobs; "sa" 25.5, 27.3 and 40.3 ms. At rest, CPU and wakeups are read in
+  steps of 0.01, so one step from 0.02 or 0.03 is more than 10 %. Judged
+  against each other, the three five-run jobs (50190530131, 50199788061,
+  50212220762, the launcher's code the same) fail in all six pairings,
+  on 2 to 13 measures each. Left for the owner on the pull request: how
+  the baseline should be judged.
+- **Decided by the owner (18 Dec 2026), second decision.** Keep
+  `perf/baseline.json`, but judge against it only what moves little
+  between GitHub's Macs: every memory measure and the CPU time of typing
+  20 queries, each failing only if more than 10 % worse. Times, CPU at
+  rest and idle wakeups are held to their budgets alone (the bursts at
+  5 ms still a known miss for 0.10.1); the report shows every measure's
+  baseline and marks with "(gates)" the ones judged against it. The
+  reason, the medians of three five-run jobs on the same launcher code:
+
+  | Median of five runs | Job 50190530131 (3 runs) | Job 50199788061 | Job 50212220762 |
+  | --- | --- | --- | --- |
+  | "z" typed at once after the hotkey | 32.5 ms | 42.1 ms | 23.7 ms |
+  | Second letter "sa" | 27.3 ms | 40.3 ms | 25.5 ms |
+  | Burst "weather tokyo", 5 ms apart | 32.1 ms | 40.3 ms | 26.2 ms |
+  | CPU at rest after one show | 0.03 % | 0.06 % | 0.03 % |
+  | Idle wakeups at rest, never shown | 0.05 /s | 0.03 /s | 0.05 /s |
+
+  Under this rule the three jobs, each judged against the others, pass
+  in five of the six pairings; the sixth (the baseline's own job judged
+  against the lowest one) fails on the 20-query CPU time and memory
+  growth. The baseline is the run with the higher of those. Rule D8.
+- **Verified (18 Dec 2026), the batch's last run.** Mac, run
+  [50222244763](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50222244763)
+  with tests on `0ddb0eb`, the last code commit: the build job green
+  (tests, speed budgets, end to end against the core's test server, idle
+  budgets, the app built and zipped) and, after it, the perf job green on
+  five runs. Medians: memory at rest never shown 22.9 MB, 60 s after a show
+  34.4 MB, after 50 queries 39.2 MB (4.6 MB over the show); CPU typing 20
+  queries 9.3 s for the launcher, 11.2 s with the core (budget 11.24 s,
+  close); both bursts at 5 ms within budget on this Mac ("safari" 44.5 ms
+  against 51.0, "weather tokyo" 27.6 against 31.2). Linux (session): 448
+  LauncherKit tests. The tag `v0.10.1` is left to the owner: this
+  session may not push tags (refused by git and by the API alike).
+- **Review (18 Dec 2026).** The gate passed a measure that a run never
+  took (a bench that stopped early writes what it has, and its run still
+  counts): now a measure with a budget or a baseline must be taken in
+  every one of the runs asked, and one the baseline has that no run took
+  fails. Its rules have tests (`scripts/perf-gate.test.mjs`, run by the
+  perf job before the bench). The Owner checks entry for this batch had
+  landed under Native findings; it is in section 9 now.
 
 ## 10. Risks
 
