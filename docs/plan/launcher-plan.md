@@ -5834,6 +5834,31 @@ What's left of the first letter is drawing a whole screen of new rows (SwiftUI's
   worse and, for a time, also more than 5 ms worse (memory and CPU: more
   than 10 % only); `perf/baseline.json` is written again from such a run.
   The rule is D8 in section 6.
+- **The gate under D8 (18 Dec 2026).** The perf job now runs after the
+  build job and benches five times. On the first such run two of the
+  five runs never started: the core's release was downloaded again for
+  each run and GitHub's Mac lost its DNS for a moment. The release is now
+  downloaded once and kept, a failed run is tried once more, and the gate
+  fails when fewer runs finished than asked (`--runs 5`). The baseline
+  was written from run
+  [50199788061](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50199788061)
+  (every budget met, the bursts at 5 ms a known miss). The run after it,
+  [50212220762](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50212220762)
+  on the same launcher code, had its build job green and its perf job
+  red on three measures worse than the baseline, all within their
+  budgets: idle wakeups at rest never shown 0.05 /s against 0.03, after a
+  show 0.18 against 0.12, and the "weather tokyo" burst at 80 ms 21.9 ms
+  against 15.6.
+- **Why the baseline rule can't hold on GitHub's Macs.** The five runs of
+  one job sit close together, but each job gets a different Mac, and a
+  measure's median moves between Macs by far more than 10 % and 5 ms:
+  "z" typed at once after the hotkey 23.7, 32.5 and 42.1 ms on three
+  jobs; "sa" 25.5, 27.3 and 40.3 ms. At rest, CPU and wakeups are read in
+  steps of 0.01, so one step from 0.02 or 0.03 is more than 10 %. Judged
+  against each other, the three five-run jobs (50190530131, 50199788061,
+  50212220762, the launcher's code the same) fail in all six pairings,
+  on 2 to 13 measures each. Left for the owner on the pull request: how
+  the baseline should be judged.
 
 ## 10. Risks
 
