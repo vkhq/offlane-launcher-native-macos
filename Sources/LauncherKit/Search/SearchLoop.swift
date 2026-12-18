@@ -150,10 +150,19 @@ public final class SearchLoop {
         let params = Contract.NativeSearchParams(text: text, seq: seq, traceId: id)
         flying = (seq, now())
         let pending = writes.start { () async throws -> @Sendable () async throws -> SearchAnswer in
-            let wait = try await core.send(Contract.Methods.NativeSearch.self, params)
+            let method = Contract.Methods.NativeSearch.self
+            let sent = try await core.send(method.name, try Contract.params(params))
             if let trace, let id { trace.stamp(.toSocket, id: id) }
             return {
-                var found = SearchAnswer(try await wait())
+                let answer = try await sent.answer()
+                if let trace, let id { trace.stamp(.answered, id: id) }
+                let wire: Contract.NativeSearchAnswer
+                do {
+                    wire = try answer.result.decode(method.Result.self)
+                } catch {
+                    throw CoreCallError.badAnswer("\(method.name): \(error)")
+                }
+                var found = SearchAnswer(wire)
                 if let trace, let id { trace.stamp(.fromSocket, id: id) }
                 // Answered for this ask, whatever seq it carries.
                 found.seq = seq

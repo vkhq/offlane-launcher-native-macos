@@ -9,6 +9,7 @@
 #   sample-rest.txt  a sample of the launcher at rest after use
 #   sample-show.txt  a sample of it shown and typed in at once, again and again
 #   launcher.log  the launcher's own output
+#   core-trace.txt  the core's own line for each search (OFFLANE_TRACE=launcher)
 #   profile.txt  with "profile", where the launcher's main thread spent its
 #                time (its own sampler; the bench's numbers are then slower);
 #                profile.txt.1 to .4 the CPU split's parts alone; .5 to .8
@@ -41,7 +42,9 @@ one_run() {
   mkdir -p "$dir"
   [ -n "$profile" ] && profile_file="$dir/profile.txt"
   # The core test server writes its socket and secret to GITHUB_ENV, or prints them.
-  line="$(GITHUB_ENV= scripts/core-test-server.sh | tail -1)"
+  # The core writes its own line for each search (its parts, and when it
+  # sent the answer), kept in core-trace.txt beside the launcher's.
+  line="$(GITHUB_ENV= OFFLANE_TRACE=launcher scripts/core-test-server.sh | tail -1)"
   socket="$(sed -n 's/.*OFFLANE_E2E_SOCKET=\([^ ]*\).*/\1/p' <<<"$line")"
   secret="$(sed -n 's/.*OFFLANE_DEV_SECRET=\([^ ]*\).*/\1/p' <<<"$line")"
   core_pid="$(cat .e2e/server.pid)"
@@ -66,7 +69,8 @@ one_run() {
     echo "the launcher didn't start" >&2
     status=1
   fi
-  tail -100 .e2e/server.log >"$dir/core.log" 2>/dev/null || true
+  grep -v "^launcher-trace " .e2e/server.log | tail -100 >"$dir/core.log" 2>/dev/null || true
+  grep "^launcher-trace " .e2e/server.log >"$dir/core-trace.txt" 2>/dev/null || true
   kill "$pid" 2>/dev/null || true
   kill "$core_pid" 2>/dev/null || true
   wait "$pid" 2>/dev/null || true
