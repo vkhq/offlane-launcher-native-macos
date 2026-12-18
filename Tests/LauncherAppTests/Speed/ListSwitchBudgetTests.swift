@@ -140,37 +140,13 @@ extension PanelCoreTests {
             lines.removeAll()
             try await time("\"\" to s", e, s)
             try await time("s to sa", s, sa)
-            try await time("sa to s", sa, s)
-            try await time("\"\" to z", e, z)
-            try await time("\"\" to sa", e, sa)
-            try await onePicture("\"\" to s, one picture for every row", e, s)
-            try await onePicture("s to sa, one picture for every row", s, sa)
-            try await onePicture("sa to s, one picture for every row", sa, s)
-            try await onePicture("\"\" to z, one picture for every row", e, z)
-            try await time("\"\" to s, each row only its picture", picturesOnly(e), picturesOnly(s))
-            try await time("sa to s, each row only its picture", picturesOnly(sa), picturesOnly(s))
-            try await time("\"\" to s, no subtitles", noSubtitles(e), noSubtitles(s))
             try await time("\"\" to s, the same footer", footer(e, from: s), s)
-            try await time("s, only its footer changed", footer(s, from: e), s)
-            try await time("s to sa, the footer changed", footer(s, from: e), sa)
-        }
-        // Each picture of the rows in sight drawn on its own, as an image.
-        var each: [String] = []
-        for rows in [s, sa, z] {
-            for item in rows.rows.prefix(14) {
-                let picture = RowLook.picture(for: item, art: art)
-                var times: [Double] = []
-                for _ in 0..<20 {
-                    let start = ContinuousClock.now
-                    let renderer = ImageRenderer(content: RowPicture(picture: picture))
-                    renderer.scale = 2
-                    _ = renderer.cgImage
-                    times.append(Self.ms(since: start))
-                }
-                each.append(String(format: "%@ %.2f", item.title, Self.percentile(times, 0.5)))
+            for trial in 0...4 {
+                FooterEntry.trial = trial
+                try await time("s, only its footer changed, trial \(trial)", footer(s, from: e), s)
             }
+            FooterEntry.trial = 0
         }
-        Self.record("each picture drawn alone as an image, median ms: " + each.joined(separator: ", "))
         Self.record("the list switched from one answer's rows to another's, median of 16, the second of two passes (taking it, layout, display, commit): " + lines.joined(separator: "; "))
     }
 }
