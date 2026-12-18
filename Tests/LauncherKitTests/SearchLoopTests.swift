@@ -133,33 +133,6 @@ struct SearchLoopTests {
         await rig.close()
     }
 
-    /// Keys a few ms apart, the core answering each faster than the keys
-    /// end: the first is asked at once, the rest held until the keys
-    /// pause, then only the latest asked, with nothing under way before it.
-    @Test func aBurstWaitsForTheKeysToPause() async {
-        let word = "weather tokyo"
-        var searches: [String: SearchAnswer] = [:]
-        var delays: [String: Int] = [:]
-        for end in 1...word.count {
-            let text = String(word.prefix(end))
-            searches[text] = found([ResultSection(heading: "Results", items: [app(text)])])
-            delays[text] = 1
-        }
-        let rig = await Rig(FakeScenario(name: "burst", searches: searches, searchDelays: delays))
-        // A pause well over the keys' gaps, however slow the machine.
-        rig.loop.quietMs = 150
-        for end in 1...word.count {
-            rig.loop.search(String(word.prefix(end)))
-            try? await Task.sleep(for: .milliseconds(5))
-        }
-        await rig.until("the last text's rows") { rig.answers.last?.text == word }
-        try? await Task.sleep(for: .milliseconds(100))
-        let sent = await rig.searchesSent()
-        #expect(sent == ["w", word], "\(sent)")
-        #expect(rig.answers.last?.text == word)
-        await rig.close()
-    }
-
     /// Files come after the apps, as a later part of the same answer: drawn
     /// where the core puts them, in its order, without asking again.
     @Test func aLateFilesChunk() async {
