@@ -386,6 +386,51 @@ struct PresentationGoldenTests {
 
 /// The rules on their own, where the goldens don't reach.
 struct PresentationRuleTests {
+    /// ↑ with nothing typed: round the rows, but on the first row it is for
+    /// the searches kept, and with none it stays there.
+    @Test func upOnTheFirstRowWithNoSearchStays() {
+        #expect(Recall.lineMoved(selected: 0, step: -1, count: 5, recalls: true) == nil)
+        #expect(Recall.lineMoved(selected: 0, step: -1, count: 5, recalls: false) == 4)
+        #expect(Recall.lineMoved(selected: 4, step: 1, count: 5, recalls: false) == 0)
+        #expect(Recall.lineMoved(selected: 3, step: -1, count: 5, recalls: false) == 2)
+        #expect(Recall.lineMoved(selected: 0, step: 1, count: 5, recalls: true) == 1)
+        #expect(Recall.lineMoved(selected: 0, step: -1, count: 0, recalls: false) == nil)
+
+        let rows = (0..<4).map { Item(id: "r\($0)", source: "app", title: "R\($0)") }
+        // No search kept: ↑ on the first row stays, by the arrow or by ⌃P.
+        for key in [Presentation.Key.move(-1), .controlMove(-1)] {
+            var p = Presentation()
+            p.shown(past: [], confirmMs: 2000)
+            p.rowsArrived(rows)
+            #expect(p.key(key, at: 0).isEmpty)
+            #expect(p.selected == 0 && p.query.isEmpty, "\(key)")
+        }
+        // With something typed, ↑ on the first row goes round as before.
+        var typed = Presentation()
+        typed.shown(past: [], confirmMs: 2000)
+        _ = typed.edited("r", at: 0)
+        typed.rowsArrived(rows)
+        _ = typed.key(.move(-1), at: 1)
+        #expect(typed.selected == 3)
+    }
+
+    /// ↑ in the empty field brings the last search back only from the first
+    /// row: from the core's starting row further down (a run just finished
+    /// above it), it moves up to the rows above first.
+    @Test func upFromAStartingRowFurtherDownMovesUpFirst() {
+        let rows = (0..<4).map { Item(id: "r\($0)", source: "app", title: "R\($0)") }
+        var p = Presentation()
+        p.shown(past: ["safari"], confirmMs: 2000)
+        p.rowsArrived(rows, first: "r2")
+        #expect(p.selected == 2)
+        #expect(p.key(.move(-1), at: 0).isEmpty)
+        #expect(p.selected == 1 && p.query.isEmpty)
+        #expect(p.key(.move(-1), at: 1).isEmpty)
+        #expect(p.selected == 0 && p.query.isEmpty)
+        #expect(p.key(.move(-1), at: 2) == [.search("safari")])
+        #expect(p.query == "safari")
+    }
+
     @Test func commandHoldTimes() {
         var hold = CommandHold()
         hold.down(isCommand: true, at: 0)

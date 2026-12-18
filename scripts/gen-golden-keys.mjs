@@ -253,12 +253,12 @@ function page() {
     const step = lineStep(move);
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') s.recall = null;
     const sel = selected();
+    // Whether ↑ here is for bringing back the last search: only from the
+    // first row (offlane-app main, past APP_PIN: screenRows.ts's
+    // recallsFrom and lineMoved, ported as they are).
+    const recalls = step < 0 && startsRecall({ query: s.query, selected: sel, cards: false, busy: s.views > 0 });
     const recalled =
-      step !== 0 &&
-      (s.recall !== null ||
-        (step < 0 && startsRecall({ query: s.query, selected: sel, cards: false, busy: s.views > 0 })))
-        ? recallStep(s.past, s.recall, step < 0 ? -1 : 1)
-        : null;
+      step !== 0 && (s.recall !== null || recalls) ? recallStep(s.past, s.recall, step < 0 ? -1 : 1) : null;
     const item = s.rows[sel];
     const commandOnly = e.metaKey && !e.ctrlKey && !e.altKey;
     if (recalled) {
@@ -267,8 +267,10 @@ function page() {
       s.selectedId = null;
       intents.push({ search: recalled.text });
     } else if (step !== 0) {
+      // Round from one end to the other, but ↑ on the first row with no
+      // search to bring back stays there.
       const count = s.rows.length;
-      if (count > 0) select((sel + step + count) % count);
+      if (count > 0 && !(step < 0 && sel === 0 && recalls)) select((sel + step + count) % count);
     } else if (move) {
       // The page keys: a page of rows, stopping at the ends.
       if (s.rows.length > 0) select(movedIndex(move, sel, s.rows.length));
@@ -400,7 +402,7 @@ const TEN = ['safari', 'slack', 'report', 'notes', 'search', 'trash', 'sleep', '
 
 const scripted = {
   'down wraps': [show(), rows('safari', 'slack', 'report'), down, down, down, down],
-  'up wraps from the first': [show([]), rows('safari', 'slack', 'report'), up, up],
+  'up wraps from the first once something is typed': [show([]), type('s'), rows('safari', 'slack', 'report'), up, up],
   'ctrl-n and ctrl-p move': [rows('safari', 'slack', 'report'), key('n', { ctrl: true }), key('n', { ctrl: true }), key('p', { ctrl: true })],
   'ctrl-j and ctrl-k are the field\'s until turned on': [show([]), rows('safari', 'slack', 'report'), ctrl('j'), ctrl('j'), ctrl('k')],
   'ctrl-j and ctrl-k move once on': [show([], 2000, { moveKeys: { ctrlNP: true, ctrlJK: true } }), rows('safari', 'slack', 'report'), ctrl('j'), ctrl('j'), ctrl('k'), ctrl('n')],
@@ -451,7 +453,8 @@ const scripted = {
   'tab held': [rows('search'), key('Tab', { repeat: true })],
   'up recalls in an empty field': [show(), rows('safari'), up, up, up, up],
   'down comes back to empty': [show(), rows('safari'), up, up, down, down, down],
-  'up with nothing kept moves': [show([]), rows('safari', 'slack'), up],
+  'up with nothing kept stays on the first row': [show([]), rows('safari', 'slack'), up],
+  'up with nothing kept from a later row moves': [show([]), rows('safari', 'slack'), down, up, up],
   'up away from the first row moves': [show(), rows('safari', 'slack'), down, up, up],
   'typing ends recalling': [show(), up, type('saft'), up],
   'another key ends recalling': [show(), up, key('Shift'), down],
