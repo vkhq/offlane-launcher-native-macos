@@ -1247,6 +1247,7 @@ every row of section 9. `[owner]`
 | 41b | **The first letter.** Two latency budgets are known misses at 0.10.1: the first letter typed into the empty query's suggestions (within 1.5× a later key, and no slower than the Electron launcher), and a burst of keys 5 ms apart (the last key within 1.5× a single key after a pause; at 0.10.1's end on GitHub's Mac: `safari` 46–74 ms against 30–37; `weather tokyo` 35–51 against 21–25). Batch 41 found the cause: the last key's answer replaces the suggestions with a whole screen of new rows, while a single key after a pause only changes the rows that differ. Make the switch from the suggestions to results cost what a later key does, for instance by updating rows in place by id rather than replacing the list; this should clear the burst too. Measure both with the perf job (run alone, median of 5 runs) and record the numbers in Native findings beside batch 41's. Keep every other budget green under the gate's rule. Version 0.10.2; tag it when green **Stopped by the owner (18 Dec 2026), not done:** no variant had a green gate run, so the code stays as on `main` (no version change, no tag); what was measured and tried, and the next step, are in Native findings "Batch 41b" | 41 |
 | 41c ✅ | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main` `79556f3`). Done but for the scroll-bar gutter, which waits for a pin bump (Native findings, "Batch 41c"). **The run cards and the list keep the keys where a person expects.** Match the Electron launcher's result-stack rules: (1) after a run, Try Again, a reopen or the field cleared, the list starts at its top with the first heading whole and the keys stay in the search field (caret visible); a card's buttons get the keys only on ↑ from the first row, and then show a ring; one ↵ after a run never presses a card's button; (2) every other selection change (keys, going back from a tool picked first, leaving a refused held-file row) scrolls just enough to show the selected row; (3) the stack returns to its top when the keys leave it and when a card arrives; its scroll bar sits in its own gutter beside the cards, never over them, and the list's bar beside the rows. Read the Electron launcher's change on offlane-app `main` (result stack and list) for the exact behaviour, and test each rule. Version 0.10.3 (or the next patch); tag it when green | 41 |
 | 41d | **Blocked: the gate run never got a Mac (see Batch 41d in Native findings).** No new pins. **The footer variant, and the first letter judged by the launcher's own part.** (1) Land batch 41b's best variant (its branch's history up to `43974d3`): the bar reads the model's footer in a view of its own, in a fixed box (panel width, bar height), so a new footer doesn't lay out the field and the rows again; no tooltip on the footer's entries; three entry views and two keycap views kept, the unused ones hidden spares; the search's call and the reading of its answer at a person's priority. Tests that a new footer (two entries, three, two, none) leaves the panel, the field and the rows where they were. (2) The gate's first-letter rule (D8): the first letter's total less the core's own time from the joined trace, within 1.5× the second letter's own part; the core's time is in the report and judged apart. (3) One five-run gate run; if it misses, one fix and one more run, then park for the owner. Version 0.10.4; tag it when green (see Batch 41d in Native findings) | 41b |
+| ax-polish-2 ✅ | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main` `94a1360`: `584d86b`, `11cd3a7`, `8c99b34`, `b658e8f`, `13c3b34`, `94e8bf7`, `599d7ab`). **The same accessibility and keyboard polish as the Electron launcher (owner, 18 Dec).** (1) Each row's press names its row ("Run Command, Capture Window"), its name said once; (2) rows are real rows of the list (AXRow in AXList, AXSelected, AXIndex), not text; (3) ↑ on an empty search brings back the last search only from the first row, and stays there with none kept; (4) a Just Finished row can be dismissed (⌘K Dismiss) and goes once its file is gone. Tests for each. Version 0.10.5; tag it when green (see "Batch ax-polish-2" in Native findings) | 41d |
 | Secrets hook ✅ | No new pins, no version change, no UI change. The pre-commit hook no longer stops when gitleaks isn't installed: it fetches the pinned gitleaks 8.30.1 into `~/.cache/gitleaks/8.30.1/`, checks the archive's SHA-256 against the hash written in the hook (Linux x64 and arm64, macOS arm64), unpacks only the binary and runs it; any failure stops the commit with "Secrets check couldn't run: don't skip it; report it." A `gitleaks` workflow scans every pull request's commits with the same pinned, checked release (see Secrets hook in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
@@ -1925,6 +1926,26 @@ for a failing Mac run.
   - with the trace on, type a first letter from the suggestions: its
     `laidOut` close to a later letter's once the core's own time (its
     line's `ms.sent`) is taken from each.
+
+- **Batch ax-polish-2 (0.10.5):**
+  - with VoiceOver on, open the launcher and VO-→ into the results: it
+    says "Results, list", then each row as a row ("Safari, Application,
+    2 of 12, selected" or similar), never "text"; if the place is said
+    twice ("2 of 12, 2 of 12"), say so: the place is in the row's value
+    and its index, and one of them may then go;
+  - VO-⌘-Space (the actions) on a row: its press reads "Open Application,
+    Safari" (what ↵ does, then the row); VO-Space runs the row as ↵ does;
+  - VO's item chooser or VO-→ through a long empty-query list: every row
+    is there, those scrolled out of sight too, with the section headings
+    between them;
+  - with nothing typed and no past search (a fresh install, or after
+    clearing searches): ↑ on the first row stays there; after a run ends,
+    open the launcher (the run's row selected under Just Finished, further
+    down): ↑ moves up a row at a time, and only from the first row does
+    it bring back the last search;
+  - ⌘K on a Just Finished row: Dismiss is there; choose it: the row goes.
+    Move a finished run's file to the Trash (its ⌘K, or in Finder): its
+    row goes (both are the core's to decide).
 
 ---
 
@@ -6166,6 +6187,67 @@ change adds is drawn with tokens already generated (see the gap below).
   no "batch done", no tag; the batch waits for the owner to start the one
   gate run (`gh workflow run mac.yml --ref <branch> -f perf=true`) when
   GitHub's Macs take jobs again.
+
+### Batch ax-polish-2: the same accessibility and keyboard polish as the Electron launcher
+
+Read from offlane-app `main` (`94a1360`): ResultList.tsx, LauncherApp.tsx,
+`shared/launcher/screenRows.ts`, `access.test.ts`, `finishedDismiss.test.ts`.
+`APP_PIN` stays at `0c00e8d6`: the rules are behaviour, ported here; no
+look changes (the rows draw as before).
+
+- **A row's press names its row (done).** The Electron launcher's row
+  holds a button named by what a press does (the footer's words for ↵) and
+  described by the row's title, so VoiceOver says "Run Command, Capture
+  Window" once. Here a row is one element: its name is its own (title, or
+  a card's words) alone, and its press (AXPress) is described as "Run
+  Command, Capture Window" (`RowSpeech.press`), from the row's footer as
+  the core sends it for every row (`ResultsShown.rowFooters`, `press(of:)`;
+  "Choose" where the footer names no ↵). A press runs the row, as ↵ does
+  (`ResultsModel.pressed`), not as a click, whose second click may not run.
+- **Rows are rows of a list (done).** SwiftUI can make a row only a button
+  or text, so the rows are now AppKit elements (`ResultsListElement`,
+  `ResultRowElement`): an AXList "Results" whose own children are AXRows
+  (AXSelected on the selected row only, AXIndex its place, the list's
+  AXSelectedChildren the selected row), with the sections' headings
+  (AXHeading) between them, every row of the answer whether its view is
+  built or not, made only when an assistive app asks and again only as
+  what is drawn changes. The drawn rows are hidden from VoiceOver; the
+  "1 of 5" stays in the row's value as well (an owner check: whether
+  VoiceOver now says the place twice). `saysEveryRow` and the rows'
+  room said to VoiceOver went: the list has every row anyway.
+- **Gap: sections as groups.** offlane-app `d493c56` (after the change
+  read) makes each section a group named by its heading. A row inside a
+  group is no longer the list's own child, which is what lets VoiceOver
+  say "selected" (`8c99b34`); here the rows stay the list's own children
+  with the headings between them. Said here rather than changed.
+- **↑ recall (done).** The launcher already brought back the last search
+  only from the first row (the core's starting row further down moves up
+  first). New: ↑ on the first row with nothing typed and no search kept
+  stays there, rather than going round to the last row (`Recall.lineMoved`,
+  for ↑ and ⌃P). The keys' golden generator plays the same rule
+  (`scripts/gen-golden-keys.mjs`, two sequences renamed and one added).
+- **Just Finished (done, the core's).** In the Electron launcher the Just
+  Now row's page-side Dismiss was taken out again (`599d7ab`): Dismiss on
+  a finished run's row is the core's (`finishedActions` lists it for
+  every ended run), and a row goes when the core stops offering it. The
+  native launcher already lists ⌘K from the core and asks for the empty
+  query's rows again on `launcher:finished`; tests now hold both (⌘K
+  offers Dismiss, it is run by the core, and the row goes; a row the core
+  drops goes while the panel shows; typed rows aren't asked again).
+- **Verified.** Linux: LauncherKit, 470 tests. Mac: run
+  [50392050799](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50392050799)
+  on the last code commit (`217dc44`): build, tests (all 243 of the app's,
+  the new `testTheRowsAreRowsOfTheList` among them; snapshots unchanged
+  against their goldens, no look changed), speed budgets, end to end and
+  the perf gate (five runs) all green: "s" 53.15 ms (its own part 35.5
+  within 1.5× 25.5), "z" 42.6, burst "safari" at 5 ms 45.2; the 5 ms
+  "weather tokyo" burst the known miss carried from 0.10.1. The
+  accessibility dump of the new state (`a11y/rows-of-the-list.txt` in
+  the `snapshots` artifact): the field, then AXList "Results" holding
+  AXHeading "Commands", AXRow "Capture Window", AXHeading "Applications",
+  AXRow "Safari", AXRow "Notes", each row once. An earlier run
+  (50390186480) failed to build: the rows' elements handed the list
+  element to the main actor, which Swift 6's checks refuse; fixed.
 
 ## 10. Risks
 
