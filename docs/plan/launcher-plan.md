@@ -6248,6 +6248,10 @@ look changes (the rows draw as before).
   AXRow "Safari", AXRow "Notes", each row once. An earlier run
   (50390186480) failed to build: the rows' elements handed the list
   element to the main actor, which Swift 6's checks refuse; fixed.
+- **Tag (left to the owner).** `v0.10.5` belongs on `217dc44`, the last
+  code commit the green run built. This session could not push it: git
+  pushes of tags are cut off and the API refuses writing tags here. To
+  tag: `git tag -a v0.10.5 217dc44 -m "Version 0.10.5" && git push origin v0.10.5`.
 
 ## 10. Risks
 
