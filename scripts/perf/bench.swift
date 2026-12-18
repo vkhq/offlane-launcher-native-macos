@@ -481,6 +481,39 @@ split["fiveSafarisTyped"] = spent {
 }
 results["cpuSplit"] = split
 
+// 5c. With the sampler on: where the main thread's time goes from a key to
+// its rows, only then (the sampler paused otherwise), for a first letter
+// from the suggestions, a later letter, and a key that takes a row away
+// (profile.txt.5 on): for reading, not judged.
+if profiling {
+    say("letters profiled")
+    func profiled(_ before: String, _ key: String) {
+        kill(launcher, SIGUSR1)
+        kill(launcher, SIGWINCH)
+        for _ in 0..<(quick ? 12 : 20) {
+            show()
+            sleepMs(700)
+            if !before.isEmpty {
+                type(before, apart: 80)
+                sleepMs(80)
+            }
+            kill(launcher, SIGURG)
+            type(key, apart: 0)
+            sleepMs(150)
+            kill(launcher, SIGWINCH)
+            sleepMs(300)
+            hide()
+            sleepMs(300)
+        }
+        kill(launcher, SIGUSR2)
+        kill(launcher, SIGURG)
+    }
+    profiled("", "s")
+    profiled("sa", "f")
+    profiled("", "z")
+    profiled("safar", "i")
+}
+
 // 6. CPU while typing 20 queries (80 ms a key), the launcher's and the
 // core's; then memory after 50 queries.
 say("typing")

@@ -11,7 +11,9 @@
 #   launcher.log  the launcher's own output
 #   profile.txt  with "profile", where the launcher's main thread spent its
 #                time (its own sampler; the bench's numbers are then slower);
-#                profile.txt.1 to .4 the CPU split's parts alone
+#                profile.txt.1 to .4 the CPU split's parts alone; .5 to .8
+#                only from a key to its rows: a first letter "s", a later
+#                letter, a first letter "z", and a key that takes a row away
 #   heap-*.txt, vmmap-*.txt  the launcher's memory after a show and after use
 #   [PERF_RUNS=n] scripts/perf/run.sh [quick|full] [profile]
 set -euo pipefail
