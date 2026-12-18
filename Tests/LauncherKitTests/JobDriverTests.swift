@@ -54,6 +54,8 @@ struct JobDriverTests {
         #expect(rig.driver.focusCards())
         #expect(rig.driver.cardFocus == JobCards.Focus(job: "j5"))
         #expect(rig.last.footer?.entries == [FooterShown.Entry(label: "Run in Background", keys: ["↵"])])
+        #expect(rig.last.selected == -1, "no row shown selected while a card has the keys")
+        #expect(rig.driver.presentation.selected == 0, "the selection itself stays")
         rig.driver.moveOnCards(.right)
         #expect(rig.driver.cardFocus?.button == 1)
         #expect(rig.last.footer?.entries == [FooterShown.Entry(label: "Cancel", keys: ["↵"])])
@@ -62,6 +64,7 @@ struct JobDriverTests {
         await rig.core.publish(.jobs([Self.job("j5", .done, made: 1)]))
         await rig.until("ended") { rig.driver.jobs.first?.state == .done }
         #expect(rig.driver.cardFocus == nil)
+        #expect(rig.last.selected == 0, "the row shown selected again")
         #expect(rig.last.footer?.entries.first?.label != "Show in Finder")
         #expect(JobCards.actions(rig.driver.jobs[0]).map { JobCards.title($0) } == ["Show in Finder", "Open", "Dismiss"])
         #expect(said.last == "Converted job5.mp3")

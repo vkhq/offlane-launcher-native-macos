@@ -222,8 +222,9 @@ final class SnapshotTests: XCTestCase {
     /// 40%, Run in Background and Cancel), one just finished (its tick,
     /// Show in Finder, Open, Dismiss), as JobCards.tsx draws them under the
     /// field; the bar says how far those under way are. Then with the keys
-    /// moved to the finished card's Open: its ring, and the bar naming it
-    /// (Open ↵) in place of the row's actions (Footer.tsx's `card`).
+    /// moved to the finished card's Open: its ring, no row shown selected,
+    /// and the bar naming it (Open ↵) in place of the row's actions
+    /// (Footer.tsx's `card`).
     func testRunsCards() async throws {
         let fixture = try ViewSnapshotTests.fixture("57-jobs")
         let jobs: [Contract.QuickJob] = try XCTUnwrap(fixture["jobs"]).decode()
@@ -237,6 +238,8 @@ final class SnapshotTests: XCTestCase {
             let entry = try XCTUnwrap(JobCards.footerEntry(focus, in: jobs))
             XCTAssertEqual(entry.label, "Open")
             named.footer = FooterShown(said: shown.footer?.said, entries: [entry], details: shown.footer?.details)
+            // No row shown selected while a card's button has the keys.
+            named.selected = -1
             return named
         })
     }

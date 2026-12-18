@@ -1894,6 +1894,22 @@ for a failing Mac run.
   a GitHub token staged in a file stops the commit. The pull request shows
   a `gitleaks` check.
 
+- **Batch 41c (0.10.3):**
+  - run a conversion from the launcher (a held file's Convert row): the
+    caret stays in the field, no card button shows a ring, and the bar
+    names the row's action; press ↵ once more: the row runs again, Copy is
+    never pressed;
+  - with a card showing, ↑ from the first row: the card's main button
+    gets the ring and the bar reads its title and ↵; ↵ (or a click on the
+    bar's entry) presses it; Esc or typing gives the keys back;
+  - press Try Again on a failed card: the keys don't follow the new card;
+    once the run ends, ↵ runs the selected row;
+  - after a run, a reopen, or the field cleared: the list is at its top
+    with its first heading whole; scroll down, then ↓ or a click: the list
+    moves only as far as it must, and never stops with a heading cut;
+  - with several cards, ↓ through them: the stack follows the keys; Esc:
+    it goes back to its top.
+
 ---
 
 ## 9a. Native findings
@@ -6023,6 +6039,58 @@ never keep a Mac runner busy for hours; check in after 2 hours.**
   rule. (3) For the bursts: ask the core to stop a cancelled search at
   once; then the hold can go, and a burst's last key costs about a single
   key.
+
+### Batch 41c: the run cards and the list keep the keys where a person expects
+
+Read from offlane-app `main` (`79556f3`): `JobCards.tsx`, `Footer.tsx`,
+`useListPlace.ts`, `shared/launcher/resultStack.ts` and their tests
+(`stackLayout.test.ts`, `cardKeys.test.ts`). `APP_PIN` stays at
+`0c00e8d6`: the rules are behaviour, ported to `LauncherKit`; the look the
+change adds is drawn with tokens already generated (see the gap below).
+
+- **Keys after a run (done).** A run's answer and Try Again's no longer
+  give a card the keys (`PanelDriver.settle`, `jobAction`); a run also
+  takes them back to the field if a card had them, as the Electron page
+  focuses its input. As the card's button with the keys goes (a run
+  ended, started over, Try Again pressed) they go to the field, never on
+  to its new main button (`JobCards.kept`: they stay on the same action
+  while the card still has it, wherever it moved among its buttons). A
+  file handed over anew also takes them to the field. The ring is drawn
+  only on a button with the keys, and they get there only by the person's
+  move (↑ from the first row), so the ring always shows with them.
+- **The bar names the card's button (done).** While a card's button has
+  the keys the bar shows one entry, its title and ↵ (`JobCards.footerEntry`,
+  Footer.tsx's `card`), in place of the row's actions; the note or the
+  runs' summary stays at its left. Clicking it presses that button, not
+  the row (`PanelDriver.pressCard`).
+- **List placing (done).** `ListPlace` is `placedFromTop` and `placeList`:
+  from the top only as the panel shows, as the cards or what is held
+  change, as the field is cleared with no row chosen, and while only the
+  rows change after one of these under the same starting row; anything
+  else scrolls the least that shows the selected row clear of the bar, its
+  heading too when it is a section's first, never stopping with a heading
+  cut at the top. `Selection` now knows whether the person chose the row
+  (`free`) and the row they last moved to (`movedTo`, let go of as the list
+  is placed); the core's starting row and the row kept as fresh rows come
+  are the launcher's, not the person's. A view's list keeps its old rule.
+- **The stack (done in part).** The cards' stack scrolls to the card with
+  the keys, and goes back to its top as the keys leave it and as a new
+  card comes while they are elsewhere (`JobCards.stackToTop`).
+- **Gap: the scroll bars' gutter (not done).** offlane-app `7686aba` gives
+  the stack and the list a gutter as wide as an overlay scroll bar at its
+  widest (`--spacing-launcher-scroll-gutter` 16 px, the list's 8 px more),
+  so the bars never lie over the cards or the rows. The native stack shows
+  no scroll bar (`scrollIndicators(.never)`) and the list's is the
+  system's. The tokens come only with an `APP_PIN` bump past `7686aba`,
+  which brings in some 180 other commits of the Electron page; that bump
+  is its own batch. Until then the native stack has no bar to lie over
+  anything, and the list's overlay bar can cover the right ends of the
+  rows while it is wide.
+- **Gap: the side-by-side sheet for the bar naming a card's button.** The
+  Electron capture at `APP_PIN` predates the state, so the sheet for it
+  waits for the same bump. Its look is the row's ↵ entry's (the same
+  classes in Footer.tsx), drawn by the same view, so no new look is made
+  here; the native golden `57-jobs-keys` is its render.
 
 ## 10. Risks
 

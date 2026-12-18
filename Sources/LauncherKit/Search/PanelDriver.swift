@@ -172,8 +172,11 @@ public final class PanelDriver {
         if !entries.isEmpty || said != nil || details != nil {
             footer = FooterShown(said: said, entries: entries, details: details)
         }
+        // Only one thing is ever shown as having the keys: while a card's
+        // button has them, no row is drawn selected (`shownSelected`).
         return ResultsShown(
-            query: presentation.query, sections: slim ? [] : found?.sections ?? [], selected: presentation.selected,
+            query: presentation.query, sections: slim ? [] : found?.sections ?? [],
+            selected: card == nil ? presentation.selected : -1,
             numbers: presentation.numbers, aliases: found?.aliases ?? [:], notes: found?.notes ?? [],
             footer: footer, access: access, accessFocus: accessFocus)
     }
