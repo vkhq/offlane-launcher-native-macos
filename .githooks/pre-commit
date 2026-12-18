@@ -1,15 +1,90 @@
 #!/bin/sh
 # Stops a commit that would add a secret (API key, token, private key…).
 # Git runs this because `npm install` sets core.hooksPath to .githooks (see
-# the "prepare" script in package.json). To skip it once, for a false
-# alarm: git commit --no-verify. Better, mark the line with
-# `gitleaks:allow` or add its fingerprint to .gitleaksignore.
+# the "prepare" script in package.json). For a false alarm, mark the line
+# with `gitleaks:allow` or add its fingerprint to .gitleaksignore.
+#
+# When gitleaks isn't on PATH, the hook fetches a pinned release into
+# ~/.cache/gitleaks/<version>/, checks the archive against the SHA-256
+# written below, and runs that, so the check always runs.
 
-if ! command -v gitleaks >/dev/null 2>&1; then
-  echo "pre-commit: gitleaks isn't installed, so this commit wasn't checked for secrets." >&2
-  echo "Install it (macOS: brew install gitleaks; others: https://github.com/gitleaks/gitleaks#installing)," >&2
-  echo "or commit with --no-verify to skip the check." >&2
-  exit 1
+set -u
+
+run_gitleaks() {
+  exec "$1" git --pre-commit --staged --redact --no-banner --verbose
+}
+
+if command -v gitleaks >/dev/null 2>&1; then
+  run_gitleaks gitleaks
 fi
 
-exec gitleaks git --pre-commit --staged --redact --no-banner --verbose
+version=8.30.1
+dir="${HOME}/.cache/gitleaks/${version}"
+
+fail() {
+  rm -rf "$dir"
+  rmdir "${HOME}/.cache/gitleaks" 2>/dev/null
+  echo "Secrets check couldn't run: don't skip it; report it." >&2
+  exit 1
+}
+
+case "$(uname -s)" in
+  Linux) os=linux ;;
+  Darwin) os=darwin ;;
+  *) fail ;;
+esac
+case "$(uname -m)" in
+  x86_64) arch=x64 ;;
+  aarch64 | arm64) arch=arm64 ;;
+  *) fail ;;
+esac
+case "${os}_${arch}" in
+  linux_x64) want=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb ;;
+  linux_arm64) want=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080 ;;
+  darwin_arm64) want=b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5 ;;
+  *) fail ;;
+esac
+
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d ' ' -f 1
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | cut -d ' ' -f 1
+  else
+    return 1
+  fi
+}
+
+name="gitleaks_${version}_${os}_${arch}.tar.gz"
+archive="${dir}/${name}"
+bin="${dir}/gitleaks"
+
+# The archive is kept beside the binary; it is checked again on every run and
+# the binary is unpacked from it afresh, so a changed file is never run.
+if [ -f "$archive" ]; then
+  got=$(sha256_of "$archive") || fail
+  [ "$got" = "$want" ] || rm -f "$archive" "$bin"
+fi
+
+if [ ! -f "$archive" ]; then
+  mkdir -p "$dir" || fail
+  part="${archive}.part"
+  url="https://github.com/gitleaks/gitleaks/releases/download/v${version}/${name}"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL -o "$part" "$url" || fail
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q -O "$part" "$url" || fail
+  else
+    fail
+  fi
+  got=$(sha256_of "$part") || fail
+  [ "$got" = "$want" ] || fail
+  mv -f "$part" "$archive" || fail
+fi
+
+rm -f "$bin"
+tar -xzf "$archive" -C "$dir" gitleaks || fail
+[ -f "$bin" ] || fail
+chmod +x "$bin" || fail
+
+run_gitleaks "$bin"
