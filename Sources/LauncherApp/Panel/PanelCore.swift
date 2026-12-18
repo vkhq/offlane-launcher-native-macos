@@ -128,7 +128,7 @@ final class PanelCore {
         }
         driver.onChange = { [weak self] shown in
             guard let self else { return }
-            panel.results.update(shown, fromTop: driver.placeList())
+            panel.results.update(shown, placing: driver.placeList().map { $0 ? .fromTop : .toRow } ?? .asItIs)
             // While the suggestions show (nothing typed), a results row
             // is drawn once off screen, so a first letter's rows find
             // their fonts and layers ready.

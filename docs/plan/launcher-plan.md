@@ -6076,6 +6076,11 @@ change adds is drawn with tokens already generated (see the gap below).
   (`free`) and the row they last moved to (`movedTo`, let go of as the list
   is placed); the core's starting row and the row kept as fresh rows come
   are the launcher's, not the person's. A view's list keeps its old rule.
+- **Review fix: placed only as what it is placed for changes.** Once
+  placed from its top, the list was sent to its top again on every
+  update (a run's progress in the bar, a note), pulling it back from
+  wherever the person had scrolled it. Now nothing it is placed for
+  changing leaves the scroll as it is (`PanelDriver.placeList` gives nil).
 - **The stack (done in part).** The cards' stack scrolls to the card with
   the keys, and goes back to its top as the keys leave it and as a new
   card comes while they are elsewhere (`JobCards.stackToTop`).

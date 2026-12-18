@@ -194,9 +194,12 @@ public final class PanelDriver {
 
     /// How the list is placed now, as what it is placed for changed:
     /// whether from its top (else just far enough to show the selected
-    /// row). The person's last move is let go of once taken.
-    public func placeList() -> Bool {
-        if listPlace.take(placeWhy, movedTo: presentation.selection.movedTo) { presentation.listPlaced() }
+    /// row); nil when nothing it is placed for changed (a run's progress,
+    /// a note in the bar), so the scroll stays where it is. The person's
+    /// last move is let go of once taken.
+    public func placeList() -> Bool? {
+        guard listPlace.take(placeWhy, movedTo: presentation.selection.movedTo) else { return nil }
+        presentation.listPlaced()
         return listPlace.isFromTop
     }
 

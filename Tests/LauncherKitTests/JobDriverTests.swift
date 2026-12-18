@@ -122,7 +122,7 @@ struct JobDriverTests {
 
     /// Why the list is placed, through the driver: from its top as it
     /// shows, as a run's card comes, and as the field is cleared; as a
-    /// move for keys and for typing.
+    /// move for keys and for typing; left as it is for a run's progress.
     @Test func theListIsPlacedByWhy() async throws {
         let rows = (0..<8).map { Item(id: "app:\($0)", source: "app", title: "App \($0)", actions: ["open"]) }
         let rig = await DriverRig(FakeScenario(
@@ -133,23 +133,28 @@ struct JobDriverTests {
             ]))
         rig.driver.showing()
         await rig.until("the rows") { rig.titles.count == 8 }
-        #expect(rig.driver.placeList(), "it shows: from its top")
+        #expect(rig.driver.placeList() == true, "it shows: from its top")
         rig.driver.key(.move(1))
         rig.driver.key(.move(1))
-        #expect(!rig.driver.placeList(), "a key: as a move")
+        #expect(rig.driver.placeList() == false, "a key: as a move")
         rig.driver.key(.move(-1))
         rig.driver.key(.move(-1))
-        #expect(!rig.driver.placeList(), "back onto the starting row: as a move")
+        #expect(rig.driver.placeList() == false, "back onto the starting row: as a move")
         // A run's card comes.
-        await rig.core.publish(.jobs([Self.job("j5", .running)]))
+        await rig.core.publish(.jobs([Self.job("j5", .running, progress: 10)]))
         await rig.until("the card") { rig.driver.jobs.count == 1 }
-        #expect(rig.driver.placeList(), "a card: from its top")
+        #expect(rig.driver.placeList() == true, "a card: from its top")
+        // Its progress, said in the bar: nothing the list is placed for,
+        // so it stays wherever the person scrolled it.
+        await rig.core.publish(.jobs([Self.job("j5", .running, progress: 60)]))
+        await rig.until("its progress") { rig.last.footer?.details?.hasSuffix("60%") == true }
+        #expect(rig.driver.placeList() == nil, "progress: left as it is")
         rig.type("a")
         await rig.until("typed") { rig.last.query == "a" && rig.titles.first == "App 0" }
-        #expect(!rig.driver.placeList(), "typed: as a move")
+        #expect(rig.driver.placeList() == false, "typed: as a move")
         rig.driver.edited("")
         await rig.until("cleared") { rig.last.query.isEmpty }
-        #expect(rig.driver.placeList(), "the field cleared: from its top")
+        #expect(rig.driver.placeList() == true, "the field cleared: from its top")
         await rig.close()
     }
 

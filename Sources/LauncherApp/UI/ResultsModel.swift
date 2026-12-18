@@ -138,15 +138,24 @@ final class ResultsModel {
         rewindow(whole: true)
     }
 
-    /// What the core and the keys made of it now. `fromTop` (the search's
-    /// list, as `ListPlace` says why it is placed): at its top, its first
-    /// heading whole, the selected row left where it is even out of sight;
-    /// or else scrolled just far enough to show the selected row, its
-    /// heading too when it is a section's first, never stopping with a
-    /// heading cut at the top. Nil (a view's list): the scroll kept where
-    /// it was, at the top when the first row is selected, the selected row
+    /// How the search's list is placed as it changes (`ListPlace`).
+    enum Placing {
+        /// At its top, its first heading whole, the selected row left
+        /// where it is even out of sight.
+        case fromTop
+        /// Scrolled just far enough to show the selected row, its heading
+        /// too when it is a section's first, never stopping with a heading
+        /// cut at the top.
+        case toRow
+        /// Nothing it is placed for changed: the scroll stays where it is.
+        case asItIs
+    }
+
+    /// What the core and the keys made of it now, the search's list placed
+    /// as `placing` says. Nil (a view's list): the scroll kept where it
+    /// was, at the top when the first row is selected, the selected row
     /// brought into sight.
-    func update(_ new: ResultsShown, fromTop: Bool? = nil) {
+    func update(_ new: ResultsShown, placing: Placing? = nil) {
         // The same as was handed on last (a show's suggestions as they were
         // drawn at the hide, the panel told of something else): nothing to
         // draw, nothing for SwiftUI to compare.
@@ -155,8 +164,8 @@ final class ResultsModel {
         defer { ListSignposts.end("answer", signpost, "window \(window.rows.count)") }
         let fresh = new.rows.map(\.id) != drawn.rows.map(\.id)
         set(new)
-        if let fromTop {
-            place(fromTop: fromTop)
+        if let placing {
+            if placing != .asItIs { place(fromTop: placing == .fromTop) }
         } else {
             if new.selected == 0 { offset = 0 }
             keepSelectedInView(force: new.selected == 0)
