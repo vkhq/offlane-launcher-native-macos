@@ -83,7 +83,7 @@ jobs:
         run: scripts/perf/run.sh ${{ inputs.quick && 'quick' || 'full' }} ${{ inputs.profile && 'profile' || '' }}
 
       - name: Gate
-        run: node scripts/perf-gate.mjs build/perf
+        run: node scripts/perf-gate.mjs build/perf --runs 5
 
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}

@@ -26,11 +26,18 @@ work="$root/.e2e"
 rm -rf "$work"
 mkdir -p "$work"
 
+# The release is downloaded once per pin and kept in .e2e-cache, so a
+# second start (the perf job starts one a run) needs no network.
+cache="$root/.e2e-cache/$pin"
 tarball="offlane-core-$version.tgz"
-curl -fsSL -o "$work/$tarball" "$repo/releases/download/$pin/$tarball"
-curl -fsSL -o "$work/$tarball.sha256" "$repo/releases/download/$pin/$tarball.sha256"
-(cd "$work" && { sha256sum -c --quiet "$tarball.sha256" 2>/dev/null || shasum -a 256 -c "$tarball.sha256"; })
-tar -xzf "$work/$tarball" -C "$work"
+if [ ! -f "$cache/$tarball" ] || ! (cd "$cache" && { sha256sum -c --quiet "$tarball.sha256" 2>/dev/null || shasum -a 256 -c "$tarball.sha256" >/dev/null; }); then
+  rm -rf "$cache"
+  mkdir -p "$cache"
+  curl -fsSL --retry 4 --retry-all-errors -o "$cache/$tarball" "$repo/releases/download/$pin/$tarball"
+  curl -fsSL --retry 4 --retry-all-errors -o "$cache/$tarball.sha256" "$repo/releases/download/$pin/$tarball.sha256"
+  (cd "$cache" && { sha256sum -c --quiet "$tarball.sha256" 2>/dev/null || shasum -a 256 -c "$tarball.sha256"; })
+fi
+tar -xzf "$cache/$tarball" -C "$work"
 
 bin="$(node -e '
   const pkg = require(process.argv[1]);

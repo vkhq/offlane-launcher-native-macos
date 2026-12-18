@@ -10,8 +10,10 @@
 // wasn't taken, or when a measure is worse than its baseline: more than
 // 10 % worse, and for times also more than 5 ms worse (memory, CPU and
 // wakeups: more than 10 % only).
+// With --runs n (the perf job: 5) it also fails when fewer than n runs
+// finished, so a median is never taken over fewer runs than asked.
 //   node scripts/perf-gate.mjs [build/perf | results.json] [--baseline perf/baseline.json]
-//        [--write-baseline] [--report build/perf/report.md]
+//        [--write-baseline] [--report build/perf/report.md] [--runs n]
 import fs from "node:fs";
 import path from "node:path";
 
@@ -20,11 +22,12 @@ const option = (name, fallback) => {
   const at = args.indexOf(name);
   return at >= 0 && args[at + 1] ? args[at + 1] : fallback;
 };
-const valued = new Set(["--baseline", "--report"]);
+const valued = new Set(["--baseline", "--report", "--runs"]);
 const inputPath =
   args.find((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(args[i - 1]))) ?? "build/perf";
 const baselinePath = option("--baseline", "perf/baseline.json");
 const writeBaseline = args.includes("--write-baseline");
+const runsAsked = Number(option("--runs", "0"));
 
 /** How much worse than the baseline a measure may be: 10 %, and for times 5 ms too. */
 export const WORSE = 0.1;
@@ -217,6 +220,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   process.stdout.write(text);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Performance\n\n${text}`);
   const failed = judged.filter((m) => !m.ok);
+  if (runs.length < runsAsked) {
+    console.error(`perf gate: ${runs.length} of ${runsAsked} runs finished; the medians need them all`);
+    process.exit(1);
+  }
   if (runs.some((r) => r.quick)) console.log("(quick runs: judged, but rounds are fewer)");
   if (failed.length) {
     console.error(`perf gate: ${failed.length} measure(s) failed: ${failed.map((m) => m.name).join("; ")}`);

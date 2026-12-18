@@ -75,6 +75,11 @@ one_run() {
 status=0
 for i in $(seq 1 "$runs"); do
   echo "bench: run $i of $runs"
-  one_run "$out/run-$i" || status=$?
+  # A run that fails (the core or the launcher didn't start) is tried once more.
+  if ! one_run "$out/run-$i"; then
+    echo "bench: run $i failed; trying it again"
+    rm -rf "$out/run-$i"
+    one_run "$out/run-$i" || status=$?
+  fi
 done
 exit "$status"
