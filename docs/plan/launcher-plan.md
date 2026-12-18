@@ -1246,7 +1246,7 @@ every row of section 9. `[owner]`
 | 41 ✅ | **Performance: fix what the bench found, then gate it.** Start from the bench of 0.9.2 against the Electron launcher on GitHub's Mac and batch 40's final first-letter numbers (both in Native findings, "Batch 41: where it starts"). Fix every measure that misses its budget or is worse than the Electron launcher, biggest gap first: (1) **keys 5 ms apart**: the last key of a fast burst (`safari` 339 ms against 29; `weather tokyo` 206 against 21; budget ≤ 1.5× a single key); (2) **CPU and wakeups at rest**: 0.58 % CPU and 14.6 wakeups a second with gauges off (0.85 % and 14.7 on), against 0.03 % and 0.2; budgets < 0.1 % and < 1 a second; (3) **memory after a show**: 91 MB 5 s and 60 s after one show, against < 40 MB (all of Offlane 158 MB against < 150; 81 MB after 50 queries); (4) **CPU while typing** 20 queries: all of Offlane 20.5 s against the Electron launcher's 11.2 s (budget ≤ it); then (5) the first letter, if it still misses on a slow runner. For each, find the cause with signposts or the trace before changing code, and say what each change bought. Then the **performance gate**: `scripts/perf-gate.mjs` and a `perf` job in `mac.yml` that fail on any budget missed, or on a measure more than 10 % worse than `perf/baseline.json` (written from this batch's final run). Version 0.10.1, or 0.11.0 if the changes are large; tag it when green (see Batch 41 in Native findings) | 40 |
 | 41b | **The first letter.** Two latency budgets are known misses at 0.10.1: the first letter typed into the empty query's suggestions (within 1.5× a later key, and no slower than the Electron launcher), and a burst of keys 5 ms apart (the last key within 1.5× a single key after a pause; at 0.10.1's end on GitHub's Mac: `safari` 46–74 ms against 30–37; `weather tokyo` 35–51 against 21–25). Batch 41 found the cause: the last key's answer replaces the suggestions with a whole screen of new rows, while a single key after a pause only changes the rows that differ. Make the switch from the suggestions to results cost what a later key does, for instance by updating rows in place by id rather than replacing the list; this should clear the burst too. Measure both with the perf job (run alone, median of 5 runs) and record the numbers in Native findings beside batch 41's. Keep every other budget green under the gate's rule. Version 0.10.2; tag it when green **Stopped by the owner (18 Dec 2026), not done:** no variant had a green gate run, so the code stays as on `main` (no version change, no tag); what was measured and tried, and the next step, are in Native findings "Batch 41b" | 41 |
 | 41c ✅ | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main` `79556f3`). Done but for the scroll-bar gutter, which waits for a pin bump (Native findings, "Batch 41c"). **The run cards and the list keep the keys where a person expects.** Match the Electron launcher's result-stack rules: (1) after a run, Try Again, a reopen or the field cleared, the list starts at its top with the first heading whole and the keys stay in the search field (caret visible); a card's buttons get the keys only on ↑ from the first row, and then show a ring; one ↵ after a run never presses a card's button; (2) every other selection change (keys, going back from a tool picked first, leaving a refused held-file row) scrolls just enough to show the selected row; (3) the stack returns to its top when the keys leave it and when a card arrives; its scroll bar sits in its own gutter beside the cards, never over them, and the list's bar beside the rows. Read the Electron launcher's change on offlane-app `main` (result stack and list) for the exact behaviour, and test each rule. Version 0.10.3 (or the next patch); tag it when green | 41 |
-| 41d | **Blocked: the gate run never got a Mac (see Batch 41d in Native findings).** No new pins. **The footer variant, and the first letter judged by the launcher's own part.** (1) Land batch 41b's best variant (its branch's history up to `43974d3`): the bar reads the model's footer in a view of its own, in a fixed box (panel width, bar height), so a new footer doesn't lay out the field and the rows again; no tooltip on the footer's entries; three entry views and two keycap views kept, the unused ones hidden spares; the search's call and the reading of its answer at a person's priority. Tests that a new footer (two entries, three, two, none) leaves the panel, the field and the rows where they were. (2) The gate's first-letter rule (D8): the first letter's total less the core's own time from the joined trace, within 1.5× the second letter's own part; the core's time is in the report and judged apart. (3) One five-run gate run; if it misses, one fix and one more run, then park for the owner. Version 0.10.4; tag it when green (see Batch 41d in Native findings) | 41b |
+| 41d ✅ | No new pins. **The footer variant, and the first letter judged by the launcher's own part.** (1) Land batch 41b's best variant (its branch's history up to `43974d3`): the bar reads the model's footer in a view of its own, in a fixed box (panel width, bar height), so a new footer doesn't lay out the field and the rows again; no tooltip on the footer's entries; three entry views and two keycap views kept, the unused ones hidden spares; the search's call and the reading of its answer at a person's priority. Tests that a new footer (two entries, three, two, none) leaves the panel, the field and the rows where they were. (2) The gate's first-letter rule (D8): the first letter's total less the core's own time from the joined trace, within 1.5× the second letter's own part; the core's time is in the report and judged apart. (3) One five-run gate run; if it misses, one fix and one more run, then park for the owner. Version 0.10.4; tag it when green (see Batch 41d in Native findings) | 41b |
 | Secrets hook ✅ | No new pins, no version change, no UI change. The pre-commit hook no longer stops when gitleaks isn't installed: it fetches the pinned gitleaks 8.30.1 into `~/.cache/gitleaks/8.30.1/`, checks the archive's SHA-256 against the hash written in the hook (Linux x64 and arm64, macOS arm64), unpacks only the binary and runs it; any failure stops the commit with "Secrets check couldn't run: don't skip it; report it." A `gitleaks` workflow scans every pull request's commits with the same pinned, checked release (see Secrets hook in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
@@ -6123,7 +6123,7 @@ change adds is drawn with tokens already generated (see the gap below).
   classes in Footer.tsx), drawn by the same view, so no new look is made
   here; the native golden `57-jobs-keys` is its render.
 
-### Batch 41d: the footer variant, and the first letter judged by the launcher's own part (blocked: no gate run)
+### Batch 41d: the footer variant, and the first letter judged by the launcher's own part
 
 - **Landed (code).** Batch 41b's best variant, re-applied from its
   branch's history up to `43974d3` onto `main` (0.10.3): the bar
@@ -6158,14 +6158,51 @@ change adds is drawn with tokens already generated (see the gap below).
   without a budget: the totals (the names the baseline has) and each
   letter's core time. A first letter with no core line to join is not
   taken and fails. Rules tested in `scripts/perf-gate.test.mjs`.
-- **Not run: the gate.** The perf job never got a Mac: GitHub cancelled it
-  three times with "The job was not acquired by Runner of type hosted even
-  after multiple attempts" (the rerun of run 50346213868's perf job twice,
-  and a perf-only run 50358237073), each after about 15 minutes queued. The
-  Mac did about 14 minutes of work in all (the build job). So no numbers,
-  no "batch done", no tag; the batch waits for the owner to start the one
-  gate run (`gh workflow run mac.yml --ref <branch> -f perf=true`) when
-  GitHub's Macs take jobs again.
+- **The gate's runs.** First GitHub gave the perf job no Mac three times
+  ("The job was not acquired by Runner of type hosted even after multiple
+  attempts", about 15 minutes queued each). The owner started it again
+  when Macs were free.
+- **First gate run, missed**
+  ([50362112049](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50362112049),
+  five runs, medians): the first letter "s", the launcher's own part,
+  39.05 ms against 36.6 (1.5× "sa"'s 24.4; the core's own time 20.25
+  against 7.8); memory after 50 queries over one show 5.22 MB against 5
+  (runs 4.66–5.91; `main`'s last gate 4.42–5.16). "z" passed (29.5
+  against 40.8).
+- **Why.** Memory: after use the SwiftUI attribute graph held about 1,500
+  more allocations than `main`'s (heap, 23,353 against 21,865), past its
+  1 MB mapping: it was mapped again at 4 MB with the old 1 MB mapping kept
+  dirty (vmmap's `AttributeGraph Data (old mapping)` 992K), and shared
+  memory 1 MB more. The new views were the footer's spares, mostly the
+  spare keycaps: every keycap of every entry carried six modifiers. The
+  first letter: by segment (medians, ms) "s" against "sa": key to sent
+  3.9 / 2.0, the wire both ways 2.9 / 2.2, decode 3.0 / 2.9, list 25.8 /
+  17.1. The core's own answers (asked of v1.55.0's test server) say why
+  the list costs more: from the suggestions to "s" the rows on screen
+  change kind (row 0 a command to an app, rows 2–4 apps to commands), the
+  "Commands" heading at row 5 goes, and the footer grows from two entries
+  to three; "s" to "sa" keeps every row's kind, the headings and Safari's
+  footer. ("zo" changes kinds too, so "z" against "zo" is about 1.1.)
+- **The fix round.** No spare keycaps: `Keycaps` is a plain row of keys
+  again, and a spare entry carries two placeholder keys (⌘ K, never drawn)
+  so the entry it becomes still brings its keycaps up to date; the spare
+  modifier is applied to the three entries only. Considered and left: the
+  bar in a hosting view of its own (it would sit over the list's faded end
+  and could take clicks and scrolling meant for the rows).
+- **Second gate run, green**
+  ([50374535346](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50374535346),
+  with tests; code commit `0f0d46f`): the first letter "s", own part,
+  32.15 ms within 33.4 (1.5× "sa"'s 22.25; the core's own time 17.35
+  against 6.75; the list segment 21.4 against 15.1); "z" 31.25 within
+  39.15 (the core 12.15 against 5.2); memory after 50 queries over one show
+  4.16 MB (runs 4.05–4.27), after 50 queries 38.81 MB; the bursts at 5 ms
+  "safari" 41.0 within 49.05 and "weather tokyo" 35.0 within 35.4 (a known
+  miss since 0.10.1, met in this run; left a known miss in the gate until
+  it holds); typing 20 queries 10.29 s against 11.24. Every measure green.
+- **Owner checks, done by the tests.** Two entries to three to two to
+  none, nothing else moving, and VoiceOver finding only the entries shown:
+  `FooterLayoutTests` on the Mac. Hovering for a tooltip and ⇥ with Full
+  Keyboard Access need a person at a Mac (Owner checks, "Batch 41d").
 
 ## 10. Risks
 
