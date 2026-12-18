@@ -1,6 +1,7 @@
 #if canImport(AppKit)
 import AppKit
 import LauncherKit
+import SwiftUI
 import XCTest
 
 @testable import LauncherApp
@@ -94,65 +95,75 @@ extension PanelCoreTests {
             lines.append("\(name): \(med(total)) ms (take \(med(take)), layout \(med(layout)), display \(med(display)), commit \(med(commit)))")
         }
 
-        func noHeadings(_ rows: ResultsShown) -> ResultsShown {
-            var next = rows
-            next.sections = [ResultSection(heading: "", items: rows.rows)]
-            return next
-        }
-        func commands(_ rows: ResultsShown) -> ResultsShown {
-            var next = rows
-            next.sections = rows.sections.map { section in
-                ResultSection(heading: section.heading, items: section.items.map { item in
-                    Item(id: item.id, source: "command", title: item.title, subtitle: item.subtitle,
-                         alias: item.alias, actions: item.actions)
-                })
-            }
-            return next
-        }
         func footer(_ rows: ResultsShown, from other: ResultsShown) -> ResultsShown {
             var next = rows
             next.footer = other.footer
             return next
         }
-        /// Each row in the place of the row after it, as a key that keeps
-        /// the rows but puts one before them.
-        func shifted(_ rows: ResultsShown) -> ResultsShown {
-            var next = rows
-            var items = rows.rows
-            items.insert(items.removeLast(), at: 0)
-            next.sections = [ResultSection(heading: rows.sections.first?.heading ?? "", items: items)]
-            return next
-        }
-
         let e = try XCTUnwrap(shown[""])
         let s = try XCTUnwrap(shown["s"])
         let sa = try XCTUnwrap(shown["sa"])
         let z = try XCTUnwrap(shown["z"])
-        let zo = try XCTUnwrap(shown["zo"])
-        let n = try XCTUnwrap(shown["n"])
-        let no = try XCTUnwrap(shown["no"])
+        /// Each row with only its picture: the same title, no subtitle.
+        func picturesOnly(_ rows: ResultsShown) -> ResultsShown {
+            var next = rows
+            next.sections = rows.sections.map { section in
+                ResultSection(heading: section.heading, items: section.items.map { item in
+                    Item(id: item.id, source: item.source, title: "Row", icon: item.icon, actions: item.actions)
+                })
+            }
+            return next
+        }
+        func noSubtitles(_ rows: ResultsShown) -> ResultsShown {
+            var next = rows
+            next.sections = rows.sections.map { section in
+                ResultSection(heading: section.heading, items: section.items.map { item in
+                    Item(id: item.id, source: item.source, title: item.title, icon: item.icon, actions: item.actions)
+                })
+            }
+            return next
+        }
+        let art = try XCTUnwrap(ArtStore.shared)
+        /// Times the switch with every row given one picture.
+        func onePicture(_ name: String, _ from: ResultsShown, _ to: ResultsShown) async throws {
+            let one = RowLook.Picture.lineIcon(name: "File", tile: "system")
+            results.pictures = Dictionary((from.rows + to.rows).map { ($0.id, one) }, uniquingKeysWith: { a, _ in a })
+            try await time(name, from, to)
+            results.pictures = [:]
+        }
         for _ in 0..<2 {
             lines.removeAll()
             try await time("\"\" to s", e, s)
             try await time("s to sa", s, sa)
-            try await time("\"\" to z", e, z)
-            try await time("z to zo", z, zo)
-            try await time("\"\" to n", e, n)
-            try await time("n to no", n, no)
-            try await time("s to z", s, z)
-            try await time("z to s", z, s)
             try await time("sa to s", sa, s)
-            try await time("s to s shifted", s, shifted(s))
-            try await time("\"\" to s, margin not built", e, s, margin: false)
-            try await time("s to sa, margin not built", s, sa, margin: false)
-            try await time("\"\" to s, no headings either side", noHeadings(e), noHeadings(s))
-            try await time("s to sa, no headings either side", noHeadings(s), noHeadings(sa))
-            try await time("\"\" to s, every row a command either side", commands(e), commands(s))
-            try await time("s to sa, every row a command either side", commands(s), commands(sa))
+            try await time("\"\" to z", e, z)
+            try await time("\"\" to sa", e, sa)
+            try await onePicture("\"\" to s, one picture for every row", e, s)
+            try await onePicture("s to sa, one picture for every row", s, sa)
+            try await onePicture("sa to s, one picture for every row", sa, s)
+            try await onePicture("\"\" to z, one picture for every row", e, z)
+            try await time("\"\" to s, each row only its picture", picturesOnly(e), picturesOnly(s))
+            try await time("sa to s, each row only its picture", picturesOnly(sa), picturesOnly(s))
+            try await time("\"\" to s, no subtitles", noSubtitles(e), noSubtitles(s))
             try await time("\"\" to s, the same footer", footer(e, from: s), s)
-            try await time("\"\" to s, no headings, every row a command, the same footer",
-                           footer(commands(noHeadings(e)), from: s), commands(noHeadings(s)))
         }
+        // Each picture of the rows in sight drawn on its own, as an image.
+        var each: [String] = []
+        for rows in [s, sa, z] {
+            for item in rows.rows.prefix(14) {
+                let picture = RowLook.picture(for: item, art: art)
+                var times: [Double] = []
+                for _ in 0..<20 {
+                    let start = ContinuousClock.now
+                    let renderer = ImageRenderer(content: RowPicture(picture: picture))
+                    renderer.scale = 2
+                    _ = renderer.cgImage
+                    times.append(Self.ms(since: start))
+                }
+                each.append(String(format: "%@ %.2f", item.title, Self.percentile(times, 0.5)))
+            }
+        }
+        Self.record("each picture drawn alone as an image, median ms: " + each.joined(separator: ", "))
         Self.record("the list switched from one answer's rows to another's, median of 16, the second of two passes (taking it, layout, display, commit): " + lines.joined(separator: "; "))
     }
 }
