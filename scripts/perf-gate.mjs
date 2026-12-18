@@ -7,9 +7,11 @@
 //
 // It fails when a budget is missed (unless the miss is a known one for this
 // version: still shown ❌, but not failing), when a measure with a budget
-// wasn't taken, or when a measure is worse than its baseline: more than
-// 10 % worse, and for times also more than 5 ms worse (memory, CPU and
-// wakeups: more than 10 % only).
+// wasn't taken, or when a measure that gates on the baseline is more than
+// 10 % worse than it. Only memory and the CPU time of typing 20 queries gate
+// on the baseline: they move little between GitHub's Macs. Times, CPU at
+// rest and wakeups move more than that from one Mac to the next, so they
+// are held to their budgets alone; the report still shows their baseline.
 // With --runs n (the perf job: 5) it also fails when fewer than n runs
 // finished, so a median is never taken over fewer runs than asked.
 //   node scripts/perf-gate.mjs [build/perf | results.json] [--baseline perf/baseline.json]
@@ -29,9 +31,11 @@ const baselinePath = option("--baseline", "perf/baseline.json");
 const writeBaseline = args.includes("--write-baseline");
 const runsAsked = Number(option("--runs", "0"));
 
-/** How much worse than the baseline a measure may be: 10 %, and for times 5 ms too. */
+/** How much worse than its baseline a measure that gates on it may be: 10 %. */
 export const WORSE = 0.1;
-export const WORSE_MS = 5;
+
+/** Whether a measure is judged against the baseline: memory, and CPU seconds of typing. */
+export const gatesOnBaseline = (m) => m.unit === "MB" || m.unit === "s";
 
 /** The Electron launcher's numbers on the owner's bench (app 1.12.0). */
 export const CLASSIC = { firstLetter: { safari: 73.0, zoom: 46.3 } };
@@ -140,11 +144,10 @@ export function combine(lists) {
   }));
 }
 
-/** Whether `value` is worse than its baseline `base`, by the rule above. */
-export function worseThan(value, base, unit) {
+/** Whether `value` is more than 10 % worse than its baseline `base`. */
+export function worseThan(value, base) {
   if (typeof value !== "number" || typeof base !== "number") return false;
-  if (value <= base * (1 + WORSE)) return false;
-  return unit === "ms" ? value > base + WORSE_MS : true;
+  return value > base * (1 + WORSE);
 }
 
 /** Each measure judged: { ...measure, baseline, missed, known, worse, lost, ok }. */
@@ -154,17 +157,20 @@ export function judge(list, baseline) {
     const taken = typeof m.value === "number" && Number.isFinite(m.value);
     const missed = taken && typeof m.budget === "number" ? m.value > m.budget : false;
     const known = missed ? KNOWN_MISSES[m.name] : undefined;
-    const worse = taken && worseThan(m.value, base, m.unit);
+    const gates = gatesOnBaseline(m);
+    const worse = taken && gates && worseThan(m.value, base);
     // A measure with a budget, or one the baseline has, that wasn't taken
     // fails too: a bench that broke passes nothing.
     const lost = !taken && (m.describe !== undefined || typeof base === "number");
-    return { ...m, baseline: base, missed, known, worse, lost, ok: (!missed || !!known) && !worse && !lost };
+    return { ...m, baseline: base, gates, missed, known, worse, lost, ok: (!missed || !!known) && !worse && !lost };
   });
 }
 
 export function report(judged, notes = [], runs = 1) {
   const lines = [
     `Medians over ${runs} run${runs === 1 ? "" : "s"}.`,
+    "",
+    "Baseline: gates marks the measures judged against it (more than 10 % worse fails); the others are held to their budgets alone.",
     "",
     "| Measure | Native | Budget | Baseline | |",
     "| --- | --- | --- | --- | --- |",
@@ -173,7 +179,7 @@ export function report(judged, notes = [], runs = 1) {
         ? m.known ? `❌ budget (known miss for ${m.known})` : "❌ budget"
         : m.worse ? "❌ worse than baseline" : m.lost ? "❌ not taken" : "✅";
       const budget = m.describe && typeof m.budget === "number" ? m.describe(m.budget) : "";
-      return `| ${m.name} | ${fmt(m.value, m.unit)} | ${budget} | ${fmt(m.baseline, m.unit)} | ${mark} |`;
+      return `| ${m.name} | ${fmt(m.value, m.unit)} | ${budget} | ${fmt(m.baseline, m.unit)}${m.gates ? " (gates)" : ""} | ${mark} |`;
     }),
   ];
   for (const note of notes) lines.push("", `Note: ${note}`);

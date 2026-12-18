@@ -489,7 +489,7 @@ results need no goldens: the core produces them for both launchers.
 | D5 | The Exact experiment | **Paused**, compared at the end | Stopped now |
 | D6 | Where launcher settings are edited | **The native launcher's own Settings window** (it works without the main window). Offlane's Settings › Launcher pane becomes a button that opens it (core plan L7) | Keep both, both talking to the core |
 | D7 | Signing | **Ad-hoc in this repo**; Offlane's packaging signs the embedded copy (core plan L6) | Its own Developer ID release as well |
-| D8 | The performance gate (owner, 18 Dec 2026) | **`scripts/perf-gate.mjs` in the `perf` job of `mac.yml`.** The job runs alone (after the build job, never beside it) and benches the release app five times; each measure is judged by its median over the five. It fails on a budget missed, on a budgeted measure not taken, or on a measure worse than `perf/baseline.json`: more than 10 % worse and, for a time, also more than 5 ms worse (memory, CPU and wakeups: more than 10 % only). Memory at rest (never shown, after a show) stays < 40 MB; memory after 50 queries may grow at most 5 MB over the same run's figure after a show. A budget the owner accepts as missed for a version is a known miss: shown ❌ in the report, not failing (0.10.1: the last key of a burst 5 ms apart). The baseline is written from such a five-run job | One run, any measure more than 10 % worse failing |
+| D8 | The performance gate (owner, 18 Dec 2026) | **`scripts/perf-gate.mjs` in the `perf` job of `mac.yml`.** The job runs alone (after the build job, never beside it) and benches the release app five times; each measure is judged by its median over the five. It fails on a budget missed, on a budgeted measure not taken, or on a measure that gates on `perf/baseline.json` being more than 10 % worse than it. Only memory (every memory measure) and the CPU time of typing 20 queries gate on the baseline (owner, 18 Dec 2026, second decision): they move little between GitHub's Macs, while times, CPU at rest and idle wakeups move far more than 10 % from one Mac to the next with the same code (three five-run jobs: "z" typed at once after the hotkey 32.5, 42.1 and 23.7 ms; "sa" 27.3, 40.3 and 25.5 ms; CPU at rest after a show 0.03, 0.06 and 0.03 %), so those are held to their budgets alone; the report still shows every measure's baseline and marks the ones that gate. Memory at rest (never shown, after a show) stays < 40 MB; memory after 50 queries may grow at most 5 MB over the same run's figure after a show. A budget the owner accepts as missed for a version is a known miss: shown ❌ in the report, not failing (0.10.1: the last key of a burst 5 ms apart). The baseline is written from such a five-run job | One run, any measure more than 10 % worse failing; every measure judged against the baseline, times also by 5 ms (18 Dec, first decision: it failed between Macs with the same code) |
 
 Settled by the rewrite: calculator engine, data import and storage design all
 belong to the core now.
@@ -5859,6 +5859,27 @@ What's left of the first letter is drawing a whole screen of new rows (SwiftUI's
   50212220762, the launcher's code the same) fail in all six pairings,
   on 2 to 13 measures each. Left for the owner on the pull request: how
   the baseline should be judged.
+- **Decided by the owner (18 Dec 2026), second decision.** Keep
+  `perf/baseline.json`, but judge against it only what moves little
+  between GitHub's Macs: every memory measure and the CPU time of typing
+  20 queries, each failing only if more than 10 % worse. Times, CPU at
+  rest and idle wakeups are held to their budgets alone (the bursts at
+  5 ms still a known miss for 0.10.1); the report shows every measure's
+  baseline and marks with "(gates)" the ones judged against it. The
+  reason, the medians of three five-run jobs on the same launcher code:
+
+  | Median of five runs | Job 50190530131 (3 runs) | Job 50199788061 | Job 50212220762 |
+  | --- | --- | --- | --- |
+  | "z" typed at once after the hotkey | 32.5 ms | 42.1 ms | 23.7 ms |
+  | Second letter "sa" | 27.3 ms | 40.3 ms | 25.5 ms |
+  | Burst "weather tokyo", 5 ms apart | 32.1 ms | 40.3 ms | 26.2 ms |
+  | CPU at rest after one show | 0.03 % | 0.06 % | 0.03 % |
+  | Idle wakeups at rest, never shown | 0.05 /s | 0.03 /s | 0.05 /s |
+
+  Under this rule the three jobs, each judged against the others, pass
+  in five of the six pairings; the sixth (the baseline's own job judged
+  against the lowest one) fails on the 20-query CPU time and memory
+  growth. The baseline is the run with the higher of those. Rule D8.
 
 ## 10. Risks
 
