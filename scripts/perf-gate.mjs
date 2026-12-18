@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 // The performance gate: judges what scripts/perf/bench.swift measured
-// (build/perf/results.json) against the launcher's budgets, and against
-// perf/baseline.json (the last accepted run's numbers). Fails when a budget
-// is missed, or a measure is more than 10 % worse than its baseline (and
-// worse by more than its unit's noise floor, so a 0.02 % CPU reading or a
-// 1 ms wobble can't fail it alone).
-//   node scripts/perf-gate.mjs [results.json] [--baseline perf/baseline.json]
+// against the launcher's budgets, and against perf/baseline.json (an
+// accepted run's numbers). Given build/perf, it reads every run-N/results.json
+// there and judges each measure's median over the runs (the perf job makes
+// five); given one results.json, that run alone.
+//
+// It fails when a budget is missed (unless the miss is a known one for this
+// version: still shown ❌, but not failing), when a measure with a budget
+// wasn't taken, or when a measure is worse than its baseline: more than
+// 10 % worse, and for times also more than 5 ms worse (memory, CPU and
+// wakeups: more than 10 % only).
+//   node scripts/perf-gate.mjs [build/perf | results.json] [--baseline perf/baseline.json]
 //        [--write-baseline] [--report build/perf/report.md]
 import fs from "node:fs";
 import path from "node:path";
@@ -16,65 +21,73 @@ const option = (name, fallback) => {
   return at >= 0 && args[at + 1] ? args[at + 1] : fallback;
 };
 const valued = new Set(["--baseline", "--report"]);
-const resultsPath =
-  args.find((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(args[i - 1]))) ?? "build/perf/results.json";
+const inputPath =
+  args.find((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(args[i - 1]))) ?? "build/perf";
 const baselinePath = option("--baseline", "perf/baseline.json");
-const reportPath = option("--report", path.join(path.dirname(resultsPath), "report.md"));
 const writeBaseline = args.includes("--write-baseline");
 
-/** How much worse than the baseline a measure may be: 10 %, and its unit's noise. */
+/** How much worse than the baseline a measure may be: 10 %, and for times 5 ms too. */
 export const WORSE = 0.1;
-// A key's time moves by more than 10 % between GitHub's Macs (batch 40's
-// first letter: 20 to 44 ms on the same code), hence 15 ms for ms.
-export const FLOOR = { ms: 15, MB: 3, "%": 0.03, "/s": 0.5, s: 0.5 };
+export const WORSE_MS = 5;
 
-/** The Electron launcher's numbers on the same bench (app 1.12.0). */
+/** The Electron launcher's numbers on the owner's bench (app 1.12.0). */
 export const CLASSIC = { firstLetter: { safari: 73.0, zoom: 46.3 } };
 
+/**
+ * Budgets missed by this version, accepted by the owner (18 Dec 2026): the
+ * last key of a burst 5 ms apart pays for a whole screen of new rows, as the
+ * first letter does; a later batch works on that. Shown ❌, not failing.
+ */
+export const KNOWN_MISSES = {
+  'Burst "safari", keys 5 ms apart: last key': "0.10.1",
+  'Burst "weather tokyo", keys 5 ms apart: last key': "0.10.1",
+};
+
+/** How much more memory 50 queries may leave than one show, in the same run. */
+export const GROWTH_MB = 5;
+
 export function median(values) {
-  const sorted = (values ?? []).filter((v) => typeof v === "number").sort((a, b) => a - b);
+  const sorted = (values ?? []).filter((v) => typeof v === "number" && Number.isFinite(v)).sort((a, b) => a - b);
   if (!sorted.length) return undefined;
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
 const round = (v) => (typeof v === "number" ? Math.round(v * 100) / 100 : undefined);
-const fmtMs = (v) => (typeof v === "number" ? `${round(v)} ms` : "not taken");
+const fmt = (v, unit) => (typeof v === "number" ? `${round(v)} ${unit}` : "not taken");
 
 /**
- * The measures, each { name, value, unit, budget?, budgetText? }: budget is
- * the most the value may be; a measure without one is held to its baseline only.
+ * One run's measures, each { name, value, unit, budget?, describe? }: budget
+ * is the most the value may be, describe(budget) says it; a measure without
+ * one is held to its baseline only.
  */
 export function measures(results) {
   const list = [];
-  const add = (name, value, unit, budget, budgetText) =>
-    list.push({ name, value: round(value), unit, budget: round(budget), budgetText });
+  const add = (name, value, unit, budget, describe) => list.push({ name, value, unit, budget, describe });
+  const fixed = (text) => () => text;
   const rest = (key, label) => {
     const r = results[key];
     if (!r) return;
-    add(`CPU at rest, ${label}`, r.cpuPercent, "%", 0.1, "< 0.1 %");
-    add(`Idle wakeups at rest, ${label}`, r.idleWakeupsPerSecond, "/s", 1, "< 1 /s");
+    add(`CPU at rest, ${label}`, r.cpuPercent, "%", 0.1, fixed("< 0.1 %"));
+    add(`Idle wakeups at rest, ${label}`, r.idleWakeupsPerSecond, "/s", 1, fixed("< 1 /s"));
   };
-  if (results.restNeverShown) add("Memory at rest, never shown", results.restNeverShown.memoryMB, "MB", 40, "< 40 MB");
+  if (results.restNeverShown) add("Memory at rest, never shown", results.restNeverShown.memoryMB, "MB", 40, fixed("< 40 MB"));
   rest("restNeverShown", "never shown");
   const after = results.afterOneShow;
   if (after) {
-    add("Memory 5 s after one show", after.memoryMB5s, "MB", 40, "< 40 MB");
-    add("Memory 60 s after one show", after.memoryMB60s, "MB", 40, "< 40 MB");
-    add("CPU at rest after one show", after.cpuPercent, "%", 0.1, "< 0.1 %");
-    add("Idle wakeups at rest after one show", after.idleWakeupsPerSecond, "/s", 1, "< 1 /s");
+    add("Memory 5 s after one show", after.memoryMB5s, "MB", 40, fixed("< 40 MB"));
+    add("Memory 60 s after one show", after.memoryMB60s, "MB", 40, fixed("< 40 MB"));
+    add("CPU at rest after one show", after.cpuPercent, "%", 0.1, fixed("< 0.1 %"));
+    add("Idle wakeups at rest after one show", after.idleWakeupsPerSecond, "/s", 1, fixed("< 1 /s"));
   }
   const first = results.firstLetter ?? {};
   for (const word of ["safari", "zoom"]) {
-    const one = median(first[`${word}:first`]);
-    const later = median(first[`${word}:third on`]);
-    const second = median(first[`${word}:second`]);
     // Held to its baseline only: its budget (≤ 1.5× a later key, ≤
     // Classic) waits for the owner to move the first letter into the gate.
-    add(`First letter "${word[0]}" from the empty query (Classic ${CLASSIC.firstLetter[word]} ms)`, one, "ms");
-    add(`Second letter "${word.slice(0, 2)}"`, second, "ms");
+    add(`First letter "${word[0]}" from the empty query (Classic ${CLASSIC.firstLetter[word]} ms)`, median(first[`${word}:first`]), "ms");
+    add(`Second letter "${word.slice(0, 2)}"`, median(first[`${word}:second`]), "ms");
     add(`First letter "${word[0]}" typed at once after the hotkey`, median(first[`${word}:first at once`]), "ms");
-    add(`Later keys of "${word}" (third on)`, later, "ms");
+    add(`Later keys of "${word}" (third on)`, median(first[`${word}:third on`]), "ms");
   }
   const bursts = results.bursts ?? {};
   for (const word of ["safari", "weather tokyo"]) {
@@ -82,7 +95,7 @@ export function measures(results) {
     add(`"${word}": a single key after a pause`, single, "ms");
     for (const apart of [5, 80]) {
       add(`Burst "${word}", keys ${apart} ms apart: last key`, median(bursts[`${word} ${apart} ms`]), "ms",
-        single === undefined ? undefined : 1.5 * single, `≤ 1.5× a single key (${fmtMs(single)})`);
+        single === undefined ? undefined : 1.5 * single, (b) => `≤ 1.5× a single key (${fmt(b / 1.5, "ms")})`);
     }
   }
   if (results.longQuery?.length) {
@@ -92,60 +105,119 @@ export function measures(results) {
   if (typing) {
     add("CPU time typing 20 queries: launcher", typing.launcherCpuSeconds, "s");
     add("CPU time typing 20 queries: launcher and core", typing.launcherCpuSeconds + typing.coreCpuSeconds, "s",
-      11.24, "≤ Classic's all of Offlane (11.24 s)");
+      11.24, fixed("≤ Classic's all of Offlane (11.24 s)"));
   }
-  if (results.after50Queries) add("Memory after 50 queries", results.after50Queries.memoryMB, "MB", 40, "< 40 MB");
+  const fifty = results.after50Queries?.memoryMB;
+  if (typeof fifty === "number") {
+    add("Memory after 50 queries", fifty, "MB");
+    const shown = after?.memoryMB60s;
+    add("Memory after 50 queries, over 60 s after one show", typeof shown === "number" ? fifty - shown : undefined, "MB",
+      GROWTH_MB, fixed(`≤ ${GROWTH_MB} MB more`));
+  }
   rest("restAfterUse", "after use");
   return list;
 }
 
-/** Each measure judged: { ...measure, baseline, missed, worse, ok }. */
+/** Several runs' measures as one: each value's and budget's median over the runs. */
+export function combine(lists) {
+  const byName = new Map();
+  for (const list of lists) {
+    for (const m of list) {
+      const entry = byName.get(m.name) ?? { ...m, values: [], budgets: [] };
+      entry.values.push(m.value);
+      entry.budgets.push(m.budget);
+      byName.set(m.name, entry);
+    }
+  }
+  return [...byName.values()].map(({ values, budgets, ...m }) => ({
+    ...m,
+    value: round(median(values)),
+    budget: round(median(budgets)),
+    runs: values.filter((v) => typeof v === "number" && Number.isFinite(v)).length,
+  }));
+}
+
+/** Whether `value` is worse than its baseline `base`, by the rule above. */
+export function worseThan(value, base, unit) {
+  if (typeof value !== "number" || typeof base !== "number") return false;
+  if (value <= base * (1 + WORSE)) return false;
+  return unit === "ms" ? value > base + WORSE_MS : true;
+}
+
+/** Each measure judged: { ...measure, baseline, missed, known, worse, lost, ok }. */
 export function judge(list, baseline) {
   return list.map((m) => {
     const base = baseline?.[m.name];
     const taken = typeof m.value === "number" && Number.isFinite(m.value);
     const missed = taken && typeof m.budget === "number" ? m.value > m.budget : false;
-    const floor = FLOOR[m.unit] ?? 0;
-    const worse = taken && typeof base === "number" ? m.value > base * (1 + WORSE) + floor : false;
-    // A measure with a budget, or one the baseline has, that this run
-    // didn't take fails too: a bench that broke passes nothing.
-    const lost = !taken && (m.budgetText !== undefined || typeof base === "number");
-    return { ...m, baseline: base, missed, worse, lost, ok: !missed && !worse && !lost };
+    const known = missed ? KNOWN_MISSES[m.name] : undefined;
+    const worse = taken && worseThan(m.value, base, m.unit);
+    // A measure with a budget, or one the baseline has, that wasn't taken
+    // fails too: a bench that broke passes nothing.
+    const lost = !taken && (m.describe !== undefined || typeof base === "number");
+    return { ...m, baseline: base, missed, known, worse, lost, ok: (!missed || !!known) && !worse && !lost };
   });
 }
 
-export function report(judged, results) {
-  const fmt = (v, unit) => (typeof v === "number" ? `${v} ${unit}` : "not taken");
+export function report(judged, notes = [], runs = 1) {
   const lines = [
+    `Medians over ${runs} run${runs === 1 ? "" : "s"}.`,
+    "",
     "| Measure | Native | Budget | Baseline | |",
     "| --- | --- | --- | --- | --- |",
     ...judged.map((m) => {
-      const mark = m.missed ? "❌ budget" : m.worse ? "❌ >10 % worse" : m.lost ? "❌ not taken" : "✅";
-      return `| ${m.name} | ${fmt(m.value, m.unit)} | ${m.budgetText ?? ""} | ${fmt(m.baseline, m.unit)} | ${mark} |`;
+      const mark = m.missed
+        ? m.known ? `❌ budget (known miss for ${m.known})` : "❌ budget"
+        : m.worse ? "❌ worse than baseline" : m.lost ? "❌ not taken" : "✅";
+      const budget = m.describe && typeof m.budget === "number" ? m.describe(m.budget) : "";
+      return `| ${m.name} | ${fmt(m.value, m.unit)} | ${budget} | ${fmt(m.baseline, m.unit)} | ${mark} |`;
     }),
   ];
-  for (const note of results.notes ?? []) lines.push("", `Note: ${note}`);
+  for (const note of notes) lines.push("", `Note: ${note}`);
   return lines.join("\n") + "\n";
 }
 
+/** The runs' results: every run-N/results.json in a folder, or one file. */
+export function readRuns(where) {
+  if (fs.statSync(where).isDirectory()) {
+    const runs = fs
+      .readdirSync(where)
+      .filter((name) => /^run-\d+$/.test(name) && fs.existsSync(path.join(where, name, "results.json")))
+      .sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)))
+      .map((name) => JSON.parse(fs.readFileSync(path.join(where, name, "results.json"), "utf8")));
+    if (!runs.length && fs.existsSync(path.join(where, "results.json"))) {
+      runs.push(JSON.parse(fs.readFileSync(path.join(where, "results.json"), "utf8")));
+    }
+    return runs;
+  }
+  return [JSON.parse(fs.readFileSync(where, "utf8"))];
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const results = JSON.parse(fs.readFileSync(resultsPath, "utf8"));
-  const list = measures(results);
+  const folder = fs.existsSync(inputPath) && fs.statSync(inputPath).isDirectory() ? inputPath : path.dirname(inputPath);
+  const reportPath = option("--report", path.join(folder, "report.md"));
+  const runs = fs.existsSync(inputPath) ? readRuns(inputPath) : [];
+  if (!runs.length) {
+    console.error(`perf gate: no results in ${inputPath}`);
+    process.exit(1);
+  }
+  const list = combine(runs.map(measures));
   if (writeBaseline) {
     const base = Object.fromEntries(list.filter((m) => typeof m.value === "number").map((m) => [m.name, m.value]));
     fs.mkdirSync(path.dirname(baselinePath), { recursive: true });
     fs.writeFileSync(baselinePath, JSON.stringify(base, null, 2) + "\n");
-    console.log(`wrote ${baselinePath} (${Object.keys(base).length} measures)`);
+    console.log(`wrote ${baselinePath} (${Object.keys(base).length} measures, medians over ${runs.length} runs)`);
   }
   const baseline = fs.existsSync(baselinePath) ? JSON.parse(fs.readFileSync(baselinePath, "utf8")) : {};
   const judged = judge(list, baseline);
-  const text = report(judged, results);
+  const notes = runs.flatMap((r, i) => (r.notes ?? []).map((n) => (runs.length > 1 ? `run ${i + 1}: ${n}` : n)));
+  const text = report(judged, notes, runs.length);
   fs.mkdirSync(path.dirname(reportPath), { recursive: true });
   fs.writeFileSync(reportPath, text);
   process.stdout.write(text);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Performance\n\n${text}`);
   const failed = judged.filter((m) => !m.ok);
-  if (results.quick) console.log("(a quick run: judged, but rounds are fewer)");
+  if (runs.some((r) => r.quick)) console.log("(quick runs: judged, but rounds are fewer)");
   if (failed.length) {
     console.error(`perf gate: ${failed.length} measure(s) failed: ${failed.map((m) => m.name).join("; ")}`);
     process.exit(1);

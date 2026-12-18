@@ -9,6 +9,7 @@
 #     (only the speed budgets, or those whose names have the word: no other
 #     tests, no app; budgets.txt in the "snapshots" artifact)
 #   gh workflow run mac.yml --ref <branch> -f perf=true [-f quick=true]
+#     (with tests=true it runs after the build job, never beside it)
 #     (only the perf job: the release app against the core's test server,
 #     judged by scripts/perf-gate.mjs; it also runs with tests=true)
 name: mac
@@ -55,10 +56,13 @@ jobs:
   # session), measured (memory, CPU and wakeups at rest, the first letter,
   # bursts, typing), and judged by scripts/perf-gate.mjs against the
   # budgets and perf/baseline.json. A miss fails the run.
+  # It runs alone: after the build job (with tests=true), never beside it,
+  # and five times, each measure judged by its median over the five.
   perf:
-    if: ${{ inputs.tests || inputs.perf }}
+    needs: build
+    if: ${{ !cancelled() && (inputs.tests || inputs.perf) && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
@@ -74,10 +78,12 @@ jobs:
       - name: Bench
         id: bench
         continue-on-error: true
+        env:
+          PERF_RUNS: 5
         run: scripts/perf/run.sh ${{ inputs.quick && 'quick' || 'full' }} ${{ inputs.profile && 'profile' || '' }}
 
       - name: Gate
-        run: node scripts/perf-gate.mjs build/perf/results.json
+        run: node scripts/perf-gate.mjs build/perf
 
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}
