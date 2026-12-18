@@ -1245,6 +1245,7 @@ every row of section 9. `[owner]`
 | 40 ✅ | Batch 39's work, finished, and today's pins. (1) **Finish the first letter.** Bring batch 39's branch (`claude/step-prompt-launcher-batch-39-26td4v`) onto `main` and finish it: the switch from the empty query's suggestions to a results list costs what a later key does. Its tests stay: one letter's answer from the empty query laid out within a budget near a later key's, and the burst test at 5 ms and 80 ms. (2) **New pins.** `CORE_PIN` to the newest core release and `APP_PIN` to offlane-app's newest `main`; regenerate the wire types and the tokens from them and check the codec against that release's golden frames and recorded session. Fix what no longer compiles without drawing anything new: a field the launcher doesn't know is ignored, never a crash. (3) **Two more trace lines** in batch 35's format, with `OFFLANE_TRACE=launcher`: scrolling (frames drawn and frames dropped while a list of about 500 file rows is scrolled, counted from the display link), and opening ⌘K on a row, opening a view (Clipboard History, a grid view) and Esc back to the list (ms from the key to the first frame of each). The full suite and the end-to-end tests at the new pins; the trace numbers from the Mac run in Native findings. Version 0.10.0; tag it when green (see Batch 40 in Native findings) | — |
 | 41 ✅ | **Performance: fix what the bench found, then gate it.** Start from the bench of 0.9.2 against the Electron launcher on GitHub's Mac and batch 40's final first-letter numbers (both in Native findings, "Batch 41: where it starts"). Fix every measure that misses its budget or is worse than the Electron launcher, biggest gap first: (1) **keys 5 ms apart**: the last key of a fast burst (`safari` 339 ms against 29; `weather tokyo` 206 against 21; budget ≤ 1.5× a single key); (2) **CPU and wakeups at rest**: 0.58 % CPU and 14.6 wakeups a second with gauges off (0.85 % and 14.7 on), against 0.03 % and 0.2; budgets < 0.1 % and < 1 a second; (3) **memory after a show**: 91 MB 5 s and 60 s after one show, against < 40 MB (all of Offlane 158 MB against < 150; 81 MB after 50 queries); (4) **CPU while typing** 20 queries: all of Offlane 20.5 s against the Electron launcher's 11.2 s (budget ≤ it); then (5) the first letter, if it still misses on a slow runner. For each, find the cause with signposts or the trace before changing code, and say what each change bought. Then the **performance gate**: `scripts/perf-gate.mjs` and a `perf` job in `mac.yml` that fail on any budget missed, or on a measure more than 10 % worse than `perf/baseline.json` (written from this batch's final run). Version 0.10.1, or 0.11.0 if the changes are large; tag it when green (see Batch 41 in Native findings) | 40 |
 | 41b | **The first letter.** Two latency budgets are known misses at 0.10.1: the first letter typed into the empty query's suggestions (within 1.5× a later key, and no slower than the Electron launcher), and a burst of keys 5 ms apart (the last key within 1.5× a single key after a pause; at 0.10.1's end on GitHub's Mac: `safari` 46–74 ms against 30–37; `weather tokyo` 35–51 against 21–25). Batch 41 found the cause: the last key's answer replaces the suggestions with a whole screen of new rows, while a single key after a pause only changes the rows that differ. Make the switch from the suggestions to results cost what a later key does, for instance by updating rows in place by id rather than replacing the list; this should clear the burst too. Measure both with the perf job (run alone, median of 5 runs) and record the numbers in Native findings beside batch 41's. Keep every other budget green under the gate's rule. Version 0.10.2; tag it when green | 41 |
+| Secrets hook ✅ | No new pins, no version change, no UI change. The pre-commit hook no longer stops when gitleaks isn't installed: it fetches the pinned gitleaks 8.30.1 into `~/.cache/gitleaks/8.30.1/`, checks the archive's SHA-256 against the hash written in the hook (Linux x64 and arm64, macOS arm64), unpacks only the binary and runs it; any failure stops the commit with "Secrets check couldn't run: don't skip it; report it." A `gitleaks` workflow scans every pull request's commits with the same pinned, checked release (see Secrets hook in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
 Batches 1–16 need nothing from the core plan beyond its section 5.4, so they
@@ -1884,6 +1885,13 @@ for a failing Mac run.
   letter's. Run the owner's bench again with real Offlane: memory 5 s and
   60 s after a show and after 50 queries, and the bursts, against
   Native findings "Batch 41".
+- **Secrets hook** (no tag). On the Mac, with gitleaks not on `PATH`
+  (`brew uninstall gitleaks`, or a shell whose `PATH` leaves it out) and
+  no `~/.cache/gitleaks`, commit anything: the first commit takes a few
+  seconds longer as the hook fetches gitleaks 8.30.1 into
+  `~/.cache/gitleaks/8.30.1/`, then says "no leaks found". A line such as
+  a GitHub token staged in a file stops the commit. The pull request shows
+  a `gitleaks` check.
 
 ---
 
@@ -5902,6 +5910,30 @@ What's left of the first letter is drawing a whole screen of new rows (SwiftUI's
   fails. Its rules have tests (`scripts/perf-gate.test.mjs`, run by the
   perf job before the bench). The Owner checks entry for this batch had
   landed under Native findings; it is in section 9 now.
+
+### Secrets hook
+
+- **What changed (18 Dec 2026).** `.githooks/pre-commit` runs gitleaks
+  on `PATH` exactly as before; without it, it uses
+  `~/.cache/gitleaks/8.30.1/`. The archive is kept there and checked
+  against the hash in the hook on every commit, and the binary is
+  unpacked from it afresh each time, so a changed file in the cache is
+  never run (a changed archive is fetched again and checked). A failed
+  download, a hash mismatch, no hash tool, no `curl` or `wget`, or an OS
+  and CPU without a hash in the hook (macOS on Intel among them) removes
+  the version folder and stops the commit with "Secrets check couldn't
+  run: don't skip it; report it." The hook no longer mentions skipping
+  the check. `.github/workflows/gitleaks.yml` runs on every pull request
+  (read-only contents, full history) and scans its commits with the same
+  pinned Linux x64 release, checked against its hash, without a
+  third-party action.
+- **Verified (Linux, session).** With gitleaks off `PATH` and `HOME` at
+  an empty folder: the hook fetched, checked and ran gitleaks; a staged
+  GitHub token was refused; clean commits passed; an archive in the
+  cache with bytes added was fetched again and checked. With one hash in
+  the hook changed and an empty cache: refused with the message above,
+  nothing left under `~/.cache`. `sh -n`, `dash -n` and shellcheck 0.12.0
+  pass. The scan the workflow runs, over this branch's commits: no leaks.
 
 ## 10. Risks
 
