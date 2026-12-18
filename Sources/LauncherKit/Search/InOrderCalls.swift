@@ -16,7 +16,9 @@ public final class InOrderCalls: Sendable {
     public init() {
         let (stream, jobs) = AsyncStream.makeStream(of: Job.self, bufferingPolicy: .unbounded)
         self.jobs = jobs
-        Task.detached {
+        // A person waits on each call: its tasks run ahead of background
+        // work.
+        Task.detached(priority: .high) {
             for await job in stream { await job.run() }
         }
     }
@@ -45,7 +47,7 @@ public final class InOrderCalls: Sendable {
             }
             // Always read, even if cancelled meanwhile: reading a cancelled
             // call is what tells the core to stop it.
-            pending.reading(Task.detached {
+            pending.reading(Task.detached(priority: .high) {
                 do {
                     pending.finish(.success(try await read()))
                 } catch {
