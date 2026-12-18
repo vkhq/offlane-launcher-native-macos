@@ -10,7 +10,7 @@ function run(change = {}) {
     restNeverShown: { memoryMB: 22, cpuPercent: 0.02, idleWakeupsPerSecond: 0.03 },
     afterOneShow: { memoryMB5s: 34, memoryMB60s: 34, cpuPercent: 0.03, idleWakeupsPerSecond: 0.1 },
     firstLetter: {
-      "safari:first": [50], "safari:second": [30], "safari:first at once": [40], "safari:third on": [25],
+      "safari:first": [40], "safari:second": [30], "safari:first at once": [40], "safari:third on": [25],
       "zoom:first": [40], "zoom:second": [30], "zoom:first at once": [30], "zoom:third on": [20],
     },
     bursts: {
@@ -46,13 +46,18 @@ test("a budget missed fails", () => {
   assert.deepEqual(failed([run({ afterOneShow: { memoryMB60s: 45 } })], {}).includes("Memory 60 s after one show"), true);
 });
 
-test("the bursts at 5 ms are a known miss: shown missed, not failing", () => {
-  const judged = judge(combine([measures(run({ bursts: { "safari 5 ms": [90] } }))]), {});
-  const burst = judged.find((m) => m.name === 'Burst "safari", keys 5 ms apart: last key');
-  assert.equal(burst.missed, true);
-  assert.equal(burst.known, "0.10.1");
-  assert.equal(burst.ok, true);
+test("a burst's last key over 1.5× a single key fails, 5 ms apart as 80", () => {
+  assert.deepEqual(failed([run({ bursts: { "safari 5 ms": [90] } })], {}), ['Burst "safari", keys 5 ms apart: last key']);
   assert.deepEqual(failed([run({ bursts: { "safari 80 ms": [90] } })], {}), ['Burst "safari", keys 80 ms apart: last key']);
+});
+
+test("a first letter over 1.5× the second letter, or slower than Classic, fails", () => {
+  const name = (word) => `First letter "${word[0]}" from the empty query (Classic ${word === "safari" ? 73 : 46.3} ms)`;
+  assert.deepEqual(failed([run()], {}), []);
+  assert.deepEqual(failed([run({ firstLetter: { "safari:first": [46] } })], {}), [name("safari")]);
+  // 1.5× the second letter would allow 60 ms; Classic's 46.3 is the lower.
+  assert.deepEqual(failed([run({ firstLetter: { "zoom:first": [47], "zoom:second": [40] } })], {}), [name("zoom")]);
+  assert.deepEqual(failed([run({ firstLetter: { "zoom:first": [46], "zoom:second": [40] } })], {}), []);
 });
 
 test("memory after 50 queries may grow at most 5 MB over the show", () => {
@@ -67,7 +72,7 @@ test("only memory and the 20 queries' CPU time gate on the baseline, at 10 %", (
   // Times, CPU at rest and wakeups: far worse than the baseline, within budget.
   const moved = run({
     restNeverShown: { cpuPercent: 0.09, idleWakeupsPerSecond: 0.9 },
-    firstLetter: { "zoom:first": [400] },
+    firstLetter: { "zoom:third on": [400] },
     bursts: { "weather tokyo 80 ms": [29] },
   });
   assert.deepEqual(failed([moved], base), []);

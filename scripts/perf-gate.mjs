@@ -41,14 +41,13 @@ export const gatesOnBaseline = (m) => m.unit === "MB" || m.unit === "s";
 export const CLASSIC = { firstLetter: { safari: 73.0, zoom: 46.3 } };
 
 /**
- * Budgets missed by this version, accepted by the owner (18 Dec 2026): the
- * last key of a burst 5 ms apart pays for a whole screen of new rows, as the
- * first letter does; a later batch works on that. Shown ❌, not failing.
+ * Budgets missed by a version and accepted by the owner: shown ❌, not
+ * failing. None now: 0.10.1's (the bursts at 5 ms) are met since 0.10.2.
  */
-export const KNOWN_MISSES = {
-  'Burst "safari", keys 5 ms apart: last key': "0.10.1",
-  'Burst "weather tokyo", keys 5 ms apart: last key': "0.10.1",
-};
+export const KNOWN_MISSES = {};
+
+/** How much slower than a later key (the second letter) a first letter may be. */
+export const FIRST_LETTER = 1.5;
 
 /** How much more memory 50 queries may leave than one show, in the same run. */
 export const GROWTH_MB = 5;
@@ -89,10 +88,14 @@ export function measures(results) {
   }
   const first = results.firstLetter ?? {};
   for (const word of ["safari", "zoom"]) {
-    // Held to its baseline only: its budget (≤ 1.5× a later key, ≤
-    // Classic) waits for the owner to move the first letter into the gate.
-    add(`First letter "${word[0]}" from the empty query (Classic ${CLASSIC.firstLetter[word]} ms)`, median(first[`${word}:first`]), "ms");
-    add(`Second letter "${word.slice(0, 2)}"`, median(first[`${word}:second`]), "ms");
+    // At most 1.5× a later key (the second letter, as the owner's bench
+    // set them side by side), and no slower than Classic.
+    const second = median(first[`${word}:second`]);
+    const classic = CLASSIC.firstLetter[word];
+    add(`First letter "${word[0]}" from the empty query (Classic ${classic} ms)`, median(first[`${word}:first`]), "ms",
+      second === undefined ? undefined : Math.min(FIRST_LETTER * second, classic),
+      (b) => `≤ ${fmt(b, "ms")}: ${FIRST_LETTER}× the second letter, at most Classic (${classic} ms)`);
+    add(`Second letter "${word.slice(0, 2)}"`, second, "ms");
     add(`First letter "${word[0]}" typed at once after the hotkey`, median(first[`${word}:first at once`]), "ms");
     add(`Later keys of "${word}" (third on)`, median(first[`${word}:third on`]), "ms");
   }
