@@ -40,12 +40,15 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
     /// In the files view, until the person has said whether Offlane may
     /// list their files: the view that asks, drawn in place of the files.
     public var access: Contract.FileAccessView?
+    /// The core stopped this search for a later one from this connection
+    /// (or a cancel): no rows, never drawn.
+    public var superseded: Bool
 
     public init(
         seq: Int = 0, part: Int = 0, done: Bool = true, sections: [ResultSection] = [],
         notes: [ResultsShown.Note] = [], aliases: [String: String] = [:],
         footers: [String: [FooterShown.Entry]] = [:], secondary: [String: String] = [:], slim: Bool = false,
-        selected: String? = nil, access: Contract.FileAccessView? = nil
+        selected: String? = nil, access: Contract.FileAccessView? = nil, superseded: Bool = false
     ) {
         self.seq = seq
         self.part = part
@@ -58,6 +61,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
         self.slim = slim
         self.selected = selected
         self.access = access
+        self.superseded = superseded
     }
 
     /// The core's answer, as the panel draws it. A note of a kind this
@@ -70,7 +74,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
             aliases: answer.aliases,
             footers: answer.footers.mapValues { $0.map { FooterShown.Entry(label: $0.label, keys: $0.keys) } },
             secondary: answer.secondary.mapValues(\.rawValue), slim: answer.slim ?? false,
-            selected: answer.selected, access: answer.access)
+            selected: answer.selected, access: answer.access, superseded: answer.superseded ?? false)
     }
 
     /// As the core sends it (the fake core's answers).
@@ -87,7 +91,7 @@ public struct SearchAnswer: Codable, Sendable, Equatable {
                 aliases: aliases,
                 footers: footers.mapValues { $0.map { Contract.NativeFooterEntry(label: $0.label, keys: $0.keys) } },
                 secondary: secondary.mapValues { Contract.ActionId(rawValue: $0) }, slim: slim ? true : nil,
-                access: access, selected: selected)
+                access: access, selected: selected, superseded: superseded ? true : nil)
         }
     }
 

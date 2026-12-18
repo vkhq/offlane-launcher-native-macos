@@ -82,12 +82,11 @@ struct PanelDriverTests {
         let after = rig.drawn.dropFirst(before)
         #expect(after.map(\.query) == [word], "laid out: \(after.map(\.query))")
         #expect(after.allSatisfy { $0.rows.map(\.title) == ["row safari"] })
-        // Not every key was asked: the keys after the first waited for
-        // its answer, which was slow, so it was cancelled after the hold
-        // (the core told) and only the latest text asked.
-        // (The show asked for no text first.)
+        // Every key was asked at once, each in place of the one before,
+        // which was cancelled (the core told). (The show asked for no text
+        // first.)
         let asked = await rig.requests(Contract.Methods.NativeSearch.name).count - 1
-        #expect(asked >= 2 && asked < word.count)
+        #expect(asked == word.count)
         let cancels = await rig.requests(Contract.Connection.cancelMethod).count
         #expect(cancels == asked - 1, "asked \(asked), cancelled \(cancels)")
         await rig.close()

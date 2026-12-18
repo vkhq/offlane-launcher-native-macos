@@ -47,14 +47,12 @@ export const gatesOnBaseline = (m) => m.unit === "MB" || m.unit === "s";
 export const CLASSIC = { firstLetter: { safari: 73.0, zoom: 46.3 } };
 
 /**
- * Budgets missed by this version, accepted by the owner (18 Dec 2026): the
- * last key of a burst 5 ms apart waits for the search under way in the
- * core; a later batch works on that. Shown ❌, not failing.
+ * Budgets missed by this version, accepted by the owner: shown ❌, not
+ * failing. None now: the bursts at 5 ms (accepted for 0.10.1) are judged
+ * again, as the core stops a search as soon as a later one comes and the
+ * launcher asks every key at once.
  */
-export const KNOWN_MISSES = {
-  'Burst "safari", keys 5 ms apart: last key': "0.10.1",
-  'Burst "weather tokyo", keys 5 ms apart: last key': "0.10.1",
-};
+export const KNOWN_MISSES = {};
 
 /**
  * How much slower than a later key (the second letter) a first letter's own

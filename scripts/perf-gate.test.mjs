@@ -55,12 +55,9 @@ test("a budget missed fails", () => {
   assert.deepEqual(failed([run({ afterOneShow: { memoryMB60s: 45 } })], {}).includes("Memory 60 s after one show"), true);
 });
 
-test("the bursts at 5 ms are a known miss: shown missed, not failing", () => {
-  const judged = judge(combine([measures(run({ bursts: { "safari 5 ms": [90] } }))]), {});
-  const burst = judged.find((m) => m.name === 'Burst "safari", keys 5 ms apart: last key');
-  assert.equal(burst.missed, true);
-  assert.equal(burst.known, KNOWN_MISSES[burst.name]);
-  assert.equal(burst.ok, true);
+test("the bursts are judged: a last key over 1.5× a single key fails", () => {
+  assert.deepEqual(KNOWN_MISSES, {});
+  assert.deepEqual(failed([run({ bursts: { "safari 5 ms": [90] } })], {}), ['Burst "safari", keys 5 ms apart: last key']);
   assert.deepEqual(failed([run({ bursts: { "safari 80 ms": [90] } })], {}), ['Burst "safari", keys 80 ms apart: last key']);
 });
 
