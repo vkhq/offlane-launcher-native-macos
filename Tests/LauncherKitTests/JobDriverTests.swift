@@ -4,7 +4,8 @@ import Testing
 @testable import LauncherKit
 
 /// The runs started from the panel, through the driver and a fake core:
-/// a run that starts one gives its card the keys; the core's list of runs
+/// a run that starts one leaves the keys in the field, its card taking
+/// none, so one ↵ after it never presses a card's button; the core's list of runs
 /// is the cards', the bar saying how far those under way are; a card's
 /// button is asked of the core and what it says carried out; ⌘. cancels
 /// the run under way; Just Finished is asked for again as runs end; the
@@ -21,7 +22,7 @@ struct JobDriverTests {
             progress: progress)
     }
 
-    @Test func aRunsCardTakesTheKeysAndItsButtonsAskTheCore() async throws {
+    @Test func aRunsCardTakesNoKeysAndItsButtonsAskTheCore() async throws {
         let wav = Item(id: "held:h1:convert-audio:mp3", source: "held", title: "Convert to MP3", actions: ["run"])
         let rig = await DriverRig(FakeScenario(
             name: "jobs",
@@ -37,21 +38,31 @@ struct JobDriverTests {
         rig.type("mp3")
         await rig.until("the row") { rig.titles == ["Convert to MP3"] }
         rig.driver.key(.enter(command: false))
-        await rig.until("its card has the keys") { rig.driver.cardFocus == JobCards.Focus(job: "j5") }
+        await rig.until("run") { await rig.requests(Contract.Methods.Run.name).count == 1 }
 
         await rig.core.publish(.jobs([Self.job("j5", .running, progress: 40)]))
         await rig.until("the card") { rig.driver.jobs.count == 1 }
+        // The keys stay in the field: the bar names the row's action.
+        #expect(rig.driver.cardFocus == nil)
         #expect(rig.last.footer?.details == "1 running · 40%")
         #expect(said == ["Started: Converting job5.wav"])
         #expect(rig.driver.cancelRun())
         await rig.until("the question") { rig.last.footer?.said?.hasPrefix("Cancel Converting") == true }
 
-        // It ends: the keys stay on its card, on its new main button.
+        // ↑ from the first row: the card's main button, and the bar names
+        // it in place of the row's actions.
+        #expect(rig.driver.focusCards())
+        #expect(rig.driver.cardFocus == JobCards.Focus(job: "j5"))
+        #expect(rig.last.footer?.entries == [FooterShown.Entry(label: "Run in Background", keys: ["↵"])])
         rig.driver.moveOnCards(.right)
         #expect(rig.driver.cardFocus?.button == 1)
+        #expect(rig.last.footer?.entries == [FooterShown.Entry(label: "Cancel", keys: ["↵"])])
+        // It ends: Cancel, which had the keys, goes; they go to the field,
+        // never on to its new main button.
         await rig.core.publish(.jobs([Self.job("j5", .done, made: 1)]))
         await rig.until("ended") { rig.driver.jobs.first?.state == .done }
-        #expect(rig.driver.cardFocus == JobCards.Focus(job: "j5"))
+        #expect(rig.driver.cardFocus == nil)
+        #expect(rig.last.footer?.entries.first?.label != "Show in Finder")
         #expect(JobCards.actions(rig.driver.jobs[0]).map { JobCards.title($0) } == ["Show in Finder", "Open", "Dismiss"])
         #expect(said.last == "Converted job5.mp3")
         #expect(!rig.driver.cancelRun(), "nothing under way")
@@ -61,10 +72,81 @@ struct JobDriverTests {
         #expect(asked.last == ["id": "j5", "action": "reveal"])
 
         // ↑ off the card: the field. Hidden, the cards go.
+        #expect(rig.driver.focusCards())
         rig.driver.moveOnCards(.up)
         #expect(rig.driver.cardFocus == nil)
         rig.driver.hidden()
         #expect(rig.driver.jobs.isEmpty)
+        await rig.close()
+    }
+
+    /// Try Again on a failed card, pressed from it: the new run's card
+    /// takes no keys, and as Try Again goes with the card's change the keys
+    /// go to the field, so one ↵ after it runs the selected row.
+    @Test func tryAgainLeavesTheKeysWhereTheyWere() async throws {
+        let rig = await DriverRig(FakeScenario(
+            name: "retry",
+            searches: ["": .init(sections: [ResultSection(heading: "Suggestions", items: [Item(
+                id: "app:Safari", source: "app", title: "Safari", actions: ["open"])])])],
+            runs: ["job j5 retry": [["value": ["job": "j6"], "effects": []]]]))
+        rig.driver.showing()
+        await rig.until("the rows") { rig.titles == ["Safari"] }
+        var failed = Self.job("j5", .failed)
+        failed.retry = true
+        await rig.core.publish(.jobs([failed]))
+        await rig.until("the card") { rig.driver.jobs.count == 1 }
+        #expect(rig.driver.cardFocus == nil)
+        #expect(rig.driver.focusCards())
+        #expect(rig.last.footer?.entries == [FooterShown.Entry(label: "Try Again", keys: ["↵"])])
+        #expect(rig.driver.pressCard())
+        await rig.until("asked") { await rig.requests(Contract.Methods.JobAction.name).last == ["id": "j5", "action": "retry"] }
+        // The run tried again: a new card; the keys are not moved to it.
+        await rig.core.publish(.jobs([Self.job("j6", .running), failed]))
+        await rig.until("its card") { rig.driver.jobs.count == 2 }
+        #expect(rig.driver.cardFocus == JobCards.Focus(job: "j5"))
+        // The failed card goes: the keys go to the field.
+        await rig.core.publish(.jobs([Self.job("j6", .running)]))
+        await rig.until("gone") { rig.driver.jobs.count == 1 }
+        #expect(rig.driver.cardFocus == nil)
+        #expect(!rig.driver.pressCard(), "↵ is the row's")
+        #expect(rig.last.footer?.entries.contains { $0.label == "Run in Background" } != true)
+        // It ends: no card takes the keys by itself.
+        await rig.core.publish(.jobs([Self.job("j6", .done, made: 1)]))
+        await rig.until("ended") { rig.driver.jobs.first?.state == .done }
+        #expect(rig.driver.cardFocus == nil)
+        await rig.close()
+    }
+
+    /// Why the list is placed, through the driver: from its top as it
+    /// shows, as a run's card comes, and as the field is cleared; as a
+    /// move for keys and for typing.
+    @Test func theListIsPlacedByWhy() async throws {
+        let rows = (0..<8).map { Item(id: "app:\($0)", source: "app", title: "App \($0)", actions: ["open"]) }
+        let rig = await DriverRig(FakeScenario(
+            name: "placing",
+            searches: [
+                "": .init(sections: [ResultSection(heading: "Suggestions", items: rows)]),
+                "a": .init(sections: [ResultSection(heading: "Applications", items: rows)]),
+            ]))
+        rig.driver.showing()
+        await rig.until("the rows") { rig.titles.count == 8 }
+        #expect(rig.driver.placeList(), "it shows: from its top")
+        rig.driver.key(.move(1))
+        rig.driver.key(.move(1))
+        #expect(!rig.driver.placeList(), "a key: as a move")
+        rig.driver.key(.move(-1))
+        rig.driver.key(.move(-1))
+        #expect(!rig.driver.placeList(), "back onto the starting row: as a move")
+        // A run's card comes.
+        await rig.core.publish(.jobs([Self.job("j5", .running)]))
+        await rig.until("the card") { rig.driver.jobs.count == 1 }
+        #expect(rig.driver.placeList(), "a card: from its top")
+        rig.type("a")
+        await rig.until("typed") { rig.last.query == "a" && rig.titles.first == "App 0" }
+        #expect(!rig.driver.placeList(), "typed: as a move")
+        rig.driver.edited("")
+        await rig.until("cleared") { rig.last.query.isEmpty }
+        #expect(rig.driver.placeList(), "the field cleared: from its top")
         await rig.close()
     }
 

@@ -138,10 +138,15 @@ final class ResultsModel {
         rewindow(whole: true)
     }
 
-    /// What the core and the keys made of it now: the scroll kept where it
-    /// was (at the top when the first row is selected, so its heading
-    /// shows), the selected row brought into sight.
-    func update(_ new: ResultsShown) {
+    /// What the core and the keys made of it now. `fromTop` (the search's
+    /// list, as `ListPlace` says why it is placed): at its top, its first
+    /// heading whole, the selected row left where it is even out of sight;
+    /// or else scrolled just far enough to show the selected row, its
+    /// heading too when it is a section's first, never stopping with a
+    /// heading cut at the top. Nil (a view's list): the scroll kept where
+    /// it was, at the top when the first row is selected, the selected row
+    /// brought into sight.
+    func update(_ new: ResultsShown, fromTop: Bool? = nil) {
         // The same as was handed on last (a show's suggestions as they were
         // drawn at the hide, the panel told of something else): nothing to
         // draw, nothing for SwiftUI to compare.
@@ -150,8 +155,12 @@ final class ResultsModel {
         defer { ListSignposts.end("answer", signpost, "window \(window.rows.count)") }
         let fresh = new.rows.map(\.id) != drawn.rows.map(\.id)
         set(new)
-        if new.selected == 0 { offset = 0 }
-        keepSelectedInView(force: new.selected == 0)
+        if let fromTop {
+            place(fromTop: fromTop)
+        } else {
+            if new.selected == 0 { offset = 0 }
+            keepSelectedInView(force: new.selected == 0)
+        }
         // The same rows: the window stays while it covers what shows.
         if fresh { inSightFirst() } else if windowWhole { followScroll() } else { rewindow(whole: false) }
         if speaking { sayRow() }
@@ -372,6 +381,17 @@ final class ResultsModel {
         scrollAsk = ScrollAsk(top: top, count: scrollAsk.count + 1)
         // Built before the scroll view gets there.
         if windowWhole { followScroll() } else { rewindow(whole: false) }
+    }
+
+    /// The search's list placed (`ListPlace.place`): from its top, or the
+    /// least scroll that shows the selected row. The scroll view is told
+    /// only when that is somewhere else, or from the top.
+    private func place(fromTop: Bool) {
+        let frame = ListPlace.Frame(
+            geometry: geometry, selected: drawn.selected, top: offset, height: Double(viewport),
+            content: Double(contentHeight), below: PanelLayout.covered)
+        let next = ListPlace.place(frame, fromTop: fromTop)
+        if fromTop || next != offset { ask(next) }
     }
 
     /// Brings the selected row into sight the least distance; with `force`

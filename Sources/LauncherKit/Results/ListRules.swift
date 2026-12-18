@@ -138,6 +138,13 @@ public struct ListGeometry: Equatable, Sendable {
     public let rows: [ClosedRange<Double>]
     /// The list's height, its bottom padding included.
     public let height: Double
+    /// Each section's heading, top to bottom.
+    public let headings: [ClosedRange<Double>]
+    /// For each row, by its index, its section's heading, by its index in
+    /// `headings`, if its section has one.
+    public let headingOf: [Int?]
+    /// For each row, by its index, whether it is its section's first.
+    public let firsts: [Bool]
 
     public init(
         sections: [ResultSection], heading: Double, row: Double, answerRow: Double, cardRow: Double? = nil,
@@ -145,16 +152,29 @@ public struct ListGeometry: Equatable, Sendable {
     ) {
         var y = topPadding
         var rows: [ClosedRange<Double>] = []
+        var headings: [ClosedRange<Double>] = []
+        var headingOf: [Int?] = []
+        var firsts: [Bool] = []
         for section in sections where !section.items.isEmpty {
             // A section without a heading has no band for it.
-            if !section.heading.isEmpty { y += heading }
-            for item in section.items {
+            var at: Int?
+            if !section.heading.isEmpty {
+                at = headings.count
+                headings.append(y...(y + heading))
+                y += heading
+            }
+            for (index, item) in section.items.enumerated() {
                 let h = RowLook.height(of: item, row: row, answerRow: answerRow, cardRow: cardRow ?? answerRow)
                 rows.append(y...(y + h))
+                headingOf.append(at)
+                firsts.append(index == 0)
                 y += h
             }
         }
         self.rows = rows
+        self.headings = headings
+        self.headingOf = headingOf
+        self.firsts = firsts
         height = rows.isEmpty ? 0 : y + bottomPadding
     }
 }

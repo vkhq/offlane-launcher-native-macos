@@ -60,7 +60,8 @@ final class SnapshotTests: XCTestCase {
     func launcher(
         _ name: String, keptOpen: Bool = false, away: Bool = false, looks: [Snapshot.Look] = SnapshotTests.looks,
         isKey: Bool = true, variant: String? = nil, focused: Bool = false,
-        prepare: (PanelState) throws -> Void = { _ in }, prepareField: (KeyField) -> Void = { _ in }
+        prepare: (PanelState) throws -> Void = { _ in }, prepareField: (KeyField) -> Void = { _ in },
+        after: (ResultsShown) throws -> ResultsShown = { $0 }
     ) async throws {
         let shot = try Self.shot(name)
         let recorded = try XCTUnwrap(shot.shown, "\(name): no `shown` recorded for this state")
@@ -83,6 +84,9 @@ final class SnapshotTests: XCTestCase {
         var drawn = results.shown
         drawn.actions = played.actions
         XCTAssertEqual(drawn, recorded, "\(name): what the fake core served isn't what the state recorded")
+        // What the panel makes of it then (the bar naming a card's button).
+        let changed = try after(rows)
+        if changed != rows { results.restore(changed) }
         let view = PanelView(field: field, state: state, results: results)
         for look in looks {
             let golden = [name, isKey ? nil : "inactive", variant].compactMap { $0 }.joined(separator: "-")
@@ -218,14 +222,22 @@ final class SnapshotTests: XCTestCase {
     /// 40%, Run in Background and Cancel), one just finished (its tick,
     /// Show in Finder, Open, Dismiss), as JobCards.tsx draws them under the
     /// field; the bar says how far those under way are. Then with the keys
-    /// on the finished card's Open.
+    /// moved to the finished card's Open: its ring, and the bar naming it
+    /// (Open ↵) in place of the row's actions (Footer.tsx's `card`).
     func testRunsCards() async throws {
         let fixture = try ViewSnapshotTests.fixture("57-jobs")
         let jobs: [Contract.QuickJob] = try XCTUnwrap(fixture["jobs"]).decode()
         try await launcher("57-jobs", prepare: { $0.jobs = jobs })
+        let focus = JobCards.Focus(job: jobs[1].id, button: 1)
         try await launcher("57-jobs", variant: "keys", prepare: {
             $0.jobs = jobs
-            $0.cardFocus = JobCards.Focus(job: jobs[1].id, button: 1)
+            $0.cardFocus = focus
+        }, after: { shown in
+            var named = shown
+            let entry = try XCTUnwrap(JobCards.footerEntry(focus, in: jobs))
+            XCTAssertEqual(entry.label, "Open")
+            named.footer = FooterShown(said: shown.footer?.said, entries: [entry], details: shown.footer?.details)
+            return named
         })
     }
     /// Alias capsules.

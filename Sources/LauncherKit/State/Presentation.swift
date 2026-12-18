@@ -105,7 +105,7 @@ public struct Presentation: Sendable, Equatable {
         self.rows = rows
         self.tabHolds = tabHolds
         if let first, !selection.pressed, let at = rows.firstIndex(where: { $0.id == first }) {
-            selection.select(at, in: rows)
+            selection.start(at: at, in: rows)
         }
     }
 
@@ -286,13 +286,22 @@ public struct Presentation: Sendable, Equatable {
         selection.select(index, in: rows)
     }
 
+    /// The launcher keeps the row at `index` selected as fresh rows come
+    /// (not a move of the person's).
+    public mutating func keep(at index: Int) {
+        selection.start(at: index, in: rows)
+    }
+
+    /// The list was placed for the person's last move.
+    public mutating func listPlaced() { selection.placed() }
+
     /// Takes over a state drawn as recorded (fixture mode): its text and
     /// rows, and its selection as chosen.
     public mutating func adopt(query: String, rows: [Item], selected: Int) {
         self.query = query
         self.rows = rows
         tabHolds = []
-        selection.select(selected, in: rows)
+        selection.start(at: selected, in: rows)
     }
 
     /// ⌘ came up.

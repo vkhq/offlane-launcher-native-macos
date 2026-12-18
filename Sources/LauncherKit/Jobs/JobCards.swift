@@ -109,13 +109,34 @@ public enum JobCards {
         }
     }
 
-    /// The keys stay on a card as its buttons change (it ended): on its
-    /// new main one when its first button is another now; nowhere when it
-    /// went.
+    /// The keys as a card's buttons change: they stay on the button they
+    /// are on while the card still has it (wherever it moved to among
+    /// them); as that button goes (the run ended, started over or was
+    /// tried again, or the card went) they go to the search field (nil),
+    /// never on to its new main button, where one ↵ after a run would
+    /// press Copy.
     public static func kept(_ focus: Focus?, was: [Job], now jobs: [Job]) -> Focus? {
+        guard let focus, let job = jobs.first(where: { $0.id == focus.job }),
+              let before = was.first(where: { $0.id == focus.job }).map(actions),
+              before.indices.contains(focus.button)
+        else { return nil }
+        return actions(job).firstIndex(of: before[focus.button]).map { Focus(job: focus.job, button: $0) }
+    }
+
+    /// Whether the cards' stack goes back to its top as its cards change
+    /// from `before` to `now`: as a new card comes, unless the keys are in
+    /// the stack, so the button with them stays in sight (`stackToTop`).
+    public static func stackToTop(before: Set<String>, now: [String], keysIn: Bool) -> Bool {
+        !keysIn && now.contains { !before.contains($0) }
+    }
+
+    /// What the bar says while the keys are on a card's button: what ↵
+    /// does there, in place of the selected row's actions; nil while no
+    /// button has them.
+    public static func footerEntry(_ focus: Focus?, in jobs: [Job]) -> FooterShown.Entry? {
         guard let focus, let job = jobs.first(where: { $0.id == focus.job }) else { return nil }
-        let before = was.first { $0.id == focus.job }.map(actions)
-        let after = actions(job)
-        return before?.first == after.first && focus.button < after.count ? focus : Focus(job: focus.job)
+        let all = actions(job)
+        guard all.indices.contains(focus.button) else { return nil }
+        return FooterShown.Entry(label: title(all[focus.button]), keys: ["↵"])
     }
 }

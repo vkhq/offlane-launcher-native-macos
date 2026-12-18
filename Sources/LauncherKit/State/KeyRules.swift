@@ -226,6 +226,19 @@ public struct Selection: Sendable, Equatable {
     public private(set) var chosen: String?
     /// A key was pressed this show.
     public private(set) var pressed = false
+    /// No row is chosen by the person (a key or the pointer) since the text
+    /// last changed or the panel showed: the selection is the starting row.
+    public private(set) var free = true
+    /// The row the person last moved the selection to, by a key or the
+    /// pointer, until the list is placed for it (`ListPlace`); its id, or
+    /// nil for no row.
+    public private(set) var movedTo: Moved?
+
+    /// A move of the person's, to a row (`id`) or to none.
+    public struct Moved: Sendable, Equatable {
+        public let id: String?
+        public init(id: String?) { self.id = id }
+    }
 
     public init() {}
 
@@ -243,13 +256,29 @@ public struct Selection: Sendable, Equatable {
         if chosen == nil, rows.indices.contains(index(in: rows)) { chosen = rows[index(in: rows)].id }
     }
 
-    /// The row at `index` is selected (↑/↓, the pointer).
+    /// The row at `index` is selected (↑/↓, the pointer): the person
+    /// moved it there.
     public mutating func select(_ index: Int, in rows: [Item]) {
+        chosen = rows.indices.contains(index) ? rows[index].id : nil
+        free = false
+        movedTo = Moved(id: chosen)
+    }
+
+    /// The row at `index` is selected by the launcher, not by the person:
+    /// the core's starting row, or the row kept as fresh rows come. The
+    /// selection stays free as it was.
+    public mutating func start(at index: Int, in rows: [Item]) {
         chosen = rows.indices.contains(index) ? rows[index].id : nil
     }
 
     /// New text: the first row of what it finds is selected.
-    public mutating func toFirst() { chosen = nil }
+    public mutating func toFirst() {
+        chosen = nil
+        free = true
+    }
+
+    /// The list was placed for the move the person made: it is let go of.
+    public mutating func placed() { movedTo = nil }
 
     /// The panel hid.
     public mutating func reset() { self = Selection() }

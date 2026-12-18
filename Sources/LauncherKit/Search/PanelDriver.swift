@@ -163,7 +163,9 @@ public final class PanelDriver {
         let found = answer
         let selected = presentation.selectedItem
         var footer: FooterShown?
-        let entries = selected.flatMap { found?.footers[$0.id] } ?? []
+        // The keys on a card's button: the bar names what ↵ does there.
+        let card = JobCards.footerEntry(cardFocus, in: jobs)
+        let entries = card.map { [$0] } ?? selected.flatMap { found?.footers[$0.id] } ?? []
         let said = note.flatMap { now() < $0.until ? $0.text : nil }
         // Runs under way, said at the left when there is no note.
         let details = JobCards.runningSummary(jobs)
@@ -175,6 +177,27 @@ public final class PanelDriver {
             numbers: presentation.numbers, aliases: found?.aliases ?? [:], notes: found?.notes ?? [],
             footer: footer, access: access, accessFocus: accessFocus)
     }
+
+    /// Why the list is placed now (`ListPlace.Why`): the cards and what is
+    /// held above it, its rows, what is typed, which show it is, and its
+    /// selection.
+    public var placeWhy: ListPlace.Why {
+        let sections = slim ? [] : answer?.sections ?? []
+        return ListPlace.Why(
+            shown: ListPlace.shownKey(cards: jobs.count, held: held?.id), rows: ListPlace.rowsKey(sections),
+            query: presentation.query, opened: showTurn, selected: presentation.selected,
+            selectedId: presentation.selectedItem?.id, free: presentation.selection.free)
+    }
+
+    /// How the list is placed now, as what it is placed for changed:
+    /// whether from its top (else just far enough to show the selected
+    /// row). The person's last move is let go of once taken.
+    public func placeList() -> Bool {
+        if listPlace.take(placeWhy, movedTo: presentation.selection.movedTo) { presentation.listPlaced() }
+        return listPlace.isFromTop
+    }
+
+    private var listPlace = ListPlace()
 
     /// The view that asks for access to files, as the core's answer for
     /// what is typed has it (only in the files view, until the person
@@ -354,8 +377,8 @@ public final class PanelDriver {
         search.take(event: topic, data: data)
     }
 
-    /// The runs as the core has them now: the keys stay on a card that is
-    /// still there (on its new main button if it ended).
+    /// The runs as the core has them now: the keys stay on a card's button
+    /// while it is there; as it goes, they go to the field.
     public func take(jobs new: [Contract.QuickJob]) {
         let was = jobs
         jobs = new
@@ -365,11 +388,25 @@ public final class PanelDriver {
         changed()
     }
 
-    /// The keys go to a card's button (nil: back to the field).
+    /// The keys go to a card's button (nil: back to the field), moved
+    /// there by the person: no card takes them by itself.
     public func focusCard(_ focus: JobCards.Focus?) {
         guard focus != cardFocus else { return }
         cardFocus = focus.flatMap { f in jobs.contains { $0.id == f.job } ? f : nil }
         onJobs()
+        // The bar names what ↵ does with them.
+        changed()
+    }
+
+    /// ↵ or Space on the card's button that has the keys, or a click on
+    /// the bar's entry for it: the core does it. True if a button has them.
+    @discardableResult
+    public func pressCard() -> Bool {
+        guard let focus = cardFocus else { return false }
+        guard let job = jobs.first(where: { $0.id == focus.job }) else { return true }
+        let actions = JobCards.actions(job)
+        if actions.indices.contains(focus.button) { jobAction(job.id, actions[focus.button]) }
+        return true
     }
 
     /// ↑ from the field's first row: the first card's main button, if any.
@@ -389,8 +426,9 @@ public final class PanelDriver {
 
     /// One of a card's buttons, or ↵ on it: the core does it
     /// (`launcher.jobAction`) and says what to carry out; a question
-    /// ("Cancel …? ⌘. again") is the bar's note; a run tried again has a
-    /// new card, which takes the keys.
+    /// ("Cancel …? ⌘. again") is the bar's note. A run tried again has a
+    /// new card, which takes no keys: they stay where they were, so one ↵
+    /// after it never presses its button.
     public func jobAction(_ id: String, _ action: Contract.QuickJobAction) {
         let core = core
         let turn = showTurn
@@ -401,7 +439,6 @@ public final class PanelDriver {
                 guard let self else { return }
                 if turn == self.showTurn {
                     if let ask = answer.value.ask { self.say(ask) }
-                    if let job = answer.value.job { self.cardFocus = JobCards.Focus(job: job); self.onJobs() }
                 }
                 _ = await self.carryOut(answer.effects, turn: turn)
             } catch {
@@ -527,7 +564,7 @@ public final class PanelDriver {
             if first == nil, drawsResting, let kept = presentation.selectedItem,
                let at = rows.firstIndex(where: { $0.id == kept.id }) {
                 presentation.rowsArrived(rows, tabHolds: holds)
-                presentation.pointed(at: at)
+                presentation.keep(at: at)
             } else {
                 presentation.rowsArrived(rows, tabHolds: holds, first: first)
             }
@@ -633,6 +670,12 @@ public final class PanelDriver {
     /// again (the core's search answers for what is held).
     private func hold(_ state: Contract.HeldState?) {
         guard state != held else { return }
+        // Handed over anew: the keys go to the search field, a card's
+        // button included, so one ↵ runs the selected row for it.
+        if let state, state.id != held?.id, cardFocus != nil {
+            cardFocus = nil
+            onJobs()
+        }
         held = state
         onHeld(state)
         forgetResting()
@@ -1021,9 +1064,12 @@ public final class PanelDriver {
                 } else if presentation.panel {
                     if asks { onActions(.confirming(action)) } else if !done.hide { closeActions() }
                 }
-                // A run started under the field: its card takes the keys.
-                if let job = done.job {
-                    cardFocus = JobCards.Focus(job: job)
+                // After a run the keys are in the search field, a run's new
+                // card taking none: one ↵ there runs the selected row, never
+                // presses the card's button. They go to the cards only as
+                // the person moves there (↑ from the first row).
+                if cardFocus != nil {
+                    cardFocus = nil
                     onJobs()
                 }
                 if let toast = done.toast, !done.hide { say(toast) } else { changed() }

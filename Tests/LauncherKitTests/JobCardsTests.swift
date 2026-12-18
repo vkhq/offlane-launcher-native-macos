@@ -65,12 +65,39 @@ struct JobCardsTests {
         #expect(JobCards.move(.down, from: first, in: jobs) == JobCards.Focus(job: "b"))
         #expect(JobCards.move(.up, from: first, in: jobs) == nil, "back to the field")
         #expect(JobCards.move(.down, from: JobCards.Focus(job: "b"), in: jobs) == nil)
-        // It ends: its buttons change, the keys go to its new main one.
+        // It ends: the button with the keys (Cancel) goes, and the keys go
+        // to the field, never on to its new main button (one ↵ after a run
+        // would press Copy).
         var ended = running
         ended.state = .done
         ended.made = 1
-        #expect(JobCards.kept(JobCards.Focus(job: "a", button: 1), was: [running], now: [ended]) == first)
+        #expect(JobCards.kept(JobCards.Focus(job: "a", button: 1), was: [running], now: [ended]) == nil)
+        #expect(JobCards.kept(first, was: [running], now: [ended]) == nil)
         #expect(JobCards.kept(JobCards.Focus(job: "b", button: 2), was: jobs, now: jobs)?.button == 2)
         #expect(JobCards.kept(first, was: jobs, now: [done]) == nil, "gone")
+        // Its buttons change round the one with the keys: they stay on it.
+        var again = done
+        again.retry = true
+        // [Show in Finder, Open, Dismiss] → [Show in Finder, Open, Try Again, Dismiss]
+        #expect(JobCards.kept(JobCards.Focus(job: "b", button: 2), was: [done], now: [again]) == JobCards.Focus(job: "b", button: 3))
+        // Try Again with the keys goes once pressed: to the field.
+        #expect(JobCards.kept(JobCards.Focus(job: "b", button: 2), was: [again], now: [done]) == nil)
+    }
+
+    @Test func theStackGoesBackToItsTopAsANewCardComesUnlessTheKeysAreInIt() {
+        #expect(JobCards.stackToTop(before: ["a"], now: ["b", "a"], keysIn: false))
+        #expect(!JobCards.stackToTop(before: ["a"], now: ["b", "a"], keysIn: true))
+        #expect(!JobCards.stackToTop(before: ["a", "b"], now: ["a"], keysIn: false), "one went")
+        #expect(!JobCards.stackToTop(before: ["a"], now: ["a"], keysIn: false))
+    }
+
+    @Test func theBarNamesTheCardsButtonWithTheKeys() {
+        let running = Contract.QuickJob(
+            id: "a", toolId: "t", label: "x", title: "Converting x", detail: "", state: .running, made: 0)
+        #expect(JobCards.footerEntry(nil, in: [running]) == nil)
+        #expect(JobCards.footerEntry(JobCards.Focus(job: "a", button: 1), in: [running])
+            == FooterShown.Entry(label: "Cancel", keys: ["↵"]))
+        #expect(JobCards.footerEntry(JobCards.Focus(job: "a", button: 5), in: [running]) == nil)
+        #expect(JobCards.footerEntry(JobCards.Focus(job: "z"), in: [running]) == nil)
     }
 }

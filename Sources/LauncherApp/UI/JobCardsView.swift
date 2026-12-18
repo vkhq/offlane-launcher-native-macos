@@ -8,29 +8,49 @@ import SwiftUI
 /// picture of how it stands, its title and line, its buttons (the first
 /// being what ↵ does, on the bar's grey), and under one running how far it
 /// is. Past 176 pt they scroll. The keys stay in the field: the button
-/// they are on (`focus`) is drawn as the Electron launcher's focused one.
+/// they are on (`focus`), only as the person moved them there, is drawn as
+/// the Electron launcher's focused one, with its ring.
 struct JobCardsView: View {
     let jobs: [Contract.QuickJob]
     let focus: JobCards.Focus?
     let onAction: (String, Contract.QuickJobAction) -> Void
 
     var body: some View {
-        ScrollView(.vertical) {
-            VStack(spacing: Look.jobsGap) {
-                ForEach(Array(jobs.enumerated()), id: \.element.id) { index, job in
-                    JobCardView(
-                        job: job, index: index, focused: focus?.job == job.id ? focus?.button : nil,
-                        onAction: { onAction(job.id, $0) })
+        ScrollViewReader { scroller in
+            ScrollView(.vertical) {
+                VStack(spacing: Look.jobsGap) {
+                    ForEach(Array(jobs.enumerated()), id: \.element.id) { index, job in
+                        JobCardView(
+                            job: job, index: index, focused: focus?.job == job.id ? focus?.button : nil,
+                            onAction: { onAction(job.id, $0) })
+                    }
                 }
+                .padding(.horizontal, Look.jobsSide)
+                .padding(.bottom, Look.jobsBottom)
             }
-            .padding(.horizontal, Look.jobsSide)
-            .padding(.bottom, Look.jobsBottom)
+            // The card with the keys is kept in sight; as the keys leave
+            // the stack it goes back to its top, where the newest card is,
+            // not left wherever ↓ took them.
+            .onChange(of: focus) { _, now in
+                if let job = now?.job { scroller.scrollTo(job) } else { toTop(scroller) }
+            }
+            // A new card brings it back to its top too, unless the keys are
+            // in it: the button with them stays in sight.
+            .onChange(of: jobs.map(\.id)) { before, now in
+                if JobCards.stackToTop(before: Set(before), now: now, keysIn: focus != nil) { toTop(scroller) }
+            }
         }
         .scrollIndicators(.never)
         .frame(maxHeight: Look.jobsMax)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Jobs")
+    }
+}
+
+extension JobCardsView {
+    private func toTop(_ scroller: ScrollViewProxy) {
+        if let first = jobs.first?.id { scroller.scrollTo(first, anchor: .top) }
     }
 }
 

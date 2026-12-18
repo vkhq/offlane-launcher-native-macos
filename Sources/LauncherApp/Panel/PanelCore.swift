@@ -128,7 +128,7 @@ final class PanelCore {
         }
         driver.onChange = { [weak self] shown in
             guard let self else { return }
-            panel.results.update(shown)
+            panel.results.update(shown, fromTop: driver.placeList())
             // While the suggestions show (nothing typed), a results row
             // is drawn once off screen, so a first letter's rows find
             // their fonts and layers ready.
@@ -236,6 +236,8 @@ final class PanelCore {
             driver.key(.command("k", shift: false))
         }
         panel.onFooterKey = { key in
+            // The keys on a card's button: the bar's ↵ presses it.
+            if key == .enter(command: false), driver.pressCard() { return }
             guard driver.takes(key) else { return }
             driver.key(key)
         }
@@ -853,7 +855,7 @@ final class PanelCore {
             if !event.isARepeat { driver.cancelRun() }
             return true
         }
-        guard let focus = driver.cardFocus else { return false }
+        guard driver.cardFocus != nil else { return false }
         let plain = others.isEmpty
         switch event.keyCode {
         case 123 where plain: driver.moveOnCards(.left)
@@ -862,9 +864,7 @@ final class PanelCore {
         case 125 where plain: driver.moveOnCards(.down)
         case 36 where plain, 76 where plain, 49 where plain:
             // Held down, ↵ isn't meant for what its buttons have become.
-            guard !event.isARepeat, let job = driver.jobs.first(where: { $0.id == focus.job }) else { return true }
-            let actions = JobCards.actions(job)
-            if actions.indices.contains(focus.button) { driver.jobAction(job.id, actions[focus.button]) }
+            if !event.isARepeat { driver.pressCard() }
         case 53 where plain:
             driver.focusCard(nil)
         default:
