@@ -185,7 +185,7 @@ struct LauncherTraceTests {
         rig.loop.search("s")
         await rig.until("s written", seconds: 15) { rig.loop.trace?.open?.reached[.toSocket] != nil }
         rig.loop.search("sa")
-        // "sa" waits for s's answer at most the hold, then is asked.
+        // "sa" is asked at once, in place of "s".
         await rig.until("s's line") { rig.lines.count == 1 }
         #expect(rig.lines.first?.contains(#""id":"1a2b3c4d","q":"s","#) == true)
         #expect(rig.lines.first?.hasSuffix(#""ms":{"toSocket":0.0}}"#) == true)

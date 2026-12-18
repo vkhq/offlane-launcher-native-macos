@@ -81,24 +81,6 @@ public final class SearchLoop {
     /// When the key that changes the text next went down (epoch ms), for
     /// the trace; taken by the next search.
     public var keyAt: Double?
-    /// The search written whose first answer hasn't come, and when it was
-    /// asked (ms, `now`).
-    private var flying: (seq: Int, since: Double)?
-    /// Whether the latest text waits for the search under way: keys
-    /// typed faster than the core answers don't pile a search each up in
-    /// it, every one waiting behind the last. The latest text is asked
-    /// once that answer comes, or `holdMs` after it was asked (it is then
-    /// cancelled, the core told), whichever is first. `heldAt`: its key's
-    /// time, for the trace.
-    private var held = false
-    private var heldAt: Double?
-    private var holdTimer: Task<Void, Never>?
-    /// How long a search under way holds the next one at most: about a
-    /// search's time in the core, so a slow one (a first letter's) is
-    /// cancelled rather than waited for.
-    public var holdMs = 40.0
-    /// Milliseconds on a clock that only goes forward.
-    public var now: () -> Double = { ProcessInfo.processInfo.systemUptime * 1000 }
 
     public init(core: any CoreCaller) {
         self.core = core
@@ -110,45 +92,28 @@ public final class SearchLoop {
         }
     }
 
-    /// The field's text changed: the core is asked for it, at once or
-    /// once the search under way has its answer (`held`). The request is
-    /// written, and its answer read and decoded, off the main actor (in the
-    /// order asked), so neither waits for the main thread; only the answer
-    /// handed on does.
+    /// The field's text changed: the core is asked for it at once, in
+    /// place of the search under way, which is cancelled (the core told; it
+    /// also stops a search as soon as a later one from this connection
+    /// comes, and answers it `superseded`). The request is written, and its
+    /// answer read and decoded, off the main actor (in the order asked), so
+    /// neither waits for the main thread; only the answer handed on does.
     public func search(_ text: String) {
         seq += 1
         part = -1
         self.text = text
         let at = keyAt
         keyAt = nil
-        if let flying, now() - flying.since < holdMs {
-            held = true
-            heldAt = at
-            guard holdTimer == nil else { return }
-            let wait = flying.since + holdMs - now()
-            holdTimer = Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .milliseconds(max(1, Int(wait.rounded(.up)))))
-                guard let self, !Task.isCancelled else { return }
-                holdTimer = nil
-                sendHeld()
-            }
-            return
-        }
         send(at: at)
     }
 
     /// Asks for the latest text, in place of any search under way.
     private func send(at: Double?) {
-        held = false
-        heldAt = nil
-        holdTimer?.cancel()
-        holdTimer = nil
         let seq = seq
         let core = core
         let trace = trace
         let id = trace?.begin(text, at: at)
         let params = Contract.NativeSearchParams(text: text, seq: seq, traceId: id)
-        flying = (seq, now())
         let pending = writes.start { () async throws -> @Sendable () async throws -> SearchAnswer in
             let method = Contract.Methods.NativeSearch.self
             let sent = try await core.send(method.name, try Contract.params(params))
@@ -163,51 +128,21 @@ public final class SearchLoop {
                     throw CoreCallError.badAnswer("\(method.name): \(error)")
                 }
                 var found = SearchAnswer(wire)
+                // Stopped by the core for a later search: never drawn.
+                if found.superseded { throw CancellationError() }
                 if let trace, let id { trace.stamp(.fromSocket, id: id) }
                 // Answered for this ask, whatever seq it carries.
                 found.seq = seq
                 return found
             }
         }
-        call.ask { [weak self] in
-            do {
-                let found = try await pending.answer()
-                await self?.landed(seq)
-                return found
-            } catch {
-                await self?.landed(seq)
-                throw error
-            }
-        }
-    }
-
-    /// The search asked as `seq` has its answer (or failed): a text held
-    /// for it is asked now.
-    private func landed(_ seq: Int) {
-        guard flying?.seq == seq else { return }
-        flying = nil
-        sendHeld()
-    }
-
-    private func sendHeld() {
-        guard held else { return }
-        send(at: heldAt)
-    }
-
-    /// Nothing waits for a search under way any more.
-    private func unhold() {
-        flying = nil
-        held = false
-        heldAt = nil
-        holdTimer?.cancel()
-        holdTimer = nil
+        call.ask { try await pending.answer() }
     }
 
     /// What to show before anything is typed, as the panel shows: taken as
     /// the answer to a search for no text.
     public func showing(_ found: SearchAnswer) {
         call.stop()
-        unhold()
         seq += 1
         part = -1
         text = ""
@@ -233,7 +168,6 @@ public final class SearchLoop {
     /// The connection came back, or fell behind: the latest search is asked
     /// again.
     public func refetch() {
-        unhold()
         search(text)
     }
 
@@ -241,7 +175,6 @@ public final class SearchLoop {
     /// coming for it dropped.
     public func stop() {
         call.stop()
-        unhold()
         trace?.flush()
         seq += 1
         answered = seq
@@ -250,7 +183,7 @@ public final class SearchLoop {
     }
 
     private func take(_ found: SearchAnswer, seq: Int) {
-        guard seq == self.seq, found.part > part else { return }
+        guard seq == self.seq, found.part > part, !found.superseded else { return }
         part = found.part
         answered = seq
         onAnswer(Answer(text: text, search: found))

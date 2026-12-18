@@ -93,20 +93,19 @@ struct SearchLoopTests {
         try? await Task.sleep(for: .milliseconds(400))
         #expect(rig.answers.map(\.text) == ["saf"])
         #expect(rig.titles == ["Safari"])
-        // The keys after the first wait for its answer, then only the
-        // latest is asked; the first, slow, is cancelled after `holdMs`
-        // and the core told.
+        // Every key is asked at once; each ask before the last is
+        // cancelled, the core told.
         let sent = await rig.searchesSent()
-        #expect(sent == ["s", "saf"])
+        #expect(sent == ["s", "sa", "saf"])
         #expect(await rig.cancels() == sent.count - 1)
         #expect(rig.answers.last?.search.seq == 3)
         await rig.close()
     }
 
-    /// Keys faster than the core answers: each waits for the search under
-    /// way instead of piling up behind it in the core; once its answer
-    /// comes, only the latest text is asked.
-    @Test func aBurstAsksOnlyTheLatest() async {
+    /// Keys faster than the core answers: each is asked at once, in place
+    /// of the search under way (cancelled, the core told, which stops it
+    /// there), and only the latest text's answer is handed on.
+    @Test func aBurstAsksEveryKeyAndDrawsTheLatest() async {
         let word = "weather tokyo"
         var searches: [String: SearchAnswer] = [:]
         var delays: [String: Int] = [:]
@@ -117,19 +116,25 @@ struct SearchLoopTests {
         }
         let rig = await Rig(FakeScenario(name: "burst", searches: searches, searchDelays: delays))
         // The keys come all at once, as when the main thread was busy.
-        for end in 1...word.count { rig.loop.search(String(word.prefix(end))) }
+        let texts = (1...word.count).map { String(word.prefix($0)) }
+        for text in texts { rig.loop.search(text) }
         await rig.until("the last text's rows") { rig.answers.last?.text == word }
         try? await Task.sleep(for: .milliseconds(100))
-        let sent = await rig.searchesSent()
-        #expect(sent == ["w", word])
+        #expect(await rig.searchesSent() == texts)
         #expect(rig.answers.map(\.text) == [word])
-        // (The first is cancelled only if it took longer than the hold.)
-        #expect(await rig.cancels() <= 1)
-        // A key after a pause is asked at once.
-        try? await Task.sleep(for: .milliseconds(50))
-        rig.loop.search("w")
-        await rig.until("w's rows") { rig.answers.last?.text == "w" }
-        #expect((await rig.searchesSent()).count == sent.count + 1)
+        #expect(await rig.cancels() == texts.count - 1)
+        await rig.close()
+    }
+
+    /// A search the core stopped for a later one answers `superseded`, no
+    /// rows: never handed on, even if it is the only answer that comes.
+    @Test func aSupersededAnswerIsNeverDrawn() async {
+        let rig = await Rig(FakeScenario(
+            name: "superseded",
+            searches: ["x": SearchAnswer(sections: [], superseded: true)]))
+        rig.loop.search("x")
+        try? await Task.sleep(for: .milliseconds(150))
+        #expect(rig.answers.isEmpty)
         await rig.close()
     }
 
