@@ -21,16 +21,26 @@ struct RowPicture: View {
     /// were each a view to bring up to date.
     var body: some View {
         let face = RowFace(picture)
+        let trial = RowPictureTrial.value
         ZStack {
             // The tile's paint as a shape's fill: its gradients are in
             // Display P3, which a canvas would bring into sRGB.
-            RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
-                .fill(TileDrawing.paint(face.tile) ?? AnyShapeStyle(Color.clear))
-            RowDrawing(face: face)
-            LivePicture(picture: picture)
+            if trial != 1 {
+                RoundedRectangle(cornerRadius: Look.tileRadius, style: .continuous)
+                    .fill(TileDrawing.paint(face.tile) ?? AnyShapeStyle(Color.clear))
+            }
+            if trial != 2 { RowDrawing(face: face) }
+            if trial != 3 { LivePicture(picture: picture) }
         }
         .frame(width: Look.tile, height: Look.tile)
     }
+}
+
+/// Temporary, for timing: 0 as it is; 1 no tile paint; 2 no canvas; 3 no
+/// live picture; 4 the canvas without its appear and change handlers.
+@MainActor
+enum RowPictureTrial {
+    static var value = 0
 }
 
 /// `RowPicture`'s canvas: a tile, a line icon on its tile and an app's
@@ -68,6 +78,20 @@ struct RowDrawing: View {
         .frame(width: Look.appIcon, height: Look.appIcon)
         .padding(-inset)
         .accessibilityHidden(true)
+        .modifier(IconWatch(key: key, on: RowPictureTrial.value != 4))
+    }
+}
+
+struct IconWatch: ViewModifier {
+    let key: String?
+    let on: Bool
+
+    func body(content: Content) -> some View {
+        if on { watched(content) } else { content }
+    }
+
+    private func watched(_ content: Content) -> some View {
+        content
         .onAppear { if let key { IconStore.shared.appeared(key) } }
         .onDisappear { if let key { IconStore.shared.gone(key) } }
         .onChange(of: key) { old, new in

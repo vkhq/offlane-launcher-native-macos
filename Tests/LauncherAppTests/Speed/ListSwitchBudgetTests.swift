@@ -138,16 +138,13 @@ extension PanelCoreTests {
         }
         for _ in 0..<2 {
             lines.removeAll()
-            try await time("\"\" to s", e, s)
-            try await time("s to sa", s, sa)
-            try await time("sa to s", sa, s)
-            try await time("\"\" to z", e, z)
-            try await time("\"\" to s, the same footer", footer(e, from: s), s)
-            try await time("s, only its footer changed", footer(s, from: e), s)
+            for trial in 0...4 {
+                RowPictureTrial.value = trial
+                try await time("\"\" to s, picture trial \(trial)", e, s)
+                try await time("s to sa, picture trial \(trial)", s, sa)
+            }
+            RowPictureTrial.value = 0
             try await onePicture("\"\" to s, one picture for every row", e, s)
-            try await onePicture("s to sa, one picture for every row", s, sa)
-            try await time("\"\" to s, each row only its picture", picturesOnly(e), picturesOnly(s))
-            try await time("\"\" to s, no subtitles", noSubtitles(e), noSubtitles(s))
         }
         Self.record("the list switched from one answer's rows to another's, median of 16, the second of two passes (taking it, layout, display, commit): " + lines.joined(separator: "; "))
     }
