@@ -150,11 +150,22 @@ export function worseThan(value, base) {
   return value > base * (1 + WORSE);
 }
 
-/** Each measure judged: { ...measure, baseline, missed, known, worse, lost, ok }. */
-export function judge(list, baseline) {
-  return list.map((m) => {
+/**
+ * Each measure judged: { ...measure, baseline, missed, known, worse, lost, ok }.
+ * With `runs` (how many runs were asked), a measure taken in fewer of them
+ * is lost too: a median is never taken over fewer runs than asked. A
+ * measure the baseline has that no run took at all (a bench that stopped
+ * early) is lost as well.
+ */
+export function judge(list, baseline, runs = 0) {
+  const names = new Set(list.map((m) => m.name));
+  const absent = Object.keys(baseline ?? {})
+    .filter((name) => !names.has(name))
+    .map((name) => ({ name, value: undefined, unit: "" }));
+  return [...list, ...absent].map((m) => {
     const base = baseline?.[m.name];
-    const taken = typeof m.value === "number" && Number.isFinite(m.value);
+    const short = runs > 0 && typeof m.runs === "number" && m.runs < runs;
+    const taken = typeof m.value === "number" && Number.isFinite(m.value) && !short;
     const missed = taken && typeof m.budget === "number" ? m.value > m.budget : false;
     const known = missed ? KNOWN_MISSES[m.name] : undefined;
     const gates = gatesOnBaseline(m);
@@ -177,7 +188,8 @@ export function report(judged, notes = [], runs = 1) {
     ...judged.map((m) => {
       const mark = m.missed
         ? m.known ? `❌ budget (known miss for ${m.known})` : "❌ budget"
-        : m.worse ? "❌ worse than baseline" : m.lost ? "❌ not taken" : "✅";
+        : m.worse ? "❌ worse than baseline"
+        : m.lost ? (typeof m.value === "number" ? `❌ taken in ${m.runs} of ${runs} runs` : "❌ not taken") : "✅";
       const budget = m.describe && typeof m.budget === "number" ? m.describe(m.budget) : "";
       return `| ${m.name} | ${fmt(m.value, m.unit)} | ${budget} | ${fmt(m.baseline, m.unit)}${m.gates ? " (gates)" : ""} | ${mark} |`;
     }),
@@ -218,7 +230,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`wrote ${baselinePath} (${Object.keys(base).length} measures, medians over ${runs.length} runs)`);
   }
   const baseline = fs.existsSync(baselinePath) ? JSON.parse(fs.readFileSync(baselinePath, "utf8")) : {};
-  const judged = judge(list, baseline);
+  const judged = judge(list, baseline, runsAsked);
   const notes = runs.flatMap((r, i) => (r.notes ?? []).map((n) => (runs.length > 1 ? `run ${i + 1}: ${n}` : n)));
   const text = report(judged, notes, runs.length);
   fs.mkdirSync(path.dirname(reportPath), { recursive: true });

@@ -75,6 +75,9 @@ jobs:
         with:
           node-version: 26
 
+      - name: The gate's rules
+        run: node --test scripts/perf-gate.test.mjs
+
       - name: Bench
         id: bench
         continue-on-error: true

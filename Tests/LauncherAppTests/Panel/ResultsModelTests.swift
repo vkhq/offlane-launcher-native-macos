@@ -324,8 +324,6 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertNil(CSSColour.parse("red"))
     }
 
-    /// An icon larger than a row needs is kept small (its proportions
-    /// kept); a small one is kept as it came.
     /// At rest the store keeps the newest icons only, and any a row still
     /// shows; one let go of is asked for again when a row shows it.
     func testIconsAtRestAreFew() {
@@ -351,6 +349,8 @@ final class ResultsModelTests: XCTestCase {
         XCTAssertNotNil(store.icon(keys[extra + 1]), "within the limit now: nothing more goes")
     }
 
+    /// An icon larger than a row needs is kept small (its proportions
+    /// kept); a small one is kept as it came.
     func testLargeIconsAreKeptSmall() throws {
         func png(_ width: Int, _ height: Int) throws -> String {
             let rep = try XCTUnwrap(NSBitmapImageRep(
