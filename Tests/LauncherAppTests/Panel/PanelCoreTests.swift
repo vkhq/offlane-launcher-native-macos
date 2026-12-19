@@ -331,10 +331,27 @@ extension PanelCoreTests {
             charactersIgnoringModifiers: character, isARepeat: false, keyCode: keyCode))
     }
 
-    /// Move to Trash from ⌘K: asked for twice (the panel staying open and
-    /// saying so), done by the core, which says so; then ⌘Z asks the core
-    /// to undo it and its answer is the note.
-    func testTrashTwiceThenUndoThroughThePanel() async throws {
+    /// A key as it reaches the panel, nothing held with it.
+    func plainKey(_ character: String, keyCode: UInt16, isRepeat: Bool = false) throws -> NSEvent {
+        try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: controller.panel.windowNumber, context: nil, characters: character,
+            charactersIgnoringModifiers: character, isARepeat: isRepeat, keyCode: keyCode))
+    }
+
+    /// ⌘K's question while it is up over the panel.
+    var question: AskDialogView? {
+        guard let dialog = controller.actions.dialog, dialog.superview != nil else { return nil }
+        return dialog
+    }
+
+    /// Move to Trash from ⌘K: asked about once, in a question over the
+    /// panel that is an alert dialog to VoiceOver, Cancel having the keys;
+    /// ⇥ goes to the button that does it and ↵ presses it. The core's own
+    /// second ask is answered at once, it says what it did, and the keys
+    /// are back in the search field; then ⌘Z asks the core to undo it and
+    /// its answer is the note.
+    func testTrashAskedOnceThenUndoThroughThePanel() async throws {
         let core = try await start(.effectsTour)
         controller.show()
         try await eventually("the tour's rows") { self.titles.count == 5 }
@@ -344,20 +361,56 @@ extension PanelCoreTests {
         try await eventually("the menu") { self.actionPanel != nil }
         let trash = try XCTUnwrap(controller.actions.shown?.rows.first { $0.title == "Move to Trash" })
         XCTAssertTrue(trash.isDestructive)
-        try choose("Move to Trash")
-        // The core asks for it again: its row says so, and stays selected.
-        try await eventually("asked for again") { self.controller.actions.shown?.confirming == trash.id }
-        XCTAssertTrue(menuItems.contains("Press ↵ Again to Move to Trash"))
-        XCTAssertEqual(controller.actions.shown?.rows[controller.actions.selected].id, trash.id)
-        XCTAssertTrue(controller.actions.isOpen)
-        XCTAssertTrue(controller.isShown)
+        let name = try XCTUnwrap(controller.actions.shown?.title)
+        // ↵ on it in the menu's filter, as the field's command.
+        let index = try XCTUnwrap(controller.actions.shown?.rows.firstIndex { $0.id == trash.id })
+        while controller.actions.selected < index { XCTAssertTrue(controller.actions.command(.down)) }
         XCTAssertTrue(controller.actions.command(.enter))
+        // Asked, not done: nothing has gone to the core.
+        let dialog = try XCTUnwrap(question, "no question over the panel")
+        XCTAssertEqual(controller.actions.asking?.ask.question, "Move “\(name)” to the Trash?")
+        var runs = await requests(core, Contract.Methods.Run.name)
+        XCTAssertEqual(runs.count, 0)
+        XCTAssertFalse(menuItems.contains("Press ↵ Again to Move to Trash"))
+        // It covers the panel, and is an alert dialog named by the question.
+        XCTAssertTrue(dialog.superview === controller.panel.contentView)
+        XCTAssertEqual(dialog.frame, controller.panel.contentView?.bounds)
+        XCTAssertEqual(dialog.card.accessibilityRole(), .group)
+        XCTAssertEqual(dialog.card.accessibilitySubrole()?.rawValue, "AXApplicationAlertDialog")
+        XCTAssertEqual(dialog.card.accessibilityLabel(), "Move “\(name)” to the Trash?")
+        XCTAssertTrue(dialog.card.isAccessibilityModal())
+        // Cancel has the keys first.
+        XCTAssertTrue(controller.panel.firstResponder === dialog.card.cancel)
+        XCTAssertEqual(dialog.focused, .cancel)
+        // ↵ still held down from the menu answers neither button; a letter
+        // and ⌘K reach nothing under the question.
+        XCTAssertEqual(controller.panel.onKeyDown?(try plainKey("\r", keyCode: 36, isRepeat: true)), true)
+        XCTAssertEqual(controller.panel.onKeyDown?(try plainKey("x", keyCode: 7)), true)
+        XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true)
+        XCTAssertNotNil(question)
+        XCTAssertTrue(controller.actions.isOpen)
+        XCTAssertEqual(controller.field.stringValue, "")
+        // ⇥ to the button that does it, ⇥ again back to Cancel, and again.
+        XCTAssertEqual(controller.panel.onKeyDown?(try plainKey("\t", keyCode: 48)), true)
+        XCTAssertTrue(controller.panel.firstResponder === dialog.card.confirm)
+        XCTAssertEqual(dialog.card.confirm.accessibilityLabel(), "Move to Trash")
+        XCTAssertEqual(controller.panel.onKeyDown?(try plainKey("\t", keyCode: 48)), true)
+        XCTAssertTrue(controller.panel.firstResponder === dialog.card.cancel)
+        XCTAssertEqual(controller.panel.onKeyDown?(try plainKey("\t", keyCode: 48)), true)
+        XCTAssertEqual(controller.panel.onKeyDown?(try plainKey("\r", keyCode: 36)), true)
+        // Said yes to: the question goes and the keys are in the menu's
+        // filter while the core answers.
+        XCTAssertNil(question)
+        XCTAssertFalse(controller.actions.isAsking)
         try await eventually("done") {
             self.controller.results.shown.footer?.said == "Moved to Trash (not really: a fixture)"
         }
-        XCTAssertFalse(controller.actions.isOpen)
+        try await eventually("⌘K closed") { !self.controller.actions.isOpen }
         XCTAssertTrue(controller.isShown)
-        let runs = await requests(core, Contract.Methods.Run.name)
+        // The keys are back in the search field.
+        XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
+        // The core's second ask was answered at once.
+        runs = await requests(core, Contract.Methods.Run.name)
         XCTAssertEqual(runs.compactMap { $0.objectValue?["action"]?.stringValue }, ["trash", "trash"])
 
         // ⌘Z, with nothing typed this show: the launcher's, so the core's.
@@ -427,26 +480,70 @@ extension PanelCoreTests {
         XCTAssertEqual(onFolder.count, 2, "⇥ on a folder holds nothing")
     }
 
-    /// Esc while the core waits for the second ↵: nothing more is asked of
-    /// the core, ⌘K closes and the keys are back in the search field.
-    func testCancellingTheConfirmation() async throws {
+    /// Esc in the question, or its Cancel: nothing is asked of the core,
+    /// the question goes and the keys are back in the menu's filter on the
+    /// same row; Esc there closes ⌘K, the keys back in the search field.
+    /// VoiceOver's press on the item asks too, and a double click on the
+    /// item can't press what comes up under the pointer.
+    func testCancellingTheQuestion() async throws {
         let core = try await start(.effectsTour)
         controller.show()
         try await eventually("the tour's rows") { self.titles.count == 5 }
         try command(#selector(NSResponder.moveDown(_:)))
         XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true, "⌘K not taken")
         try await eventually("the menu") { self.actionPanel != nil }
+        let panel = try XCTUnwrap(actionPanel)
         try choose("Move to Trash")
-        try await eventually("asked for again") { self.controller.actions.shown?.confirming != nil }
-        // Esc in its filter: closed, nothing more asked.
+        XCTAssertNotNil(question)
+        let row = controller.actions.selected
+        // Esc in it: only the question closes.
+        XCTAssertEqual(controller.panel.onKeyDown?(try plainKey("\u{1B}", keyCode: 53)), true)
+        XCTAssertNil(question)
+        XCTAssertTrue(controller.actions.isOpen)
+        XCTAssertEqual(controller.actions.selected, row)
+        XCTAssertTrue(controller.panel.firstResponder === panel.filter.currentEditor())
+        // Pressed by VoiceOver, the item asks too; ↵ on Cancel, which has
+        // the keys, does nothing.
+        let item = try XCTUnwrap(
+            (panel.list.accessibilityChildren() ?? []).compactMap { $0 as? ActionItemElement }
+                .first { $0.accessibilityLabel() == "Move to Trash" })
+        XCTAssertTrue(item.accessibilityPerformPress())
+        let asked = try XCTUnwrap(question)
+        XCTAssertEqual(controller.panel.onKeyDown?(try plainKey("\r", keyCode: 36)), true)
+        XCTAssertNil(question)
+        XCTAssertTrue(controller.actions.isOpen)
+        XCTAssertFalse(asked.card.cancel.focused && asked.superview != nil)
+        // A double click on the item: its first click asks, and its second,
+        // on the button now under the pointer, is no answer; a click of the
+        // button's own is, and VoiceOver's press.
+        try choose("Move to Trash")
+        let again = try XCTUnwrap(question)
+        controller.actions.clicked(row, clickCount: 2)
+        again.card.confirm.clicked(count: 2)
+        XCTAssertNotNil(question)
+        XCTAssertTrue(again.hitTest(CGPoint(x: 4, y: 4)) === again, "a press outside the box is the question's")
+        XCTAssertTrue(again.card.cancel.accessibilityPerformPress())
+        XCTAssertNil(question)
+        var runs = await requests(core, Contract.Methods.Run.name)
+        XCTAssertEqual(runs.count, 0, "nothing asked of the core")
+        // Esc in the menu's filter: ⌘K closes.
         XCTAssertTrue(controller.actions.command(.escape))
         try await eventually("closed") { !self.controller.actions.isOpen }
         XCTAssertFalse(joined.driver.presentation.panel)
         XCTAssertTrue(controller.isShown)
         XCTAssertTrue(controller.panel.firstResponder === controller.field.currentEditor())
-        let runs = await requests(core, Contract.Methods.Run.name)
-        XCTAssertEqual(runs.compactMap { $0.objectValue?["action"]?.stringValue }, ["trash"])
+        // The panel hiding takes an open question with it.
+        XCTAssertEqual(controller.panel.onKeyEquivalent?(.actions), true)
+        try await eventually("the menu again") { self.actionPanel != nil }
+        try choose("Move to Trash")
+        XCTAssertNotNil(question)
+        controller.hide()
+        XCTAssertNil(question)
+        XCTAssertFalse(controller.actions.isAsking)
+        runs = await requests(core, Contract.Methods.Run.name)
+        XCTAssertEqual(runs.count, 0)
     }
+
 
     /// ⌘K closed with nothing chosen (Esc in its filter): closed for the
     /// core too, the keys back in the search field.

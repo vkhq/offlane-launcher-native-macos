@@ -147,6 +147,9 @@ final class PanelController {
             case .close: hide()
             case .keepOpen: keepOpen(!state.keptOpen)
             case .actions:
+                // Not while its question is up: ⌘K would close the menu
+                // under it.
+                if actions.isAsking { break }
                 if let onActionsKey { onActionsKey() } else { toggleActions() }
             case .quit:
                 // Does nothing: Esc puts the panel away, and Offlane quits
@@ -161,6 +164,8 @@ final class PanelController {
         }
         actions.present = { [weak self] view in self?.place(view) }
         actions.dismiss = { view in view.removeFromSuperview() }
+        actions.presentAsk = { [weak self] dialog in self?.place(dialog) }
+        actions.dismissAsk = { dialog in dialog.removeFromSuperview() }
         views.onOpenFilter = { [weak self] in self?.openFilter() }
         views.onOpenChoices = { [weak self] options, value, label, anchor, wide, pick, back in
             self?.openChoices(options: options, value: value, label: label, anchor: anchor, wide: wide, onPick: pick, back: back)
@@ -302,6 +307,20 @@ final class PanelController {
         view.autoresizingMask = [.minXMargin, .maxYMargin]
         if view.superview !== root { root.addSubview(view, positioned: .above, relativeTo: nil) }
         panel.makeFirstResponder(view.filter)
+    }
+
+    /// ⌘K's question over the whole panel (absolute inset-0), Cancel
+    /// having the keys.
+    private func place(_ dialog: AskDialogView) {
+        guard let root = panel.contentView else { return }
+        // At another interface size it is scaled as the panel's content is.
+        dialog.scale = panel.scale
+        dialog.frame = root.bounds
+        dialog.autoresizingMask = [.width, .height]
+        if dialog.superview !== root { root.addSubview(dialog, positioned: .above, relativeTo: nil) }
+        dialog.layoutSubtreeIfNeeded()
+        dialog.appear()
+        dialog.focus(AskRules.first)
     }
 
     /// The open choice menu, while one is.

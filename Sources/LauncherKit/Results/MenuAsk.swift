@@ -92,3 +92,49 @@ public struct MenuAsk: Equatable, Sendable {
         return named
     }
 }
+
+/// The question's keys and clicks, as the Electron launcher's
+/// `ConfirmDialog`: Cancel has the keys as it opens, so ↵ pressed out of
+/// habit does nothing; ⇥ moves between the two buttons only; ↵ or Space
+/// presses the one with the keys, but not while held down from what asked;
+/// Esc cancels; every other key is kept from what lies under it.
+public enum AskRules {
+    public enum Button: Equatable, Sendable {
+        case cancel, confirm
+    }
+
+    public enum Key: Equatable, Sendable {
+        case escape
+        /// ⇥ or ⇧⇥.
+        case tab
+        /// ↵, the keypad's Enter or Space.
+        case press
+        case other
+    }
+
+    public enum Effect: Equatable, Sendable {
+        case answer(Button)
+        case focus(Button)
+        case nothing
+    }
+
+    /// The button with the keys as the question opens.
+    public static let first = Button.cancel
+
+    public static func key(_ key: Key, isRepeat: Bool, focused: Button) -> Effect {
+        switch key {
+        case .escape: return .answer(.cancel)
+        case .tab: return .focus(focused == .cancel ? .confirm : .cancel)
+        case .press: return isRepeat ? .nothing : .answer(focused)
+        case .other: return .nothing
+        }
+    }
+
+    /// Whether a click counting `count` is a button's own: a single click
+    /// is, and a press no pointer made (VoiceOver's); the second click of a
+    /// double click only where its first press was (`began`), not when the
+    /// first, on the row beneath, is what asked.
+    public static func ownsClick(count: Int, began: Bool) -> Bool {
+        count < 2 || began
+    }
+}
