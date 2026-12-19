@@ -193,6 +193,8 @@ struct PanelDriverTests {
         rig.type("saf")
         await rig.until("saf's rows") { rig.titles == ["Safari"] }
         #expect(rig.last.footer == FooterShown(entries: [.init(label: "Open Application", keys: ["↵"])]))
+        // Every row's footer, for what its press is called.
+        #expect(rig.last.press(of: safari) == "Open Application")
         #expect(rig.driver.takes(.enter(command: false)))
         rig.driver.key(.enter(command: false))
         await rig.until("the note") { rig.last.footer?.said == "Opened" }
@@ -585,6 +587,8 @@ struct DrivenStateTests {
             try? await Task.sleep(for: .milliseconds(250))
             var drawn = rig.last
             drawn.scrollTop = recorded.scrollTop
+            // A recorded state keeps no footer per row (only for presses).
+            drawn.rowFooters = nil
             #expect(drawn == recorded, "\(name)")
             #expect(rig.drawn.allSatisfy { !$0.rows.contains { $0.id == "stale" } }, "\(name): a stale answer was drawn")
             await rig.close()
@@ -599,7 +603,9 @@ struct DrivenStateTests {
         let rig = await DriverRig(scenario)
         rig.driver.showing()
         await rig.until("the empty state") { !rig.last.rows.isEmpty }
-        #expect(rig.last == recorded)
+        var drawn = rig.last
+        drawn.rowFooters = nil
+        #expect(drawn == recorded)
         await rig.close()
     }
 

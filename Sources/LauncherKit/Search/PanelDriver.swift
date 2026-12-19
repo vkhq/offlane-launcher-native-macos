@@ -178,7 +178,7 @@ public final class PanelDriver {
             query: presentation.query, sections: slim ? [] : found?.sections ?? [],
             selected: card == nil ? presentation.selected : -1,
             numbers: presentation.numbers, aliases: found?.aliases ?? [:], notes: found?.notes ?? [],
-            footer: footer, access: access, accessFocus: accessFocus)
+            footer: footer, access: access, accessFocus: accessFocus, rowFooters: found?.footers)
     }
 
     /// Why the list is placed now (`ListPlace.Why`): the cards and what is
