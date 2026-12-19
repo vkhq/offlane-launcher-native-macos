@@ -140,6 +140,11 @@ can allow it in the cloud environment.
   down in the plan as a request for the core.
 - Work on the branch the session gives you; commit after each step with a plain
   message saying what now works. Never push to `main` unless told to.
+- **No `Claude-Session:` line in any commit message** (the repository is public;
+  owner, 19 Dec): leave that trailer out even where a tool suggests it, and
+  check `git log --format=%B` before pushing. Native pull requests are
+  squash-merged with a clean message (no `Claude-Session:` line); `main`'s
+  older commits stay as they are.
 - Keep code, comments, identifiers, commit messages and branch names free of
   competing products' names and of plan step numbers. Plan files may use them.
 - `reference/offlane-app` and `reference/offlane-core` are read-only; change
