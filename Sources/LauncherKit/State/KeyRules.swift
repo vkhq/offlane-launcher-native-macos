@@ -163,6 +163,20 @@ public enum Recall {
     public static func starts(query: String, selected: Int, view: Bool) -> Bool {
         query.isEmpty && selected == 0 && !view
     }
+
+    /// The row ↑ or ↓ (`step` -1 or 1) selects among `count` rows when it
+    /// doesn't go through the searches, or nil where the selection stays.
+    /// A row at a time, round from one end to the other; but ↑ on the first
+    /// row where it would bring back the last search (`recalls`), with none
+    /// kept, stays there: ↑ there is for the searches, and sent round it
+    /// would leave the person at the bottom of a long list. From a starting
+    /// row further down, ↑ moves up to the rows above it (a run just
+    /// finished among them); only the first row brings a search back.
+    public static func lineMoved(selected: Int, step: Int, count: Int, recalls: Bool) -> Int? {
+        guard count > 0, step != 0 else { return nil }
+        if step < 0, selected == 0, recalls { return nil }
+        return ((selected + step) % count + count) % count
+    }
 }
 
 /// ⌘ held down on its own shows which row each of ⌘1 to ⌘9 runs, once it

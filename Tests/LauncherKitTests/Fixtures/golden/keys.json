@@ -43330,13 +43330,16 @@
    ]
   },
   {
-   "name": "up wraps from the first",
+   "name": "up wraps from the first once something is typed",
    "steps": [
     {
      "shown": {
       "past": [],
       "confirmMs": 2000
      }
+    },
+    {
+     "type": "s"
     },
     {
      "rows": [
@@ -43365,7 +43368,22 @@
      "intents": []
     },
     {
-     "query": "",
+     "query": "s",
+     "selected": 0,
+     "selectedId": null,
+     "numbers": false,
+     "recall": null,
+     "panel": false,
+     "views": 0,
+     "confirming": null,
+     "intents": [
+      {
+       "search": "s"
+      }
+     ]
+    },
+    {
+     "query": "s",
      "selected": 0,
      "selectedId": "app:/Applications/Safari.app",
      "numbers": false,
@@ -43376,7 +43394,7 @@
      "intents": []
     },
     {
-     "query": "",
+     "query": "s",
      "selected": 2,
      "selectedId": "file:/Users/a/report.pdf",
      "numbers": false,
@@ -43387,7 +43405,7 @@
      "intents": []
     },
     {
-     "query": "",
+     "query": "s",
      "selected": 1,
      "selectedId": "app:/Applications/Slack.app",
      "numbers": false,
@@ -47270,7 +47288,7 @@
    ]
   },
   {
-   "name": "up with nothing kept moves",
+   "name": "up with nothing kept stays on the first row",
    "steps": [
     {
      "shown": {
@@ -47313,8 +47331,91 @@
     },
     {
      "query": "",
+     "selected": 0,
+     "selectedId": "app:/Applications/Safari.app",
+     "numbers": false,
+     "recall": null,
+     "panel": false,
+     "views": 0,
+     "confirming": null,
+     "intents": []
+    }
+   ]
+  },
+  {
+   "name": "up with nothing kept from a later row moves",
+   "steps": [
+    {
+     "shown": {
+      "past": [],
+      "confirmMs": 2000
+     }
+    },
+    {
+     "rows": [
+      "safari",
+      "slack"
+     ]
+    },
+    {
+     "key": "ArrowDown"
+    },
+    {
+     "key": "ArrowUp"
+    },
+    {
+     "key": "ArrowUp"
+    }
+   ],
+   "states": [
+    {
+     "query": "",
+     "selected": 0,
+     "selectedId": null,
+     "numbers": false,
+     "recall": null,
+     "panel": false,
+     "views": 0,
+     "confirming": null,
+     "intents": []
+    },
+    {
+     "query": "",
+     "selected": 0,
+     "selectedId": "app:/Applications/Safari.app",
+     "numbers": false,
+     "recall": null,
+     "panel": false,
+     "views": 0,
+     "confirming": null,
+     "intents": []
+    },
+    {
+     "query": "",
      "selected": 1,
      "selectedId": "app:/Applications/Slack.app",
+     "numbers": false,
+     "recall": null,
+     "panel": false,
+     "views": 0,
+     "confirming": null,
+     "intents": []
+    },
+    {
+     "query": "",
+     "selected": 0,
+     "selectedId": "app:/Applications/Safari.app",
+     "numbers": false,
+     "recall": null,
+     "panel": false,
+     "views": 0,
+     "confirming": null,
+     "intents": []
+    },
+    {
+     "query": "",
+     "selected": 0,
+     "selectedId": "app:/Applications/Safari.app",
      "numbers": false,
      "recall": null,
      "panel": false,

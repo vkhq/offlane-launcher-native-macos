@@ -181,15 +181,16 @@ public struct Presentation: Sendable, Equatable {
         let item = selectedItem
         switch key {
         case .controlMove(let step):
-            let count = rows.count
-            if step < 0, Recall.starts(query: query, selected: selected, view: false),
-               let recalled = Recall.step(past: past, at: nil, step: -1) {
+            let starts = step < 0 && Recall.starts(query: query, selected: selected, view: false)
+            if starts, let recalled = Recall.step(past: past, at: nil, step: -1) {
                 recall = recalled.at
                 query = recalled.text
                 selection.toFirst()
                 return [.search(recalled.text)]
             }
-            if count > 0 { selection.select(((selected + step) % count + count) % count, in: rows) }
+            if let next = Recall.lineMoved(selected: selected, step: step, count: rows.count, recalls: starts) {
+                selection.select(next, in: rows)
+            }
             return []
         case .page(let step):
             if !rows.isEmpty {
@@ -206,8 +207,11 @@ public struct Presentation: Sendable, Equatable {
                 selection.toFirst()
                 return [.search(recalled.text)]
             }
-            let count = rows.count
-            if count > 0 { selection.select(((selected + step) % count + count) % count, in: rows) }
+            // Round from one end to the other, but ↑ on the first row with
+            // no search to bring back stays there.
+            if let next = Recall.lineMoved(selected: selected, step: step, count: rows.count, recalls: recalls) {
+                selection.select(next, in: rows)
+            }
             return []
         case .tab(let shift):
             guard !isRepeat, let item else { return [] }
