@@ -222,6 +222,8 @@ final class ActionMenuTests: XCTestCase {
         var list = try Self.actions("16-actions-confirm")
         let waiting = try XCTUnwrap(list.confirming)
         list.confirming = nil
+        // (An action the menu doesn't ask about itself.)
+        model.ask = { _, _ in nil }
         model.show(list)
         model.setConfirming(waiting)
         let index = try XCTUnwrap(list.rows.firstIndex { $0.id == waiting })
@@ -236,6 +238,163 @@ final class ActionMenuTests: XCTestCase {
         let before = ran.items.count
         model.clicked(index, clickCount: 2)
         XCTAssertEqual(ran.items.count, before + (row.isDestructive ? 0 : 1))
+    }
+
+    /// An action that can't be undone is asked about first: ↵, a click or
+    /// VoiceOver's press shows the question and runs nothing; Cancel has
+    /// the keys, ⇥ moves between the two buttons, Esc and Cancel go back
+    /// to the menu, and the button that does it runs it as asked. One that
+    /// can be undone runs at once. And pictures of the question.
+    func testTheQuestion() throws {
+        let model = ActionMenuModel()
+        let ran = Asked<String>()
+        let asked = Asked<MenuAsk>()
+        let up = Asked<AskDialogView>()
+        var down = 0
+        model.present = { _ in }
+        model.presentAsk = { up.items.append($0) }
+        model.dismissAsk = { _ in down += 1 }
+        model.onRun = { ran.items.append($0.id) }
+        model.onRunAsked = { action, ask in
+            ran.items.append(action.id)
+            asked.items.append(ask)
+        }
+        let list = ActionsShown(title: "example.com", sections: [
+            .init(actions: [
+                .init(id: "open", title: "Open Quicklink", shortcut: "↵"),
+                .init(id: "edit", title: "Edit Quicklink", shortcut: "⌘E"),
+            ]),
+            .init(actions: [.init(id: "delete", title: "Delete Quicklink", destructive: true)]),
+        ])
+        model.show(list)
+        // One that can be undone runs at once, unasked.
+        XCTAssertTrue(model.command(.down))
+        XCTAssertTrue(model.command(.enter))
+        XCTAssertEqual(ran.items, ["edit"])
+        XCTAssertFalse(model.isAsking)
+        // ↵ held down on the one that can't asks nothing; ↵ asks once.
+        XCTAssertTrue(model.command(.down))
+        XCTAssertTrue(model.command(.enter, isRepeat: true))
+        XCTAssertFalse(model.isAsking)
+        XCTAssertTrue(model.command(.enter))
+        XCTAssertTrue(model.isAsking)
+        XCTAssertEqual(ran.items, ["edit"], "asked, not done")
+        let dialog = try XCTUnwrap(up.items.last)
+        XCTAssertEqual(dialog.ask, MenuAsk(
+            question: "Delete “example.com”?", confirm: "Delete", detail: "This can’t be undone.",
+            done: "Deleted “example.com”"))
+        // What VoiceOver has: an alert dialog named by the question and
+        // described by the line under it, its words, and its two buttons.
+        let card = dialog.card
+        XCTAssertEqual(card.accessibilityRole(), .group)
+        XCTAssertEqual(card.accessibilitySubrole()?.rawValue, "AXApplicationAlertDialog")
+        XCTAssertEqual(card.accessibilityLabel(), "Delete “example.com”?")
+        XCTAssertEqual(card.accessibilityHelp(), "This can’t be undone.")
+        XCTAssertTrue(card.isAccessibilityModal())
+        XCTAssertEqual(card.question.accessibilityValue() as? String, "Delete “example.com”?")
+        XCTAssertEqual(card.detail?.accessibilityValue() as? String, "This can’t be undone.")
+        XCTAssertEqual(card.cancel.accessibilityRole(), .button)
+        XCTAssertEqual(card.cancel.accessibilityLabel(), "Cancel")
+        XCTAssertEqual(card.confirm.accessibilityRole(), .button)
+        XCTAssertEqual(card.confirm.accessibilityLabel(), "Delete")
+        XCTAssertTrue(card.cancel.acceptsFirstResponder && card.confirm.acceptsFirstResponder)
+        // Its box: the ⌘K panel's kind, in the middle of the panel.
+        dialog.frame = CGRect(x: 0, y: 0, width: KitLook.panelWidth, height: KitLook.panelHeight)
+        dialog.layoutSubtreeIfNeeded()
+        XCTAssertEqual(card.frame.width, 320)
+        XCTAssertEqual(card.frame.midX, dialog.bounds.midX, accuracy: 0.5)
+        XCTAssertEqual(card.frame.midY, dialog.bounds.midY, accuracy: 0.5)
+        XCTAssertEqual(card.box.layer?.cornerRadius, 12)
+        XCTAssertEqual(card.box.layer?.cornerCurve, .continuous)
+        XCTAssertEqual(dialog.layer?.cornerCurve, .continuous)
+        XCTAssertEqual(card.cancel.layer?.cornerRadius, 8)
+        XCTAssertEqual(card.cancel.layer?.cornerCurve, .continuous)
+        XCTAssertEqual(card.cancel.frame.height, 28)
+        XCTAssertEqual(card.confirm.frame.height, 28)
+        XCTAssertEqual(card.confirm.frame.minX - card.cancel.frame.maxX, 8, accuracy: 0.01, "Cancel, then the button that does it")
+        XCTAssertEqual(card.confirm.frame.maxX, 320 - 1 - 16, accuracy: 0.01, "at the box's right, inside its padding")
+        XCTAssertEqual(card.question.frame.minY, 1 + 16, accuracy: 0.01)
+        XCTAssertEqual(card.frame.height - card.confirm.frame.maxY, 1 + 16, accuracy: 0.01)
+        // Cancel has the keys first; the menu's own keys do nothing under it.
+        XCTAssertEqual(dialog.focused, .cancel)
+        XCTAssertTrue(card.cancel.focused)
+        XCTAssertFalse(card.confirm.focused)
+        XCTAssertTrue(model.command(.up))
+        XCTAssertTrue(model.command(.enter))
+        XCTAssertEqual(model.selected, 2)
+        model.clicked(0)
+        XCTAssertFalse(model.quickLook())
+        XCTAssertEqual(ran.items, ["edit"])
+        for look in Snapshot.Look.allCases {
+            try Snapshot.check("73-ask", dialog, look: look, size: dialog.frame.size)
+        }
+        // ⇥ to the button that does it, and back; a held ↵ presses neither.
+        model.askKey(.tab)
+        XCTAssertEqual(dialog.focused, .confirm)
+        XCTAssertTrue(card.confirm.focused)
+        XCTAssertFalse(card.cancel.focused)
+        model.askKey(.press, isRepeat: true)
+        XCTAssertTrue(model.isAsking)
+        for look in Snapshot.Look.allCases {
+            try Snapshot.check("73-ask-confirm", dialog, look: look, size: dialog.frame.size)
+        }
+        model.askKey(.tab)
+        XCTAssertEqual(dialog.focused, .cancel)
+        // ↵ on Cancel: back in the menu on the same row, nothing done.
+        model.askKey(.press)
+        XCTAssertFalse(model.isAsking)
+        XCTAssertEqual(down, 1)
+        XCTAssertTrue(model.isOpen)
+        XCTAssertEqual(model.selected, 2)
+        XCTAssertEqual(ran.items, ["edit"])
+        // A click asks too; Esc cancels.
+        model.clicked(2)
+        XCTAssertTrue(model.isAsking)
+        model.askKey(.escape)
+        XCTAssertFalse(model.isAsking)
+        XCTAssertEqual(ran.items, ["edit"])
+        // ⇥, then ↵ or Space on the button that does it: run as asked.
+        XCTAssertTrue(model.command(.enter))
+        model.askKey(.other)
+        model.askKey(.tab)
+        model.askKey(.press)
+        XCTAssertFalse(model.isAsking)
+        XCTAssertEqual(ran.items, ["edit", "delete"])
+        XCTAssertEqual(asked.items.map(\.question), ["Delete “example.com”?"])
+        XCTAssertTrue(model.isOpen, "open until the core answers")
+        // The menu closing takes an open question with it.
+        XCTAssertTrue(model.command(.enter))
+        XCTAssertTrue(model.isAsking)
+        model.close()
+        XCTAssertFalse(model.isAsking)
+        XCTAssertEqual(down, up.items.count)
+    }
+
+    /// The question without a line under it, as high contrast draws it,
+    /// and a long name cut rather than pushing Cancel out of the box.
+    func testTheQuestionsOtherLooks() throws {
+        let trash = try XCTUnwrap(MenuAsk.of(.init(id: "trash", title: "Move to Trash", destructive: true), title: "Report Q3.pdf"))
+        XCTAssertNil(trash.detail)
+        let size = CGSize(width: KitLook.panelWidth, height: KitLook.panelHeight)
+        let was = PanelLook.forced
+        defer { PanelLook.forced = was }
+        PanelLook.forced = PanelInk(contrast: true)
+        let strong = AskDialogView(ask: trash)
+        try Snapshot.check("73-ask-contrast", strong, look: .dark, size: size)
+        PanelLook.forced = was
+        // With a line under it the box is taller by the line and its gap.
+        let delete = AskDialogView(ask: try XCTUnwrap(
+            MenuAsk.of(.init(id: "delete", title: "Delete", destructive: true), title: "example.com")))
+        let plain = AskDialogView(ask: trash)
+        XCTAssertGreaterThan(delete.card.size.height, plain.card.size.height)
+        // A command named at length: its button is cut, Cancel stays in.
+        let long = String(repeating: "Restart and Install Every Update ", count: 3)
+        let named = AskDialogView(ask: try XCTUnwrap(MenuAsk.of(.init(id: "run", title: "Run", destructive: true), title: long)))
+        named.frame = CGRect(origin: .zero, size: size)
+        named.layoutSubtreeIfNeeded()
+        XCTAssertGreaterThanOrEqual(named.card.cancel.frame.minX, 1 + 16)
+        XCTAssertEqual(named.card.confirm.frame.maxX, 320 - 1 - 16, accuracy: 0.01)
+        XCTAssertGreaterThan(named.card.question.frame.height, plain.card.question.frame.height, "a long question wraps")
     }
 
     /// The search field is a search field to VoiceOver; the selected row is

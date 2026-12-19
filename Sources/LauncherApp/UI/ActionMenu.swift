@@ -14,8 +14,11 @@ import SwiftUI
 /// beside the panel with → or ↵, and ← or Esc closes that. Typing asks
 /// the core for the actions it finds and selects the first whose name
 /// begins with what is typed. VoiceOver has a menu and its items.
-/// An action the core asks for twice says so in its row ("Press ↵ Again
-/// to …"), and ↵ again asks.
+/// An action that can't be undone is asked about first, once, in a
+/// question over the panel (`AskDialogView`): its button does it, and
+/// Cancel or Esc goes back to the menu on the same row. Any other action
+/// the core asks for twice says so in its row ("Press ↵ Again to …"), and
+/// ↵ again asks.
 ///
 /// "Open" lasts from the core's list until the core's answer to the
 /// chosen action, or until it closes.
@@ -37,6 +40,20 @@ final class ActionMenuModel {
     /// An action was chosen (the core decides what it does, and whether it
     /// asks twice).
     @ObservationIgnored var onRun: (ActionsShown.Action) -> Void = { _ in }
+    /// What is asked before an action is done to the item named by the
+    /// menu's title; nil for one that runs at once.
+    @ObservationIgnored var ask: (ActionsShown.Action, String) -> MenuAsk? = { MenuAsk.of($0, title: $1) }
+    /// An action asked about first was said yes to.
+    @ObservationIgnored var onRunAsked: (ActionsShown.Action, MenuAsk) -> Void = { _, _ in }
+    /// Puts the question up over the panel with the keys in it, or takes
+    /// it down (the launcher places it; tests keep it).
+    @ObservationIgnored var presentAsk: (AskDialogView) -> Void = { _ in }
+    @ObservationIgnored var dismissAsk: (AskDialogView) -> Void = { _ in }
+    /// The action asked about, and what is asked, while the question is up.
+    private(set) var asking: (action: ActionsShown.Action, ask: MenuAsk)?
+    var isAsking: Bool { asking != nil }
+    /// The question while it is up.
+    @ObservationIgnored private(set) var dialog: AskDialogView?
     /// It closed with nothing to run: the keys go back to the search field.
     @ObservationIgnored var onClose: () -> Void = {}
     /// What is typed in its filter, for the core to list for.
@@ -90,8 +107,49 @@ final class ActionMenuModel {
         view?.update()
     }
 
+    /// Runs `action`, or asks about it first where it asks.
+    private func choose(_ action: ActionsShown.Action) {
+        guard asking == nil else { return }
+        guard let asked = ask(action, shown?.title ?? "") else { return onRun(action) }
+        PanelPointer.still()
+        asking = (action, asked)
+        let dialog = AskDialogView(ask: asked)
+        dialog.onAnswer = { [weak self] yes in self?.answer(yes) }
+        self.dialog = dialog
+        presentAsk(dialog)
+        Speech.announce([asked.question, asked.detail].compactMap { $0 }.joined(separator: " "), priority: .high)
+    }
+
+    /// The question answered: it goes, the keys are back in the menu's
+    /// filter on the same row, and a yes runs what was asked about.
+    func answer(_ yes: Bool) {
+        guard let asked = asking else { return }
+        takeDownAsk()
+        if let view, let window = view.window { window.makeFirstResponder(view.filter) }
+        if yes { onRunAsked(asked.action, asked.ask) }
+    }
+
+    /// A key while the question is up: every one is its own.
+    func askKey(_ key: AskRules.Key, isRepeat: Bool = false) {
+        guard let dialog else { return }
+        switch AskRules.key(key, isRepeat: isRepeat, focused: dialog.focused) {
+        case .answer(let button): answer(button == .confirm)
+        case .focus(let button): dialog.focus(button)
+        case .nothing: break
+        }
+    }
+
+    private func takeDownAsk() {
+        asking = nil
+        if let dialog {
+            self.dialog = nil
+            dismissAsk(dialog)
+        }
+    }
+
     func close() {
         guard shown != nil else { return }
+        takeDownAsk()
         shown = nil
         menu = ActionMenuState()
         if let view {
@@ -123,6 +181,8 @@ final class ActionMenuModel {
 
     /// One of the menu's keys; nil where the menu has nothing for it.
     private func press(_ key: MenuKeyEffect.Key, isRepeat: Bool = false) -> Bool? {
+        // The question has the keys while it is up.
+        if asking != nil { return true }
         guard let rows = shown?.rows else { return nil }
         let wasOpen = !inside.isEmpty
         switch MenuKeyEffect.of(key, state: menu, rows: rows) {
@@ -134,7 +194,7 @@ final class ActionMenuModel {
             }
             // Held down, ↵ repeats: not a second press of one that can't
             // be undone, nor of one in a row's own menu.
-            if let run, !(isRepeat && (run.isDestructive || wasOpen)) { onRun(run) }
+            if let run, !(isRepeat && (run.isDestructive || wasOpen)) { choose(run) }
             return true
         case .close?:
             close()
@@ -149,7 +209,9 @@ final class ActionMenuModel {
     /// ⌘Y: runs the list's Quick Look, if it has one; true if it did.
     @discardableResult
     func quickLook() -> Bool {
-        guard let action = shown?.rows.first(where: { $0.id == ActionsShown.quickLookId }) else { return false }
+        guard asking == nil, let action = shown?.rows.first(where: { $0.id == ActionsShown.quickLookId }) else {
+            return false
+        }
         onRun(action)
         return true
     }
@@ -162,7 +224,8 @@ final class ActionMenuModel {
     /// The pointer moved onto a row: it is selected, unless a row's own
     /// menu is open beside the panel.
     func select(_ index: Int) {
-        guard inside.isEmpty, let rows = shown?.rows, rows.indices.contains(index), index != selected else { return }
+        guard asking == nil, inside.isEmpty, let rows = shown?.rows, rows.indices.contains(index), index != selected
+        else { return }
         menu = ActionMenuState(selected: index)
         view?.update()
     }
@@ -170,7 +233,7 @@ final class ActionMenuModel {
     /// A row clicked (not the second click of a double click on one that
     /// can't be undone); one that holds a menu opens it, or closes it.
     func clicked(_ index: Int, clickCount: Int = 1) {
-        guard let rows = shown?.rows, rows.indices.contains(index) else { return }
+        guard asking == nil, let rows = shown?.rows, rows.indices.contains(index) else { return }
         if rows[index].holds {
             menu = ActionMenuState(selected: index, open: !(menu.open && index == menu.selected))
             view?.update()
@@ -179,12 +242,12 @@ final class ActionMenuModel {
         menu = ActionMenuState(selected: index)
         view?.update()
         if rows[index].isDestructive && clickCount > 1 { return }
-        onRun(rows[index])
+        choose(rows[index])
     }
 
     /// The pointer moved onto a row of the menu beside the panel.
     func selectInside(_ index: Int) {
-        guard inside.indices.contains(index), index != menu.sub else { return }
+        guard asking == nil, inside.indices.contains(index), index != menu.sub else { return }
         menu.sub = index
         view?.update()
     }
@@ -192,9 +255,9 @@ final class ActionMenuModel {
     /// A row of the menu beside the panel clicked.
     func clickedInside(_ index: Int) {
         let rows = inside
-        guard rows.indices.contains(index) else { return }
+        guard asking == nil, rows.indices.contains(index) else { return }
         menu.sub = index
-        onRun(rows[index])
+        choose(rows[index])
     }
 
     private static func clamp(_ index: Int, _ count: Int) -> Int {

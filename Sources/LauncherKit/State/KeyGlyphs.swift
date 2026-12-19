@@ -86,6 +86,9 @@ public enum PanelControl: String, CaseIterable, Sendable {
     case actionsFilter = "panel.actions-filter"
     /// The menu a row of ⌘K holds ("Open With"), beside the panel.
     case actionsSubmenu = "panel.actions-submenu"
+    /// The question ⌘K asks before an action that can't be undone: its
+    /// box and its two buttons.
+    case ask = "panel.ask"
     /// The first-run walkthrough's step: its buttons.
     case walkthrough = "panel.walkthrough"
     /// A form's choice menu, and its filter, which has the keys.
@@ -113,6 +116,7 @@ public enum PanelControl: String, CaseIterable, Sendable {
         case .formField: "⇥ and ⇧⇥"
         case .actionsMenu: "⌘K, then ↑ ↓ and ↩ from its filter"
         case .actionsSubmenu: "→ or ↩ on its row, then ↑ ↓ and ↩; ← or ⎋ closes it"
+        case .ask: "↩ on a ⌘K action that can't be undone; Cancel has the keys, ⇥ or ⇧⇥ to the other button, ↩ or Space presses it, ⎋ cancels"
         case .walkthrough: "↩ for its main button; ⇥ through its buttons, or ↑ from the first row"
         case .actionsFilter: "Typing (it has the keys while ⌘K is open); ⎋ or ⌘K closes it"
         case .choiceMenu: "↩, Space, ↑ or ↓ on its field, then ↑ ↓ and ↩ from its filter"

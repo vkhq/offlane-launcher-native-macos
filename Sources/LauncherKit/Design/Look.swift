@@ -395,6 +395,23 @@ public enum Look {
     public static let menuFilter = L.Size.menuFilter
     public static let menuFilterSide = S.s4
 
+    // MARK: A question over the panel (ConfirmDialog)
+
+    /// Its box: w-launcher-menu rounded-launcher-menu p-4, flex-col gap-3;
+    /// the question and the line under it gap-1.
+    public static let askWidth = L.Size.menu
+    public static let askPad = S.s4
+    public static let askGap = S.s3
+    public static let askTextGap = S.s1
+    /// Its buttons: justify-end gap-2, each h-launcher-card-button
+    /// rounded-launcher-card-button border px-2.5.
+    public static let askButton = L.Size.cardButton
+    public static let askButtonRadius = L.Radius.cardButton
+    public static let askButtonSide = S.s2_5
+    public static let askButtonGap = S.s2
+    /// animate-fade-in.
+    public static let askFadeIn = Tokens.Motion.fadeIn
+
     // MARK: A form (FormView, form/parts.tsx)
 
     /// The scroller: pt-1.5 pb-12; each field mb-5.

@@ -251,8 +251,13 @@ final class PanelCore {
             guard let rows = self?.viewDriver.top?.rows, rows.indices.contains(index) else { return }
             views.select(rows[index].id)
         }
-        panel.results.onPointed = { index in driver.pointed(at: index) }
+        panel.results.onPointed = { [weak self] index in
+            // Not under ⌘K's question.
+            if self?.panel.actions.isAsking == true { return }
+            driver.pointed(at: index)
+        }
         panel.actions.onRun = { action in driver.runAction(action) }
+        panel.actions.onRunAsked = { action, asked in driver.runAction(action, asked: asked) }
         panel.actions.onFilter = { text in driver.actionsFilter(text) }
         let closed = panel.actions.onClose
         panel.actions.onClose = { [weak self] in
@@ -761,6 +766,12 @@ final class PanelCore {
     /// handling it. ↑/↓ and ⌃P/⌃N are left to the field's commands.
     private func keyDown(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        // ⌘K's question is up: every key is its own, none reaching the
+        // menu, the rows or the field under it.
+        if panel.actions.isAsking {
+            panel.actions.askKey(Self.askKey(event, flags: flags), isRepeat: event.isARepeat)
+            return true
+        }
         if effects.previews.isOpen, Self.closesPreview(event, flags: flags) {
             if !event.isARepeat { effects.previews.close() }
             return true
@@ -902,6 +913,19 @@ final class PanelCore {
             panel.actions.setConfirming(action)
         case .close:
             panel.actions.close()
+        }
+    }
+
+    /// A key as ⌘K's question takes it: Esc, ⇥ or ⇧⇥, and ↵, the keypad's
+    /// Enter or Space, each alone.
+    static func askKey(_ event: NSEvent, flags: NSEvent.ModifierFlags) -> AskRules.Key {
+        let others = flags.subtracting([.numericPad, .function, .capsLock])
+        if event.keyCode == 48, others.subtracting(.shift).isEmpty { return .tab }
+        guard others.isEmpty else { return .other }
+        switch event.keyCode {
+        case 53: return .escape
+        case 36, 76, 49: return .press
+        default: return .other
         }
     }
 

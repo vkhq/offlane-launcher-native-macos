@@ -109,6 +109,14 @@ struct PanelInk {
         self.init(contrast: contrast == .increased, opaque: reduceTransparency)
     }
 
+    /// The colours for the person's display settings now, for a view
+    /// AppKit draws (or the ones the snapshots force).
+    @MainActor static var current: PanelInk {
+        PanelLook.forced ?? PanelInk(
+            contrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
+            opaque: NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
+    }
+
     /// A launcher colour by its token, or its Increase Contrast one.
     func token(_ name: String) -> TokenColor {
         if contrast, let strong = Tokens.Launcher.IncreaseContrast.all[name] { return strong }

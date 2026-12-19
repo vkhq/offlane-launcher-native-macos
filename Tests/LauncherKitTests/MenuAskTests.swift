@@ -166,3 +166,39 @@ struct MenuAskTests {
         await rig.close()
     }
 }
+
+/// The question's keys: Cancel first, ⇥ between the two, ↵ or Space the
+/// one with the keys, Esc cancels; and a button takes only a click of its
+/// own.
+struct AskRulesTests {
+    @Test func cancelHasTheKeysFirst() {
+        #expect(AskRules.first == .cancel)
+        // ↵ pressed out of habit does nothing.
+        #expect(AskRules.key(.press, isRepeat: false, focused: AskRules.first) == .answer(.cancel))
+    }
+
+    @Test func tabMovesBetweenTheTwoButtonsOnly() {
+        #expect(AskRules.key(.tab, isRepeat: false, focused: .cancel) == .focus(.confirm))
+        #expect(AskRules.key(.tab, isRepeat: false, focused: .confirm) == .focus(.cancel))
+        #expect(AskRules.key(.tab, isRepeat: true, focused: .confirm) == .focus(.cancel))
+    }
+
+    @Test func returnOrSpacePressesTheOneWithTheKeys() {
+        #expect(AskRules.key(.press, isRepeat: false, focused: .confirm) == .answer(.confirm))
+        // Held down from the menu, ↵ answers neither button.
+        #expect(AskRules.key(.press, isRepeat: true, focused: .cancel) == .nothing)
+        #expect(AskRules.key(.press, isRepeat: true, focused: .confirm) == .nothing)
+    }
+
+    @Test func escapeCancelsAndOtherKeysDoNothing() {
+        #expect(AskRules.key(.escape, isRepeat: false, focused: .confirm) == .answer(.cancel))
+        #expect(AskRules.key(.other, isRepeat: false, focused: .confirm) == .nothing)
+    }
+
+    @Test func aButtonTakesOnlyAClickOfItsOwn() {
+        #expect(AskRules.ownsClick(count: 1, began: false))
+        #expect(AskRules.ownsClick(count: 0, began: false), "a press no pointer made")
+        #expect(!AskRules.ownsClick(count: 2, began: false), "the second click of a double click on the row beneath")
+        #expect(AskRules.ownsClick(count: 2, began: true))
+    }
+}
