@@ -6335,10 +6335,17 @@ look changes (the rows draw as before).
   AXRow "Safari", AXRow "Notes", each row once. An earlier run
   (50390186480) failed to build: the rows' elements handed the list
   element to the main actor, which Swift 6's checks refuse; fixed.
-- **Tag (left to the owner).** `v0.10.5` belongs on `217dc44`, the last
-  code commit the green run built. This session could not push it: git
-  pushes of tags are cut off and the API refuses writing tags here. To
-  tag: `git tag -a v0.10.5 217dc44 -m "Version 0.10.5" && git push origin v0.10.5`.
+- **Moved onto `main` (review).** Pull request #9's commits carried a
+  session link in their trailers, so they were brought onto a new branch
+  from `main` (`claude/native-launcher-ax-polish-lm5zyf-rebased`) with the
+  same messages less that line, the code unchanged. `main` had meanwhile
+  taken 0.10.5 for the burst-hold batch, so this batch is 0.10.6. No Mac
+  run on the new branch (the owner's runner limit was passed): the green
+  run above built this code on the old `main`. On Linux, LauncherKit's
+  tests pass but for two of `SearchLoopTests` (`typingFast`,
+  `aBurstAsksEveryKeyAndDrawsTheLatest`), which fail the same way on
+  `main` alone (from the burst-hold batch, not this one). The tag is the
+  conductor's.
 
 ## 10. Risks
 
