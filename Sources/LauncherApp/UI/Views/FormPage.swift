@@ -592,7 +592,7 @@ struct TagChip: View {
             .buttonStyle(.plain)
             .focusable(false)
             .onHover { hovered = $0 }
-            .accessibilityLabel("Remove \(tag)")
+            .accessibilityLabel(CloseName.remove(tag: tag))
             .accessibilityIdentifier(PanelControl.formButton.rawValue + ".remove." + tag)
         }
         .padding(.leading, Look.tagLeading)

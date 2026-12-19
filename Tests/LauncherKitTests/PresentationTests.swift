@@ -414,6 +414,60 @@ struct PresentationRuleTests {
         #expect(typed.selected == 3)
     }
 
+    /// ↑ and ↓ a row at a time, as the reference's own rule has them
+    /// (`screenRows.ts`'s `lineMoved` and its tests).
+    @Test func aRowAtATimeIsTheReferencesRule() {
+        /// Where ↑ (-1) or ↓ (1) goes with nothing typed and nothing over
+        /// the list, as the search field asks.
+        func moved(_ selected: Int, _ step: Int, count: Int = 4) -> Int? {
+            let recalls = step < 0 && Recall.starts(query: "", selected: max(selected, 0), view: false)
+            return Recall.lineMoved(selected: selected, step: step, count: count, recalls: recalls)
+        }
+        // ↑ on the first row with no search to bring back stays there,
+        // however long the list.
+        #expect(moved(0, -1) == nil)
+        #expect(moved(0, -1, count: 232) == nil)
+        // Round from one end to the other elsewhere.
+        #expect(moved(3, 1) == 0)
+        #expect(moved(2, -1) == 1)
+        #expect(moved(0, 1) == 1)
+        // Typed, or with something over the list, ↑ is not for the
+        // searches, and the first row goes round to the last as before.
+        #expect(Recall.lineMoved(selected: 0, step: -1, count: 4, recalls: false) == 3)
+        // With no row selected, ↓ to the first and ↑ to the last.
+        #expect(moved(-1, 1) == 0)
+        #expect(moved(-1, -1) == 3)
+        // With no rows, or no step, stays.
+        #expect(moved(0, 1, count: 0) == nil)
+        #expect(moved(-1, -1, count: 0) == nil)
+        #expect(moved(1, 0) == nil)
+    }
+
+    /// ↑ held on the first row of a long list, nothing typed and no search
+    /// kept: every repeat stays on the first row, and nothing is asked of
+    /// the core; ↓ and then ↑ still move.
+    @Test func upHeldOnTheFirstRowOfALongListNeverGoesRound() {
+        let rows = (0..<232).map { Item(id: "r\($0)", source: "app", title: "R\($0)") }
+        var p = Presentation()
+        p.shown(past: [], confirmMs: 2000)
+        p.rowsArrived(rows)
+        for press in 0..<5 {
+            #expect(p.key(.move(-1), at: Double(press)).isEmpty)
+            #expect(p.selected == 0 && p.query.isEmpty)
+        }
+        _ = p.key(.move(1), at: 6)
+        #expect(p.selected == 1)
+        _ = p.key(.move(-1), at: 7)
+        #expect(p.selected == 0)
+        _ = p.key(.move(-1), at: 8)
+        #expect(p.selected == 0)
+        // ↓ from the last row still goes round to the first.
+        _ = p.key(.page(1), at: 9)
+        while p.selected < rows.count - 1 { _ = p.key(.move(1), at: 10) }
+        _ = p.key(.move(1), at: 11)
+        #expect(p.selected == 0)
+    }
+
     /// ↑ in the empty field brings the last search back only from the first
     /// row: from the core's starting row further down (a run just finished
     /// above it), it moves up to the rows above first.

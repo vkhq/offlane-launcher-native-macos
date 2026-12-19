@@ -175,7 +175,9 @@ public enum Recall {
     public static func lineMoved(selected: Int, step: Int, count: Int, recalls: Bool) -> Int? {
         guard count > 0, step != 0 else { return nil }
         if step < 0, selected == 0, recalls { return nil }
-        return ((selected + step) % count + count) % count
+        // With no row selected, ↓ goes to the first and ↑ to the last.
+        let from = selected < 0 ? (step < 0 ? count : -1) : selected
+        return ((from + step) % count + count) % count
     }
 }
 

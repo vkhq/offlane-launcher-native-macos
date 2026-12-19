@@ -301,7 +301,7 @@ struct EdgeTrayRow: View {
             .buttonStyle(TrayHoverStyle(shape: button))
             .opacity(over ? 1 : 0)
             .help("Remove from Tray")
-            .accessibilityLabel("Remove \(entry.name)")
+            .accessibilityLabel(CloseName.remove(entry))
         }
         .padding(.horizontal, Look.trayRowSide)
         .frame(height: Look.rowHeight)

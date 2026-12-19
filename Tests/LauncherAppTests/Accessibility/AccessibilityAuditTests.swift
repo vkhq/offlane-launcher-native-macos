@@ -415,6 +415,81 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertEqual((list.accessibilitySelectedChildren() ?? []).compactMap { ($0 as? ResultRowElement)?.index }, [2])
     }
 
+    /// A long list: every row of the answer is a row of the list, built as
+    /// a view or not, each saying its place ("x of y") and its index, and
+    /// only the selected one selected.
+    func testEveryRowOfALongListSaysItsPlace() throws {
+        let count = 120
+        let items = (0..<count).map { Item(id: "app:App\($0)", source: "app", title: "App \($0)", actions: ["open"]) }
+        let shown = ResultsShown(sections: [ResultSection(heading: "Applications", items: items)], selected: 0)
+        let field = KeyField.search()
+        let state = PanelState()
+        state.isKey = true
+        let results = ResultsModel()
+        results.restore(shown)
+        AccessibilityAudit.keepsHost = true
+        defer {
+            AccessibilityAudit.keepsHost = false
+            AccessibilityAudit.lastWindow?.contentView = nil
+            AccessibilityAudit.lastHost = nil
+            AccessibilityAudit.lastWindow = nil
+        }
+        _ = try AccessibilityAudit.audit(
+            "rows-of-a-long-list", PanelView(field: field, state: state, results: results), size: Self.panelSize)
+        let host = try XCTUnwrap(Self.lastHost)
+        let list = try XCTUnwrap(Self.find(ResultScrollView.self, in: host)).rowsElement
+        XCTAssertEqual(list.accessibilityRole(), .list)
+        let rows = (list.accessibilityChildren() ?? []).compactMap { $0 as? ResultRowElement }
+        XCTAssertEqual(rows.count, count)
+        XCTAssertTrue(rows.allSatisfy { $0.accessibilityRole() == .row })
+        XCTAssertEqual(rows.map { $0.accessibilityIndex() }, Array(0..<count))
+        XCTAssertEqual(rows.map { $0.accessibilityLabel() ?? "" }, items.map(\.title))
+        for (index, row) in rows.enumerated() {
+            let value = row.accessibilityValue() as? String ?? ""
+            XCTAssertTrue(value.hasSuffix("\(index + 1) of \(count)"), "row \(index) says “\(value)”")
+        }
+        XCTAssertEqual(rows.filter { $0.isAccessibilitySelected() }.map(\.index), [0])
+
+        // The last row selected: it alone is, far below what is drawn.
+        results.select(count - 1)
+        let after = (list.accessibilityChildren() ?? []).compactMap { $0 as? ResultRowElement }
+        XCTAssertEqual(after.filter { $0.isAccessibilitySelected() }.map(\.index), [count - 1])
+        XCTAssertEqual(
+            (list.accessibilitySelectedChildren() ?? []).compactMap { ($0 as? ResultRowElement)?.index }, [count - 1])
+    }
+
+    /// What is held, with a name too long for its chip: the chip shows the
+    /// name shortened, and its two buttons (the chip's own press, and the ✕
+    /// that lets go) are named from the full name, as its help gives it.
+    func testTheHeldChipsButtonsSayItsFullName() throws {
+        let name = "Quarterly report for the board 2026.pdf"
+        let held = Contract.HeldState(
+            id: "h1", what: .files, origin: .drop, label: name, kind: .pdf, count: 1, rows: [])
+        XCTAssertNotEqual(held.shortLabel, name, "the name fits the chip whole")
+        let shot = try SnapshotTests.shot("01-empty")
+        var rows = try XCTUnwrap(shot.shown)
+        rows.actions = nil
+        let field = KeyField.search()
+        let state = PanelState()
+        state.isKey = true
+        state.held = held
+        let results = ResultsModel()
+        results.restore(rows)
+        let (nodes, problems) = try AccessibilityAudit.audit(
+            "held-long-name", PanelView(field: field, state: state, results: results), size: Self.panelSize)
+        XCTAssertEqual(problems, [])
+        let preview = try XCTUnwrap(nodes.first { $0.identifier == PanelControl.held.identifier(0) }, "no chip")
+        let letGo = try XCTUnwrap(nodes.first { $0.identifier == PanelControl.held.identifier(1) }, "no ✕")
+        XCTAssertEqual(preview.role, NSAccessibility.Role.button.rawValue)
+        XCTAssertEqual(letGo.role, NSAccessibility.Role.button.rawValue)
+        XCTAssertEqual(preview.named, "Preview \(name)")
+        XCTAssertEqual(letGo.named, "Let Go of \(name)")
+        XCTAssertEqual(letGo.named, CloseName.letGo(held))
+        // Nothing is named by the shortened name.
+        let cut = nodes.filter { $0.named.contains(held.shortLabel) || $0.value.contains(held.shortLabel) }
+        XCTAssertEqual(cut.map(\.line), [])
+    }
+
     /// The first view of a type inside a view.
     static func find<T: NSView>(_ type: T.Type, in view: NSView) -> T? {
         if let found = view as? T { return found }

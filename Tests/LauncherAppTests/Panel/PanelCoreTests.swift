@@ -156,6 +156,36 @@ final class PanelCoreTests: XCTestCase {
         XCTAssertTrue(sent.allSatisfy { $0.objectValue?["traceId"] == nil })
     }
 
+    /// ↑ on the first row with nothing typed and no search kept stays on
+    /// the first row, however often it is pressed: it doesn't go round to
+    /// the last row, and nothing is put in the field. ↓ from the last row
+    /// still goes round to the first.
+    func testUpOnTheFirstRowWithNoSearchKeptStays() async throws {
+        let names = ["Finder", "Safari", "Notes", "Preview"]
+        _ = try await start(FakeScenario(
+            name: "up-stays",
+            shown: .init(
+                search: .init(sections: [ResultSection(heading: "Suggestions", items: names.map { Self.row($0) })]),
+                past: [])))
+        controller.show()
+        try await eventually("the suggestions") { self.titles == names }
+        XCTAssertEqual(controller.results.shown.selected, 0)
+        for _ in 0..<3 {
+            try command(#selector(NSResponder.moveUp(_:)))
+            XCTAssertEqual(controller.results.shown.selected, 0)
+            XCTAssertEqual(controller.field.stringValue, "")
+        }
+        try command(#selector(NSResponder.moveDown(_:)))
+        XCTAssertEqual(controller.results.shown.selected, 1)
+        try command(#selector(NSResponder.moveUp(_:)))
+        XCTAssertEqual(controller.results.shown.selected, 0)
+        try command(#selector(NSResponder.moveUp(_:)))
+        XCTAssertEqual(controller.results.shown.selected, 0, "↑ went round from the first row")
+        for _ in 0..<names.count { try command(#selector(NSResponder.moveDown(_:))) }
+        XCTAssertEqual(controller.results.shown.selected, 0, "↓ from the last row goes round to the first")
+        XCTAssertEqual(titles, names)
+    }
+
     func testShowIsToldAndHideLeavesNothing() async throws {
         let core = try await start(FakeScenario(
             name: "show",
