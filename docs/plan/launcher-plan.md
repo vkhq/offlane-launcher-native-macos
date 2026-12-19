@@ -1249,6 +1249,7 @@ every row of section 9. `[owner]`
 | 41d ✅ | No new pins. **The footer variant, and the first letter judged by the launcher's own part.** (1) Land batch 41b's best variant (its branch's history up to `43974d3`): the bar reads the model's footer in a view of its own, in a fixed box (panel width, bar height), so a new footer doesn't lay out the field and the rows again; no tooltip on the footer's entries; three entry views and two keycap views kept, the unused ones hidden spares; the search's call and the reading of its answer at a person's priority. Tests that a new footer (two entries, three, two, none) leaves the panel, the field and the rows where they were. (2) The gate's first-letter rule (D8): the first letter's total less the core's own time from the joined trace, within 1.5× the second letter's own part; the core's time is in the report and judged apart. (3) One five-run gate run; if it misses, one fix and one more run, then park for the owner. Version 0.10.4; tag it when green (see Batch 41d in Native findings) | 41b |
 | Remove hold ✅ | `CORE_PIN` v1.63.0 (the core stops a launcher search as soon as a later one from the same connection, or a cancel, comes, and answers it `superseded`, from v1.62.0); the wire types regenerated. **The burst hold goes.** Every key is asked at once, the search under way cancelled (the core told), and a `superseded` answer is never drawn; the show's search for no text is left out once text is typed (it would stop the typed one), and the latest search stopped by one the loop didn't send is asked again (three times at most). The fake core stops a search for a later one as the core does. The gate judges the 5 ms bursts again (no known misses). One five-run gate run, green. Version 0.10.5; tag `v0.10.5` on `8da1827`, to be pushed by the owner (the session's pushes of tags are refused) (see "Batch Remove hold" in Native findings) | 41d |
 | ax-polish-2 ✅ | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main` `94a1360`: `584d86b`, `11cd3a7`, `8c99b34`, `b658e8f`, `13c3b34`, `94e8bf7`, `599d7ab`). **The same accessibility and keyboard polish as the Electron launcher (owner, 18 Dec).** (1) Each row's press names its row ("Run Command, Capture Window"), its name said once; (2) rows are real rows of the list (AXRow in AXList, AXSelected, AXIndex), not text; (3) ↑ on an empty search brings back the last search only from the first row, and stays there with none kept; (4) a Just Finished row can be dismissed (⌘K Dismiss) and goes once its file is gone. Tests for each. Version 0.10.6 (0.10.5 went to the burst-hold batch); the tag is the conductor's (see "Batch ax-polish-2" in Native findings) | Remove hold |
+| tests-steady | No new pins, no version change. **The tests that fail now and then on `main` pass every time.** On Linux, `SearchLoopTests.aBurstAsksEveryKeyAndDrawsTheLatest` failed 2 of 3 runs on `main` at `34c3eca` (`searchesSent() == texts`), and `typingFast` was seen failing too (both from the burst-hold batch); on the Mac, `PanelDriverTests.showingIsOneRoundTrip` failed once (1.8 s against 0.25 s) and passed on a re-run. Find why each is flaky and make it hold (the fake core's timing, waits on a condition rather than a clock), never by skipping it or widening a budget without a reason written down. Run each 20 times on Linux and the Mac tests twice; record the counts in Native findings | ax-polish-2 |
 | ax-sections | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main`: `d493c56`, "Make each launcher section a group named by its heading", 19 Dec). **Sections are groups named by their heading, as the Electron launcher's are since 19 Dec (owner, 19 Dec).** Each section of the results is a group for VoiceOver labelled by its heading, so moving into a section says it once, without the heading being part of any row's name. Every row still says whether it is selected and its place among all the rows across the sections ("x of y"), and the list still names its selected row (AXSelectedChildren), as the Electron change keeps both. Read the Electron change for the exact structure and wording; where a row inside a group can no longer be the list's own child, say how selection is still reported and test it. Tests: the list's children are the sections' groups, each labelled by its heading and holding its rows in order; each row's AXSelected, AXIndex and "x of y" across sections; the list's selected row; the accessibility dump in the `snapshots` artifact. Add an owner check (VoiceOver says the section on moving into it, and "selected" and the place on each row). Version 0.10.7; tag it when mac.yml is green | ax-polish-2 |
 | ax-selected-keys | **Only if the owner checks of ax-polish-2 confirm it** (owner, 19 Dec): with the keys in the search field, ↑/↓ moves the selection and VoiceOver says the row and its place but not "selected". Then make VoiceOver say the newly selected row as selected on ↑/↓, as the Electron launcher does (its search field points at the selected row), without moving the keys out of the field; tests for it. Version: next patch after the current release; tag it when mac.yml is green. Until the owner confirms, not started | ax-sections |
 | Secrets hook ✅ | No new pins, no version change, no UI change. The pre-commit hook no longer stops when gitleaks isn't installed: it fetches the pinned gitleaks 8.30.1 into `~/.cache/gitleaks/8.30.1/`, checks the archive's SHA-256 against the hash written in the hook (Linux x64 and arm64, macOS arm64), unpacks only the binary and runs it; any failure stops the commit with "Secrets check couldn't run: don't skip it; report it." A `gitleaks` workflow scans every pull request's commits with the same pinned, checked release (see Secrets hook in Native findings) | — |
@@ -1931,8 +1932,6 @@ for a failing Mac run.
     line's `ms.sent`) is taken from each.
 
 - **Remove hold (0.10.5):**
-  - push the tag `v0.10.5` on `8da1827` (the last code commit, gated
-    green); the session couldn't (tag pushes refused);
   - type a word fast (or paste-type it) right after ⌥Space: the rows are
     the word's, never the suggestions or nothing; a burst's last key feels
     as quick as a single key;
@@ -1940,6 +1939,8 @@ for a failing Mac run.
     ending at `toSocket` or `answered` (stopped), the last laid out.
 
 - **Batch ax-polish-2 (0.10.6):**
+  - push the tag: `git tag -a v0.10.6 34c3eca -m "Version 0.10.6" &&
+    git push origin v0.10.6` (cloud sessions can't push tags);
   - with VoiceOver on, open the launcher and VO-→ into the results: it
     says "Results, list", then each row as a row ("Safari, Application,
     2 of 12, selected" or similar), never "text"; if the place is said
@@ -6351,6 +6352,13 @@ look changes (the rows draw as before).
   `aBurstAsksEveryKeyAndDrawsTheLatest`), which fail the same way on
   `main` alone (from the burst-hold batch, not this one). The tag is the
   conductor's.
+- **On `main` (19 Dec).** Mac run 50419083240 on `34c3eca` (with tests):
+  the first attempt failed one timing test (`showingIsOneRoundTrip`, 1.8 s
+  against 0.25 s); the re-run of the failed job was green (build, tests,
+  speed budgets, end to end, perf). `v0.10.6` belongs on `34c3eca`, but tag
+  pushes are refused from cloud sessions (git's push of the tag gets 403,
+  and the API refuses writing refs), so it is the owner's:
+  `git tag -a v0.10.6 34c3eca -m "Version 0.10.6" && git push origin v0.10.6`.
 
 ## 10. Risks
 
