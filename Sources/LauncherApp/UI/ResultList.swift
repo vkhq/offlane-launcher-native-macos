@@ -18,7 +18,6 @@ struct ResultList: View {
             model: model, isKey: isKey, contentHeight: model.contentHeight, ask: model.scrollAsk)
             .frame(width: width)
             .modifier(BottomFade())
-            .accessibilityLabel("Results")
     }
 }
 
@@ -87,9 +86,7 @@ struct ResultRows: View {
             VStack(alignment: .leading, spacing: 0) {
                 // The rows above the window: their room, and what VoiceOver
                 // has of them.
-                RowsRoom(
-                    model: model, height: window.above,
-                    rows: 0..<window.rows.lowerBound, shown: shown, count: count)
+                RowsRoom(height: window.above)
                 let built = Self.entries(shown.sections, window.rows)
                 ForEach(built + Self.spares(after: built, keep: Self.keep(model.viewport)), id: \.index) { entry in
                     if let heading = entry.heading { SectionHeading(text: heading) }
@@ -102,24 +99,19 @@ struct ResultRows: View {
                         if case .active = phase { model.hovered(entry.index) }
                     }
                     .onTapGesture { model.clicked(entry.item) }
-                    // VoiceOver's press runs it, as a click does.
-                    .accessibilityAction { model.clicked(entry.item) }
                     .modifier(SpareRow(spare: entry.spare))
                 }
                 // The rows below it: their room, so what is under them stays
                 // put, and what VoiceOver has of them.
-                RowsRoom(
-                    model: model, height: window.below,
-                    rows: window.rows.upperBound..<count, shown: shown, count: count)
+                RowsRoom(height: window.below)
             }
             // 8 pt at the sides (px-2) and under the last row (pb-1).
             .padding(.horizontal, Look.listSide)
             .padding(.bottom, count > 0 ? Look.listRowsBottom : 0)
-            // The rows as one group, in order, under their headings; none
-            // without rows.
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Results")
-            .accessibilityHidden(count == 0)
+            // Said by the scroll view's own list of rows instead
+            // (`ResultsListElement`): real rows of a list, each saying
+            // whether it is selected and where it is.
+            .accessibilityHidden(true)
             ForEach(Array(shown.notes.enumerated()), id: \.offset) { _, note in
                 NoteView(note: note)
             }
@@ -151,39 +143,16 @@ struct SpareRow: ViewModifier {
     }
 }
 
-/// The room kept for rows not built, with what VoiceOver has of each
-/// (`RowAccessibility`, as a built row has it: its label, value, place and
-/// press) and of their headings, in order: VoiceOver reads every row of
-/// the answer, though only the window's are drawn.
+/// The room kept for rows not built: their height, so every row keeps its
+/// place. VoiceOver has every row from the scroll view's list
+/// (`ResultsListElement`), built or not.
 struct RowsRoom: View {
-    let model: ResultsModel
     let height: Double
-    let rows: Range<Int>
-    let shown: ResultsShown
-    let count: Int
 
     var body: some View {
-        if rows.isEmpty || !model.saysEveryRow {
-            Color.clear
-                .frame(height: height)
-                .accessibilityHidden(true)
-        } else {
-            Color.clear
-                .frame(height: height)
-                .accessibilityElement(children: .contain)
-                .accessibilityChildren {
-                    ForEach(ResultRows.entries(shown.sections, rows), id: \.index) { entry in
-                        if let heading = entry.heading {
-                            Text(heading).accessibilityAddTraits(.isHeader)
-                        }
-                        Color.clear
-                            .modifier(RowAccessibility(
-                                speech: RowSpeech(item: entry.item, index: entry.index, count: count, aliases: shown.aliases),
-                                index: entry.index, active: entry.index == shown.selected))
-                            .accessibilityAction { model.clicked(entry.item) }
-                    }
-                }
-        }
+        Color.clear
+            .frame(height: height)
+            .accessibilityHidden(true)
     }
 }
 
@@ -203,6 +172,7 @@ struct ResultScroller: NSViewRepresentable {
 
     func makeNSView(context: Context) -> ResultScrollView {
         let view = ResultScrollView(rows: ResultRows(model: model, isKey: isKey), scrollerStyle: Self.scrollerStyle)
+        view.model = model
         view.onScroll = { [weak model] top, placing in model?.scrolled(to: top, placing: placing) }
         view.scrollTrace.trace = { [weak model] in model?.trace() }
         view.scrollTrace.about = { [weak model] in (model?.shown.query ?? "", model?.shown.rows.count ?? 0) }
@@ -212,6 +182,7 @@ struct ResultScroller: NSViewRepresentable {
     }
 
     func updateNSView(_ view: ResultScrollView, context: Context) {
+        view.model = model
         if view.isKey != isKey {
             view.isKey = isKey
             view.host.rootView = ResultRows(model: model, isKey: isKey)
@@ -247,6 +218,11 @@ class PinnedScrollView: NSScrollView {
 final class ResultScrollView: PinnedScrollView {
     let host: TimedHostingView<ResultRows>
     var isKey = false
+    /// What the rows are, for VoiceOver's list of them.
+    weak var model: ResultsModel?
+    /// The rows as VoiceOver has them: before what the scroll view holds
+    /// (the notes under the rows, the scroller).
+    private(set) lazy var rowsElement = ResultsListElement(view: self)
     /// The person scrolled (or the view was scrolled as asked, or as it
     /// was sized: `placing`): the top of what shows, in the rows' own
     /// coordinates.
@@ -277,6 +253,10 @@ final class ResultScrollView: PinnedScrollView {
         contentView.postsBoundsChangedNotifications = true
         NotificationCenter.default.addObserver(
             self, selector: #selector(clipScrolled), name: NSView.boundsDidChangeNotification, object: contentView)
+    }
+
+    override func accessibilityChildren() -> [Any]? {
+        [rowsElement] + (super.accessibilityChildren() ?? [])
     }
 
     @objc private func clipScrolled(_ note: Notification) {

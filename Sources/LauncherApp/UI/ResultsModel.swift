@@ -34,8 +34,14 @@ final class ResultsModel {
     private(set) var away = false
     /// What is drawn, without the scroll (which isn't drawn by the rows).
     private var drawn = ResultsShown() {
-        didSet { publishParts() }
+        didSet {
+            drawnTurn &+= 1
+            publishParts()
+        }
     }
+    /// Counts what is drawn as it changes, so what is made from it for
+    /// VoiceOver (`ResultsListElement`) is made again only then.
+    @ObservationIgnored private(set) var drawnTurn = 0
     /// The bar's part of what is drawn, and the files view's, observed
     /// apart from the rows: what is around the list (the panel's body, the
     /// bar) is brought up to date only when they change, not for each
@@ -86,28 +92,12 @@ final class ResultsModel {
     /// first (and one more); the margin on the next turn of the run loop,
     /// so the first frame (and the key after it) waits for no more.
     private(set) var window = ListWindow()
-    /// Whether the rows outside the window are said to VoiceOver from the
-    /// room kept for them: while VoiceOver or Switch Control is on, so
-    /// they read every row of an answer; otherwise nothing is built for
-    /// them, and an answer and scrolling cost only the window's rows.
-    var saysEveryRow = ResultsModel.assistiveOn
-    @ObservationIgnored private var assistiveWatch: [NSKeyValueObservation] = []
-
     /// VoiceOver or Switch Control is on now.
     static var assistiveOn: Bool {
         NSWorkspace.shared.isVoiceOverEnabled || NSWorkspace.shared.isSwitchControlEnabled
     }
 
-    init() {
-        let follow = { [weak self] in
-            let model = self
-            Task { @MainActor in model?.saysEveryRow = ResultsModel.assistiveOn }
-        }
-        assistiveWatch = [
-            NSWorkspace.shared.observe(\.isVoiceOverEnabled) { _, _ in follow() },
-            NSWorkspace.shared.observe(\.isSwitchControlEnabled) { _, _ in follow() },
-        ]
-    }
+    init() {}
 
     /// The dev build's trace, when asked for: scrolling the list writes a
     /// line (`ScrollTrace`). Nil, off.
@@ -348,6 +338,12 @@ final class ResultsModel {
         // Pointed at, it is in sight already: no scrolling.
         drawn.selected = index
         onPointed(index)
+    }
+
+    /// A press through accessibility (VoiceOver's, or another app's): one
+    /// deliberate press, which runs the row as ↵ does.
+    func pressed(_ item: Item) {
+        onRun(item)
     }
 
     func clicked(_ item: Item) {
