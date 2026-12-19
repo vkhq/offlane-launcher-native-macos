@@ -6406,6 +6406,73 @@ look changes (the rows draw as before).
 - **The rule from now on:** the conductor tags `main` after its Mac run is green; never tag a commit named in a note. The hand-run tag commands
   naming commits are gone from this plan (N10.1 says who tags).
 
+### Batch first-letter-hop: the show's answers off the main actor, and 2 ms of grace in the perf gate (0.10.8)
+
+- **Where it started.** After the one-call showing fix (`2855b9f`), the
+  perf gate's "First letter "s": the launcher's own part" read 35 ms
+  against 33.75 (1.5× the second letter's 22.5; run 50438930396, red), where
+  `34c3eca` read 31.45 against 31.5 (run 50419083240, green by 0.05 ms).
+- **What the two runs' traces say.** Joined sample by sample (250 first
+  letters each), medians in ms, `34c3eca` then `2855b9f`: key to request
+  written 3.9 / 3.5; the way to the core and back less the core's own time
+  2.7 / 2.7; answer read to rows laid out 22.1 / 23.1. For "z" the same
+  three: 3.5 / 3.65, 3.0 / 3.05, 24.0 / 17.8, its own part 33.2 → 29.5.
+  So nothing shows a key waiting behind showing's answers: "s" moved by
+  1 ms in the list's layout and "z" by 6 ms the other way, on different
+  Macs. The miss was within what one Mac differs from the next, which is
+  what the gate's new rule (below) is for.
+- **Changed all the same (the first letter typed as the panel shows).**
+  (1) Nothing on the main actor waits for one of showing's answers any
+  more. The three requests are still written in one call
+  (`CoreCaller.sendAll`), and the task that wrote them waits for each
+  answer and decodes it off the main actor, handing each over with one
+  call that doesn't wait: the rows, then `launcher.state`; `launcher.shown`'s
+  answer touches the main actor only if it fails. Before, a main-actor
+  function took the rows and stayed suspended there for `state` and
+  `shown` (three turns of the main thread a show, now two, none of them
+  waiting). (2) The show's requests are written in turn with the keys'
+  searches (`SearchLoop.writes`, the same `InOrderCalls`), so a key typed
+  as the panel shows always reaches the core after them. Before, the two
+  were written from tasks of their own and the search for no text could
+  come after the key's: the core then stopped the key's search and the
+  launcher asked it again, one more round trip for that first letter.
+- **Tests (Linux, 475 tests, the suite run 6 times and the driver's 12
+  more, four at a time).** `showingIsOneRoundTrip` untouched (0.25 s);
+  `showingNeverWaitsForShown` and `showingWritesItsThreeRequestsTogether`
+  kept; new `aFirstLetterNeverWaitsForShownOrState` (`shown` and `state`
+  held 60 s: the first letter's rows within 0.25 s);
+  `typedAsItShowsTheSearchForNoTextNeverComesAfter` (was `…IsLeftOut`): the
+  search for no text is left out or written before the key's, never
+  after, and the key's text is asked once.
+- **The gate's rule (owner, 19 Dec 2026): 2 ms of grace for times.**
+  `scripts/perf-gate.mjs` fails a time only when it is over its limit by
+  **more than 2 ms**. A miss of 2 ms or less is a warning: its row in the
+  summary reads `⚠️ over budget by 1.25 ms (within 2 ms: passes)`, the
+  gate's last line counts the warnings, and the job stays green. Exactly
+  what applies:
+  - **Budgets.** Measures in ms (the first letters' own parts, the
+    bursts' last keys) and in s (the CPU time of typing 20 queries, where
+    2 ms is 0.002 s): over by more than 2 ms fails, over by 2 ms or less
+    warns. Measures that aren't times (memory in MB, CPU at rest in %,
+    idle wakeups a second) have no grace: any miss fails, as before.
+  - **The baseline.** Only memory and the CPU time of typing 20 queries
+    are judged against `perf/baseline.json` (the owner's second decision
+    of 18 Dec). The CPU time fails when more than 10 % worse **and** more
+    than 2 ms worse; more than 10 % but at most 2 ms worse warns (`⚠️
+    worse than baseline by …`). Memory fails at more than 10 % worse
+    alone. The first gate's "more than 5 ms worse" rule for times went
+    with that decision (times no longer gate on the baseline), so there
+    is no 5 ms rule left to keep; if times gate on the baseline again,
+    the rule is 10 % and 2 ms.
+  - **Unchanged:** a measure not taken, or taken in fewer runs than
+    asked, fails; known misses (none now) show ❌ without failing.
+  Tested in `scripts/perf-gate.test.mjs` (14 tests): a budget of 33 ms
+  with 34.99 (warns), 35 (warns, the edge), 35.01 (fails); the run of 19
+  Dec (35 against 33.75: warns); a burst at 47 against 45 (passes) and
+  47.01 (fails); memory, CPU at rest and wakeups failing by 0.01; the
+  baseline with 10 % and 2 ms. Run over run 50438930396's own results, the
+  gate now passes with that one warning.
+
 ## 10. Risks
 
 | Risk | Effect | Mitigation |
