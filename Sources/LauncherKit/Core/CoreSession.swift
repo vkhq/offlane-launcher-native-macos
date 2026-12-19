@@ -49,6 +49,35 @@ public protocol CoreCaller: Sendable {
     /// handles one connection's requests in the order they come. The
     /// answer is awaited with `SentCall.answer()`, which must be called.
     func send(_ method: String, _ params: JSONValue?) async throws -> SentCall
+    /// Writes several requests at once, in order, in one call (no turn of
+    /// the caller's actor between them), none waiting for an answer; as
+    /// `send` for each.
+    func sendAll(_ requests: [CoreRequest]) async throws -> [SentCall]
+}
+
+/// A request to write: its method and params.
+public struct CoreRequest: Sendable, Equatable {
+    public let method: String
+    public let params: JSONValue?
+
+    public init(_ method: String, _ params: JSONValue?) {
+        self.method = method
+        self.params = params
+    }
+
+    /// A method of the contract with its params.
+    public init<M: ContractMethod>(_: M.Type, _ params: M.Params) throws {
+        self.init(M.name, try Contract.params(params))
+    }
+}
+
+extension CoreCaller {
+    /// Each in turn, by `send`: one written before the next.
+    public func sendAll(_ requests: [CoreRequest]) async throws -> [SentCall] {
+        var sent: [SentCall] = []
+        for request in requests { sent.append(try await send(request.method, request.params)) }
+        return sent
+    }
 }
 
 /// A request already written to the core, its answer still to come.
@@ -62,6 +91,16 @@ public struct SentCall: Sendable {
     /// The core's answer (at once if it came already).
     public func answer() async throws -> CoreAnswer {
         try await wait()
+    }
+
+    /// The answer to a method of the contract, typed.
+    public func answer<M: ContractMethod>(of _: M.Type) async throws -> M.Result {
+        let answer = try await wait()
+        do {
+            return try answer.result.decode(M.Result.self)
+        } catch {
+            throw CoreCallError.badAnswer("\(M.name): \(error)")
+        }
     }
 }
 
@@ -149,6 +188,14 @@ public actor CoreSession: CoreCaller {
     public func send(_ method: String, _ params: JSONValue? = nil) async throws -> SentCall {
         let id = try write(method, params)
         return SentCall { try await self.answer(to: id) }
+    }
+
+    /// All written in this one turn of the session, in order.
+    public func sendAll(_ requests: [CoreRequest]) async throws -> [SentCall] {
+        try requests.map { request in
+            let id = try write(request.method, request.params)
+            return SentCall { try await self.answer(to: id) }
+        }
     }
 
     /// Writes a request; its id, its answer unclaimed until `answer(to:)`.

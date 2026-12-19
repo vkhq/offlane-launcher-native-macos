@@ -188,6 +188,11 @@ public actor CoreConnection: CoreCaller {
         try await session().send(method, params)
     }
 
+    /// All on the current connection, written together in order.
+    public func sendAll(_ requests: [CoreRequest]) async throws -> [SentCall] {
+        try await session().sendAll(requests)
+    }
+
     private func session() async throws -> CoreSession {
         if let current { return current }
         if handshaking, let session = await withCheckedContinuation({ handshakeWaiters.append($0) }) {

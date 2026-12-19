@@ -523,6 +523,44 @@ struct PanelDriverTests {
         await rig.close()
     }
 
+    /// `shown` answering late, or never: the rows are drawn at once and
+    /// the past searches taken all the same, nothing waiting for it.
+    @Test func showingNeverWaitsForShown() async {
+        let rig = await DriverRig(FakeScenario(
+            name: "shown never", shown: .init(search: Self.resting(["A"]), past: ["saf"]),
+            delays: [Contract.Methods.Shown.name: 60_000]))
+        let started = Date()
+        rig.driver.showing()
+        await rig.until("the rows") { rig.titles == ["A"] }
+        #expect(Date().timeIntervalSince(started) < 0.25)
+        await rig.until("the past searches", seconds: 0.25) { rig.driver.presentation.past == ["saf"] }
+        await rig.close()
+    }
+
+    /// Showing writes `launcher.shown`, `launcher.state` and the search for
+    /// no text in one call on the connection, in that order; the rows are
+    /// drawn from the search's answer while `shown` and `state` never
+    /// answer.
+    @Test func showingWritesItsThreeRequestsTogether() async {
+        let core = ShowCore(rows: Self.resting(["A"]))
+        let driver = PanelDriver(core: core)
+        var drawn: [ResultsShown] = []
+        var errors: [String] = []
+        driver.onChange = { drawn.append($0) }
+        driver.onError = { errors.append("\($0)") }
+        driver.showing()
+        let deadline = Date().addingTimeInterval(5)
+        while drawn.last?.rows.map(\.title) != ["A"], Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(drawn.last?.rows.map(\.title) == ["A"])
+        #expect(await core.batches == [[
+            Contract.Methods.Shown.name, Contract.Methods.State.name, Contract.Methods.NativeSearch.name,
+        ]])
+        #expect(await core.singles.isEmpty)
+        #expect(errors.isEmpty, "\(errors)")
+    }
+
     /// ⌘ held alone shows the numbers after its time; ⌘2 runs the second row.
     @Test func commandNumbers() async {
         let rig = await DriverRig(FakeScenario(
@@ -628,5 +666,42 @@ struct DrivenStateTests {
         #expect(!pasted)
         #expect(notices.last == PanelDriver.couldNotPaste)
         await rig.close()
+    }
+}
+
+/// A core for showing: it keeps which requests were written together
+/// (`sendAll`) and which alone; the search for no text answers `rows`,
+/// `launcher.shown` and `launcher.state` never answer.
+private actor ShowCore: CoreCaller {
+    let rows: SearchAnswer
+    private(set) var batches: [[String]] = []
+    private(set) var singles: [String] = []
+
+    init(rows: SearchAnswer) { self.rows = rows }
+
+    func call(_ method: String, _ params: JSONValue?) async throws -> CoreAnswer {
+        try await answer(method)
+    }
+
+    func notify(_ method: String, _ params: JSONValue?) async throws {}
+
+    func send(_ method: String, _ params: JSONValue?) async throws -> SentCall {
+        singles.append(method)
+        return SentCall { try await self.answer(method) }
+    }
+
+    func sendAll(_ requests: [CoreRequest]) async throws -> [SentCall] {
+        batches.append(requests.map(\.method))
+        return requests.map { request in SentCall { try await self.answer(request.method) } }
+    }
+
+    private func answer(_ method: String) async throws -> CoreAnswer {
+        switch method {
+        case Contract.Methods.NativeSearch.name:
+            return CoreAnswer(result: try JSONValue(encoding: rows))
+        default:
+            try await Task.sleep(for: .seconds(60))
+            throw CancellationError()
+        }
     }
 }

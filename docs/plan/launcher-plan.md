@@ -6360,6 +6360,35 @@ look changes (the rows draw as before).
   and the API refuses writing refs), so it is the owner's:
   `git tag -a v0.10.6 34c3eca -m "Version 0.10.6" && git push origin v0.10.6`.
 
+### Batch ax-polish-2, fix round: showing's rows and a busy main thread
+
+- **What failed.** Mac run 50419083240 (first attempt): `showingIsOneRoundTrip`
+  saw the rows later than 0.25 s after `showing()`. The 1.81 s in the log
+  is the whole test's time (rig setup and the ≥ 300 ms wait for the past
+  searches included), not the time to the rows.
+- **Cause.** There is no fallback timeout on the path (the only wait,
+  `keyWaitMs`, is 100 ms and off in tests). Showing ran on the main actor
+  and returned to it once per request: `shown`, `state` and the search
+  were each written with an `await`, then the search's answer awaited, so
+  the rows waited for four turns of the main thread before being drawn.
+  With some 660 tests started at once on one main thread (Swift Testing),
+  each turn waits behind other tests' synchronous work, and four of them
+  passed 0.25 s. A busy main thread in the app (a layout, a big answer)
+  delayed a show's first rows the same way.
+- **Fix.** The three requests are written in one call on the connection
+  (`CoreCaller.sendAll`, in order: the core still sees them as before), from
+  a task off the main actor, which also waits for the search's answer and
+  decodes it; the main thread is needed once, to draw the rows, then for
+  `state` and `shown` after them. Whether something was typed (so no
+  search for no text is sent) is read as the requests are written
+  (`SharedFlag`), as before.
+- **Tests.** `showingIsOneRoundTrip` unchanged (0.25 s). New:
+  `showingNeverWaitsForShown` (`shown` held 60 s: rows within 0.25 s, the
+  past searches taken), and `showingWritesItsThreeRequestsTogether` (a core
+  that never answers `shown` or `state`: the three written in one call in
+  order, nothing alone, the rows drawn). Linux: 474 tests, four full runs
+  green. The Mac run is the conductor's, on `main` after merging.
+
 ## 10. Risks
 
 | Risk | Effect | Mitigation |
