@@ -1966,6 +1966,18 @@ for a failing Mac run.
     "selected" for the newly selected row? If not, say so: batch
     ax-selected-keys is then started (it waits on this check).
 
+- **Batch ax-polish-3 (0.10.8):**
+  - the tag `v0.10.8`: the conductor's, on `main` after its Mac run is
+    green;
+  - hold a file with a long name (drop "Quarterly report for the board
+    2026.pdf" on the panel): the chip shows the name shortened; with
+    VoiceOver, VO-→ onto the chip and its ✕: they say "Preview Quarterly
+    report for the board 2026.pdf" and "Let Go of Quarterly report for the
+    board 2026.pdf", the whole name, as the chip's help shows it;
+  - the rows with VoiceOver, and ↑ on the first row with no past search:
+    as under ax-polish-2 above (nothing new to look at; more tests hold
+    them).
+
 ---
 
 ## 9a. Native findings
@@ -6405,6 +6417,73 @@ look changes (the rows draw as before).
   Sources or Tests.
 - **The rule from now on:** the conductor tags `main` after its Mac run is green; never tag a commit named in a note. The hand-run tag commands
   naming commits are gone from this plan (N10.1 says who tags).
+
+### Batch ax-polish-3: three accessibility follow-ups, as the Electron launcher has them (0.10.8)
+
+Read from offlane-app `main` (`75da5a1`): `70ced98` (TabBar.tsx,
+`tabBarAccess.test.ts`), `b658e8f` (`access.test.ts`), `94e8bf7`
+(LauncherApp.tsx, `screenRows.ts`, `screenRows.test.ts`). All three were
+already in the `main` batch ax-polish-2 read (`94a1360`), so two of the
+three were ported then; this batch checks each against the change itself,
+closes what was left and adds tests. `APP_PIN` stays at `0c00e8d6`: no
+look changes.
+
+- **A close button is named from the full name (done).** The Electron
+  app's tab strip named a tab's ✕ from the shortened name on screen while
+  its help gave the full one. The launcher has no tabs. What it has that
+  is alike: the ✕ on what is held (the chip shows `shortLabel`, "Quarterly
+  repor…2026.pdf"), on a file in the Top-Edge Tray (its name drawn cut in
+  the middle) and on a tag in a form. Each was already named from the
+  whole name; the names now come from one rule (`CloseName`: "Let Go of
+  …", "Preview …" and the chip's help from the held thing's `label`,
+  "Remove …" from a tray file's `name` and a tag), so a shortened name
+  can't get into one. The job cards' Dismiss and Settings' Remove buttons
+  have no shortened name to differ from. Tests: `CloseNamesTests` (the
+  full name where the chip's is shortened; two names shortened alike told
+  apart), and on the Mac `testTheHeldChipsButtonsSayItsFullName` (the
+  panel drawn with a long held name: both buttons are buttons named by the
+  whole name, nothing by the shortened one).
+- **Rows are rows of a list (done in ax-polish-2; tests added).** AXList
+  "Results", its own children AXRows, AXSelected on the selected row
+  only, AXIndex and "x of y" in each row's value, as before. New on the
+  Mac: `testEveryRowOfALongListSaysItsPlace` (120 rows: every row is
+  there whether drawn or not, each "n of 120" with its index, only the
+  selected one selected, the last row too once selected). The gap written
+  down under ax-polish-2 stays: the Electron list now holds each section
+  as a group named by its heading (`d493c56`) with the rows inside it;
+  here the headings stay AXHeading elements between the rows, the rows
+  the list's own children. Whether VoiceOver would still say "selected"
+  and the place for rows inside groups of an AXList can only be heard at
+  a Mac, so it is not changed blind.
+- **↑ on the first row (done in ax-polish-2; one case closed, tests
+  added).** `Recall.lineMoved` now reads as `screenRows.ts`'s whole rule:
+  with no row selected, ↓ goes to the first row and ↑ to the last (it
+  went to the one before the last; the launcher always has a row
+  selected while it has rows, so nothing drawn changed). Tests:
+  `aRowAtATimeIsTheReferencesRule` (the reference's own cases, 232 rows
+  among them), `upHeldOnTheFirstRowOfALongListNeverGoesRound`, and on the
+  Mac `testUpOnTheFirstRowWithNoSearchKeptStays` (the panel against the
+  fake core with no past search: ↑ three times stays on the first row and
+  types nothing, ↓ then ↑ move, ↓ from the last row goes round).
+- **Version 0.10.8** (`LauncherKit.swift`, the hello request in
+  `gen-golden-wire.mjs`, the wire golden). The tag is the conductor's.
+- **Verified.** Linux: LauncherKit, 481 tests. Mac: run
+  [50446897419](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50446897419)
+  on the last code commit (`0f0b902`), all green: build, tests (all 246
+  of the app's, the three new ones among them; snapshots unchanged
+  against their goldens, no look changed), speed budgets, end to end,
+  the app's start and idle budgets, and the perf gate. In the speed
+  budgets' step `testBudgetBurstOfKeys` handed the list 3 answers in one
+  of eight bursts against a budget of 2; the step counts it as an
+  expected miss and passed (this batch changes nothing on that path).
+  The accessibility dump of the held chip's state
+  (`a11y/held-long-name.txt` in the `snapshots` artifact): AXButton
+  "Preview Quarterly report for the board 2026.pdf", AXButton "Let Go of
+  Quarterly report for the board 2026.pdf", the search field, then
+  AXList "Results" with its AXHeadings and AXRows ("Notes", value
+  "Application, 2 of 37").
+- **Mac time:** about 80 minutes (one run: build and tests 13, the perf
+  gate 67).
 
 ## 10. Risks
 
