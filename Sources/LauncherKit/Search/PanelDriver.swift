@@ -235,82 +235,94 @@ public final class PanelDriver {
         typedThisShow.set(!presentation.query.isEmpty)
         let typed = typedThisShow
         // Written and answered off the main actor, from the start: the
-        // requests go out even while the main thread is busy, and the rows
-        // wait for it only to be drawn.
-        Task.detached(priority: .userInitiated) { [weak self] in
-            let show: Show
+        // requests go out even while the main thread is busy. They are
+        // written in turn with the keys' searches (`SearchLoop.writes`),
+        // so a key typed as the panel shows is always written after them:
+        // the core never sees the search for no text after a key's, and
+        // never stops a key's search for it. Each answer is waited for and
+        // decoded off the main actor too, and handed to it by one call
+        // that doesn't wait: nothing on the main actor is ever suspended
+        // on an answer, so a key finds it free.
+        _ = search.writes.start { [weak self] () async throws -> @Sendable () async -> Void in
+            let sent: Sent
             do {
                 // Typed already (as it showed, or since): that search
-                // answers, and one for no text sent after it would only
-                // stop it in the core.
-                show = try await Self.show(core, search: { !typed.value })
+                // answers; one for no text would only be stopped by it.
+                sent = try await Self.write(core, search: { !typed.value })
             } catch {
                 await self?.failed(error)
-                return
+                throw error
             }
-            await self?.showed(show, turn: turn)
+            return { [weak self] in
+                // The rows first, as soon as their answer is here: never
+                // after `state`'s or `shown`'s.
+                if let search = sent.search {
+                    do {
+                        let first = SearchAnswer(try await search.answer(of: Contract.Methods.NativeSearch.self))
+                        await self?.showed(first, turn: turn)
+                    } catch {
+                        await self?.failed(error)
+                    }
+                }
+                // Then what the core keeps for the panel.
+                do {
+                    let kept = try await sent.state.answer(of: Contract.Methods.State.self)
+                    await self?.showed(kept, turn: turn)
+                } catch {
+                    await self?.failed(error)
+                }
+                // `shown` may answer late or never: only its failing is said.
+                do {
+                    _ = try await sent.shown.answer(of: Contract.Methods.Shown.self)
+                } catch {
+                    await self?.failed(error)
+                }
+            }
         }
     }
 
-    /// Showing's requests couldn't be written.
+    /// One of showing's requests couldn't be written, or failed.
     private func failed(_ error: any Error) {
         onError(error)
     }
 
-    /// What showing sent came back: the rows drawn first, as soon as their
-    /// answer is here (never after `state`'s or `shown`'s), then what the
-    /// core keeps for the panel, then `shown`'s answer.
-    private func showed(_ show: Show, turn: Int) async {
-        switch show.found {
-        case .success(let first)?:
-            // Typed meanwhile: that search's rows are drawn instead.
-            // Stopped by a key's search: never drawn.
-            if turn == showTurn, presentation.query.isEmpty, !first.superseded {
-                search.showing(first)
-            }
-        case .failure(let error)?:
-            onError(error)
-        case nil:
-            break
-        }
-        do {
-            let kept = try await show.state.answer(of: Contract.Methods.State.self)
-            if turn == showTurn {
-                presentation.shown(
-                    past: kept.past, confirmMs: kept.confirmMs, moveKeys: kept.moveKeys,
-                    escapeCloses: kept.escapeKey == .close)
-                face.interfaceSize = kept.interfaceSize.rawValue
-                face.slimStart = kept.slimStart
-                face.walkthrough = kept.walkthrough
-                face.comboKey = kept.comboKey
-                changed()
-            }
-        } catch {
-            onError(error)
-        }
-        do { _ = try await show.shown.answer(of: Contract.Methods.Shown.self) } catch { onError(error) }
+    /// The search for no text answered: its rows are drawn.
+    private func showed(_ first: SearchAnswer, turn: Int) {
+        // Typed meanwhile: that search's rows are drawn instead.
+        // Stopped by a key's search: never drawn.
+        guard turn == showTurn, presentation.query.isEmpty, !first.superseded else { return }
+        search.showing(first)
+    }
+
+    /// What the core keeps for the panel came.
+    private func showed(_ kept: Contract.LauncherState, turn: Int) {
+        guard turn == showTurn else { return }
+        presentation.shown(
+            past: kept.past, confirmMs: kept.confirmMs, moveKeys: kept.moveKeys,
+            escapeCloses: kept.escapeKey == .close)
+        face.interfaceSize = kept.interfaceSize.rawValue
+        face.slimStart = kept.slimStart
+        face.walkthrough = kept.walkthrough
+        face.comboKey = kept.comboKey
+        changed()
     }
 
     /// Whether something was typed since the panel last showed: read off
     /// the main actor as showing's requests are written.
     private let typedThisShow = SharedFlag()
 
-    /// What showing sent, and the search's answer once it came.
-    struct Show: Sendable {
+    /// What showing sent, each answer still to come.
+    struct Sent: Sendable {
         let shown: SentCall
         let state: SentCall
-        /// The search for no text's answer, read and decoded; nil when it
-        /// wasn't asked.
-        let found: Result<SearchAnswer, any Error>?
+        /// The search for no text; nil when it wasn't asked.
+        let search: SentCall?
     }
 
     /// Writes `launcher.shown`, `launcher.state` and (with `search`) the
     /// search for no text together, in that order, in one call on the
-    /// connection, then waits for the search's answer and decodes it: all
-    /// off the main actor, so the rows need it only once, to be drawn,
-    /// however busy it is meanwhile. Nothing here waits for `shown` or
-    /// `state`, which may answer late or not at all.
-    nonisolated static func show(_ core: any CoreCaller, search asks: @Sendable () -> Bool) async throws -> Show {
+    /// connection, off the main actor. Nothing here waits for an answer.
+    nonisolated static func write(_ core: any CoreCaller, search asks: @Sendable () -> Bool) async throws -> Sent {
         let search = asks()
         var requests = [
             try CoreRequest(Contract.Methods.Shown.self, Contract.Nothing()),
@@ -322,15 +334,7 @@ public final class PanelDriver {
         }
         let sent = try await core.sendAll(requests)
         guard sent.count == requests.count else { throw CoreCallError.lost }
-        var found: Result<SearchAnswer, any Error>?
-        if search {
-            do {
-                found = .success(SearchAnswer(try await sent[2].answer(of: Contract.Methods.NativeSearch.self)))
-            } catch {
-                found = .failure(error)
-            }
-        }
-        return Show(shown: sent[0], state: sent[1], found: found)
+        return Sent(shown: sent[0], state: sent[1], search: search ? sent[2] : nil)
     }
 
     /// The panel hid: everything stops and is reset, and the core is told.

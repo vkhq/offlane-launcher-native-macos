@@ -59,8 +59,10 @@ public final class SearchLoop {
 
     private let core: any CoreCaller
     private let call = LatestCall<SearchAnswer>()
-    /// Writes each search in turn, off the main actor.
-    private let writes = InOrderCalls()
+    /// Writes each search in turn, off the main actor; the show's requests
+    /// too (the panel's driver), so they and a key's search reach the core
+    /// in the order they were started.
+    let writes = InOrderCalls()
     /// The seq of the latest search asked.
     public private(set) var seq = 0
     /// What the latest search was for.
