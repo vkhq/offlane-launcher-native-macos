@@ -90,7 +90,7 @@ final class ResultsListElement: NSAccessibilityElement {
     /// A band of the list (its y from the rows' top) on the screen, as
     /// scrolled now.
     @MainActor
-    func screenFrame(of band: ClosedRange<Double>) -> NSRect {
+    static func screenFrame(of band: ClosedRange<Double>, in view: ResultScrollView?) -> NSRect {
         guard let view, let document = view.documentView, let window = view.window else { return .zero }
         let local = CGRect(
             x: Look.listSide, y: band.lowerBound, width: max(0, document.bounds.width - 2 * Look.listSide),
@@ -145,14 +145,16 @@ final class ResultRowElement: NSAccessibilityElement {
     }
 
     override func accessibilityFrame() -> NSRect {
-        let list = self.list, band = self.band
-        return MainActor.assumeIsolated { list?.screenFrame(of: band) ?? .zero }
+        // The scroll view, not the list: a view is the main actor's to
+        // hand to it.
+        let view = self.list?.view, band = self.band
+        return MainActor.assumeIsolated { ResultsListElement.screenFrame(of: band, in: view) }
     }
 
     override func accessibilityPerformPress() -> Bool {
-        let list = self.list, item = self.item
+        let view = self.list?.view, item = self.item
         return MainActor.assumeIsolated {
-            guard let model = list?.view?.model else { return false }
+            guard let model = view?.model else { return false }
             model.pressed(item)
             return true
         }
@@ -182,8 +184,10 @@ final class ResultHeadingElement: NSAccessibilityElement {
     }
 
     override func accessibilityFrame() -> NSRect {
-        let list = self.list, band = self.band
-        return MainActor.assumeIsolated { list?.screenFrame(of: band) ?? .zero }
+        // The scroll view, not the list: a view is the main actor's to
+        // hand to it.
+        let view = self.list?.view, band = self.band
+        return MainActor.assumeIsolated { ResultsListElement.screenFrame(of: band, in: view) }
     }
 }
 #endif
