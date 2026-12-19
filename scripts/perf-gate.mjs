@@ -12,6 +12,13 @@
 // on the baseline: they move little between GitHub's Macs. Times, CPU at
 // rest and wakeups move more than that from one Mac to the next, so they
 // are held to their budgets alone; the report still shows their baseline.
+//
+// A time fails only when it is over its limit by more than 2 ms (the
+// owner's rule, 19 Dec 2026): a smaller miss is a warning in the report
+// (⚠️, with by how much), and the gate still passes. That holds for a
+// budget and for the baseline alike (there: more than 10 % worse and more
+// than 2 ms worse). Measures that aren't times (memory, CPU at rest,
+// wakeups) have no such grace.
 // With --runs n (the perf job: 5) it also fails when fewer than n runs
 // finished, so a median is never taken over fewer runs than asked.
 //
@@ -39,6 +46,28 @@ const runsAsked = Number(option("--runs", "0"));
 
 /** How much worse than its baseline a measure that gates on it may be: 10 %. */
 export const WORSE = 0.1;
+
+/** By how much a time may be over its limit and only warn: 2 ms. */
+export const GRACE_MS = 2;
+
+/**
+ * That grace in a measure's own unit: 2 for ms, 0.002 for s; none for what
+ * isn't a time (MB, %, /s).
+ */
+export const grace = (unit) => (unit === "ms" ? GRACE_MS : unit === "s" ? GRACE_MS / 1000 : 0);
+
+/**
+ * How a value stands to its limit: "over" when it is more than the grace
+ * over it, "near" when it is over by the grace or less (a warning), nil
+ * when it is within it.
+ */
+export function against(value, limit, unit) {
+  if (typeof value !== "number" || typeof limit !== "number") return undefined;
+  // Rounded, so float dust at the edge doesn't decide.
+  const by = Math.round((value - limit) * 1e6) / 1e6;
+  if (by <= 0) return undefined;
+  return by > grace(unit) ? "over" : "near";
+}
 
 /** Whether a measure is judged against the baseline: memory, and CPU seconds of typing. */
 export const gatesOnBaseline = (m) => m.unit === "MB" || m.unit === "s";
@@ -216,7 +245,10 @@ export function worseThan(value, base) {
 }
 
 /**
- * Each measure judged: { ...measure, baseline, missed, known, worse, lost, ok }.
+ * Each measure judged: { ...measure, baseline, missed, known, worse, lost,
+ * near, ok }. `near` is a warning that fails nothing: a time over its
+ * budget ("budget"), or more than 10 % worse than its baseline
+ * ("baseline"), by the grace or less.
  * With `runs` (how many runs were asked), a measure taken in fewer of them
  * is lost too: a median is never taken over fewer runs than asked. A
  * measure the baseline has that no run took at all (a bench that stopped
@@ -231,15 +263,30 @@ export function judge(list, baseline, runs = 0) {
     const base = baseline?.[m.name];
     const short = runs > 0 && typeof m.runs === "number" && m.runs < runs;
     const taken = typeof m.value === "number" && Number.isFinite(m.value) && !short;
-    const missed = taken && typeof m.budget === "number" ? m.value > m.budget : false;
+    const budget = taken ? against(m.value, m.budget, m.unit) : undefined;
+    const missed = budget === "over";
     const known = missed ? KNOWN_MISSES[m.name] : undefined;
     const gates = gatesOnBaseline(m);
-    const worse = taken && gates && worseThan(m.value, base);
+    // Worse than the baseline: by more than 10 %, and (a time) by more
+    // than the grace too.
+    const tenth = taken && gates && worseThan(m.value, base);
+    const based = tenth ? against(m.value, base, m.unit) : undefined;
+    const worse = based === "over";
+    const near = budget === "near" ? "budget" : based === "near" ? "baseline" : undefined;
     // A measure with a budget, or one the baseline has, that wasn't taken
     // fails too: a bench that broke passes nothing.
     const lost = !taken && (m.describe !== undefined || typeof base === "number");
-    return { ...m, baseline: base, gates, missed, known, worse, lost, ok: (!missed || !!known) && !worse && !lost };
+    return { ...m, baseline: base, gates, missed, known, worse, lost, near, ok: (!missed || !!known) && !worse && !lost };
   });
+}
+
+/** A warning's words: over which limit, by how much, within the grace. */
+export function warning(m) {
+  const limit = m.near === "budget" ? m.budget : m.baseline;
+  const which = m.near === "budget" ? "over budget" : "worse than baseline";
+  // Always said in ms, seconds of CPU too.
+  const by = (m.value - limit) * (m.unit === "s" ? 1000 : 1);
+  return `⚠️ ${which} by ${fmt(by, "ms")} (within ${GRACE_MS} ms: passes)`;
 }
 
 export function report(judged, notes = [], runs = 1) {
@@ -248,13 +295,16 @@ export function report(judged, notes = [], runs = 1) {
     "",
     "Baseline: gates marks the measures judged against it (more than 10 % worse fails); the others are held to their budgets alone.",
     "",
+    `A time fails only when it is over its limit by more than ${GRACE_MS} ms; a smaller miss is a warning (⚠️) and passes.`,
+    "",
     "| Measure | Native | Budget | Baseline | |",
     "| --- | --- | --- | --- | --- |",
     ...judged.map((m) => {
       const mark = m.missed
         ? m.known ? `❌ budget (known miss for ${m.known})` : "❌ budget"
         : m.worse ? "❌ worse than baseline"
-        : m.lost ? (typeof m.value === "number" ? `❌ taken in ${m.runs} of ${runs} runs` : "❌ not taken") : "✅";
+        : m.lost ? (typeof m.value === "number" ? `❌ taken in ${m.runs} of ${runs} runs` : "❌ not taken")
+        : m.near ? warning(m) : "✅";
       const budget = m.describe && typeof m.budget === "number" ? m.describe(m.budget) : "";
       return `| ${m.name} | ${fmt(m.value, m.unit)} | ${budget} | ${fmt(m.baseline, m.unit)}${m.gates ? " (gates)" : ""} | ${mark} |`;
     }),
@@ -318,5 +368,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(`perf gate: ${failed.length} measure(s) failed: ${failed.map((m) => m.name).join("; ")}`);
     process.exit(1);
   }
-  console.log("perf gate: every measure within its budget and baseline");
+  const warned = judged.filter((m) => m.near);
+  if (warned.length) {
+    console.log(`perf gate: passed with ${warned.length} warning(s), each over its limit by ${GRACE_MS} ms or less: ` +
+      warned.map((m) => `${m.name} (${warning(m)})`).join("; "));
+  } else {
+    console.log("perf gate: every measure within its budget and baseline");
+  }
 }

@@ -2,7 +2,7 @@
 //   node --test scripts/perf-gate.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { measures, combine, judge, median, coreLines, splitByCore, KNOWN_MISSES } from "./perf-gate.mjs";
+import { measures, combine, judge, median, coreLines, splitByCore, report, against, grace, KNOWN_MISSES } from "./perf-gate.mjs";
 
 /** One run's results.json, every measure within its budget. */
 function run(change = {}) {
@@ -75,7 +75,7 @@ test("the first letter is judged by the launcher's own part: the core's time tak
   // The totals are shown with no budget.
   assert.equal(judged.find((m) => m.name.startsWith('First letter "s" from the empty query')).budget, undefined);
   // An own part over 1.5× the second letter's fails, whatever the core took.
-  assert.deepEqual(failed([run({ firstLetter: { "safari:first": [54] } })], {}), [own("safari")]);
+  assert.deepEqual(failed([run({ firstLetter: { "safari:first": [56] } })], {}), [own("safari")]);
   assert.deepEqual(failed([run({ firstLetter: { "zoom:first": [40] }, core: { "zoom:first": [3] } })], {}), [own("zoom")]);
   // A slow core alone fails nothing here.
   assert.deepEqual(failed([run({ firstLetter: { "zoom:first": [90] }, core: { "zoom:first": [62] } })], {}), []);
@@ -153,4 +153,57 @@ test("a measure taken in fewer runs than asked fails", () => {
     "CPU time typing 20 queries: launcher and core",
   ]);
   assert.deepEqual(judge(combine(runs.map(measures)), baselineOf(run())).filter((m) => !m.ok), []);
+});
+
+test("a time over its budget by 2 ms or less is a warning and passes; by more, it fails", () => {
+  const own = `First letter "s": the launcher's own part (less the core's time)`;
+  const of = (total) => judge(combine([measures(run({ firstLetter: { "safari:first": [total] } }))]), {})
+    .find((m) => m.name === own);
+  // The budget is 33 ms (1.5× the second letter's own 22); the core's 20 ms taken away.
+  const within = of(53);
+  assert.deepEqual([within.value, within.near, within.missed, within.ok], [33, undefined, false, true]);
+  const justUnder = of(54.99);
+  assert.deepEqual([justUnder.value, justUnder.near, justUnder.missed, justUnder.ok], [34.99, "budget", false, true]);
+  const atTheEdge = of(55);
+  assert.deepEqual([atTheEdge.near, atTheEdge.missed, atTheEdge.ok], ["budget", false, true]);
+  const justOver = of(55.01);
+  assert.deepEqual([justOver.value, justOver.near, justOver.missed, justOver.ok], [35.01, undefined, true, false]);
+  // The run of 19 Dec: 35 ms against 33.75.
+  assert.equal(against(35, 33.75, "ms"), "near");
+  assert.equal(against(35.76, 33.75, "ms"), "over");
+  // Shown as a warning with by how much; a miss as before.
+  const lines = (m) => report([m], [], 1).split("\n").filter((line) => line.startsWith(`| ${own}`));
+  assert.match(lines(justUnder)[0], /⚠️ over budget by 1\.99 ms \(within 2 ms: passes\) \|$/);
+  assert.match(lines(justOver)[0], /❌ budget \|$/);
+  assert.match(lines(within)[0], /✅ \|$/);
+  // A burst's last key, the same rule: 45 is the budget (1.5× 30).
+  const burst = (last) => failed([run({ bursts: { "safari 5 ms": [last] } })], {});
+  assert.deepEqual(burst(47), []);
+  assert.deepEqual(burst(47.01), ['Burst "safari", keys 5 ms apart: last key']);
+});
+
+test("what isn't a time has no grace: memory, CPU at rest and wakeups fail by any miss", () => {
+  assert.deepEqual([grace("ms"), grace("s"), grace("MB"), grace("%"), grace("/s")], [2, 0.002, 0, 0, 0]);
+  assert.deepEqual(failed([run({ restNeverShown: { memoryMB: 40.01 } })], {}), ["Memory at rest, never shown"]);
+  assert.deepEqual(failed([run({ restAfterUse: { cpuPercent: 0.11 } })], {}), ["CPU at rest, after use"]);
+  assert.deepEqual(failed([run({ restAfterUse: { idleWakeupsPerSecond: 1.01 } })], {}), ["Idle wakeups at rest, after use"]);
+});
+
+test("against the baseline a time fails only when more than 10 % and more than 2 ms worse", () => {
+  // Seconds of CPU: 2 ms is 0.002 s.
+  const cpu = { name: "CPU time", unit: "s" };
+  const one = (m, base) => judge([m], { [m.name]: base })[0];
+  // More than 10 % worse, by 2 ms or less: a warning.
+  const near = one({ ...cpu, value: 0.0115 }, 0.01);
+  assert.deepEqual([near.near, near.worse, near.ok], ["baseline", false, true]);
+  assert.match(report([near], [], 1), /⚠️ worse than baseline by 1\.5 ms \(within 2 ms: passes\)/);
+  // More than 10 % and more than 2 ms worse: fails.
+  const over = one({ ...cpu, value: 0.0125 }, 0.01);
+  assert.deepEqual([over.near, over.worse, over.ok], [undefined, true, false]);
+  // More than 2 ms worse but within 10 %: passes, no warning.
+  const within = one({ ...cpu, value: 9.5 }, 9);
+  assert.deepEqual([within.near, within.worse, within.ok], [undefined, false, true]);
+  // Memory gates at 10 % alone.
+  const memory = one({ name: "Memory", unit: "MB", value: 24.5 }, 22);
+  assert.deepEqual([memory.near, memory.worse, memory.ok], [undefined, true, false]);
 });
