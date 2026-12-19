@@ -160,18 +160,31 @@ final class PanelControllerBehaviourTests: XCTestCase {
 
     func testStaysForADragFromAnotherAppUntilItsDropHasLanded() {
         var look = DragLook(buttons: 1, dragCount: 4)
-        controller.dragLook = { look }
+        // How many times the drag was looked at: each step below waits for
+        // the watch's timer to have seen it, however late a loaded runner
+        // fires it (the drop's time is counted from the look that saw the
+        // button let go, so the clock moves only after that look).
+        var looks = 0
+        controller.dragLook = {
+            looks += 1
+            return look
+        }
+        func untilLookedAt() {
+            let before = looks
+            spin(until: { looks > before }, limit: 10)
+            XCTAssertGreaterThan(looks, before, "the drag watch's timer never fired")
+        }
         controller.show()
         elsewhere()
         XCTAssertTrue(controller.isShown, "the button is down: it may be a drag")
         look = DragLook(buttons: 1, dragCount: 5)
-        spin(0.12)
+        untilLookedAt()
         XCTAssertTrue(controller.isShown)
         look = DragLook(buttons: 0, dragCount: 5)
-        spin(0.12)
+        untilLookedAt()
         XCTAssertTrue(controller.isShown, "the drop may still be on its way")
         clock += DragWatch.dropGraceMs
-        spin(until: { !controller.isShown })
+        spin(until: { !controller.isShown }, limit: 10)
         XCTAssertFalse(controller.isShown)
     }
 
