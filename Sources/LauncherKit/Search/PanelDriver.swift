@@ -987,12 +987,15 @@ public final class PanelDriver {
 
     /// An action was chosen in the ⌘K panel: a view's row's runs with
     /// what is typed in its view.
-    public func runAction(_ action: ActionsShown.Action) {
+    /// `asked`: what the menu asked about it first, said yes to (an action
+    /// that can't be undone): the core's own second ask is then answered
+    /// at once, however long the person took.
+    public func runAction(_ action: ActionsShown.Action, asked: MenuAsk? = nil) {
         guard let itemId = actionsFor?.itemId else { return }
         if let view = actionsView, view.item.id == itemId {
-            ask(itemId: itemId, action: action.id, query: view.query, with: action)
+            ask(itemId: itemId, action: action.id, query: view.query, with: action, asked: asked)
         } else {
-            ask(itemId: itemId, action: action.id, query: presentation.query, with: action)
+            ask(itemId: itemId, action: action.id, query: presentation.query, with: action, asked: asked)
         }
     }
 
@@ -1092,17 +1095,30 @@ public final class PanelDriver {
     /// answer; what is drawn only while the panel is still up for the show
     /// it was asked in.
     private func ask(
-        itemId: String, action: String, query: String, label: String? = nil, with listed: ActionsShown.Action? = nil
+        itemId: String, action: String, query: String, label: String? = nil, with listed: ActionsShown.Action? = nil,
+        asked: MenuAsk? = nil
     ) {
         let core = core
         let turn = showTurn
         let label = label ?? action
         Task { @MainActor [weak self] in
             do {
-                let answer = try await core.run(
-                    itemId, action: action, query: query, toolId: listed?.toolId, choice: listed?.choice,
-                    index: listed?.index)
-                await self?.settle(answer.value, effects: answer.effects, action: label, turn: turn)
+                let send = {
+                    try await core.run(
+                        itemId, action: action, query: query, toolId: listed?.toolId, choice: listed?.choice,
+                        index: listed?.index)
+                }
+                var answer = try await send()
+                // Already asked about in the menu: the core's second ask is
+                // answered at once, and its note names what went.
+                if let asked {
+                    if case .done(let first) = answer.value, first.confirm == true { answer = try await send() }
+                    if case .done(let done) = answer.value {
+                        answer.value = .done(MenuAsk.doneNote(done, ask: asked))
+                    }
+                }
+                await self?.settle(
+                    answer.value, effects: answer.effects, action: label, turn: turn, asked: asked != nil)
             } catch {
                 guard let self else { return }
                 if turn == self.showTurn {
@@ -1117,11 +1133,15 @@ public final class PanelDriver {
     /// What a run's answer shows here (the second ↵ it waits for, a note,
     /// a note that then hides the panel), then its effects, carried out in
     /// order; the rest (hiding, views) is for the panel.
-    private func settle(_ result: Contract.RunResult, effects: [Effect], action: String, turn: Int) async {
+    private func settle(
+        _ result: Contract.RunResult, effects: [Effect], action: String, turn: Int, asked: Bool = false
+    ) async {
         if turn == showTurn {
             switch result {
             case .done(let done):
-                let asks = done.confirm ?? false
+                // Asked again after the menu's own question: only said, the
+                // menu it would be answered in closing.
+                let asks = (done.confirm ?? false) && !asked
                 // Done, with a note that ⌘Z undoes it: so it does, for a
                 // while, though what found the row is still typed.
                 let hid = action == Self.hideAction && done.toast != nil
