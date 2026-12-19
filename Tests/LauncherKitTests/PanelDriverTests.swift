@@ -62,19 +62,26 @@ struct PanelDriverTests {
         }
     }
 
-    /// Typed as the panel shows, before the show's search for no text is
-    /// sent: that search isn't sent (in the core it would stop the typed
-    /// one, as a later search from the same connection), and the typed
-    /// text's rows are drawn.
-    @Test func typedAsItShowsTheSearchForNoTextIsLeftOut() async throws {
+    /// Typed as the panel shows: the show's search for no text is left
+    /// out, or written before the typed one (never after it: in the core
+    /// it would stop the typed one, as a later search from the same
+    /// connection), so the typed text is asked once and its rows drawn.
+    @Test func typedAsItShowsTheSearchForNoTextNeverComesAfter() async throws {
         let word = "safari"
         let rig = await DriverRig(Self.burst(word, delayMs: 1))
         rig.driver.showing()
         rig.driver.edited("s")
         await rig.until("s's row") { rig.titles == ["row s"] }
         await rig.until("the show told") { await rig.requests(Contract.Methods.Shown.name).count == 1 }
+        await Self.settled(rig)
         let texts = await rig.requests(Contract.Methods.NativeSearch.name).map { $0.objectValue?["text"]?.stringValue }
-        #expect(texts == ["s"])
+        #expect(texts == ["s"] || texts == ["", "s"], "\(texts)")
+        // The show's requests were written before the key's search.
+        let order = await rig.core.methods.filter {
+            [Contract.Methods.Shown.name, Contract.Methods.State.name, Contract.Methods.NativeSearch.name].contains($0)
+        }
+        #expect(order.prefix(2) == [Contract.Methods.Shown.name, Contract.Methods.State.name], "\(order)")
+        #expect(rig.titles == ["row s"])
         await rig.close()
     }
 
@@ -534,6 +541,25 @@ struct PanelDriverTests {
         await rig.until("the rows") { rig.titles == ["A"] }
         #expect(Date().timeIntervalSince(started) < 0.25)
         await rig.until("the past searches", seconds: 0.25) { rig.driver.presentation.past == ["saf"] }
+        await rig.close()
+    }
+
+    /// `shown` and `state` never answering hold back no key: the first
+    /// letter typed over the show's rows is searched and drawn at once,
+    /// nothing on the main actor waiting for either.
+    @Test func aFirstLetterNeverWaitsForShownOrState() async {
+        let rig = await DriverRig(FakeScenario(
+            name: "first letter",
+            searches: ["s": .init(sections: [ResultSection(heading: "Found", items: [row("Safari")])])],
+            shown: .init(search: Self.resting(["A"]), past: ["saf"]),
+            delays: [Contract.Methods.Shown.name: 60_000, Contract.Methods.State.name: 60_000]))
+        rig.driver.showing()
+        await rig.until("the rows") { rig.titles == ["A"] }
+        let started = Date()
+        rig.driver.edited("s")
+        await rig.until("s's rows") { rig.titles == ["Safari"] }
+        #expect(Date().timeIntervalSince(started) < 0.25)
+        #expect(rig.driver.presentation.past.isEmpty)
         await rig.close()
     }
 
