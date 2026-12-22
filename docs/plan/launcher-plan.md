@@ -6590,6 +6590,62 @@ look changes.
     (482 tests green, the gate's 14).
 - **Owner checks.** None new at the Mac by hand: nothing a person sees
   changed. For the conductor: a Mac run with tests on the branch's head.
+- **Run 51105637294, attempt 5 (`aea43b4`, 0.10.9): build and tests green,
+  the perf gate red on one measure.** Burst "weather tokyo", keys 5 ms
+  apart: last key **41.9 ms against 30.98** (1.5× a single key's 20.65),
+  over by 10.9 ms, so not a warning. Everything else passed. Looked into
+  from the perf artifacts of five jobs (each 50 such bursts, every one
+  read from `trace.json`, not only the ones the bench scores):
+
+  | Job (code) | single key | budget | gate's median | bursts over budget | no earlier layout | rows from before "weather " | the final rows already drawn |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 50419083240 (`34c3eca`, `main`) | 20.4 | 30.6 | 29.6 ✅ | 26 of 50 | 2: 32.5 | 13: 16.6 | 35: 2.5 |
+  | 50438930396 (`2855b9f`, `main`) | 20.8 | 31.2 | 25.8 ✅ | 25 of 50 | 5: 29.9 | 29: 16.2 | 16: 2.9 |
+  | 50446897419 (`0f0b902`, `main`'s 0.10.8) | 19.8 | 29.7 | 27.7 ✅ | 17 of 49 | 1: 38.5 | 22: 14.1 | 26: 2.8 |
+  | 50448810971 (this branch, before the rebase) | 21.9 | 32.85 | 32.2 ✅ | 22 of 50 | 15: 23.0 | 20: 14.5 | 15: 2.8 |
+  | 51105637294 (this branch, 0.10.9) | 20.65 | 30.98 | 41.9 ❌ | 42 of 50 | 19: 29.3 | 21: 18.0 | 10: 7.9 |
+
+  (The last three columns: how many of the 50 bursts, and the median ms
+  from the last key's answer read to its rows laid out.)
+  - **Is it this branch?** Its code is not on a key's path: it changes
+    only what a show does, and each burst starts 700 ms after its show.
+    The keys' timing is the same in all five jobs (a burst spans 64–66 ms,
+    its longest gap 19–21 ms, the middle keys' requests written 6–16 ms
+    after the key in every job). `main` fails this measure the same way
+    burst by burst: a third to a half of its bursts are over the budget,
+    and its gate medians passed by 1.0, 5.4 and 2.0 ms. What differs in
+    the two jobs on this branch is how often no earlier answer was laid
+    out during the burst (15 and 19 of 50, against 1 to 5); by run it is
+    0, 0, 7, 4, 4 and 7, 1, 4, 3, 4. Nothing in the branch's code explains
+    that, but five jobs can't rule it out either; a perf run of `main` on
+    the same day would.
+  - **Where the time goes.** The last key's time is three parts: waiting
+    for the main thread before its request is written (2.5 ms when it is
+    free; a median of 8 to 15 ms in a burst, because the main thread is
+    laying out an earlier key's answer, 17–23 ms a time, when the last
+    keys come), the core (5–9 ms), and laying out its own rows. That last
+    part is 2.5–3 ms when an earlier answer in the burst had already
+    drawn the same rows, 14–18 ms when the rows drawn were an earlier
+    prefix's, and 23–38 ms when nothing was laid out since the
+    suggestions (the whole list replaced: the first letter's cost, "s"
+    20–23 ms against "sa" 14–15). So the measure passes when an earlier
+    answer happened to be laid out, with the final rows, and was done
+    before the last key came; it fails when the launcher skips the
+    earlier answers (the dear layout comes last) and when it lays one out
+    at the wrong moment (the last key waits behind it). No ordering of the
+    same work meets it: with no earlier layout the last key is at least
+    3 + 8 + 23 = 34 ms against a budget near 31; holding answers back
+    while keys come only moves a burst from the second case to the first.
+  - **What would meet it (a larger change, not made here).** Replacing
+    the whole list must cost about what updating it does: 23–30 ms down
+    to some 15 (the same work as the first letter's list cost: batch 41b's
+    findings on the rows' pictures and the row views made anew for a new
+    answer). It needs the Mac's speed budgets over several runs to find
+    and prove, which one run can't do. Nothing was changed for it, and
+    the budget, the grace and the measure are as they were.
+  - A fact about the bench, for whoever reads its numbers: it scores a
+    burst only when the last key's trace line falls inside the round's
+    window, here 6 of 10 bursts a run; the table above reads all 50.
 
 ## 10. Risks
 
