@@ -1256,6 +1256,7 @@ every row of section 9. `[owner]`
 | tests-steady | No new pins, no version change. **The tests that fail now and then on `main` pass every time.** On Linux, `SearchLoopTests.aBurstAsksEveryKeyAndDrawsTheLatest` failed 2 of 3 runs on `main` at `34c3eca` (`searchesSent() == texts`), and `typingFast` was seen failing too (both from the burst-hold batch); on the Mac, `PanelDriverTests.showingIsOneRoundTrip` failed once (1.8 s against 0.25 s) and passed on a re-run. Find why each is flaky and make it hold (the fake core's timing, waits on a condition rather than a clock), never by skipping it or widening a budget without a reason written down. Run each 20 times on Linux and the Mac tests twice; record the counts in Native findings | ax-polish-2 |
 | ax-sections | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main`: `d493c56`, "Make each launcher section a group named by its heading", 19 Dec). **Sections are groups named by their heading, as the Electron launcher's are since 19 Dec (owner, 19 Dec).** Each section of the results is a group for VoiceOver labelled by its heading, so moving into a section says it once, without the heading being part of any row's name. Every row still says whether it is selected and its place among all the rows across the sections ("x of y"), and the list still names its selected row (AXSelectedChildren), as the Electron change keeps both. Read the Electron change for the exact structure and wording; where a row inside a group can no longer be the list's own child, say how selection is still reported and test it. Tests: the list's children are the sections' groups, each labelled by its heading and holding its rows in order; each row's AXSelected, AXIndex and "x of y" across sections; the list's selected row; the accessibility dump in the `snapshots` artifact. Add an owner check (VoiceOver says the section on moving into it, and "selected" and the place on each row). Version 0.10.7; tag it when mac.yml is green | ax-polish-2 |
 | ax-selected-keys | **Only if the owner checks of ax-polish-2 confirm it** (owner, 19 Dec): with the keys in the search field, ↑/↓ moves the selection and VoiceOver says the row and its place but not "selected". Then make VoiceOver say the newly selected row as selected on ↑/↓, as the Electron launcher does (its search field points at the selected row), without moving the keys out of the field; tests for it. Version: next patch after the current release; tag it when mac.yml is green. Until the owner confirms, not started | ax-sections |
+| native-confirm-dialog ✅ | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main` `75da5a1`: `514293b`, `c0ff7f9`, `ed0f2a2`, `87e658a`, `586beb0`, `1471e21`), version 0.10.9. **⌘K asks once before an action that can't be undone, as the Electron launcher does (19 Dec).** ↵, a click or VoiceOver's press on an item the core marks destructive (Delete Quicklink, Move to Trash, Delete Snippet, Delete All, Move to Bin, Force Quit) shows a question over the panel in the words of what it does ("Delete “example.com”?"), Cancel having the keys, ⇥ to the button that does it, Esc cancels back to the menu; it is an alert dialog for VoiceOver; a double click can't press what comes up under the pointer. Said yes to, the core's own second ask is answered at once, and after the action the keys are back in the search field. Tests for each (see "Batch native-confirm-dialog" in Native findings) | ax-polish-3 |
 | Secrets hook ✅ | No new pins, no version change, no UI change. The pre-commit hook no longer stops when gitleaks isn't installed: it fetches the pinned gitleaks 8.30.1 into `~/.cache/gitleaks/8.30.1/`, checks the archive's SHA-256 against the hash written in the hook (Linux x64 and arm64, macOS arm64), unpacks only the binary and runs it; any failure stops the commit with "Secrets check couldn't run: don't skip it; report it." A `gitleaks` workflow scans every pull request's commits with the same pinned, checked release (see Secrets hook in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
@@ -1977,6 +1978,34 @@ for a failing Mac run.
   - the rows with VoiceOver, and ↑ on the first row with no past search:
     as under ax-polish-2 above (nothing new to look at; more tests hold
     them).
+
+- **Batch native-confirm-dialog (0.10.9):**
+  - ⌘K on a quicklink, ↓ to Delete Quicklink, ↵: the panel dims and a
+    box in its middle asks "Delete “<its name>”?" with "This can’t be
+    undone." under it, Cancel (ringed) and Delete (red) at its right. ↵
+    at once does nothing but close the question (Cancel had the keys);
+    ask again, ⇥ then ↵: it is deleted, the footer says "Deleted “<its
+    name>”", and typing goes into the search field;
+  - the same on a file's Move to Trash ("Move “<name>” to the Trash?",
+    no line under it), a snippet's Delete, the clipboard's Delete All
+    ("Delete every copy, pinned ones too?"), a Pad page's Move to Bin
+    and a running app's Force Quit;
+  - Esc in the question: back in ⌘K on the same item, nothing done; Esc
+    again closes ⌘K;
+  - hold ↵ down on the item: the question comes up once and stays; a
+    double click on the item leaves the question up, whichever button
+    is under the pointer; a click outside the box does nothing;
+  - beside the Electron launcher's question for the same item: the same
+    dimming, box, words, buttons and focus ring (the Electron capture at
+    `APP_PIN` predates the state, so no sheet was made; the goldens are
+    `73-ask`, `73-ask-confirm` and `73-ask-contrast`);
+  - with VoiceOver on: as the question opens it says the question (and
+    "This can’t be undone.") and then "Cancel, button"; ⇥ says the other
+    button; VO-Space on either presses it; VO-Space on the item in ⌘K
+    asks as ↵ does. If the question is said twice, or VoiceOver can
+    still walk into the rows under it, say so;
+  - with Increase Contrast on, the dimming is darker and the buttons'
+    lines stronger; with Reduce Motion on, the box doesn't fade in.
 
 ---
 
@@ -6670,6 +6699,103 @@ look changes.
   replacement cost about what an update does, which is what would take
   the burst's last key and the first letter clear of their limits.
 
+### Batch native-confirm-dialog: ⌘K asks once before an action that can't be undone
+
+Read from offlane-app `main` (`75da5a1`): ConfirmDialog.tsx, ActionPanel.tsx,
+LauncherApp.tsx, `shared/launcher/menuAsk.ts`, `pressStart.ts`,
+`menuAsk.test.ts` (`514293b`, `c0ff7f9`, `ed0f2a2`, `87e658a`, `586beb0`,
+`1471e21`). `APP_PIN` stays at `0c00e8d6`: the dialog's classes are all
+in the pinned `launcher.css` and `theme.css` (the pinned ConfirmDialog.tsx
+has the same box and buttons), so every measure and colour comes from
+`Tokens.swift`; no look is invented here.
+
+- **What asks, and in which words (done).** An item the core marks
+  `destructive` asks before it runs; which items those are stays the
+  core's. The words are the Electron page's (`MenuAsk`, from
+  `menuAsk.ts`): "Move “name” to the Trash?" (Move to Trash), "Move
+  “name” to the bin?" (Move to Bin), "Delete every copy, pinned ones
+  too?" (Delete All), "Force Quit “name”?", "<command>?" for a command
+  that asks first, and "Delete “name”?" (Delete) for the rest; "This
+  can’t be undone." under a delete. The name is the ⌘K menu's title, on
+  one line and cut at 60 characters (by character, so never through an
+  emoji; the Electron page counts code points, so a name of joined
+  emoji can be cut a little later here).
+- **The question (done).** `AskDialogView`, drawn from ConfirmDialog.tsx's
+  classes: the whole panel under the launcher's tint with the panel's
+  corner, and in its middle a box of the ⌘K panel's kind (`MenuBox`:
+  320 wide, continuous 12 pt corner, line, menu shadow), 16 pt inside,
+  the question in the body size, medium; the line under it small and
+  soft, 4 pt below; 12 pt down, Cancel and the button that does it at
+  the right, 8 pt apart, each 28 pt tall with a continuous 8 pt corner,
+  a line, the bar's grey, 10 pt at its sides, its name small and medium
+  (Cancel in the ink, the other in the danger red). The button with the
+  keys has the strong focus line on the line's grey, as does one under
+  the pointer (the grey only). The box fades in over 200 ms unless
+  Reduce Motion is on; Increase Contrast takes the stronger tint and
+  lines. At another interface size it is scaled with the panel.
+- **Keys (done, `AskRules`).** Cancel has the keys as it opens (it is the
+  window's first responder), so ↵ pressed out of habit does nothing; ⇥
+  and ⇧⇥ move between the two buttons only; ↵, the keypad's Enter or
+  Space presses the one with the keys, but not as a repeat of the ↵ held
+  down from the menu; Esc cancels. Every other key, ⌘K too, is taken by
+  the question and reaches nothing under it (⌘W still hides the panel,
+  which takes the question with it). ↵ held down on the item asks
+  nothing, as before.
+- **The pointer (done).** A press anywhere over the panel is the
+  question's: outside the box it is no answer and reaches no row. A
+  button answers only a click of its own (`AskRules.ownsClick`): the
+  second click of a double click whose first, on the item beneath, is
+  what asked, does nothing. Rows under the question aren't selected by
+  the pointer.
+- **VoiceOver (done).** The box is a group with the subrole
+  AXApplicationAlertDialog (what a web `alertdialog` is on macOS),
+  modal, named by the question and described by the line under it; its
+  words are text and its buttons are buttons, the one with the keys
+  focused. The question is also announced as it opens (an owner check:
+  whether it is then said twice). VoiceOver's press on the item (AXPress)
+  asks as ↵ does, and its press on a button answers.
+- **Said yes to (done).** `PanelDriver.runAction(_:asked:)`: the action is
+  sent once, and once more at once if the core answers `confirm`, which
+  it then takes as said, however long the person took; a third `confirm`
+  is only said in the footer, the menu closing. "Press ↵ Again to …" in
+  the row stays for an action the core asks twice about without marking
+  it destructive. Where the core says nothing once a delete is done, or
+  only "Deleted" or "… deleted", the note names what went ("Deleted
+  “example.com”", marked as one that takes reading). The question gone,
+  the keys are in the menu's filter while the core answers, and in the
+  search field once ⌘K closes for the answer. Cancel or Esc: nothing is
+  asked of the core, and the keys are back in the menu's filter on the
+  same item.
+- **Gap: how long the note stays.** offlane-app `1471e21` gives a note
+  that takes reading 5 s in the footer and 4 s before the panel hides
+  (`footerNote.ts`, `laterHide.ts`, after the pin). Here a note stays
+  2 s, and 1.5 s before the panel hides when `slow`, as at the pin. The
+  new times come with the `APP_PIN` bump.
+- **Gap: a capture's row.** The Electron launcher's own Captures list
+  (rows its main process answers) asks in main's words in the same
+  dialog; this launcher has no such rows (its rows are the core's), so
+  nothing is ported for them.
+- **Gap: the side-by-side sheet.** The Electron capture at `APP_PIN`
+  predates the ⌘K question, so no sheet (Electron | native) was made for
+  it; it waits for the pin bump. The native goldens are `73-ask` (Cancel
+  with the keys, dark and light), `73-ask-confirm` (the other button
+  with the keys) and `73-ask-contrast`.
+- **Request for the core.** The question's words are made in each
+  launcher from the action's id. The core could send them with the
+  action (`ask: { question, confirm, detail }` on a destructive
+  descriptor), and take a run that says it was confirmed
+  (`confirmed: true`), so no launcher sends twice.
+- **Verified so far.** Linux: LauncherKit, 494 tests. Mac, before the
+  rebase onto 0.10.8: run 50447598076 (goldens recorded, looked at by
+  eye) failed one test this batch doesn't touch
+  (`PanelControllerBehaviourTests.testStaysForADragFromAnotherAppUntilItsDropHasLanded`,
+  a timing race in the test); run 50448788114 was green for the build,
+  all the app's tests (the new ones and the `73-ask` snapshots among
+  them), speed budgets and end to end, and failed the perf gate on one
+  measure, the 5 ms "weather tokyo" burst (35.5 ms against 1.5× 22.35),
+  the known miss carried from 0.10.1, which nothing here touches. The
+  run on the rebased 0.10.9 commit is written below once it ends.
+
 ## 10. Risks
 
 | Risk | Effect | Mitigation |
@@ -6761,7 +6887,7 @@ menu #2e2e2e; tint rgb(12,12,12,.6); brand #e5432a; red-400. Tile gradients:
 | Key | In the list | Elsewhere |
 |---|---|---|
 | ↑ / ↓, ⌃P / ⌃N | Move, wrapping; ↑ in an empty field recalls past searches | ⌘K and menus: move |
-| ↵ | The first action | ⌘K: run; a destructive one needs a second ↵ within 2 or 5 s |
+| ↵ | The first action | ⌘K: run; a destructive one asks first, in a question over the panel (Cancel has the keys, ⇥ or ⇧⇥ to the other button, ↵ or Space presses the one with the keys, Esc cancels back to the menu) |
 | ⌘↵ | The secondary action | Form: submit |
 | ⌘1…⌘9 | Run row N; holding ⌘ shows the numbers | |
 | ⌘K | Toggle the action panel | A list view: the same, for its row |
