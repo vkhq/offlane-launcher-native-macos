@@ -6484,6 +6484,7 @@ look changes.
   "Application, 2 of 37").
 - **Mac time:** about 80 minutes (one run: build and tests 13, the perf
   gate 67).
+
 ### Batch first-letter-hop: the show's answers off the main actor, and 2 ms of grace in the perf gate (0.10.9)
 
 - **Where it started.** After the one-call showing fix (`2855b9f`), the
@@ -6514,7 +6515,7 @@ look changes.
   were written from tasks of their own and the search for no text could
   come after the key's: the core then stopped the key's search and the
   launcher asked it again, one more round trip for that first letter.
-- **Tests (Linux, 475 tests, the suite run 6 times and the driver's 12
+- **Tests (Linux, 475 tests then, 482 on the later `main`, the suite run 6 times and the driver's 12
   more, four at a time).** `showingIsOneRoundTrip` untouched (0.25 s);
   `showingNeverWaitsForShown` and `showingWritesItsThreeRequestsTogether`
   kept; new `aFirstLetterNeverWaitsForShownOrState` (`shown` and `state`
