@@ -6551,6 +6551,45 @@ look changes.
   47.01 (fails); memory, CPU at rest and wakeups failing by 0.01; the
   baseline with 10 % and 2 ms. Run over run 50438930396's own results, the
   gate now passes with that one warning.
+- **On the Mac.** Three runs, all with tests.
+  - [50447569889](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50447569889)
+    (`712ad63`): red on one test only,
+    `testStaysForADragFromAnotherAppUntilItsDropHasLanded`, the known
+    timing test (batches 14 and 30), in code this batch doesn't touch; the
+    475 kit tests green; the perf job skipped. Its cause, found now: the
+    drop's 300 ms are counted from the watch's look that first sees the
+    button let go, and the test moved its clock after a fixed 0.12 s
+    whether or not the 50 ms timer had fired by then; on a loaded Mac it
+    hadn't, the release was then seen with the clock already moved, and
+    the panel never hid. The test now waits for the watch to have looked
+    at each step before going on (no change to the app).
+  - [50448810971](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/50448810971)
+    (`0b8ccae`, this batch's code on the `main` of 19 Dec, as 0.10.8):
+    **green**, build, tests and the perf gate (five runs), no warning.
+    First letter "s", the launcher's own part: **30.9 ms** within 31.95
+    (1.5× "sa"'s 21.3), where `2855b9f` read 35 against 33.75; "z" 29.2
+    within 34.4 (1.5× "zo"'s 22.95). In all: "s" 49.3 ms, "sa" 28.5, "z"
+    40.1, "zo" 28.4; the bursts at 5 ms "safari" 35.7 within 49.8 and
+    "weather tokyo" 32.2 within 32.85; typing 20 queries 10.02 s within
+    11.24; memory 22.92 / 34.44 / 38.16 MB. Its trace, the three stages
+    as above for "s": 3.9, 2.4, 20.65 (for "z": 3.9, 2.95, 20.7): the same
+    as before within a Mac's difference, as expected. Not gated, and
+    read with care: "s" typed at once after the hotkey 42.45 ms, where the
+    two runs before read 31.45 and 31.35; its five runs' medians were
+    42.5, 31.8, 44.2, 48.6, 26.4 here against 28.0, 31.4, 45.8, 29.5, 42.5
+    and 31.2, 31.4, 27.5, 52.5, 38.1 before (two slow runs in five became
+    three), and "z" at once was 27.95 as before (27.5, 27.95). One job
+    can't tell this from the Mac it ran on; a later perf run will.
+  - [51105637294](https://github.com/vkhq/offlane-launcher-native-macos/actions/runs/51105637294)
+    (`aea43b4`, the same code moved onto `main` at `74f69a1`, as 0.10.9):
+    **never ran**. GitHub gave its build job no Mac ("The job was not
+    acquired by Runner of type hosted even after multiple attempts") and
+    ended it after 15 minutes; nothing was built or tested. Not started
+    again from the session (the owner's rule on runs): **the rebased code
+    has no Mac run yet**, so the batch is not closed; it is on Linux only
+    (482 tests green, the gate's 14).
+- **Owner checks.** None new at the Mac by hand: nothing a person sees
+  changed. For the conductor: a Mac run with tests on the branch's head.
 
 ## 10. Risks
 
