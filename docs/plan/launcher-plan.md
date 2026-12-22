@@ -6780,6 +6780,20 @@ has the same box and buttons), so every measure and colour comes from
   it; it waits for the pin bump. The native goldens are `73-ask` (Cancel
   with the keys, dark and light), `73-ask-confirm` (the other button
   with the keys) and `73-ask-contrast`.
+- **Gap: the buttons' fills where their names can't be read (found in
+  review, 22 Dec).** The buttons here are drawn as the pinned classes
+  say: with the keys or under the pointer, on the line's grey. Measured
+  on the goldens, the red name on that grey is 2.5:1, and with Increase
+  Contrast on (the line's grey at half white) the white "Cancel" is
+  2.9:1 and the red name about 1:1: the button that does it, once ⇥
+  has reached it, can't be read there. offlane-app `4a853b3` (22 Dec,
+  after this batch was read) gives such buttons fills of their own
+  (`bg-launcher-press`, `bg-launcher-danger-bar`,
+  `bg-launcher-danger-press`) across the launcher; those tokens aren't
+  in the pinned `launcher.css`, so they come with the `APP_PIN` bump,
+  which must redraw `73-ask`, `73-ask-confirm` and `73-ask-contrast`
+  and add a golden of the other button with the keys under Increase
+  Contrast (none is taken now).
 - **Request for the core.** The question's words are made in each
   launcher from the action's id. The core could send them with the
   action (`ask: { question, confirm, detail }` on a destructive
