@@ -1256,7 +1256,7 @@ every row of section 9. `[owner]`
 | tests-steady | No new pins, no version change. **The tests that fail now and then on `main` pass every time.** On Linux, `SearchLoopTests.aBurstAsksEveryKeyAndDrawsTheLatest` failed 2 of 3 runs on `main` at `34c3eca` (`searchesSent() == texts`), and `typingFast` was seen failing too (both from the burst-hold batch); on the Mac, `PanelDriverTests.showingIsOneRoundTrip` failed once (1.8 s against 0.25 s) and passed on a re-run. Find why each is flaky and make it hold (the fake core's timing, waits on a condition rather than a clock), never by skipping it or widening a budget without a reason written down. Run each 20 times on Linux and the Mac tests twice; record the counts in Native findings | ax-polish-2 |
 | ax-sections | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main`: `d493c56`, "Make each launcher section a group named by its heading", 19 Dec). **Sections are groups named by their heading, as the Electron launcher's are since 19 Dec (owner, 19 Dec).** Each section of the results is a group for VoiceOver labelled by its heading, so moving into a section says it once, without the heading being part of any row's name. Every row still says whether it is selected and its place among all the rows across the sections ("x of y"), and the list still names its selected row (AXSelectedChildren), as the Electron change keeps both. Read the Electron change for the exact structure and wording; where a row inside a group can no longer be the list's own child, say how selection is still reported and test it. Tests: the list's children are the sections' groups, each labelled by its heading and holding its rows in order; each row's AXSelected, AXIndex and "x of y" across sections; the list's selected row; the accessibility dump in the `snapshots` artifact. Add an owner check (VoiceOver says the section on moving into it, and "selected" and the place on each row). Version 0.10.7; tag it when mac.yml is green | ax-polish-2 |
 | ax-selected-keys | **Only if the owner checks of ax-polish-2 confirm it** (owner, 19 Dec): with the keys in the search field, ↑/↓ moves the selection and VoiceOver says the row and its place but not "selected". Then make VoiceOver say the newly selected row as selected on ↑/↓, as the Electron launcher does (its search field points at the selected row), without moving the keys out of the field; tests for it. Version: next patch after the current release; tag it when mac.yml is green. Until the owner confirms, not started | ax-sections |
-| native-confirm-dialog ✅ | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main` `75da5a1`: `514293b`, `c0ff7f9`, `ed0f2a2`, `87e658a`, `586beb0`, `1471e21`), version 0.10.9. **⌘K asks once before an action that can't be undone, as the Electron launcher does (19 Dec).** ↵, a click or VoiceOver's press on an item the core marks destructive (Delete Quicklink, Move to Trash, Delete Snippet, Delete All, Move to Bin, Force Quit) shows a question over the panel in the words of what it does ("Delete “example.com”?"), Cancel having the keys, ⇥ to the button that does it, Esc cancels back to the menu; it is an alert dialog for VoiceOver; a double click can't press what comes up under the pointer. Said yes to, the core's own second ask is answered at once, and after the action the keys are back in the search field. Tests for each (see "Batch native-confirm-dialog" in Native findings) | ax-polish-3 |
+| native-confirm-dialog | No new pins (`APP_PIN` stays `0c00e8d6`; read from offlane-app `main` `75da5a1`: `514293b`, `c0ff7f9`, `ed0f2a2`, `87e658a`, `586beb0`, `1471e21`), version 0.10.9. **⌘K asks once before an action that can't be undone, as the Electron launcher does (19 Dec).** ↵, a click or VoiceOver's press on an item the core marks destructive (Delete Quicklink, Move to Trash, Delete Snippet, Delete All, Move to Bin, Force Quit) shows a question over the panel in the words of what it does ("Delete “example.com”?"), Cancel having the keys, ⇥ to the button that does it, Esc cancels back to the menu; it is an alert dialog for VoiceOver; a double click can't press what comes up under the pointer. Said yes to, the core's own second ask is answered at once, and after the action the keys are back in the search field. Tests for each (see "Batch native-confirm-dialog" in Native findings) | ax-polish-3 |
 | Secrets hook ✅ | No new pins, no version change, no UI change. The pre-commit hook no longer stops when gitleaks isn't installed: it fetches the pinned gitleaks 8.30.1 into `~/.cache/gitleaks/8.30.1/`, checks the archive's SHA-256 against the hash written in the hook (Linux x64 and arm64, macOS arm64), unpacks only the binary and runs it; any failure stops the commit with "Secrets check couldn't run: don't skip it; report it." A `gitleaks` workflow scans every pull request's commits with the same pinned, checked release (see Secrets hook in Native findings) | — |
 | — | N10.2 with you, at the end | Core plan L6 (embeds and signs the release zip, the Settings flag) and C8.4 |
 
@@ -6793,8 +6793,22 @@ has the same box and buttons), so every measure and colour comes from
   all the app's tests (the new ones and the `73-ask` snapshots among
   them), speed budgets and end to end, and failed the perf gate on one
   measure, the 5 ms "weather tokyo" burst (35.5 ms against 1.5× 22.35),
-  the known miss carried from 0.10.1, which nothing here touches. The
-  run on the rebased 0.10.9 commit is written below once it ends.
+  the known miss carried from 0.10.1, which nothing here touches.
+- **The run on the rebased 0.10.9 commit (`5411d1e`): not green.** Run
+  51105815584 built the app and failed one test of the app's,
+  `PanelCoreTests.testTypingFastALateFilesPartAndAStaleAnswer` ("timed
+  out waiting for rep's apps", then the selection one row off), so the
+  speed budgets, end to end and the perf gate didn't run. The test types
+  "rep" fast against a fake core that answers "r" and "re" late; the
+  search loop it exercises isn't changed by this batch (the diff from
+  `main` touches the ⌘K menu, its question, the run's answer and the
+  version), and the same test passed on this code before the rebase
+  (50448788114). It is of the family batch tests-steady is for
+  (`typingFast`, the bursts). Three Mac rounds have now failed, each on
+  something else and none on this batch's own tests, which passed every
+  time they ran; by the step prompt's rule no fourth was started here.
+  **Left:** one Mac run with tests green on `5411d1e` (or on the branch
+  after tests-steady), which is the conductor's to start.
 
 ## 10. Risks
 
