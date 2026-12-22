@@ -6646,6 +6646,29 @@ look changes.
   - A fact about the bench, for whoever reads its numbers: it scores a
     burst only when the last key's trace line falls inside the round's
     window, here 6 of 10 bursts a run; the table above reads all 50.
+- **Run 51105637294, attempt 6 (`aea43b4`, the conductor's; the perf job
+  alone, on the same commit): green**, "every measure within its budget
+  and baseline", no warning. With attempt 5's build and tests, the Mac
+  run on the last code commit is green, and the batch is done.
+  - First letter "s", the launcher's own part: **32.35 ms** within 35.5
+    (1.5× "sa"'s 23.65), where `2855b9f` read 35 against 33.75; "z" 26.3
+    within 39.3 (1.5× "zo"'s 26.2). In all: "s" 48.6 ms, "sa" 32.55, "z"
+    35.9, "zo" 31.45.
+  - Burst "weather tokyo" at 5 ms: 26.7 ms within 28.8 (1.5× a single
+    key's 19.2); of its 50 bursts 23 were over the budget, and 1 had no
+    earlier layout (28 with an earlier prefix's rows, 21 with the final
+    rows drawn). So the same code reads 1, 15 and 19 bursts of 50 with no
+    earlier layout on three Macs: that count goes with the Mac, not with
+    this branch, which settles what the note above left open. Burst
+    "safari" at 5 ms 37.55 within 48.3.
+  - "s" typed at once after the hotkey 40.4 ms (not gated). `main`'s
+    0.10.8 job (50446897419) read 41.65, so the 42.45 noted above is the
+    Macs' spread too, not this branch.
+  - Typing 20 queries 10.32 s within 11.24; memory 22.81 / 34.44 / 37.97
+    MB.
+- **Left as work of its own (not started):** making a whole-list
+  replacement cost about what an update does, which is what would take
+  the burst's last key and the first letter clear of their limits.
 
 ## 10. Risks
 
