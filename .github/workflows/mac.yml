@@ -55,7 +55,8 @@ jobs:
   # launcher test server as a person drives it (keys posted to the
   # session), measured (memory, CPU and wakeups at rest, the first letter,
   # bursts, typing), and judged by scripts/perf-gate.mjs against the
-  # budgets and perf/baseline.json. A miss fails the run.
+  # budgets and perf/baseline.json. A miss fails the run (but for a
+  # report-only measure, which the gate names: shown, never failing).
   # It runs alone: after the build job (with tests=true), never beside it,
   # and five times, each measure judged by its median over the five.
   perf:
