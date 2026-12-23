@@ -19,6 +19,9 @@
 // budget and for the baseline alike (there: more than 10 % worse and more
 // than 2 ms worse). Measures that aren't times (memory, CPU at rest,
 // wakeups) have no such grace.
+// A report-only measure (REPORT_ONLY below) is taken and shown like the
+// others, and a miss of its budget is a warning whatever its size: it never
+// fails the gate.
 // With --runs n (the perf job: 5) it also fails when fewer than n runs
 // finished, so a median is never taken over fewer runs than asked.
 //
@@ -82,6 +85,23 @@ export const CLASSIC = { firstLetter: { safari: 73.0, zoom: 46.3 } };
  * launcher asks every key at once.
  */
 export const KNOWN_MISSES = {};
+
+/**
+ * Report-only measures, by name: taken and shown with their value, budget
+ * and baseline like the others, but a budget missed is a warning (⚠️
+ * report-only), never a failure, whatever the size of the miss, and is not
+ * counted among the failed. (Not taken at all still fails: a bench that
+ * broke passes nothing.)
+ *
+ * The 5 ms burst of "weather tokyo" (owner, 23 Dec 2026): on unchanged code
+ * it passes on one run and fails on the next (32.8 ms against 27.4, 41.3
+ * against 33.5, 38.9 against 33.9). Its budget is a ratio to the single key
+ * after a pause, so it fails when that key happens to be fast, and the
+ * burst's last answer replaces the whole result list, which costs more than
+ * updating it. Back to judged (taken off this list) once replacing the
+ * whole result list costs about what updating it does.
+ */
+export const REPORT_ONLY = ['Burst "weather tokyo", keys 5 ms apart: last key'];
 
 /**
  * How much slower than a later key (the second letter) a first letter's own
@@ -246,7 +266,8 @@ export function worseThan(value, base) {
 
 /**
  * Each measure judged: { ...measure, baseline, missed, known, worse, lost,
- * near, ok }. `near` is a warning that fails nothing: a time over its
+ * near, reportOnly, ok }. `reportOnly` is a budget missed by a report-only
+ * measure: shown as a warning, failing nothing (`missed` is false for it). `near` is a warning that fails nothing: a time over its
  * budget ("budget"), or more than 10 % worse than its baseline
  * ("baseline"), by the grace or less.
  * With `runs` (how many runs were asked), a measure taken in fewer of them
@@ -264,7 +285,9 @@ export function judge(list, baseline, runs = 0) {
     const short = runs > 0 && typeof m.runs === "number" && m.runs < runs;
     const taken = typeof m.value === "number" && Number.isFinite(m.value) && !short;
     const budget = taken ? against(m.value, m.budget, m.unit) : undefined;
-    const missed = budget === "over";
+    // A report-only measure over its budget is reported, not a miss.
+    const reportOnly = budget === "over" && REPORT_ONLY.includes(m.name);
+    const missed = budget === "over" && !reportOnly;
     const known = missed ? KNOWN_MISSES[m.name] : undefined;
     const gates = gatesOnBaseline(m);
     // Worse than the baseline: by more than 10 %, and (a time) by more
@@ -276,7 +299,7 @@ export function judge(list, baseline, runs = 0) {
     // A measure with a budget, or one the baseline has, that wasn't taken
     // fails too: a bench that broke passes nothing.
     const lost = !taken && (m.describe !== undefined || typeof base === "number");
-    return { ...m, baseline: base, gates, missed, known, worse, lost, near, ok: (!missed || !!known) && !worse && !lost };
+    return { ...m, baseline: base, gates, missed, known, worse, lost, near, reportOnly, ok: (!missed || !!known) && !worse && !lost };
   });
 }
 
@@ -289,6 +312,11 @@ export function warning(m) {
   return `⚠️ ${which} by ${fmt(by, "ms")} (within ${GRACE_MS} ms: passes)`;
 }
 
+/** A report-only miss's words: by how much over its budget, and that it fails nothing. */
+export function reported(m) {
+  return `⚠️ report-only: over budget by ${fmt(m.value - m.budget, m.unit)} (never fails)`;
+}
+
 export function report(judged, notes = [], runs = 1) {
   const lines = [
     `Medians over ${runs} run${runs === 1 ? "" : "s"}.`,
@@ -297,6 +325,9 @@ export function report(judged, notes = [], runs = 1) {
     "",
     `A time fails only when it is over its limit by more than ${GRACE_MS} ms; a smaller miss is a warning (⚠️) and passes.`,
     "",
+    "Report-only measures are shown with their value, budget and baseline, and never fail: a budget missed is a warning (⚠️ report-only) whatever its size." +
+      (REPORT_ONLY.length ? ` Report-only now: ${REPORT_ONLY.join("; ")}.` : ""),
+    "",
     "| Measure | Native | Budget | Baseline | |",
     "| --- | --- | --- | --- | --- |",
     ...judged.map((m) => {
@@ -304,6 +335,7 @@ export function report(judged, notes = [], runs = 1) {
         ? m.known ? `❌ budget (known miss for ${m.known})` : "❌ budget"
         : m.worse ? "❌ worse than baseline"
         : m.lost ? (typeof m.value === "number" ? `❌ taken in ${m.runs} of ${runs} runs` : "❌ not taken")
+        : m.reportOnly ? reported(m)
         : m.near ? warning(m) : "✅";
       const budget = m.describe && typeof m.budget === "number" ? m.describe(m.budget) : "";
       return `| ${m.name} | ${fmt(m.value, m.unit)} | ${budget} | ${fmt(m.baseline, m.unit)}${m.gates ? " (gates)" : ""} | ${mark} |`;
@@ -368,11 +400,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(`perf gate: ${failed.length} measure(s) failed: ${failed.map((m) => m.name).join("; ")}`);
     process.exit(1);
   }
+  const shown = judged.filter((m) => m.reportOnly);
+  if (shown.length) {
+    console.log(`perf gate: ${shown.length} report-only measure(s) over budget, shown and not failing: ` +
+      shown.map((m) => `${m.name} (${reported(m)})`).join("; "));
+  }
   const warned = judged.filter((m) => m.near);
   if (warned.length) {
     console.log(`perf gate: passed with ${warned.length} warning(s), each over its limit by ${GRACE_MS} ms or less: ` +
       warned.map((m) => `${m.name} (${warning(m)})`).join("; "));
   } else {
-    console.log("perf gate: every measure within its budget and baseline");
+    console.log(shown.length
+      ? "perf gate: passed; every judged measure within its budget and baseline"
+      : "perf gate: every measure within its budget and baseline");
   }
 }

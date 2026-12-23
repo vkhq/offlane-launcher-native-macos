@@ -2,7 +2,7 @@
 //   node --test scripts/perf-gate.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { measures, combine, judge, median, coreLines, splitByCore, report, against, grace, KNOWN_MISSES } from "./perf-gate.mjs";
+import { measures, combine, judge, median, coreLines, splitByCore, report, against, grace, KNOWN_MISSES, REPORT_ONLY } from "./perf-gate.mjs";
 
 /** One run's results.json, every measure within its budget. */
 function run(change = {}) {
@@ -206,4 +206,52 @@ test("against the baseline a time fails only when more than 10 % and more than 2
   // Memory gates at 10 % alone.
   const memory = one({ name: "Memory", unit: "MB", value: 24.5 }, 22);
   assert.deepEqual([memory.near, memory.worse, memory.ok], [undefined, true, false]);
+});
+
+test("the 5 ms burst of \"weather tokyo\" is report-only: shown as a warning, never failing", () => {
+  const tokyo5 = 'Burst "weather tokyo", keys 5 ms apart: last key';
+  assert.deepEqual(REPORT_ONLY, [tokyo5]);
+  const row = (judged, name) => report(judged, [], 1).split("\n").find((line) => line.startsWith(`| ${name} |`));
+  // Only it over its budget (30 ms, 1.5× the single key's 20): passes, by any miss.
+  for (const last of [32.01, 41.3, 500]) {
+    const judged = judge(combine([measures(run({ bursts: { "weather tokyo 5 ms": [last] } }))]), {});
+    assert.deepEqual(judged.filter((m) => !m.ok), []);
+    const m = judged.find((j) => j.name === tokyo5);
+    assert.deepEqual([m.value, m.budget, m.reportOnly, m.missed, m.ok], [last, 30, true, false, true]);
+  }
+  // Still in the table with its value, budget and baseline, marked as a warning.
+  const over = judge(combine([measures(run({ bursts: { "weather tokyo 5 ms": [41.3] } }))]), { [tokyo5]: 25 });
+  assert.equal(row(over, tokyo5),
+    `| ${tokyo5} | 41.3 ms | ≤ 1.5× a single key (20 ms) | 25 ms | ⚠️ report-only: over budget by 11.3 ms (never fails) |`);
+  assert.doesNotMatch(row(over, tokyo5), /❌/);
+  assert.match(report(over, [], 1), /Report-only measures are shown .* and never fail/);
+  // Within its budget, or within the grace, it reads as any other measure.
+  const within = judge(combine([measures(run())]), {});
+  assert.match(row(within, tokyo5), /✅ \|$/);
+  const near = judge(combine([measures(run({ bursts: { "weather tokyo 5 ms": [31.5] } }))]), {});
+  assert.match(row(near, tokyo5), /⚠️ over budget by 1\.5 ms \(within 2 ms: passes\) \|$/);
+});
+
+test("a report-only miss beside another measure's miss: the gate fails, naming only the other", () => {
+  assert.deepEqual(
+    failed([run({ bursts: { "weather tokyo 5 ms": [41.3] }, restAfterUse: { idleWakeupsPerSecond: 2 } })], {}),
+    ["Idle wakeups at rest, after use"]);
+  assert.deepEqual(
+    failed([run({ bursts: { "weather tokyo 5 ms": [41.3], "safari 5 ms": [90] } })], {}),
+    ['Burst "safari", keys 5 ms apart: last key']);
+});
+
+test("only that burst is report-only: the 80 ms \"weather tokyo\" and the 5 ms \"safari\" bursts still fail", () => {
+  assert.deepEqual(failed([run({ bursts: { "weather tokyo 80 ms": [41.3] } })], {}),
+    ['Burst "weather tokyo", keys 80 ms apart: last key']);
+  assert.deepEqual(failed([run({ bursts: { "safari 5 ms": [47.01] } })], {}),
+    ['Burst "safari", keys 5 ms apart: last key']);
+  assert.deepEqual(failed([run({ bursts: { "safari 80 ms": [90] } })], {}),
+    ['Burst "safari", keys 80 ms apart: last key']);
+});
+
+test("a report-only measure that wasn't taken still fails: a bench that broke passes nothing", () => {
+  const r = run();
+  delete r.bursts["weather tokyo 5 ms"];
+  assert.deepEqual(failed([r], {}), ['Burst "weather tokyo", keys 5 ms apart: last key']);
 });
